@@ -194,13 +194,21 @@ Use the same checks against each supported baseline for V3 and later.
 [Client and artifact generation](guide.md#calls-clients-and-artifacts) ·
 [Host codec tests](../tests/client-runtime.mjs)
 
-Newstack's `check-wire` checks one built Wasm against its descriptor and
-exports. IC Wire's offline `evolution-upgrade` qualification example
-compares old requests against new readers and new replies against old
-readers. It reports dropped data separately from breaking changes. That
-checker takes per-method IC Wire manifests and a `modes.json` per release.
-Newstack's canonical build emits its SDK `.wire.json` descriptor, so use
-versioned SDK fixtures for that build's release-to-release checks.
+Export one reviewable contract per completed build receipt:
+
+```sh
+cdk-rsx wire manifest artifacts/forum.manifest.json > forum.wire-contract.json
+```
+
+The command verifies the completed outputs and checks the descriptor against
+the embedded metadata and deployed Wasm exports. The export preserves SDK
+method modes, the zero-byte framing header, per-direction payload and native
+allocation limits, and the original domain metadata alongside the lowered IC
+Wire schemas. It also records the constructor and the names and modes of raw
+methods. Compare the snapshots from successive builds to review changes.
+The IC Wire `evolution-upgrade` qualification example takes a different input
+format. It compares old requests against new readers and new replies against
+old readers and reports tolerated data loss separately.
 [Upstream manifest comparison](https://github.com/dragginzgame/ic-wire/blob/6f88ba11c33385f3ab51ea866a30425798d7e94e/docs/design/evolution.md#check-upgrades-from-shipped-metadata)
 
 The release bundle's `examples/quickstart` runs both controls with generated

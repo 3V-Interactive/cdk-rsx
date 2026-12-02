@@ -8,6 +8,9 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+api-manifest = ["ic-wire/api-manifest"]
+
 [dependencies]
 ic-wire = "=0.34.0"
 serde = { version = "=1.0.229", features = ["derive"] }
@@ -15,10 +18,10 @@ serde = { version = "=1.0.229", features = ["derive"] }
 serde_derive = "=1.0.229"
 serde_bytes = "=0.11.19"
 ic_principal = { version = "=0.1.5", features = ["serde"] }
-cdk-rsx-macros = { version = "=0.1.0", path = "../cdk-rsx-macros" }
+cdk-rsx-macros = { version = "=0.1.1", path = "../cdk-rsx-macros" }
 
 [build-dependencies]
-cdk-rsx-compat = { version = "=0.1.0", path = "../cdk-rsx-compat" }
+cdk-rsx-compat = { version = "=0.1.1", path = "../cdk-rsx-compat" }
 sha2 = "0.10"
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]

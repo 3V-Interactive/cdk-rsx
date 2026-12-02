@@ -150,6 +150,15 @@ and packaged RSA-PSS verification. The reports record installed controls,
 original-client KEEP, and what the packaged skills and guides supplied.
 [Wave 9 reports and findings](wave-9/overview.md)
 
+## Wave 10 Cargo CLI app trials
+
+Five apps used the Cargo-installed CLI and staged packages to exercise skill
+sync, Wire manifests, Takt diagnostics, Ashroot and Rechain evolution, and
+local profiling. [Wave 10 report](wave-10-cli/overview.md)
+
+The [SDK integrity review](release-replay/sdk-integrity-review.md) records
+the release baseline, regression checks, and follow-up tooling fixes.
+
 [PR 7 local release checks](release-replay/pr-7-local-checks.md) records the
 required check replay, matched benchmark runs, and archive rehearsal.
 

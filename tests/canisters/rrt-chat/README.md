@@ -35,8 +35,8 @@ services and rebinds them on restore.
 
 Set `example=rrt-chat` when following the release build instructions. Set
 `POCKET_IC_BIN` and `host` using the bundled host setup in the same shell.
-[Release build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart) ·
-[Host setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally)
+[Release build](../../../docs/building.md#build-from-an-extracted-tools-bundle) ·
+[Host setup](../../../docs/building.md#prepare-a-tools-bundle-host-runner)
 
 ```sh
 node "$host/rrt-chat/run.mjs" \

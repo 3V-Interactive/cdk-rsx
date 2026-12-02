@@ -78,41 +78,50 @@ establish their business boundary and release registered transient services;
 the SDK requires quiescent callbacks, tasks, timers, memory loans and providers.
 See [upgrades](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md).
 
-## Limits and remaining work
+<a id="limits-and-remaining-work"></a>
 
-Tripwire supports fixed scalars, inline bytes, bounded text/byte fields, explicit
-typed `Nested` children and bounded `List` views. Primitive aliases, arbitrary
-containers, enums and `Option` are not automatically encoded. Its handles cannot
-cross await. Automatic Wire client generation does
-not encode Tripwire; clients use its compiled schema and builder. See the
-[protocol guide](../cdk-rsx/crates/cdk-rsx-tripwire/docs/guide.md).
+## Supported usage and upgrade boundaries
 
-- General upgrades with unresolved remote work or live physical handlers are
-  not implemented. Takt supports explicit cold conversion of unattempted work,
-  timed waits, parallel joins and terminal results; attempted tasks and event
-  addresses remain on their original definition. See
-  [workflow evolution](orchestration.md#workflow-evolution-and-upgrade-boundaries).
-- Cross-compiler/standard-library image conversion is not implemented.
-- Allocator and Store-kernel format conversion are not implemented. Application
-  predecessors use the current kernel/compiler contract; see the
-  [freeze boundary](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#kernel-and-allocator-freeze-boundary).
-- Tracing GC, moving compaction, automatic workload affinity and automatic
-  discovery of arbitrary transient/static roots are not implemented.
-- Native hash, radix and spatial structures still need implementations and
-  representation contracts. Removed encoded-engine APIs
-  are not current collection support.
-- Hylix performance and explicit ownership ergonomics need further work. Larger
-  application records and populated tables need their own measurements.
+### Own retained data explicitly
 
-Native tests, actual IC lifecycle checks and matched complete workload evidence
-cover different questions. Passing one cohort does not qualify every later
-artifact or every application. Performance comparisons must include complete
-work, latency and memory, with separate body, whole-execution and cycle metrics.
-See [testing](sdk-testing.md) and [profiling](profiling.md).
+Declare persistent data in the Store tree. Nyxus reclaims retained allocations
+through Rust ownership. Strong reference cycles can keep allocations alive,
+so use weak references for back-links that do not own their targets. Register
+transient roots for shutdown and rebuild service bindings on startup.
+[Runtime memory and KEEP](runtime-memory.md#keep-and-measurement)
 
-Preserve source/artifact identities, test scope, measurements and failures with
-each verification run. This guide describes API support and limits rather than
-aggregating historical test counts or benchmark totals.
+### Use a matching Tripwire client
+
+Tripwire endpoints use a declared schema of fixed scalars, inline bytes,
+bounded text and byte fields, typed `Nested` children, and bounded `List`
+views. Use the matching Tripwire schema and builder on the client. Borrowed
+request handles stay within the synchronous call.
+[Tripwire guide](../cdk-rsx/crates/cdk-rsx-tripwire/docs/guide.md)
+
+### Qualify upgrades against installed state
+
+KEEP upgrades retain Wasm memory. Use the same target memory profile and an
+admitted Store, allocator, and compiler contract. Owner-local migrations convert
+application data under that contract. Changes to the SDK or compiler can use
+compatibility qualification when the old and new builds preserve the same
+contract.
+[Upgrade boundaries](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md#kernel-and-allocator-freeze-boundary) ·
+[Build compatibility](compatibility.md)
+
+The default orchestration lifecycle drains live transport and workflow work.
+The supported KEEP profiles cover selected future-reader inbox frames, local
+workflow states such as timed waits, and addressed Reactor replies already
+accepted for a waiting Takt execution. Follow the eligibility checks for the
+selected profile.
+[Workflow and delivery upgrades](orchestration.md#workflow-evolution-and-upgrade-boundaries)
+
+### Test and measure the deployed build
+
+Exercise install, upgrade, and rollback with populated data on the exact canister
+build you plan to deploy. Measure complete calls with realistic records and table
+sizes. Use native tests for data-structure and application behavior, and canister
+runs for lifecycle and instruction measurements.
+[SDK testing](sdk-testing.md) · [Profiling](profiling.md)
 
 ## Experimental Minima collections
 

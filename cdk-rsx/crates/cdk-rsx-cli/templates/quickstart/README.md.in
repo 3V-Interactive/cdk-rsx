@@ -1,0 +1,37 @@
+# @APP_NAME@
+
+A counter canister backed by a private Nyxus memory. Anyone can read the
+count. A controller can increment it, and increments that are zero or
+would overflow leave the count unchanged.
+
+## Build and test locally
+
+Install Node.js 24 or newer and choose a compatible local PocketIC executable
+for your host. PocketIC 16.1.0 is a reference version.
+
+```sh
+cdk-rsx build
+cdk-rsx verify artifacts/@APP_NAME@.manifest.json
+npm ci --ignore-scripts --prefix test
+POCKET_IC_BIN=/absolute/path/to/pocket-ic cdk-rsx upgrade rehearse \
+  --baseline artifacts/@APP_NAME@.manifest.json \
+  --candidate artifacts/@APP_NAME@.manifest.json \
+  --scenario test/rehearse.mjs --output artifacts/quickstart-keep.json
+```
+
+The scenario installs the prepared Wasm with an initial count of 7 through
+the generated IC Wire constructor. It applies 16 increments, checks caller
+and increment refusals, rehearses KEEP with the same image, and verifies a
+fresh write. Use a fresh `--output` path for each run.
+
+## Find the guides
+
+```sh
+cdk-rsx docs cdk-rsx docs/consumer.md
+cdk-rsx docs cdk-rsx-store docs/authoring.md
+cdk-rsx skills install cdk-rsx-app-create --agent codex
+```
+
+Start in prototype mode and reinstall disposable canisters when changing their
+contracts. Freeze a populated baseline and keep its receipts and generated
+client when rehearsing an upgrade for production.

@@ -1,0 +1,40 @@
+# @APP_NAME@
+
+This Ashroot example has four related tables and three versions of the same
+canister. V1 uses Nyxus, Hylix, and Minima. V2 rebuilds indexes with `Reindex`.
+V3 moves and converts rows with `Recode`, makes ownership nullable, and updates
+the relationship indexes. The original generated client reads both successors.
+
+Use a compatible local PocketIC executable and Node.js 24 or newer. Keep the
+source tree and Cargo target fixed while building the feature variants. Each
+version has its own output directory beside the app's source tree.
+
+```sh
+export POCKET_IC_BIN=/absolute/path/to/pocket-ic
+npm ci --ignore-scripts --prefix test
+run=$(mktemp -d)
+cdk-rsx build --features mixed --name v1 --out-dir "$run/v1"
+cdk-rsx build --offline --locked --features mixed,v2 --name v2 --out-dir "$run/v2"
+cdk-rsx build --offline --locked --features mixed,v3 --name v3 --out-dir "$run/v3"
+cdk-rsx upgrade rehearse --baseline "$run/v1/v1.manifest.json" \
+  --candidate "$run/v2/v2.manifest.json" --candidate "$run/v3/v3.manifest.json" \
+  --scenario test/rehearse.mjs --output "$run/keep.json"
+```
+
+The scenario seeds V1, checks the rows and new index after V2, inserts one row,
+and verifies that V3 preserves it. It then verifies `SetNull` through the V3
+client and its reverse index.
+
+Build a deliberately incompatible unique-index candidate to rehearse rollback.
+The original module and stable memory must survive, and the original client
+must still read the populated rows and accept a fresh write.
+
+```sh
+cdk-rsx build --offline --locked --features mixed,v2-unique-age --name bad --out-dir "$run/bad"
+cdk-rsx upgrade rehearse --baseline "$run/v1/v1.manifest.json" \
+  --candidate "$run/bad/bad.manifest.json" --scenario test/rehearse.mjs \
+  --expect-rejection 'Unique { index: 3 }' --output "$run/rollback.json"
+```
+
+`cdk-rsx docs cdk-rsx-ashroot docs/authoring.md` locates the migration guide for
+the app's locked Ashroot version.

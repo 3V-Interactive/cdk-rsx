@@ -13,7 +13,7 @@ The root attribute owns SDK lifecycle hooks. Its admission catalog checks every
 module and allocator carrier before KEEP, and its explicit transient inventory
 clears the service graph before the SDK publishes a clean handoff.
 
-Use the [release Quickstart build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart)
+Use the [release Quickstart build](../../../docs/building.md#build-from-an-extracted-tools-bundle)
 with the tools bundle, or the [checkout build](../../../docs/building.md#build-quickstart-from-a-fresh-clone)
 with a harness clone. Native tests check mutation and service rebind.
 PocketIC lifecycle checks use the prepared Wasm.

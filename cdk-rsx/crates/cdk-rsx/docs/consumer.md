@@ -1,195 +1,179 @@
-# Use CDK RSX from a release
+# Use CDK RSX from Cargo
 
-Use the `cdk-rsx-tools-<version>.tar.gz` bundle for the same version as the
-application's `cdk-rsx` dependency. The extracted `cdk-rsx-<version>/`
-directory contains the pinned toolchain, canonical builder, Quickstart,
-the other runnable examples, and the SDK skills. The example manifests use
-registry versions. Find the matching archive in the
-[CDK RSX releases](https://github.com/3V-Interactive/cdk-rsx/releases).
+Install the `cdk-rsx-cli` package for a release that includes it. Cargo
+resolves the app's SDK libraries from its manifest. The CLI provides the
+pinned build tools, runnable examples, and access to the guides and skills
+shipped in those libraries. For an existing app, use the CLI version that
+matches its SDK release.
+
+To reproduce a v0.1.0 build, use that release's exact tools and instructions.
+[CDK RSX v0.1.0](https://github.com/3V-Interactive/cdk-rsx/releases/tag/v0.1.0)
 
 ## Build Quickstart
 
-Install Rustup, a native build toolchain, Python 3.11 or newer, and Node.js
-24 or newer. Set `sdk` to the absolute path of the extracted SDK directory.
-Choose the example to build. Keep logs, artifacts, and build caches beside
-the application directory so they can change while the builder checks the
-source snapshot.
+Install Rustup, a native build toolchain, and Node.js 24 or newer. Use the
+native toolchain for your Linux or macOS architecture. On macOS, install the
+[Xcode Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/).
+The CLI uses Node to emit the Wire JavaScript runtime and codec.
 
 ```sh
-sdk=/absolute/path/to/cdk-rsx-VERSION
-example=quickstart
-run=$(mktemp -d)
-cp -R "$sdk/examples/$example" "$run/app"
-cd "$run/app"
-bash "$sdk/tools/wasm-retain/setup.sh"
-export CARGO_HOME="$run/cargo-home" CARGO_TARGET_DIR="$run/target" TMPDIR="$run/tmp"
-source "$sdk/tools/env.sh"
-cargo generate-lockfile
-cargo fetch --locked
-cargo fetch --manifest-path "$sdk/Cargo.toml" --locked
-cargo fetch --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort
-python3 "$sdk/tools/build-app.py" \
-  --manifest-path "$PWD/Cargo.toml" --out-dir "$run/artifacts" \
-  --name "$example" --offline --locked >"$run/build.log" 2>&1
+cargo install --locked cdk-rsx-cli
+cdk-rsx new counter-app
+cd counter-app
+cdk-rsx build
 ```
 
-Install the prepared `$run/artifacts/$example.wasm`. Keep the generated
-`.wire.ts`, runtime and codec files together when using its client. Keep the
-application lock and the prepared artifact's build receipts for a release
-you intend to upgrade. A snapshot failure names the first changed, added, or
-removed input. Use `--generated-dir` for generated files that need to live in
-the application directory.
-For an app entering production, use the resolved packages and toolchain
-that you intend to support for upgrades. Treat a checkout build and a
-registry build as distinct baselines until the exact pair is qualified.
+The builder uses the SDK's pinned Rust nightly and Rust standard-library
+sources. The first build can fetch dependencies and create the app's lockfile.
+If you change dependencies after creating the lockfile, run `cdk-rsx lock`
+and review the lockfile diff before building. The command uses the same
+pinned Cargo as the builder.
+This also applies after `skills sync` creates the initial lockfile.
+Use `cdk-rsx build --offline --locked` once the compiler and dependencies are
+cached. Keep wasm64 as the default. Select `--wasm-target wasm32-unknown-unknown`
+for an app that uses that target. From a workspace, use `--package` to select the
+canister and pass the same features you intend to deploy.
 
-## Build a supported KEEP candidate
-
-For the simplest rehearsal, build V1 and V2 at the same real paths for the
-app, SDK, compiler sources, Cargo home, and Cargo target. Use a fresh artifact
-directory for each version and preserve the original V1 receipts and client.
-Build path changes can change the compiler class through path remapping even
-when app source, crate versions, and Wire schema match.
-Use the installed lockfile's SDK dependency versions and the matching tools
-bundle for an app-only release. KEEP across different published SDK package
-sets needs its own qualification, including for a version-only SDK bump.
-
-Before editing V1, verify and load its original artifact while its source is
-still at the build path. Copy that verified application tree to a frozen
-directory and retain the verified manifest SHA-256 with the installed
-baseline. On a later run, use the bundled loader with the original artifact
-stem and the saved source copy.
-
-```js
-const v1 = await loadGeneratedArtifact(v1Stem, {requireCompletion: true});
-// Save v1.manifestSha256 with the baseline before preparing V2.
-const original = await loadGeneratedArtifact(v1Stem, {
-  frozenApp: {sourceRoot: frozenV1Directory, manifestSha256: savedV1ManifestSha256},
-});
-```
-
-The frozen source directory mirrors the directory that held V1's Cargo
-manifest. The loader verifies its files using the original manifest and
-completion marker. All other inputs and outputs still verify at their
-recorded paths. Use the default live-source check on the current candidate.
-
-Use the original build manifests to check the target and effective compiler
-policies before KEEP.
-
-```sh
-python3 "$sdk/tools/qualify-compat.py" preflight \
-  --baseline /build/v1/app.manifest.json --candidate /build/v2/app.manifest.json
-```
-
-A changed compiler class requires qualification of the exact pair. If the
-classes match, check the declared predecessor and rehearse a populated
-upgrade. Keep the referenced artifacts in their original build directories.
-
-Use the generated controller switch to hold new dispatch during the KEEP
-rehearsal and check that dispatch resumes after a successful restore.
-[Pause outgoing dispatch for KEEP](dispatch.md)
-
-The public PocketIC server exits after 60 idle seconds by default. A local
-runner that holds the populated V1 while building V2 can pass
-`createSession({binary, idleTtlSeconds: 600, subnets: 1})` to the bundled
-session helper. Choose a duration that covers the candidate build. The
-option sets the server idle lifetime in wall-clock seconds. Replica time
-and request processing limits keep their own settings.
+The default output directory is `artifacts/`. Install the prepared `<app>.wasm`
+and keep its manifest, checksums, and generated IC Wire bindings, runtime, and
+codec together. Keep growing logs and build caches outside the application
+source snapshot. If the builder reports an input change, inspect the first
+changed path and retry with frozen inputs. Use `--generated-dir` for generated
+trees within the app.
 
 ## Try the generated client locally
 
-On Linux x86-64, download the pinned public PocketIC build and prepare the
-host runner beside the application. Keep the extracted SDK available as a
-shared read-only directory after compiler setup.
+Choose a PocketIC executable that runs on your host and works with the test
+client. The [PocketIC 16.1.0 release](https://github.com/dfinity/pocketic/releases/tag/16.1.0)
+has builds for Linux and macOS on x86-64 and ARM64. Set `POCKET_IC_BIN` to its
+absolute path. If your Linux PocketIC or profiler build needs a custom
+shared-library search path, set `POCKET_IC_LIBRARY_PATH` for the local runner.
+From the generated app, follow its README to run the KEEP rehearsal.
+The Quickstart scenario uses the generated constructor and client to populate
+the counter on a local canister, check refusals, and verify retained state
+and a fresh write.
 
-```sh
-pin="$sdk/tools/pocketic-quickstart/consumer-pocketic.json"
-url="$(node -p 'require(process.argv[1]).url' "$pin")"
-curl -fsSL "$url" -o "$run/pocket-ic.gz"
-gzip -dc "$run/pocket-ic.gz" > "$run/pocket-ic"
-chmod +x "$run/pocket-ic"
-export POCKET_IC_BIN="$run/pocket-ic"
-host="$run/pocketic-quickstart"
-cp -R "$sdk/tools/pocketic-quickstart" "$host"
-npm ci --ignore-scripts --prefix "$host"
-```
-
-For Quickstart, run the installed demo from the application directory. The
-runner checks the PocketIC executable hash, installs the prepared Wasm, and
-uses the generated client to check retained scores and fresh writes after KEEP.
-
-```sh
-node "$host/packaged-quickstart.mjs" \
-  --packaged="$run/artifacts/quickstart" \
-  --pocket-ic="$POCKET_IC_BIN" --result="$run/quickstart-result.json"
-```
-
-The bundled generated-artifact loader returns a constructor codec. The
-Hylix Quickstart's unit constructor takes `constructor.encode([null])`.
-The Nyxus Quickstart takes one `(u64, u32)` value in the argument tuple,
-so its runner encodes `constructor.encode([[1n, 23]])`.
-[Wire client value shapes and decoded record assertions](../../cdk-rsx-wire/docs/guide.md#calls-clients-and-artifacts)
+When writing your own test, use the generated constructor codec even for a
+unit constructor. A constructor taking a Rust `(u64, u32)` tuple has one
+argument slot, so a client can encode it with `constructor.encode([[1n, 23]])`.
+For a unit constructor, use `constructor.encode([null])`.
+[Wire client value shapes](../../cdk-rsx-wire/docs/guide.md#calls-clients-and-artifacts)
 
 For an install or upgrade on ICP, use the [ICP CLI deployment guide](deployment.md).
 
-## Runnable examples
+## Build a supported KEEP candidate
 
-Set `example` to the matching directory name in the build command. Each
-example's README in the tools bundle shows its generated client and installed
-checks.
+Freeze and populate the installed baseline before modifying its supported
+contracts. Retain the prepared Wasm, source and build receipts, lockfile, and
+original generated client. Open its original artifact directory for preflight.
+[Application phases and retained contracts](../../../../docs/evolution.md)
 
-| Directory in the tools bundle | What it exercises |
-| --- | --- |
-| `examples/quickstart` | Nyxus scoped access, a non-unit Wire constructor, and original-client KEEP. The Wire evolution variants exercise old clients against populated replies. |
-| `examples/hylix-quickstart` | One stable-memory provider, a private Hylix owner, and reopening retained state during KEEP. |
-| `examples/rrt-chat` | A shared Reactor scheduler, Rechain reducers, and a generated Takt workflow. Rehearse drained KEEP or keep an accepted reply with `addressed-keep` variants. |
-| `examples/ashroot-mixed` | Hylix and Minima tables sharing one stable-memory provider. Rehearse same-image KEEP, Reindex, and Recode. Start with `--features mixed`. |
-| `examples/reactor-peer` | Two canisters exchanging deliveries through standalone Reactor and rehearsing drained KEEP. |
-| `examples/takt-pending` | A generated workflow retaining pending work through KEEP. Build V2 with `--features revision2`. |
-| `examples/rechain-archive-reader` | Certified history, a durable archive reader checkpoint, and an old client reading mixed history. Build V2 with `--features evolution-v2`. |
-| `examples/engine-composition-probe` | Run the package-scoped KEEP qualifier with two SDK releases, native invariants, installed checks, and rollback controls. |
+For an app-only release, build the candidate with the same locked SDK
+packages, toolchain, target, and real paths used for the app, Cargo home,
+Cargo target, and Rust sources. Use a fresh artifact directory for each
+build, for example `--out-dir artifacts-v2`. Path remapping can change the
+compiler class even when the SDK versions and app source match.
+Keep the exact CLI executable used for the supported baseline. The CLI's
+build compiler and profile contribute to its recipe.
+
+```sh
+cdk-rsx upgrade preflight \
+  --baseline /build/v1/app.manifest.json \
+  --candidate /build/v2/app.manifest.json
+```
+
+A different target requires a candidate built for the installed target. A
+changed compiler class requires qualification of the exact pair. When the
+classes match, check any declared predecessor and rehearse a populated
+upgrade. Verify supported old-client reads, fresh writes, and rollback on a
+rejected upgrade. Keep original artifacts at their recorded paths. Changing
+the locked SDK package set or switching build tools can change the build
+identity. Qualify that transition before deploying it to production.
+[Build compatibility](../../../../docs/compatibility.md)
+
+Use the installed app's dispatch switch to hold new calls during the KEEP
+rehearsal. Check whether outstanding work can be kept and verify that
+successful restore resumes dispatch. [Pause outgoing dispatch for KEEP](dispatch.md)
+
+### Rehearse locally with an app scenario
+
+Keep the completed artifact directories at their recorded paths. Install
+`@dfinity/pic` and `@icp-sdk/core` beside your scenario, using the versions
+in the generated Quickstart's test lockfile. Pass the original V1 and each
+successor in upgrade order:
+
+```sh
+POCKET_IC_BIN=/absolute/path/to/pocket-ic cdk-rsx upgrade rehearse \
+  --baseline /build/v1/app.manifest.json \
+  --candidate /build/v2/app.manifest.json \
+  --scenario test/rehearse.mjs --output /build/v2/rehearsal.json
+```
+
+The runner starts an isolated PocketIC instance, verifies artifacts, and
+checks the installed module. In your scenario export:
+
+- `seed({ baseline, call })` to populate V1 and return expected app state.
+- `verify({ baseline, previous, current, step, state, call })` to check
+  state and fresh writes after each upgrade. Use
+  `call(image, method, ...args)` to select the original or successor
+  generated client. Each image supplies `wire`, `descriptor`, and the
+  matching `createPayloadCodec` for payloads encoded inside replies.
+- `args({ image, step })` when the constructor is non-unit. Return the
+  full Wire argument tuple. Step zero is the first install.
+
+For a rejection test, pass one candidate and `--expect-rejection 'trap text'`.
+Export `rollback({ baseline, state, call })` to check the original app state
+and make a fresh write. The runner compares the installed module and stable
+memory across the rejected upgrade. It can verify the saved V1 artifacts after
+the app's source changes.
+
+The same context supplies `callAs(sender, image, method, ...args)` for access
+checks and `pic`, `canisterId`, and the controller `sender` for direct local
+PocketIC calls.
 
 ## Install skills in the application
 
-Open a terminal in the application directory and select the skill for the work
-you do in that project. For Codex, install it from the bundle with GitHub CLI.
-Replace the example skill name with one from the table.
+After building or fetching the app's locked dependencies, install a skill
+from the app directory. The CLI selects the skill from the resolved
+SDK packages and writes it into the project's Codex or Claude skill directory.
+Choose `--agent codex` or `--agent claude`.
 
 ```sh
-gh skill install "$sdk/crates/cdk-rsx/skills" cdk-rsx-app-create \
-  --from-local --agent codex --scope project
+cdk-rsx skills sync --agent codex
+cdk-rsx skills install cdk-rsx-app-create --agent codex
 ```
 
-For a manual install, copy the selected directory from `crates/cdk-rsx/skills/`
-in the bundle into `.agents/skills/`. Use `.claude/skills/` for Claude Code, or
-your agent's documented project skill directory. Open an agent session in
-the app so it can discover the files. The facade package also carries the
-skill sources under `skills/`.
+Run `sync` again after changing the lockfile or enabled features. It selects
+the app lifecycle skills and the matching Ashroot, Rechain, and Takt skills
+when the selected canister uses those crates. Choose the canister with
+`--package` in a workspace and pass the same features as its build. Sync tracks
+the source version and file hashes of each managed skill and reports local
+edits for review.
 
 | Skill | When to use it |
 | --- | --- |
-| `cdk-rsx-app-create` | Start a new canister and prove a feature with its generated client. |
-| [`cdk-rsx-app-build`](../skills/cdk-rsx-app-build/SKILL.md) | Build prepared Wasm and generate matching Wire clients. |
-| [`cdk-rsx-app-test`](../skills/cdk-rsx-app-test/SKILL.md) | Run local PocketIC tests with the prepared Wasm and generated Wire client. |
-| [`cdk-rsx-app-deploy`](../skills/cdk-rsx-app-deploy/SKILL.md) | Install or upgrade a canister using ICP CLI. |
+| `cdk-rsx-app-create` | Start a canister and prove a feature through its generated client. |
+| `cdk-rsx-app-build` | Build prepared Wasm and generate matching Wire clients. |
+| `cdk-rsx-app-test` | Run local PocketIC tests with the prepared Wasm and generated client. |
+| `cdk-rsx-app-deploy` | Install or upgrade a canister using ICP CLI. |
 | `cdk-rsx-app-evolution` | Change an existing app or plan its first production release. |
 | `cdk-rsx-takt-evolution` | Change a workflow definition while preserving admitted executions. |
-| `cdk-rsx-rechain-evolution` | Add history actions or payload fields for independently upgraded readers. |
-| [`cdk-rsx-profile`](../skills/cdk-rsx-profile/SKILL.md) | Capture and compare local execution costs with the [RSX profiler](profiling.md). |
+| `cdk-rsx-rechain-evolution` | Add history actions or fields for independently upgraded readers. |
+| `cdk-rsx-ashroot-evolution` | Rehearse evolving tables, indexes, and relationships on a populated canister. |
+| `cdk-rsx-profile` | Capture and compare local execution costs with the [RSX profiler](profiling.md). |
 
 ## Find the source and guides for the resolved version
 
-After fetching dependencies, run `cargo metadata --locked --format-version 1`
-in the app. Follow its `resolve` graph to the selected package and open the
-directory containing that package's `manifest_path`. That directory holds
-`src/`, the README, and the crate's included guides. This works with registry,
-workspace, and vendored dependencies. Before resolving the app, use the same
-relative files under `crates/` in the matching SDK bundle. Crypto and
-compression packages are grouped under their library directories there.
-Open `docs/README.md` at the bundle root for offline links to shared guides,
-including the evolution guide. Links from a crate guide to files outside its
-package point to the exact repository commit recorded in `SDK-SOURCE.json`.
-Use the bundle's `examples/` for the runnable source and README for each example.
+Run `cdk-rsx docs PACKAGE` from the application directory after fetching its
+locked dependencies. It prints the absolute path of the resolved package's
+README. To locate another file, supply its relative path within that crate.
+Use `PACKAGE@VERSION` to select among resolved versions of the same name.
+The crate directory also holds its shipped source files.
+
+```sh
+cdk-rsx docs cdk-rsx docs/consumer.md
+cdk-rsx docs cdk-rsx-store docs/authoring.md
+```
 
 | Task | Package | File |
 | --- | --- | --- |
@@ -200,9 +184,34 @@ Use the bundle's `examples/` for the runnable source and README for each example
 | Bound public and peer calls | `cdk-rsx-wire` | `docs/guide.md` |
 | Add Wire fields or cases | `cdk-rsx-wire` | `docs/evolution.md` |
 | Evolve tables and indexes | `cdk-rsx-ashroot` | `docs/authoring.md` |
-| Select retained heap, encoded stable records, or fixed-width stable collections | `cdk-rsx-engine-nyxus`, `cdk-rsx-engine-hylix`, `cdk-rsx-engine-minima` | `README.md` in each engine |
+| Select retained heap, encoded stable records, or fixed-width stable collections | `cdk-rsx-engine-nyxus`, `cdk-rsx-engine-hylix`, `cdk-rsx-engine-minima` | `README.md` |
 | Author exact graph operations | `cdk-rsx-graph` | `docs/guide.md` |
 | Start Reactor and send a typed request | `cdk-rsx-reactor` | `README.md` |
 | Author or evolve a workflow | `cdk-rsx-takt` | `docs/authoring.md`, `docs/evolution.md` |
 | Record and evolve history | `cdk-rsx-rechain` | `README.md`, `docs/history-evolution.md` |
 | Serve certified HTTP and Rechain history | `cdk-rsx-rechain` | `docs/composed-http-certification.md` |
+
+## Runnable examples
+
+Create any of these examples with the installed CLI and follow the generated
+README. Each includes an installed test driven by its generated IC Wire client.
+
+| Command | What it exercises |
+| --- | --- |
+| `cdk-rsx new counter-app` | Typed root, scoped Nyxus access, and a first PocketIC test |
+| `cdk-rsx new ashroot-demo --example ashroot` | Mixed-engine tables, Reindex, Recode, and rollback on a rejected migration |
+| `cdk-rsx new permit-demo --example takt` | Generated workflow, bounded admission, and retained workflow decisions |
+| `cdk-rsx new notices-demo --example rechain` | Shared Reactor startup, retained public history, and generated-client reads |
+
+For larger examples, see the [SDK's integration fixtures](../../../../tests/README.md).
+
+| Fixture | What it exercises |
+| --- | --- |
+| [Quickstart](../../../../tests/canisters/quickstart/README.md) | A non-unit Wire constructor, scoped Nyxus access, and original-client Wire evolution |
+| [Hylix Quickstart](../../../../tests/canisters/hylix-quickstart/README.md) | One stable-memory provider, a private Hylix owner, and KEEP |
+| [Chat](../../../../tests/canisters/rrt-chat/README.md) | A shared Reactor scheduler, Rechain reducers, and generated Takt with queued-reply KEEP |
+| [Ashroot](../../../../tests/canisters/ashroot-probe/README.md) | Mixed-engine tables, KEEP, Reindex, and Recode |
+| [Reactor peer](../../../../tests/canisters/rrt-callback-probe/README.md) | Standalone Reactor delivery and drained KEEP |
+| [Pending Takt](../../../../tests/canisters/rrt-pending-local-probe/README.md) | KEEP with pending workflow work |
+| [Rechain archive reader](../../../../tests/canisters/rechain-archive-reader-probe/README.md) | Certified history, a retained archive checkpoint, and mixed-history reads by an old client |
+| [SDK KEEP qualification](../../../../tests/canisters/engine-composition-probe/README.md) | Package-scoped qualification with native, actual IC, and rollback controls |

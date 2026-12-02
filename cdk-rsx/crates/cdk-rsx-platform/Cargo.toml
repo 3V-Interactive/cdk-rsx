@@ -12,5 +12,5 @@ license-file.workspace = true
 page-profile = ["cdk-rsx-page-profile/markers"]
 
 [dependencies]
-cdk-rsx-page-profile = { version = "=0.1.0", path = "../cdk-rsx-page-profile" }
-cdk-rsx-source-policy = { version = "=0.1.0", path = "../cdk-rsx-source-policy" }
+cdk-rsx-page-profile = { version = "=0.1.1", path = "../cdk-rsx-page-profile" }
+cdk-rsx-source-policy = { version = "=0.1.1", path = "../cdk-rsx-source-policy" }

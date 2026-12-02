@@ -98,11 +98,9 @@ fn main() {
         .expect("compiler library directory")
         .map(|entry| entry.unwrap().path())
         .filter(|path| {
-            path.file_name()
-                .unwrap()
-                .to_string_lossy()
-                .starts_with("librustc_driver-")
-                && path.extension().is_some_and(|ext| ext == "so")
+            // This build script runs on the compiler host, even for Wasm.
+            let name = path.file_name().unwrap().to_string_lossy();
+            name.starts_with("librustc_driver-") && name.ends_with(env::consts::DLL_SUFFIX)
         })
         .collect();
     drivers.sort();
@@ -112,8 +110,8 @@ fn main() {
         "ABI qualification requires one exact compiler driver"
     );
     file(&mut hash, "rustc-driver", &drivers[0]);
-    // The pinned driver dynamically loads LLVM. Qualify that backend too,
-    // including its linker script; paths themselves never enter the class.
+    // Include the pinned LLVM shared library and any accompanying linker
+    // script. Paths themselves never enter the class.
     let mut backends: Vec<_> = fs::read_dir(sysroot.join("lib"))
         .unwrap()
         .map(|entry| entry.unwrap().path())

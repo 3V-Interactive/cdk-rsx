@@ -9,11 +9,11 @@ admitted. [Takt KEEP authoring](../../../cdk-rsx/crates/cdk-rsx-takt/docs/evolut
 
 ## Run from a release
 
-Use the [release build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart)
+Use the [release build](../../../docs/building.md#build-from-an-extracted-tools-bundle)
 with `example=takt-pending` and the default features for the simulated production
 V1. Build the `revision2` candidate from the same application directory and
 keep the original V1 artifact and client. Use the
-[local host setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally)
+[local host setup](../../../docs/building.md#prepare-a-tools-bundle-host-runner)
 to set `host` and `POCKET_IC_BIN`.
 
 ```sh

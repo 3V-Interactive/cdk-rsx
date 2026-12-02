@@ -5,10 +5,8 @@ description: Profile and optimize CDK RSX canisters in local PocketIC with rsx-p
 
 # Profile a CDK RSX application
 
-Read `docs/profiling.md` in the `cdk-rsx` package for the profiler download,
-source build, and capture commands. In an app, locate the package using
-`manifest_path` from `cargo metadata --locked --format-version 1`. In a release
-bundle it is under `crates/cdk-rsx/`.
+Use `cdk-rsx docs cdk-rsx docs/profiling.md` to find the profiler download,
+source build, and capture commands.
 
 1. Define the cost you want to explain and the app result that must stay
    correct. Build and install the exact prepared Wasm locally. Populate state
@@ -26,7 +24,7 @@ bundle it is under `crates/cdk-rsx/`.
 4. Read the capture summary first. Check coverage, drops, truncation, and
    whether callbacks or timers fell outside the window. Save raw evidence
    locally. Attribute hot code with the exact installed Wasm and the canonical
-   builder's `--debug-artifacts` output. See **Rank charges and resolve source**
+   `cdk-rsx build --debug-artifacts` output. See **Rank charges and resolve source**
    in the linked SDK measurement guide.
 5. Change one measured cause and replay the baseline and candidate against
    equivalent populated state, workload, limits, and observer settings. Check

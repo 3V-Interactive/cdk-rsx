@@ -12,9 +12,7 @@ Direct Wire-client tests also need the generated runtime. Use a current
 canonical build's host tool to prepare it first:
 
 ```sh
-python3 cdk-rsx/tools/wire_runtime.py \
-  --wasm-tool /absolute/current-artifacts/app.wasm-tool \
-  --out-dir tests/pocketic/.generated
+/absolute/current-artifacts/app.wasm-tool wire-runtime-js tests/pocketic/.generated
 npm --prefix tests/pocketic test
 ```
 
@@ -31,6 +29,9 @@ state; an explicitly selected server and its viewer remain owned by the caller.
 `RRT_PIC_SERVER_URL` selects an existing server; `RRT_PIC_STATE_DIR` overrides
 the temporary-state directory. Otherwise factory sessions use
 `tests/tmp/pocketic-state` and callers may supply `stateDirectory` explicitly.
+For a custom local Linux binary that needs extra shared libraries, set
+`POCKET_IC_LIBRARY_PATH`. Matched RRT benchmarks use their executable's
+qualified loader configuration.
 Keep the state root short because PocketIC creates Unix sockets beneath it.
 Results can live in a separate, deeper directory. Instance creation failures
 from a locally launched server report its state directory and recent stderr.
@@ -96,9 +97,9 @@ compiler, then runs native SDK and qualification-tool tests. The
 records the suite, exact artifacts and limits; the synthetic approval stays out
 of the product's registry.
 
-Check prepared wasm64 and the matching generated TypeScript client with the
-qualified PocketIC binary. Pass the canonical artifact stem and a fresh
-result file. [Packaged Quickstart runner](packaged-quickstart.mjs)
+Check prepared wasm64 and the matching generated TypeScript client with a
+compatible local PocketIC executable. Pass the canonical artifact stem and a
+fresh result file. [Packaged Quickstart runner](packaged-quickstart.mjs)
 
 ```sh
 node tests/pocketic/packaged-quickstart.mjs \
@@ -113,6 +114,25 @@ and `--expect-cross-keep=admit` or `--expect-cross-keep=reject`. A rejected
 upgrade must preserve the original module hash, scores, and future writes.
 Use the artifact receipts from the package-resolution rehearsal to identify
 the tested dependency closure.
+
+## Reuse a frozen app in a KEEP rehearsal
+
+Load the original prepared artifact while its source is at the recorded build
+path. Save the verified manifest SHA-256 and freeze the application tree.
+When the same build path holds the new app, load the old client with the
+frozen tree and original receipt. Use the live-source check for the candidate.
+
+```js
+const v1 = await loadGeneratedArtifact(v1Stem, {requireCompletion: true});
+const original = await loadGeneratedArtifact(v1Stem, {
+  frozenApp: {sourceRoot: frozenV1Directory, manifestSha256: v1.manifestSha256},
+});
+```
+
+The frozen tree mirrors the directory that held the original Cargo manifest.
+Keep the other inputs and output files at their recorded paths. When building
+between installed calls, set the local session's `idleTtlSeconds` to cover
+the build. This wall-clock setting has no effect on replica time.
 
 Factory orchestration and benchmark runners import these helpers and
 [wire-client.mjs](wire-client.mjs), the PocketIC transport adapter for generated

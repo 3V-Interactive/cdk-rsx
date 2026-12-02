@@ -145,16 +145,24 @@ observations and canister instruction charges in their own units.
 
 ## Attribute and optimize
 
-Use the complete execution totals first. Use the canonical builder's
-`--debug-artifacts` output and the SDK symbolizer to resolve the expensive
-operations to source. Change one measured cause, then repeat the same workload
+Use the complete execution totals first. Build with `--debug-artifacts` and
+`--archive-sources` before capturing when you need exact source snippets.
+Keep the completed artifact directory and the exported trace together. Make
+`llvm-symbolizer`, `llvm-readobj`, and either `c++filt` or `llvm-cxxfilt`
+available on `PATH`.
+
+```sh
+cdk-rsx profile symbolize \
+  --artifact /absolute/path/to/app.manifest.json \
+  --trace /absolute/path/to/trace.json.gz \
+  --output /absolute/path/to/source-profile.json
+```
+
+Change one measured cause, then repeat the same workload
 from equivalent state. Verify outputs and completed work and compare
 instructions, latency, and memory. Repeat the ordinary workload to check any
 timing change observed in a detailed capture.
 [Measurement and source attribution](../../../../docs/profiling.md#rank-charges-and-resolve-source)
 
-The SDK tools bundle also carries the measurement guide at `docs/profiling.md`
-relative to the bundle root.
-
 Install the [`cdk-rsx-profile` skill](../skills/cdk-rsx-profile/SKILL.md) into
-your app from the [SDK skill bundle](consumer.md#install-skills-in-the-application).
+your app from the [resolved SDK crate](consumer.md#install-skills-in-the-application).

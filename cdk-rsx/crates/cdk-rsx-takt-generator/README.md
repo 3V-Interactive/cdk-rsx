@@ -21,7 +21,8 @@ Registration resolves relative JSON modules in the inferred Rust workflow scope;
 In the workflow module, `cdk_rsx_takt::workflow!("local")` includes the generated
 definition from `OUT_DIR`.
 
-The `takt-gen` CLI provides `check DOCUMENT.takt.json`,
+In an app, use `cdk-rsx takt` to select the generator from the locked
+build dependency. The underlying `takt-gen` binary provides `check DOCUMENT.takt.json`,
 `check-project --manifest-path Cargo.toml [-- CARGO-CHECK-ARGS...]`, and
 `scaffold DOCUMENT.takt.json [--scope crate::workflows::name]`. Project checking
 compiles Rust and maps generated errors to JSON; scaffolding preserves existing

@@ -7,9 +7,11 @@ before the original prepared plan is committed. A failure after persistent
 mutation traps so IC rollback covers history, reducers and synchronous listener.
 No Store view crosses an await. Services are transient, nonowning bindings.
 
-The tools bundle includes `examples/rrt-chat`. It binds a synchronous reducer
-and starts Rechain on the shared Reactor scheduler.
-[Chat example](../../../tests/canisters/rrt-chat/README.md)
+Generate a standalone road closure register with `cdk-rsx new road-closures
+--example rechain`. Its README walks through a local KEEP rehearsal with
+populated history and a second run with a tagged payload addition. The
+starter includes the shared Reactor lifecycle, a synchronous reducer, and
+generated readers for the original record bytes.
 
 ## Record and read hooks
 

@@ -8,6 +8,12 @@ that covers the extensions you intend to support from the first public release.
 A change to the commitment or disclosure contract needs its own explicit
 cutover. [Record and read hooks](../README.md#record-and-read-hooks)
 
+To try a tagged addition on a standalone prototype, run
+`cdk-rsx new road-closures --example rechain` and follow its README.
+The PocketIC scenario populates V1, rehearses KEEP and reads the same
+history through both generated clients. For archive and projection changes,
+use the rehearsal below.
+
 ## Put evolving data inside a stable envelope
 
 Give each public action a stable kind ID. Store a bounded envelope containing
@@ -24,7 +30,10 @@ those limits. [Record hook](../src/lib.rs#L30)
 `Reader::apply` can use the envelope as its fixed decoded type. A closed action
 enum in that position will reject a new case. Register per-kind DTOs through
 `cdk_rsx::interface::PayloadType` and `wire::evolve::schema_for` when generated
-clients should decode payloads that are carried as bytes. [Reader entry point](../src/reader/mod.rs#L526)
+clients should decode payloads that are carried as bytes. Run
+`cdk-rsx docs cdk-rsx-wire docs/guide.md` and use the exact package key from
+**Payloads outside typed methods**. The descriptor selects registrations by
+package name, version and manifest directory. [Reader entry point](../src/reader/mod.rs#L526)
 
 ## Define what each projection can skip
 

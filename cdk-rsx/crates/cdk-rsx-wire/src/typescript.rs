@@ -354,15 +354,12 @@ fn method_response(method: &Value) -> Result<&Value, GenerationError> {
     }
 }
 
-/// Generate paired public method codecs; payloads never acquire an IW envelope.
-/// Upstream validates structural schemas/budgets and emits all bulk diagnostics.
-pub fn generate_method_registry(
+fn method_schema_registry(
     types: &BTreeMap<String, Value>,
     methods: &[Value],
-    runtime_module: &str,
-    acknowledgements: &BTreeMap<String, String>,
-    diagnostics: impl FnOnce(BulkLintReport),
-) -> Result<String, GenerationError> {
+    mut label: impl FnMut(&BTreeMap<String, Value>, &str, &str) -> String,
+    mut prepare_root: impl FnMut(&mut Value),
+) -> Result<(ValidatedRegistry, Vec<String>), GenerationError> {
     let mut work = WORK;
     let mut lowered = lower_types(types, &mut work)?;
     for method in methods {
@@ -378,20 +375,41 @@ pub fn generate_method_registry(
         }
     }
     let mut labels = Vec::new();
-    let mut next = 0;
     for method in methods {
+        let name = text(method, "name")?;
         for side in ["request", "response"] {
             admit_payload_limits(
                 &method[format!("{side}Bytes")],
                 &method[format!("{side}Nodes")],
                 &method[format!("{side}Depth")],
             )?;
-            let label = payload_label(&lowered, &mut next);
-            lowered.insert(label.clone(), lower(&method[side], types, &mut work, 0)?);
+            let label = label(&lowered, name, side);
+            let mut root = lower(&method[side], types, &mut work, 0)?;
+            prepare_root(&mut root);
+            lowered.insert(label.clone(), root);
             labels.push(label);
         }
     }
     let registry = ValidatedRegistry::from_metadata(&lowered, SchemaLimits::default())?;
+    Ok((registry, labels))
+}
+
+/// Generate paired public method codecs; payloads never acquire an IW envelope.
+/// Upstream validates structural schemas/budgets and emits all bulk diagnostics.
+pub fn generate_method_registry(
+    types: &BTreeMap<String, Value>,
+    methods: &[Value],
+    runtime_module: &str,
+    acknowledgements: &BTreeMap<String, String>,
+    diagnostics: impl FnOnce(BulkLintReport),
+) -> Result<String, GenerationError> {
+    let mut next = 0;
+    let (registry, labels) = method_schema_registry(
+        types,
+        methods,
+        |lowered, _, _| payload_label(lowered, &mut next),
+        |_| (),
+    )?;
     let (mut output, mut work) = source(types, runtime_module, "createMethodCodec")?;
     for method in methods {
         let name = text(method, "name")?;
@@ -410,6 +428,113 @@ pub fn generate_method_registry(
         diagnostics(lint(&registry, labels, "/payloads", acknowledgements)?);
     }
     Ok(output)
+}
+
+/// Export IC Wire's admitted structural payload manifests together with SDK
+/// modes, allocation bounds and the original SDK value projections.
+#[cfg(feature = "api-manifest")]
+pub fn api_manifests(
+    types: &BTreeMap<String, Value>,
+    methods: &[Value],
+) -> Result<BTreeMap<String, Value>, GenerationError> {
+    use ic_wire::typescript::{Method, PayloadLimits};
+    use std::collections::BTreeSet;
+
+    let (registry, labels) = method_schema_registry(
+        types,
+        methods,
+        |lowered, name, side| {
+            let mut label = format!("SdkManifest_{side}_{name}");
+            while lowered.contains_key(&label) {
+                label.push('_');
+            }
+            label
+        },
+        |root| {
+            // This exporter also admits framed methods for upstream's
+            // generated Rust API. Treat the SDK's already-checked raw roots
+            // as explicit metadata, then restore their projection flags.
+            root.as_object_mut().unwrap().remove("projected");
+        },
+    )?;
+    let names: BTreeSet<_> = types
+        .keys()
+        .chain(&labels)
+        .map(String::as_str)
+        .chain(
+            methods
+                .iter()
+                .map(|method| method["name"].as_str().unwrap()),
+        )
+        .collect();
+    let exports: Vec<_> = (0..methods.len())
+        .map(|index| {
+            let mut export = format!("SdkManifestExport{index}");
+            while names.contains(export.as_str()) {
+                export.push('_');
+            }
+            export
+        })
+        .collect();
+    let endpoints = methods
+        .iter()
+        .zip(labels.chunks_exact(2))
+        .enumerate()
+        .map(|(index, (method, roots))| {
+            method_response(method)?;
+            let name = text(method, "name")?;
+            let limits = |side: &str| PayloadLimits {
+                bytes: method[format!("{side}Bytes")].as_u64().unwrap(),
+                nodes: method[format!("{side}Nodes")].as_u64().unwrap(),
+                depth: method[format!("{side}Depth")].as_u64().unwrap(),
+            };
+            Ok((
+                name,
+                Method {
+                    export: &exports[index],
+                    // The upstream exporter requires distinct identities.
+                    // The SDK dispatches by endpoint name and does not send IDs.
+                    id: index as u64,
+                    request: &roots[0],
+                    response: &roots[1],
+                    request_limits: limits("request"),
+                    response_limits: limits("response"),
+                },
+            ))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut exported = registry.api_manifests(&endpoints)?;
+    methods
+        .iter()
+        .map(|method| {
+            let name = text(method, "name")?;
+            let encoded = exported.remove(name).ok_or(GenerationError::Schema)?;
+            let mut manifest: Value =
+                serde_json::from_str(&encoded).map_err(|_| GenerationError::Schema)?;
+            let row = manifest.as_object_mut().ok_or(GenerationError::Schema)?;
+            for key in ["format", "endpoint", "export", "id"] {
+                row.remove(key);
+            }
+            row.insert("mode".into(), method["mode"].clone());
+            for side in ["request", "response"] {
+                let bytes = method[format!("{side}Bytes")].as_u64().unwrap();
+                let allocation = method[format!("{side}Allocation")]
+                    .as_u64()
+                    .filter(|value| *value >= bytes && *value < (1 << 53))
+                    .ok_or(GenerationError::Schema)?;
+                manifest[side]["allocation_limit"] = json!(allocation);
+                manifest[side]["sdk_schema"] = method[side].clone();
+                if method[side]["projected"] == true {
+                    let root = manifest[side]["root"]
+                        .as_str()
+                        .ok_or(GenerationError::Schema)?
+                        .to_owned();
+                    manifest["schemas"][root]["projected"] = json!(true);
+                }
+            }
+            Ok((name.into(), manifest))
+        })
+        .collect()
 }
 
 /// Generate standalone payload codecs with upstream's payload metadata shape.

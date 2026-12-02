@@ -217,8 +217,15 @@ def fake_tool(arguments, version):
     elif action == "wire-bindings":
         output = Path(arguments[2])
         output.write_text("// generated test bindings")
-        output.with_name(output.stem + ".runtime.mts").write_text("// SDK semantic adapter")
-        output.with_name(output.stem + ".codec.mts").write_text("// published upstream codec")
+        for part, content in (("runtime", "// SDK semantic adapter"),
+                              ("codec", "// published upstream codec")):
+            source = output.with_name(f"{output.stem}.{part}.mts")
+            source.write_text(content)
+            source.with_suffix(".mjs").write_text("// transformed fixture\n" + content)
+        path = root() / "sdk/bin/node"
+        print(json.dumps({"node": {"path": str(path), "version": "v24.11.1",
+                                   "bytes": path.stat().st_size,
+                                   "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}}))
     elif action == "check-wire":
         if json.loads(wasm.read_text())["methods"] != json.loads(Path(arguments[2]).read_text())["methods"]:
             raise ValueError("Wire methods/modes differ")
@@ -227,27 +234,9 @@ def fake_tool(arguments, version):
     return 0
 
 
-def fake_node_identity(executable=None):
-    path = root() / "sdk/bin/node"
-    return {"path": str(path), "version": "v24.11.1", "bytes": path.stat().st_size, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
-
-
-def fake_transform_runtime(sources, node):
-    if node != fake_node_identity():
-        raise ValueError("unexpected Node fixture identity")
-    outputs = []
-    for source in sources:
-        output = source.with_suffix(".mjs")
-        output.write_bytes(b"// transformed fixture\n" + source.read_bytes())
-        outputs.append(output)
-    return outputs
-
-
 def worker():
     cfg = config()
     builder.SDK = root() / "sdk"
-    builder.node_identity = fake_node_identity
-    builder.transform_wire_runtime = fake_transform_runtime
     original = builder.locked
     count = 0
 
@@ -314,7 +303,7 @@ class ConcurrencyTests(unittest.TestCase):
             (self.root / "sdk" / relative).write_bytes((builder.SDK / relative).read_bytes())
         (self.root / "sdk/Cargo.toml").write_text("[workspace]\n")
         (self.root / "sdk/Cargo.lock").write_text("version = 4\n")
-        for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh"):
+        for relative in ("tools/build-app.py", "tools/compatibility.py", "tools/env.sh"):
             path = self.root / "sdk" / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("fixture production helper: " + relative)

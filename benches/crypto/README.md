@@ -176,17 +176,16 @@ on this server. Profile module hashes identify the uncompressed canonical Wasm;
 the runner keeps these identities separate rather than confusing transport
 compression with a code change.
 
-With canonical debug artifacts, source resolution runs automatically using
-`llvm-symbolizer` on PATH and `cdk-rsx-wasm` from the configured SDK build
-environment or PATH. `--symbolize PATH` selects the LLVM binary.
-`--symbolize none` disables resolution. Missing sidecars or tools are recorded
-as unavailable, while the complete charge ledger remains usable. For a trace
-from a different machine, follow the [profiling guide](../../docs/profiling.md#rank-charges-and-resolve-source)
-to build a trusted local tool and resolve the trace.
+With canonical debug artifacts, set `CDK_RSX_CLI` to an absolute path to a
+trusted `cdk-rsx` executable outside the artifact directory. The host receipt
+records this CLI's path and SHA-256, and the runner checks it at each use.
+`--symbolize PATH` selects the LLVM binary, which otherwise comes from PATH.
+`--symbolize none` disables source resolution. Missing sidecars or tools are
+recorded as unavailable, while the complete charge ledger remains usable.
+For saved traces and LLVM prerequisites, see the [profiling guide](../../docs/profiling.md#rank-charges-and-resolve-source).
 
 ```sh
-python3 cdk-rsx/tools/wasm-symbolize.py \
-  --wasm-tool "$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/cdk-rsx-wasm" \
+"$CDK_RSX_CLI" profile symbolize \
   --artifact /absolute/crypto-bench.manifest.json \
   --trace /absolute/trace.json.gz --output /absolute/source-profile.json
 ```

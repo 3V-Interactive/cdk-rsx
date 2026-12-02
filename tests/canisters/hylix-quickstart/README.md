@@ -17,8 +17,8 @@ the generated Hylix binding within each actor frame.
 Follow the release build with `example=hylix-quickstart`. Set `POCKET_IC_BIN`
 and `host` using the bundled host setup. Run the installed example using the
 same `run` variable.
-[Release build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart) ·
-[Host setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally)
+[Release build](../../../docs/building.md#build-from-an-extracted-tools-bundle) ·
+[Host setup](../../../docs/building.md#prepare-a-tools-bundle-host-runner)
 
 ```sh
 node "$host/hylix-quickstart/run.mjs" \
@@ -39,7 +39,7 @@ From the repository root, use the canonical builder with `--manifest-path
 tests/Cargo.toml --package hylix-quickstart-canister`. Install the locked host
 dependencies under `tests/pocketic`, then invoke
 `tests/pocketic/hylix-quickstart/run.mjs` with the prepared artifact stem,
-the pinned PocketIC executable and a fresh result path.
+a compatible local PocketIC executable and a fresh result path.
 
 For owner conversion and rollback exercises, use the broader
 [Hylix lifecycle probe](../hylix-probe/README.md).

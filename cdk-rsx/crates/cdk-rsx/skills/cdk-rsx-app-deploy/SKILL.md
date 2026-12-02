@@ -5,9 +5,8 @@ description: Deploy a prepared CDK RSX Wasm with ICP CLI or apply an already qua
 
 # Deploy a CDK RSX canister
 
-Read `docs/deployment.md` in the resolved `cdk-rsx` package. Find it from
-`manifest_path` in `cargo metadata --locked --format-version 1` or under
-`crates/cdk-rsx/` in the matching tools bundle.
+Read the resolved package's deployment guide. Find it with
+`cdk-rsx docs cdk-rsx docs/deployment.md`.
 
 1. Identify the network, canister principal, controller identity, operation,
    and expected prepared Wasm hash. Before changing a live canister, obtain

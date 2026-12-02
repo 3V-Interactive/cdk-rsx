@@ -29,10 +29,11 @@ qualifier. The resulting evidence is provisional.
 
 Set `baseline_sdk` and `candidate_sdk` to the absolute bundle paths. Prepare
 private copies of the app and fetch both locked input sets into one Cargo
-home. Set `POCKET_IC_BIN` to the executable from the candidate bundle's
-[pinned PocketIC setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally).
-Keep the prepared app, SDK, archive, and host
-directories available through the replay and evidence verification.
+home. Set `POCKET_IC_BIN` to a
+[compatible local executable](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally).
+The qualification records the exact executable's SHA-256. Keep the executable
+and the prepared app, SDK, archive, and host directories available through
+the replay and evidence verification.
 
 ```sh
 baseline_sdk=/absolute/path/to/baseline-sdk

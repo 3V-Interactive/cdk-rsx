@@ -5,7 +5,7 @@ import {dirname, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {Principal} from '@icp-sdk/core/principal';
 import {callGenerated, loadGeneratedArtifact} from '../generated-artifact.mjs';
-import {createSession, pocketIcHashes} from '../session.mjs';
+import {createSession, pocketIcSha256} from '../session.mjs';
 
 const {values} = parseArgs({options: {
   artifact: {type: 'string'},
@@ -15,7 +15,7 @@ const {values} = parseArgs({options: {
 for (const name of ['artifact', 'pocket-ic', 'result']) {
   assert.ok(values[name], `Missing --${name}=...`);
 }
-assert.ok(!process.env.RRT_PIC_SERVER_URL, 'Use the pinned local PocketIC server');
+assert.ok(!process.env.RRT_PIC_SERVER_URL, 'Use a private local PocketIC session');
 const stem = resolve(values.artifact);
 const binary = resolve(values['pocket-ic']);
 const result = resolve(values.result);
@@ -24,9 +24,7 @@ await mkdir(dirname(result), {recursive: true});
 const output = await open(result, 'wx');
 const report = {status: 'FAIL'};
 try {
-  const {pin, sha256} = await pocketIcHashes(binary, {consumer: true});
-  report.pocketIcSha256 = sha256;
-  assert.equal(sha256, pin);
+  report.pocketIcSha256 = await pocketIcSha256(binary);
 
   const {manifest, filesChecked, wasm, wire, constructor} = await loadGeneratedArtifact(stem);
   report.artifact = {commit: manifest.commit, wasmSha256: manifest.wasmSha256, filesChecked};

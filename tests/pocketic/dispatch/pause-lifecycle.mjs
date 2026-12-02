@@ -4,18 +4,24 @@ import {join, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {Principal} from '@icp-sdk/core/principal';
 import {callGenerated, loadGeneratedArtifact} from '../generated-artifact.mjs';
-import {canisterStatus, createSession, pocketIcHashes, untilTick} from '../session.mjs';
+import {canisterStatus, createSession, pocketIcHashes, pocketIcSha256, untilTick} from '../session.mjs';
 
 const {values} = parseArgs({options: Object.fromEntries(
   [...['v1', 'v2', 'pocket-ic', 'output'].map(name => [name, {type: 'string'}]),
     ['consumer', {type: 'boolean'}]],
 )});
 for (const name of ['v1', 'v2', 'pocket-ic', 'output']) assert.ok(values[name], `Missing --${name}`);
-assert.ok(!process.env.RRT_PIC_SERVER_URL, 'Use a private pinned PocketIC instance');
+assert.ok(!process.env.RRT_PIC_SERVER_URL, 'Use a private local PocketIC instance');
 const output = resolve(values.output);
 const binary = resolve(values['pocket-ic']);
-const {pin, sha256} = await pocketIcHashes(binary, {consumer: values.consumer});
-assert.equal(sha256, pin, 'PocketIC binary must match a supported pin');
+let sha256;
+if (values.consumer) {
+  sha256 = await pocketIcSha256(binary);
+} else {
+  const hashes = await pocketIcHashes(binary);
+  assert.equal(hashes.sha256, hashes.pin, 'PocketIC binary must match the benchmark pin');
+  sha256 = hashes.sha256;
+}
 
 async function loadImage(stem) {
   const {manifestSha256, manifest, filesChecked, wasm, descriptor: iface, wire: client, constructor} =
@@ -35,7 +41,8 @@ const outside = Principal.anonymous();
 const remoteInput = (1n << 64n) - 1n;
 const callBytes = Uint8Array.of(188, 2, 0, 0, 0, 0, 0, 0);
 await mkdir(output);
-const session = await createSession({binary, subnets: 1, stateDirectory: '/tmp'});
+const session = await createSession({binary, subnets: 1, stateDirectory: '/tmp',
+  libraryPath: values.consumer ? process.env.POCKET_IC_LIBRARY_PATH : null});
 const {pic} = session;
 const started = performance.now();
 const checks = [];
@@ -190,7 +197,7 @@ try {
   assert.equal((await peer.state()).native_calls, 4n);
   assert.equal((await app.state()).pending, 0);
   pass('Successful Running KEEP sends the queued request once and consumes the known reply without another send.');
-  await writeResult({status: 'PASS', checks, snapshots, pocketIc: pin,
+  await writeResult({status: 'PASS', checks, snapshots, pocketIc: sha256,
     elapsedMs: Math.round(performance.now() - started), baseline: baseline.identity, successor: successor.identity});
 } catch (error) {
   await writeResult({status: 'FAIL', checks, snapshots, error: String(error)});

@@ -9,6 +9,4 @@ for app in quickstart shop async-probe; do
     --manifest-path "$factory_root/tests/canisters/$app/Cargo.toml" \
     --out-dir "$output" --name "$app" --offline --locked
 done
-python3 "$CDK_RSX_ROOT/tools/wire_runtime.py" \
-  --wasm-tool "$output/async-probe.wasm-tool" \
-  --out-dir "$factory_root/tests/pocketic/.generated"
+"$output/async-probe.wasm-tool" wire-runtime-js "$factory_root/tests/pocketic/.generated"

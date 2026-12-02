@@ -22,9 +22,8 @@ python3 cdk-rsx/tools/build-app.py \
   --debug-artifacts --archive-sources --offline --locked
 ```
 
-Use the existing locked `tests/pocketic` host package. Generate its generic
-runtime with `cdk-rsx/tools/wire_runtime.py` and an already built SDK Wasm
-tool as described in [the host guide](../../tests/pocketic/README.md). The runner
+Use the existing locked `tests/pocketic` host package and generate its generic
+Wire runtime as described in [the host guide](../../tests/pocketic/README.md). The runner
 reuses its Wire actor and the existing owned session, canonical artifact
 verifier, complete trace ledger and bounded profile helpers. It creates one
 server and instance and shuts down only its own server. Raw Cargo Wasm is not

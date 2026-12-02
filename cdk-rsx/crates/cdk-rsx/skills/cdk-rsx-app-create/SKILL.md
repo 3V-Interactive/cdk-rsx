@@ -9,15 +9,13 @@ Start in prototype mode. Choose one user journey, who can perform it, and an
 observable refusal. Start with one canister and add a peer for a distinct
 authority or delivery boundary.
 
-Read `docs/consumer.md` in the `cdk-rsx` package. In a release bundle it is
-under `crates/cdk-rsx/`. In an existing app, locate the package using
-`manifest_path` from `cargo metadata --locked --format-version 1`. In the SDK
-checkout it is under `cdk-rsx/crates/cdk-rsx/`.
+Use `cdk-rsx new PATH` for a new app. See **Runnable examples** in the
+consumer guide for the Ashroot, Takt, and Rechain starters. The generated
+README shows the first build and local test. In an existing app, use
+`cdk-rsx docs cdk-rsx docs/consumer.md` to find the resolved release's guide.
 
-1. Choose a typed-root starter under **Runnable examples** in the consumer
-   guide. Use Quickstart for Nyxus, Hylix Quickstart for stable-record owners,
-   or Chat for a shared Reactor scheduler with Rechain and Takt. In the Store
-   authoring guide, use **Declare the record** for the derive's direct
+1. Start from the generated typed root. In the Store authoring
+   guide, use **Declare the record** for the derive's direct
    dependencies and **Bind services once, borrow access per call** for read and write scopes.
    Follow the owner-folder conventions for versioned constructors and exact
    child slots. Use the smallest set of SDK components the feature needs.
@@ -28,7 +26,7 @@ checkout it is under `cdk-rsx/crates/cdk-rsx/`.
    simulation.
    See **Limits and owned values** in the Wire guide.
    For raw or typed guards, see Endpoint guards in the facade README.
-3. Build the prepared Wasm with the pinned tools. Install locally and use the
+3. Run `cdk-rsx build` and install the prepared Wasm locally. Use the
    generated client and its matching runtime to exercise the flow, the refusal,
    and retained readback. Seed realistic data that exercises the largest legal
    request and reply. Include full pages and populated optional fields when

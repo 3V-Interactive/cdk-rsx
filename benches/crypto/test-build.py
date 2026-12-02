@@ -190,7 +190,9 @@ else: raise SystemExit("unexpected compiler invocation")
 
     def test_successful_build_prepares_runtime_from_its_frozen_tool_before_evidence(self):
         compiler,_=self.compiler()
-        build=BUILD.plan(self.args(),{"PATH":str(compiler.parent)})
+        runtime = self.root / "run/wire-runtime.mjs"
+        build=BUILD.plan(self.args(),{"PATH":str(compiler.parent), "CDK_RSX_WIRE_RUNTIME":str(runtime)})
+        self.assertIn(str(runtime.parent), build["generated"])
         events=[]
         def run(command,**kwargs):
             events.append("canonical" if command==build["command"] else "runtime")
@@ -206,9 +208,8 @@ else: raise SystemExit("unexpected compiler invocation")
             self.assertEqual(BUILD.main([]),0)
         self.assertEqual(execute.call_args_list,[
             mock.call(build["command"],cwd=self.root,env=build["env"]),
-            mock.call([sys.executable,str(self.sdk / "tools/wire_runtime.py"),
-                       "--wasm-tool",str(build["output"] / "crypto-bench.wasm-tool"),
-                       "--out-dir",str(self.root / "tests/pocketic/.generated")],cwd=self.root,env=build["env"])])
+            mock.call([build["output"] / "crypto-bench.wasm-tool", "wire-runtime-js",
+                       runtime.parent],cwd=self.root,env=build["env"])])
 
     def test_failed_runtime_preparation_does_not_publish_companion_evidence(self):
         compiler,_=self.compiler()

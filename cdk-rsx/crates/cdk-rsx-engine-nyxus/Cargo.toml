@@ -9,8 +9,8 @@ rust-version.workspace = true
 license-file.workspace = true
 
 [dependencies]
-cdk-rsx-const-sha256 = { version = "=0.1.0", path = "../cdk-rsx-const-sha256" }
-cdk-rsx-source-policy = { version = "=0.1.0", path = "../cdk-rsx-source-policy" }
-cdk-rsx-platform = { version = "=0.1.0", path = "../cdk-rsx-platform" }
-cdk-rsx-engine-nyxus-derive = { version = "=0.1.0", path = "../cdk-rsx-engine-nyxus-derive" }
+cdk-rsx-const-sha256 = { version = "=0.1.1", path = "../cdk-rsx-const-sha256" }
+cdk-rsx-source-policy = { version = "=0.1.1", path = "../cdk-rsx-source-policy" }
+cdk-rsx-platform = { version = "=0.1.1", path = "../cdk-rsx-platform" }
+cdk-rsx-engine-nyxus-derive = { version = "=0.1.1", path = "../cdk-rsx-engine-nyxus-derive" }
 ic_principal = { version = "=0.1.5", default-features = false }

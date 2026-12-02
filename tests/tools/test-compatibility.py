@@ -115,7 +115,7 @@ class Integrity(unittest.TestCase):
     def test_tooling_changes_for_producers_not_alias_data_or_app_business(self):
         with tempfile.TemporaryDirectory() as temporary:
             sdk = Path(temporary)
-            for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh",
+            for relative in ("tools/build-app.py", "tools/compatibility.py", "tools/env.sh",
                              "crates/macro/Cargo.toml", "crates/macro/src/lib.rs",
                              "crates/resolver/Cargo.toml", "crates/resolver/src/lib.rs"):
                 path = sdk / relative

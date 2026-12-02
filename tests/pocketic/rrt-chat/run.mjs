@@ -4,7 +4,7 @@ import {dirname, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {Principal} from '@icp-sdk/core/principal';
 import {callGenerated, loadGeneratedArtifact} from '../generated-artifact.mjs';
-import {canisterStatus, createSession, finishSessionReport, pocketIcHashes, untilTick} from '../session.mjs';
+import {canisterStatus, createSession, finishSessionReport, pocketIcSha256, untilTick} from '../session.mjs';
 
 const {values} = parseArgs({options: {
   artifact: {type: 'string'}, 'pocket-ic': {type: 'string'}, result: {type: 'string'},
@@ -42,9 +42,7 @@ function ok(reply) {
 await mkdir(dirname(result), {recursive: true});
 const resultFile = await open(result, 'wx');
 try {
-  const {pin, sha256} = await pocketIcHashes(binary, {consumer: true});
-  report.serverSha256 = sha256;
-  assert.equal(sha256, pin, 'PocketIC differs from its repository pin');
+  report.serverSha256 = await pocketIcSha256(binary);
 
   const {manifest, filesChecked, wasm, wire, constructor} = await loadGeneratedArtifact(stem);
   assert.equal(manifest.package, 'rrt-chat-canister');

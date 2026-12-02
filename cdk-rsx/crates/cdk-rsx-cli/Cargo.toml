@@ -1,0 +1,34 @@
+[package]
+name = "cdk-rsx-cli"
+description = "Build and test Internet Computer canisters with CDK RSX"
+repository.workspace = true
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "cdk-rsx"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+cdk-rsx-compat = { version = "=0.1.1", path = "../cdk-rsx-compat" }
+cdk-rsx-platform.workspace = true
+cdk-rsx-wasm = { version = "=0.1.1", path = "../cdk-rsx-wasm" }
+clap = { version = "4.0", features = ["derive"] }
+flate2 = "1"
+libc = "0.2"
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+tar = "0.4"
+tempfile = "3"
+toml = "1.1"
+walkdir = "2"
+
+[build-dependencies]
+sha2 = "0.10"
+toml = "1.1"

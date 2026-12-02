@@ -1,0 +1,19 @@
+{
+  "FormatVersion": 1,
+  "Workflow": {"Id": "venue.permit", "Version": 1},
+  "Modules": {"M": "./memory/v1", "O": "./Operations"},
+  "Types": {"Memory": "M.Memory", "Data": "M.Progress", "Error": "M.Error", "Operations": "O.Operations"},
+  "Progress": ["Application", "Decision"],
+  "StartAt": "Review",
+  "States": {
+    "Review": {
+      "Type": "Local",
+      "Handler": "ops.review",
+      "Input": "Application",
+      "Output": "Decision",
+      "Capabilities": ["Read"],
+      "Next": "Record"
+    },
+    "Record": {"Type": "Succeed", "Input": "Decision"}
+  }
+}

@@ -61,3 +61,51 @@ fn cli_escapes_apostrophe_bearing_output_stems() {
     assert_eq!(module, "./team's.wire.codec.mjs");
     assert!(codec_exists);
 }
+
+#[cfg(unix)]
+#[test]
+fn cli_rejects_a_node_executable_that_changes_during_transformation() {
+    use std::{fs, os::unix::fs::PermissionsExt, process::Command};
+
+    let directory = std::env::temp_dir().join(format!(
+        "cdk-rsx-wire-node-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&directory).unwrap();
+    let node = directory.join("node");
+    fs::write(
+        &node,
+        r#"#!/bin/sh
+if [ "$1" = -p ]; then
+    printf '["%s","v24.0.0"]\n' "$0"
+else
+    cat
+    printf '# changed\n' >> "$0"
+fi
+"#,
+    )
+    .unwrap();
+    fs::set_permissions(&node, fs::Permissions::from_mode(0o700)).unwrap();
+    let generated = directory.join("generated");
+    let result = Command::new(env!("CARGO_BIN_EXE_cdk-rsx-wasm"))
+        .arg("wire-runtime-js")
+        .arg(&generated)
+        .arg("--node")
+        .arg(&node)
+        .output()
+        .unwrap();
+    let published =
+        generated.join("wire-runtime.mjs").exists() || generated.join("wire-codec.mjs").exists();
+    fs::remove_dir_all(&directory).unwrap();
+    assert!(!result.status.success());
+    assert!(
+        String::from_utf8_lossy(&result.stderr).contains("Node executable changed"),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert!(!published);
+}

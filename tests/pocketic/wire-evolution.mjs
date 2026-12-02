@@ -3,7 +3,7 @@ import {mkdir, open} from 'node:fs/promises';
 import {join} from 'node:path';
 import {Principal} from '@icp-sdk/core/principal';
 import {callGenerated, loadGeneratedArtifact} from './generated-artifact.mjs';
-import {canisterStatus, createSession, finishSessionReport, pocketIcHashes} from './session.mjs';
+import {canisterStatus, createSession, finishSessionReport, pocketIcSha256} from './session.mjs';
 
 const [v1Stem, v2Stem, breakingStem, binary, output] = process.argv.slice(2);
 assert.ok(v1Stem && v2Stem && breakingStem && binary && output,
@@ -15,9 +15,7 @@ const report = {status: 'FAIL', images: [], checks: []};
 let session;
 
 try {
-  const {pin, sha256} = await pocketIcHashes(binary, {consumer: true});
-  assert.equal(sha256, pin, 'PocketIC binary must match a supported pin');
-  report.pocketIcSha256 = sha256;
+  report.pocketIcSha256 = await pocketIcSha256(binary);
   const images = [];
   for (const [stem, features] of [
     [v1Stem, ['wire-evolution']],

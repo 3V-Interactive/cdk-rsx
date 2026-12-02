@@ -205,10 +205,9 @@ application-named runtime files. The `.wire.runtime.mts` file is the SDK semanti
 adapter; `.wire.codec.mts` is the official published TypeScript runtime. Node 24 or newer
 transforms both into the corresponding `.mjs` modules, which the generated
 bindings import. No `.did` is generated
-for our canisters. The Wasm tool commands are `prepare --wire-interface`,
-`check-wire`, `wire-bindings`, and `wire-runtime`. The last command exports
-`wire-runtime.mts` and `wire-codec.mts` into a host-tool output directory without
-an application descriptor. TypeScript uses the same native-only schema.
+for our canisters. Tools that need the generic Wire codec without an application
+descriptor can use the [Wasm tool's runtime exporter](../../cdk-rsx-wasm/README.md).
+TypeScript uses the same native-only schema.
 
 The SDK adapter projects Principal, Nat and Int semantic values into upstream
 schemas and composes request/response payload codecs as

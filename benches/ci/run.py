@@ -467,6 +467,17 @@ def main(argv=None):
         selected_env = dict(env, CARGO_NET_OFFLINE="false") if prepare else env
         subprocess.run(["bash", "-c", 'set -e; source "$1/tools/env.sh"; shift; exec "$@"', "ci-bench", str(source), *map(str, command)],
                        cwd=source, env=selected_env, check=True)
+    def ensure_wire_runtime(tool):
+        runtime = Path(env["CDK_RSX_WIRE_RUNTIME"])
+        if runtime.is_file() and runtime.with_name("wire-codec.mjs").is_file():
+            return
+        helper = sdk / "tools/wire_runtime.py"
+        if helper.is_file():
+            # A historical benchmark uses its own archived producer.
+            run([sys.executable, helper, "--wasm-tool", tool, "--out-dir", runtime.parent])
+        else:
+            run([tool, "wire-runtime-js", runtime.parent])
+
     builder = [sys.executable, sdk / "tools/build-app.py"]
     artifact, results = output / "artifact", output / "results"
     try:
@@ -492,9 +503,7 @@ def main(argv=None):
         if args.suite == "heavy16":
             run([sys.executable, source / "benches/rrt/tools/build.py", "--output", artifact,
                  "--target-dir", target, "--pocket-ic", binary, "--jobs", args.build_jobs])
-            if not Path(env["CDK_RSX_WIRE_RUNTIME"]).is_file():
-                run([sys.executable, sdk / "tools/wire_runtime.py", "--wasm-tool", artifact / "reactor_cell.wasm-tool",
-                     "--out-dir", output / "wire-runtime"])
+            ensure_wire_runtime(artifact / "reactor_cell.wasm-tool")
             run([sys.executable, source / "benches/rrt/tools/run.py", "--artifact", artifact, "--output", results])
         else:
             stem = "crypto-bench" if args.suite == "crypto" else args.suite
@@ -511,8 +520,7 @@ def main(argv=None):
                 archive_option = ["--archive-sources"] if "--archive-sources" in help_text else []
                 run([*builder, "--manifest-path", manifests[-1], "--package", package[args.suite],
                      "--name", stem, "--out-dir", artifact, *archive_option, "--offline", "--locked"])
-            run([sys.executable, sdk / "tools/wire_runtime.py", "--wasm-tool", artifact / f"{stem}.wasm-tool",
-                 "--out-dir", output / "wire-runtime"])
+            ensure_wire_runtime(artifact / f"{stem}.wasm-tool")
             if args.suite == "collections":
                 reject = output / "reject-artifact"
                 run([*builder, "--manifest-path", manifests[-1], "--package", package[args.suite],

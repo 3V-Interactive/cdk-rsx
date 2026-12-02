@@ -31,7 +31,6 @@ if str(SDK / "tools") not in sys.path:
 from compatibility import (PACKAGE_ROOTS_ENV, build_context, canonical_bytes, load_document,
                            load_registry, merge_aliases, tooling_fingerprint, validate_inventory,
                            verified_sdk_packages)
-from wire_runtime import node_identity, transform as transform_wire_runtime
 WASM_TARGET = "wasm64-unknown-unknown"
 BUILD_STD_CRATES = "std,panic_abort"
 WASM_TARGETS = (WASM_TARGET, "wasm32-unknown-unknown")
@@ -448,7 +447,6 @@ def build(args):
     if wasm_target not in WASM_TARGETS:
         raise ValueError(f"unsupported Wasm target: {wasm_target}")
     started = time.monotonic()
-    node = node_identity()
     manifest = Path(args.manifest_path).resolve(strict=True)
     output = Path(args.out_dir).resolve()
     env = os.environ.copy()
@@ -657,12 +655,11 @@ def build(args):
             (stage / f"{name}.inspect.json").write_text(inspection)
             run([wasm_tool, "check-wire", wasm_path, did_path], cwd=manifest.parent, env=native_env,
                 pass_fds=destination_fds)
-            run([wasm_tool, "wire-bindings", did_path, stage / f"{name}.wire.ts"], cwd=manifest.parent, env=native_env,
-                pass_fds=destination_fds)
+            node = json.loads(run(
+                [wasm_tool, "wire-bindings", did_path, stage / f"{name}.wire.ts", "--javascript"],
+                cwd=manifest.parent, env=native_env, capture=True, pass_fds=destination_fds))["node"]
             runtime_sources = [stage / f"{name}.wire.{part}.mts" for part in ("runtime", "codec")]
-            runtime_javascript = transform_wire_runtime(runtime_sources, node)
-            if node_identity(node["path"]) != node:
-                raise ValueError("Node executable changed during Wire client generation")
+            runtime_javascript = [source.with_suffix(".mjs") for source in runtime_sources]
             (stage / f"{name}.toolchain.txt").write_text(compiler)
             try:
                 after = source_snapshot(documents, output=output, target=env["CARGO_TARGET_DIR"],

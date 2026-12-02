@@ -3,15 +3,20 @@ use anyhow::{Context, Result, bail, ensure};
 use cdk_rsx_platform::profile;
 use cdk_rsx_platform::profile::MemoryProfile;
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 use wasm_encoder as enc;
 use wasmparser::{
     DataKind, ExternalKind, FuncType, Operator, Parser, Payload, TypeRef, ValType, Validator,
     WasmFeatures,
 };
 
+mod command;
 mod compatibility_inventory;
+mod wire_runtime;
+pub use command::{run as command, write_wire_bindings};
 pub mod origin;
 pub use compatibility_inventory::inventory as compatibility;
+pub use wire_runtime::{WireNode, wire_node, write_wire_javascript};
 
 pub const STACK_SIZE: u64 = profile::STACK_SIZE as u64;
 pub const STATIC_LIMIT: u64 = profile::STATIC_LIMIT as u64;
@@ -916,10 +921,31 @@ pub fn wire_bindings_with_runtime(bytes: &[u8], runtime_module: &str) -> Result<
 }
 
 pub fn check_wire(raw: &[u8], expected: &[u8]) -> Result<()> {
-    check_wire_inner(raw, expected, false)
+    check_wire_inner(raw, expected, false).map(|_| ())
 }
 
-fn check_wire_inner(raw: &[u8], expected: &[u8], allow_pending_profile: bool) -> Result<()> {
+/// Export the typed Wire contracts from the descriptor embedded in this Wasm.
+pub fn wire_manifest(wasm: &[u8], descriptor: &[u8]) -> Result<Value> {
+    let (interface, raw_methods) = check_wire_inner(wasm, descriptor, false)?;
+    let types = serde_json::from_value(interface["types"].clone())?;
+    let methods =
+        cdk_rsx_wire::typescript::api_manifests(&types, interface["methods"].as_array().unwrap())
+            .map_err(|error| anyhow::anyhow!("could not export IC Wire contracts: {error:?}"))?;
+    Ok(json!({
+        "format": "cdk-rsx-wire-manifest-v1",
+        "framing": {"encoding": "postcard", "header_bytes": 0, "routing": "ic-method-name"},
+        "methods": methods,
+        "constructor": interface["constructor"],
+        "sdk_types": types,
+        "raw_methods": raw_methods,
+    }))
+}
+
+fn check_wire_inner(
+    raw: &[u8],
+    expected: &[u8],
+    allow_pending_profile: bool,
+) -> Result<(Value, BTreeMap<String, String>)> {
     if !allow_pending_profile {
         page_profile::check_final(raw)?;
     }
@@ -938,12 +964,13 @@ fn check_wire_inner(raw: &[u8], expected: &[u8], allow_pending_profile: bool) ->
             "duplicate Wire method {name}"
         );
     }
-    for (name, mode) in raw_methods(raw)? {
+    let untyped = raw_methods(raw)?;
+    for (name, mode) in &untyped {
         ensure!(
-            !declared.contains_key(&name),
+            !declared.contains_key(name),
             "raw method {name} must not appear in public Wire interface"
         );
-        declared.insert(name, mode);
+        declared.insert(name.clone(), mode.clone());
     }
     let mut exported = std::collections::BTreeMap::new();
     let mut found = 0;
@@ -992,7 +1019,7 @@ fn check_wire_inner(raw: &[u8], expected: &[u8], allow_pending_profile: bool) ->
         declared == exported,
         "public Wire interface plus raw methods/modes differ from Wasm exports: declared {declared:?}, exported {exported:?}"
     );
-    Ok(())
+    Ok((interface, untyped))
 }
 
 /// Count emitted vector operators, for build comparisons rather than runtime dispatch.

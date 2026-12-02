@@ -262,6 +262,7 @@ separate. Session preparation and private entropy acquisition are not included
 in prepared-stream fills.
 
 For bounded source profiling, use `--profile-case ID,ID` with selected cases.
+Set `CDK_RSX_CLI` as shown in the [crypto benchmark guide](../README.md).
 Only the first actual N1000 body for each named case is profiled; normal controls
 and other samples remain separate. The runner saves complete IC charge ledgers
 and symbolizes prepaid block boundaries against the matching canonical source/

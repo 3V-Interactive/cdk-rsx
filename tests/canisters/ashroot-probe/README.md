@@ -47,9 +47,9 @@ this probe does not establish arbitrary Hylix owning-row conversions.
 
 ## Run from a release
 
-Use the [release build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart)
+Use the [release build](../../../docs/building.md#build-from-an-extracted-tools-bundle)
 with `example=ashroot-mixed` and add `--features mixed` to `build-app.py`.
-Use the [local host setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally)
+Use the [local host setup](../../../docs/building.md#prepare-a-tools-bundle-host-runner)
 to set `host` and `POCKET_IC_BIN`.
 
 ```sh
@@ -187,9 +187,7 @@ Stop on any failed build and preserve its fresh output. Prepare the generic
 Wire runtime from one completed artifact's tool if it is not already current:
 
 ```sh
-python3 cdk-rsx/tools/wire_runtime.py \
-  --wasm-tool "$ASHROOT_RUN_DIR/artifacts/native/probe.wasm-tool" \
-  --out-dir tests/pocketic/.generated
+"$ASHROOT_RUN_DIR/artifacts/native/probe.wasm-tool" wire-runtime-js tests/pocketic/.generated
 ```
 
 Run the actual artifact checks from the factory root. A second run uses a new

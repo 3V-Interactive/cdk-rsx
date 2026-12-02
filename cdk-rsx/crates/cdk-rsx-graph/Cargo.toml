@@ -9,4 +9,4 @@ license.workspace = true
 description = "Borrowed logical adjacency and bounded neighbor merging"
 
 [dependencies]
-cdk-rsx-source-policy = { version = "=0.1.0", path = "../cdk-rsx-source-policy" }
+cdk-rsx-source-policy = { version = "=0.1.1", path = "../cdk-rsx-source-policy" }

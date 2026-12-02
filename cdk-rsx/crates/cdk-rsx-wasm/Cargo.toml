@@ -9,9 +9,9 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
-cdk-rsx-compat = { version = "=0.1.0", path = "../cdk-rsx-compat" }
+cdk-rsx-compat = { version = "=0.1.1", path = "../cdk-rsx-compat" }
 cdk-rsx-platform.workspace = true
-cdk-rsx-wire.workspace = true
+cdk-rsx-wire = { workspace = true, features = ["api-manifest"] }
 anyhow = "1"
 serde_json = "1"
 serde = { version = "1", features = ["derive"] }

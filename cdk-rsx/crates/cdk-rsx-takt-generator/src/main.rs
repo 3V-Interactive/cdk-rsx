@@ -3,7 +3,7 @@ use cdk_rsx_takt_generator::{
 };
 use std::{
     env, fs,
-    io::{BufRead, BufReader},
+    io::{self, BufRead, BufReader},
     path::Path,
     process::{Command, ExitCode, Stdio},
 };
@@ -75,16 +75,9 @@ fn check_project(args: &[String]) -> Result<(), String> {
         .spawn()
         .map_err(|error| format!("cannot run cargo check: {error}"))?;
     let stdout = child.stdout.take().expect("piped Cargo stdout");
-    for line in BufReader::new(stdout).lines() {
-        let line = line.map_err(|error| format!("reading cargo check diagnostics: {error}"))?;
-        match serde_json::from_str::<serde_json::Value>(&line) {
-            Ok(value) if value["reason"] == "compiler-message" => {
-                eprint!("{}", diagnostics::format_cargo_message(&value, &base));
-            }
-            Ok(_) => (),
-            Err(_) => eprintln!("{line}"),
-        }
-    }
+    cargo_diagnostics(BufReader::new(stdout), &base, |message| {
+        eprint!("{message}")
+    })?;
     let status = child
         .wait()
         .map_err(|error| format!("waiting for cargo check: {error}"))?;
@@ -92,6 +85,20 @@ fn check_project(args: &[String]) -> Result<(), String> {
         return Err(format!("cargo check failed ({status})"));
     }
     println!("{manifest}: generated workflows and Rust bindings checked");
+    Ok(())
+}
+
+fn cargo_diagnostics(input: impl BufRead, base: &Path, emit: impl Fn(&str)) -> Result<(), String> {
+    for line in input.lines() {
+        let line = line.map_err(|error| format!("reading Cargo diagnostics: {error}"))?;
+        match serde_json::from_str::<serde_json::Value>(&line) {
+            Ok(value) if value["reason"] == "compiler-message" => {
+                emit(&diagnostics::format_cargo_message(&value, base));
+            }
+            Ok(_) => (),
+            Err(_) => emit(&format!("{line}\n")),
+        }
+    }
     Ok(())
 }
 
@@ -136,6 +143,12 @@ fn run() -> Result<(), String> {
         }
         [command, rest @ ..] if command == "check-project" => check_project(rest)?,
         [command, rest @ ..] if command == "scaffold" => scaffold(rest)?,
+        // Machine interface used by the SDK CLI on failed Cargo builds.
+        [command, base] if command == "format-diagnostics" => {
+            cargo_diagnostics(io::stdin().lock(), Path::new(base), |message| {
+                print!("{message}")
+            })?;
+        }
         _ => return Err(USAGE.into()),
     }
     Ok(())

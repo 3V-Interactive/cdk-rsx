@@ -65,11 +65,10 @@ Tests support this claim; they do not prove arbitrary semantic equivalence.
 Compare the normal build receipts for the installed baseline and proposed
 upgrade. Keep each artifact directory at its original path with its completion
 marker and all listed outputs. The emitted policy inventories supply the
-compiler records even after app sources change. Set `sdk` to the checkout's
-`cdk-rsx` directory or the extracted tools bundle.
+compiler records even after app sources change. Use the Cargo-installed CLI.
 
 ```sh
-python3 "$sdk/tools/qualify-compat.py" preflight \
+cdk-rsx upgrade preflight \
   --baseline /build/old/app.manifest.json \
   --candidate /build/new/app.manifest.json
 ```
@@ -98,8 +97,8 @@ Build the frozen baseline and unqualified candidate with the
 [canonical builder](building.md), retaining separate output directories and
 source trees. Both artifacts must contain the compiler-emitted policy inventory;
 do not invent inventories for older Wasm or rebuild the baseline through the
-candidate SDK. Use the [qualifier](../cdk-rsx/tools/qualify-compat.py) from the
-candidate bundle.
+candidate SDK. For the tools-bundle qualification harness, set `sdk` to the
+candidate bundle and run its [qualifier](../cdk-rsx/tools/qualify-compat.py).
 
 ```sh
 python3 "$sdk/tools/qualify-compat.py" plan \
@@ -124,6 +123,12 @@ tested pair. Ordinary builds may reuse those qualified SDK component identities
 while application business code changes; that does not claim the rebuilt
 application itself passed the recorded lifecycle suite. Changed implementation
 fingerprints or qualification contexts need new evidence.
+
+For a Rust CLI candidate, set the suite's candidate command to the absolute
+path of the installed `cdk-rsx` executable followed by `build`. Use the same
+executable for the initial candidate and pass its path to
+`run --canonical-cli /absolute/path/to/cdk-rsx`. The qualifier binds that
+executable to the suite and checks the archived tool bytes in both artifacts.
 
 The suite names its scripts, helpers, dependency locks and IC binary as inputs.
 It tests earlier populated state, old-to-new KEEP, fresh writes, new-to-old KEEP,

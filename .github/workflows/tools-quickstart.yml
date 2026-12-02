@@ -1,0 +1,77 @@
+name: Packaged SDK examples
+on:
+  pull_request:
+    paths:
+      - .github/workflows/tools-quickstart.yml
+      - LICENSE.md
+      - benches/ci/config.json
+      - cdk-rsx/**
+      - docs/**
+      - tests/Cargo.toml
+      - tests/canisters/**
+      - tests/pocketic/**
+      - tests/tools/rehearse-packaged-sdk.py
+      - tests/tools/release_docs.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: packaged-tools-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  quickstart:
+    name: Packaged examples (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            asset: pocket-ic-x86_64-linux.gz
+            sha256: 131219d90dcf9bf6f3ed8ee02d8f55504ea24a6db382f5680675b7bd6b7ed3bf
+          - runner: ubuntu-24.04-arm
+            asset: pocket-ic-arm64-linux.gz
+            sha256: 83e16ef92cafab5a0b155b8db868c28191b92915e4fba04c76544cca09081ab1
+          - runner: macos-15
+            asset: pocket-ic-arm64-darwin.gz
+            sha256: 9ae843fbb7ae6c6eb30137671c8629a80ef53b3a3652eb85b344847ac39f9fcd
+          - runner: macos-15-intel
+            asset: pocket-ic-x86_64-darwin.gz
+            sha256: af9ad2d781530a43556ef2d1c8f93db99a2425c6cabdc78520f61922399ed530
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fetch and verify the host PocketIC reference binary
+        env:
+          POCKET_IC_ASSET: ${{ matrix.asset }}
+          POCKET_IC_SHA256: ${{ matrix.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/$POCKET_IC_ASSET"
+          curl --retry 3 -fsSL "https://github.com/dfinity/pocketic/releases/download/16.1.0/$POCKET_IC_ASSET" -o "$archive"
+          printf '%s  %s\n' "$POCKET_IC_SHA256" "$archive" | shasum -a 256 -c
+          gzip -dc "$archive" > "$RUNNER_TEMP/pocket-ic"
+          chmod +x "$RUNNER_TEMP/pocket-ic"
+      - name: Build and rehearse the packaged examples
+        env:
+          CARGO_BUILD_JOBS: '2'
+        run: |
+          python3 tests/tools/rehearse-packaged-sdk.py --cli \
+            --output "$RUNNER_TEMP/rsx-quickstart" --pocket-ic "$RUNNER_TEMP/pocket-ic"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quickstart-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/rsx-quickstart/result.json
+            ${{ runner.temp }}/rsx-quickstart/release-inputs.json
+          retention-days: 7

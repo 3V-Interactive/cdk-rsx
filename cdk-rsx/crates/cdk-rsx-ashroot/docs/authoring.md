@@ -475,6 +475,19 @@ chosen architecture. Actual populated KEEP, wrong-contract
 rejection and trap rollback are separate qualification gates. See
 [SDK upgrades](../../cdk-rsx-store/docs/upgrades.md).
 
+### Rehearse a populated migration
+
+Run `cdk-rsx new maintenance-desk --example ashroot` to materialize the
+versioned fixture and its generated-client assertions. Follow the generated
+README to run Reindex, Recode, and a rejected unique-index migration through
+`cdk-rsx upgrade rehearse` with a local PocketIC executable.
+
+For your own app, run `cdk-rsx docs cdk-rsx docs/consumer.md` and see
+**Rehearse locally with an app scenario**. Seed rows and relationships,
+check both primary and index reads after conversion, and include refusal
+and fresh-write checks in the rollback scenario.
+[Local rehearsal contract](../../cdk-rsx/docs/consumer.md#rehearse-locally-with-an-app-scenario)
+
 ## Check authoring boundaries
 
 From the harness root, source the pinned environment and select a target directory

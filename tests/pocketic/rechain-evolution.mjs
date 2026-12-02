@@ -5,13 +5,12 @@ import {join} from 'node:path';
 import {Principal} from '@icp-sdk/core/principal';
 import {callGenerated, loadGeneratedArtifact} from './generated-artifact.mjs';
 import {blockHeaderSchema, hashV3Block, verifyTipCertificate, wireHeaderEncoder} from './rechain-verification.mjs';
-import {createSession, pocketIcHashes} from './session.mjs';
+import {createSession, pocketIcSha256} from './session.mjs';
 
 const [v1Stem, v2Stem, binary, output] = process.argv.slice(2);
 assert.ok(v1Stem && v2Stem && binary && output, 'Pass both artifact stems, the PocketIC binary, and a fresh result directory');
 assert.ok(!process.env.RRT_PIC_SERVER_URL, 'Use a private local PocketIC session');
-const {pin, sha256: binarySha256} = await pocketIcHashes(binary, {consumer: true});
-assert.equal(binarySha256, pin, 'PocketIC binary must match a supported pin');
+const binarySha256 = await pocketIcSha256(binary);
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => JSON.stringify(value, (_, item) => typeof item === 'bigint' ? item.toString() : item, 2) + '\n';
 
@@ -42,7 +41,7 @@ const snapshots = {};
 const pass = message => { checks.push(message); console.log(message); };
 
 await mkdir(output);
-const session = await createSession({binary, subnets: 1});
+const session = await createSession({binary, subnets: 1, stateDirectory: '/tmp'});
 const {pic} = session;
 
 const call = (id, method, ...args) => callGenerated(pic, id, operator, method, args);
