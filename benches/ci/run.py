@@ -105,8 +105,8 @@ def normalized(suite, output):
     return rows, {"plannedRows": data["plannedRows"], "measuredRows": data["measuredRows"]}
 
 
-def workload_files(source, suite, measurement_root=None):
-    """Functional benchmark inputs; product libraries remain the variable tested."""
+def workload_inputs(source, suite, measurement_root=None):
+    """Logical paths and physical files for fixtures and the measurement harness."""
     host = source if measurement_root is None else measurement_root
     roots = {"heavy16": ["benches/rrt/canister/src"],
              "crypto": ["benches/crypto/api/src", "benches/crypto/cases/src", "benches/crypto/canister/src"],
@@ -140,6 +140,11 @@ def workload_files(source, suite, measurement_root=None):
             if path.is_file():
                 files.add(path)
     return fixtures | {path.relative_to(host).as_posix(): path for path in files}
+
+
+def workload_files(source, suite):
+    """Functional inputs for the planner, including when it reads older revisions."""
+    return set(workload_inputs(source, suite).values())
 
 
 def changed_files(source, base):
@@ -191,7 +196,7 @@ def require_crypto_coverage(source, base):
 def workload_hash(source, suite, measurement_root=None):
     # Preserve the exact first repository relocation, not arbitrary source edits.
     return fingerprint({name: hashlib.sha256(path.read_bytes().replace(b"cdk-rsx/ver1", b"cdk-rsx")).hexdigest()
-                        for name, path in workload_files(source, suite, measurement_root).items()})
+                        for name, path in workload_inputs(source, suite, measurement_root).items()})
 
 
 def normalized_flags(flags):
@@ -282,7 +287,8 @@ def link_environment(snapshot, current, suite, env=None):
 def definition_only_change(source, base, suite, other):
     """Unrelated test changes do not turn a new workload into a product delta."""
     functional = [name for name in changed_files(source, base) if name and not impact_tools.prose(name) and not name.startswith("research/")]
-    allowed = set(workload_files(source, suite)) | set(workload_files(other, suite))
+    allowed = {path.relative_to(source).as_posix() for path in workload_files(source, suite)}
+    allowed.update(path.relative_to(other).as_posix() for path in workload_files(other, suite))
     allowed.update({"benches/ci/config.json"})
     # These owners test/report the SDK; their edits do not change the measured
     # product. SDK sources, compiler setup and unknown owners remain excluded.

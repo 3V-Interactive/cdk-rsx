@@ -57,11 +57,11 @@ class MeasurementContext(unittest.TestCase):
 
     def test_definition_admission_ignores_unrelated_unit_fixes_but_never_product_changes(self):
         relative = "benches/rrt/host/benchmark.mjs"
-        with patch.object(runner, "workload_files", return_value={relative: self.root / relative}), \
+        with patch.object(runner, "workload_files", return_value={self.root / relative}), \
              patch.object(runner, "changed_files", return_value=[relative, "tests/verification/run.py"]):
             self.assertTrue(runner.definition_only_change(self.root, BASE, "heavy16", self.root))
         for path in ("cdk-rsx/crates/cdk-rsx-reactor/src/lib.rs", "tools/env.sh", "unknown.rs"):
-            with patch.object(runner, "workload_files", return_value={relative: self.root / relative}), \
+            with patch.object(runner, "workload_files", return_value={self.root / relative}), \
                  patch.object(runner, "changed_files", return_value=[relative, path]):
                 self.assertFalse(runner.definition_only_change(self.root, BASE, "heavy16", self.root))
 
@@ -69,7 +69,7 @@ class MeasurementContext(unittest.TestCase):
         relative = "tests/pocketic/session.mjs"
         for suite in ("heavy16", "crypto", "compression", "collections"):
             with self.subTest(suite=suite), \
-                 patch.object(runner, "workload_files", return_value={relative: self.root / relative}), \
+                 patch.object(runner, "workload_files", return_value={self.root / relative}), \
                  patch.object(runner, "changed_files", return_value=[relative, "benches/rrt/host/benchmark.mjs"]):
                 self.assertTrue(runner.definition_only_change(self.root, BASE, suite, self.root))
 
@@ -173,6 +173,8 @@ class MeasurementContext(unittest.TestCase):
             (root / fixture_path).parent.mkdir(parents=True)
             (root / fixture_path).write_text("same canister fixture")
         candidate = runner.workload_hash(self.root, "heavy16")
+        self.assertEqual(runner.workload_files(self.root, "heavy16"),
+                         {self.root / fixture_path, self.root / host_path})
         self.assertNotEqual(candidate, runner.workload_hash(baseline, "heavy16"))
         self.assertEqual(candidate, runner.workload_hash(baseline, "heavy16", self.root))
         (baseline / fixture_path).write_text("different canister fixture")
