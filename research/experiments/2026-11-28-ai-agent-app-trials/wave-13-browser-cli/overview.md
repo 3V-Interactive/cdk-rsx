@@ -27,6 +27,12 @@ modules as `.mts` and `.mjs`. Using the frozen V3 descriptor, `tool
 wire-bindings --javascript` reproduced all five app-specific files byte for
 byte, and `tool check-wire` matched the descriptor to the prepared Wasm.
 
+The published 0.1.1 `profile symbolize` also replayed the saved Wave 11
+support-dashboard trace against its exact debug artifact and archived sources.
+It reproduced 1,098 recorded blocks, 19 dynamic sites and 394 of 419 requested
+source points. This was an offline attribution control using the original trace.
+[Wave 11 profile baseline](../wave-11-registry-cli/overview.md)
+
 ## React projects
 
 | App | Change | Browser and CLI evidence | Local trial |
@@ -63,10 +69,21 @@ byte, and `tool check-wire` matched the descriptor to the prepared Wasm.
   for the shared behavior they changed.
 - `cdk-rsx tool inspect` and `tool check-wire` worked against the real room
   desk artifact. `tool --help` documented argument forwarding, while the
-  subcommand list appeared through the forwarded usage error. This made
-  the low-level commands harder to discover than top-level CLI commands.
+  subcommand list appeared through the forwarded usage error. The registry
+  trial also reproduced `tool wire-runtime-js --help` writing into a directory
+  named `--help`. The follow-up shares one command list between the wrapper and
+  the Wasm tool and exits before processing help as an output path. The native
+  CLI and Wasm suites passed, including a regression test that checks both help
+  routes leave an empty working directory intact.
 
 Each trial's `README-react.md` gives tested replay commands. Its
 `notes-react.md` records generated file identities, browser and package
 versions, outcomes and workarounds. The tests use demo identities on a
 local gateway with the same SDK and compiler.
+
+## Fresh public-package CLI trials
+
+| App and agent | Released CLI paths | Installed outcome |
+| --- | --- | --- |
+| Repair Desk, Sol 6.2 | `skills sync` for Codex and Claude, `build` on both targets, `verify` on both manifests | Independent fresh wasm32 and wasm64 installs matched generated-client assertions for 24 repairs across two properties, including role restrictions, contractor removal and a 20-row page with continuation. The two build receipts recorded the same 38 app inputs and their Wire descriptors matched byte for byte. |
+| Release Registry, Sol 6.2 | `wire manifest`, `tool check-wire`, `tool wire-runtime`, `tool wire-runtime-js`, and `tool wire-bindings --javascript` | Signed publication, public lookup, exact replay and refusals passed. Independent signing and file verification agreed with the on-canister verifier. A regenerated JS binding and an esbuild bundle exercised the real installed app, and the canonical, regenerated and standalone codecs matched byte for byte. |

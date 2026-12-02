@@ -4,7 +4,28 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
+
+pub const COMMAND_HELP: &str = "\
+Wasm commands:
+  prepare <input> <output> [--wire-interface <wire.json>] [--keep-names]
+  profile-pages <input> <output>
+  check-wire <wasm> <wire.json>
+  wire-bindings <wire.json> <wire.ts> [--javascript]
+  wire-runtime <output-directory>
+  wire-runtime-js <output-directory> [--node <executable>]
+  inspect <wasm>
+  compatibility <wasm>
+  origin-map <raw.wasm> <installed.wasm> <output.json>
+  check-debug-strip <raw-debug.wasm> <stripped.wasm>";
+
 pub fn run(args: &[String]) -> Result<()> {
+    if args
+        .iter()
+        .any(|arg| matches!(arg.as_str(), "-h" | "--help"))
+    {
+        println!("{COMMAND_HELP}");
+        return Ok(());
+    }
     match args.first().map(String::as_str) {
         Some("prepare") if args.len() >= 3 => {
             let input = fs::read(&args[1]).context("read input Wasm")?;
@@ -100,9 +121,7 @@ pub fn run(args: &[String]) -> Result<()> {
         Some("check-debug-strip") if args.len() == 3 => {
             crate::origin::verify_debug_strip(&fs::read(&args[1])?, &fs::read(&args[2])?)?;
         }
-        _ => bail!(
-            "usage: cdk-rsx-wasm prepare <input> <output> [--wire-interface <wire.json>] [--keep-names] | profile-pages <input> <output> | check-wire <wasm> <wire.json> | wire-bindings <wire.json> <wire.ts> [--javascript] | wire-runtime <output-directory> | wire-runtime-js <output-directory> [--node <executable>] | inspect <wasm> | compatibility <wasm> | origin-map <raw.wasm> <installed.wasm> <output.json> | check-debug-strip <raw-debug.wasm> <stripped.wasm>"
-        ),
+        _ => bail!("usage: cdk-rsx-wasm <command>\n\n{COMMAND_HELP}"),
     }
     Ok(())
 }

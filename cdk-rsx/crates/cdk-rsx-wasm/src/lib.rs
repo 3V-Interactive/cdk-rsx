@@ -13,7 +13,7 @@ use wasmparser::{
 mod command;
 mod compatibility_inventory;
 mod wire_runtime;
-pub use command::{run as command, write_wire_bindings};
+pub use command::{COMMAND_HELP, run as command, write_wire_bindings};
 pub mod origin;
 pub use compatibility_inventory::inventory as compatibility;
 pub use wire_runtime::{WireNode, wire_node, write_wire_javascript};
