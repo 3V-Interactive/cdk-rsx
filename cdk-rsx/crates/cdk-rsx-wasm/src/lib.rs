@@ -582,7 +582,8 @@ fn transform_impl(raw: &[u8], wire: Option<&str>, keep_names: bool) -> Result<(V
         "heap_base":heap_base,"active_data_segments":copies.len(),"startup":"guard-bootstrap-then-passive-reinitialize-statics",
         "data_end":data_end,"startup_reset_offset":STACK_SIZE,"startup_reset_bytes":reset_bytes,
         "platform_format":memory_profile.platform_format(),"bootstrap_address":profile::BOOTSTRAP_BASE,
-        "upgrade_option":"wasm_memory_persistence=keep", "validator":"cdk-rsx-wasm/0.1.0 wasmparser/0.262.0",
+        "upgrade_option":"wasm_memory_persistence=keep",
+        "validator":concat!("cdk-rsx-wasm/", env!("CARGO_PKG_VERSION"), " wasmparser/0.262.0"),
         "raw_methods":raw_methods(raw)?});
     let mut manifest = manifest;
     manifest["startup"] =
