@@ -15,10 +15,12 @@ changing V2.
 - Retain the old row, projection, comparator, relationship, backend, and
   policy inputs. Keep the target action list, bounds, and mapping in the new
   owner memory version. The parent converter delegates to that owner.
-- Reopen unchanged tables. Use `Reindex` when the primary key, row, and backend
-  types stay the same. Use `Recode` for changed rows or primary storage. Preserve
-  primary IDs and let Ashroot validate the complete target relationships before
-  publication.
+- Reopen the database when its contract is unchanged. For a schema change,
+  specify an action for each target table. Use `Reindex` for retained tables
+  whose primary key, row, and backend types stay the same, including when a
+  foreign index must target a changed parent table. Use `Recode` for changed
+  rows or primary storage. Preserve primary IDs and validate the complete
+  target relationships before publication.
 - Run a populated local KEEP rehearsal through `cdk-rsx upgrade rehearse`.
   Check rows, unique and ordered indexes, foreign relationships, and fresh
   writes with the generated clients. Exercise a rejected migration and confirm

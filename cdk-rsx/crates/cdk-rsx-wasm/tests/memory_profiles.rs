@@ -75,6 +75,12 @@ fn one_host_process_alternates_profiles_with_guarded_width_correct_startup() {
         assert_eq!(manifest["memory64"], width == 64);
         assert_eq!(manifest["address_limit"], profile.address_limit());
         assert_eq!(manifest["platform_format"], profile.platform_format());
+        assert!(
+            manifest["validator"]
+                .as_str()
+                .unwrap()
+                .starts_with(concat!("cdk-rsx-wasm/", env!("CARGO_PKG_VERSION"), " "))
+        );
         assert_eq!(inspect(&out).unwrap()["pointer_width"], width);
         for payload in Parser::new(0).parse_all(&out) {
             if let Payload::DataSection(data) = payload.unwrap() {

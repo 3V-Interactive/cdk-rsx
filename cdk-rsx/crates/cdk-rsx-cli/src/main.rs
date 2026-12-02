@@ -76,7 +76,7 @@ enum Operation {
         command: profile::ProfileCommand,
     },
     /// Run low-level Wasm inspection or client-generation commands.
-    #[command(trailing_var_arg = true)]
+    #[command(trailing_var_arg = true, after_help = cdk_rsx_wasm::COMMAND_HELP)]
     Tool {
         #[arg(required = true, allow_hyphen_values = true)]
         args: Vec<String>,

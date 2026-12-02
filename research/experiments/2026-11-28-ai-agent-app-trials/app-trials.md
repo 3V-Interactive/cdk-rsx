@@ -168,6 +168,18 @@ Five fresh apps exercise the candidate CLI with the published SDK libraries.
 A separate package rehearsal checks the CLI and the updated guides and skills
 at the proposed release versions. [Findings and release checklist](wave-11-registry-cli/overview.md)
 
+## Wave 12 published onboarding prompt
+
+Six local prototypes used the public 0.1.1 CLI, crates, skills, guides and
+Rust sources after receiving the pasteable prompt and business descriptions.
+[Release checks, installed app results and onboarding findings](wave-12-agent-prompt/overview.md)
+
+## Wave 13 browser and CLI coverage
+
+The six apps gained React clients using generated IC Wire and a real local IC
+HTTP gateway. Fresh apps exercise the published CLI's build targets, exports,
+profiling and workflow tooling. [Trial report](wave-13-browser-cli/overview.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit
