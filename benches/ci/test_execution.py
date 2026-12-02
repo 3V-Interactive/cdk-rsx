@@ -57,11 +57,11 @@ class MeasurementContext(unittest.TestCase):
 
     def test_definition_admission_ignores_unrelated_unit_fixes_but_never_product_changes(self):
         relative = "benches/rrt/host/benchmark.mjs"
-        with patch.object(runner, "workload_files", return_value={self.root / relative}), \
+        with patch.object(runner, "workload_files", return_value={relative: self.root / relative}), \
              patch.object(runner, "changed_files", return_value=[relative, "tests/verification/run.py"]):
             self.assertTrue(runner.definition_only_change(self.root, BASE, "heavy16", self.root))
         for path in ("cdk-rsx/crates/cdk-rsx-reactor/src/lib.rs", "tools/env.sh", "unknown.rs"):
-            with patch.object(runner, "workload_files", return_value={self.root / relative}), \
+            with patch.object(runner, "workload_files", return_value={relative: self.root / relative}), \
                  patch.object(runner, "changed_files", return_value=[relative, path]):
                 self.assertFalse(runner.definition_only_change(self.root, BASE, "heavy16", self.root))
 
@@ -69,7 +69,7 @@ class MeasurementContext(unittest.TestCase):
         relative = "tests/pocketic/session.mjs"
         for suite in ("heavy16", "crypto", "compression", "collections"):
             with self.subTest(suite=suite), \
-                 patch.object(runner, "workload_files", return_value={self.root / relative}), \
+                 patch.object(runner, "workload_files", return_value={relative: self.root / relative}), \
                  patch.object(runner, "changed_files", return_value=[relative, "benches/rrt/host/benchmark.mjs"]):
                 self.assertTrue(runner.definition_only_change(self.root, BASE, suite, self.root))
 
@@ -162,6 +162,21 @@ class MeasurementContext(unittest.TestCase):
         for suite, expected in before.items():
             with self.subTest(suite=suite):
                 self.assertNotEqual(expected, runner.workload_hash(self.root, suite))
+
+    def test_exact_base_uses_shared_host_but_keeps_its_compiled_fixture_inputs(self):
+        baseline = self.root / "frozen"
+        host_path = "tests/pocketic/session.mjs"
+        fixture_path = "benches/rrt/canister/src/lib.rs"
+        for root, host in ((self.root, "new host"), (baseline, "old host")):
+            (root / host_path).parent.mkdir(parents=True)
+            (root / host_path).write_text(host)
+            (root / fixture_path).parent.mkdir(parents=True)
+            (root / fixture_path).write_text("same canister fixture")
+        candidate = runner.workload_hash(self.root, "heavy16")
+        self.assertNotEqual(candidate, runner.workload_hash(baseline, "heavy16"))
+        self.assertEqual(candidate, runner.workload_hash(baseline, "heavy16", self.root))
+        (baseline / fixture_path).write_text("different canister fixture")
+        self.assertNotEqual(candidate, runner.workload_hash(baseline, "heavy16", self.root))
 
     def test_actual_measurement_adapter_is_in_context_not_product_sources(self):
         value = self.context()
@@ -327,6 +342,7 @@ class BaselineExecution(unittest.TestCase):
         def launch(command, **kwargs):
             self.assertNotIn("--compare-base", command)
             self.assertEqual(command[command.index("--source-root") + 1], str(frozen))
+            self.assertEqual(command[command.index("--measurement-root") + 1], str(self.root))
             self.assertEqual(command[command.index("--target-dir") + 1], str(self.args.target_dir))
             destination = Path(command[command.index("--output") + 1])
             destination.mkdir()
@@ -442,6 +458,7 @@ class SnapshotEnvironment(unittest.TestCase):
             with patch.object(sys, "argv", arguments), \
                  patch.dict(os.environ, {"RRT_PIC_SERVER_URL": "http://owned-viewer.invalid",
                                          "LD_LIBRARY_PATH": "/ambient/libraries",
+                                         "POCKET_IC_LIBRARY_PATH": "/explicit/local/libraries",
                                          "GH_TOKEN": "fixture-token", "GITHUB_TOKEN": "fixture-token"}), \
                  patch.object(runner, "source_identity", return_value=identity), \
                  patch.object(runner, "sha", return_value=runner.CONFIG["pocketIcSha256"]), \
@@ -455,6 +472,7 @@ class SnapshotEnvironment(unittest.TestCase):
             self.assertEqual(len(launched), 1)
             self.assertNotIn("RRT_PIC_SERVER_URL", launched[0])
             self.assertNotIn("LD_LIBRARY_PATH", launched[0])
+            self.assertNotIn("POCKET_IC_LIBRARY_PATH", launched[0])
             self.assertNotIn("GH_TOKEN", launched[0])
             self.assertNotIn("GITHUB_TOKEN", launched[0])
 
