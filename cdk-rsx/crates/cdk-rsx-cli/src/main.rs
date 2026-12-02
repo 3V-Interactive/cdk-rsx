@@ -139,7 +139,7 @@ fn run(operation: Operation) -> Result<ExitCode> {
             project::new(&path, TOOLCHAIN, example)?;
             if let Some(agent) = agent {
                 skills::sync(&path.join("Cargo.toml"), None, &[], build::WASM64, agent)
-                    .context("project created. Run `cdk-rsx skills sync` from its directory to retry")?;
+                    .context("project created. To retry, run `cdk-rsx skills sync` there with the same `--agent` value")?;
             }
         }
         Operation::Build(options) => build::build(options)?,

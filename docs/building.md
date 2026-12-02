@@ -241,10 +241,10 @@ Run the installed checks from the example's README.
 ## Rehearse the Cargo-installed examples
 
 The package check installs `cdk-rsx-cli` from staged Cargo archives and runs
-the four packaged examples on the supplied PocketIC executable. The CLI runs
-with Python absent from its `PATH`. The rehearsal checks lockfile refresh,
-skill selection from the resolved crates, and populated KEEP, including
-Ashroot Reindex, Recode, and rejected-migration rollback.
+the four packaged Rust examples on the supplied PocketIC executable. The CLI
+runs with Python absent from its `PATH`. The rehearsal checks skill selection
+when creating an app with `new --agent`, lockfile refresh, and populated KEEP,
+including Ashroot Reindex, Recode, and rejected-migration rollback.
 
 ```sh
 rsx_rehearsal="$(mktemp -d /tmp/rsx-cli.XXXXXX)"
@@ -255,6 +255,25 @@ python3 tests/tools/rehearse-packaged-sdk.py --cli \
 The example reports are under `examples` in `result.json`. Exact crate
 checksums are in `release-inputs.json`.
 [Packaged SDK workflow](../.github/workflows/tools-quickstart.yml)
+
+## Attach the tested native CLI to a release
+
+Push the final version tag and create its GitHub draft release. Link the
+[agent quickstart](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart)
+at that tag from the release notes. Dispatch the package checks for the tag.
+
+```sh
+gh workflow run tools-quickstart.yml --ref "$release_tag" -f attach_cli=true
+```
+
+The job tests the installed CLI on Linux and macOS for x86-64 and ARM64. Each
+passing host contributes the executable that ran its examples. The workflow
+attaches the executables, checksums, and source and license notices to the
+draft. The starter canisters travel as Rust source inside those executables.
+
+Publish the matching crates before making the draft public. Verify the setup
+from an empty Cargo cache using a downloaded CLI, then point the SDK site to
+the versioned release. [Consumer install and setup](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#install-the-cli)
 
 ## Rehearse the Quickstart release
 

@@ -13,6 +13,11 @@ on:
       - tests/tools/rehearse-packaged-sdk.py
       - tests/tools/release_docs.py
   workflow_dispatch:
+    inputs:
+      attach_cli:
+        description: Attach the tested native CLI to this tag's draft release
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -28,15 +33,19 @@ jobs:
       matrix:
         include:
           - runner: ubuntu-24.04
+            cli: cdk-rsx-linux-x86_64
             asset: pocket-ic-x86_64-linux.gz
             sha256: 131219d90dcf9bf6f3ed8ee02d8f55504ea24a6db382f5680675b7bd6b7ed3bf
           - runner: ubuntu-24.04-arm
+            cli: cdk-rsx-linux-arm64
             asset: pocket-ic-arm64-linux.gz
             sha256: 83e16ef92cafab5a0b155b8db868c28191b92915e4fba04c76544cca09081ab1
           - runner: macos-15
+            cli: cdk-rsx-macos-arm64
             asset: pocket-ic-arm64-darwin.gz
             sha256: 9ae843fbb7ae6c6eb30137671c8629a80ef53b3a3652eb85b344847ac39f9fcd
           - runner: macos-15-intel
+            cli: cdk-rsx-macos-x86_64
             asset: pocket-ic-x86_64-darwin.gz
             sha256: af9ad2d781530a43556ef2d1c8f93db99a2425c6cabdc78520f61922399ed530
     steps:
@@ -64,9 +73,21 @@ jobs:
       - name: Build and rehearse the packaged examples
         env:
           CARGO_BUILD_JOBS: '2'
+          ATTACH_CLI: ${{ inputs.attach_cli }}
+        shell: bash
         run: |
+          set -euo pipefail
+          set --
+          if [[ "$ATTACH_CLI" == true ]]; then
+            if [[ ! "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo 'Dispatch the release workflow on a vMAJOR.MINOR.PATCH tag.' >&2
+              exit 1
+            fi
+            set -- --release-tag "$GITHUB_REF_NAME"
+          fi
           python3 tests/tools/rehearse-packaged-sdk.py --cli \
-            --output "$RUNNER_TEMP/rsx-quickstart" --pocket-ic "$RUNNER_TEMP/pocket-ic"
+            --output "$RUNNER_TEMP/rsx-quickstart" --pocket-ic "$RUNNER_TEMP/pocket-ic" \
+            "$@"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -75,3 +96,86 @@ jobs:
             ${{ runner.temp }}/rsx-quickstart/result.json
             ${{ runner.temp }}/rsx-quickstart/release-inputs.json
           retention-days: 7
+      - name: Stage the tested native CLI
+        if: inputs.attach_cli
+        env:
+          CLI_ASSET: ${{ matrix.cli }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          executable="$RUNNER_TEMP/rsx-quickstart/installed/bin/cdk-rsx"
+          version=$("$executable" --version)
+          if [[ "$version" != "cdk-rsx-cli ${GITHUB_REF_NAME#v}" ]]; then
+            printf 'CLI version %s does not match tag %s.\n' "$version" "$GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          output="$RUNNER_TEMP/native-cli"
+          mkdir -p "$output"
+          install -m 0755 "$executable" "$output/$CLI_ASSET"
+          if [[ "$CLI_ASSET" == cdk-rsx-linux-x86_64 ]]; then
+            cp cdk-rsx/LICENSE-ICP3V.md "$output/LICENSE-ICP3V.md"
+            repository="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+            cat > "$output/SOURCE.txt" <<EOF
+          CDK RSX $GITHUB_REF_NAME
+          Agent quickstart: $repository/blob/$GITHUB_REF_NAME/cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart
+          Tagged source: $repository/tree/$GITHUB_REF_NAME
+          Source commit: $repository/tree/$GITHUB_SHA
+          License map: $repository/blob/$GITHUB_SHA/LICENSE.md
+          ICP3V license: $repository/blob/$GITHUB_SHA/cdk-rsx/LICENSE-ICP3V.md
+          EOF
+          fi
+      - uses: actions/upload-artifact@v4
+        if: inputs.attach_cli
+        with:
+          name: native-cli-${{ matrix.cli }}
+          path: ${{ runner.temp }}/native-cli/
+          if-no-files-found: error
+  attach-cli:
+    name: Attach CLI assets to the draft release
+    if: inputs.attach_cli
+    needs: quickstart
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-cli-*
+          path: native-cli
+          merge-multiple: true
+      - name: Attach executables and checksums
+        working-directory: native-cli
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=$(gh api "repos/$GH_REPO/commits/refs%2Ftags%2F$GITHUB_REF_NAME" --jq .sha)
+          if [[ "$commit" != "$GITHUB_SHA" ]]; then
+            echo 'The release tag no longer points at the tested commit.' >&2
+            exit 1
+          fi
+          draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft,tagName,assets)
+          if ! jq -e --arg tag "$GITHUB_REF_NAME" '.isDraft and .tagName == $tag' <<< "$draft" > /dev/null; then
+            echo 'Create a draft release for this tag before attaching CLI assets.' >&2
+            exit 1
+          fi
+          files=(cdk-rsx-linux-x86_64 cdk-rsx-linux-arm64 cdk-rsx-macos-x86_64 cdk-rsx-macos-arm64 LICENSE-ICP3V.md SOURCE.txt)
+          sha256sum "${files[@]}" > SHA256SUMS
+          pending=()
+          for file in "${files[@]}" SHA256SUMS; do
+            existing=$(jq -r --arg file "$file" '.assets[] | select(.name == $file) | (.digest // "unknown")' <<< "$draft")
+            if [[ -z "$existing" ]]; then
+              pending+=("$file")
+            else
+              read -r hash _ < <(sha256sum "$file")
+              if [[ "$existing" != "sha256:$hash" ]]; then
+                printf 'Draft release already has a different %s.\n' "$file" >&2
+                exit 1
+              fi
+            fi
+          done
+          if (( ${#pending[@]} > 0 )); then
+            gh release upload "$GITHUB_REF_NAME" "${pending[@]}"
+          fi

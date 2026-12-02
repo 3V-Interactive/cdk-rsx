@@ -43,5 +43,5 @@ evolution guide if you add pending waits or peer calls before that release.
 ```sh
 cdk-rsx docs cdk-rsx-takt docs/authoring.md
 cdk-rsx docs cdk-rsx-takt docs/evolution.md
-cdk-rsx skills install cdk-rsx-takt-evolution --agent codex
+cdk-rsx skills sync --agent codex
 ```

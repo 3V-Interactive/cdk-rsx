@@ -181,8 +181,9 @@ Choose `--agent codex` or `--agent claude`.
 
 ```sh
 cdk-rsx skills sync --agent codex
-cdk-rsx skills install cdk-rsx-app-create --agent codex
 ```
+
+To add the optional profiling skill, run `cdk-rsx skills install cdk-rsx-profile --agent codex`.
 
 Run `sync` again after changing the lockfile or enabled features. It selects
 the app lifecycle skills and the matching Ashroot, Rechain, and Takt skills

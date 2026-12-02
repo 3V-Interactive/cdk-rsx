@@ -29,7 +29,7 @@ fresh write. Use a fresh `--output` path for each run.
 ```sh
 cdk-rsx docs cdk-rsx docs/consumer.md
 cdk-rsx docs cdk-rsx-store docs/authoring.md
-cdk-rsx skills install cdk-rsx-app-create --agent codex
+cdk-rsx skills sync --agent codex
 ```
 
 Start in prototype mode and reinstall disposable canisters when changing their
