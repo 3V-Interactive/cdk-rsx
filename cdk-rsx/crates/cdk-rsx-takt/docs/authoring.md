@@ -24,6 +24,12 @@ For a generated peer workflow with a driver on Reactor's shared scheduler,
 see the [Chat fixture](../../../../tests/canisters/rrt-chat/README.md) in the
 SDK source.
 
+A graph with a timed `Wait` also needs a driver, even when it has no peers.
+Bind a Reactor owner and runtime, then attach the driver with the generated
+workflow's `DefinitionFactory`. Rebind it on restore before arming the
+scheduler. [Local-wait runtime](../../../../tests/canisters/rrt-pending-local-probe/src/runtime.rs) ·
+[Pending-work KEEP](evolution.md#choose-the-supported-keep-boundary)
+
 ## Keep the inputs together
 
 ```text

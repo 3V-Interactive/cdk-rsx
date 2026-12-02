@@ -129,6 +129,13 @@ const WIDTH: usize = 32;
 struct ProjectKey([u8; WIDTH]);
 ```
 
+The support dashboard also reproduced duplicate `drop_glue` during wasm64
+code generation for fixed arrays of retained records owning Minima sketches.
+A bounded Nyxus `Vec` of the same records compiled with the same window
+count. Rehearse a memory conversion if the array is already
+part of a supported installed layout.
+[Dashboard trial](../../../../research/experiments/2026-11-28-ai-agent-app-trials/wave-11-registry-cli/overview.md#installed-app-checks)
+
 If const evaluation of a reflected field fails with `expected a computed
 const` and `AliasConst`, use the same width as a literal in that field's
 const-generic type, for example `Text<3072>`. Exercise the canonical Wasm
@@ -251,6 +258,12 @@ impl View<'_, Scope<'_>> {
     }
 }
 ```
+
+For a Hylix owner, add `binding = cdk_rsx_store::hylix::binding` to the
+`#[cdk_rsx::service(...)]` attribute. This gives `read()` and `write()` the
+encoded record view for that owner. Create it with `hylix::create` under an
+attached stable-memory provider. [Hylix counter service](../../../../tests/canisters/hylix-quickstart/src/counter/mod.rs) ·
+[Hylix Quickstart](../../../../tests/canisters/hylix-quickstart/README.md)
 
 Bind from a `ModuleRef` once during startup. Share services through their public
 interfaces or transient `std::rc::Rc`. A composition service declares its actual

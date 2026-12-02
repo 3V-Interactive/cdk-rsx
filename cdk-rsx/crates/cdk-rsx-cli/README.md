@@ -5,7 +5,8 @@ clients, finds documentation for resolved SDK packages, and installs their
 agent skills. Its upgrade preflight checks the compiler policy recorded on
 completed build artifacts.
 
-Install the CLI through Cargo and use the version for the app's SDK release.
+Install the CLI through Cargo with the pinned Rust nightly. Use the version
+for the app's SDK release.
 Run `cdk-rsx new --help` for packaged examples and `cdk-rsx --help` for
 commands and flags.
 [Build and test an app](../cdk-rsx/docs/consumer.md) ·

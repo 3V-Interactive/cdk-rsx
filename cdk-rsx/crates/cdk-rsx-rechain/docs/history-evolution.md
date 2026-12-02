@@ -53,6 +53,10 @@ Keep the same read policy at the source and archive. The Reader validates
 original disclosure, commitments and contiguous links. A public verifier
 separately checks the signed certified tip against those links.
 
+In local PocketIC tests, use the replica's root key and simulated clock for
+the certificate check. Pass the replica's time offset to the agent so it can
+apply its normal freshness check. [Local certificate verifier](../../../../tests/pocketic/rechain-verification.mjs#L94)
+
 Replaying a record with a new reducer tests business meaning as well as decoding.
 Give unchanged fields their original meaning. If a new projection needs actions
 it previously omitted, replay the saved history or start from a qualified

@@ -162,6 +162,12 @@ the release baseline, regression checks, and follow-up tooling fixes.
 [PR 7 local release checks](release-replay/pr-7-local-checks.md) records the
 required check replay, matched benchmark runs, and archive rehearsal.
 
+## Wave 11 public-registry CLI trials
+
+Five fresh apps exercise the candidate CLI with the published SDK libraries.
+A separate package rehearsal checks the CLI and the updated guides and skills
+at the proposed release versions. [Findings and release checklist](wave-11-registry-cli/overview.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit

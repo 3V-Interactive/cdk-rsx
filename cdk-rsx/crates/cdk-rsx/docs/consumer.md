@@ -14,10 +14,12 @@ To reproduce a v0.1.0 build, use that release's exact tools and instructions.
 Install Rustup, a native build toolchain, and Node.js 24 or newer. Use the
 native toolchain for your Linux or macOS architecture. On macOS, install the
 [Xcode Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/).
-The CLI uses Node to emit the Wire JavaScript runtime and codec.
+Compile the CLI with the SDK's pinned nightly. The CLI uses Node to emit the
+Wire JavaScript runtime and codec.
 
 ```sh
-cargo install --locked cdk-rsx-cli
+rustup toolchain install nightly-2026-10-15 --profile minimal --component rust-src
+cargo +nightly-2026-10-15 install --locked cdk-rsx-cli
 cdk-rsx new counter-app
 cd counter-app
 cdk-rsx build
@@ -36,8 +38,9 @@ canister and pass the same features you intend to deploy.
 
 The default output directory is `artifacts/`. Install the prepared `<app>.wasm`
 and keep its manifest, checksums, and generated IC Wire bindings, runtime, and
-codec together. Keep growing logs and build caches outside the application
-source snapshot. If the builder reports an input change, inspect the first
+codec together. Finish skill sync and scenario edits before starting the build.
+Keep growing logs and build caches outside the application source snapshot.
+If the builder reports an input change, inspect the first
 changed path and retry with frozen inputs. Use `--generated-dir` for generated
 trees within the app.
 
