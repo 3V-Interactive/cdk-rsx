@@ -135,7 +135,9 @@ class SlabReleaseTests(unittest.TestCase):
             metadata_sha = kani.sha(metadata)
             before = {'verification/tools/slab_release.py': kani.sha(Path(slab_release.__file__))}
             def git(repo, *args):
-                return '' if args[0] == 'status' else 'sdk' if Path(repo).name == 'cdk-rsx' else 'factory'
+                if args[0] == 'status':
+                    return ''
+                return 'sdk' if Path(repo) == slab_release.ROOT / 'cdk-rsx' else 'factory'
             def verify():
                 slab_release.verify_inputs(output, before, identities, metadata_sha,
                                                original, tail, {})

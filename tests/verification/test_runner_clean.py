@@ -18,6 +18,9 @@ import slab_release
 import slab_release_representation
 
 
+SDK = kani.ROOT / 'cdk-rsx'
+
+
 class FactoryAdmission(unittest.TestCase):
     def test_dirty_factory_is_refused_before_tool_work_in_every_runner(self):
         cases = ((allocator_refinement, (None,), creusot, 'validate_source'),
@@ -28,7 +31,7 @@ class FactoryAdmission(unittest.TestCase):
         def git(repo, *args):
             if args == ('rev-parse', 'HEAD'):
                 return 'frozen'
-            return '' if Path(repo).name == 'cdk-rsx' else ' M unrelated-source.rs'
+            return '' if Path(repo) == SDK else ' M unrelated-source.rs'
         for subject, args, tool, operation in cases:
             host = creusot if subject in (allocator_refinement, buddy_acquire) else kani
             with self.subTest(runner=subject.__name__), \
@@ -45,9 +48,10 @@ class FactoryAdmission(unittest.TestCase):
                      tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
                     changed = False
                     def git(repo, *args):
+                        factory_changed = changed and Path(repo) == kani.ROOT
                         if args == ('rev-parse', 'HEAD'):
-                            return 'changed' if changed and mutation == 'head' and Path(repo).name != 'cdk-rsx' else 'frozen'
-                        return ' M new-source.rs' if changed and mutation == 'dirty' and Path(repo).name != 'cdk-rsx' else ''
+                            return 'changed' if factory_changed and mutation == 'head' else 'frozen'
+                        return ' M new-source.rs' if factory_changed and mutation == 'dirty' else ''
                     def compile_only(*args, cwd, **kwargs):
                         nonlocal changed
                         changed = True
@@ -88,7 +92,7 @@ class FactoryAdmission(unittest.TestCase):
                     digest = kani.sha(output / 'inputs.json')
                     changed = False
                     def git(repo, *args):
-                        sdk = Path(repo).name == 'cdk-rsx'
+                        sdk = Path(repo) == SDK
                         if args == ('rev-parse', 'HEAD'):
                             return 'changed' if changed and mutation == 'head' and not sdk else 'sdk' if sdk else 'factory'
                         return ' M new-source.rs' if changed and mutation == 'dirty' and not sdk else ''
@@ -104,7 +108,7 @@ class FactoryAdmission(unittest.TestCase):
             with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
                 changed = False
                 def git(repo, *args):
-                    sdk = Path(repo).name == 'cdk-rsx'
+                    sdk = Path(repo) == SDK
                     if args == ('rev-parse', 'HEAD'):
                         return 'changed' if changed and mutation == 'head' and not sdk else 'sdk' if sdk else 'factory'
                     return ' M new-source.rs' if changed and mutation == 'dirty' and not sdk else ''
@@ -137,7 +141,7 @@ class FactoryAdmission(unittest.TestCase):
                 changed = False
                 def git(repo, *args):
                     if args == ('rev-parse', 'HEAD'):
-                        return 'changed' if changed and Path(repo).name != 'cdk-rsx' else 'frozen'
+                        return 'changed' if changed and Path(repo) == kani.ROOT else 'frozen'
                     return ''
                 def authenticate(*args, **kwargs):
                     nonlocal changed

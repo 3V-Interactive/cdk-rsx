@@ -113,7 +113,7 @@ class AllocationFacade(unittest.TestCase):
                 root = Path(directory)
                 (root / 'inputs.json').write_bytes(b'{}\n')
                 def git(where, *args):
-                    is_sdk = Path(where).name == 'cdk-rsx'
+                    is_sdk = Path(where) == facade.ROOT / 'cdk-rsx'
                     if args == ('rev-parse', 'HEAD'):
                         expected = 'sdk' if is_sdk else 'factory'
                         return 'changed' if mutation == expected else expected

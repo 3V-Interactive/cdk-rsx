@@ -1,5 +1,6 @@
 """Execution-boundary mutation controls using real receipts and staged fixtures."""
 from contextlib import ExitStack, redirect_stdout
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -28,8 +29,8 @@ class RunState:
         self.tool_changed = False
         self.hook = lambda phase, output: None
 
-    def git(self, args, **kwargs):
-        sdk = Path(args[2]).name == 'cdk-rsx'
+    def git(self, root, args, **kwargs):
+        sdk = Path(args[2]) == root / 'cdk-rsx'
         return (self.sdk if sdk else self.factory) if args[3:] == ['rev-parse', 'HEAD'] else (
             self.sdk_status if sdk else self.factory_status)
 
@@ -76,7 +77,7 @@ class VerusExecutionAdmission(unittest.TestCase):
             stack.enter_context(patch.object(verus, 'PRODUCT', product))
             stack.enter_context(patch.object(verus, 'environment', return_value={}))
             stack.enter_context(patch.object(verus, 'validate_install', side_effect=installed))
-            stack.enter_context(patch.object(run_receipt.subprocess, 'check_output', side_effect=state.git))
+            stack.enter_context(patch.object(run_receipt.subprocess, 'check_output', side_effect=partial(state.git, verus.ROOT)))
             stack.enter_context(patch.object(verus.subprocess, 'run', side_effect=launch))
             output = verus.run(180)
             self.assertEqual(state.actions, 4)
@@ -114,7 +115,7 @@ class VerusExecutionAdmission(unittest.TestCase):
         for which in ('factory_status', 'sdk_status'):
             state = RunState()
             setattr(state, which, ' M source')
-            with patch.object(run_receipt.subprocess, 'check_output', side_effect=state.git), \
+            with patch.object(run_receipt.subprocess, 'check_output', side_effect=partial(state.git, verus.ROOT)), \
                  patch.object(verus, 'validate_install') as authenticate:
                 with self.assertRaises(RuntimeError):
                     verus.run(180)
@@ -141,7 +142,7 @@ class TargetProofAdmission(unittest.TestCase):
             stack.enter_context(patch.object(kani, 'environment', return_value={}))
             stack.enter_context(patch.object(kani.kani_install, 'capture', return_value={'tool': 'fixed'}))
             stack.enter_context(patch.object(kani.kani_install, 'verify'))
-            stack.enter_context(patch.object(run_receipt.subprocess, 'check_output', side_effect=state.git))
+            stack.enter_context(patch.object(run_receipt.subprocess, 'check_output', side_effect=partial(state.git, root)))
             stack.enter_context(patch.object(targets.subprocess, 'run', side_effect=launch))
             consume = stack.enter_context(patch.object(kani, 'validate_run', return_value={}))
             targets.run_kani()
@@ -173,7 +174,7 @@ class TargetProofAdmission(unittest.TestCase):
                 state = RunState()
                 setattr(state, which, ' M source')
                 with self.subTest(entry=entry, which=which), ExitStack() as stack:
-                    stack.enter_context(patch.object(run_receipt.subprocess, 'check_output', side_effect=state.git))
+                    stack.enter_context(patch.object(run_receipt.subprocess, 'check_output', side_effect=partial(state.git, targets.ROOT)))
                     authenticate = stack.enter_context(patch.object(kani.kani_install, 'capture'))
                     compiler = stack.enter_context(patch.object(targets, 'compiler_identity'))
                     with self.assertRaises(RuntimeError):
@@ -205,7 +206,7 @@ class TargetExecutionAdmission(unittest.TestCase):
                 return path.parent.parent
             def command(args, **kwargs):
                 if args[0] == 'git':
-                    return state.git(args, **kwargs)
+                    return state.git(root, args, **kwargs)
                 path = Path(args[0])
                 if args[-1] == '--version':
                     return (targets.equality_bridge.VERSIONS['production'] if path == compiler else 'v20.0.0') + '\n'
