@@ -15,10 +15,10 @@ Build my app with CDK RSX 0.1.1.
 
 [Describe the app you want to build and its main user flow.]
 
-Install the CLI.
+Install the SDK toolchain and use it to build the CLI.
 
-rustup toolchain install stable --profile minimal
-cargo +stable install --locked cdk-rsx-cli --version 0.1.1
+rustup toolchain install nightly-2026-10-15 --profile minimal --component rust-src
+cargo +nightly-2026-10-15 install --locked cdk-rsx-cli --version 0.1.1
 
 Choose a name for my app and create it with cdk-rsx new APP_NAME --agent codex.
 Use --agent claude in Claude Code. From the app directory, read the installed
@@ -31,10 +31,10 @@ flow in local PocketIC through the generated IC Wire client.
 
 ## Build Quickstart
 
-The host CLI builds with stable Rust 1.100 or newer. When an app command needs
-the canister compiler, the CLI selects and installs the pinned nightly and
-`rust-src` through Rustup. It uses Node to emit the Wire JavaScript runtime
-and codec.
+The quickstart uses one Rust toolchain for the CLI and canister builds. The
+host CLI also builds with stable Rust 1.100 or newer. When an app command needs
+the canister compiler, the CLI selects the pinned nightly and installs it with
+`rust-src` if needed. It uses Node to emit the Wire JavaScript runtime and codec.
 
 The `--agent` option resolves the starter's Cargo dependencies and installs
 the core skills and any matching library skills in the new project. For a
