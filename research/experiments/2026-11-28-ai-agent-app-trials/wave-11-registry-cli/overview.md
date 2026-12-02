@@ -86,7 +86,7 @@ executable's checksum, created the Rechain starter and its Claude skill, and
 opened the 0.1.1 guide from the resolved crate. The matching draft release
 receives the native executables and their checksums and notices.
 [Agent quickstart](../../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart) ·
-[Native CLI release workflow](../../../../docs/building.md#attach-the-tested-native-cli-to-a-release)
+[Native CLI release workflow at the time](https://github.com/3V-Interactive/cdk-rsx/blob/dd8d4fac743f77def9854c7df6dd09a98b60a56d/docs/building.md#attach-the-tested-native-cli-to-a-release)
 
 The Linux x86-64 package replay at `13de4cc33dcb865cc37581c963ec6c44796a6e61`
 used `new --agent` for all four starters and passed all installed scenarios.
@@ -110,14 +110,16 @@ The tested executable SHA-256 was
   staged archives and the app commands ran without Python on `PATH`.
   [Package rehearsal](../../../../docs/building.md#rehearse-the-cargo-installed-examples)
 - [ ] Confirm the final release commit and run the [packaged-example matrix](../../../../.github/workflows/tools-quickstart.yml)
-  on Linux x86-64, Linux ARM64 and both macOS hosts. Attach the tested native
-  CLI executables to the version's draft release. Check the versioned source
-  links and the installed skill and example files in the exact release archives.
+  on Linux x86-64, Linux ARM64 and both macOS hosts. Check the versioned source
+  links and the installed skill and example files in the exact Cargo archives.
 - [ ] Publish the new crates in dependency order. From a fresh Cargo home,
-  use the downloaded CLI to check `new --agent`, `build`, `docs`, and a local
-  populated KEEP. Publish the release and switch the SDK site's Quickstart.
-  [Release workflow](../../../../docs/building.md#attach-the-tested-native-cli-to-a-release) ·
+  install the CLI with the pinned nightly. Check `new --agent`, `build`, `docs`,
+  and a local populated KEEP. Publish the release and switch the SDK site's Quickstart.
+  [Release workflow](../../../../docs/building.md#publish-the-cargo-release) ·
   [Agent quickstart](../../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart)
+- [ ] Give six agents the published quickstart prompt and separate business briefs.
+  Record the questions they ask, how they find the SDK inputs, and what they build
+  and test from a clean Cargo setup.
 - [ ] Qualify the exact old and new artifacts before claiming that production
   canisters built with the v0.1.0 tools support KEEP into the new CLI release.
   Same-SDK application trials do not establish that cross-release boundary.
