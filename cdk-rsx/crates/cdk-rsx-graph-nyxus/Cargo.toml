@@ -9,7 +9,7 @@ license.workspace = true
 description = "Exact directed graphs over the native Nyxus persistent heap"
 
 [dependencies]
-cdk-rsx-graph = { version = "=0.1.1", path = "../cdk-rsx-graph" }
-cdk-rsx-engine-nyxus = { version = "=0.1.1", path = "../cdk-rsx-engine-nyxus" }
-cdk-rsx-source-policy = { version = "=0.1.1", path = "../cdk-rsx-source-policy" }
-cdk-rsx-memory-abi = { version = "=0.1.1", path = "../cdk-rsx-memory-abi" }
+cdk-rsx-graph = { version = "=0.1.2", path = "../cdk-rsx-graph" }
+cdk-rsx-engine-nyxus = { version = "=0.1.2", path = "../cdk-rsx-engine-nyxus" }
+cdk-rsx-source-policy = { version = "=0.1.2", path = "../cdk-rsx-source-policy" }
+cdk-rsx-memory-abi = { version = "=0.1.2", path = "../cdk-rsx-memory-abi" }

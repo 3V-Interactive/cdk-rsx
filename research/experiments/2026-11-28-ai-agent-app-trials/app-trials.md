@@ -180,6 +180,11 @@ The six apps gained React clients using generated IC Wire and a real local IC
 HTTP gateway. Fresh apps exercise the published CLI's build targets, exports,
 profiling and workflow tooling. [Trial report](wave-13-browser-cli/overview.md)
 
+## Wave 14 checkout and Cargo onboarding
+
+Three business briefs each go to one agent starting from a public SDK checkout
+and one starting from the published Cargo quickstart. [Briefs and comparison method](wave-14-checkout-cargo/README.md)
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit

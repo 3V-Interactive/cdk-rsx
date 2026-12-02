@@ -37,6 +37,8 @@ enum Operation {
     },
     /// Prepare installable Wasm, matching IC Wire clients, and build receipts.
     Build(build::Options),
+    /// Test a fresh local PocketIC install through the generated IC Wire client.
+    Test(rehearse::TestOptions),
     /// Refresh Cargo.lock after editing dependencies, using the SDK's pinned Cargo.
     Lock {
         #[arg(long, default_value = "Cargo.toml")]
@@ -120,7 +122,8 @@ enum UpgradeOperation {
         #[arg(long)]
         candidate: PathBuf,
     },
-    Rehearse(rehearse::Options),
+    /// Run a populated KEEP rehearsal on local PocketIC.
+    Rehearse(rehearse::UpgradeOptions),
 }
 
 #[derive(Subcommand)]
@@ -143,6 +146,7 @@ fn run(operation: Operation) -> Result<ExitCode> {
             }
         }
         Operation::Build(options) => build::build(options)?,
+        Operation::Test(options) => rehearse::test(options)?,
         Operation::Lock {
             manifest_path,
             offline,
@@ -193,7 +197,7 @@ fn run(operation: Operation) -> Result<ExitCode> {
         }
         Operation::Upgrade {
             command: UpgradeOperation::Rehearse(options),
-        } => rehearse::run(options)?,
+        } => rehearse::upgrade(options)?,
         Operation::Skills {
             command:
                 SkillOperation::Sync {

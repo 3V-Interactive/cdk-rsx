@@ -9,17 +9,17 @@ rust-version.workspace = true
 license-file.workspace = true
 
 [dependencies]
-cdk-rsx-engine-nyxus = { version = "=0.1.1", path = "../cdk-rsx-engine-nyxus" }
-cdk-rsx-engine-hylix = { version = "=0.1.1", path = "../cdk-rsx-engine-hylix" }
+cdk-rsx-engine-nyxus = { version = "=0.1.2", path = "../cdk-rsx-engine-nyxus" }
+cdk-rsx-engine-hylix = { version = "=0.1.2", path = "../cdk-rsx-engine-hylix" }
 sha2 = "0.10"
-cdk-rsx-const-sha256 = { version = "=0.1.1", path = "../cdk-rsx-const-sha256" }
-cdk-rsx-memory-abi-derive = { version = "=0.1.1", path = "../cdk-rsx-memory-abi-derive" }
-cdk-rsx-platform = { version = "=0.1.1", path = "../cdk-rsx-platform" }
+cdk-rsx-const-sha256 = { version = "=0.1.2", path = "../cdk-rsx-const-sha256" }
+cdk-rsx-memory-abi-derive = { version = "=0.1.2", path = "../cdk-rsx-memory-abi-derive" }
+cdk-rsx-platform = { version = "=0.1.2", path = "../cdk-rsx-platform" }
 
 [build-dependencies]
-cdk-rsx-compat = { version = "=0.1.1", path = "../cdk-rsx-compat" }
-cdk-rsx-memory-abi-derive = { version = "=0.1.1", path = "../cdk-rsx-memory-abi-derive" }
-cdk-rsx-platform = { version = "=0.1.1", path = "../cdk-rsx-platform" }
+cdk-rsx-compat = { version = "=0.1.2", path = "../cdk-rsx-compat" }
+cdk-rsx-memory-abi-derive = { version = "=0.1.2", path = "../cdk-rsx-memory-abi-derive" }
+cdk-rsx-platform = { version = "=0.1.2", path = "../cdk-rsx-platform" }
 sha2 = "0.10"
 
 [dev-dependencies]
