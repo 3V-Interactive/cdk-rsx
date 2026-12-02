@@ -9,8 +9,10 @@ rust-version.workspace = true
 license-file.workspace = true
 
 [features]
+default = ["source-policy"]
 page-profile = ["cdk-rsx-page-profile/markers"]
+source-policy = ["dep:cdk-rsx-source-policy"]
 
 [dependencies]
 cdk-rsx-page-profile = { version = "=0.1.1", path = "../cdk-rsx-page-profile" }
-cdk-rsx-source-policy = { version = "=0.1.1", path = "../cdk-rsx-source-policy" }
+cdk-rsx-source-policy = { version = "=0.1.1", path = "../cdk-rsx-source-policy", optional = true }

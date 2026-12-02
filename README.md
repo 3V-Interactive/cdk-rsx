@@ -5,8 +5,10 @@ default target and explicit wasm32 support. It combines private persistent
 module memory, bounded message codecs and durable orchestration. This repository
 contains the SDK and the tools used to test, measure and investigate it.
 
-Start with the [SDK documentation](docs/README.md). It links the architecture,
-build and development guides to the documentation owned by each crate.
+Use the [Agent quickstart](cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart)
+to install from Cargo and build your first canister. The
+[SDK documentation](docs/README.md) links architecture, build and development
+guides to the documentation owned by each crate.
 See [current support and limits](docs/status.md) for supported APIs and upgrade
 paths.
 

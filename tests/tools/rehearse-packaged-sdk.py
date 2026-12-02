@@ -631,7 +631,7 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
     if stage_consumers or (all_packages and pocket_ic is None and not orchestration):
         return
     if cli:
-        rehearse_cli(output, cargo, release["version"], pocket_ic, env)
+        rehearse_cli(output, release["version"], pocket_ic, env)
         return
     artifact = output / "artifacts"
     run(sys.executable, sdk / "tools/build-app.py", "--manifest-path", app / "Cargo.toml",
@@ -656,11 +656,24 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
             f"--pocket-ic={pocket_ic}", f"--result={output / 'result.json'}", cwd=host)
 
 
-def rehearse_cli(output, cargo, version, pocket_ic, env):
+def rehearse_cli(output, version, pocket_ic, env):
     install = output / "installed"
     archives = output / "package-target/package"
+    # Start with a separate Rustup home so the CLI installation exercises stable
+    # alone. The installed CLI brings in the pinned app compiler on first use.
+    install_env = dict(env, RUSTUP_HOME=str(output / "cli-rustup"), RUSTUP_TOOLCHAIN="stable",
+                       CARGO_TARGET_DIR=str(output / "cli-target"), PATH=os.environ["PATH"])
+    install_env.pop("RUSTC_BOOTSTRAP", None)
+    run("rustup", "toolchain", "install", "stable", "--profile", "minimal", "--no-self-update",
+        cwd=output, env=install_env)
+    rustc = Path(run("rustup", "which", "--toolchain", "stable", "rustc",
+                     cwd=output, env=install_env, capture=True).strip())
+    cargo = rustc.with_name("cargo")
+    install_env.update(RUSTC=str(rustc), RUSTDOC=str(rustc.with_name("rustdoc")),
+                       PATH=str(cargo.parent) + os.pathsep + install_env["PATH"])
+    compiler = run(rustc, "--version", cwd=output, env=install_env, capture=True).strip()
     run(cargo, "install", "--locked", "--offline", "--root", install,
-        "--version", f"={version}", "cdk-rsx-cli", cwd=output, env=env)
+        "--version", f"={version}", "cdk-rsx-cli", cwd=output, env=install_env)
     executable = install / "bin/cdk-rsx"
     # Keep compiler/linker and Node entry points available to the product
     # commands. Python is only the outer test driver.
@@ -671,11 +684,13 @@ def rehearse_cli(output, cargo, version, pocket_ic, env):
                 "env", "sh", "bash", "uname", "basename", "dirname", "readlink", "sed", "grep",
                 "cut", "tr", "awk", "sort", "head", "tail", "cat", "mkdir", "rm")
     for name in commands:
-        if path := shutil.which(name, path=env["PATH"]):
+        if path := shutil.which(name, path=install_env["PATH"]):
             (host_bin / name).symlink_to(path)
-    app_env = dict(env, PATH=os.pathsep.join(map(str, (install / "bin", host_bin))),
+    app_env = dict(install_env, PATH=os.pathsep.join(map(str, (install / "bin", host_bin))),
                    CARGO_TARGET_DIR=str(output / "app-target"),
                    POCKET_IC_BIN=str(pocket_ic), npm_config_cache=str(output / "npm-cache"))
+    for setting in ("RUSTUP_TOOLCHAIN", "RUSTC", "RUSTDOC", "CARGO_BUILD_TARGET"):
+        app_env.pop(setting, None)
     assert shutil.which("python3", path=app_env["PATH"]) is None
     examples = {}
     guide = None
@@ -737,8 +752,8 @@ def rehearse_cli(output, cargo, version, pocket_ic, env):
             run(*rehearse, "--candidate", manifests["bad"], "--expect-rejection", "Unique { index: 3 }",
                 "--output", report, cwd=demo, env=app_env)
             examples[example]["rollback"] = json.loads(report.read_text())
-    write_json(output / "result.json", {"status": "PASS", "cli": str(executable), "guide": guide,
-                                      "examples": examples})
+    write_json(output / "result.json", {"status": "PASS", "cli": str(executable), "cli_compiler": compiler,
+                                      "guide": guide, "examples": examples})
 
 
 def main():

@@ -2,6 +2,7 @@
 //! Runtime and Store claim pages on demand under one platform address limit.
 
 /// Physical profile interpretation used by Store.
+#[cfg(feature = "source-policy")]
 #[doc(hidden)]
 pub const __PROFILE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("profile.rs");
 

@@ -240,10 +240,11 @@ Run the installed checks from the example's README.
 
 ## Rehearse the Cargo-installed examples
 
-The package check installs `cdk-rsx-cli` from staged Cargo archives and runs
-the four packaged Rust examples on the supplied PocketIC executable. The CLI
-runs with Python absent from its `PATH`. The rehearsal checks skill selection
-when creating an app with `new --agent`, lockfile refresh, and populated KEEP,
+The package check installs `cdk-rsx-cli` from staged Cargo archives using
+stable Rust and runs the four packaged Rust examples on the supplied PocketIC
+executable. The CLI uses the pinned nightly to build the canisters and runs
+with Python absent from its `PATH`. The rehearsal checks skill selection when
+creating an app with `new --agent`, lockfile refresh, and populated KEEP,
 including Ashroot Reindex, Recode, and rejected-migration rollback.
 
 ```sh
@@ -256,31 +257,35 @@ The example reports are under `examples` in `result.json`. Exact crate
 checksums are in `release-inputs.json`.
 [Packaged SDK workflow](../.github/workflows/tools-quickstart.yml)
 
-## Attach the tested native CLI to a release
+## Publish the Cargo release
 
-Put the workflow on the default branch, then push the final version tag and
-create its GitHub draft release. Link the
-[agent quickstart](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart)
-at that tag from the release notes. Dispatch the package checks for the tag.
-[GitHub workflow dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)
+Run the package workflow on the final version tag. It verifies the Cargo
+installation and examples on Linux and macOS for x86-64 and ARM64.
 
 ```sh
-gh workflow run tools-quickstart.yml --ref "$release_tag" -f attach_cli=true
+gh workflow run tools-quickstart.yml --ref "$release_tag"
 ```
 
-The job tests the installed CLI on Linux and macOS for x86-64 and ARM64. Each
-passing host contributes the executable that ran its examples. The workflow
-attaches the executables, checksums, and source and license notices to the
-draft. The starter canisters travel as Rust source inside those executables.
+From a checkout at the public tag, stage every Cargo package and check the
+versioned documentation links with `--release-tag`. The tag must match the
+checkout commit recorded in `release-inputs.json`.
 
-Publish the matching crates before making the draft public. Verify the setup
-from an empty Cargo cache using a downloaded CLI, then point the SDK site to
-the versioned release. [Consumer install and setup](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#install-the-cli)
+```sh
+rsx_rehearsal="$(mktemp -d /tmp/rsx-release.XXXXXX)"
+python3 tests/tools/rehearse-packaged-sdk.py --cli --all-packages \
+  --output "$rsx_rehearsal/run" --release-tag "$release_tag" \
+  --pocket-ic "$POCKET_IC_BIN"
+```
+
+Publish the verified crate archives in dependency order, with `cdk-rsx-cli`
+last. Verify the setup from an empty Cargo cache against crates.io. Link the
+[Agent quickstart](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart)
+at that tag from the release notes and the SDK site.
 
 ## Rehearse the Quickstart release
 
-For a tools-bundle release, this rehearsal packages the registry dependencies
-Quickstart uses and exports a matching bundle. It creates an app outside the checkout,
+To reproduce the v0.1.0 tools bundle, this rehearsal packages the registry
+dependencies Quickstart uses and exports a matching bundle. It creates an app outside the checkout,
 checks that its lockfile selects the exact staged archives, and uses the
 bundle to build, install and call the app with the generated client. This uses
 a local Cargo source replacement and the supplied PocketIC executable. The
@@ -313,23 +318,6 @@ host files. It projects the docs links, records the resulting file hashes in
 `SDK-SOURCE.json`, and packages from that tree. The tools bundle keeps upstream
 implementation, licenses, and provenance. The source checkout retains
 vendored CI workflows and captured comparator runs.
-
-For distribution, run the full rehearsal from a checkout at the final SDK tag
-after the tag is available in the release repository. Use `--release-tag` to
-verify the tag against the repository URL in the SDK manifest. The tag must
-point at the checkout's commit, and the same commit anchors cross-package docs
-links and appears in `release-inputs.json`.
-
-```sh
-rsx_rehearsal="$(mktemp -d /tmp/rsx-release.XXXXXX)"
-python3 tests/tools/rehearse-packaged-sdk.py \
-  --output "$rsx_rehearsal/run" --release-tag "$RELEASE_TAG" \
-  --all-packages --pocket-ic "$POCKET_IC_BIN"
-```
-
-For a tools-bundle release, attach its archive to the matching GitHub release.
-Check the generated source links from outside the checkout before uploading
-the crate archives.
 
 Use `--orchestration` to package the Reactor, Rechain and Takt closure and
 build the external Chat fixture from it. Registry resolution retains the

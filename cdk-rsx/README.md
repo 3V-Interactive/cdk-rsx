@@ -13,7 +13,7 @@ verification.
 The memory and orchestration packages use [ICP3V 1.0](LICENSE-ICP3V.md).
 See the [license map](../LICENSE.md) for covered packages and other terms.
 
-Start with the [Cargo CLI guide](crates/cdk-rsx/docs/consumer.md#build-quickstart).
+Start with the [Agent quickstart](crates/cdk-rsx/docs/consumer.md#agent-quickstart).
 The integration fixtures demonstrate more involved app contracts.
 [Quickstart](../tests/canisters/quickstart/README.md) ·
 [Hylix Quickstart](../tests/canisters/hylix-quickstart/README.md) ·
