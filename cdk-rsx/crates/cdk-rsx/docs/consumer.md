@@ -11,19 +11,22 @@ the [Xcode Command Line Tools](https://developer.apple.com/documentation/xcode/i
 Then give your coding agent this prompt.
 
 ```text
-Set up CDK RSX 0.1.1 from Cargo and build the counter starter locally.
-Run these commands. Use --agent claude instead of --agent codex in Claude Code.
+Build my app with CDK RSX 0.1.1.
+
+[Describe the app you want to build and its main user flow.]
+
+Install the CLI.
 
 rustup toolchain install stable --profile minimal
 cargo +stable install --locked cdk-rsx-cli --version 0.1.1
-cdk-rsx new counter-app --agent codex
-cd counter-app
-cdk-rsx build
-cdk-rsx docs cdk-rsx docs/consumer.md
 
-Read the installed skills and the guide at the printed path. Follow the
-generated README to test the counter with PocketIC. Run cdk-rsx new --help
-to see the other starters.
+Choose a name for my app and create it with cdk-rsx new APP_NAME --agent codex.
+Use --agent claude in Claude Code. From the app directory, read the installed
+skills and the guide at the path printed by cdk-rsx docs cdk-rsx docs/consumer.md.
+Use cdk-rsx new --help to find starter examples when helpful.
+
+Implement the app described above. Run cdk-rsx build and test its main user
+flow in local PocketIC through the generated IC Wire client.
 ```
 
 ## Build Quickstart
