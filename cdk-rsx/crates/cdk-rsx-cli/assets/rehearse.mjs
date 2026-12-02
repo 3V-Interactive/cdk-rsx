@@ -11,8 +11,10 @@ import {IDL} from '@icp-sdk/core/candid';
 import {Principal} from '@icp-sdk/core/principal';
 
 const input = JSON.parse(await readFile(process.argv[1], 'utf8'));
+const fresh = input.steps === null;
 const report = {status: 'FAIL', scenario: input.scenario, pocketIc: input.binary,
-  baseline: input.baseline.manifest, stages: []};
+  ...(fresh ? {artifact: input.baseline.manifest, assertionsPassed: false}
+    : {baseline: input.baseline.manifest, stages: []})};
 const result = await open(input.output, 'wx');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const keep = {skip_pre_upgrade: [], wasm_memory_persistence: [{keep: null}]};
@@ -99,11 +101,13 @@ try {
   const scenario = await import(pathToFileURL(input.scenario.path));
   const verify = input.expectedRejection ? scenario.rollback : scenario.verify;
   assert.equal(typeof scenario.seed, 'function', 'scenario must export seed(context)');
-  assert.equal(typeof verify, 'function', input.expectedRejection
-    ? 'a rejection scenario must export rollback(context)' : 'scenario must export verify(context)');
-  directory = await mkdtemp('/tmp/rsx-keep-');
+  if (!fresh) {
+    assert.equal(typeof verify, 'function', input.expectedRejection
+      ? 'a rejection scenario must export rollback(context)' : 'scenario must export verify(context)');
+  }
+  directory = await mkdtemp(fresh ? '/tmp/rsx-test-' : '/tmp/rsx-keep-');
   const baseline = await loadImage(join(directory, 'baseline'), input.baseline);
-  const candidates = await Promise.all(input.steps.map(({image}, index) => loadImage(join(directory, `candidate-${index}`), image)));
+  const candidates = await Promise.all((input.steps ?? []).map(({image}, index) => loadImage(join(directory, `candidate-${index}`), image)));
   const pic = await startPocketIc(input.binary.path, join(directory, 'port'));
   const sender = Principal.selfAuthenticating(Uint8Array.of(1));
   const canisterId = await pic.createCanister({sender, controllers: [sender], cycles: 100_000_000_000_000n});
@@ -119,8 +123,11 @@ try {
   const arg = async (image, step) => image.constructor.encode(scenario.args
     ? await scenario.args({...shared, image, step}) : [null]);
   await pic.installCode({canisterId, sender, wasm: baseline.wasm, arg: await arg(baseline, 0)});
-  assert.equal(await moduleHash(pic, canisterId, sender), baseline.wasmSha256);
+  const installedHash = await moduleHash(pic, canisterId, sender);
+  assert.equal(installedHash, baseline.wasmSha256);
+  if (fresh) report.installedWasmSha256 = installedHash;
   const state = await scenario.seed(shared);
+  if (fresh) report.assertionsPassed = true;
   let previous = baseline;
   for (const [index, candidate] of candidates.entries()) {
     const stage = {step: index + 1, candidate: input.steps[index].image.manifest, preflight: input.steps[index].preflight};
@@ -165,4 +172,4 @@ try {
     try { await result.writeFile(JSON.stringify(report, null, 2) + '\n'); } finally { await result.close(); }
   }
 }
-console.log(`Local KEEP rehearsal passed. Report: ${input.output}`);
+console.log(`Local ${fresh ? 'fresh-install test' : 'KEEP rehearsal'} passed. Report: ${input.output}`);

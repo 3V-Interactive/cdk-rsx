@@ -740,6 +740,13 @@ def rehearse_cli(output, version, pocket_ic, env):
             manifests[name] = results / name / f"{name}.manifest.json"
         if quickstart:
             run(executable, "verify", manifests["v1"], cwd=demo, env=app_env)
+            fresh = results / "fresh.json"
+            run(executable, "test", "--artifact", manifests["v1"], "--scenario", "test/rehearse.mjs",
+                "--output", fresh, cwd=demo, env=app_env)
+            fresh_result = json.loads(fresh.read_text())
+            if (fresh_result["status"] != "PASS" or not fresh_result["assertionsPassed"]
+                    or fresh_result["installedWasmSha256"] != digest(results / "v1/v1.wasm")):
+                raise ValueError(f"Quickstart fresh-install report did not verify the installed test: {fresh}")
         rehearse = (executable, "upgrade", "rehearse", "--baseline", manifests["v1"],
                     "--scenario", "test/rehearse.mjs")
         report = results / "keep.json"
@@ -747,6 +754,8 @@ def rehearse_cli(output, version, pocket_ic, env):
         run(*rehearse, *[arg for name in targets for arg in ("--candidate", manifests[name])],
             "--output", report, cwd=demo, env=app_env)
         examples[example] = {"keep": json.loads(report.read_text())}
+        if quickstart:
+            examples[example]["fresh"] = fresh_result
         if example == "ashroot":
             report = results / "rollback.json"
             run(*rehearse, "--candidate", manifests["bad"], "--expect-rejection", "Unique { index: 3 }",

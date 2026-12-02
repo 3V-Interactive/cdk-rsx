@@ -13,16 +13,28 @@ for your host. PocketIC 16.1.0 is a reference version.
 cdk-rsx build
 cdk-rsx verify artifacts/@APP_NAME@.manifest.json
 npm ci --ignore-scripts --prefix test
-POCKET_IC_BIN=/absolute/path/to/pocket-ic cdk-rsx upgrade rehearse \
-  --baseline artifacts/@APP_NAME@.manifest.json \
-  --candidate artifacts/@APP_NAME@.manifest.json \
-  --scenario test/rehearse.mjs --output artifacts/quickstart-keep.json
+export POCKET_IC_BIN=/absolute/path/to/pocket-ic
+cdk-rsx test --artifact artifacts/@APP_NAME@.manifest.json \
+  --scenario test/rehearse.mjs --output artifacts/quickstart-test.json
 ```
 
 The scenario installs the prepared Wasm with an initial count of 7 through
 the generated IC Wire constructor. It applies 16 increments, checks caller
-and increment refusals, rehearses KEEP with the same image, and verifies a
-fresh write. Use a fresh `--output` path for each run.
+and increment refusals, and reads back the count of 143. Use a fresh
+`--output` path for each run.
+
+## Rehearse a KEEP upgrade
+
+To exercise retention on the populated counter, use the same prepared image
+as both baseline and candidate. The rehearsal checks the retained count and
+verifies a fresh write after KEEP.
+
+```sh
+cdk-rsx upgrade rehearse \
+  --baseline artifacts/@APP_NAME@.manifest.json \
+  --candidate artifacts/@APP_NAME@.manifest.json \
+  --scenario test/rehearse.mjs --output artifacts/quickstart-keep.json
+```
 
 ## Find the guides
 
