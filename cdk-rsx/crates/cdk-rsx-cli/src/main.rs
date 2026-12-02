@@ -1,4 +1,4 @@
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 use std::{env, path::PathBuf, process::ExitCode};
 
@@ -31,6 +31,9 @@ enum Operation {
         path: PathBuf,
         #[arg(long, default_value = "quickstart")]
         example: project::Example,
+        /// Install the matching SDK skills for this agent after creating the app.
+        #[arg(long, value_enum)]
+        agent: Option<project::Agent>,
     },
     /// Prepare installable Wasm, matching IC Wire clients, and build receipts.
     Build(build::Options),
@@ -103,7 +106,7 @@ enum SkillOperation {
         all_features: bool,
         #[arg(long)]
         no_default_features: bool,
-        #[arg(long, default_value = "wasm64-unknown-unknown", value_parser = ["wasm64-unknown-unknown", "wasm32-unknown-unknown"])]
+        #[arg(long, default_value = build::WASM64, value_parser = [build::WASM64, build::WASM32])]
         wasm_target: String,
     },
 }
@@ -128,7 +131,17 @@ enum WireOperation {
 
 fn run(operation: Operation) -> Result<ExitCode> {
     match operation {
-        Operation::New { path, example } => project::new(&path, TOOLCHAIN, example)?,
+        Operation::New {
+            path,
+            example,
+            agent,
+        } => {
+            project::new(&path, TOOLCHAIN, example)?;
+            if let Some(agent) = agent {
+                skills::sync(&path.join("Cargo.toml"), None, &[], build::WASM64, agent)
+                    .context("project created. Run `cdk-rsx skills sync` from its directory to retry")?;
+            }
+        }
         Operation::Build(options) => build::build(options)?,
         Operation::Lock {
             manifest_path,

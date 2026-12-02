@@ -11,8 +11,8 @@ use std::{
     time::Instant,
 };
 
-const WASM64: &str = "wasm64-unknown-unknown";
-const WASM32: &str = "wasm32-unknown-unknown";
+pub(crate) const WASM64: &str = "wasm64-unknown-unknown";
+pub(crate) const WASM32: &str = "wasm32-unknown-unknown";
 
 #[derive(Args)]
 pub struct Options {

@@ -7,7 +7,7 @@ compression libraries.
 
 | Task | Guide |
 | --- | --- |
-| Build an application with the pinned compiler | [Cargo CLI Quickstart](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart), [SDK checkout builds](building.md) |
+| Set up and build an application with the pinned compiler | [Agent quickstart](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart), [SDK checkout builds](building.md) |
 | Test an application locally with PocketIC | [Test through a generated Wire client](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally) |
 | Install or upgrade an application on ICP | [Deploy with ICP CLI](../cdk-rsx/crates/cdk-rsx/docs/deployment.md) |
 | Use an SDK release and install its skills | [Cargo CLI and package guides](../cdk-rsx/crates/cdk-rsx/docs/consumer.md) |

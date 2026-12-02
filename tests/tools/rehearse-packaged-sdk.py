@@ -685,9 +685,11 @@ def rehearse_cli(output, cargo, version, pocket_ic, env):
         results = output / f"{example}-results"
         results.mkdir()
         selector = () if quickstart else ("--example", example)
-        run(executable, "new", demo, *selector, cwd=output, env=app_env)
+        run(executable, "new", demo, *selector, "--agent", "codex", cwd=output, env=app_env)
         run("npm", "ci", "--ignore-scripts", "--prefix", "test", cwd=demo, env=app_env)
         if quickstart:
+            if not (demo / ".agents/skills/cdk-rsx-app-build/SKILL.md").is_file():
+                raise ValueError("CLI did not install the packaged build skill during scaffolding")
             run(executable, "lock", "--offline", cwd=demo, env=app_env)
             lock = demo / "Cargo.lock"
             original_lock = lock.read_bytes()
@@ -707,10 +709,8 @@ def rehearse_cli(output, cargo, version, pocket_ic, env):
             run(executable, "skills", "install", "cdk-rsx-app-create", "--agent", "codex", cwd=demo, env=app_env)
             if not (demo / ".agents/skills/cdk-rsx-app-create/SKILL.md").is_file():
                 raise ValueError("CLI did not install the packaged creation skill")
-        else:
-            run(executable, "skills", "sync", "--agent", "codex", cwd=demo, env=app_env)
-            if not (demo / f".agents/skills/cdk-rsx-{example}-evolution/SKILL.md").is_file():
-                raise ValueError(f"CLI did not install the packaged {example} skill")
+        elif not (demo / f".agents/skills/cdk-rsx-{example}-evolution/SKILL.md").is_file():
+            raise ValueError(f"CLI did not install the packaged {example} skill during scaffolding")
         if example == "takt":
             run(executable, "takt", "check", "src/workflows/permit/permit.takt.json", cwd=demo, env=app_env)
             run(executable, "takt", "check-project", cwd=demo, env=app_env)

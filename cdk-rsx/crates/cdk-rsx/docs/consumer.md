@@ -1,29 +1,67 @@
 # Use CDK RSX from Cargo
 
-Install the `cdk-rsx-cli` package for a release that includes it. Cargo
-resolves the app's SDK libraries from its manifest. The CLI provides the
-pinned build tools, runnable examples, and access to the guides and skills
-shipped in those libraries. For an existing app, use the CLI version that
-matches its SDK release.
+Cargo resolves the app's SDK libraries from its manifest. The `cdk-rsx` CLI
+ships the Rust starters and uses the guides and skills in the app's resolved
+packages. For an existing app, use the CLI version that matches its SDK release.
 
 To reproduce a v0.1.0 build, use that release's exact tools and instructions.
 [CDK RSX v0.1.0](https://github.com/3V-Interactive/cdk-rsx/releases/tag/v0.1.0)
+
+## Agent quickstart
+
+Share the SDK release link with your coding agent and give it this task:
+
+> Set up CDK RSX from this release. Create `counter-app`, install the matching
+> skills for this agent, and build the counter locally.
+
+Use the install and build commands below. Read the installed creation and
+build skills before changing the example. For a different starter, see
+[Runnable examples](#runnable-examples).
+
+## Install the CLI
+
+Open the [matching GitHub release](https://github.com/3V-Interactive/cdk-rsx/releases)
+and download `SHA256SUMS` and the executable for your host. Choose
+`cdk-rsx-linux-x86_64`, `cdk-rsx-linux-arm64`, `cdk-rsx-macos-x86_64`, or
+`cdk-rsx-macos-arm64`. On Apple Silicon, choose the macOS ARM64 executable.
+Check the executable's SHA-256 against its entry in `SHA256SUMS`, then install
+it on your `PATH` as `cdk-rsx`. For example, from the download directory on
+Apple Silicon:
+
+```sh
+asset=cdk-rsx-macos-arm64
+awk -v asset="$asset" '$2 == asset { print }' SHA256SUMS | shasum -a 256 -c - &&
+  install -d "$HOME/.local/bin" &&
+  install -m 755 "$asset" "$HOME/.local/bin/cdk-rsx"
+```
+
+Add `$HOME/.local/bin` to your `PATH` if needed. You can also build the CLI
+from Cargo using the pinned nightly. For an existing app, select its release
+with `--version '=X.Y.Z'`.
+
+```sh
+rustup toolchain install nightly-2026-10-15 --profile minimal --component rust-src
+cargo +nightly-2026-10-15 install --locked cdk-rsx-cli
+```
 
 ## Build Quickstart
 
 Install Rustup, a native build toolchain, and Node.js 24 or newer. Use the
 native toolchain for your Linux or macOS architecture. On macOS, install the
 [Xcode Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/).
-Compile the CLI with the SDK's pinned nightly. The CLI uses Node to emit the
-Wire JavaScript runtime and codec.
+The CLI selects the pinned nightly for your app and installs it through Rustup
+when needed. It uses Node to emit the Wire JavaScript runtime and codec.
 
 ```sh
-rustup toolchain install nightly-2026-10-15 --profile minimal --component rust-src
-cargo +nightly-2026-10-15 install --locked cdk-rsx-cli
-cdk-rsx new counter-app
+cdk-rsx new counter-app --agent codex
 cd counter-app
 cdk-rsx build
 ```
+
+Use `--agent claude` for Claude Code. The `--agent` option resolves the starter's
+Cargo dependencies and installs the core skills and any matching library skills
+in the new project. Run `cdk-rsx docs cdk-rsx docs/consumer.md` to locate this
+guide for that project's resolved version.
 
 The builder uses the SDK's pinned Rust nightly and Rust standard-library
 sources. The first build can fetch dependencies and create the app's lockfile.
