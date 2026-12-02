@@ -87,3 +87,10 @@ local gateway with the same SDK and compiler.
 | --- | --- | --- |
 | Repair Desk, Sol 6.2 | `skills sync` for Codex and Claude, `build` on both targets, `verify` on both manifests | Independent fresh wasm32 and wasm64 installs matched generated-client assertions for 24 repairs across two properties, including role restrictions, contractor removal and a 20-row page with continuation. The two build receipts recorded the same 38 app inputs and their Wire descriptors matched byte for byte. |
 | Release Registry, Sol 6.2 | `wire manifest`, `tool check-wire`, `tool wire-runtime`, `tool wire-runtime-js`, and `tool wire-bindings --javascript` | Signed publication, public lookup, exact replay and refusals passed. Independent signing and file verification agreed with the on-canister verifier. A regenerated JS binding and an esbuild bundle exercised the real installed app, and the canonical, regenerated and standalone codecs matched byte for byte. |
+| Alder Permit Desk, Astra 6.2 Max | `takt check`, `takt scaffold`, and `takt check-project` | Each replay passed 16 checks and made 390 generated Wire calls across two fresh installs. Both review orders, exact retry, a conflicting review, late evidence and automatic expiry passed. The ten-file directory had four in progress, three approved, two denied and one expired. The locked and offline replays produced identical Wasm and generated clients. |
+
+Alder's scaffold preserved the authored decision operation byte for byte and
+created the missing rules file. The agent registered the new module and
+implemented its rules. The graph checker pointed to a broken edge and the
+resulting reachability and terminal errors. The project checker mapped a Rust
+`E0308` merge-result mismatch back to all three JSON branch result fields.
