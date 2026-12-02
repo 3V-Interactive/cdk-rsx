@@ -5,11 +5,10 @@ description: Extend Rechain records and reducers while preserving certified hist
 
 # Evolve a Rechain history
 
-Read `docs/history-evolution.md` in the app's resolved `cdk-rsx-rechain`
-package. Locate it with `manifest_path` from
-`cargo metadata --locked --format-version 1` or in the SDK release bundle.
-For the original client and a mixed-history archive reader rehearsal, see
-`examples/rechain-archive-reader/README.md` in the tools bundle.
+Use `cdk-rsx docs cdk-rsx-rechain docs/history-evolution.md` to find the
+resolved guide. For a standalone tagged-payload rehearsal, generate the
+road closure register in the guide. For mixed archive history, follow
+the Rechain archive reader fixture linked from the same guide.
 
 Confirm the app phase using the app evolution workflow. Identify the public
 record format, archive/read policy, supported projections and authoritative

@@ -99,10 +99,7 @@ def probe_sources(app):
 def example(args):
     baseline_sdk, candidate_sdk = args.baseline_sdk.resolve(strict=True), args.candidate_sdk.resolve(strict=True)
     server = args.pocket_ic.resolve(strict=True)
-    pin_path = HOST / "consumer-pocketic.json"
     server_record = {"path": str(server), "bytes": server.stat().st_size, "sha256": digest(server)}
-    if server_record["sha256"] != json.loads(pin_path.read_text())["pocketIcSha256"]:
-        raise ValueError(f"PocketIC does not match the bundle's consumer pin: {server}")
     output = args.output.resolve()
     output.mkdir(parents=True)
     # Keep both complete app roots and use one private target for all six builds.
@@ -142,7 +139,7 @@ def example(args):
 
     native_runner = HOST / "compatibility-native.py"
     ic_runner = HOST / "compatibility-lifecycle.mjs"
-    inputs = [Path(__file__).resolve(), native_runner, ic_runner, control_file, pin_path]
+    inputs = [Path(__file__).resolve(), native_runner, ic_runner, control_file]
     inputs.extend(HOST / name for name in ("package.json", "package-lock.json", "generated-artifact.mjs",
                                           "verify-build.mjs", "session.mjs", "strict-tick.mjs"))
     inputs.extend(candidate_sdk / "tools" / name for name in ("build-app.py", "compatibility.py"))

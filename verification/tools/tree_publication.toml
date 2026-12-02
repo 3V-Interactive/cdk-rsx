@@ -32,7 +32,7 @@ native_tests = ["borrowed_owned_keys_and_shared_variable_payloads_move_without_e
 [proof_files]
 "contracts.toml" = "d1b4096f500fd6697a06f8706ce1a4399d22d01d8a791a886a25eab780bd713c"
 "logic.rs" = "fe8089842d3f34e78ef03602dee5f00573c610d9ee736e9184ed46cf8f38740f"
-"native/Cargo.lock" = "1727fd7afbd1fa1185d38e2cb5826865020b81ec2d8973f6c8ef4a2491f3b033"
+"native/Cargo.lock" = "0144b613044722b1f810ba60fae2931522b3a0acfd42e71f9a729466ea964feb"
 "native/Cargo.toml" = "d6e3a9785d82b70221ae1eb128ec4d2508a0a3d3b0f359df21fd9958b3626144"
 "native/owning.rs" = "3ad18eb80bfcadf4a1b578ea27347f3fbd4bcced70d66a49bdf761dc2cae3189"
 "owners.rs" = "d23eccad22a2e7e88e6a1f6df568a59ccd85dec55b7d5ddceebc4db2b6799768"

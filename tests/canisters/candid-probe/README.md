@@ -25,8 +25,7 @@ python3 cdk-rsx/tools/build-app.py --manifest-path tests/canisters/candid-probe/
   --out-dir "$ARTIFACTS/normal" --name candid-probe --offline --locked
 python3 cdk-rsx/tools/build-app.py --manifest-path tests/canisters/candid-probe/Cargo.toml \
   --out-dir "$ARTIFACTS/trap-after-save" --name candid-probe --features trap-after-save --offline --locked
-python3 cdk-rsx/tools/wire_runtime.py --wasm-tool "$ARTIFACTS/normal/candid-probe.wasm-tool" \
-  --out-dir "$ARTIFACTS/wire-runtime"
+"$ARTIFACTS/normal/candid-probe.wasm-tool" wire-runtime-js "$ARTIFACTS/wire-runtime"
 export CDK_RSX_WIRE_RUNTIME="$ARTIFACTS/wire-runtime/wire-runtime.mjs"
 node tests/pocketic/candid-lifecycle.mjs --source-root="$PWD" --pocket-ic="$POCKET_IC_BIN" \
   --normal="$ARTIFACTS/normal/candid-probe" \

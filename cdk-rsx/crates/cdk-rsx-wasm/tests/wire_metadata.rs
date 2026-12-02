@@ -1,4 +1,4 @@
-use cdk_rsx_wasm::{WIRE_NAME, check_wire, transform, wire_bindings};
+use cdk_rsx_wasm::{WIRE_NAME, check_wire, transform, wire_bindings, wire_manifest};
 use serde_json::{Value, json};
 use wasm_encoder::{CustomSection, Module, RawSection, Section};
 use wasmparser::{Parser, Payload};
@@ -47,7 +47,7 @@ fn installed_wire_is_compact_and_preserves_schema_strings_and_clients() {
             {"name": "label with spaces λ", "value": {"k": "text"}}
         ]}},
         "methods": [{"name": "lookup", "mode": "query",
-            "request": {"k": "extension-tuple", "items": [{"k": "ref", "name": "Named"}], "extensions": []},
+            "request": {"k": "extension-tuple", "projected": true, "items": [{"k": "ref", "name": "Named"}], "extensions": []},
             "response": {"k": "extension-tuple", "items": [{"k": "unit"}], "extensions": []},
             "requestBytes": 2097152, "responseBytes": 2097152,
             "requestAllocation": 67108864, "responseAllocation": 67108864,
@@ -75,6 +75,29 @@ fn installed_wire_is_compact_and_preserves_schema_strings_and_clients() {
     assert_eq!(transform(&raw, Some(&compact)).unwrap().0, installed);
     check_wire(&installed, pretty.as_bytes()).unwrap();
     check_wire(&installed, compact.as_bytes()).unwrap();
+    let contract = wire_manifest(&installed, pretty.as_bytes()).unwrap();
+    assert_eq!(
+        contract,
+        wire_manifest(&installed, compact.as_bytes()).unwrap()
+    );
+    assert_eq!(contract["framing"]["header_bytes"], 0);
+    assert_eq!(contract["methods"]["lookup"]["mode"], "query");
+    assert_eq!(
+        contract["methods"]["lookup"]["request"]["payload_limits"]["bytes"],
+        2097152
+    );
+    assert_eq!(
+        contract["methods"]["lookup"]["request"]["allocation_limit"],
+        67108864
+    );
+    assert!(contract["methods"]["lookup"].get("id").is_none());
+    let root = contract["methods"]["lookup"]["request"]["root"]
+        .as_str()
+        .unwrap();
+    assert_eq!(
+        contract["methods"]["lookup"]["schemas"][root]["projected"],
+        true
+    );
     assert_eq!(
         wire_bindings(pretty.as_bytes()).unwrap(),
         wire_bindings(compact.as_bytes()).unwrap()
@@ -86,6 +109,7 @@ fn installed_wire_is_compact_and_preserves_schema_strings_and_clients() {
     let mut changed = interface.clone();
     changed["methods"][0]["requestBytes"] = json!(1048576);
     assert!(check_wire(&installed, &serde_json::to_vec(&changed).unwrap()).is_err());
+    assert!(wire_manifest(&installed, &serde_json::to_vec(&changed).unwrap()).is_err());
     let mut changed = interface.clone();
     changed["extra"] = json!(true);
     assert!(check_wire(&installed, &serde_json::to_vec(&changed).unwrap()).is_err());

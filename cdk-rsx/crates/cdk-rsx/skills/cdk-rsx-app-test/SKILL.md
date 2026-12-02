@@ -5,13 +5,10 @@ description: Test CDK RSX canisters in local PocketIC through generated IC Wire 
 
 # Test a CDK RSX application
 
-Open `docs/consumer.md` in the resolved `cdk-rsx` package. Find it from
-`manifest_path` in `cargo metadata --locked --format-version 1` or under
-`crates/cdk-rsx/` in the matching tools bundle. **Try the generated client
-locally** shows how to start the pinned PocketIC server and run Quickstart.
-Choose an app-shaped fixture under **Runnable examples**. For a custom
-runner, start with the bundled `tools/pocketic-quickstart/` examples and
-reuse `loadGeneratedArtifact` and `callGenerated` from `generated-artifact.mjs`.
+Use `cdk-rsx docs cdk-rsx docs/consumer.md` to find **Try the generated
+client locally**. It explains how to select a compatible PocketIC executable.
+Start from the closest packaged example's test in **Runnable examples**.
+Use the linked fixtures for larger lifecycle or old-client rehearsals.
 
 1. Install the prepared Wasm for the intended target with the generated
    constructor codec. Use the generated client, its matching runtime, and

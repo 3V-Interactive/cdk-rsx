@@ -181,7 +181,7 @@ class BuildTests(unittest.TestCase):
         (self.sdk / ".cargo").mkdir(parents=True)
         for relative in ("rust-toolchain.toml", ".cargo/config.toml"):
             (self.sdk / relative).write_text((builder.SDK / relative).read_text())
-        for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh"):
+        for relative in ("tools/build-app.py", "tools/compatibility.py", "tools/env.sh"):
             path = self.sdk / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("fixture production helper: " + relative)
@@ -253,8 +253,6 @@ class BuildTests(unittest.TestCase):
         self.enterContext(patch.dict(os.environ, self.environment, clear=True))
         self.enterContext(patch.object(builder, "run", side_effect=self.run_process))
         self.enterContext(patch.object(builder, "cargo_build", side_effect=self.cargo_build))
-        self.node_identity = self.enterContext(patch.object(builder, "node_identity", return_value=self.node))
-        self.transform_runtime = self.enterContext(patch.object(builder, "transform_wire_runtime", side_effect=self.transform_wire_runtime))
         self.enterContext(redirect_stdout(io.StringIO()))
 
     def cargo_build(self, cargo, arguments, *, cwd, env, pass_fds=()):
@@ -275,17 +273,6 @@ class BuildTests(unittest.TestCase):
             artifact_message(package("derive", Path("/macro/Cargo.toml")), "/proc macro output/libderive.so"),
             {"reason": "build-script-executed", "linked_paths": ["native=/native library path"]},
         ]
-
-    def transform_wire_runtime(self, sources, node):
-        self.assertEqual(node, self.node)
-        self.assertEqual([source.name for source in sources],
-                         [f"{self.args.name}.wire.{part}.mts" for part in ("runtime", "codec")])
-        outputs = []
-        for source in sources:
-            output = source.with_suffix(".mjs")
-            output.write_bytes(b"// transformed fixture\n" + source.read_bytes())
-            outputs.append(output)
-        return outputs
 
     def test_worktree_toolchain_symlink_uses_physical_compiler_paths(self):
         shared = self.root / "shared compiler"
@@ -365,11 +352,15 @@ class BuildTests(unittest.TestCase):
                     for scope in (f"compiler/{getattr(self.args, 'wasm_target', builder.WASM_TARGET)}",
                                   "recipe/cdk-rsx-source-policy")]})
             if argv[1] == "wire-bindings":
+                self.assertEqual(argv[4:], ["--javascript"])
                 output = Path(argv[3])
                 output.write_text("// generated bindings")
-                output.with_name(output.stem + ".runtime.mts").write_text("// SDK semantic adapter")
-                output.with_name(output.stem + ".codec.mts").write_text("// published upstream codec")
-                return None
+                for part, content in (("runtime", "// SDK semantic adapter"),
+                                      ("codec", "// published upstream codec")):
+                    source = output.with_name(f"{output.stem}.{part}.mts")
+                    source.write_text(content)
+                    source.with_suffix(".mjs").write_text("// transformed fixture\n" + content)
+                return json.dumps({"node": self.node})
             if argv[1] == "check-wire":
                 return None
             if argv[1] == "check-debug-strip":
@@ -452,8 +443,6 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(report["wasm_tool_sha256"], hashlib.sha256(Path(self.tool).read_bytes()).hexdigest())
         self.assertEqual(report["wire_runtime_transform"],
                          {"implementation": "node:module.stripTypeScriptTypes", **self.node})
-        self.assertEqual(self.node_identity.call_args_list, [unittest.mock.call(), unittest.mock.call(self.node["path"])])
-        self.transform_runtime.assert_called_once()
         for part in ("runtime", "codec"):
             source = self.output / f"{self.args.name}.wire.{part}.mts"
             javascript = source.with_suffix(".mjs")
@@ -464,19 +453,12 @@ class BuildTests(unittest.TestCase):
             digest, filename = line.split("  ", 1)
             self.assertEqual(digest, hashlib.sha256((self.output / filename).read_bytes()).hexdigest())
 
-    def test_node_identity_change_rejects_publication(self):
-        self.node_identity.side_effect = [self.node, {**self.node, "sha256": "f" * 64}]
-        with self.assertRaisesRegex(ValueError, "Node executable changed"):
-            builder.build(self.args)
-        self.assertFalse((self.output / f"{self.args.name}.SHA256SUMS").exists())
-        self.assertFalse((self.output / f"{self.args.name}.wasm").exists())
-
     def test_runtime_transform_failure_preserves_previous_outputs_without_completion_marker(self):
         builder.build(self.args)
         previous = {path.name: path.read_bytes() for path in self.output.iterdir()
                     if path.is_file() and path.suffix != ".SHA256SUMS"}
-        self.transform_runtime.side_effect = ValueError("injected runtime transform failure")
-        with self.assertRaisesRegex(ValueError, "injected runtime transform failure"):
+        self.fail_tool_action = "wire-bindings"
+        with self.assertRaises(subprocess.CalledProcessError):
             builder.build(self.args)
         self.assertFalse((self.output / f"{self.args.name}.SHA256SUMS").exists())
         self.assertEqual({path.name: path.read_bytes() for path in self.output.iterdir() if path.is_file()}, previous)

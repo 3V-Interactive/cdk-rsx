@@ -105,27 +105,23 @@ and records the raw/installed body origin map. Add `--archive-sources` when you
 also need the exact source text in the report, including generated code and
 dependencies. Review the source archive before sharing it. See [building](building.md).
 
-The SDK [symbolizer](../cdk-rsx/tools/wasm-symbolize.py) consumes that bundle and an
-exported instruction trace. Run from the SDK root, using the manifest and trace
-for the exact installed application:
+Use the [SDK CLI](../cdk-rsx/crates/cdk-rsx-cli/README.md) to read the saved
+bundle and the instruction trace for the exact installed application. Install
+`llvm-symbolizer` and make it available on `PATH`, or pass its path with
+`--llvm-symbolizer`. Install `llvm-readobj` and either GNU `c++filt` or
+`llvm-cxxfilt` for names resolved by the exact Wasm function index. GNU
+`c++filt` includes Rust crate disambiguators in those names.
 
-```sh
-source tools/env.sh
-cargo build --offline --locked --release --target "$ICRUSTMEM_HOST_TARGET" \
-  -p cdk-rsx-wasm --bin cdk-rsx-wasm
-python3 tools/wasm-symbolize.py \
-  --artifact /absolute/path/to/app.manifest.json \
-  --trace /absolute/path/to/trace.json.gz \
-  --output /absolute/path/to/source-profile.json
-```
+[Symbolizer command](../cdk-rsx/crates/cdk-rsx/docs/profiling.md#attribute-and-optimize)
 
-The symbolizer verifies the bundle hashes, optional archived sources, body map,
-and trace's installed module hash. It uses `llvm-symbolizer` and independently
-recomputes the body map with the SDK's host tool. The host tool is found in the
-configured Cargo target directory or on `PATH`. Use `--wasm-tool` to select an
-independently built SDK tool explicitly. Executables in the artifact directory
-are rejected, including a tool listed in the manifest. Preserve the trace and
-matching debug bundle together to verify installed-byte equality.
+Keep the manifest, its completion marker, all listed outputs, and the trace
+together. That verified bundle can be analyzed after the application sources
+change or from a copied artifact directory. The CLI recomputes the body map
+from the raw and installed module bytes and checks each execution against the
+installed module hash. It uses the artifact as data and requires LLVM tools
+outside the artifact directory. The report records the trace, module, and tool
+hashes. Choose a fresh report path and review any archived source snippets
+before sharing the report.
 
 Check runtime `module.origin_map_truncated` and `stack_details_truncated`
 separately from ledger, block, page and read-range completeness. Canonical SDK

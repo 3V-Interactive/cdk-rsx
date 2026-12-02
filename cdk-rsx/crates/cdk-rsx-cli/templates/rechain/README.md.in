@@ -1,0 +1,59 @@
+# @APP_NAME@
+
+A public road closure register using CDK RSX @SDK_VERSION@. A controller can
+publish a numbered notice. Anyone can page through the exact recorded notices
+and fetch the certified history tip. A synchronous reducer tracks the last
+issued number and refuses repeats.
+
+## Build and test locally
+
+Install Node.js 24 or newer and choose a local PocketIC executable. The
+reference version is PocketIC 16.1.0.
+
+```sh
+cdk-rsx build
+npm ci --ignore-scripts --prefix test
+POCKET_IC_BIN=/absolute/path/to/pocket-ic cdk-rsx upgrade rehearse \
+  --baseline artifacts/@APP_NAME@.manifest.json \
+  --candidate artifacts/@APP_NAME@.manifest.json \
+  --scenario test/rehearse.mjs --output artifacts/rechain-keep.json
+```
+
+Use a fresh output filename on each run. The scenario installs and populates
+the baseline, checks public reads and refused writes, and runs a same-image
+KEEP on the local canister. It checks that every retained body and commitment
+survives, fills the bounded log, and checks that the last record reaches the
+published tip.
+
+## Rehearse a tagged addition
+
+This app starts as a prototype. Reinstall disposable canisters when changing
+their contracts. To exercise a production change locally, keep the first
+prepared artifact set as the baseline. Add this field to
+`ClosureNotice` in `src/history.rs` and bound the optional text to 128
+bytes alongside the other checks in `src/notices/mod.rs`.
+
+```rust
+#[wire(id = 1)]
+pub(crate) detour: Option<String>,
+```
+
+Build the candidate separately with `cdk-rsx build --out-dir artifacts/v2`.
+Repeat the rehearsal using the original baseline and
+`--candidate artifacts/v2/@APP_NAME@.manifest.json`. The scenario writes
+through both clients. It checks that the original client reads the notice
+that carries a detour, and that the candidate reads old records without it.
+
+`src/root/` attaches the Rechain log, Reactor runtime and domain projection
+to one retained root. Install and restore bind those same children and
+start certification on the shared scheduler. `src/history.rs` defines the
+stable kind envelope and registers its nested payload for generated readers.
+The host test compares original bytes with the matching generated codecs.
+
+```sh
+cdk-rsx docs cdk-rsx-rechain docs/history-evolution.md
+cdk-rsx docs cdk-rsx-wire docs/guide.md
+```
+
+Follow the history guide for archives, unknown record kinds, supported
+projections, and independent verification of certified history.

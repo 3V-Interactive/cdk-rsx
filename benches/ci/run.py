@@ -105,8 +105,9 @@ def normalized(suite, output):
     return rows, {"plannedRows": data["plannedRows"], "measuredRows": data["measuredRows"]}
 
 
-def workload_files(source, suite):
-    """Functional benchmark inputs; product libraries remain the variable tested."""
+def workload_inputs(source, suite, measurement_root=None):
+    """Logical paths and physical files for fixtures and the measurement harness."""
+    host = source if measurement_root is None else measurement_root
     roots = {"heavy16": ["benches/rrt/canister/src"],
              "crypto": ["benches/crypto/api/src", "benches/crypto/cases/src", "benches/crypto/canister/src"],
              "compression": ["benches/compression/canister/src", "benches/compression/oracle/src"],
@@ -114,30 +115,36 @@ def workload_files(source, suite):
     harnesses = {"heavy16": ["benches/rrt/host", "benches/rrt/support", "benches/rrt/tools"],
                  "crypto": ["benches/crypto"], "compression": ["benches/compression"],
                  "collections": ["benches/minima-graph"]}[suite]
-    files = {path for name in roots for path in (source / name).rglob("*")
-             if path.is_file() and path.suffix in {".rs", ".c", ".h", ".bin", ".hex", ".json"}}
+    fixtures = {path.relative_to(source).as_posix(): path for name in roots for path in (source / name).rglob("*")
+                if path.is_file() and path.suffix in {".rs", ".c", ".h", ".bin", ".hex", ".json"}}
+    files = set()
     for name in [*harnesses, "tests/pocketic"]:
-        files.update(path for path in (source / name).glob("*")
+        files.update(path for path in (host / name).glob("*")
                      if path.suffix in {".mjs", ".py"} and path.is_file())
     # These entrypoints run standalone correctness checks. Benchmarks import
     # the shared PocketIC helpers, which still contribute to the fingerprint.
-    files.difference_update(source / "tests/pocketic" / name
+    files.difference_update(host / "tests/pocketic" / name
                             for name in ("sdk-lifecycle.mjs", "candid-lifecycle.mjs"))
     if suite != "heavy16":
         for name in ("benches/minima-graph/measurement.mjs", "benches/minima-graph/artifacts.mjs",
                      "benches/minima/measurement.mjs", "benches/minima/pic-http.mjs",
                      "benches/minima/run.mjs", "benches/minima-papers/profile.mjs"):
-            path = source / name
+            path = host / name
             if path.is_file():
                 files.add(path)
-    if suite == "compression" and (source / "benches/crypto/profile.mjs").is_file():
-        files.add(source / "benches/crypto/profile.mjs")
+    if suite == "compression" and (host / "benches/crypto/profile.mjs").is_file():
+        files.add(host / "benches/crypto/profile.mjs")
     for name in (["tests/pocketic", "benches/rrt"] if suite == "heavy16" else ["tests/pocketic"]):
         for manifest in ("package.json", "package-lock.json"):
-            path = source / name / manifest
+            path = host / name / manifest
             if path.is_file():
                 files.add(path)
-    return files
+    return fixtures | {path.relative_to(host).as_posix(): path for path in files}
+
+
+def workload_files(source, suite):
+    """Functional inputs for the planner, including when it reads older revisions."""
+    return set(workload_inputs(source, suite).values())
 
 
 def changed_files(source, base):
@@ -186,10 +193,10 @@ def require_crypto_coverage(source, base):
         raise ValueError("Crypto performance coverage is blocked: add a matching bounded case for " + shown + extra)
 
 
-def workload_hash(source, suite):
+def workload_hash(source, suite, measurement_root=None):
     # Preserve the exact first repository relocation, not arbitrary source edits.
-    return fingerprint({str(path.relative_to(source)): hashlib.sha256(path.read_bytes().replace(
-        b"cdk-rsx/ver1", b"cdk-rsx")).hexdigest() for path in sorted(workload_files(source, suite))})
+    return fingerprint({name: hashlib.sha256(path.read_bytes().replace(b"cdk-rsx/ver1", b"cdk-rsx")).hexdigest()
+                        for name, path in workload_inputs(source, suite, measurement_root).items()})
 
 
 def normalized_flags(flags):
@@ -323,8 +330,9 @@ def save_cached_baseline(path, before):
     os.replace(temporary, path)
 
 
-def baseline_command(args, source, output, binary):
+def baseline_command(args, source, output, binary, measurement_root):
     command = [sys.executable, str(Path(__file__).resolve()), "--source-root", str(source),
+               "--measurement-root", str(measurement_root),
                "--output", str(output), "--suite", args.suite, "--pocket-ic", str(binary),
                "--history", "none", "--build-jobs", str(args.build_jobs)]
     for name in ("cargo_home", "target_dir", "clang", "clang_resource_dir"):
@@ -381,7 +389,7 @@ def complete_comparison(report, args, source, output, binary, env, *, lookup=Non
             return
         link_environment(frozen, source, args.suite, env)
         destination = output / "baseline"
-        command = baseline_command(args, frozen, destination, binary)
+        command = baseline_command(args, frozen, destination, binary, source)
         launch = execute or subprocess.run
         log = output / "baseline.log"
         try:
@@ -410,6 +418,7 @@ def source_identity(source):
 def argument_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", required=True, type=Path)
+    parser.add_argument("--measurement-root", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--suite", choices=CONFIG["suites"], required=True)
     parser.add_argument("--pocket-ic", required=True, type=Path)
@@ -428,6 +437,9 @@ def main(argv=None):
     parser = argument_parser()
     args = parser.parse_args(argv)
     source, output, binary = args.source_root.resolve(strict=True), args.output.resolve(), args.pocket_ic.resolve(strict=True)
+    measurement_root = args.measurement_root.resolve(strict=True) if args.measurement_root else source
+    if args.compare_base and measurement_root != source:
+        parser.error("The candidate checkout supplies the shared measurement harness")
     if args.build_jobs < 1:
         parser.error("--build-jobs must be positive")
     if args.compare_base and not re.fullmatch(r"[0-9a-f]{40}", args.compare_base):
@@ -438,12 +450,17 @@ def main(argv=None):
     sdk = sdk_root(source)
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
     before = source_identity(source)
+    measurement_before = before if measurement_root == source else source_identity(measurement_root)
+    if os.environ.get("GITHUB_ACTIONS", "").lower() == "true" and (
+            measurement_before["trackedDiffSha256"] != hashlib.sha256(b"").hexdigest() or measurement_before["untracked"]):
+        parser.error("The hosted measurement harness must be a clean checkout")
     clean = before["trackedDiffSha256"] == hashlib.sha256(b"").hexdigest() and not before["untracked"]
     report = {"schema": "newstack-pr-bench-v1", "suite": args.suite, "status": "running", "sourceCommit": commit,
         "sourceCommitKind": "clean-head" if clean else "head-with-local-changes", "sourceClean": clean,
         "sdkTree": subprocess.check_output(["git", "rev-parse", f"HEAD:{sdk.relative_to(source)}"], cwd=source, text=True).strip(),
         "serverSha256": sha(binary), "planSha256": fingerprint(CONFIG), "runnerSha256": sha(__file__),
-        "workloadSha256": workload_hash(source, args.suite), "sourceBefore": before, "rows": []}
+        "workloadSha256": workload_hash(source, args.suite, measurement_root), "sourceBefore": before,
+        "measurementSource": measurement_before, "rows": []}
     def save():
         (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     save()
@@ -453,6 +470,7 @@ def main(argv=None):
     env.pop("GH_TOKEN", None)
     env.pop("GITHUB_TOKEN", None)
     env.pop("LD_LIBRARY_PATH", None)
+    env.pop("POCKET_IC_LIBRARY_PATH", None)
     env.pop("RRT_PIC_SERVER_URL", None)  # --pocket-ic names the qualified executable, not an ambient viewer
     env["npm_config_cache"] = str(output / "npm-cache")
     target = args.target_dir.resolve() if args.target_dir else output / "target"
@@ -467,6 +485,17 @@ def main(argv=None):
         selected_env = dict(env, CARGO_NET_OFFLINE="false") if prepare else env
         subprocess.run(["bash", "-c", 'set -e; source "$1/tools/env.sh"; shift; exec "$@"', "ci-bench", str(source), *map(str, command)],
                        cwd=source, env=selected_env, check=True)
+    def ensure_wire_runtime(tool):
+        runtime = Path(env["CDK_RSX_WIRE_RUNTIME"])
+        if runtime.is_file() and runtime.with_name("wire-codec.mjs").is_file():
+            return
+        helper = sdk / "tools/wire_runtime.py"
+        if helper.is_file():
+            # A historical benchmark uses its own archived producer.
+            run([sys.executable, helper, "--wasm-tool", tool, "--out-dir", runtime.parent])
+        else:
+            run([tool, "wire-runtime-js", runtime.parent])
+
     builder = [sys.executable, sdk / "tools/build-app.py"]
     artifact, results = output / "artifact", output / "results"
     try:
@@ -492,10 +521,8 @@ def main(argv=None):
         if args.suite == "heavy16":
             run([sys.executable, source / "benches/rrt/tools/build.py", "--output", artifact,
                  "--target-dir", target, "--pocket-ic", binary, "--jobs", args.build_jobs])
-            if not Path(env["CDK_RSX_WIRE_RUNTIME"]).is_file():
-                run([sys.executable, sdk / "tools/wire_runtime.py", "--wasm-tool", artifact / "reactor_cell.wasm-tool",
-                     "--out-dir", output / "wire-runtime"])
-            run([sys.executable, source / "benches/rrt/tools/run.py", "--artifact", artifact, "--output", results])
+            ensure_wire_runtime(artifact / "reactor_cell.wasm-tool")
+            run([sys.executable, measurement_root / "benches/rrt/tools/run.py", "--artifact", artifact, "--output", results])
         else:
             stem = "crypto-bench" if args.suite == "crypto" else args.suite
             if args.suite == "crypto":
@@ -511,19 +538,18 @@ def main(argv=None):
                 archive_option = ["--archive-sources"] if "--archive-sources" in help_text else []
                 run([*builder, "--manifest-path", manifests[-1], "--package", package[args.suite],
                      "--name", stem, "--out-dir", artifact, *archive_option, "--offline", "--locked"])
-            run([sys.executable, sdk / "tools/wire_runtime.py", "--wasm-tool", artifact / f"{stem}.wasm-tool",
-                 "--out-dir", output / "wire-runtime"])
+            ensure_wire_runtime(artifact / f"{stem}.wasm-tool")
             if args.suite == "collections":
                 reject = output / "reject-artifact"
                 run([*builder, "--manifest-path", manifests[-1], "--package", package[args.suite],
                      "--name", "collections", "--features", "reject-contract", "--out-dir", reject,
                      *archive_option, "--offline", "--locked"])
                 options = CONFIG["collections"]
-                run(["node", source / "benches/minima-graph/run.mjs", "--artifact", artifact, "--reject-artifact", reject,
+                run(["node", measurement_root / "benches/minima-graph/run.mjs", "--artifact", artifact, "--reject-artifact", reject,
                      "--out", results, "--pocket-ic", binary, "--samples", options["samples"], "--vertices", options["vertices"],
                      "--kinds", ",".join(map(str, options["kinds"])), "--shapes", ",".join(options["shapes"]), "--screen-only", "--skip-profiles"])
             else:
-                command = ["node", source / f"benches/{args.suite}/run.mjs", "--artifact", artifact,
+                command = ["node", measurement_root / f"benches/{args.suite}/run.mjs", "--artifact", artifact,
                            "--out", results, "--pocket-ic", binary, "--profiles", "0", "--symbolize", "none"]
                 for key, value in CONFIG[args.suite].items():
                     command.extend([f"--{key}", ",".join(map(str, value)) if isinstance(value, list) else str(value)])
@@ -550,7 +576,8 @@ def main(argv=None):
     finally:
         report["hostSeconds"] = time.monotonic() - started
         report["sourceAfter"] = source_identity(source)
-        report["sourceUnchanged"] = report["sourceBefore"] == report["sourceAfter"]
+        measurement_after = report["sourceAfter"] if measurement_root == source else source_identity(measurement_root)
+        report["sourceUnchanged"] = before == report["sourceAfter"] and measurement_before == measurement_after
         save()
     if args.compare_base:
         try:

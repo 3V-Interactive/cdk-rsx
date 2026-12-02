@@ -19,17 +19,14 @@ description: Change a CDK RSX app, plan a first production release, or rehearse 
 
 ## Trace the change
 
-Use `docs/consumer.md` in the resolved `cdk-rsx` package to find the
-app's matching guides. Resolve packages with
-`cargo metadata --locked --format-version 1` and open their `manifest_path`
-directories. The same files are under `crates/` in the SDK release bundle.
-For local KEEP, start with **Runnable examples** in that guide. It points to
-original-client Wire checks, Ashroot migrations, and a package qualification
-suite in the bundle.
+Use `cdk-rsx docs cdk-rsx docs/consumer.md` to find the app's matching
+guides. **Runnable examples** points to original-client Wire checks,
+Ashroot migrations, and an SDK package qualification suite.
 
 1. Identify affected contracts separately. Read the Wire evolution guide for
    client or peer messages, Store upgrades for owner and root admission,
-   and Ashroot authoring for table or index changes. Treat the SDK and
+   and `cdk-rsx-ashroot-evolution` or the Ashroot authoring guide for table or
+   index changes. Treat the SDK and
    compiler as a separate compatibility input.
 2. Inspect pending work and retained interpretation. Use
    `cdk-rsx-takt-evolution` for active workflow definitions or the Takt
@@ -43,8 +40,9 @@ suite in the bundle.
    switching to the 400 KiB default. Follow **Rehearse a maximum-size reply**
    in the Wire guide and run supported original clients on populated candidate
    replies under their published limits.
-4. For KEEP, check the build policies using **Build a supported KEEP candidate**
-   in the consumer guide. Populate the exact installed baseline locally.
+4. For KEEP, use `cdk-rsx upgrade preflight` on the original receipts.
+   Follow **Build a supported KEEP candidate** in the consumer guide.
+   Populate the exact installed baseline locally.
    Follow the resolved facade's `docs/dispatch.md` for the generated controller
    switch, callback counts and owner checks. Rehearse manual resume, failed KEEP
    preserving the pause, and automatic resume after success where dispatch

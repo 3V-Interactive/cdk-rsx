@@ -79,9 +79,8 @@ def publish(args, builder, env, command, server_before, reference, reference_bef
     runtime = Path(env.get("CDK_RSX_WIRE_RUNTIME", output / "wire-runtime/wire-runtime.mjs"))
     assert runtime.is_absolute() and runtime.name == "wire-runtime.mjs", "select an absolute wire-runtime.mjs"
     runtime = runtime.resolve()
-    subprocess.run([sys.executable, str(SDK / "tools/wire_runtime.py"),
-                    "--wasm-tool", str(output / "reactor_cell.wasm-tool"),
-                    "--out-dir", str(runtime.parent)], cwd=ROOT, env=env, check=True)
+    subprocess.run([output / "reactor_cell.wasm-tool", "wire-runtime-js", runtime.parent],
+                   cwd=ROOT, env=env, check=True)
     wire_runtime = {"module": builder.record(runtime),
                     "codec": builder.record(runtime.with_name("wire-codec.mjs"))}
 

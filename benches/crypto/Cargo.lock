@@ -132,7 +132,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-const-sha256",
  "cdk-rsx-executor",
@@ -155,7 +155,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-compat"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-const-sha256",
  "serde",
@@ -164,7 +164,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-const-sha256"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "cdk-rsx-crypto-aes"
@@ -451,7 +451,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-engine-hylix"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-const-sha256",
  "cdk-rsx-engine-hylix-derive",
@@ -462,7 +462,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-engine-hylix-derive"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-compat",
  "proc-macro2",
@@ -472,7 +472,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-engine-nyxus"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-const-sha256",
  "cdk-rsx-engine-nyxus-derive",
@@ -483,7 +483,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-engine-nyxus-derive"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-compat",
  "proc-macro2",
@@ -493,7 +493,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-executor"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-platform",
  "cdk-rsx-source-policy",
@@ -504,7 +504,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-macros"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -513,7 +513,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-memory-abi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-compat",
  "cdk-rsx-const-sha256",
@@ -526,7 +526,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-memory-abi-derive"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -536,11 +536,11 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-page-profile"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "cdk-rsx-platform"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-page-profile",
  "cdk-rsx-source-policy",
@@ -548,7 +548,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-source-policy"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-compat",
  "proc-macro2",
@@ -559,7 +559,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-store"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-engine-hylix",
  "cdk-rsx-engine-nyxus",
@@ -572,7 +572,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-store-derive"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-compat",
  "proc-macro2",
@@ -582,11 +582,11 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-sys"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "cdk-rsx-timers"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-executor",
  "cdk-rsx-sys",
@@ -596,7 +596,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-tripwire"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-const-sha256",
  "cdk-rsx-sys",
@@ -605,7 +605,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-tripwire-derive"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-const-sha256",
  "proc-macro2",
@@ -615,7 +615,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-wire"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-compat",
  "cdk-rsx-macros",

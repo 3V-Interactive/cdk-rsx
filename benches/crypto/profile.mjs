@@ -1,8 +1,32 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {readFile} from 'node:fs/promises';
-import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {constants} from 'node:fs';
+import {access, readFile, realpath, stat} from 'node:fs/promises';
+import {dirname, isAbsolute, relative, sep} from 'node:path';
 import {extractPaperProfile} from '../minima-papers/profile.mjs';
+
+const hashExecutable = async path => createHash('sha256').update(await readFile(path)).digest('hex');
+
+let analyzer;
+export function symbolizerReceipt() {
+  return analyzer ??= selectAnalyzer();
+}
+
+async function selectAnalyzer() {
+  const configured = process.env.CDK_RSX_CLI;
+  if (!configured || !isAbsolute(configured)) {
+    return {reason: 'Set CDK_RSX_CLI to the absolute path of a trusted cdk-rsx executable'};
+  }
+  try {
+    const path = await realpath(configured);
+    if (!(await stat(path)).isFile()) return {reason: 'CDK_RSX_CLI must point to a regular executable'};
+    await access(path, constants.X_OK);
+    return {path, sha256: await hashExecutable(path)};
+  } catch (error) {
+    return {reason: `Cannot read or execute CDK_RSX_CLI: ${error.message}`};
+  }
+}
 
 export function execution(measurement, method) {
   assert.equal(measurement.summary.instructionTotalsComplete, true);
@@ -59,13 +83,22 @@ export function profile(measurement) {
 export async function symbolize(artifact, tracePath, output, selection) {
   if (selection === 'none') return {status: 'disabled'};
   if (!artifact.receipt.debugArtifacts) return {status: 'unavailable', reason: 'Artifact has no canonical DWARF bundle'};
-  const script = fileURLToPath(new URL('../../cdk-rsx/tools/wasm-symbolize.py', import.meta.url));
-  const args = [script, '--artifact', artifact.manifestPath, '--trace', tracePath, '--output', output];
+  const tool = await symbolizerReceipt();
+  if (tool.reason) return {status: 'unavailable', reason: tool.reason};
+  const directory = dirname(await realpath(artifact.manifestPath));
+  const location = relative(directory, await realpath(tool.path));
+  if (!isAbsolute(location) && location !== '..' && !location.startsWith('..' + sep)) {
+    return {status: 'unavailable', reason: 'CDK_RSX_CLI must be outside the artifact directory'};
+  }
+  assert.equal(await hashExecutable(tool.path), tool.sha256, 'CDK_RSX_CLI changed before symbolization');
+  const args = ['profile', 'symbolize', '--artifact', artifact.manifestPath, '--trace', tracePath, '--output', output];
   if (selection !== 'auto') args.push('--llvm-symbolizer', selection);
-  const result = spawnSync('python3', args, {encoding: 'utf8', maxBuffer: 8 * 1024 * 1024});
+  const result = spawnSync(tool.path, args, {encoding: 'utf8', maxBuffer: 8 * 1024 * 1024});
+  assert.equal(await hashExecutable(tool.path), tool.sha256, 'CDK_RSX_CLI changed during symbolization');
   if (result.status !== 0) return {status: 'unavailable', reason: result.stderr || String(result.error), exitCode: result.status};
   const report = JSON.parse(await readFile(output, 'utf8'));
   assert.equal(report.installed_sha256, artifact.receipt.wasmSha256);
+  assert.equal(report.analyzer_sha256, tool.sha256);
   return {status: 'resolved', path: output, sourceCoverage: report.source_coverage,
     attribution: report.source_attribution};
 }

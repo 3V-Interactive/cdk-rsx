@@ -100,6 +100,10 @@ npm ci --ignore-scripts --prefix benches/rrt
 
 Set `POCKET_IC_BIN` to an explicitly qualified executable for local IC tasks.
 CI's fixed server and setup are documented in [PR benchmarks](ci-benchmarks.md).
+Use that reference for the full integration suite. The timer recovery
+fixture uses profiler trace endpoints, and the dispatch regression verifies
+the benchmark binary's checksum. The packaged app examples accept a
+compatible stock PocketIC.
 The runner builds the current Wire client runtime and RRT artifact through
 prerequisite tasks in the fresh run directory. RRT correctness receives its
 `TAKT_BUILD_DIR` from that prerequisite. It does not depend on an old shared

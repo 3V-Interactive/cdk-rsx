@@ -5,10 +5,30 @@ connections, policies and operation references. Each workflow's handwritten
 `memory/vN.rs` owns its complete persisted payloads, error, carrier and memory
 contract. Generation supplies typed ports and wiring without a runtime registry.
 
-The tools bundle includes `examples/rrt-chat`. It attaches its generated send
-workflow to Reactor's shared scheduler and uses a scoped definition during
-driver turns.
-[Chat example](../../../../tests/canisters/rrt-chat/README.md)
+## Start with a packaged app
+
+Generate a community venue permit desk with the CDK RSX CLI.
+
+```sh
+cdk-rsx new venue-desk --example takt
+```
+
+Follow the generated README to check the workflow, build Wasm and rehearse a
+populated KEEP in local PocketIC. The app binds a typed root and service with
+the same Takt error type and uses `fn install(_: ())` for a unit constructor.
+Its retained progress uses explicit tags and `arbitrary_self_types_pointers`
+with the pinned compiler. The graph reviews applications in the submitting
+update and keeps the resulting decisions in the workflow owner.
+
+For a generated peer workflow with a driver on Reactor's shared scheduler,
+see the [Chat fixture](../../../../tests/canisters/rrt-chat/README.md) in the
+SDK source.
+
+A graph with a timed `Wait` also needs a driver, even when it has no peers.
+Bind a Reactor owner and runtime, then attach the driver with the generated
+workflow's `DefinitionFactory`. Rebind it on restore before arming the
+scheduler. [Local-wait runtime](../../../../tests/canisters/rrt-pending-local-probe/src/runtime.rs) ·
+[Pending-work KEEP](evolution.md#choose-the-supported-keep-boundary)
 
 ## Keep the inputs together
 
@@ -145,38 +165,35 @@ client. [Admission implementation](../src/engine.rs)
 
 ## Check and scaffold
 
-Run from the repository root with a caller-owned Cargo target and the pinned
-environment described in the [orchestration guide](../../../../docs/building.md):
+From the application's directory, use its resolved generator through the
+[CDK RSX CLI](../../cdk-rsx/docs/consumer.md):
 
 ```sh
-source tools/env.sh
-takt_gen() {
-  cargo run --manifest-path cdk-rsx/Cargo.toml -p cdk-rsx-takt-generator \
-    --bin takt-gen --locked --offline -- "$@"
-}
-takt_gen check tests/canisters/rrt-chat/src/workflows/send/send.takt.json
-takt_gen check-project --manifest-path tests/canisters/rrt-chat/Cargo.toml -- --locked --offline
+cdk-rsx takt check src/workflows/local/local.takt.json
+cdk-rsx takt check-project
 ```
 
-`check` validates JSON syntax, schema, references and graph structure. It cannot
-resolve Rust symbols. `check-project` runs `cargo check`, including registered
-generation, and maps generated-code diagnostics to the original JSON file,
-line, column and pointer. Handwritten Rust diagnostics keep their source
-locations. Arguments after `--` go to Cargo.
+`check` validates JSON syntax, schema, references and graph structure.
+`check-project` runs native `cargo check`, including registered generation and
+Rust binding checks. It maps generated-code diagnostics to the original JSON
+file, line, column and pointer. `cdk-rsx build` also shows those locations for a
+failed build when the selected generator supports diagnostic formatting.
+Handwritten Rust diagnostics keep their source locations. In a workspace, use
+`--manifest-path` or `--package` to select the canister. Use the same feature
+flags as `cdk-rsx build`.
 
 Write a new graph first, then draft its missing source files:
 
 ```sh
-takt_gen scaffold tests/canisters/rrt-chat/src/workflows/notify/notify.takt.json \
-  --scope crate::workflows::notify
+cdk-rsx takt scaffold src/workflows/notify/notify.takt.json
 ```
 
 Scaffolding writes beside that document and keeps every existing file. It drafts
 module declarations, Rules imports and typed Operations method stubs. The
 selected `memory/vN.rs` starts with an authoring `compile_error!`; write its
 complete schema yourself. Required adapter types and participant contracts also
-remain explicit authoring work. An explicit scope is needed here because the
-repository-relative path begins with `tests/`; paths beginning with `src/` infer it.
+remain explicit authoring work. If the graph lives outside the selected crate's
+`src/` tree, pass its module path with `--scope crate::workflows::notify`.
 
 Compilation checks names, carrier coverage and typed connections. Custom size
 estimators must still be pure and truthful; type checking does not prove those

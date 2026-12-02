@@ -187,6 +187,13 @@ def plan(args, environ: dict[str, str] | None = None) -> dict:
     generated = {BENCH / "tmp", BENCH / "target", BENCH / "artifacts", BENCH / "results",
                  Path(env["CARGO_TARGET_DIR"]), Path(env["TMPDIR"]),
                  *(Path(path).resolve() for path in args.generated_dir)}
+    runtime = REPOSITORY / "tests/pocketic/.generated/wire-runtime.mjs"
+    if not args.check_tools and (selected := env.get("CDK_RSX_WIRE_RUNTIME")):
+        runtime = Path(selected)
+        if not runtime.is_absolute() or runtime.name != "wire-runtime.mjs":
+            raise ValueError("CDK_RSX_WIRE_RUNTIME must name an absolute wire-runtime.mjs path")
+        runtime = runtime.parent.resolve() / runtime.name
+        generated.add(runtime.parent)
     if output:
         generated.add(output)
     command = [sys.executable, str(canonical), "--manifest-path", str(BENCH / "Cargo.toml"),
@@ -202,7 +209,7 @@ def plan(args, environ: dict[str, str] | None = None) -> dict:
         command.extend(["--source-file", str(Path(source).resolve(strict=True))])
     for directory in sorted(generated):
         command.extend(["--generated-dir", str(directory)])
-    return {"env": env, "output": output, "command": command, "compilers": compilers,
+    return {"env": env, "output": output, "runtime": runtime, "command": command, "compilers": compilers,
             "builder": canonical, "sdk": sdk, "generated": list(map(str, sorted(generated)))}
 
 
@@ -274,9 +281,8 @@ def main(argv=None) -> int:
         result = subprocess.run(build["command"], cwd=REPOSITORY, env=build["env"])
         if result.returncode:
             return result.returncode
-        result = subprocess.run([sys.executable, str(build["sdk"] / "tools/wire_runtime.py"),
-                                 "--wasm-tool", str(build["output"] / (NAME + ".wasm-tool")),
-                                 "--out-dir", str(REPOSITORY / "tests/pocketic/.generated")],
+        tool = build["output"] / (NAME + ".wasm-tool")
+        result = subprocess.run([tool, "wire-runtime-js", build["runtime"].parent],
                                 cwd=REPOSITORY, env=build["env"])
         if result.returncode:
             return result.returncode

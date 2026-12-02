@@ -3,10 +3,8 @@
 Real lifecycle evidence is a separate required qualification gate. These tests
 exercise evidence binding, rejection, and index-last publication.
 """
-from contextlib import redirect_stderr, redirect_stdout
 import copy
 import importlib.util
-from io import StringIO
 import json
 from pathlib import Path
 import shutil
@@ -173,49 +171,6 @@ class QualificationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "changed"):
             CLI.artifact_manifest(self.raw)
 
-    def test_preflight_compares_effective_compiler_identity(self):
-        context = "b" * 64
-        aliases = {"format": CLI.EMPTY_ALIASES["format"],
-                   "entries": [dict(self.planned["changes"][0], context=context)]}
-
-        def change_features(receipt):
-            receipt["features"] = receipt["canonicalBuild"]["features"] = ["v2"]
-
-        updated = self.manifest("approved-v2", "2" * 64, aliases=aliases, context=context,
-                                mutate=change_features)
-        self.old_source.unlink()
-        report = CLI.preflight(self.old, updated)
-        self.assertEqual(report["status"], "compiler-policy-match")
-        self.assertEqual(report["baseline"]["compiler"]["identity"], report["candidate"]["compiler"]["identity"])
-        self.assertNotEqual(report["baseline"]["compiler"]["raw"], report["candidate"]["compiler"]["raw"])
-        self.assertIn("predecessor", report["next_check"])
-
-    def test_preflight_exit_status_and_path_remaps(self):
-        remap = "--remap-path-prefix=/elsewhere/app=/workspace"
-
-        def change_remap(receipt):
-            receipt["canonicalBuild"]["rustflags"] = [remap]
-
-        relocated = self.manifest("relocated", "2" * 64, mutate=change_remap)
-        other_target = self.manifest("other-target", "1" * 64, target="wasm32-unknown-unknown")
-        for candidate, exit_code, status in ((self.old, 0, "compiler-policy-match"),
-                                             (relocated, 1, "compiler-policy-mismatch"),
-                                             (other_target, 1, "target-mismatch")):
-            with self.subTest(status=status), redirect_stdout(StringIO()) as out:
-                actual = CLI.main(["preflight", "--baseline", str(self.old), "--candidate", str(candidate)])
-                self.assertEqual(actual, exit_code)
-                report = json.loads(out.getvalue())
-                self.assertEqual(report["status"], status)
-                if candidate == relocated:
-                    self.assertEqual(report["path_remaps"], {"baseline": [], "candidate": [remap]})
-                    self.assertIn("original build paths", report["next_check"])
-        relocated.with_name("app.policies.json").write_text("{}")
-        with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
-            actual = CLI.main(["preflight", "--baseline", str(self.old), "--candidate", str(relocated)])
-        self.assertEqual(actual, 2)
-        self.assertEqual(out.getvalue(), "")
-        self.assertIn("pinned input changed", err.getvalue())
-
     def test_unknown_scope_and_geometry_cannot_be_aliased(self):
         value = CLI.load_document(self.raw)
         inv = self.raw.with_name("app.raw.policies.json")
@@ -238,6 +193,31 @@ class QualificationTests(unittest.TestCase):
         self.recomplete(self.raw)
         with self.assertRaisesRegex(ValueError, "geometry changed"):
             CLI.plan(self.old, self.raw, self.root / "layout-plan")
+
+    def test_rust_cli_exec_and_artifact_must_match_explicit_pin(self):
+        executable = self.root / "cdk-rsx"
+        executable.write_bytes(b"trusted CLI")
+        pin = CLI.record(executable)
+        argv = [str(executable), "build", "--offline", "--locked",
+                "--compatibility-candidate", str(self.root / "plan/aliases.json")]
+        CLI.canonical_builder(argv, [pin], pin, self.root)
+        with self.assertRaisesRegex(ValueError, "differs from"):
+            CLI.canonical_builder(argv, [pin], {**pin, "sha256": "0" * 64}, self.root)
+        with self.assertRaisesRegex(ValueError, "directly invoke"):
+            CLI.canonical_builder([argv[0], "tool", *argv[2:]], [pin], pin, self.root)
+
+        archive = self.raw.with_name("app.wasm-tool")
+        shutil.copyfile(executable, archive)
+        value = CLI.load_document(self.raw)
+        value["outputs"].append(CLI.record(archive))
+        value["canonicalBuild"]["wasm_tool_sha256"] = pin["sha256"]
+        save(self.raw, value)
+        self.recomplete(self.raw)
+        artifact = CLI.artifact_manifest(self.raw)
+        CLI.verify_cli_artifact(artifact, pin)
+        archive.write_bytes(b"replacement CLI")
+        with self.assertRaisesRegex(ValueError, "exact trusted"):
+            CLI.verify_cli_artifact(artifact, pin)
 
     def test_no_gates_or_unbound_native_pair_reject_before_build(self):
         self.suite["ic"] = []

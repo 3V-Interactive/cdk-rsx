@@ -13,7 +13,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-compat"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-const-sha256",
  "serde",
@@ -22,11 +22,11 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-const-sha256"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "cdk-rsx-engine-minima"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-const-sha256",
  "cdk-rsx-engine-nyxus",
@@ -36,7 +36,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-engine-nyxus"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-const-sha256",
  "cdk-rsx-engine-nyxus-derive",
@@ -47,7 +47,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-engine-nyxus-derive"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-compat",
  "proc-macro2",
@@ -57,11 +57,11 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-page-profile"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "cdk-rsx-platform"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-page-profile",
  "cdk-rsx-source-policy",
@@ -69,7 +69,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-source-policy"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-compat",
  "proc-macro2",

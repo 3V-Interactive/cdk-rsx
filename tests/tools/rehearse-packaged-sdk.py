@@ -5,6 +5,7 @@ import argparse
 from contextlib import contextmanager
 import gzip
 from hashlib import sha256
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -28,7 +29,10 @@ FIXTURE_WORKSPACE = Path("tests/Cargo.toml")
 POCKETIC_PIN = Path("benches/ci/config.json")
 QUICKSTART_EXAMPLE = release_docs.QUICKSTART_RELEASE
 QUICKSTART_HOST = release_docs.POCKETIC_RELEASE
-HOST_FILES = ("package.json", "package-lock.json", "consumer-pocketic.json", "packaged-quickstart.mjs",
+CLI_PACKAGE = Path("crates/cdk-rsx-cli")
+CLI_EXAMPLES = ("quickstart", "ashroot", "takt", "rechain")
+HOST_FILES = ("package.json", "package-lock.json", "packaged-quickstart.mjs",
+              "ashroot-scenario.mjs",
               "generated-artifact.mjs", "session.mjs", "strict-tick.mjs", "verify-build.mjs",
               "hylix-quickstart/run.mjs", "rrt-chat/run.mjs", "packaged-probes.mjs",
               "dispatch/pause-lifecycle.mjs", "rechain-archive-reader.mjs", "rechain-evolution.mjs",
@@ -163,6 +167,28 @@ def archive_tools(source_root, commit, archive_directory, git_root, release_tag)
         (vendor / name).unlink(missing_ok=True)
     versions = release_versions(output, workspace)
     version = release["version"]
+    cli_aliases = output / CLI_PACKAGE / "compat/approved-aliases.json"
+    if cli_aliases.is_file():
+        cli_packages = tomllib.loads((cli_aliases.parent / "packages.toml").read_text())
+        expected = {tomllib.loads((output / member / "Cargo.toml").read_text())["package"]["name"]: member
+                    for member in workspace["members"]}
+        if cli_packages != expected:
+            raise ValueError("the CLI SDK package scopes differ from the workspace package roster")
+        pinned = (output / CLI_PACKAGE / "src/main.rs").read_text()
+        channel = tomllib.loads((output / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
+        if f'const TOOLCHAIN: &str = "{channel}";' not in pinned:
+            raise ValueError("the CLI and workspace compiler pins differ")
+        spec = importlib.util.spec_from_file_location("release_compatibility", output / "tools/compatibility.py")
+        compatibility = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(compatibility)
+        aliases, _ = compatibility.load_registry(output / "compatibility/approved.json")
+        cli_aliases.write_bytes(compatibility.canonical_bytes(aliases))
+        ashroot_fixture = output / CLI_PACKAGE / "templates/ashroot/fixture"
+        shutil.copytree(source_root / ASHROOT / "src", ashroot_fixture / "src")
+        # Cargo omits directories that contain their own manifest.
+        shutil.copy2(source_root / ASHROOT / "Cargo.toml", ashroot_fixture / "Cargo.toml.in")
+        shutil.copy2(source_root / release_docs.POCKETIC_HOST / "ashroot-scenario.mjs",
+                     ashroot_fixture / "rehearse.mjs")
     license_links = {output / member: materialize_licenses(output, output / member, release)
                      for member in workspace["members"]}
     for source, destination in release_docs.EXAMPLES.items():
@@ -333,6 +359,16 @@ def registry_inputs(cargo, project, requirements, env):
     return manifest
 
 
+def external_requirements(manifest, versions):
+    return {
+        section: {
+            name: options for name, options in manifest.get(section, {}).items()
+            if (options.get("package", name) if isinstance(options, dict) else name) not in versions
+        }
+        for section in ("dependencies", "build-dependencies")
+    }
+
+
 def verify_vendor_sources(source, archive_files):
     generated = {"Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json"}
     required = {path.relative_to(source).as_posix()
@@ -460,9 +496,10 @@ def export_tools(output, *, git_root=ROOT, release_tag=None):
 
 
 def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_consumers=(), all_packages=False,
-             *, release_tag=None):
+             *, release_tag=None, cli=False):
     app, vendor = (output / name for name in ("consumer", "vendor"))
     consumers = []
+    starter_manifests = {}
     with export_tools(output, release_tag=release_tag) as (source_root, commit, archive, release, versions):
         with tarfile.open(archive, "r:gz") as bundle:
             bundle.extractall(output, filter="data")
@@ -487,9 +524,20 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
         else:
             shutil.copytree(sdk / QUICKSTART_EXAMPLE, app)
             requested = sorted(tomllib.loads((app / "Cargo.toml").read_text())["dependencies"])
+            if cli:
+                starters = set(requested) | {"cdk-rsx-cli"}
+                for example in CLI_EXAMPLES:
+                    template = sdk / CLI_PACKAGE / "templates" / example
+                    file = "fixture/Cargo.toml.in" if example == "ashroot" else "Cargo.toml.in"
+                    manifest = tomllib.loads((template / file).read_text())
+                    starter_manifests[example] = manifest
+                    for section in ("dependencies", "build-dependencies"):
+                        starters.update(manifest.get(section, {}).keys() & versions.keys())
+                requested = sorted(starters)
             artifact_name, features = "quickstart", []
     toolchain = tomllib.loads((sdk / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
-    env = dict(os.environ, RUSTUP_HOME=str(sdk / ".rustup"), RUSTUP_TOOLCHAIN=toolchain,
+    rustup_home = output / "rustup" if cli else sdk / ".rustup"
+    env = dict(os.environ, RUSTUP_HOME=str(rustup_home), RUSTUP_TOOLCHAIN=toolchain,
                CARGO_HOME=str(output / "package-home"), CARGO_TARGET_DIR=str(output / "package-target"),
                TMPDIR=str(output / "temp"))
     (output / "temp").mkdir()
@@ -498,7 +546,11 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
     env.pop("RUSTC_WRAPPER", None)
     env.pop("RUSTC_WORKSPACE_WRAPPER", None)
     env.setdefault("CARGO_BUILD_JOBS", "4")
-    run("bash", sdk / "tools/wasm-retain/setup.sh", cwd=sdk, env=env)
+    if cli:
+        run("rustup", "toolchain", "install", toolchain, "--profile", "minimal",
+            "--component", "rust-src", "--no-self-update", cwd=output, env=env)
+    else:
+        run("bash", sdk / "tools/wasm-retain/setup.sh", cwd=sdk, env=env)
     rustc = Path(run("rustup", "which", "--toolchain", toolchain, "rustc",
                      cwd=sdk, env=env, capture=True).strip())
     cargo = rustc.with_name("cargo")
@@ -516,11 +568,11 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
                                       {"dependencies": registry}, env)]
     for consumer in consumers:
         manifest = tomllib.loads((consumer / "Cargo.toml").read_text())
-        requirements = {section: {name: options for name, options in manifest.get(section, {}).items()
-                                  if options.get("package", name) not in versions}
-                        for section in ("dependencies", "build-dependencies")}
         sync_manifests.append(registry_inputs(cargo, output / "registry-inputs/consumers" / consumer.name,
-                                              requirements, env))
+                                              external_requirements(manifest, versions), env))
+    for example, manifest in starter_manifests.items():
+        sync_manifests.append(registry_inputs(cargo, output / "registry-inputs/starters" / example,
+                                              external_requirements(manifest, versions), env))
     run(cargo, "package", "--locked", "--offline", "--target", host,
         *[arg for entry in packages for arg in ("-p", entry["name"])], cwd=sdk, env=env)
     sync = [arg for manifest in sync_manifests if manifest for arg in ("--sync", manifest)]
@@ -562,7 +614,7 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
         metadata = json.loads(run(cargo, "metadata", "--format-version", "1", "--offline", "--locked",
                                   *closure_features, cwd=consumer, env=env, capture=True))
         selected = check_consumer(metadata, locked, checksums, vendor,
-                                  complete=not (stage_consumers or all_packages))
+                                  complete=not (stage_consumers or all_packages or cli))
         lock_sha256 = digest(lock)
         authoring = smoke_authoring(consumer, sdk, metadata, release["version"])
         if stage_consumers:
@@ -577,6 +629,9 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
     write_json(receipt, digest_groups)
     receipt.replace(output / "release-inputs.json")
     if stage_consumers or (all_packages and pocket_ic is None and not orchestration):
+        return
+    if cli:
+        rehearse_cli(output, release["version"], pocket_ic, env)
         return
     artifact = output / "artifacts"
     run(sys.executable, sdk / "tools/build-app.py", "--manifest-path", app / "Cargo.toml",
@@ -601,14 +656,115 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
             f"--pocket-ic={pocket_ic}", f"--result={output / 'result.json'}", cwd=host)
 
 
+def rehearse_cli(output, version, pocket_ic, env):
+    install = output / "installed"
+    archives = output / "package-target/package"
+    # Start with a separate Rustup home so the CLI installation exercises stable
+    # alone. The installed CLI brings in the pinned app compiler on first use.
+    install_env = dict(env, RUSTUP_HOME=str(output / "cli-rustup"), RUSTUP_TOOLCHAIN="stable",
+                       CARGO_TARGET_DIR=str(output / "cli-target"), PATH=os.environ["PATH"])
+    install_env.pop("RUSTC_BOOTSTRAP", None)
+    run("rustup", "toolchain", "install", "stable", "--profile", "minimal", "--no-self-update",
+        cwd=output, env=install_env)
+    rustc = Path(run("rustup", "which", "--toolchain", "stable", "rustc",
+                     cwd=output, env=install_env, capture=True).strip())
+    cargo = rustc.with_name("cargo")
+    install_env.update(RUSTC=str(rustc), RUSTDOC=str(rustc.with_name("rustdoc")),
+                       PATH=str(cargo.parent) + os.pathsep + install_env["PATH"])
+    compiler = run(rustc, "--version", cwd=output, env=install_env, capture=True).strip()
+    run(cargo, "install", "--locked", "--offline", "--root", install,
+        "--version", f"={version}", "cdk-rsx-cli", cwd=output, env=install_env)
+    executable = install / "bin/cdk-rsx"
+    # Keep compiler/linker and Node entry points available to the product
+    # commands. Python is only the outer test driver.
+    host_bin = output / "host-bin"
+    host_bin.mkdir()
+    commands = ("rustup", "node", "npm", "git", "cc", "c++", "clang", "clang++", "ld", "as", "ar",
+                "ranlib", "xcrun", "xcode-select", "dsymutil", "install_name_tool", "strip",
+                "env", "sh", "bash", "uname", "basename", "dirname", "readlink", "sed", "grep",
+                "cut", "tr", "awk", "sort", "head", "tail", "cat", "mkdir", "rm")
+    for name in commands:
+        if path := shutil.which(name, path=install_env["PATH"]):
+            (host_bin / name).symlink_to(path)
+    app_env = dict(install_env, PATH=os.pathsep.join(map(str, (install / "bin", host_bin))),
+                   CARGO_TARGET_DIR=str(output / "app-target"),
+                   POCKET_IC_BIN=str(pocket_ic), npm_config_cache=str(output / "npm-cache"))
+    for setting in ("RUSTUP_TOOLCHAIN", "RUSTC", "RUSTDOC", "CARGO_BUILD_TARGET"):
+        app_env.pop(setting, None)
+    assert shutil.which("python3", path=app_env["PATH"]) is None
+    examples = {}
+    guide = None
+    for example in CLI_EXAMPLES:
+        quickstart = example == "quickstart"
+        demo = output / ("counter-app" if quickstart else f"{example}-demo")
+        results = output / f"{example}-results"
+        results.mkdir()
+        selector = () if quickstart else ("--example", example)
+        run(executable, "new", demo, *selector, "--agent", "codex", cwd=output, env=app_env)
+        run("npm", "ci", "--ignore-scripts", "--prefix", "test", cwd=demo, env=app_env)
+        if quickstart:
+            for name in ("cdk-rsx-app-create", "cdk-rsx-app-build"):
+                if not (demo / ".agents/skills" / name / "SKILL.md").is_file():
+                    raise ValueError(f"CLI did not install {name} during scaffolding")
+            run(executable, "lock", "--offline", cwd=demo, env=app_env)
+            lock = demo / "Cargo.lock"
+            original_lock = lock.read_bytes()
+            cargo_manifest = demo / "Cargo.toml"
+            cargo_manifest.write_text(cargo_manifest.read_text() + f'cdk-rsx-wire = "={version}"\n')
+            stale = subprocess.run([executable, "build", "--offline", "--locked"], cwd=demo, env=app_env,
+                                   capture_output=True, text=True)
+            if stale.returncode == 0 or "cdk-rsx lock" not in stale.stderr or lock.read_bytes() != original_lock:
+                raise ValueError(f"CLI failed to diagnose the stale lockfile: {stale.stderr}")
+            run(executable, "lock", "--offline", cwd=demo, env=app_env)
+            if lock.read_bytes() == original_lock:
+                raise ValueError("CLI did not update the stale lockfile")
+            guide = run(executable, "docs", "cdk-rsx-store", "docs/authoring.md", cwd=demo,
+                        env=app_env, capture=True).strip()
+            if not Path(guide).is_relative_to(output / "vendor"):
+                raise ValueError(f"CLI found a Store guide outside the resolved Cargo package: {guide}")
+            run(executable, "skills", "install", "cdk-rsx-profile", "--agent", "codex", cwd=demo, env=app_env)
+            if not (demo / ".agents/skills/cdk-rsx-profile/SKILL.md").is_file():
+                raise ValueError("CLI did not install the optional profiling skill")
+        elif not (demo / f".agents/skills/cdk-rsx-{example}-evolution/SKILL.md").is_file():
+            raise ValueError(f"CLI did not install the packaged {example} skill during scaffolding")
+        if example == "takt":
+            run(executable, "takt", "check", "src/workflows/permit/permit.takt.json", cwd=demo, env=app_env)
+            run(executable, "takt", "check-project", cwd=demo, env=app_env)
+        images = [("v1", "mixed"), ("v2", "mixed,v2"), ("v3", "mixed,v3"),
+                  ("bad", "mixed,v2-unique-age")] if example == "ashroot" else [("v1", None)]
+        manifests = {}
+        for name, features in images:
+            flags = ("--features", features) if features else ()
+            run(executable, "build", "--offline", "--locked", "--compatibility-package-archives", archives,
+                "--name", name, "--out-dir", results / name, *flags, cwd=demo, env=app_env)
+            manifests[name] = results / name / f"{name}.manifest.json"
+        if quickstart:
+            run(executable, "verify", manifests["v1"], cwd=demo, env=app_env)
+        rehearse = (executable, "upgrade", "rehearse", "--baseline", manifests["v1"],
+                    "--scenario", "test/rehearse.mjs")
+        report = results / "keep.json"
+        targets = ("v2", "v3") if example == "ashroot" else ("v1",)
+        run(*rehearse, *[arg for name in targets for arg in ("--candidate", manifests[name])],
+            "--output", report, cwd=demo, env=app_env)
+        examples[example] = {"keep": json.loads(report.read_text())}
+        if example == "ashroot":
+            report = results / "rollback.json"
+            run(*rehearse, "--candidate", manifests["bad"], "--expect-rejection", "Unique { index: 3 }",
+                "--output", report, cwd=demo, env=app_env)
+            examples[example]["rollback"] = json.loads(report.read_text())
+    write_json(output / "result.json", {"status": "PASS", "cli": str(executable), "cli_compiler": compiler,
+                                      "guide": guide, "examples": examples})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="new directory outside the checkout")
-    parser.add_argument("--pocket-ic", type=Path, help="qualified local PocketIC binary")
+    parser.add_argument("--pocket-ic", type=Path, help="compatible local PocketIC executable")
     parser.add_argument("--all-packages", action="store_true", help="verify every SDK workspace crate archive")
     parser.add_argument("--release-tag", metavar="TAG",
                         help="require the manifest repository to advertise TAG at the checked-out commit")
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--cli", action="store_true", help="install the staged Rust CLI and rehearse its examples")
     modes.add_argument("--mixed-ashroot", action="store_true", help="rehearse the mixed-engine Ashroot probe")
     modes.add_argument("--orchestration", action="store_true", help="package and build the Chat canister")
     modes.add_argument("--bundle-only", action="store_true", help="export matching tools and runnable examples")
@@ -621,14 +777,14 @@ def main():
         with export_tools(args.output.resolve(), release_tag=args.release_tag) as (_, _, archive, _, _):
             print(archive)
     else:
-        if args.pocket_ic is None and (args.mixed_ashroot or not (
+        if args.pocket_ic is None and (args.mixed_ashroot or args.cli or not (
             args.orchestration or args.stage_consumers or args.all_packages
         )):
             parser.error("--pocket-ic is required for installed rehearsals")
         pocket_ic = args.pocket_ic.resolve(strict=True) if args.pocket_ic else None
         consumers = [path.resolve(strict=True) for path in args.stage_consumers or ()]
         rehearse(args.output.resolve(), pocket_ic, args.mixed_ashroot, args.orchestration, consumers,
-                 args.all_packages, release_tag=args.release_tag)
+                 args.all_packages, release_tag=args.release_tag, cli=args.cli)
 
 
 if __name__ == "__main__":

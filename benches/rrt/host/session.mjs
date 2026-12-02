@@ -3,7 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {createSession} from '../../../tests/pocketic/session.mjs';
 
 export async function createBenchmarkSession(options) {
-  const session = await createSession(options);
+  const session = await createSession({...options, libraryPath: null});
   const {pic} = session;
   const getTime = pic.getTime.bind(pic);
   pic.getTime = async () => {

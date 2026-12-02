@@ -3,8 +3,9 @@ import {mkdir, open} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {Principal} from '@icp-sdk/core/principal';
+import {populateMixedTables, seed as seedAshroot, verify as verifyAshroot} from './ashroot-scenario.mjs';
 import {callGenerated, loadGeneratedArtifact} from './generated-artifact.mjs';
-import {canisterStatus, createSession, finishSessionReport, pocketIcHashes, untilTick} from './session.mjs';
+import {canisterStatus, createSession, finishSessionReport, pocketIcSha256, untilTick} from './session.mjs';
 
 const {positionals, values} = parseArgs({allowPositionals: true, options: {
   reindex: {type: 'string'}, recode: {type: 'string'},
@@ -23,15 +24,8 @@ const result = await open(join(output, 'result.json'), 'wx');
 const report = {status: 'FAIL', example, checks: []};
 let session;
 
-async function populateMixedTables(id, call) {
-  await call(id, 'seed', 32);
-  const before = await call(id, 'snapshot');
-  for (const table of ['people', 'cars', 'passes', 'locks']) assert.equal(before[table].length, 32);
-  return before;
-}
-
 async function mixedTables(pic, id, call, keep) {
-  const before = await populateMixedTables(id, call);
+  const before = await populateMixedTables((name, ...args) => call(id, name, ...args));
   const stable = await pic.getStableMemory(id);
   assert.ok(stable.length > 0);
   await keep(id);
@@ -57,48 +51,16 @@ async function mixedTables(pic, id, call, keep) {
 }
 
 async function ashrootMigrations(id, call, upgradeClient, reindex, recode) {
-  const before = await populateMixedTables(id, call);
-  assert.equal(await call(id, 'version'), 1n);
-  const callV2 = await upgradeClient(id, reindex);
-  assert.equal(await call(id, 'version'), 2n);
-
-  const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
-  const ages = before.people.map(([id, person]) => [person.a, id]);
-  ages.sort(([a, aId], [b, bId]) => compare(a, b) || compare(aId, bId));
-  const reindexed = await call(id, 'snapshot');
-  assert.deepEqual({...reindexed}, {...before, ages});
-  assert.deepEqual(await callV2(id, 'snapshot'), reindexed);
-
-  const added = {a: 30n, b: 2n, score: 140n, name: 33n};
-  assert.equal((await callV2(id, 'insert', 0, 33n, added)).code, 0);
-  const beforeRecode = await callV2(id, 'snapshot');
-  assert.deepEqual(beforeRecode.people.slice(0, -1), before.people);
-  const [addedId, addedRow] = beforeRecode.people.at(-1);
-  assert.deepEqual([addedId, {...addedRow}], [33n, added]);
-  assert.ok(beforeRecode.ages.some(([age, id]) => age === added.a && id === addedId));
-  report.checks.push('V2 Reindex preserved the original rows and indexes and maintained the new age index on insert');
-
-  const callV3 = await upgradeClient(id, recode);
-  assert.equal(await call(id, 'version'), 3n);
-  const recoded = await call(id, 'snapshot');
-  const cars = beforeRecode.cars.map(([id, row]) => [id, {...row, a: 1n, b: row.a}]);
-  const scores = beforeRecode.scores.map(([score, id]) => [score / 10n, id]);
-  scores.sort(([a, aId], [b, bId]) => compare(b, a) || compare(aId, bId));
-  assert.deepEqual({...recoded, cars: recoded.cars.map(([id, row]) => [id, {...row}])},
-    {...beforeRecode, cars, scores, locks: [], countries: [], lock_passes: [], pass_owners: []});
-  assert.deepEqual(await callV2(id, 'snapshot'), recoded);
-  assert.deepEqual(await callV3(id, 'snapshot'), recoded);
-  report.checks.push('V3 Recode converted car ownership and score indexes and kept the V2 insert readable by all three clients');
-
-  const {code, deleted, nullified} = await callV3(id, 'remove_effects', 0, 1n, 10_000, 100_000, 4_000_000);
-  assert.deepEqual([code, deleted, nullified], [0, 1n, 1n]);
-  const after = await callV3(id, 'snapshot');
-  assert.deepEqual(after.people, recoded.people.slice(1));
-  assert.deepEqual({...after.cars[0][1]}, {...recoded.cars[0][1], a: 0n, b: 0n});
-  assert.deepEqual(after.cars.slice(1), recoded.cars.slice(1));
-  assert.deepEqual(after.car_owners, recoded.car_owners.slice(1));
-  assert.deepEqual(after.passes, recoded.passes);
-  report.checks.push('V3 SetNull cleared the converted owner, updated its reverse index, and preserved the pass');
+  const baseline = {};
+  const state = await seedAshroot({baseline, call: (_, name, ...args) => call(id, name, ...args)});
+  let previous = baseline;
+  const clients = new Map([[baseline, call]]);
+  const callImage = (image, name, ...args) => clients.get(image)(id, name, ...args);
+  for (const [index, current] of [reindex, recode].entries()) {
+    clients.set(current, await upgradeClient(id, current));
+    report.checks.push(await verifyAshroot({baseline, current, previous, call: callImage, step: index + 1, state}));
+    previous = current;
+  }
 }
 
 async function reactorPeer(pic, sender, peer, call, keep) {
@@ -134,16 +96,14 @@ function artifactIdentity({manifest, manifestSha256, filesChecked}) {
 }
 
 try {
-  const {pin, sha256} = await pocketIcHashes(binary, {consumer: true});
-  assert.equal(sha256, pin, 'PocketIC binary must match a supported pin');
-  report.pocketIcSha256 = sha256;
+  report.pocketIcSha256 = await pocketIcSha256(binary);
   const image = await loadImage(artifact, example === 'ashroot-mixed' ? ['mixed'] : []);
   report.artifact = artifactIdentity(image);
   const reindex = migrate && await loadImage(values.reindex, ['mixed', 'v2']);
   const recode = migrate && await loadImage(values.recode, ['mixed', 'v2', 'v3']);
   if (migrate) report.successors = {reindex: artifactIdentity(reindex), recode: artifactIdentity(recode)};
   const arg = image.constructor.encode([null]);
-  session = await createSession({binary, subnets: 1, stateDirectory: output});
+  session = await createSession({binary, subnets: 1, stateDirectory: '/tmp'});
   const {pic} = session;
   const sender = Principal.selfAuthenticating(Uint8Array.of(1));
   const callFor = ({wire}) => (id, name, ...args) => callGenerated(pic, id, sender, wire[name], args);

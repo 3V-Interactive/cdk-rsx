@@ -18,9 +18,9 @@ Each runner starts its own PocketIC session.
 
 ## Run from a release
 
-Use the [release build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart)
+Use the [release build](../../../docs/building.md#build-from-an-extracted-tools-bundle)
 with `example=rechain-archive-reader` and the default features for the simulated
-production V1. Use the [local host setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally)
+production V1. Use the [local host setup](../../../docs/building.md#prepare-a-tools-bundle-host-runner)
 to set `host` and `POCKET_IC_BIN`.
 
 ```sh
@@ -34,7 +34,7 @@ The feature switch keeps the application source files in place. When you edit
 the source of your own app between builds, load the original client in your
 rehearsal with the saved manifest hash and frozen V1 source directory. Use
 the live-source loader for the current candidate.
-[Verify a frozen app and build the candidate](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-a-supported-keep-candidate)
+[Load the frozen app](../../pocketic/README.md#reuse-a-frozen-app-in-a-keep-rehearsal)
 
 ```sh
 python3 "$sdk/tools/build-app.py" --manifest-path "$run/app/Cargo.toml" \

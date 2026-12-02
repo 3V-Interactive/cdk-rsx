@@ -26,7 +26,7 @@ Consult [status](../../../docs/status.md) for current limitations and
 [source provenance](UPSTREAM.md) for the fork's origin and historical changes.
 The package retains its [Apache-2.0 license](LICENSE).
 
-The [release guide](docs/consumer.md) covers building without a checkout,
+The [Cargo CLI guide](docs/consumer.md) covers building without a checkout,
 finding the resolved crate sources, and installing skills.
 [Deploy with ICP CLI](docs/deployment.md) for installs and upgrades on ICP.
 [Profile an application with PocketIC](docs/profiling.md) for local performance work.

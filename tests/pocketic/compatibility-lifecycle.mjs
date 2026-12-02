@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {dirname, resolve} from 'node:path';
-import {tmpdir} from 'node:os';
 import {Principal} from '@icp-sdk/core/principal';
 import {callGenerated, loadGeneratedArtifact} from './generated-artifact.mjs';
 import {canisterStatus, createSession} from './session.mjs';
@@ -53,7 +52,7 @@ try {
   }
   assert.equal(entries.candidate.manifest.canonicalBuild.compatibility.status, 'candidate');
   assert.equal(entries.unqualified.manifest.canonicalBuild.compatibility.status, 'approved');
-  session = await createSession({binary, subnets: 1, stateDirectory: tmpdir()});
+  session = await createSession({binary, subnets: 1, stateDirectory: '/tmp'});
   const {pic} = session;
   const call = (id, entry, name, ...args) => callGenerated(pic, id, controller, entry.wire[name], args);
   const stableImage = async id => Buffer.from(await pic.getStableMemory(id));

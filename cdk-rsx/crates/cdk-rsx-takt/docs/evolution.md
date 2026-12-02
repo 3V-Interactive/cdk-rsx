@@ -7,6 +7,11 @@ Keep definition-specific dependencies in the owner declaration so a successor
 can enumerate the exact predecessor catalog. Shared root policies also apply
 to predecessors. [Workflow authoring](authoring.md)
 
+The [packaged venue desk](authoring.md#start-with-a-packaged-app) rehearses
+KEEP with completed decisions. To rehearse pending work, add the appropriate
+lifecycle below before freezing the production baseline, then seed an
+execution at the checkpoint you intend to support.
+
 ## Keep the installed definition for existing work
 
 Bind the frozen graph, operation handlers, and typed workflow memory under
@@ -80,8 +85,8 @@ This checkpoint refuses requests still waiting for a reply, already-deposited
 completions, retries, unresolved events, tasks already marked uncertain, and
 unrelated transport work. It uses a single shared Reactor with unchanged
 readable frames. Reactor's future-reader profile is a separate upgrade
-boundary. In the tools bundle, open `examples/rrt-chat/README.md` for the
-queued-reply and rollback commands.
+boundary. The SDK's Chat fixture documents the queued-reply and rollback
+commands.
 [Takt lifecycle](../src/runtime.rs) ·
 [Installed Chat lifecycle](../../../../tests/canisters/rrt-chat/README.md#rehearse-keep-with-a-queued-reply) ·
 [Reactor reader evolution](../../cdk-rsx-reactor/README.md#author-bounded-replies-and-events)

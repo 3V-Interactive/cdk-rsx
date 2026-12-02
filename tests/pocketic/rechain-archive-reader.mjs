@@ -4,13 +4,12 @@ import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {Principal} from '@icp-sdk/core/principal';
 import {callGenerated, loadGeneratedArtifact} from './generated-artifact.mjs';
-import {createSession, pocketIcHashes} from './session.mjs';
+import {createSession, pocketIcSha256} from './session.mjs';
 
 const [artifact, binary, output] = process.argv.slice(2);
 assert.ok(artifact && binary && output, 'Pass the artifact stem, PocketIC binary, and fresh result directory');
 assert.ok(!process.env.RRT_PIC_SERVER_URL, 'This regression uses its own PocketIC server');
-const {pin, sha256: binarySha256} = await pocketIcHashes(binary, {consumer: true});
-assert.equal(binarySha256, pin, 'PocketIC binary must match a supported pin');
+const binarySha256 = await pocketIcSha256(binary);
 
 const {manifest, filesChecked, wasm, wire, constructor: init} = await loadGeneratedArtifact(artifact);
 const operator = Principal.selfAuthenticating(Uint8Array.of(1, 6));
@@ -21,7 +20,7 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => JSON.stringify(value, (_, item) => typeof item === 'bigint' ? item.toString() : item, 2) + '\n';
 
 await mkdir(output);
-const session = await createSession({binary, subnets: 1});
+const session = await createSession({binary, subnets: 1, stateDirectory: '/tmp'});
 const {pic} = session;
 const pass = name => { checks.push(name); console.log(name); };
 

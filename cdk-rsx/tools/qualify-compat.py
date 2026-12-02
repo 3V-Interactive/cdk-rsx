@@ -5,8 +5,7 @@ This coordinator binds evidence to exact inputs/artifacts; trusted runners and
 an explicit owner review establish its meaning. It cannot infer Rust semantic
 equivalence from a passing command. No aliases are installed by plan or run.
 
-Use preflight --baseline OLD.manifest.json --candidate NEW.manifest.json to
-compare effective compiler policies for a KEEP rehearsal using existing builds.
+Use cdk-rsx upgrade preflight to compare compiler policies before a KEEP rehearsal.
 
 Workflow: plan --baseline OLD.manifest.json --candidate RAW.manifest.json
 --output PLAN; run --plan PLAN/plan.json --suite SUITE.json --output RUN;
@@ -131,7 +130,7 @@ def completion(path, outputs):
     return record(marker)
 
 
-def artifact_manifest(path, *, candidate=False, include_rustflags=False):
+def artifact_manifest(path, *, candidate=False):
     path = Path(path).resolve(strict=True)
     require(path.name.endswith(".manifest.json"), "expected canonical *.manifest.json")
     value = document(path, "cdk-rsx-typed-root-artifacts-v1")
@@ -188,11 +187,6 @@ def artifact_manifest(path, *, candidate=False, include_rustflags=False):
     receipt = {"manifest": record(path), "completion": published, "wasm": wasm, "raw_wasm": raw,
                "configuration": configuration, "policies": inventories[0], "aliases": aliases,
                "context": context, "sources": sources, "compatibility_status": compat["status"]}
-    if include_rustflags:
-        flags = build.get("rustflags", [])
-        require(isinstance(flags, list) and all(isinstance(flag, str) for flag in flags),
-                f"invalid recorded Rust flags: {path}")
-        receipt["rustflags"] = flags
     return receipt
 
 
@@ -201,35 +195,6 @@ def by_scope(inventory):
     result = {row["scope"]: row for row in rows}
     require(len(rows) == len(result), "one exact policy per scope is required")
     require(all(eligible_scope(scope) for scope in result), "ineligible SDK policy scope")
-    return result
-
-
-def preflight(baseline_path, candidate_path):
-    result, remaps = {}, {}
-    for role, path in (("baseline", baseline_path), ("candidate", candidate_path)):
-        artifact = artifact_manifest(path, include_rustflags=True)
-        scope = f"compiler/{artifact['configuration']['target']}"
-        policy = by_scope(artifact["policies"])[scope]
-        result[role] = {"manifest": artifact["manifest"]["path"],
-                        "wasm_sha256": artifact["wasm"]["sha256"],
-                        "compiler": {key: policy[key] for key in ("scope", "identity", "raw")}}
-        remaps[role] = [flag for flag in artifact["rustflags"] if flag.startswith("--remap-path-prefix=")]
-
-    baseline, candidate = result["baseline"]["compiler"], result["candidate"]["compiler"]
-    if baseline["scope"] != candidate["scope"]:
-        result.update(status="target-mismatch", next_check="Build the candidate for the installed Wasm target.")
-    elif baseline["identity"] != candidate["identity"]:
-        result.update(status="compiler-policy-mismatch", next_check=(
-            "Compare recorded path remaps, Rust flags, pinned toolchains and SDK dependency closures. "
-            "For a path-only change, rebuild the candidate at the original build paths."
-        ))
-    else:
-        result.update(status="compiler-policy-match", next_check=(
-            "If the root changed, check that the candidate declares the installed root as a predecessor. "
-            "Rehearse KEEP with populated state."
-        ))
-    if remaps["baseline"] != remaps["candidate"]:
-        result["path_remaps"] = remaps
     return result
 
 
@@ -369,19 +334,38 @@ def qualification_inputs(planned, suite, suite_path):
     return sorted({row["path"]: row for row in rows}.values(), key=lambda row: row["path"])
 
 
-def canonical_builder(argv, inputs):
-    require(len(argv) > 1, "candidate build must directly invoke canonical build-app.py")
+def canonical_builder(argv, inputs, trusted_cli=None, cwd=None):
+    require(len(argv) > 1, "candidate build must directly invoke the canonical builder")
+    require("--offline" in argv and "--locked" in argv and "--compatibility-candidate" in argv,
+            "candidate build needs --offline --locked --compatibility-candidate")
+    pinned = {row["path"]: row for row in inputs}
+    if trusted_cli is not None:
+        require(argv[1] == "build" and "/" in argv[0],
+                "candidate must directly invoke the explicitly trusted Rust CLI build command")
+        path = (Path(cwd or ".") / argv[0]).resolve(strict=True)
+        require(pinned.get(str(path)) == trusted_cli,
+                "candidate builder differs from the trusted Rust CLI")
+        return
     # The candidate SDK may be a frozen worktree at a different absolute path.
     path = Path(argv[1]).resolve(strict=True)
     require(path.name == "build-app.py" and sha256_file(path) == sha256_file(TOOLS / path.name),
             "candidate build is not the current canonical builder")
-    pinned = {row["path"] for row in inputs}
     require(str(path) in pinned, "candidate builder must be a pinned suite input")
     helper = path.with_name("compatibility.py")
     require(str(helper.resolve()) in pinned and sha256_file(helper) == sha256_file(TOOLS / helper.name),
             "candidate compatibility helper must match the canonical helper and be pinned")
-    require("--offline" in argv and "--locked" in argv and "--compatibility-candidate" in argv,
-            "candidate build needs --offline --locked --compatibility-candidate")
+
+
+def verify_cli_artifact(artifact, trusted_cli):
+    if trusted_cli is None:
+        return
+    manifest = Path(artifact["manifest"]["path"])
+    archived = record(manifest.with_name(manifest.name.removesuffix(".manifest.json") + ".wasm-tool"))
+    value = load_document(manifest)
+    require(archived in value["outputs"] and
+            archived["sha256"] == value["canonicalBuild"].get("wasm_tool_sha256") == trusted_cli["sha256"]
+            and archived["bytes"] == trusted_cli["bytes"],
+            "artifact must record the exact trusted Rust CLI")
 
 
 def suite_gates(suite):
@@ -436,11 +420,13 @@ def lifecycle(path, baseline, candidate, target, artifacts, server):
     return value
 
 
-def run_qualification(plan_path, suite_path, output_path):
+def run_qualification(plan_path, suite_path, output_path, *, canonical_cli=None):
     planned = load_plan(plan_path)
     suite_path = Path(suite_path).resolve(strict=True)
     suite = document(suite_path, "cdk-rsx-compat-suite-v1")
     inputs = qualification_inputs(planned, suite, suite_path)
+    trusted_cli = record(canonical_cli) if canonical_cli is not None else None
+    verify_cli_artifact(planned["candidate"], trusted_cli)
     server = checked(suite["server"], suite_path.parent)
     native, ic = suite_gates(suite)
     companions = {}
@@ -456,21 +442,24 @@ def run_qualification(plan_path, suite_path, output_path):
               "plan": record(plan_path), "suite": record(suite_path), "aliases": planned["aliases"],
               "changes": planned["changes"], "server": server,
               "inputs": inputs, "gates": [], "companions": companions}
+    if trusted_cli is not None:
+        report["canonical_cli"] = trusted_cli
     try:
         substitutions = {"aliases": planned["aliases"]["path"], "output": str(output),
                          "baseline_manifest": planned["baseline"]["manifest"]["path"],
                          "baseline_wasm": planned["baseline"]["wasm"]["path"]}
         build_argv = expand(suite.get("candidate_build"), substitutions)
-        canonical_builder(build_argv, inputs)
+        cwd = (suite_path.parent / suite.get("cwd", ".")).resolve(strict=True)
+        canonical_builder(build_argv, inputs, trusted_cli, cwd)
         alias_index = build_argv.index("--compatibility-candidate")
         require(alias_index + 1 < len(build_argv) and Path(build_argv[alias_index + 1]).resolve()
                 == Path(planned["aliases"]["path"]), "candidate builder must use exact plan aliases")
-        cwd = (suite_path.parent / suite.get("cwd", ".")).resolve(strict=True)
         log = output / "candidate-build.log"
         execute(build_argv, cwd, log)
         report["build"] = {"argv": build_argv, "log": record(log)}
         candidate_path = suite["candidate_manifest"].format_map(substitutions)
         candidate = artifact_manifest(Path(suite_path.parent) / candidate_path, candidate=True)
+        verify_cli_artifact(candidate, trusted_cli)
         candidate_matches_plan(candidate, planned)
         report["candidate"] = candidate
         for role, companion in companions.items():
@@ -546,7 +535,11 @@ def verify_qualification(path):
                      "baseline_manifest": planned["baseline"]["manifest"]["path"],
                      "baseline_wasm": planned["baseline"]["wasm"]["path"]}
     build_argv = expand(suite["candidate_build"], substitutions)
-    canonical_builder(build_argv, report["inputs"])
+    trusted_cli = checked(report["canonical_cli"]) if "canonical_cli" in report else None
+    cwd = (suite_path.parent / suite.get("cwd", ".")).resolve(strict=True)
+    canonical_builder(build_argv, report["inputs"], trusted_cli, cwd)
+    verify_cli_artifact(planned["candidate"], trusted_cli)
+    verify_cli_artifact(candidate, trusted_cli)
     require(report["build"]["argv"] == build_argv, "candidate command differs from reviewed suite")
     require((suite_path.parent / suite["candidate_manifest"].format_map(substitutions)).resolve()
             == Path(candidate["manifest"]["path"]), "tested candidate differs from suite output")
@@ -673,9 +666,6 @@ def verify_registry(path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    item = commands.add_parser("preflight", help="compare compiler policies in two completed build receipts")
-    item.add_argument("--baseline", required=True)
-    item.add_argument("--candidate", required=True)
     item = commands.add_parser("plan")
     item.add_argument("--baseline", required=True)
     item.add_argument("--candidate", required=True)
@@ -684,6 +674,8 @@ def main(argv=None):
     item.add_argument("--plan", required=True)
     item.add_argument("--suite", required=True)
     item.add_argument("--output", required=True)
+    item.add_argument("--canonical-cli", type=Path,
+                      help="explicitly trusted Rust CLI that built the candidate in the plan")
     item = commands.add_parser("approve")
     item.add_argument("--qualification", required=True)
     item.add_argument("--review", required=True)
@@ -695,14 +687,10 @@ def main(argv=None):
     choice.add_argument("--plan")
     args = parser.parse_args(argv)
     try:
-        if args.command == "preflight":
-            result = preflight(args.baseline, args.candidate)
-            print(json.dumps(result, indent=2))
-            return 0 if result["status"] == "compiler-policy-match" else 1
         if args.command == "plan":
             result = plan(args.baseline, args.candidate, args.output)
         elif args.command == "run":
-            result = run_qualification(args.plan, args.suite, args.output)
+            result = run_qualification(args.plan, args.suite, args.output, canonical_cli=args.canonical_cli)
         elif args.command == "approve":
             result = approve(args.qualification, args.review, args.registry)
         elif args.registry:
@@ -717,9 +705,6 @@ def main(argv=None):
         print(json.dumps(result, sort_keys=True))
         return 0
     except (ValueError, OSError, KeyError, TypeError) as error:
-        if args.command == "preflight":
-            print(f"KEEP preflight rejected: {error}", file=sys.stderr)
-            return 2
         print(f"compatibility qualification rejected: {error}", file=sys.stderr)
         return 1
 

@@ -28,6 +28,31 @@ fn method_bindings_keep_sdk_domains_and_have_no_frame_identity() {
     assert!(!output.contains("\"id\""));
 }
 
+#[cfg(feature = "api-manifest")]
+#[test]
+fn manifests_preserve_sdk_domains_and_mounting_without_exporting_framed_ids() {
+    let types = BTreeMap::from([("Amount".into(), json!({"k":"nat","check":"positive"}))]);
+    let method = json!({"name":"pay","mode":"update",
+        "request":{"k":"extension-tuple","items":[{"k":"principal"},{"k":"ref","name":"Amount"}],"extensions":[]},
+        "response":{"k":"extension-tuple","items":[{"k":"int"}],"extensions":[]},
+        "requestBytes":128,"responseBytes":256,"requestNodes":64,"responseNodes":128,
+        "requestDepth":16,"responseDepth":24,"requestAllocation":4096,"responseAllocation":8192});
+    let original = typescript::api_manifests(&types, std::slice::from_ref(&method)).unwrap();
+    let pay = &original["pay"];
+    assert_eq!(pay["mode"], "update");
+    assert_eq!(pay["request"]["payload_limits"]["bytes"], 128);
+    assert_eq!(pay["response"]["payload_limits"]["nodes"], 128);
+    assert_eq!(pay["response"]["allocation_limit"], 8192);
+    assert_eq!(pay["request"]["sdk_schema"]["items"][0]["k"], "principal");
+    assert_eq!(pay["schemas"]["Amount"]["k"], "bytes");
+    assert!(pay.get("id").is_none());
+
+    let mut additional = method.clone();
+    additional["name"] = json!("balance");
+    let expanded = typescript::api_manifests(&types, &[additional, method]).unwrap();
+    assert_eq!(expanded["pay"], *pay);
+}
+
 #[test]
 fn evolving_bindings_render_nested_extensions_and_the_logical_reply() {
     let methods = [json!({"name":"pay","mode":"update",

@@ -35,8 +35,11 @@ per-operation instructions/page costs.
 
 Each selected screen first obtains a successful exact-base result with matching
 context from a trusted main-push **Checks** artifact. A missing, expired or
-incompatible artifact causes an exact-base measurement using the current
-adapter. It never substitutes arbitrary latest-main results. A clean
+incompatible artifact causes a fresh measurement of the exact base. The base
+and candidate each build with their own sources, fixtures and locked Cargo
+dependencies. Both run through the candidate's host scripts and locked host
+dependencies. The measurement records the host checkout identity and checks
+that it stays fixed. It never substitutes arbitrary latest-main results. A clean
 same-commit run may use its candidate as an explicit control. Dirty local work
 instead compares with a clean frozen base and remains unqualified for a commit.
 

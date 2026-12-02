@@ -31,8 +31,9 @@ class NativeWitnessAdmission(unittest.TestCase):
         self.compile_code = self.run_code = 0
         self.counter = 0
         stack.enter_context(patch.dict(native.os.environ, {'EQUALITY_PRODUCTION_RUSTC': str(self.compiler)}))
+        sdk = creusot.ROOT / 'cdk-rsx'
         stack.enter_context(patch.object(creusot, 'git', side_effect=lambda repo, *args:
-            '' if 'status' in args else ('2' if repo.name == 'cdk-rsx' else '1') * 40))
+            '' if 'status' in args else ('2' if repo == sdk else '1') * 40))
         self.process = stack.enter_context(patch.object(native.subprocess, 'run', side_effect=self.simulate))
 
     def simulate(self, argv, **kwargs):

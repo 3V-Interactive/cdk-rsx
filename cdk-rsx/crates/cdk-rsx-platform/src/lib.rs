@@ -25,6 +25,7 @@ pub use memory::{
 pub use profile::{ANCHOR_SIZE, ARENA_LIMIT, CONTROL_BASE, STATIC_LIMIT, WASM_PAGE};
 
 /// Platform sources that interpret Nyxus allocator payloads.
+#[cfg(feature = "source-policy")]
 #[doc(hidden)]
 pub const __NYXUS_ALLOCATOR_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!(
     "../Cargo.toml",
@@ -43,6 +44,7 @@ pub const __NYXUS_ALLOCATOR_POLICY: [u8; 32] = cdk_rsx_source_policy::source_pol
 );
 
 /// Platform sources that interpret Hylix stable storage.
+#[cfg(feature = "source-policy")]
 #[doc(hidden)]
 pub const __HYLIX_STORAGE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!(
     "../Cargo.toml",

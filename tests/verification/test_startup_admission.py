@@ -1,5 +1,6 @@
 from pathlib import Path
-import copy,tempfile,tomllib,unittest
+import copy,json,tempfile,tomllib,unittest
+from unittest.mock import patch
 import startup_admission as s
 
 class StartupAdmission(unittest.TestCase):
@@ -32,6 +33,40 @@ class StartupAdmission(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'file inventory'):s.verify_host_runtime(folder,expected)
             file.write_bytes(original+b'changed')
             with self.assertRaisesRegex(RuntimeError,'host bytes'):s.verify_host_runtime(folder,expected)
+
+    def test_generated_host_runtime_belongs_to_the_run_and_is_reverified(self):
+        with tempfile.TemporaryDirectory() as name:
+            out = Path(name)
+            node, tool = out / 'node', out / 'v1.wasm-tool'
+            for executable in (node, tool):
+                executable.write_bytes(b'authored executable identity fixture')
+                executable.chmod(0o700)
+            directory = out / 'wire-runtime'
+            runtime = str(directory / 'wire-runtime.mjs')
+            env = {'CDK_RSX_WIRE_RUNTIME': '/other/run/wire-runtime.mjs'}
+            unchanged = []
+
+            def launch(command, *, cwd, env, stdout, stderr, timeout):
+                self.assertEqual(command, [str(tool), 'wire-runtime-js', str(directory), '--node', str(node)])
+                for file in s.HOST_FILES:
+                    (directory / file).write_text('authored fixture ' + file)
+                json.dump({'node': {'path': str(node), 'sha256': s.kani.sha(node)},
+                           'outputs': [runtime, str(directory / 'wire-codec.mjs')]}, stdout)
+                return s.subprocess.CompletedProcess(command, 0)
+
+            with patch.object(s.subprocess, 'run', side_effect=launch):
+                record, verify = s.prepare_host_runtime(out, env, lambda: unchanged.append(True), node, tool)
+            self.assertEqual(unchanged, [True])
+            self.assertEqual(env['CDK_RSX_WIRE_RUNTIME'], runtime)
+            self.assertEqual(record['directory'], str(directory))
+            verify()
+            env['CDK_RSX_WIRE_RUNTIME'] = '/other/run/wire-runtime.mjs'
+            with self.assertRaisesRegex(RuntimeError, 'runtime selection'):
+                verify()
+            env['CDK_RSX_WIRE_RUNTIME'] = runtime
+            node.write_bytes(b'changed node identity')
+            with self.assertRaisesRegex(RuntimeError, 'executable changed'):
+                verify()
 
     def test_node_hooks_are_removed_and_their_effective_absence_is_recorded(self):
         env={key:'unapproved hook' for key in s.NODE_SETTINGS};env['CARGO_BUILD_JOBS']='2'

@@ -9,7 +9,7 @@ import {createSession, traceCall, inspectCanister, PINNED_POCKET_IC_SHA256} from
 import {createWireActor} from '../../tests/pocketic/wire-client.mjs';
 import {loadArtifact, sha} from './artifacts.mjs';
 import {matrix, options, PATTERNS, profileRows, validateReply} from './matrix.mjs';
-import {execution, profile, symbolize} from './profile.mjs';
+import {execution, profile, symbolizerReceipt, symbolize} from './profile.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -24,19 +24,18 @@ const HELP = `Usage: node benches/crypto/run.mjs --artifact DIR --out NEW_DIR --
   --samples N           Fresh update messages per row, 1..32 (default: 1)
   --profiles N          Bounded matched profile pairs per case, 0..8 (default: 1)
   --profile-cases ID,ID  Restrict diagnostic profiles to selected cases
-  --symbolize auto|none|PATH      LLVM symbolizer selection (default: auto)
+  --symbolize auto|none|PATH      LLVM symbolizer (default: auto); set CDK_RSX_CLI for source analysis
   --seed U64            Deterministic fixture seed (default: 1)
   --dry-run --cases ID,ID         Print matrix without a server or artifact
 All rows are attempted at their actual size. Failed/unsupported/limited rows are retained;
 no instruction extrapolation or baseline subtraction is performed.\n`;
 
-async function sources() {
+async function sources(opt) {
   const files = ['run.mjs', 'matrix.mjs', 'artifacts.mjs', 'profile.mjs',
     '../minima-graph/measurement.mjs', '../minima/measurement.mjs',
     '../minima/pic-http.mjs', '../minima-graph/artifacts.mjs',
     '../minima-papers/profile.mjs', '../../tests/pocketic/wire-client.mjs',
-    '../../tests/pocketic/wire-runtime.mjs',
-    '../../cdk-rsx/tools/wasm-symbolize.py', '../../tests/pocketic/package-lock.json'];
+    '../../tests/pocketic/wire-runtime.mjs', '../../tests/pocketic/package-lock.json'];
   const runtime = process.env.CDK_RSX_WIRE_RUNTIME || resolve(ROOT, 'tests/pocketic/.generated/wire-runtime.mjs');
   files.push(runtime, join(dirname(runtime), 'wire-codec.mjs'));
   const hashes = Object.fromEntries(await Promise.all(files.map(async name => {
@@ -47,7 +46,8 @@ async function sources() {
     const result = spawnSync('git', ['-C', directory, 'rev-parse', 'HEAD'], {encoding: 'utf8'});
     assert.equal(result.status, 0); return result.stdout.trim();
   };
-  return {factoryCommit: commit(ROOT), sdkCommit: commit(join(ROOT, 'cdk-rsx')), files: hashes};
+  const symbolizer = opt.profiles && opt.symbolize !== 'none' ? await symbolizerReceipt() : null;
+  return {factoryCommit: commit(ROOT), sdkCommit: commit(join(ROOT, 'cdk-rsx')), files: hashes, symbolizer};
 }
 
 function compact(measurement, method) {
@@ -98,7 +98,7 @@ export async function main(argv = process.argv.slice(2)) {
   let session, artifact, available, plan;
   try {
     await save(join(output, 'host-receipt.json'), {started: new Date().toISOString(), argv,
-      options: opt, node: process.version, source: await sources(), pocketIcSha256: PINNED_POCKET_IC_SHA256});
+      options: opt, node: process.version, source: await sources(opt), pocketIcSha256: PINNED_POCKET_IC_SHA256});
     artifact = await loadArtifact(opt.artifact);
     await save(join(output, 'artifact.json'), artifact.receipt);
     session = await createSession({outputDir: output, binaryPath: resolve(opt['pocket-ic'])});

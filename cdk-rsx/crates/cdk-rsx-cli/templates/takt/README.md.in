@@ -1,0 +1,47 @@
+# @APP_NAME@
+
+A community venue permit desk using CDK RSX @SDK_VERSION@. A controller submits
+an application and gets an execution ID. A generated Takt workflow reviews
+attendance, hours and the submitted site plan. Anyone can use the ID to read
+the staffing and site plan requirements for the latest 128 decisions, each
+available for up to 24 hours.
+
+## Build and rehearse locally
+
+Install Node.js 24 or newer and choose a compatible local PocketIC executable.
+PocketIC 16.1.0 is a reference version.
+
+```sh
+cdk-rsx takt check src/workflows/permit/permit.takt.json
+cdk-rsx takt check-project
+npm ci --ignore-scripts --prefix test
+cdk-rsx build
+POCKET_IC_BIN=/absolute/path/to/pocket-ic cdk-rsx upgrade rehearse \
+  --baseline artifacts/@APP_NAME@.manifest.json \
+  --candidate artifacts/@APP_NAME@.manifest.json \
+  --scenario test/rehearse.mjs --output artifacts/permit-rehearsal.json
+```
+
+The scenario installs the canister, checks access and validation, and populates
+24 decisions through the generated IC Wire client. The same-image KEEP checks
+startup and restore with retained decisions and confirms a fresh write. Use a
+fresh output filename to repeat the rehearsal.
+
+## Change the workflow
+
+`src/workflows/permit/permit.takt.json` owns the graph and `build.rs` registers
+it for generation. `operations.rs` implements venue policy and `memory/v1.rs`
+owns the persisted stages. Both stages complete in the submitting update. The
+root initializes a shared scheduler and requires drained work at shutdown.
+
+Start in prototype until you choose a production release. Reinstall disposable
+local canisters as the app changes. To rehearse production, freeze the
+original image and its generated client, populate it with representative work
+and build the successor into a separate artifact directory. Follow the Takt
+evolution guide if you add pending waits or peer calls before that release.
+
+```sh
+cdk-rsx docs cdk-rsx-takt docs/authoring.md
+cdk-rsx docs cdk-rsx-takt docs/evolution.md
+cdk-rsx skills sync --agent codex
+```

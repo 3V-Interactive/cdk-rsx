@@ -374,7 +374,7 @@ The SDK still requires quiescent callbacks, tasks, timers, loans and providers;
 it does not migrate unresolved remote effects or infer whether an application
 may replace their identities. See [upgrades](upgrades.md).
 
-## Verification and remaining work
+## Verification and deployment
 
 The SDK supports wasm64 canisters by default and explicit wasm32 canisters;
 native targets serve tests and tools. The
@@ -398,9 +398,7 @@ allocation and RSS. Preserve exact artifacts, source identities, measurements
 and rejected candidates with each run; [benchmarks](../../../../docs/benchmarks.md) defines the
 comparison contract.
 
-General unresolved-remote upgrades, cross-compiler conversion, tracing GC,
-moving compaction and automatic workload affinity remain unimplemented.
-Specialized structures or engines require real access, ownership and lifecycle
-contracts. Large business tables need their own workloads. Current limitations
-and active capabilities are summarized in [status](../../../../docs/status.md); use
-[testing](../../../../docs/sdk-testing.md) when qualifying application changes.
+Use [root upgrades](upgrades.md) to establish application quiescence and
+qualify the incoming build against the installed persistence contract. Consult
+[current support](../../../../docs/status.md) for the application boundaries and
+[SDK testing](../../../../docs/sdk-testing.md) when qualifying changes.

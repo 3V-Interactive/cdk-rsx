@@ -141,8 +141,8 @@ def discover(root, configuration, env=None, native=True):
         tasks.append(Task("prepare:wire-runtime", "host", [
             ["cargo", "build", "--manifest-path", "cdk-rsx/Cargo.toml", "--package",
              "cdk-rsx-wasm", "--bin", "cdk-rsx-wasm", "--locked", "--offline"],
-            ["python3", "cdk-rsx/tools/wire_runtime.py", "--wasm-tool",
-             "{target}/{host}/debug/cdk-rsx-wasm", "--out-dir", "{run}/wire-runtime"]], rust=True, node=True))
+            ["{target}/{host}/debug/cdk-rsx-wasm", "wire-runtime-js", "{run}/wire-runtime"]],
+            rust=True, node=True))
     identifiers = [task.id for task in tasks]
     if len(identifiers) != len(set(identifiers)):
         raise ValueError("Duplicate task identifier in test registry")
@@ -190,7 +190,7 @@ def discover(root, configuration, env=None, native=True):
     by_id = {task.id: task for task in tasks}
     if "prepare:wire-runtime" in by_id:
         by_id["prepare:wire-runtime"].packages = ["cdk-rsx/crates/cdk-rsx-wasm/Cargo.toml"]
-        by_id["prepare:wire-runtime"].inputs = ["cdk-rsx/tools/wire_runtime.py", "tests/pocketic/wire-runtime.mjs"]
+        by_id["prepare:wire-runtime"].inputs = ["tests/pocketic/wire-runtime.mjs"]
     if "fuzz:smoke" in by_id:
         by_id["fuzz:smoke"].packages = ["tests/fuzz/Cargo.toml"]
         by_id["fuzz:smoke"].inputs = ["tests/fuzz/**"]

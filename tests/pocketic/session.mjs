@@ -14,20 +14,15 @@ import {installSingleSubmissionTick} from './strict-tick.mjs';
 // Host allowance only: replica time, instruction budgets and work stay fixed.
 export const DEFAULT_PROCESSING_TIMEOUT_MS = 300_000;
 
-export async function pocketIcHashes(binary, {consumer = false} = {}) {
-  const benchmark = await readFile(new URL('../../benches/ci/config.json', import.meta.url)).catch(error => {
-    if (!consumer || error.code !== 'ENOENT') throw error;
-    return null;
-  });
-  const benchmarkPin = benchmark && JSON.parse(benchmark).pocketIcSha256;
+export async function pocketIcSha256(binary) {
   const digest = createHash('sha256');
   for await (const bytes of createReadStream(binary)) digest.update(bytes);
-  const sha256 = digest.digest('hex');
-  if (consumer && sha256 !== benchmarkPin) {
-    const {pocketIcSha256: pin} = JSON.parse(await readFile(new URL('./consumer-pocketic.json', import.meta.url)));
-    return {pin, sha256};
-  }
-  return {pin: benchmarkPin, sha256};
+  return digest.digest('hex');
+}
+
+export async function pocketIcHashes(binary) {
+  const {pocketIcSha256: pin} = JSON.parse(await readFile(new URL('../../benches/ci/config.json', import.meta.url)));
+  return {pin, sha256: await pocketIcSha256(binary)};
 }
 
 export async function finishSessionReport(session, resultFile, report) {
@@ -71,7 +66,8 @@ export function instanceOptions(subnets = 8, processingTimeoutMs = DEFAULT_PROCE
 }
 
 export async function createSession({binary, subnets = 8, processingTimeoutMs = DEFAULT_PROCESSING_TIMEOUT_MS, idleTtlSeconds,
-  stateDirectory = new URL('../tmp/pocketic-state/', import.meta.url), observeTick} = {}) {
+  stateDirectory = new URL('../tmp/pocketic-state/', import.meta.url), observeTick,
+  libraryPath = process.env.POCKET_IC_LIBRARY_PATH} = {}) {
   if (!binary) throw new Error('A PocketIC binary is required; pass --pocket-ic or POCKET_IC_BIN');
   const serverUrl = process.env.RRT_PIC_SERVER_URL;
   if (serverUrl) {
@@ -94,6 +90,7 @@ export async function createSession({binary, subnets = 8, processingTimeoutMs = 
   // An ambient development-shell library path can replace its pinned libc.
   const serverEnvironment = {...process.env, TMPDIR: directory, TMP: directory, TEMP: directory};
   delete serverEnvironment.LD_LIBRARY_PATH;
+  if (libraryPath != null) serverEnvironment.LD_LIBRARY_PATH = libraryPath;
   const args = ['--ip-addr', '127.0.0.1', '--port-file', portFile,
     '--log-levels', 'pocket_ic_server=error,tower_http=error,axum::rejection=error'];
   if (idleTtlSeconds !== undefined) args.push('--ttl', String(idleTtlSeconds));

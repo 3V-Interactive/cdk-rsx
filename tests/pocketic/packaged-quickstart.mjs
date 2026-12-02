@@ -1,4 +1,4 @@
-// Exercise the canonical Quickstart Wasm and its generated client on a pinned local IC.
+// Exercise the canonical Quickstart Wasm and its generated client on a local IC.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdir, open, readFile} from 'node:fs/promises';
@@ -6,7 +6,7 @@ import {dirname, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {Principal} from '@icp-sdk/core/principal';
 import {callGenerated, loadGeneratedArtifact} from './generated-artifact.mjs';
-import {canisterStatus, createSession, finishSessionReport, pocketIcHashes} from './session.mjs';
+import {canisterStatus, createSession, finishSessionReport, pocketIcSha256} from './session.mjs';
 
 const {values} = parseArgs({options: {
   packaged: {type: 'string'},
@@ -14,7 +14,7 @@ const {values} = parseArgs({options: {
   'packaged-manifest-sha256': {type: 'string'},
   checkout: {type: 'string'},
   'expect-cross-keep': {type: 'string'},
-  'pocket-ic': {type: 'string'},
+  'pocket-ic': {type: 'string', default: process.env.POCKET_IC_BIN},
   result: {type: 'string'},
 }});
 for (const name of ['packaged', 'pocket-ic', 'result']) {
@@ -157,9 +157,7 @@ await mkdir(dirname(result), {recursive: true});
 const resultFile = await open(result, 'wx');
 try {
   report.runnerSha256 = sha(await readFile(new URL(import.meta.url)));
-  const {pin, sha256} = await pocketIcHashes(binary, {consumer: true});
-  report.server = {path: binary, sha256};
-  assert.equal(sha256, pin, 'PocketIC differs from its repository pin');
+  report.server = {path: binary, sha256: await pocketIcSha256(binary)};
 
   const packaged = await loadArtifact('packaged', values.packaged, frozenApp === undefined ? undefined : {
     sourceRoot: resolve(frozenApp), manifestSha256: frozenManifestSha256,

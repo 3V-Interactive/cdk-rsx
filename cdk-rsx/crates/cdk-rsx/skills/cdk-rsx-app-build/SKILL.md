@@ -5,21 +5,19 @@ description: Build a CDK RSX canister with the pinned compiler and canonical bui
 
 # Build a CDK RSX application
 
-Read **Build Quickstart** in `docs/consumer.md` from the resolved `cdk-rsx`
-package. Find that package's `manifest_path` through
-`cargo metadata --locked --format-version 1`. Its guide is also under
-`crates/cdk-rsx/` in the matching SDK tools bundle. In the SDK checkout,
-follow the root `docs/building.md` for checkout builds.
+Read **Build Quickstart** in the resolved package's guide. Find it with
+`cdk-rsx docs cdk-rsx docs/consumer.md`. In an SDK checkout, use the app
+guide at `cdk-rsx/crates/cdk-rsx/docs/consumer.md` and the harness commands
+in root `docs/building.md`.
 
-1. Select the app manifest, package, features, and target. Match the tools
-   bundle to the resolved SDK version. Set up its pinned compiler and fetch
-   both the application and SDK locks into the builder's Cargo home. Keep
-   wasm64 as the default. Select wasm32 only for an app that uses that target.
-2. Run `tools/build-app.py` with `--offline --locked` in the pinned
-   environment. Use a fresh output directory for each artifact you need to
-   retain. Keep growing logs and build caches outside the app source
-   snapshot. For a snapshot error, inspect the first changed input named by
-   the builder. Use `--generated-dir` for generated trees inside the app.
+1. Use the CLI for the app's SDK release. Select the manifest, package,
+   features, and target that match the app. Keep wasm64 as the default.
+2. Run `cdk-rsx build`. After editing dependencies, run `cdk-rsx lock`
+   and review the lockfile diff. Once dependencies are cached, use
+   `cdk-rsx build --offline --locked`. Use a fresh output directory for
+   each artifact you will retain. Keep growing logs and build caches
+   outside the source snapshot. For a snapshot error, inspect the first
+   changed input named by the builder.
 3. Check that the build succeeded. Use the prepared `<app>.wasm` with its
    manifest and checksums for installation. Keep the generated Wire bindings,
    runtime and codec from that build together.

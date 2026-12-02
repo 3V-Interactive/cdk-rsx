@@ -2,9 +2,9 @@
 
 ## Run from a release
 
-Use the [release build](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-quickstart)
+Use the [release build](../../../docs/building.md#build-from-an-extracted-tools-bundle)
 with `example=reactor-peer` and the default features. Use the
-[local host setup](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally)
+[local host setup](../../../docs/building.md#prepare-a-tools-bundle-host-runner)
 to set `host` and `POCKET_IC_BIN`.
 
 ```sh

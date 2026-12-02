@@ -28,13 +28,17 @@ test('a qualified server uses its loader without ambient development libraries',
   const directory = await mkdtemp(join(tmpdir(), 'pocketic-loader-'));
   const binary = join(directory, 'server');
   const previous = process.env.LD_LIBRARY_PATH;
-  const serverSettings = Object.fromEntries(['RRT_PIC_SERVER_URL', 'RRT_PIC_STATE_DIR'].map(name => [name, process.env[name]]));
+  const serverSettings = Object.fromEntries(
+    ['RRT_PIC_SERVER_URL', 'RRT_PIC_STATE_DIR', 'POCKET_IC_LIBRARY_PATH'].map(name => [name, process.env[name]]));
   try {
     await writeFile(binary, `#!${process.execPath}\nconsole.error('loader-path=' + process.env.LD_LIBRARY_PATH); process.exit(1);\n`);
     await chmod(binary, 0o700);
     process.env.LD_LIBRARY_PATH = '/unqualified/development/libraries';
     for (const name of Object.keys(serverSettings)) delete process.env[name];
     await assert.rejects(createSession({binary, stateDirectory: directory}), /loader-path=undefined/);
+    process.env.POCKET_IC_LIBRARY_PATH = '/explicit/local/libraries';
+    await assert.rejects(createSession({binary, stateDirectory: directory}), /loader-path=\/explicit\/local\/libraries/);
+    await assert.rejects(createSession({binary, stateDirectory: directory, libraryPath: null}), /loader-path=undefined/);
     assert.equal(process.env.LD_LIBRARY_PATH, '/unqualified/development/libraries');
   } finally {
     if (previous === undefined) delete process.env.LD_LIBRARY_PATH;

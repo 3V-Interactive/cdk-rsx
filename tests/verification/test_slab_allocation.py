@@ -116,7 +116,9 @@ class SlabAllocationTests(unittest.TestCase):
             metadata_sha = kani.sha(metadata)
             before = {'verification/tools/slab_allocation.py': kani.sha(Path(slab_allocation.__file__))}
             def git(repo, *args):
-                return '' if args[0] == 'status' else 'sdk' if Path(repo).name == 'cdk-rsx' else 'factory'
+                if args[0] == 'status':
+                    return ''
+                return 'sdk' if Path(repo) == slab_allocation.ROOT / 'cdk-rsx' else 'factory'
             def verify():
                 slab_allocation.verify_inputs(output, before, identities, metadata_sha,
                                                original, tail, {})

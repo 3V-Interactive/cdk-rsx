@@ -67,6 +67,7 @@ terms for the remaining workspace.
 | [`cdk-rsx-source-policy`](../cdk-rsx/crates/cdk-rsx-source-policy/README.md) | Build-host fingerprints for explicit source interpretation recipes |
 | [`cdk-rsx-const-sha256`](../cdk-rsx/crates/cdk-rsx-const-sha256/README.md) | Compile-time SHA-256 for contract material |
 | [`cdk-rsx-wasm`](../cdk-rsx/crates/cdk-rsx-wasm/README.md) | Canonical Wasm preparation, validation and Wire client artifacts |
+| [`cdk-rsx-cli`](../cdk-rsx/crates/cdk-rsx-cli/README.md) | Cargo-installed app scaffolding, builds, package guides, skills, and upgrade preflight |
 | [`cdk-rsx-page-profile`](../cdk-rsx/crates/cdk-rsx-page-profile/README.md) | Opt-in source scopes for instrumented final-Wasm page diagnostics |
 
 ## Crypto

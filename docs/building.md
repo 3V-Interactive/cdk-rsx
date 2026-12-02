@@ -1,5 +1,9 @@
 # Build an application
 
+For an app using published SDK crates, follow the
+[Cargo CLI guide](../cdk-rsx/crates/cdk-rsx/docs/consumer.md). This guide
+covers SDK checkout builds and release checks.
+
 ## Build Quickstart from a fresh clone
 
 Quickstart is a complete scores canister. From the repository root, use Python
@@ -147,11 +151,12 @@ official TypeScript codec), and both runtime modules as `.mjs`. The builder
 uses Node's `node:module.stripTypeScriptTypes` with `mode: 'transform'`; it does
 not maintain a separate handwritten JavaScript codec. Keep the generated
 runtime and codec beside the bindings, since their imports use those filenames.
-Host tools needing only the generic runtime can export the source pair with
-`cdk-rsx-wasm wire-runtime OUTPUT_DIRECTORY` and transform it with
-`tools/wire_runtime.py --wasm-tool /path/to/cdk-rsx-wasm --out-dir OUTPUT_DIRECTORY`.
-The helper uses an already-built SDK host tool; it does not invoke Cargo.
-Runtime imports do not build or locate Cargo registry sources.
+Host tools that need the generic runtime can run
+`cdk-rsx tool wire-runtime-js OUTPUT_DIRECTORY` to export both the TypeScript
+sources and the runnable `.mjs` modules. This command uses Node.js 24 or newer
+and reports the exact executable used. A matching build's `app.wasm-tool`
+accepts `wire-runtime-js OUTPUT_DIRECTORY` directly. Use `wire-runtime` to
+export only the TypeScript sources.
 
 Checksum freshness alone does not qualify generated source-policy constants.
 Qualification compares the outputs actually used with their declared sources
@@ -193,13 +198,97 @@ establish binary identity. A changed binary needs its own
 qualification, since layout can affect charged pages even when Rust algorithms
 are unchanged.
 
+## Build from an extracted tools bundle
+
+Use the tools bundle matching the selected SDK packages. This path
+reproduces tools-bundle releases and runs the harness fixtures exported
+with them. Use Bash, Rustup, a native toolchain, Python 3.11 or newer,
+and Node.js 24 or newer.
+
+```sh
+sdk=/absolute/path/to/extracted-sdk
+example=quickstart
+run=$(mktemp -d)
+cp -R "$sdk/examples/$example" "$run/app"
+cd "$run/app"
+bash "$sdk/tools/wasm-retain/setup.sh"
+export CARGO_HOME="$run/cargo-home" CARGO_TARGET_DIR="$run/target" TMPDIR="$run/tmp"
+source "$sdk/tools/env.sh"
+cargo generate-lockfile
+cargo fetch --locked
+cargo fetch --manifest-path "$sdk/Cargo.toml" --locked
+cargo fetch --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort
+python3 "$sdk/tools/build-app.py" \
+  --manifest-path "$PWD/Cargo.toml" --out-dir "$run/artifacts" \
+  --name "$example" --offline --locked >"$run/build.log" 2>&1
+```
+
+### Prepare a tools-bundle host runner
+
+Choose a compatible PocketIC executable for the selected release and host.
+Use the release's instructions when the runner requires a pinned binary.
+[v0.1.0 release guide](https://github.com/3V-Interactive/cdk-rsx/blob/v0.1.0/cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally)
+
+```sh
+export POCKET_IC_BIN=/absolute/path/to/pocket-ic
+host="$run/pocketic-quickstart"
+cp -R "$sdk/tools/pocketic-quickstart" "$host"
+npm ci --ignore-scripts --prefix "$host"
+```
+
+Run the installed checks from the example's README.
+
+## Rehearse the Cargo-installed examples
+
+The package check installs `cdk-rsx-cli` from staged Cargo archives using
+stable Rust and runs the four packaged Rust examples on the supplied PocketIC
+executable. The CLI uses the pinned nightly to build the canisters and runs
+with Python absent from its `PATH`. The rehearsal checks skill selection when
+creating an app with `new --agent`, lockfile refresh, and populated KEEP,
+including Ashroot Reindex, Recode, and rejected-migration rollback.
+
+```sh
+rsx_rehearsal="$(mktemp -d /tmp/rsx-cli.XXXXXX)"
+python3 tests/tools/rehearse-packaged-sdk.py --cli \
+  --output "$rsx_rehearsal/run" --pocket-ic "$POCKET_IC_BIN"
+```
+
+The example reports are under `examples` in `result.json`. Exact crate
+checksums are in `release-inputs.json`.
+[Packaged SDK workflow](../.github/workflows/tools-quickstart.yml)
+
+## Publish the Cargo release
+
+Run the package workflow on the final version tag. It verifies the Cargo
+installation and examples on Linux and macOS for x86-64 and ARM64.
+
+```sh
+gh workflow run tools-quickstart.yml --ref "$release_tag"
+```
+
+From a checkout at the public tag, stage every Cargo package and check the
+versioned documentation links with `--release-tag`. The tag must match the
+checkout commit recorded in `release-inputs.json`.
+
+```sh
+rsx_rehearsal="$(mktemp -d /tmp/rsx-release.XXXXXX)"
+python3 tests/tools/rehearse-packaged-sdk.py --cli --all-packages \
+  --output "$rsx_rehearsal/run" --release-tag "$release_tag" \
+  --pocket-ic "$POCKET_IC_BIN"
+```
+
+Publish the verified crate archives in dependency order, with `cdk-rsx-cli`
+last. Verify the setup from an empty Cargo cache against crates.io. Link the
+[Agent quickstart](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart)
+at that tag from the release notes and the SDK site.
+
 ## Rehearse the Quickstart release
 
-The release rehearsal packages the registry dependencies Quickstart uses and
-exports a matching SDK tools bundle. It creates an app outside the checkout,
+To reproduce the v0.1.0 tools bundle, this rehearsal packages the registry
+dependencies Quickstart uses and exports a matching bundle. It creates an app outside the checkout,
 checks that its lockfile selects the exact staged archives, and uses the
 bundle to build, install and call the app with the generated client. This uses
-a local Cargo source replacement and the pinned PocketIC executable. The
+a local Cargo source replacement and the supplied PocketIC executable. The
 same flow installs the bundled creation skill into the external app and
 locates the Store guide through resolved Cargo metadata.
 
@@ -229,23 +318,6 @@ host files. It projects the docs links, records the resulting file hashes in
 `SDK-SOURCE.json`, and packages from that tree. The tools bundle keeps upstream
 implementation, licenses, and provenance. The source checkout retains
 vendored CI workflows and captured comparator runs.
-
-For distribution, run the full rehearsal from a checkout at the final SDK tag
-after the tag is available in the release repository. Use `--release-tag` to
-verify the tag against the repository URL in the SDK manifest. The tag must
-point at the checkout's commit, and the same commit anchors cross-package docs
-links and appears in `release-inputs.json`.
-
-```sh
-rsx_rehearsal="$(mktemp -d /tmp/rsx-release.XXXXXX)"
-python3 tests/tools/rehearse-packaged-sdk.py \
-  --output "$rsx_rehearsal/run" --release-tag "$RELEASE_TAG" \
-  --all-packages --pocket-ic "$POCKET_IC_BIN"
-```
-
-Attach the tools archive to the matching GitHub release once the repository
-is public. Check that the generated source links resolve from outside the
-checkout before uploading the crate archives.
 
 Use `--orchestration` to package the Reactor, Rechain and Takt closure and
 build the external Chat fixture from it. Registry resolution retains the

@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 
 CRATE = Path(__file__).resolve().parents[2]
@@ -51,6 +52,7 @@ pub fn instantiate(engine:&Engine<u64,u32>, scope:&cdk_rsx_store::Scope<'_>) {
 }
 ''')
 manifest = project / "Cargo.toml"
+shutil.copyfile(SDK / "Cargo.lock", project / "Cargo.lock")
 subprocess.run(["cargo", "metadata", "--manifest-path", str(manifest), "--offline", "--format-version=1"],
                check=True, stdout=subprocess.DEVNULL)
 checks = []
@@ -67,7 +69,7 @@ for name, features, valid in [("default-none", [], True), ("qualified", ["--feat
         assert "local-work KEEP source contract requires a graph signature" in result.stdout
     checks.append({"name": name, "expected_build_success": valid, "exit_code": result.returncode,
                    "command": command, "log_sha256": hashlib.sha256(log.read_bytes()).hexdigest()})
-files = ["cdk-rsx/crates/cdk-rsx-takt/src/types.rs", "cdk-rsx/crates/cdk-rsx-takt/src/engine.rs",
+files = ["cdk-rsx/Cargo.lock", "cdk-rsx/crates/cdk-rsx-takt/src/types.rs", "cdk-rsx/crates/cdk-rsx-takt/src/engine.rs",
          str(Path(__file__).resolve().relative_to(ROOT))]
 receipt = {"status": "PASS", "checks": checks, "compiler": os.environ.get("RUSTC"),
            "source": {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in files}}

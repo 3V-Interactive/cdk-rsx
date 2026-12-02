@@ -163,6 +163,23 @@ class MeasurementContext(unittest.TestCase):
             with self.subTest(suite=suite):
                 self.assertNotEqual(expected, runner.workload_hash(self.root, suite))
 
+    def test_exact_base_uses_shared_host_but_keeps_its_compiled_fixture_inputs(self):
+        baseline = self.root / "frozen"
+        host_path = "tests/pocketic/session.mjs"
+        fixture_path = "benches/rrt/canister/src/lib.rs"
+        for root, host in ((self.root, "new host"), (baseline, "old host")):
+            (root / host_path).parent.mkdir(parents=True)
+            (root / host_path).write_text(host)
+            (root / fixture_path).parent.mkdir(parents=True)
+            (root / fixture_path).write_text("same canister fixture")
+        candidate = runner.workload_hash(self.root, "heavy16")
+        self.assertEqual(runner.workload_files(self.root, "heavy16"),
+                         {self.root / fixture_path, self.root / host_path})
+        self.assertNotEqual(candidate, runner.workload_hash(baseline, "heavy16"))
+        self.assertEqual(candidate, runner.workload_hash(baseline, "heavy16", self.root))
+        (baseline / fixture_path).write_text("different canister fixture")
+        self.assertNotEqual(candidate, runner.workload_hash(baseline, "heavy16", self.root))
+
     def test_actual_measurement_adapter_is_in_context_not_product_sources(self):
         value = self.context()
         self.assertEqual(value["workload"]["adapterSha256"], runner.sha(runner.__file__))
@@ -327,6 +344,7 @@ class BaselineExecution(unittest.TestCase):
         def launch(command, **kwargs):
             self.assertNotIn("--compare-base", command)
             self.assertEqual(command[command.index("--source-root") + 1], str(frozen))
+            self.assertEqual(command[command.index("--measurement-root") + 1], str(self.root))
             self.assertEqual(command[command.index("--target-dir") + 1], str(self.args.target_dir))
             destination = Path(command[command.index("--output") + 1])
             destination.mkdir()
@@ -442,6 +460,7 @@ class SnapshotEnvironment(unittest.TestCase):
             with patch.object(sys, "argv", arguments), \
                  patch.dict(os.environ, {"RRT_PIC_SERVER_URL": "http://owned-viewer.invalid",
                                          "LD_LIBRARY_PATH": "/ambient/libraries",
+                                         "POCKET_IC_LIBRARY_PATH": "/explicit/local/libraries",
                                          "GH_TOKEN": "fixture-token", "GITHUB_TOKEN": "fixture-token"}), \
                  patch.object(runner, "source_identity", return_value=identity), \
                  patch.object(runner, "sha", return_value=runner.CONFIG["pocketIcSha256"]), \
@@ -455,8 +474,56 @@ class SnapshotEnvironment(unittest.TestCase):
             self.assertEqual(len(launched), 1)
             self.assertNotIn("RRT_PIC_SERVER_URL", launched[0])
             self.assertNotIn("LD_LIBRARY_PATH", launched[0])
+            self.assertNotIn("POCKET_IC_LIBRARY_PATH", launched[0])
             self.assertNotIn("GH_TOKEN", launched[0])
             self.assertNotIn("GITHUB_TOKEN", launched[0])
+
+    def test_crypto_reuses_owned_wire_output_and_falls_back_to_the_selected_checkout(self):
+        for produced, historical in ((True, False), (False, True), (False, False)):
+            with self.subTest(produced=produced, historical=historical), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                sdk = root / "cdk-rsx"
+                (sdk / "tools").mkdir(parents=True)
+                (sdk / "Cargo.toml").write_text("[workspace]\n")
+                archived_exporter = sdk / "tools/wire_runtime.py"
+                if historical:
+                    archived_exporter.touch()
+                binary = root / "pocket-ic"
+                binary.touch()
+                result = root / "result"
+                crypto_builder = str(root / "benches/crypto/build.py")
+                tool = str(result / "artifact/crypto-bench.wasm-tool")
+                launches = []
+
+                def launch(command, *, cwd, env, check):
+                    actual = command[5:]
+                    runtime = Path(env["CDK_RSX_WIRE_RUNTIME"])
+                    if actual[1:2] == [crypto_builder] and produced:
+                        runtime.parent.mkdir()
+                        runtime.touch()
+                        runtime.with_name("wire-codec.mjs").touch()
+                    launches.append(actual)
+                    if actual[0] == "node":
+                        raise RuntimeError("synthetic measurement boundary")
+
+                identity = {"commit": HEAD, "trackedDiffSha256": runner.hashlib.sha256(b"").hexdigest(),
+                            "untracked": {}}
+                with patch.object(runner, "source_identity", return_value=identity), \
+                     patch.object(runner, "sha", return_value=runner.CONFIG["pocketIcSha256"]), \
+                     patch.object(runner, "workload_hash", return_value=HASH), \
+                     patch.object(runner.subprocess, "check_output", return_value=HEAD), \
+                     patch.object(runner.subprocess, "run", side_effect=launch):
+                    with self.assertRaisesRegex(RuntimeError, "synthetic measurement boundary"):
+                        runner.main(["--source-root", str(root), "--suite", "crypto",
+                                     "--output", str(result), "--pocket-ic", str(binary)])
+                exporter = [call for call in launches if tool in call]
+                if produced:
+                    self.assertEqual(exporter, [])
+                elif historical:
+                    self.assertEqual(exporter, [[sys.executable, str(archived_exporter), "--wasm-tool", tool,
+                                                 "--out-dir", str(result / "wire-runtime")]])
+                else:
+                    self.assertEqual(exporter, [[tool, "wire-runtime-js", str(result / "wire-runtime")]])
 
     def test_server_installer_scopes_github_authentication_to_the_download(self):
         installer_spec = importlib.util.spec_from_file_location("benchmark_setup", Path(__file__).with_name("setup.py"))

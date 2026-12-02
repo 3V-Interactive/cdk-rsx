@@ -122,10 +122,11 @@ changes before the actor's one Rechain Runtime binding, preserving history.
 
 The default RRT lifecycle drains business work and transport. Takt's local-work
 profile can retain eligible pending work under its exact definition, and its
-cold planner can convert selected states. Reactor's separate reader-upgrade
-profile retains eligible future-reader inbox frames. Use the generated switch
-to pause dispatch while callbacks retire. The old image still runs both SDK
-and owner lifecycle checks.
+cold planner can convert selected states. An addressed reply already accepted
+by Reactor can cross KEEP with its waiting Takt execution under the joint
+checkpoint. Reactor's separate reader-upgrade profile retains eligible
+future-reader inbox frames. Use the generated switch to pause dispatch while
+callbacks retire. The old image still runs both SDK and owner lifecycle checks.
 [Generated controller switch](../cdk-rsx/crates/cdk-rsx/docs/dispatch.md) ·
 [Takt definition and execution evolution](../cdk-rsx/crates/cdk-rsx-takt/docs/evolution.md) ·
 [Reactor reader capability](../cdk-rsx/crates/cdk-rsx-reactor/README.md#author-bounded-replies-and-events) ·
