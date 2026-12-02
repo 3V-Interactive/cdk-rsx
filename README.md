@@ -5,6 +5,7 @@ default target and explicit wasm32 support. It combines private persistent
 module memory, bounded message codecs and durable orchestration. This repository
 contains the SDK and the tools used to test, measure and investigate it.
 
+Visit the [CDK RSX documentation site](https://rsx-sdk.com/).
 Use the [Agent quickstart](cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart)
 to install from Cargo and build your first canister. The
 [SDK documentation](docs/README.md) links architecture, build and development
