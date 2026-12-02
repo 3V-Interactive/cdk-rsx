@@ -8,6 +8,9 @@ Agents discover the SDK through crates.io and test the main flow on local
 PocketIC through generated IC Wire clients. Working apps, caches and raw
 results stay in ignored `playground/` folders.
 
+The [evolution trials](evolution.md) revisit these projects with the published
+evolution skills, populated KEEP and frozen original clients.
+
 ## Release baseline
 
 - Source `47251ceebf452cee8e707366e18d50d0ca4ee2ce`, tagged `v0.1.1` and
