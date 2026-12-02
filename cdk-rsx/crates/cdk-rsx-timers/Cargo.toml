@@ -13,15 +13,15 @@ links = "cdk-rsx-timers"
 default-target = "wasm64-unknown-unknown"
 
 [dependencies.cdk-rsx-executor]
-version = "=0.1.1"
+version = "=0.1.2"
 path = "../cdk-rsx-executor"
 
 [dependencies.cdk-rsx-sys]
-version = "=0.1.1"
+version = "=0.1.2"
 path = "../cdk-rsx-sys"
 
 [dependencies.cdk-rsx-wire]
-version = "=0.1.1"
+version = "=0.1.2"
 path = "../cdk-rsx-wire"
 
 [dependencies.slotmap]

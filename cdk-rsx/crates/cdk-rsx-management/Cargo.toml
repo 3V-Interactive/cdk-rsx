@@ -14,7 +14,7 @@ default-target = "wasm64-unknown-unknown"
 [dependencies.candid]
 package = "cdk-rsx-candid"
 path = "../cdk-rsx-candid"
-version = "=0.10.39"
+version = "=0.10.40"
 
 [dependencies.cdk-rsx]
 workspace = true
@@ -22,7 +22,7 @@ workspace = true
 [dependencies.ic-management-canister-types]
 package = "cdk-rsx-management-types"
 path = "../cdk-rsx-management-types"
-version = "=0.11.1"
+version = "=0.11.2"
 
 [dependencies.serde]
 version = "1"

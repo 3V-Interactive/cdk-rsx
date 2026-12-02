@@ -13,7 +13,7 @@ links = "cdk-rsx-executor"
 default-target = "wasm64-unknown-unknown"
 
 [dependencies.cdk-rsx-sys]
-version = "=0.1.1"
+version = "=0.1.2"
 path = "../cdk-rsx-sys"
 
 [dependencies.slotmap]
@@ -23,5 +23,5 @@ version = "1"
 version = "1.15.1"
 
 [target.'cfg(target_family = "wasm")'.dependencies]
-cdk-rsx-platform = { version = "=0.1.1", path = "../cdk-rsx-platform" }
-cdk-rsx-source-policy = { version = "=0.1.1", path = "../cdk-rsx-source-policy" }
+cdk-rsx-platform = { version = "=0.1.2", path = "../cdk-rsx-platform" }
+cdk-rsx-source-policy = { version = "=0.1.2", path = "../cdk-rsx-source-policy" }
