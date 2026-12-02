@@ -9,7 +9,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-cdk-rsx = { version = "=0.1.0", path = "../../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx = { version = "=0.1.1", path = "../../../cdk-rsx/crates/cdk-rsx" }
 cdk-rsx-crypto-curves = { version = "=0.1.0", path = "../../../cdk-rsx/crates/crypto/curves", features = ["wasm-simd128-verify"] }
 cdk-rsx-crypto-hash = { version = "=0.1.0", path = "../../../cdk-rsx/crates/crypto/hash" }
-cdk-rsx-store = { version = "=0.1.0", path = "../../../cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-store = { version = "=0.1.1", path = "../../../cdk-rsx/crates/cdk-rsx-store" }
