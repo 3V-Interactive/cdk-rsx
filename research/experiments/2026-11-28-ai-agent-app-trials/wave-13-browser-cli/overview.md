@@ -88,9 +88,34 @@ local gateway with the same SDK and compiler.
 | Repair Desk, Sol 6.2 | `skills sync` for Codex and Claude, `build` on both targets, `verify` on both manifests | Independent fresh wasm32 and wasm64 installs matched generated-client assertions for 24 repairs across two properties, including role restrictions, contractor removal and a 20-row page with continuation. The two build receipts recorded the same 38 app inputs and their Wire descriptors matched byte for byte. |
 | Release Registry, Sol 6.2 | `wire manifest`, `tool check-wire`, `tool wire-runtime`, `tool wire-runtime-js`, and `tool wire-bindings --javascript` | Signed publication, public lookup, exact replay and refusals passed. Independent signing and file verification agreed with the on-canister verifier. A regenerated JS binding and an esbuild bundle exercised the real installed app, and the canonical, regenerated and standalone codecs matched byte for byte. |
 | Alder Permit Desk, Astra 6.2 Max | `takt check`, `takt scaffold`, and `takt check-project` | Each replay passed 16 checks and made 390 generated Wire calls across two fresh installs. Both review orders, exact retry, a conflicting review, late evidence and automatic expiry passed. The ten-file directory had four in progress, three approved, two denied and one expired. The locked and offline replays produced identical Wasm and generated clients. |
+| Ripple Catalog, Astra 6.2 Max | `skills install` and `skills sync`, debug and source archive builds, `verify`, and `profile symbolize` | Generated Wire matched the independent shortest-hop oracle for all 98 starting libraries across 513 results and 124 pages. A replacement invalidated a saved cursor. The full-capacity case admitted 128 packages and 768 edges. A fresh profile of a 16-row continuation recorded 453,892 IC instructions and symbolized all 763 recorded blocks. |
 
 Alder's scaffold preserved the authored decision operation byte for byte and
 created the missing rules file. The agent registered the new module and
 implemented its rules. The graph checker pointed to a broken edge and the
 resulting reachability and terminal errors. The project checker mapped a Rust
 `E0308` merge-result mismatch back to all three JSON branch result fields.
+
+### Ripple Catalog profiling replay
+
+The app publishes immutable Minima graphs under an application revision. It
+uses `BfsCursor` for point reachability and replays the traversal prefix for
+stateless listing pages. A later page repeats earlier traversal work. The
+replay compared exact results and shortest-hop distances through cycles,
+diamonds, and a catalog replacement.
+
+RSX Profiler `v16.1.0-profiler.1` captured one anonymous query at cursor offset
+32 from the verified debug build. The ledger reconciled all 453,892
+instructions with zero dropped instructions or executions. With
+`--top-blocks 1024`, the Rust CLI resolved 1,448 of 1,543 queried points to
+archived source. The profiled Wasm SHA-256 was
+`768d9aec139ac203d9a24f6cd8429e78063008006e5a69e78ffbf46ee0d9fce8`.
+The captured trace SHA-256 was
+`ed0151d72a02329c8c339b349b74c8bf7d0fa0e045a71eae6528c4f82fb3cfb7`.
+
+The optional profiling skill led to the released viewer and its Python trace
+exporter. The Rust CLI handled artifact verification and symbolization. The
+profiler needed the documented `POCKET_IC_LIBRARY_PATH` on NixOS to load
+`libunwind.so.8`. The repeatable setup installs the skill on first use and
+syncs it on subsequent runs. `playground/xx12-wave13-cli/notes.md` records
+the exact tools, and `playground/xx12-wave13-cli/replay.sh` reproduces the run.
