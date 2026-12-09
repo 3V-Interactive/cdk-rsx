@@ -622,4 +622,3 @@ fn text_view_as_str_and_read_in_validate_utf8() {
     })
     .unwrap();
 }
-

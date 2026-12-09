@@ -174,6 +174,33 @@ pub fn cancel_all_tasks_attached_to_current_method() {
     cancel_all_tasks_attached_to_method(method_id);
 }
 
+/// Drops removed tasks outside any registry borrow without allowing a secondary
+/// destructor panic during unwinding to abort the process.
+fn drop_tasks_safely(tasks: Vec<Option<Task>>) {
+    #[cfg(not(target_family = "wasm"))]
+    {
+        let mut first_panic = None;
+        for task in tasks {
+            if let Err(payload) =
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| drop(task)))
+            {
+                if first_panic.is_none() {
+                    first_panic = Some(payload);
+                }
+            }
+        }
+        if !std::thread::panicking() {
+            if let Some(payload) = first_panic {
+                std::panic::resume_unwind(payload);
+            }
+        }
+    }
+    #[cfg(target_family = "wasm")]
+    {
+        drop(tasks);
+    }
+}
+
 /// Cancels all tasks made with [`spawn_protected`] attached to the given method.
 fn cancel_all_tasks_attached_to_method(method_id: MethodId) {
     let Some(to_cancel) = METHODS.with_borrow_mut(|methods| {
@@ -183,7 +210,7 @@ fn cancel_all_tasks_attached_to_method(method_id: MethodId) {
     }) else {
         return; // method context null or already deleted
     };
-    let _tasks = TASKS.with(|tasks| {
+    let tasks = TASKS.with(|tasks| {
         let Ok(mut tasks) = tasks.try_borrow_mut() else {
             panic!(
                 "`cancel_all_tasks_attached_to_current_method` cannot be called from an async task"
@@ -195,7 +222,34 @@ fn cancel_all_tasks_attached_to_method(method_id: MethodId) {
         }
         canceled
     });
-    drop(_tasks); // always run task destructors outside of a refcell borrow
+    drop_tasks_safely(tasks); // always run task destructors outside of a refcell borrow
+}
+
+/// Releases an unreferenced method context and drops its remaining attached tasks.
+fn cleanup_unreferenced_method(method_id: MethodId) {
+    let handles = METHODS.with_borrow(|methods| methods.get(method_id).map(|m| m.handles));
+    if handles != Some(0) {
+        return;
+    }
+    let to_cancel = METHODS.with_borrow_mut(|methods| {
+        methods
+            .remove(method_id)
+            .map(|method| method.tasks)
+            .unwrap_or_default()
+    });
+    let tasks = TASKS.with(|tasks| {
+        let Ok(mut tasks) = tasks.try_borrow_mut() else {
+            panic!(
+                "`cancel_all_tasks_attached_to_current_method` cannot be called from an async task"
+            );
+        };
+        let mut canceled = Vec::with_capacity(to_cancel.len());
+        for task_id in to_cancel {
+            canceled.push(tasks.remove(task_id));
+        }
+        canceled
+    });
+    drop_tasks_safely(tasks);
 }
 
 /// Removes a specific task. Use this instead of `remove` for guaranteed drop order.
@@ -228,12 +282,20 @@ pub fn extend_current_method_context() -> MethodHandle {
 struct PollContextGuard {
     prev_method: Option<MethodId>,
     prev_task: Option<TaskId>,
+    // Armed while `future` is checked out of `TASKS`; removes the empty slot if
+    // `poll` unwinds so neither migratory nor protected tasks leak a zombie entry.
+    cleanup_task: Option<TaskId>,
 }
 
 impl Drop for PollContextGuard {
     fn drop(&mut self) {
         CURRENT_TASK_ID.set(self.prev_task);
         CURRENT_METHOD.set(self.prev_method);
+        if let Some(task_id) = self.cleanup_task.take() {
+            // The future is already taken out of this slot, so removing it runs
+            // no user destructor.
+            TASKS.with_borrow_mut(|tasks| tasks.remove(task_id));
+        }
     }
 }
 
@@ -276,11 +338,14 @@ pub(crate) fn poll_all() {
         };
         let waker = Waker::from(Arc::new(TaskWaker { task_id }));
         let poll = {
-            let _poll_guard = PollContextGuard {
+            let mut poll_guard = PollContextGuard {
                 prev_method: CURRENT_METHOD.replace(Some(binding)),
                 prev_task: CURRENT_TASK_ID.replace(Some(task_id)),
+                cleanup_task: Some(task_id),
             };
-            future.as_mut().poll(&mut Context::from_waker(&waker))
+            let poll = future.as_mut().poll(&mut Context::from_waker(&waker));
+            poll_guard.cleanup_task = None;
+            poll
         };
         match poll {
             Poll::Pending => {
@@ -306,40 +371,52 @@ impl Drop for QueryExecutionGuard {
     }
 }
 
-struct MethodContextGuard(Option<MethodHandle>);
-impl Drop for MethodContextGuard {
+/// Restores `CURRENT_METHOD` and drops the owning [`MethodHandle`] without
+/// executing any user task destructors.
+struct MethodTlsGuard(Option<MethodHandle>);
+impl Drop for MethodTlsGuard {
     fn drop(&mut self) {
-        // Drop the handle *before* the method freeing logic, but *after* the in-context code.
         drop(self.0.take());
-        let method_id = CURRENT_METHOD.replace(None);
-        if let Some(method_id) = method_id {
-            let handles =
-                METHODS.with_borrow_mut(|methods| methods.get(method_id).map(|m| m.handles));
-            if handles == Some(0) {
-                cancel_all_tasks_attached_to_method(method_id);
-                METHODS.with_borrow_mut(|methods| methods.remove(method_id));
-            }
+        CURRENT_METHOD.set(None);
+    }
+}
+
+/// Unwind-path cleanup guard for unreferenced methods; disarmed on normal exit
+/// so task cancellation runs outside `Drop`.
+struct MethodCleanupGuard(Option<MethodId>);
+impl Drop for MethodCleanupGuard {
+    fn drop(&mut self) {
+        if let Some(method_id) = self.0.take() {
+            cleanup_unreferenced_method(method_id);
         }
     }
 }
 
 /// Begin a context closure for the given method. Destroys the method afterwards if there are no outstanding handles.
 pub(crate) fn enter_current_method<R>(method_guard: MethodHandle, f: impl FnOnce() -> R) -> R {
+    let method_id = method_guard.method_id;
     CURRENT_METHOD.with(|context_var| {
         assert!(
             context_var.get().is_none(),
             "in_*_context called within an existing async context"
         );
-        context_var.set(Some(method_guard.method_id));
+        context_var.set(Some(method_id));
     });
     let query = METHODS.with_borrow(|methods| {
         methods
-            .get(method_guard.method_id)
+            .get(method_id)
             .is_some_and(|m| m.kind == ContextKind::Query)
     });
     let _query_guard = QueryExecutionGuard(QUERY_EXECUTION.replace(QUERY_EXECUTION.get() || query));
-    let _method_guard = MethodContextGuard(Some(method_guard));
-    f()
+    let mut cleanup_guard = MethodCleanupGuard(Some(method_id));
+    let res = {
+        let _tls_guard = MethodTlsGuard(Some(method_guard));
+        f()
+    };
+    if let Some(method_id) = cleanup_guard.0.take() {
+        cleanup_unreferenced_method(method_id);
+    }
+    res
 }
 
 /// A handle to a method context. If the function returns and all handles have been dropped, the method is considered returned.
@@ -773,19 +850,55 @@ mod tests {
         crate::shutdown().unwrap();
     }
 
+    #[cfg(not(target_family = "wasm"))]
     #[test]
     fn unwind_restores_executor_tls_state() {
-        let panicked = std::panic::catch_unwind(|| {
+        struct PanicOnDropFuture;
+        impl Future for PanicOnDropFuture {
+            type Output = ();
+            fn poll(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<()> {
+                Poll::Pending
+            }
+        }
+        impl Drop for PanicOnDropFuture {
+            fn drop(&mut self) {
+                panic!("sibling drop boom");
+            }
+        }
+
+        // A sibling future panicking in Drop during unwind must not abort the
+        // process or mask the original panic payload.
+        let err = std::panic::catch_unwind(|| {
             in_tracking_executor_context(|| {
+                spawn_protected(PanicOnDropFuture);
                 spawn_protected(async {
                     panic!("task boom");
                 });
             });
-        });
-        assert!(panicked.is_err());
+        })
+        .unwrap_err();
+        assert_eq!(err.downcast_ref::<&str>(), Some(&"task boom"));
         assert_eq!(CURRENT_METHOD.get(), None);
         assert_eq!(CURRENT_TASK_ID.get(), None);
         assert!(!is_recovering_from_trap());
+        assert!(crate::is_idle());
+        crate::shutdown().unwrap();
+
+        // A panicking migratory task must remove its checked-out slot so the
+        // executor returns to idle and allows shutdown.
+        let migratory_err = std::panic::catch_unwind(|| {
+            in_tracking_executor_context(|| {
+                spawn_migratory(async {
+                    panic!("migratory boom");
+                });
+            });
+        })
+        .unwrap_err();
+        assert_eq!(migratory_err.downcast_ref::<&str>(), Some(&"migratory boom"));
+        assert_eq!(CURRENT_METHOD.get(), None);
+        assert_eq!(CURRENT_TASK_ID.get(), None);
+        assert!(crate::is_idle());
+        crate::shutdown().unwrap();
 
         let handle = in_tracking_executor_context(extend_current_method_context);
         let recovery_panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -798,6 +911,7 @@ mod tests {
         assert_eq!(CURRENT_METHOD.get(), None);
         assert_eq!(CURRENT_TASK_ID.get(), None);
         assert!(!is_recovering_from_trap());
+        assert!(crate::is_idle());
         // Executor remains reusable after unwind.
         assert_eq!(in_tracking_executor_context(|| 42), 42);
         crate::shutdown().unwrap();

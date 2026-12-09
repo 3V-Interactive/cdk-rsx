@@ -145,25 +145,6 @@ fn read_leb_usize(name: &'static str, range_msg: &'static str) -> BinResult<usiz
     })
 }
 
-/// Read `len` elements into a fresh `Vec`, growing incrementally as items are
-/// actually read from the stream rather than pre-reserving `len` elements.
-///
-/// Plain `#[br(count = len)]` passes the untrusted wire count straight to
-/// `Vec::with_capacity` / `reserve_exact` before any elements are read, which
-/// lets a tiny malformed DIDL header trigger an upfront OOM abort instead of a
-/// clean truncation error.
-#[binrw::parser(reader, endian)]
-fn read_vec<T>(len: u64) -> BinResult<Vec<T>>
-where
-    for<'a> T: BinRead<Args<'a> = ()>,
-{
-    let mut items = Vec::new();
-    for _ in 0..len {
-        items.push(T::read_options(reader, endian, ())?);
-    }
-    Ok(items)
-}
-
 #[derive(BinRead, Debug)]
 #[br(magic = b"DIDL")]
 #[br(import(max_type_len: Option<usize>))]
@@ -172,7 +153,7 @@ pub struct Header {
     table: Table,
     #[br(parse_with = read_leb, args("len"))]
     len: u64,
-    #[br(parse_with = read_vec, args(len))]
+    #[br(count = len)]
     args: Vec<IndexType>,
 }
 
@@ -182,7 +163,7 @@ struct Table {
     #[br(parse_with = read_leb, args("len"))]
     #[br(assert(len <= max_type_len.unwrap_or(MAX_TYPE_TABLE_LEN as usize) as u64, "type table size exceeded"))]
     len: u64,
-    #[br(parse_with = read_vec, args(len))]
+    #[br(count = len)]
     table: Vec<ConsType>,
 }
 #[derive(BinRead, Debug)]
@@ -210,7 +191,7 @@ struct IndexType {
 struct Fields {
     #[br(parse_with = read_leb_u32, args("len", "field length out of 32-bit range"))]
     len: u32,
-    #[br(parse_with = read_vec, args(u64::from(len)))]
+    #[br(count = len)]
     inner: Vec<FieldType>,
 }
 #[derive(BinRead, Debug)]
@@ -223,11 +204,11 @@ struct FieldType {
 struct FuncType {
     #[br(parse_with = read_leb, args("arg_len"))]
     arg_len: u64,
-    #[br(parse_with = read_vec, args(arg_len))]
+    #[br(count = arg_len)]
     args: Vec<IndexType>,
     #[br(parse_with = read_leb, args("ret_len"))]
     ret_len: u64,
-    #[br(parse_with = read_vec, args(ret_len))]
+    #[br(count = ret_len)]
     rets: Vec<IndexType>,
     #[br(assert(ann_len <= 1u8, "function annotation length should be at most 1"))]
     ann_len: u8,
@@ -238,7 +219,7 @@ struct FuncType {
 struct ServType {
     #[br(parse_with = read_leb, args("len"))]
     len: u64,
-    #[br(parse_with = read_vec, args(len))]
+    #[br(count = len)]
     meths: Vec<Meths>,
 }
 #[derive(BinRead, Debug)]

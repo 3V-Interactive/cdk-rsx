@@ -1218,22 +1218,41 @@ fn block_queries_bound_empty_request_ranges() {
     r.dispatch::<Business, _>(&Action(42), &(), 0, |_, _| Ok(()))
         .unwrap()
         .unwrap();
-    let mut ranges = vec![TransactionRange { start: 0, length: 0 }; 1000];
+    let mut ranges = vec![TransactionRange { start: 0, length: 0 }; MAX_BLOCK_REQUEST_RANGES];
     ranges.push(TransactionRange {
         start: 0,
         length: 1,
     });
-    let reply = r.get_blocks(0, &ranges).unwrap().unwrap();
-    assert!(reply.blocks.is_empty());
+    assert!(matches!(
+        r.get_blocks(0, &ranges),
+        Err(Error::InvalidInput(_))
+    ));
     let original = r
         .actor
         .read(|cx, _| Ok(r.service.view(cx).original_blocks(0, &ranges)))
-        .unwrap()
-        .unwrap()
         .unwrap();
-    assert!(original.blocks.is_empty());
+    assert!(matches!(original, Err(Error::InvalidInput(_))));
     let within = r.get_blocks(0, &ranges[1..]).unwrap().unwrap();
     assert_eq!(within.blocks.len(), 1);
+
+    let mut wire_ranges = vec![
+        wire::TransactionRange {
+            start: 0u64.into(),
+            length: 0u64.into(),
+        };
+        MAX_BLOCK_REQUEST_RANGES
+    ];
+    wire_ranges.push(wire::TransactionRange {
+        start: 0u64.into(),
+        length: 1u64.into(),
+    });
+    let rejected = r.wire_get_blocks(&wire_ranges, Some(0)).unwrap();
+    assert!(matches!(
+        rejected,
+        Err(wire::ChainError::ReadRejected(reason)) if reason.contains("too many block ranges")
+    ));
+    let accepted = r.wire_get_blocks(&wire_ranges[1..], Some(0)).unwrap().unwrap();
+    assert_eq!(accepted.blocks.len(), 1);
 }
 
 struct ScanBoundBusiness;

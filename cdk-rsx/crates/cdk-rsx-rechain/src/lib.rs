@@ -26,6 +26,15 @@ pub use settings::{ChainConfig, ChainReadConfig, CommitmentMode, Limits, RecordC
 use std::rc::Rc;
 pub type BlockId = u64;
 pub type ChainId = u8;
+/// Maximum number of transaction ranges accepted by a single block query.
+///
+/// Requests containing more than this many ranges are rejected before range
+/// conversion or scanning so callers can distinguish an oversized request from
+/// an empty result: Wire queries (`View::wire_get_blocks`,
+/// `archive::coordinator::View::get_blocks`, and `archive::View::get_blocks`)
+/// return `Ok(Err(wire::ChainError::ReadRejected(_)))`, while direct
+/// [`View::get_blocks`] calls return `Err(cdk_rsx_reactor::Error::InvalidInput(_))`.
+pub const MAX_BLOCK_REQUEST_RANGES: usize = 1000;
 /// A statically bound action stream. Cleanup uses a distinct marker/action type.
 pub trait Chain {
     const ID: u8;
@@ -242,12 +251,19 @@ impl<A: Access> View<'_, A> {
             .filter_map(|(i, c)| c.as_ref().map(|_| i as u8))
             .collect())
     }
+    /// Query locally retained blocks for `id`.
+    ///
+    /// Rejects requests containing more than [`MAX_BLOCK_REQUEST_RANGES`]
+    /// ranges with `Err(Error::InvalidInput(_))` before scanning history.
     pub fn get_blocks(
         &self,
         id: u8,
         requests: &[TransactionRange],
         context: &ReadContext,
     ) -> Result<core::result::Result<GetBlocksResult, LibraryError>> {
+        if requests.len() > MAX_BLOCK_REQUEST_RANGES {
+            return Err(Error::InvalidInput("too many block ranges requested"));
+        }
         let Some(config) = self.runtime.chains[id as usize].as_ref() else {
             return Ok(Err(LibraryError::UnknownChain(id)));
         };
@@ -262,11 +278,10 @@ impl<A: Access> View<'_, A> {
             .get(&id)
             .ok_or(Error::Corrupt("missing Rechain chain"))?;
         let next = if config.limits.record { state.next } else { 0 };
-        const MAX_BLOCK_REQUEST_RANGES: usize = 1000;
         let mut blocks = Vec::new();
         let mut bytes = 512u64;
         let mut scanned = 512u64;
-        'requests: for request in requests.iter().take(MAX_BLOCK_REQUEST_RANGES) {
+        'requests: for request in requests {
             let end = request.start.saturating_add(request.length).min(next);
             for index in request.start.max(state.first)..end {
                 if blocks.len() == 1000 {
@@ -326,6 +341,9 @@ impl<A: Access> View<'_, A> {
         id: u8,
         requests: &[TransactionRange],
     ) -> Result<core::result::Result<OriginalBlocksResult, LibraryError>> {
+        if requests.len() > MAX_BLOCK_REQUEST_RANGES {
+            return Err(Error::InvalidInput("too many block ranges requested"));
+        }
         let Some(c) = &self.runtime.chains[id as usize] else {
             return Ok(Err(LibraryError::UnknownChain(id)));
         };
@@ -335,10 +353,9 @@ impl<A: Access> View<'_, A> {
             .get(&id)
             .ok_or(Error::Corrupt("missing Rechain chain"))?;
         let next = if c.limits.record { state.next } else { 0 };
-        const MAX_BLOCK_REQUEST_RANGES: usize = 1000;
         let mut blocks = Vec::new();
         let mut bytes = 512u64;
-        'requests: for request in requests.iter().take(MAX_BLOCK_REQUEST_RANGES) {
+        'requests: for request in requests {
             let end = request.start.saturating_add(request.length).min(next);
             for index in request.start.max(state.first)..end {
                 if blocks.len() == 1000 {

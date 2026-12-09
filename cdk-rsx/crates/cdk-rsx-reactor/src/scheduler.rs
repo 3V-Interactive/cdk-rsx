@@ -493,6 +493,19 @@ impl Drop for PumpGuard<'_> {
     }
 }
 
+struct SelectedDriverGuard<'a> {
+    core: &'a RefCell<Core>,
+    driver: Option<DriverId>,
+}
+impl Drop for SelectedDriverGuard<'_> {
+    fn drop(&mut self) {
+        if let Some(id) = self.driver.take() {
+            // Re-mark dirty so a failed or unwinding step never strands a popped driver.
+            self.core.borrow_mut().mark(id);
+        }
+    }
+}
+
 impl Scheduler {
     pub fn run(
         &self,
@@ -530,6 +543,10 @@ impl Scheduler {
                 (t.driver, p, e.driver.clone())
             };
             let (id, p, driver) = selected;
+            let mut selected_guard = SelectedDriverGuard {
+                core: &self.0,
+                driver: Some(id),
+            };
             let mut state = Readiness {
                 priority: Some(p),
                 ..Readiness::default()
@@ -540,14 +557,7 @@ impl Scheduler {
                 {
                     break;
                 }
-                let step = match driver.step(scope, p, now()) {
-                    Ok(step) => step,
-                    Err(err) => {
-                        // Re-mark dirty so a failed step never silently strands a popped driver.
-                        self.0.borrow_mut().mark(id);
-                        return Err(err);
-                    }
-                };
+                let step = driver.step(scope, p, now())?;
                 state = step.readiness;
                 self.0.borrow_mut().steps += 1;
                 if step.launched || !self.0.borrow().entries.contains_key(&id) {
@@ -555,7 +565,9 @@ impl Scheduler {
                 }
             }
             // Authoritative post-step state supersedes notifications made inside step.
-            self.0.borrow_mut().publish(id, state, now());
+            let at = now();
+            selected_guard.driver = None;
+            self.0.borrow_mut().publish(id, state, at);
         }
         Ok(crate::profile::measure(
             crate::profile::Phase::SchedulerReconcile,
@@ -1020,6 +1032,7 @@ mod shutdown_tests {
 
     struct FlakyDriver {
         fail_first: Cell<bool>,
+        panic_next: Cell<bool>,
         steps: Cell<u32>,
     }
     impl Driver for FlakyDriver {
@@ -1038,6 +1051,9 @@ mod shutdown_tests {
             if self.fail_first.replace(false) {
                 return Err(Error::InvalidInput("transient step error"));
             }
+            if self.panic_next.replace(false) {
+                panic!("transient step panic");
+            }
             self.steps.set(self.steps.get() + 1);
             Ok(Step::done(Readiness::default()))
         }
@@ -1049,31 +1065,42 @@ mod shutdown_tests {
         let scheduler = Scheduler::new(Default::default())?;
         let driver = Rc::new(FlakyDriver {
             fail_first: Cell::new(true),
+            panic_next: Cell::new(true),
             steps: Cell::new(0),
         });
         let _lease = scheduler.register(driver.clone(), false);
         store
             .with(|scope| {
+                // First attempt returns Err: driver is re-marked dirty and turn clears.
                 assert!(scheduler.run(scope, || 1, || 0).is_err());
                 assert_eq!(scheduler.current_turn(), None);
-                // The driver was re-marked dirty rather than stranded, so a retry runs it.
-                let plan = scheduler.run(scope, || 2, || 0).expect("retry run");
+                assert_eq!(driver.steps.get(), 0);
+                // Second attempt unwinds inside driver.step(): PumpGuard clears
+                // pumping/current_turn AND SelectedDriverGuard re-marks the driver.
+                let step_panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    let _ = scheduler.run(scope, || 2, || 0);
+                }));
+                assert!(step_panicked.is_err());
+                assert_eq!(scheduler.current_turn(), None);
+                assert_eq!(driver.steps.get(), 0);
+                // Without any external notify(), the next run processes the driver.
+                let plan = scheduler.run(scope, || 3, || 0).expect("retry run");
                 assert!(!plan.immediate);
                 assert_eq!(driver.steps.get(), 1);
-                // Unwinding out of run_inline clears pumping/current_turn via PumpGuard.
-                let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                // Unwinding out of run_inline also clears pumping/current_turn.
+                let inline_panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     let _ = scheduler.run_inline(
                         scope,
                         Priority::Interactive,
-                        || 3,
+                        || 4,
                         || 0,
                         || true,
                         || panic!("inline panic"),
                     );
                 }));
-                assert!(panicked.is_err());
+                assert!(inline_panicked.is_err());
                 assert_eq!(scheduler.current_turn(), None);
-                let plan = scheduler.run(scope, || 4, || 0).expect("post-panic run");
+                let plan = scheduler.run(scope, || 5, || 0).expect("post-panic run");
                 assert!(!plan.immediate);
                 Ok(())
             })

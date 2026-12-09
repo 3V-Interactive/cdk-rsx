@@ -96,6 +96,10 @@ impl<A: Access> View<'_, A> {
     }
     /// Compose this query instead of the local-only Runtime query when archives
     /// are enabled. Pending/unacknowledged ranges remain served locally.
+    ///
+    /// Rejects requests containing more than [`crate::MAX_BLOCK_REQUEST_RANGES`]
+    /// ranges with `Ok(Err(wire::ChainError::ReadRejected(_)))` before scanning
+    /// local history or building archive redirects.
     pub fn get_blocks<B: Access>(
         &self,
         history: crate::View<'_, B>,
@@ -103,6 +107,9 @@ impl<A: Access> View<'_, A> {
         selected: Option<u8>,
         context: &crate::ReadContext,
     ) -> Result<wire::GetBlocksResponse> {
+        if let Err(error) = wire::check_range_limit(requests.len()) {
+            return Ok(Err(error));
+        }
         let mut response = match history.wire_get_blocks(requests, selected, context)? {
             Ok(response) => response,
             Err(error) => return Ok(Err(error)),
