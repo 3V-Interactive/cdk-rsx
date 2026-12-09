@@ -28,7 +28,7 @@ cdk-rsx-memory-abi = { path = "../../cdk-rsx/crates/cdk-rsx-memory-abi" }
 cdk-rsx-wire = { path = "../../cdk-rsx/crates/cdk-rsx-wire" }
 cdk-rsx-tripwire = { path = "../../cdk-rsx/crates/cdk-rsx-tripwire" }
 cdk-rsx-ashroot = { path = "../../cdk-rsx/crates/cdk-rsx-ashroot", features = ["hylix", "minima"] }
-serde = { version = "=1.0.229", features = ["derive"] }
+serde = { version = "=1.0.230", features = ["derive"] }
 ic_principal = "=0.1.5"
 libfuzzer-sys = { version = "=0.4.12", optional = true }
 

@@ -102,7 +102,7 @@ impl PartialOrd for Timer {
 
 impl PartialEq for Timer {
     fn eq(&self, other: &Self) -> bool {
-        self.time == other.time
+        self.time == other.time && self.counter == other.counter
     }
 }
 
@@ -406,5 +406,17 @@ mod shutdown_tests {
         assert!(TIMERS.inspect(|value| value.is_none()));
         shutdown().unwrap();
         assert_eq!(drops.get(), 1);
+    }
+
+    #[test]
+    fn timer_partial_eq_matches_ord() {
+        let a_id = TASKS.with_borrow_mut(|tasks| tasks.insert(Task::Once(Box::pin(async {}))));
+        let b_id = TASKS.with_borrow_mut(|tasks| tasks.insert(Task::Once(Box::pin(async {}))));
+        let first = Timer::new(a_id, 500);
+        let second = Timer::new(b_id, 500);
+        assert_ne!(first.cmp(&second), Ordering::Equal);
+        assert_ne!(first, second);
+        assert_eq!(first, Timer { time: first.time, counter: first.counter, task: b_id });
+        shutdown().unwrap();
     }
 }

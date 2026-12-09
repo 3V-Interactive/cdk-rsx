@@ -248,13 +248,13 @@ impl Compiler {
     }
 }
 
-pub fn project_metadata(path: &Path) -> Result<Value> {
+pub fn project_metadata(path: &Path, offline: bool) -> Result<Value> {
     let manifest = path
         .canonicalize()
         .with_context(|| format!("open {}", path.display()))?;
-    let compiler = Compiler::select(false)?;
-    compiler.prepare_lock(&manifest, false, false)?;
-    compiler.metadata(&manifest, &[], None, false)
+    let compiler = Compiler::select(offline)?;
+    compiler.prepare_lock(&manifest, false, offline)?;
+    compiler.metadata(&manifest, &[], None, offline)
 }
 
 fn execute(command: &mut Command, locks: &[&File]) -> Result<Output> {

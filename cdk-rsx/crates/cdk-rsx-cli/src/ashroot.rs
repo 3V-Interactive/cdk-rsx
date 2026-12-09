@@ -29,7 +29,10 @@ pub(crate) fn new(path: &Path, toolchain: &str) -> Result<()> {
         .as_table_mut()
         .context("missing Ashroot dependencies")?;
     let version = format!("={}", env!("CARGO_PKG_VERSION"));
-    for (_, dependency) in deps.iter_mut() {
+    for (dep_name, dependency) in deps.iter_mut() {
+        if !dep_name.starts_with("cdk-rsx") {
+            continue;
+        }
         let spec = dependency
             .as_table_mut()
             .context("invalid Ashroot dependency")?;

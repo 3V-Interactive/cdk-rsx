@@ -1,5 +1,5 @@
 //! A public road closure register with a retained Rechain action history.
-#![cfg_attr(not(target_family = "wasm"), allow(dead_code))]
+#![cfg_attr(not(target_family = "wasm"), allow(dead_code, unused_imports))]
 
 mod history;
 mod notices;

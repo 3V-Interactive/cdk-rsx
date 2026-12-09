@@ -262,10 +262,11 @@ impl<A: Access> View<'_, A> {
             .get(&id)
             .ok_or(Error::Corrupt("missing Rechain chain"))?;
         let next = if config.limits.record { state.next } else { 0 };
+        const MAX_BLOCK_REQUEST_RANGES: usize = 1000;
         let mut blocks = Vec::new();
         let mut bytes = 512u64;
         let mut scanned = 512u64;
-        'requests: for request in requests {
+        'requests: for request in requests.iter().take(MAX_BLOCK_REQUEST_RANGES) {
             let end = request.start.saturating_add(request.length).min(next);
             for index in request.start.max(state.first)..end {
                 if blocks.len() == 1000 {
@@ -334,9 +335,10 @@ impl<A: Access> View<'_, A> {
             .get(&id)
             .ok_or(Error::Corrupt("missing Rechain chain"))?;
         let next = if c.limits.record { state.next } else { 0 };
+        const MAX_BLOCK_REQUEST_RANGES: usize = 1000;
         let mut blocks = Vec::new();
         let mut bytes = 512u64;
-        'requests: for request in requests {
+        'requests: for request in requests.iter().take(MAX_BLOCK_REQUEST_RANGES) {
             let end = request.start.saturating_add(request.length).min(next);
             for index in request.start.max(state.first)..end {
                 if blocks.len() == 1000 {
@@ -444,13 +446,20 @@ impl View<'_, Scope<'_>> {
             Ok(plan) => plan,
             Err(error) => return Ok(Err(DispatchError::App(error))),
         };
-        let (block_id, phash, local_records, local_bytes) = {
+        let (block_id, phash, local_records, local_bytes, blinding_ready, blinding_epoch_saved) = {
             let saved = self.state.read()?;
             let s = saved
                 .chains
                 .get(&id)
                 .ok_or(Error::Corrupt("missing Rechain chain"))?;
-            (s.next, s.phash.get(), s.history.len() as u64, s.local_bytes)
+            (
+                s.next,
+                s.phash.get(),
+                s.history.len() as u64,
+                s.local_bytes,
+                s.blinding.ready,
+                s.blinding.epoch,
+            )
         };
         let next = block_id.checked_add(1).ok_or(Error::Overflow)?;
         if c.contract != C::CONTRACT {
@@ -460,20 +469,13 @@ impl View<'_, Scope<'_>> {
         }
         let committed_at_ns = record_time(timestamp);
         let prepared_record = if c.limits.record {
-            let blinding_epoch = {
-                let saved = self.state.read()?;
-                let state = saved
-                    .chains
-                    .get(&id)
-                    .ok_or(Error::Corrupt("missing chain"))?;
-                match c.contract.commitment {
-                    CommitmentMode::Public => 0,
-                    CommitmentMode::Blinded if state.blinding.ready => state.blinding.epoch,
-                    CommitmentMode::Blinded => {
-                        return Ok(Err(DispatchError::Rechain(
-                            LibraryError::BlindingKeyUnavailable,
-                        )));
-                    }
+            let blinding_epoch = match c.contract.commitment {
+                CommitmentMode::Public => 0,
+                CommitmentMode::Blinded if blinding_ready => blinding_epoch_saved,
+                CommitmentMode::Blinded => {
+                    return Ok(Err(DispatchError::Rechain(
+                        LibraryError::BlindingKeyUnavailable,
+                    )));
                 }
             };
             let context = RecordContext {
@@ -494,13 +496,19 @@ impl View<'_, Scope<'_>> {
                     )));
                 }
             };
-            if record.bytes.len() > c.limits.max_payload_bytes as usize
-                || record.read_policy.len() > settings::MAX_READ_POLICY_BYTES
-            {
+            if record.bytes.len() > c.limits.max_payload_bytes as usize {
                 return Ok(Err(DispatchError::Rechain(
                     LibraryError::TransactionTooLarge {
                         actual_bytes: record.bytes.len() as u64,
                         max_bytes: c.limits.max_payload_bytes as u64,
+                    },
+                )));
+            }
+            if record.read_policy.len() > settings::MAX_READ_POLICY_BYTES {
+                return Ok(Err(DispatchError::Rechain(
+                    LibraryError::TransactionTooLarge {
+                        actual_bytes: record.read_policy.len() as u64,
+                        max_bytes: settings::MAX_READ_POLICY_BYTES as u64,
                     },
                 )));
             }

@@ -52,6 +52,8 @@ enum Operation {
         guide: Option<PathBuf>,
         #[arg(long, default_value = "Cargo.toml")]
         manifest_path: PathBuf,
+        #[arg(long)]
+        offline: bool,
     },
     /// Install agent skills from the application's resolved SDK package.
     Skills {
@@ -93,6 +95,8 @@ enum SkillOperation {
         agent: project::Agent,
         #[arg(long, default_value = "Cargo.toml")]
         manifest_path: PathBuf,
+        #[arg(long)]
+        offline: bool,
     },
     /// Synchronize SDK skills for the selected canister and feature set.
     Sync {
@@ -110,6 +114,8 @@ enum SkillOperation {
         no_default_features: bool,
         #[arg(long, default_value = build::WASM64, value_parser = [build::WASM64, build::WASM32])]
         wasm_target: String,
+        #[arg(long)]
+        offline: bool,
     },
 }
 
@@ -141,8 +147,15 @@ fn run(operation: Operation) -> Result<ExitCode> {
         } => {
             project::new(&path, TOOLCHAIN, example)?;
             if let Some(agent) = agent {
-                skills::sync(&path.join("Cargo.toml"), None, &[], build::WASM64, agent)
-                    .context("project created. To retry, run `cdk-rsx skills sync` there with the same `--agent` value")?;
+                skills::sync(
+                    &path.join("Cargo.toml"),
+                    None,
+                    &[],
+                    build::WASM64,
+                    agent,
+                    false,
+                )
+                .context("project created. To retry, run `cdk-rsx skills sync` there with the same `--agent` value")?;
             }
         }
         Operation::Build(options) => build::build(options)?,
@@ -155,8 +168,9 @@ fn run(operation: Operation) -> Result<ExitCode> {
             package,
             guide,
             manifest_path,
+            offline,
         } => {
-            let metadata = cargo::project_metadata(&manifest_path)?;
+            let metadata = cargo::project_metadata(&manifest_path, offline)?;
             let path = project::docs(&metadata, &package, guide.as_deref())?;
             println!("{}", path.display());
         }
@@ -166,10 +180,11 @@ fn run(operation: Operation) -> Result<ExitCode> {
                     name,
                     agent,
                     manifest_path,
+                    offline,
                 },
         } => {
             let manifest = manifest_path.canonicalize()?;
-            let metadata = cargo::project_metadata(&manifest)?;
+            let metadata = cargo::project_metadata(&manifest, offline)?;
             let root = manifest.parent().unwrap();
             let path = project::install_skill(&metadata, root, &name, agent)?;
             println!("{}", path.display());
@@ -208,6 +223,7 @@ fn run(operation: Operation) -> Result<ExitCode> {
                     all_features,
                     no_default_features,
                     wasm_target,
+                    offline,
                 },
         } => {
             let flags = cargo::feature_flags(features, all_features, no_default_features);
@@ -217,6 +233,7 @@ fn run(operation: Operation) -> Result<ExitCode> {
                 &flags,
                 &wasm_target,
                 agent,
+                offline,
             )?;
         }
         Operation::Verify { manifest } => {

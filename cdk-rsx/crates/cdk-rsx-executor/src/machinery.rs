@@ -148,14 +148,19 @@ pub fn in_callback_executor_context_for<R>(
     })
 }
 
+struct RecoveringGuard(bool);
+impl Drop for RecoveringGuard {
+    fn drop(&mut self) {
+        RECOVERING.set(self.0);
+    }
+}
+
 /// Enters a trap/panic recovery context for calling [`cancel_all_tasks_attached_to_current_method`] in.
 pub fn in_trap_recovery_context_for<R>(method: MethodHandle, f: impl FnOnce() -> R) -> R {
     setup_panic_hook();
     enter_current_method(method, || {
-        RECOVERING.set(true);
-        let res = f();
-        RECOVERING.set(false);
-        res
+        let _recovering = RecoveringGuard(RECOVERING.replace(true));
+        f()
     })
 }
 
@@ -220,6 +225,18 @@ pub fn extend_current_method_context() -> MethodHandle {
     MethodHandle::for_method(method_id)
 }
 
+struct PollContextGuard {
+    prev_method: Option<MethodId>,
+    prev_task: Option<TaskId>,
+}
+
+impl Drop for PollContextGuard {
+    fn drop(&mut self) {
+        CURRENT_TASK_ID.set(self.prev_task);
+        CURRENT_METHOD.set(self.prev_method);
+    }
+}
+
 /// Polls all tasks that have been woken up. Called after all context closures besides cancelation.
 ///
 /// Should never be called inside a task, because it should only be called inside a context closure, and context closures
@@ -258,11 +275,13 @@ pub(crate) fn poll_all() {
             // one tries to re-wake, the responsibility for re-trapping lies with CallFuture.
         };
         let waker = Waker::from(Arc::new(TaskWaker { task_id }));
-        let prev_current_method_var = CURRENT_METHOD.replace(Some(binding));
-        CURRENT_TASK_ID.set(Some(task_id));
-        let poll = future.as_mut().poll(&mut Context::from_waker(&waker));
-        CURRENT_TASK_ID.set(None);
-        CURRENT_METHOD.set(prev_current_method_var);
+        let poll = {
+            let _poll_guard = PollContextGuard {
+                prev_method: CURRENT_METHOD.replace(Some(binding)),
+                prev_task: CURRENT_TASK_ID.replace(Some(task_id)),
+            };
+            future.as_mut().poll(&mut Context::from_waker(&waker))
+        };
         match poll {
             Poll::Pending => {
                 // Restore the future if the task was not cancelled during poll.
@@ -287,6 +306,23 @@ impl Drop for QueryExecutionGuard {
     }
 }
 
+struct MethodContextGuard(Option<MethodHandle>);
+impl Drop for MethodContextGuard {
+    fn drop(&mut self) {
+        // Drop the handle *before* the method freeing logic, but *after* the in-context code.
+        drop(self.0.take());
+        let method_id = CURRENT_METHOD.replace(None);
+        if let Some(method_id) = method_id {
+            let handles =
+                METHODS.with_borrow_mut(|methods| methods.get(method_id).map(|m| m.handles));
+            if handles == Some(0) {
+                cancel_all_tasks_attached_to_method(method_id);
+                METHODS.with_borrow_mut(|methods| methods.remove(method_id));
+            }
+        }
+    }
+}
+
 /// Begin a context closure for the given method. Destroys the method afterwards if there are no outstanding handles.
 pub(crate) fn enter_current_method<R>(method_guard: MethodHandle, f: impl FnOnce() -> R) -> R {
     CURRENT_METHOD.with(|context_var| {
@@ -302,17 +338,8 @@ pub(crate) fn enter_current_method<R>(method_guard: MethodHandle, f: impl FnOnce
             .is_some_and(|m| m.kind == ContextKind::Query)
     });
     let _query_guard = QueryExecutionGuard(QUERY_EXECUTION.replace(QUERY_EXECUTION.get() || query));
-    let r = f();
-    drop(method_guard); // drop the guard *before* the method freeing logic, but *after* the in-context code
-    let method_id = CURRENT_METHOD.replace(None);
-    if let Some(method_id) = method_id {
-        let handles = METHODS.with_borrow_mut(|methods| methods.get(method_id).map(|m| m.handles));
-        if handles == Some(0) {
-            cancel_all_tasks_attached_to_method(method_id);
-            METHODS.with_borrow_mut(|methods| methods.remove(method_id));
-        }
-    }
-    r
+    let _method_guard = MethodContextGuard(Some(method_guard));
+    f()
 }
 
 /// A handle to a method context. If the function returns and all handles have been dropped, the method is considered returned.
@@ -449,14 +476,45 @@ pub fn spawn_protected(f: impl Future<Output = ()> + 'static) -> TaskHandle {
 }
 
 #[cfg(target_family = "wasm")]
+struct PanicBuf {
+    bytes: [u8; 512],
+    len: usize,
+}
+
+#[cfg(target_family = "wasm")]
+impl PanicBuf {
+    const fn new() -> Self {
+        Self {
+            bytes: [0; 512],
+            len: 0,
+        }
+    }
+
+    fn as_bytes(&self) -> &[u8] {
+        &self.bytes[..self.len]
+    }
+}
+
+#[cfg(target_family = "wasm")]
+impl core::fmt::Write for PanicBuf {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        let remaining = self.bytes.len().saturating_sub(self.len);
+        if remaining == 0 {
+            return Ok(());
+        }
+        let take = s.floor_char_boundary(s.len().min(remaining));
+        self.bytes[self.len..self.len + take].copy_from_slice(&s.as_bytes()[..take]);
+        self.len += take;
+        Ok(())
+    }
+}
+
+#[cfg(target_family = "wasm")]
 fn setup_panic_hook() {
     use crate::hot_control::SETUP;
+    use core::fmt::Write as _;
     SETUP.call_once(|| {
         std::panic::set_hook(Box::new(|info| {
-            let file = info.location().unwrap().file();
-            let line = info.location().unwrap().line();
-            let col = info.location().unwrap().column();
-
             let msg = match info.payload().downcast_ref::<&'static str>() {
                 Some(s) => *s,
                 None => match info.payload().downcast_ref::<String>() {
@@ -465,9 +523,20 @@ fn setup_panic_hook() {
                 },
             };
 
-            let err_info = format!("Panicked at '{msg}', {file}:{line}:{col}");
-            cdk_rsx_sys::debug_print(err_info.as_bytes());
-            cdk_rsx_sys::trap(err_info.as_bytes());
+            let mut buf = PanicBuf::new();
+            if let Some(location) = info.location() {
+                let _ = write!(
+                    &mut buf,
+                    "Panicked at '{msg}', {}:{}:{}",
+                    location.file(),
+                    location.line(),
+                    location.column()
+                );
+            } else {
+                let _ = write!(&mut buf, "Panicked at '{msg}'");
+            }
+            cdk_rsx_sys::debug_print(buf.as_bytes());
+            cdk_rsx_sys::trap(buf.as_bytes());
         }));
     });
 }
@@ -701,6 +770,36 @@ mod tests {
         });
         assert_eq!(fresh.polls.get(), 1);
         assert!(crate::is_idle());
+        crate::shutdown().unwrap();
+    }
+
+    #[test]
+    fn unwind_restores_executor_tls_state() {
+        let panicked = std::panic::catch_unwind(|| {
+            in_tracking_executor_context(|| {
+                spawn_protected(async {
+                    panic!("task boom");
+                });
+            });
+        });
+        assert!(panicked.is_err());
+        assert_eq!(CURRENT_METHOD.get(), None);
+        assert_eq!(CURRENT_TASK_ID.get(), None);
+        assert!(!is_recovering_from_trap());
+
+        let handle = in_tracking_executor_context(extend_current_method_context);
+        let recovery_panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            in_trap_recovery_context_for(handle, || {
+                assert!(is_recovering_from_trap());
+                panic!("recovery boom");
+            });
+        }));
+        assert!(recovery_panicked.is_err());
+        assert_eq!(CURRENT_METHOD.get(), None);
+        assert_eq!(CURRENT_TASK_ID.get(), None);
+        assert!(!is_recovering_from_trap());
+        // Executor remains reusable after unwind.
+        assert_eq!(in_tracking_executor_context(|| 42), 42);
         crate::shutdown().unwrap();
     }
 }

@@ -166,8 +166,9 @@ pub(in crate::scores) enum LastScoreKey {
 ```
 
 Use explicit `u8` literals for every case and keep them in the frozen owner
-version. Match the stored cases in the owner and return `Option<u64>` as an
-ordinary Wire value at the endpoint. Use the same `Unset = 0` and
+version (for fieldless unit-only `Tagged` enums, use `#[repr(u8)]` instead of
+`#[repr(C, u8)]`, which Rust rejects with `E0566`). Match the stored cases in
+the owner and return `Option<u64>` as an ordinary Wire value at the endpoint. Use the same `Unset = 0` and
 `Recorded(Snapshot) = 1` shape for an optional retained collection descriptor,
 where `Snapshot` owns the collection and implements `NyxusData`. A native
 `cargo check` can accept the derive before code generation checks the physical

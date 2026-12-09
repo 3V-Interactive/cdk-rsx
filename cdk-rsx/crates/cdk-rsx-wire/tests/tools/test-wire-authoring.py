@@ -54,7 +54,7 @@ version = "0.0.0"
 edition = "2024"
 [workspace]
 [dependencies]
-serde = { version = "=1.0.229", features = ["derive"] }
+serde = { version = "=1.0.230", features = ["derive"] }
 cdk-rsx-wire = { path = ''' + json.dumps(str(SDK / 'crates/cdk-rsx-wire')) + ' }\n')
         source.write_text(FIXED)
         subprocess.run(['cargo', 'generate-lockfile', '--offline', '--manifest-path', str(manifest)],

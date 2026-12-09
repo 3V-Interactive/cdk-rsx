@@ -1170,6 +1170,72 @@ fn reply_budget_counts_large_headers_not_only_small_action_payloads() {
     assert!(block::encode(&reply).unwrap().len() < 1_450_000);
 }
 
+struct OversizedPolicyBusiness;
+impl Chain for OversizedPolicyBusiness {
+    const ID: u8 = 0;
+    type Action = Action;
+    const CONTRACT: RecordContract = RecordContract {
+        schema_id: [24; 32],
+        record_hook_id: [25; 32],
+        read_hook_id: [26; 32],
+        commitment: CommitmentMode::Public,
+    };
+    fn record(
+        a: &Action,
+        _: &RecordContext,
+        _: &[u8],
+    ) -> core::result::Result<RecordedPayload, String> {
+        Ok(RecordedPayload {
+            bytes: block::encode(a)?,
+            read_policy: vec![1; settings::MAX_READ_POLICY_BYTES + 1],
+        })
+    }
+}
+
+#[test]
+fn oversized_read_policy_reports_policy_bounds() {
+    let configs = [ChainConfig::of::<OversizedPolicyBusiness>(
+        "oversized-policy",
+        "policy limit check",
+        Limits::default(),
+    )];
+    let r = runtime_with_configs(&configs);
+    let err = r
+        .dispatch::<OversizedPolicyBusiness, _>(&Action(1), &(), 0, |_, _| Ok(()))
+        .unwrap();
+    assert_eq!(
+        err,
+        Err(DispatchError::Rechain(LibraryError::TransactionTooLarge {
+            actual_bytes: (settings::MAX_READ_POLICY_BYTES + 1) as u64,
+            max_bytes: settings::MAX_READ_POLICY_BYTES as u64,
+        }))
+    );
+}
+
+#[test]
+fn block_queries_bound_empty_request_ranges() {
+    let r = runtime(Limits::default());
+    r.dispatch::<Business, _>(&Action(42), &(), 0, |_, _| Ok(()))
+        .unwrap()
+        .unwrap();
+    let mut ranges = vec![TransactionRange { start: 0, length: 0 }; 1000];
+    ranges.push(TransactionRange {
+        start: 0,
+        length: 1,
+    });
+    let reply = r.get_blocks(0, &ranges).unwrap().unwrap();
+    assert!(reply.blocks.is_empty());
+    let original = r
+        .actor
+        .read(|cx, _| Ok(r.service.view(cx).original_blocks(0, &ranges)))
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert!(original.blocks.is_empty());
+    let within = r.get_blocks(0, &ranges[1..]).unwrap().unwrap();
+    assert_eq!(within.blocks.len(), 1);
+}
+
 struct ScanBoundBusiness;
 impl Chain for ScanBoundBusiness {
     const ID: u8 = 0;

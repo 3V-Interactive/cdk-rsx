@@ -1,5 +1,5 @@
 //! A controller-owned counter with a public IC Wire query.
-#![cfg_attr(not(target_family = "wasm"), allow(dead_code))]
+#![cfg_attr(not(target_family = "wasm"), allow(dead_code, unused_imports))]
 
 mod counter;
 mod root;

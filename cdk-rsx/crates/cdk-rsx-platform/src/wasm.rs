@@ -585,11 +585,32 @@ fn trap_static(message: &'static str) -> ! {
     unsafe { ic_trap(message.as_ptr() as usize, message.len()) }
 }
 fn abort_storage(error: Error) -> ! {
-    let message = format!("storage mutation failed: {error}");
+    use core::fmt::Write as _;
+    struct StackBuf {
+        bytes: [u8; 256],
+        len: usize,
+    }
+    impl core::fmt::Write for StackBuf {
+        fn write_str(&mut self, s: &str) -> core::fmt::Result {
+            let remaining = self.bytes.len().saturating_sub(self.len);
+            if remaining == 0 {
+                return Ok(());
+            }
+            let take = s.floor_char_boundary(s.len().min(remaining));
+            self.bytes[self.len..self.len + take].copy_from_slice(&s.as_bytes()[..take]);
+            self.len += take;
+            Ok(())
+        }
+    }
+    let mut message = StackBuf {
+        bytes: [0; 256],
+        len: 0,
+    };
+    let _ = write!(&mut message, "storage mutation failed: {error}");
     #[link(wasm_import_module = "ic0")]
     unsafe extern "C" {
         #[link_name = "trap"]
         fn ic_trap(src: usize, size: usize) -> !;
     }
-    unsafe { ic_trap(message.as_ptr() as usize, message.len()) }
+    unsafe { ic_trap(message.bytes.as_ptr() as usize, message.len) }
 }

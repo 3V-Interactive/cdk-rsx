@@ -145,6 +145,25 @@ fn read_leb_usize(name: &'static str, range_msg: &'static str) -> BinResult<usiz
     })
 }
 
+/// Read `len` elements into a fresh `Vec`, growing incrementally as items are
+/// actually read from the stream rather than pre-reserving `len` elements.
+///
+/// Plain `#[br(count = len)]` passes the untrusted wire count straight to
+/// `Vec::with_capacity` / `reserve_exact` before any elements are read, which
+/// lets a tiny malformed DIDL header trigger an upfront OOM abort instead of a
+/// clean truncation error.
+#[binrw::parser(reader, endian)]
+fn read_vec<T>(len: u64) -> BinResult<Vec<T>>
+where
+    for<'a> T: BinRead<Args<'a> = ()>,
+{
+    let mut items = Vec::new();
+    for _ in 0..len {
+        items.push(T::read_options(reader, endian, ())?);
+    }
+    Ok(items)
+}
+
 #[derive(BinRead, Debug)]
 #[br(magic = b"DIDL")]
 #[br(import(max_type_len: Option<usize>))]
@@ -153,7 +172,7 @@ pub struct Header {
     table: Table,
     #[br(parse_with = read_leb, args("len"))]
     len: u64,
-    #[br(count = len)]
+    #[br(parse_with = read_vec, args(len))]
     args: Vec<IndexType>,
 }
 
@@ -163,7 +182,7 @@ struct Table {
     #[br(parse_with = read_leb, args("len"))]
     #[br(assert(len <= max_type_len.unwrap_or(MAX_TYPE_TABLE_LEN as usize) as u64, "type table size exceeded"))]
     len: u64,
-    #[br(count = len)]
+    #[br(parse_with = read_vec, args(len))]
     table: Vec<ConsType>,
 }
 #[derive(BinRead, Debug)]
@@ -191,7 +210,7 @@ struct IndexType {
 struct Fields {
     #[br(parse_with = read_leb_u32, args("len", "field length out of 32-bit range"))]
     len: u32,
-    #[br(count = len)]
+    #[br(parse_with = read_vec, args(u64::from(len)))]
     inner: Vec<FieldType>,
 }
 #[derive(BinRead, Debug)]
@@ -204,11 +223,11 @@ struct FieldType {
 struct FuncType {
     #[br(parse_with = read_leb, args("arg_len"))]
     arg_len: u64,
-    #[br(count = arg_len)]
+    #[br(parse_with = read_vec, args(arg_len))]
     args: Vec<IndexType>,
     #[br(parse_with = read_leb, args("ret_len"))]
     ret_len: u64,
-    #[br(count = ret_len)]
+    #[br(parse_with = read_vec, args(ret_len))]
     rets: Vec<IndexType>,
     #[br(assert(ann_len <= 1u8, "function annotation length should be at most 1"))]
     ann_len: u8,
@@ -219,7 +238,7 @@ struct FuncType {
 struct ServType {
     #[br(parse_with = read_leb, args("len"))]
     len: u64,
-    #[br(count = len)]
+    #[br(parse_with = read_vec, args(len))]
     meths: Vec<Meths>,
 }
 #[derive(BinRead, Debug)]
@@ -403,5 +422,50 @@ impl Header {
             );
         }
         Ok((env, args))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Cursor;
+
+    fn leb_u64(value: u64) -> Vec<u8> {
+        let mut out = Vec::new();
+        leb128::write::unsigned(&mut out, value).unwrap();
+        out
+    }
+
+    #[test]
+    fn huge_header_counts_fail_without_upfront_oom() {
+        let huge_u64 = leb_u64(u64::MAX / 2);
+        let huge_u32 = leb_u64(u32::MAX as u64);
+
+        let cases: Vec<(&str, Vec<u8>)> = vec![
+            // Header::args with huge count
+            ("header args", [b"DIDL".as_slice(), &[0x00], &huge_u64].concat()),
+            // Table::table with max allowed table len on empty tail
+            ("table entries", [b"DIDL".as_slice(), &leb_u64(MAX_TYPE_TABLE_LEN)].concat()),
+            // Record Fields::inner with u32::MAX fields
+            ("record fields", [b"DIDL".as_slice(), &[0x01, 0x6c], &huge_u32].concat()),
+            // Variant Fields::inner with u32::MAX fields
+            ("variant fields", [b"DIDL".as_slice(), &[0x01, 0x6b], &huge_u32].concat()),
+            // FuncType::args with huge count
+            ("func args", [b"DIDL".as_slice(), &[0x01, 0x6a], &huge_u64].concat()),
+            // FuncType::rets with huge count
+            ("func rets", [b"DIDL".as_slice(), &[0x01, 0x6a, 0x00], &huge_u64].concat()),
+            // ServType::meths with huge count
+            ("service meths", [b"DIDL".as_slice(), &[0x01, 0x69], &huge_u64].concat()),
+        ];
+
+        for (label, bytes) in cases {
+            let mut cursor = Cursor::new(bytes.as_slice());
+            let err = Header::read_le_args(&mut cursor, (None,))
+                .expect_err(&format!("{label} should fail cleanly on truncated input"));
+            assert!(
+                is_truncation(&err),
+                "{label} should report truncation, got: {err:?}"
+            );
+        }
     }
 }

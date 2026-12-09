@@ -3,6 +3,7 @@ import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {createReadStream} from 'node:fs';
 import {mkdir, mkdtemp, open, readFile, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import {basename, join} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
@@ -68,7 +69,12 @@ async function startPocketIc(binary, portFile) {
   const deadline = Date.now() + 90_000;
   for (;;) {
     if (failure) throw failure;
-    assert.ok(child.exitCode === null && child.signalCode === null, 'PocketIC stopped before reporting its port');
+    if (child.exitCode !== null || child.signalCode !== null) {
+      const hint = process.platform === 'linux' && process.env.POCKET_IC_LIBRARY_PATH === undefined
+        ? ' (if PocketIC failed to load shared libraries, set POCKET_IC_LIBRARY_PATH)'
+        : '';
+      assert.fail(`PocketIC stopped before reporting its port${hint}`);
+    }
     const portText = await readFile(portFile, 'utf8').catch(error => {
       if (error.code !== 'ENOENT') throw error;
       return '';
@@ -105,7 +111,7 @@ try {
     assert.equal(typeof verify, 'function', input.expectedRejection
       ? 'a rejection scenario must export rollback(context)' : 'scenario must export verify(context)');
   }
-  directory = await mkdtemp(fresh ? '/tmp/rsx-test-' : '/tmp/rsx-keep-');
+  directory = await mkdtemp(join(tmpdir(), fresh ? 'rsx-test-' : 'rsx-keep-'));
   const baseline = await loadImage(join(directory, 'baseline'), input.baseline);
   const candidates = await Promise.all((input.steps ?? []).map(({image}, index) => loadImage(join(directory, `candidate-${index}`), image)));
   const pic = await startPocketIc(input.binary.path, join(directory, 'port'));

@@ -336,7 +336,8 @@ pub fn build(options: Options) -> Result<()> {
             json!(ownership)
         ),
     )?;
-    let build_command = |triple: &str| {
+    let native_target = target.join("cdk-rsx-wire-descriptor");
+    let build_command = |triple: &str, target_dir: &Path| {
         let mut cmd = compiler.for_manifest(&manifest, "build");
         cmd.args([
             "--package",
@@ -349,7 +350,7 @@ pub fn build(options: Options) -> Result<()> {
             triple,
         ])
         .args(&features)
-        .env("CARGO_TARGET_DIR", &target)
+        .env("CARGO_TARGET_DIR", target_dir)
         .env("CDK_RSX_COMPAT_TOOLING", &admission.tooling);
         cmd
     };
@@ -359,7 +360,7 @@ pub fn build(options: Options) -> Result<()> {
         &format!("{}.lock", receipt::hash_bytes(lib_id.as_bytes())),
     )?;
     let locks = [&gate, &lib_gate];
-    let mut native = build_command(&compiler.host);
+    let mut native = build_command(&compiler.host, &native_target);
     release_profile(&mut native, "unwind", "0", strip);
     let format_takt = |messages: &[Value]| {
         crate::takt::render_build_diagnostics(
@@ -377,7 +378,7 @@ pub fn build(options: Options) -> Result<()> {
         &locks,
     )?;
     let (_, native_app) = cargo::artifact(&native, &package["id"], &library["name"], ".rmeta")?;
-    let mut wasm = build_command(&options.wasm_target);
+    let mut wasm = build_command(&options.wasm_target, &target);
     release_profile(
         &mut wasm,
         "abort",

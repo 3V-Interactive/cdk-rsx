@@ -793,22 +793,21 @@ impl CallErrorExt for CallRejected {
     fn is_clean_reject(&self) -> bool {
         // Here we apply a conservative whitelist of reject codes that are considered clean.
         // Once finer `error_code` is available, we can allow more cases to be clean.
-        let clean_reject_codes: Vec<u32> = vec![
-            RejectCode::SysFatal as u32,
-            RejectCode::SysTransient as u32,
-            RejectCode::DestinationInvalid as u32,
-        ];
-        clean_reject_codes.contains(&self.raw_reject_code)
+        matches!(
+            self.raw_reject_code,
+            x if x == RejectCode::SysFatal as u32
+                || x == RejectCode::SysTransient as u32
+                || x == RejectCode::DestinationInvalid as u32
+        )
     }
 
     fn is_immediately_retryable(&self) -> bool {
         // Here we apply a conservative whitelist of reject codes that are considered immediately retryable.
         // Once finer `error_code` is available, we can allow more cases to be immediately retryable.
-        let immediately_retryable_codes: Vec<u32> = vec![
-            RejectCode::SysTransient as u32,
-            RejectCode::SysUnknown as u32,
-        ];
-        immediately_retryable_codes.contains(&self.raw_reject_code)
+        matches!(
+            self.raw_reject_code,
+            x if x == RejectCode::SysTransient as u32 || x == RejectCode::SysUnknown as u32
+        )
     }
 }
 

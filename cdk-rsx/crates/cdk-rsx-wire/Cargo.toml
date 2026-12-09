@@ -13,9 +13,9 @@ api-manifest = ["ic-wire/api-manifest"]
 
 [dependencies]
 ic-wire = "=0.34.0"
-serde = { version = "=1.0.229", features = ["derive"] }
+serde = { version = "=1.0.230", features = ["derive"] }
 # Serde fixes serde_core, but its serde_derive requirement permits newer releases.
-serde_derive = "=1.0.229"
+serde_derive = "=1.0.230"
 serde_bytes = "=0.11.19"
 ic_principal = { version = "=0.1.5", features = ["serde"] }
 cdk-rsx-macros = { version = "=0.1.2", path = "../cdk-rsx-macros" }
