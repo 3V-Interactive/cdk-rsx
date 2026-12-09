@@ -419,12 +419,14 @@ mod tests {
 
     #[test]
     fn huge_header_counts_fail_without_upfront_oom() {
-        let huge_u64 = leb_u64(u64::MAX / 2);
+        // Fit `usize` on both 32-bit and 64-bit targets so `binrw` enters the
+        // vector loop and fails on EOF rather than upfront `usize` conversion.
+        let huge_usize = leb_u64((usize::MAX / 2) as u64);
         let huge_u32 = leb_u64(u32::MAX as u64);
 
-        let cases: Vec<(&str, Vec<u8>)> = vec![
+        let truncation_cases: Vec<(&str, Vec<u8>)> = vec![
             // Header::args with huge count
-            ("header args", [b"DIDL".as_slice(), &[0x00], &huge_u64].concat()),
+            ("header args", [b"DIDL".as_slice(), &[0x00], &huge_usize].concat()),
             // Table::table with max allowed table len on empty tail
             ("table entries", [b"DIDL".as_slice(), &leb_u64(MAX_TYPE_TABLE_LEN)].concat()),
             // Record Fields::inner with u32::MAX fields
@@ -432,14 +434,14 @@ mod tests {
             // Variant Fields::inner with u32::MAX fields
             ("variant fields", [b"DIDL".as_slice(), &[0x01, 0x6b], &huge_u32].concat()),
             // FuncType::args with huge count
-            ("func args", [b"DIDL".as_slice(), &[0x01, 0x6a], &huge_u64].concat()),
+            ("func args", [b"DIDL".as_slice(), &[0x01, 0x6a], &huge_usize].concat()),
             // FuncType::rets with huge count
-            ("func rets", [b"DIDL".as_slice(), &[0x01, 0x6a, 0x00], &huge_u64].concat()),
+            ("func rets", [b"DIDL".as_slice(), &[0x01, 0x6a, 0x00], &huge_usize].concat()),
             // ServType::meths with huge count
-            ("service meths", [b"DIDL".as_slice(), &[0x01, 0x69], &huge_u64].concat()),
+            ("service meths", [b"DIDL".as_slice(), &[0x01, 0x69], &huge_usize].concat()),
         ];
 
-        for (label, bytes) in cases {
+        for (label, bytes) in truncation_cases {
             let mut cursor = Cursor::new(bytes.as_slice());
             let err = Header::read_le_args(&mut cursor, (None,))
                 .expect_err(&format!("{label} should fail cleanly on truncated input"));
@@ -447,6 +449,28 @@ mod tests {
                 is_truncation(&err),
                 "{label} should report truncation, got: {err:?}"
             );
+        }
+
+        // Counts exceeding 32-bit `usize::MAX` also fail cleanly without upfront OOM
+        // (via checked `usize` conversion on 32-bit targets and EOF on 64-bit targets).
+        let huge_u64 = leb_u64(u64::MAX / 2);
+        let over_u32_cases: Vec<(&str, Vec<u8>)> = vec![
+            ("header args u64", [b"DIDL".as_slice(), &[0x00], &huge_u64].concat()),
+            ("func args u64", [b"DIDL".as_slice(), &[0x01, 0x6a], &huge_u64].concat()),
+            ("func rets u64", [b"DIDL".as_slice(), &[0x01, 0x6a, 0x00], &huge_u64].concat()),
+            ("service meths u64", [b"DIDL".as_slice(), &[0x01, 0x69], &huge_u64].concat()),
+        ];
+
+        for (label, bytes) in over_u32_cases {
+            let mut cursor = Cursor::new(bytes.as_slice());
+            let err = Header::read_le_args(&mut cursor, (None,))
+                .expect_err(&format!("{label} should fail cleanly"));
+            if usize::BITS >= 64 {
+                assert!(
+                    is_truncation(&err),
+                    "{label} should report truncation on 64-bit targets, got: {err:?}"
+                );
+            }
         }
     }
 }

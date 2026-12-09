@@ -174,25 +174,48 @@ pub fn cancel_all_tasks_attached_to_current_method() {
     cancel_all_tasks_attached_to_method(method_id);
 }
 
+#[cfg(not(target_family = "wasm"))]
+fn discard_panic_payload(payload: Box<dyn std::any::Any + Send>) {
+    // A panic payload can itself have a panicking Drop impl. Catch a panic
+    // during disposal and forget any nested payload rather than aborting an
+    // active unwind or replacing an earlier panic.
+    if let Err(nested) =
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || drop(payload)))
+    {
+        std::mem::forget(nested);
+    }
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn drop_value_suppressing_panic<T>(value: T) {
+    if let Err(payload) =
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || drop(value)))
+    {
+        discard_panic_payload(payload);
+    }
+}
+
 /// Drops removed tasks outside any registry borrow without allowing a secondary
-/// destructor panic during unwinding to abort the process.
+/// destructor panic (or a panicking panic payload) to abort an unwind or replace
+/// an earlier panic.
 fn drop_tasks_safely(tasks: Vec<Option<Task>>) {
     #[cfg(not(target_family = "wasm"))]
     {
+        let unwinding = std::thread::panicking();
         let mut first_panic = None;
         for task in tasks {
             if let Err(payload) =
-                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| drop(task)))
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || drop(task)))
             {
-                if first_panic.is_none() {
+                if !unwinding && first_panic.is_none() {
                     first_panic = Some(payload);
+                } else {
+                    discard_panic_payload(payload);
                 }
             }
         }
-        if !std::thread::panicking() {
-            if let Some(payload) = first_panic {
-                std::panic::resume_unwind(payload);
-            }
+        if let Some(payload) = first_panic {
+            std::panic::resume_unwind(payload);
         }
     }
     #[cfg(target_family = "wasm")]
@@ -337,6 +360,34 @@ pub(crate) fn poll_all() {
             // one tries to re-wake, the responsibility for re-trapping lies with CallFuture.
         };
         let waker = Waker::from(Arc::new(TaskWaker { task_id }));
+        #[cfg(not(target_family = "wasm"))]
+        let poll = {
+            let poll_res = {
+                let mut poll_guard = PollContextGuard {
+                    prev_method: CURRENT_METHOD.replace(Some(binding)),
+                    prev_task: CURRENT_TASK_ID.replace(Some(task_id)),
+                    cleanup_task: Some(task_id),
+                };
+                let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    future.as_mut().poll(&mut Context::from_waker(&waker))
+                }));
+                if res.is_ok() {
+                    poll_guard.cleanup_task = None;
+                }
+                res
+            };
+            match poll_res {
+                Ok(poll) => poll,
+                Err(payload) => {
+                    // `poll_guard` has already restored TLS and removed the empty slot.
+                    // Drop the panicked future inside `catch_unwind` so a future that
+                    // panics in both `poll` and `Drop` cannot abort the unwind.
+                    drop_value_suppressing_panic(future);
+                    std::panic::resume_unwind(payload);
+                }
+            }
+        };
+        #[cfg(target_family = "wasm")]
         let poll = {
             let mut poll_guard = PollContextGuard {
                 prev_method: CURRENT_METHOD.replace(Some(binding)),
@@ -853,7 +904,14 @@ mod tests {
     #[cfg(not(target_family = "wasm"))]
     #[test]
     fn unwind_restores_executor_tls_state() {
-        struct PanicOnDropFuture;
+        struct PanicOnDropPayload;
+        impl Drop for PanicOnDropPayload {
+            fn drop(&mut self) {
+                panic!("payload drop boom");
+            }
+        }
+
+        struct PanicOnDropFuture(&'static str);
         impl Future for PanicOnDropFuture {
             type Output = ();
             fn poll(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<()> {
@@ -862,39 +920,79 @@ mod tests {
         }
         impl Drop for PanicOnDropFuture {
             fn drop(&mut self) {
-                panic!("sibling drop boom");
+                panic!("{}", self.0);
             }
         }
 
-        // A sibling future panicking in Drop during unwind must not abort the
-        // process or mask the original panic payload.
-        let err = std::panic::catch_unwind(|| {
+        struct PanicWithBadPayloadOnDropFuture;
+        impl Future for PanicWithBadPayloadOnDropFuture {
+            type Output = ();
+            fn poll(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<()> {
+                Poll::Pending
+            }
+        }
+        impl Drop for PanicWithBadPayloadOnDropFuture {
+            fn drop(&mut self) {
+                std::panic::panic_any(PanicOnDropPayload);
+            }
+        }
+
+        struct PanicInPollAndDropFuture;
+        impl Future for PanicInPollAndDropFuture {
+            type Output = ();
+            fn poll(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<()> {
+                panic!("poll boom");
+            }
+        }
+        impl Drop for PanicInPollAndDropFuture {
+            fn drop(&mut self) {
+                std::panic::panic_any(PanicOnDropPayload);
+            }
+        }
+
+        // A future that panics in both poll() and Drop (even with a panicking
+        // payload) must not abort, and its original poll panic must reach caller.
+        let both_err = std::panic::catch_unwind(|| {
             in_tracking_executor_context(|| {
-                spawn_protected(PanicOnDropFuture);
-                spawn_protected(async {
-                    panic!("task boom");
-                });
+                spawn_protected(PanicWithBadPayloadOnDropFuture);
+                spawn_protected(PanicInPollAndDropFuture);
             });
         })
         .unwrap_err();
-        assert_eq!(err.downcast_ref::<&str>(), Some(&"task boom"));
+        assert_eq!(both_err.downcast_ref::<&str>(), Some(&"poll boom"));
         assert_eq!(CURRENT_METHOD.get(), None);
         assert_eq!(CURRENT_TASK_ID.get(), None);
         assert!(!is_recovering_from_trap());
         assert!(crate::is_idle());
         crate::shutdown().unwrap();
 
-        // A panicking migratory task must remove its checked-out slot so the
-        // executor returns to idle and allows shutdown.
-        let migratory_err = std::panic::catch_unwind(|| {
+        // During normal cleanup (no active unwind), a second sibling whose
+        // panic payload itself panics on drop must not replace the first panic.
+        let normal_cleanup_err = std::panic::catch_unwind(|| {
             in_tracking_executor_context(|| {
-                spawn_migratory(async {
-                    panic!("migratory boom");
-                });
+                spawn_protected(PanicOnDropFuture("first sibling drop"));
+                spawn_protected(PanicWithBadPayloadOnDropFuture);
             });
         })
         .unwrap_err();
-        assert_eq!(migratory_err.downcast_ref::<&str>(), Some(&"migratory boom"));
+        assert_eq!(
+            normal_cleanup_err.downcast_ref::<String>().map(String::as_str),
+            Some("first sibling drop")
+        );
+        assert_eq!(CURRENT_METHOD.get(), None);
+        assert_eq!(CURRENT_TASK_ID.get(), None);
+        assert!(crate::is_idle());
+        crate::shutdown().unwrap();
+
+        // A panicking migratory task (even one that also panics in Drop) must
+        // remove its checked-out slot so the executor returns to idle.
+        let migratory_err = std::panic::catch_unwind(|| {
+            in_tracking_executor_context(|| {
+                spawn_migratory(PanicInPollAndDropFuture);
+            });
+        })
+        .unwrap_err();
+        assert_eq!(migratory_err.downcast_ref::<&str>(), Some(&"poll boom"));
         assert_eq!(CURRENT_METHOD.get(), None);
         assert_eq!(CURRENT_TASK_ID.get(), None);
         assert!(crate::is_idle());
