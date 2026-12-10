@@ -22,6 +22,9 @@ fixes. The separate IC Wire 0.37 upgrade is not part of this release.
   staged builders.
 - **CLI** fresh-install tests and upgrade rehearsals work with a long
   `TMPDIR` on Unix. PocketIC uses a short private path for its socket.
+  For SDK-only KEEP, `build --upgrade-from` now checks the installed
+  predecessor, and `--compatibility-registry` loads reviewed approvals for
+  the exact build without changing the app's stored schema.
 - **Runtime** tightens cleanup for failed async work and makes Reactor
   scheduling updates more robust when work is rejected or unwinds in native
   tests.

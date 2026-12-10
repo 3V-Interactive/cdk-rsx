@@ -134,6 +134,7 @@ pub(crate) fn prepare(
     compiler: &crate::cargo::Compiler,
     archives: Option<&Path>,
     candidate: Option<&Path>,
+    registry: Option<&Path>,
     excluded: &[PathBuf],
 ) -> Result<Admission> {
     let cargo_home = &compiler.home;
@@ -277,6 +278,11 @@ pub(crate) fn prepare(
     // The release stager verifies approval pins and projects the merged payload.
     let approved = rows(&parse_document(APPROVED_ALIASES)?, ALIAS_FORMAT)?;
     let mut aliases = approved.into_values().collect::<Vec<_>>();
+    if let Some(registry) = registry {
+        let (approved, files) = crate::compat_registry::load(registry)?;
+        aliases.extend(rows(&approved, ALIAS_FORMAT)?.into_values());
+        inputs.extend(files);
+    }
     if let Some(candidate) = candidate {
         let candidate = candidate.canonicalize()?;
         let additional = validate_aliases(&load_document(&candidate)?)?;

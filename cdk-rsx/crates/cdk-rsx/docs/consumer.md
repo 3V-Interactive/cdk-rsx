@@ -123,6 +123,20 @@ the locked SDK package set or switching build tools can change the build
 identity. Qualify that transition before deploying it to production.
 [Build compatibility](../../../../docs/compatibility.md)
 
+For an SDK-only bump with a reviewed compatibility registry for your build,
+keep the same app memory declarations and bind the rebuild to the original
+receipt.
+
+```sh
+cdk-rsx build --locked --upgrade-from /build/v1/app.manifest.json \
+  --compatibility-registry /build/reviewed/approved.json --out-dir artifacts-v2
+```
+
+If the exact build still needs qualification, use the compatibility guide
+above. The CLI does not treat an unreviewed alias as an approval. A passing
+build checks the predecessor's SDK policies. It does not replace the
+installed KEEP rehearsal or admit a changed application contract.
+
 Use the installed app's dispatch switch to hold new calls during the KEEP
 rehearsal. Check whether outstanding work can be kept and verify that
 successful restore resumes dispatch. [Pause outgoing dispatch for KEEP](dispatch.md)

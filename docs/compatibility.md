@@ -143,6 +143,22 @@ implementation and preserve the referenced evidence. Separate SDK builds and
 applications do not become qualified merely because their test commands have
 similar names.
 
+The installed Rust CLI can use a reviewed detached index without changing the
+app's memory declarations. Use the same CLI and crate archives tested by the
+qualification.
+
+```sh
+cdk-rsx build --locked --upgrade-from /build/old/app.manifest.json \
+  --compatibility-registry /build/reviewed/approved.json --out-dir /build/keep
+```
+
+The CLI validates the portable approval and matches the predecessor's
+effective SDK policies and memory profile before publishing the build. It
+records the predecessor manifest hash. The detached index is explicit local
+trust. It grants no alias to an unknown context, app declaration, physical
+layout, or changed stored meaning. Test actual admission with a populated
+KEEP rehearsal before deployment. [SDK release gate](release-keep.md)
+
 ## Build and upgrade boundaries
 
 The builder extracts the emitted policy inventory from both raw and prepared

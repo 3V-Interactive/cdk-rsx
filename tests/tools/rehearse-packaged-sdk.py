@@ -386,7 +386,81 @@ def verify_vendor_sources(source, archive_files):
             raise ValueError(f"{source.name}: published vendor input differs: {relative}")
 
 
-def stage_archives(packages, archives, vendor, sdk):
+def previous_package_pins(path):
+    """Load the preceding release's immutable crates.io package roster."""
+    data = json.loads(path.read_text())
+    if isinstance(data, dict):
+        data = data.get("sdk_packages")
+    if not isinstance(data, list) or not data:
+        raise ValueError("previous public packages must be a nonempty package roster")
+    pins = {}
+    names = set()
+    for row in data:
+        if not isinstance(row, dict):
+            raise ValueError("invalid previous public package record")
+        name, version, checksum = (row.get(field) for field in ("name", "version", "sha256"))
+        if (not all(isinstance(value, str) for value in (name, version, checksum))
+                or not re.fullmatch(r"[a-zA-Z0-9_-]+", name)
+                or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9a-zA-Z.+-]+)?", version)
+                or not re.fullmatch(r"[0-9a-f]{64}", checksum)
+                or name in names):
+            raise ValueError(f"invalid or duplicate previous public package pin: {name!r} {version!r}")
+        names.add(name)
+        pins[name, version] = checksum
+    return pins
+
+
+def retained_archive_inputs(pins, manifest, cargo_home):
+    locked = {(row["name"], row["version"]): (row.get("source"), row.get("checksum"))
+              for row in tomllib.loads(manifest.with_name("Cargo.lock").read_text())["package"]}
+    cache = cargo_home / "registry" / "cache"
+    archives = {}
+    for (name, version), checksum in sorted(pins.items()):
+        filename = f"{name}-{version}.crate"
+        if locked.get((name, version)) != (CRATES_IO, checksum):
+            raise ValueError(f"crates.io lock checksum differs from the previous release: {filename}")
+        matches = [path for path in sorted(cache.glob(f"*/{filename}"))
+                   if path.is_file() and digest(path) == checksum]
+        if not matches:
+            raise ValueError(f"no checksum-verified crates.io archive for retained package {filename}")
+        archives[name, version] = matches[0]
+    return archives
+
+
+def verify_retained_source(source, archive_files):
+    # Cargo normalizes Cargo.toml, generates the lock and records VCS state.
+    # The original manifest and shipped production inputs must still agree.
+    # Projected Markdown can link to the original release commit.
+    generated = {"Cargo.lock", "Cargo.toml", "Cargo.toml.orig", ".cargo_vcs_info.json"}
+    if archive_files.get("Cargo.toml.orig") != digest(source / "Cargo.toml"):
+        raise ValueError(f"{source.name}: retained manifest changed without a version bump")
+    for relative, checksum in sorted(archive_files.items()):
+        if relative in generated or Path(relative).suffix.lower() == ".md":
+            continue
+        current = source / relative
+        if not current.is_file() or digest(current) != checksum:
+            raise ValueError(f"{source.name}: retained package input changed without a version bump: {relative}")
+
+
+def verify_embedded_sdk_locks(packages, checksums, vendor):
+    """Check the standalone lockfiles Cargo generated for the new archives."""
+    sdk_names = {name for name, _ in checksums}
+    for package in packages:
+        key = package["name"], package["version"]
+        lock = vendor / f"{key[0]}-{key[1]}" / "Cargo.lock"
+        for row in tomllib.loads(lock.read_text())["package"]:
+            dep = row["name"], row["version"]
+            if dep == key and "source" not in row:
+                continue
+            if dep[0] not in sdk_names and not dep[0].startswith("cdk-rsx"):
+                continue
+            checksum = checksums.get(dep)
+            if checksum is None or row.get("source") != CRATES_IO or row.get("checksum") != checksum:
+                raise ValueError(f"{lock.parent.name}: embedded lock does not pin the staged archive for {dep}")
+
+
+def stage_archives(packages, archives, vendor, sdk, *, retained=None):
+    retained = retained or {}
     checksums = {}
     for package in packages:
         name, version = package["name"], package["version"]
@@ -396,12 +470,18 @@ def stage_archives(packages, archives, vendor, sdk):
         if extracted.exists():
             raise ValueError(f"registry replacement already contains {basename}")
         checksum = digest(archive)
+        retained_checksum = retained.get((name, version))
+        if retained_checksum is not None and checksum != retained_checksum:
+            raise ValueError(f"retained package archive checksum differs: {basename}")
         with tarfile.open(archive, "r:gz") as bundle:
+            names = set()
             for member in bundle.getmembers():
                 path = Path(member.name)
-                if (path.parts[:1] != (basename,) or ".." in path.parts
+                if (path.parts[:1] != (basename,) or ".." in path.parts or path in names
+                        or path == Path(basename, ".cargo-checksum.json")
                         or not (member.isdir() or member.isfile())):
                     raise ValueError(f"unexpected path in {archive}: {member.name}")
+                names.add(path)
             bundle.extractall(vendor, filter="data")
         package_source = Path(package["manifest_path"]).parent
         files = {path.relative_to(extracted).as_posix(): digest(path)
@@ -420,7 +500,9 @@ def stage_archives(packages, archives, vendor, sdk):
                 raise ValueError(f"{basename}: published notice differs: {notice.name}")
         # Vendored upstream documentation is kept at its original source and
         # may link to files in the upstream workspace.
-        if "vendor" in package_source.relative_to(sdk).parts:
+        if retained_checksum is not None:
+            verify_retained_source(package_source, files)
+        elif "vendor" in package_source.relative_to(sdk).parts:
             verify_vendor_sources(package_source, files)
         else:
             for document in release_docs.documents(package_source):
@@ -496,7 +578,7 @@ def export_tools(output, *, git_root=ROOT, release_tag=None):
 
 
 def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_consumers=(), all_packages=False,
-             *, release_tag=None, cli=False):
+             *, release_tag=None, cli=False, previous_public_packages=None):
     app, vendor = (output / name for name in ("consumer", "vendor"))
     consumers = []
     starter_manifests = {}
@@ -564,8 +646,22 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
                               "--offline", "--locked", cwd=sdk, env=env, capture=True))
     patches = tomllib.loads((sdk / "Cargo.toml").read_text()).get("patch", {}).get("crates-io", {})
     packages, registry = publish_set(metadata, versions if all_packages else requested, patches)
+    retained = {}
+    if previous_public_packages is not None:
+        previous_digest = digest(previous_public_packages)
+        prior = previous_package_pins(previous_public_packages)
+        package_keys = {(entry["name"], entry["version"]) for entry in packages}
+        retained = {key: prior[key] for key in sorted(prior.keys() & package_keys)}
+    new_packages = [entry for entry in packages if (entry["name"], entry["version"]) not in retained]
+    archive_paths = output / "package-target" / "package"
     sync_manifests = [registry_inputs(cargo, output / "registry-inputs/sdk",
                                       {"dependencies": registry}, env)]
+    hosted = {}
+    if retained:
+        manifest = registry_inputs(cargo, output / "registry-inputs/retained-sdk",
+                                   {"dependencies": {name: f"={version}" for name, version in retained}}, env)
+        hosted = retained_archive_inputs(retained, manifest, Path(env["CARGO_HOME"]))
+        sync_manifests.append(manifest)
     for consumer in consumers:
         manifest = tomllib.loads((consumer / "Cargo.toml").read_text())
         sync_manifests.append(registry_inputs(cargo, output / "registry-inputs/consumers" / consumer.name,
@@ -573,8 +669,15 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
     for example, manifest in starter_manifests.items():
         sync_manifests.append(registry_inputs(cargo, output / "registry-inputs/starters" / example,
                                               external_requirements(manifest, versions), env))
-    run(cargo, "package", "--locked", "--offline", "--target", host,
-        *[arg for entry in packages for arg in ("-p", entry["name"])], cwd=sdk, env=env)
+    if new_packages:
+        run(cargo, "package", "--locked", "--offline", "--target", host,
+            *[arg for entry in new_packages for arg in ("-p", entry["name"])], cwd=sdk, env=env)
+    archive_paths.mkdir(parents=True, exist_ok=True)
+    for source in hosted.values():
+        target = archive_paths / source.name
+        if target.exists():
+            raise ValueError(f"attempted to repack a retained crate: {source.name}")
+        shutil.copyfile(source, target)
     sync = [arg for manifest in sync_manifests if manifest for arg in ("--sync", manifest)]
     run(cargo, "vendor", "--locked", "--offline", "--versioned-dirs", *sync, vendor, cwd=sdk, env=env)
     sysroot = Path(run(rustc, "--print", "sysroot", cwd=sdk, env=env, capture=True).strip())
@@ -586,7 +689,16 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
             (destination / ".cargo-checksum.json").read_text()
         ):
             raise ValueError(f"conflicting vendor sources for {directory.name}")
-    checksums = stage_archives(packages, output / "package-target/package", vendor, sdk)
+    # Cargo vendor supplies the retained crates' external closure, but leave the
+    # exact SDK source trees to the same verified archive extraction as new crates.
+    for name, version in retained:
+        extracted = vendor / f"{name}-{version}"
+        if not extracted.is_dir() or extracted.is_symlink():
+            raise ValueError(f"retained crates.io source missing from vendor: {name}-{version}")
+        shutil.rmtree(extracted)
+    checksums = stage_archives(packages, archive_paths, vendor, sdk, retained=retained)
+    if previous_public_packages is not None:
+        verify_embedded_sdk_locks(new_packages, checksums, vendor)
     consumer_home = output / "consumer-home"
     consumer_home.mkdir()
     (consumer_home / "config.toml").write_text(
@@ -599,6 +711,16 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
         "sdk_packages": [{"name": name, "version": version, "sha256": checksum}
                          for (name, version), checksum in sorted(checksums.items())],
     }
+    if previous_public_packages is not None:
+        if digest(previous_public_packages) != previous_digest:
+            raise ValueError("previous public package roster changed during staging")
+        digest_groups["previous_public_packages_sha256"] = previous_digest
+        digest_groups["retained_sdk_packages"] = [
+            row for row in digest_groups["sdk_packages"] if (row["name"], row["version"]) in retained
+        ]
+        digest_groups["new_sdk_packages"] = [
+            row for row in digest_groups["sdk_packages"] if (row["name"], row["version"]) not in retained
+        ]
     env.update(CARGO_HOME=str(consumer_home), CARGO_TARGET_DIR=str(output / "consumer-target"))
     if stage_consumers:
         closure_features = ["--all-features"]
@@ -777,6 +899,8 @@ def main():
     parser.add_argument("--output", required=True, type=Path, help="new directory outside the checkout")
     parser.add_argument("--pocket-ic", type=Path, help="compatible local PocketIC executable")
     parser.add_argument("--all-packages", action="store_true", help="verify every SDK workspace crate archive")
+    parser.add_argument("--previous-public-packages", type=Path, metavar="JSON",
+                        help="reuse exact crates.io archives for unchanged packages from the previous public release")
     parser.add_argument("--release-tag", metavar="TAG",
                         help="require the manifest repository to advertise TAG at the checked-out commit")
     modes = parser.add_mutually_exclusive_group()
@@ -787,6 +911,8 @@ def main():
     modes.add_argument("--stage-consumers", type=Path, action="append", metavar="APP",
                        help="stage archives and normalize an external app manifest; repeat for a shared archive set")
     args = parser.parse_args()
+    if args.previous_public_packages and not args.all_packages:
+        parser.error("--previous-public-packages requires --all-packages")
     if args.bundle_only:
         if args.all_packages:
             parser.error("--bundle-only cannot verify crate archives")
@@ -800,7 +926,9 @@ def main():
         pocket_ic = args.pocket_ic.resolve(strict=True) if args.pocket_ic else None
         consumers = [path.resolve(strict=True) for path in args.stage_consumers or ()]
         rehearse(args.output.resolve(), pocket_ic, args.mixed_ashroot, args.orchestration, consumers,
-                 args.all_packages, release_tag=args.release_tag, cli=args.cli)
+                 args.all_packages, release_tag=args.release_tag, cli=args.cli,
+                 previous_public_packages=(args.previous_public_packages.resolve(strict=True)
+                                           if args.previous_public_packages else None))
 
 
 if __name__ == "__main__":
