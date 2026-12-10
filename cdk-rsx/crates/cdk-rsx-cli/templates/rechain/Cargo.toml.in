@@ -16,5 +16,5 @@ cdk-rsx-memory-abi = "=@SDK_VERSION@"
 cdk-rsx-reactor = "=@SDK_VERSION@"
 cdk-rsx-rechain = "=@SDK_VERSION@"
 cdk-rsx-store = "=@SDK_VERSION@"
-ic-wire = "=0.37.1"
+ic-wire = "=0.34.0"
 serde = { version = "1", features = ["derive"] }

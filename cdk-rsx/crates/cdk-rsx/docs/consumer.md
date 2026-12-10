@@ -11,7 +11,7 @@ the [Xcode Command Line Tools](https://developer.apple.com/documentation/xcode/i
 Then give your coding agent this prompt.
 
 ```text
-Help me build an Internet Computer app with CDK RSX 0.1.3.
+Help me build an Internet Computer app with CDK RSX 0.1.2.
 Use any app description I've already shared. If I haven't shared one, ask
 what I want to build. Ask only the questions you need to build the first
 working version, then start building.
@@ -19,10 +19,10 @@ working version, then start building.
 Install the SDK toolchain and use it to build the CLI.
 
 rustup toolchain install nightly-2026-10-15 --profile minimal --component rust-src
-cargo +nightly-2026-10-15 install --locked cdk-rsx-cli --version 0.1.3
+cargo +nightly-2026-10-15 install --locked cdk-rsx-cli --version 0.1.2
 
 Choose a name for my app and create it with cdk-rsx new. Pass --agent codex
-in Codex, --agent claude in Claude Code, or --agent neon in Neon/Antigravity. Read the installed skills and the
+in Codex or --agent claude in Claude Code. Read the installed skills and the
 guide printed by cdk-rsx docs cdk-rsx docs/consumer.md from the app directory.
 Use cdk-rsx new --help to find starter examples. Run cdk-rsx docs with a
 resolved SDK crate's package name to locate its README. Read that crate's
@@ -83,26 +83,10 @@ and assertions in `seed`, and export `args(context)` if your constructor takes
 a non-unit value. Choose a fresh report path for each run. To exercise retained
 state after an upgrade, use the [KEEP rehearsal](#rehearse-locally-with-an-app-scenario).
 
-When writing your own test, encode constructor arguments with a Wire
-constructor codec even for a unit constructor. Generated `.wire.ts` files
-export method codecs only; `cdk-rsx test` scenarios receive a ready-made
-`context.image.constructor` codec, while standalone scripts build one from
-`.wire.json` and `.wire.runtime.mjs`:
-
-```js
-import { readFileSync } from 'node:fs';
-import { createPayloadCodec } from './artifacts/counter-app.wire.runtime.mjs';
-
-const descriptor = JSON.parse(readFileSync('./artifacts/counter-app.wire.json', 'utf8'));
-const init = createPayloadCodec(
-  { schema: descriptor.constructor.request, bytes: descriptor.constructor.requestBytes },
-  descriptor.types,
-);
-const arg = init.encode([null]);
-```
-
-A constructor taking a Rust `(u64, u32)` tuple has one argument slot, so encode
-it with `init.encode([[1n, 23]])`. For a unit constructor, use `init.encode([null])`.
+When writing your own test, use the generated constructor codec even for a
+unit constructor. A constructor taking a Rust `(u64, u32)` tuple has one
+argument slot, so a client can encode it with `constructor.encode([[1n, 23]])`.
+For a unit constructor, use `constructor.encode([null])`.
 [Wire client value shapes](../../cdk-rsx-wire/docs/guide.md#calls-clients-and-artifacts)
 
 For an install or upgrade on ICP, use the [ICP CLI deployment guide](deployment.md).
@@ -183,8 +167,8 @@ PocketIC calls.
 
 After building or fetching the app's locked dependencies, install a skill
 from the app directory. The CLI selects the skill from the resolved
-SDK packages and writes it into the project's Codex, Claude, or Neon skill directory.
-Choose `--agent codex`, `--agent claude`, or `--agent neon`.
+SDK packages and writes it into the project's Codex or Claude skill directory.
+Choose `--agent codex` or `--agent claude`.
 
 ```sh
 cdk-rsx skills sync --agent codex

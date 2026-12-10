@@ -7,7 +7,12 @@ use serde::Serialize;
 pub(crate) const CHAIN: u8 = 0;
 const CLOSURE_KIND: u8 = 1;
 const MAX_RECORD_BYTES: u32 = 1024;
-const NOTICE_LIMITS: WireLimits = WireLimits::new(992);
+const NOTICE_LIMITS: WireLimits = WireLimits {
+    bytes: 992,
+    allocation: 32_768,
+    nodes: 32_768,
+    depth: 8,
+};
 
 #[derive(ic_wire::Wire, Serialize)]
 pub(crate) struct ClosureNotice {

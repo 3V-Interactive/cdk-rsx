@@ -37,7 +37,7 @@ checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
 
 [[package]]
 name = "cdk-rsx-compat"
-version = "0.1.3"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -45,7 +45,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-macros"
-version = "0.1.3"
+version = "0.1.2"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -54,7 +54,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-wire"
-version = "0.1.3"
+version = "0.1.2"
 dependencies = [
  "cdk-rsx-compat",
  "cdk-rsx-macros",
@@ -186,9 +186,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire"
-version = "0.37.1"
+version = "0.34.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "44e88233c356bea9bdf4c29735ca5775f965a4b503f03687bf92dde241a51e59"
+checksum = "44d006cdf1ce2779bd5643d9febb42164061e6aa066dc44ffb08d8d8800bec74"
 dependencies = [
  "bytemuck",
  "ic-wire-derive",
@@ -200,9 +200,9 @@ dependencies = [
 
 [[package]]
 name = "ic-wire-derive"
-version = "0.37.1"
+version = "0.34.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "31263316b9e31081d4f929ae299e84b00aaa2014c29d1628f13b79e2cffeb551"
+checksum = "addc9e28e21dca2dabda96b93ec39d8fcebc38c4b37524b6a4949e7827573bb1"
 dependencies = [
  "proc-macro2",
  "quote",

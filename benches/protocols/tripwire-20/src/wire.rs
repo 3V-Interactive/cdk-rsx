@@ -135,7 +135,12 @@ mod tests {
             nonce: u64::MAX,
             data: model::pattern_bytes(257, 19),
         };
-        let limits = cdk_rsx::wire::Limits::new(1024);
+        let limits = cdk_rsx::wire::Limits {
+            bytes: 1024,
+            allocation: 65536,
+            nodes: 64,
+            depth: 16,
+        };
         let encoded = cdk_rsx::wire::encode(&(input.clone(),), limits).unwrap();
         let (decoded,): (BlobReq,) = cdk_rsx::wire::decode(&encoded, limits).unwrap();
         assert_eq!(decoded, input);

@@ -3,7 +3,12 @@ pub mod api;
 mod diagnostics;
 mod lab;
 pub mod root;
-const LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(32768);
+const LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 32768,
+    allocation: 65536,
+    nodes: 4096,
+    depth: 12,
+};
 #[cdk_rsx::query(request_limits=LIMITS,response_limits=LIMITS)]
 fn status() -> api::State {
     root::read(|app| app.lab().status())

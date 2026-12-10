@@ -162,7 +162,7 @@ Change one measured cause, then repeat the same workload
 from equivalent state. Verify outputs and completed work and compare
 instructions, latency, and memory. Repeat the ordinary workload to check any
 timing change observed in a detailed capture.
-[Measurement and source attribution](https://github.com/3V-Interactive/cdk-rsx/blob/main/docs/profiling.md#rank-charges-and-resolve-source)
+[Measurement and source attribution](../../../../docs/profiling.md#rank-charges-and-resolve-source)
 
 Install the [`cdk-rsx-profile` skill](../skills/cdk-rsx-profile/SKILL.md) into
 your app from the [resolved SDK crate](consumer.md#install-skills-in-the-application).

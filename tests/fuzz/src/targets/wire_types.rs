@@ -17,7 +17,12 @@ use cdk_rsx_wire::{
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{collections::BTreeMap, fmt::Debug};
 
-const ROOM: Limits = Limits::new(1 << 18);
+const ROOM: Limits = Limits {
+    bytes: 1 << 18,
+    allocation: 1 << 24,
+    nodes: 1 << 18,
+    depth: 128,
+};
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 enum Shape {
     Unit,
@@ -84,7 +89,12 @@ fn amplification(raw: &[u8]) {
 pub fn run(data: &[u8]) {
     let control = data.first().copied().unwrap_or(0);
     let raw = data.get(1..).unwrap_or(&[]);
-    let limits = Limits::new(1 + (control as usize & 15) * 273);
+    let limits = Limits {
+        bytes: 1 + (control as usize & 15) * 273,
+        allocation: 64 << (control >> 4 & 7),
+        nodes: 1 << (control & 11),
+        depth: 1 + (control >> 2 & 15) as usize,
+    };
     probe::<Shape>(raw, limits);
     probe::<Mixed>(raw, limits);
     probe::<Nat>(raw, limits);

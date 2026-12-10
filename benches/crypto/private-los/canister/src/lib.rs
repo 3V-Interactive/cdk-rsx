@@ -5,8 +5,18 @@ pub mod fixture;
 mod oracle;
 pub mod root;
 
-const SMALL: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(32768);
-const PROBE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(1048576);
+const SMALL: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 32768,
+    allocation: 1048576,
+    nodes: 32768,
+    depth: 16,
+};
+const PROBE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 1048576,
+    allocation: 8388608,
+    nodes: 1048576,
+    depth: 16,
+};
 
 #[cdk_rsx::query(request_limits=SMALL,response_limits=SMALL)]
 fn catalog() -> Vec<api::ProgramInfo> {

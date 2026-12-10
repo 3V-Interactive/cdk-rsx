@@ -30,7 +30,7 @@ async function loadArtifact(path, codec) {
   const methods=new Map(iface.methods.map(method=>[method.name,runtime.createMethodCodec(method,iface.types)]));
   const constructor=Object.hasOwn(iface,'constructor')&&iface.constructor;
   const init=!constructor||constructor.request.k==='unit'?new Uint8Array():runtime.createPayloadCodec({schema:constructor.request,
-    bytes:constructor.requestBytes},iface.types).encode([null]);
+    bytes:constructor.requestBytes,nodes:constructor.requestNodes,depth:constructor.requestDepth},iface.types).encode([null]);
   const snapshotArgs=iface.methods.find(method=>method.name==='snapshot').request.k==='unit'?null:[];
   const wasm=get('.wasm');
   return {wasm, methods, init, snapshotArgs, moduleHash:digest(wasm).sha256,

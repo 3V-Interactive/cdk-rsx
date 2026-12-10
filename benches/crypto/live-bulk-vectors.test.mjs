@@ -30,7 +30,8 @@ test('100/500 actual bulk record arguments admit all hint bytes inside128KiB', (
   const iface = {format: 'cdk-rsx-wire-v1', encoding: 'postcard', types: {}, constructor: null,
     methods: [{name: 'live_verify_ecdsa_bulk', mode: 'update', request: {k: 'extension-tuple', projected: true, items: [
       {k: 'u', bits: 64}, {k: 'list', item}, {k: 'bool'}], extensions: []}, response: {k: 'extension-tuple', projected: true, items: [{k: 'unit'}], extensions: []},
-    requestBytes: 131072, responseBytes: 65536}]};
+    requestBytes: 131072, requestAllocation: 4194304, requestNodes: 268016, requestDepth: 16,
+    responseBytes: 65536, responseAllocation: 1048576, responseNodes: 65536, responseDepth: 16}]};
   for (const count of [1, 100, 500]) {
     const values = hint => Array.from({length: count}, (_, index) => ({key_index: index, digest: new Uint8Array(32),
       signature: new Uint8Array(64), hint: hint ? {some: new Uint8Array(32)} : null}));

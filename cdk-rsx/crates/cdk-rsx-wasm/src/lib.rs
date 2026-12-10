@@ -851,15 +851,6 @@ pub fn wire_interface(bytes: &[u8]) -> Result<Value> {
     let methods = value["methods"]
         .as_array()
         .context("Wire methods must be an array")?;
-    for method in methods {
-        let name = method["name"].as_str().context("Wire method name")?;
-        cdk_rsx_wire::typescript::validate_method_name(name)
-            .map_err(|reason| anyhow::anyhow!("invalid Wire schema: {reason}"))?;
-        ensure!(
-            !types.contains_key(name),
-            "invalid Wire schema: method '{name}' conflicts with a registered Wire type name"
-        );
-    }
     cdk_rsx_wire::typescript::generate_method_registry(
         &types,
         methods,
@@ -869,14 +860,21 @@ pub fn wire_interface(bytes: &[u8]) -> Result<Value> {
     )
     .map_err(|e| anyhow::anyhow!("invalid Wire schema: {e:?}"))?;
     let validate_limits = |m: &Value, side: &str| -> Result<()> {
-        let bytes = m[format!("{side}Bytes")]
-            .as_u64()
-            .context("Wire resource limit")?;
+        let get = |suffix: &str| -> Result<u64> {
+            let value = m[format!("{side}{suffix}")]
+                .as_u64()
+                .context("Wire resource limit")?;
+            ensure!(
+                value <= (1u64 << 53) - 1,
+                "Wire resource limit exceeds JavaScript integer range"
+            );
+            Ok(value)
+        };
+        let bytes = get("Bytes")?;
         ensure!(
-            bytes <= (1u64 << 53) - 1,
-            "Wire resource limit exceeds JavaScript integer range"
+            bytes > 0 && get("Allocation")? >= bytes && get("Nodes")? > 0 && get("Depth")? > 0,
+            "invalid Wire limits"
         );
-        ensure!(bytes > 0, "invalid Wire limits");
         Ok(())
     };
     for m in methods {

@@ -66,19 +66,14 @@ pub(crate) enum Example {
 
 #[derive(Clone, Copy, ValueEnum)]
 pub(crate) enum Agent {
-    /// Codex agent layout (`.agents`).
     Codex,
-    /// Claude Code agent layout (`.claude`).
     Claude,
-    /// Neon / Antigravity / Gemini agent layout (`.agents`; aliases: `antigravity`, `gemini`).
-    #[value(alias = "antigravity", alias = "gemini")]
-    Neon,
 }
 
 impl Agent {
     pub(crate) fn project_directory(self) -> &'static str {
         match self {
-            Self::Codex | Self::Neon => ".agents",
+            Self::Codex => ".agents",
             Self::Claude => ".claude",
         }
     }
@@ -280,16 +275,5 @@ mod tests {
         assert!(install_skill(&metadata, &app, "../cdk-rsx-app-build", Agent::Codex).is_err());
         assert!(docs(&metadata, "cdk-rsx", Some(Path::new("../README.md"))).is_err());
         Ok(())
-    }
-
-    #[test]
-    fn agent_directories_include_neon_aliases() {
-        assert_eq!(Agent::Codex.project_directory(), ".agents");
-        assert_eq!(Agent::Neon.project_directory(), ".agents");
-        assert_eq!(Agent::Claude.project_directory(), ".claude");
-        for alias in ["neon", "antigravity", "gemini"] {
-            let parsed = Agent::from_str(alias, true).expect("parse neon alias");
-            assert_eq!(parsed.project_directory(), ".agents");
-        }
     }
 }

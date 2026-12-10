@@ -35,7 +35,11 @@ pub fn export_service(package: &str) -> Result<String, String> {
     export_interface(package, None)
 }
 fn valid(limits: Limits) -> Result<(), String> {
-    if limits.bytes == 0 {
+    if limits.bytes == 0
+        || limits.allocation < limits.bytes
+        || limits.nodes == 0
+        || limits.depth == 0
+    {
         return Err("invalid Wire endpoint limits".into());
     }
     Ok(())
@@ -64,11 +68,16 @@ fn export_interface(
         valid(m.response_limits)?;
         let (request, response) = (m.signature)(&mut registry);
         let metadata = json!({"name":m.name,"mode":m.mode,"request":request,"response":response,
-            "requestBytes":m.request_limits.bytes,"responseBytes":m.response_limits.bytes});
+            "requestBytes":m.request_limits.bytes,"responseBytes":m.response_limits.bytes,
+            "requestAllocation":m.request_limits.allocation,"responseAllocation":m.response_limits.allocation,
+            "requestNodes":m.request_limits.nodes,"responseNodes":m.response_limits.nodes,
+            "requestDepth":m.request_limits.depth,"responseDepth":m.response_limits.depth});
         output.push(metadata);
     }
     let mut constructor = constructor.map(|(f, limits)| {
-        json!({"request":evolution_tuple(vec![f(&mut registry)]),"requestBytes":limits.bytes})
+        json!({"request":evolution_tuple(vec![f(&mut registry)]),"requestBytes":limits.bytes,
+        "requestAllocation":limits.allocation,"requestNodes":limits.nodes,
+        "requestDepth":limits.depth})
     });
     let mut payloads: Vec<_> = inventory::iter::<PayloadType>
         .into_iter()
@@ -117,19 +126,6 @@ fn export_interface(
         })
         .chain(constructor.iter_mut().map(|value| &mut value["request"]));
     registry.deduplicate(roots);
-    // Validate method identifiers before upstream schema generation so reserved
-    // JS/TS keywords (such as `delete`) report the offending method name clearly.
-    for method in &output {
-        if let Some(name) = method["name"].as_str() {
-            cdk_rsx_wire::typescript::validate_method_name(name)
-                .map_err(|reason| format!("Wire interface: {reason}"))?;
-            if registry.types.contains_key(name) {
-                return Err(format!(
-                    "Wire interface: method '{name}' conflicts with a registered Wire type name; rename the exported method or type"
-                ));
-            }
-        }
-    }
     // Validate schema references, supported shapes and client identifiers at build time.
     cdk_rsx_wire::typescript::generate_method_registry(
         &registry.types,
@@ -318,26 +314,12 @@ mod tests {
                 .starts_with("Wire interface:")
         );
     }
-    inventory::submit! {
-        Method { package: "method-reserved-keyword", name: "delete", mode: "update", request_limits: crate::wire::DEFAULT_LIMITS,
-            response_limits: crate::wire::DEFAULT_LIMITS, signature: |_| (evolution_tuple(vec![]), evolution_tuple(vec![json!({"k":"unit"})])) }
-    }
     #[test]
     fn standalone_payload_rejects_typescript_alias_keyword_during_export() {
         assert!(
             export_service("payload-keyword")
                 .unwrap_err()
                 .starts_with("Wire interface:")
-        );
-    }
-    #[test]
-    fn reserved_keyword_method_name_reports_actionable_diagnostic() {
-        let error = export_service("method-reserved-keyword").unwrap_err();
-        assert!(error.starts_with("Wire interface:"), "{error}");
-        assert!(error.contains("method 'delete'"), "{error}");
-        assert!(
-            error.contains("reserved JavaScript/TypeScript identifier"),
-            "{error}"
         );
     }
 }

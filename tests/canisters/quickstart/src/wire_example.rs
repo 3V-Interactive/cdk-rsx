@@ -2,11 +2,14 @@
 use crate::root;
 use cdk_rsx::wire::{self, upstream::Wire};
 
-const PAGE_LIMITS: wire::Limits = wire::Limits::new(if cfg!(feature = "wire-evolution-v2") {
-    512
-} else {
-    128
-});
+const PAGE_LIMITS: wire::Limits = wire::Limits {
+    bytes: if cfg!(feature = "wire-evolution-v2") {
+        512
+    } else {
+        128
+    },
+    ..wire::DEFAULT_LIMITS
+};
 
 #[derive(Wire)]
 #[wire(crate = "::cdk_rsx::wire::upstream")]

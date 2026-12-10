@@ -361,7 +361,12 @@ impl<'de> Deserialize<'de> for Int {
 #[cfg(test)]
 mod tests {
     use super::*;
-    const LIMITS: Limits = Limits::new(1024);
+    const LIMITS: Limits = Limits {
+        bytes: 1024,
+        allocation: 32768,
+        nodes: 256,
+        depth: 16,
+    };
 
     #[test]
     fn method_identity_direction_and_complete_consumption_are_preserved() {
@@ -407,13 +412,21 @@ mod tests {
     }
 }
 
-/// Default public endpoint budget. Wire owns its internal traversal and
-/// conservative allocation limits. Bulk byte adapters avoid per-element
-/// traversal charges.
-pub const DEFAULT_LIMITS: Limits = Limits::new(400 * 1024);
+/// Default public endpoint budget. Allocation bounds conservative Serde
+/// traversal and encoded output requests, not arbitrary user serializers or
+/// total process memory. Bulk byte adapters avoid per-element traversal charges.
+pub const DEFAULT_LIMITS: Limits = Limits {
+    bytes: 400 * 1024,
+    allocation: 64 * 1024 * 1024,
+    nodes: 9 * 1024 * 1024,
+    depth: 64,
+};
 
 /// Opt-in budget for file chunks and other large encoded frames.
-pub const LARGE_PAYLOAD_LIMITS: Limits = Limits::new(2 * 1024 * 1024);
+pub const LARGE_PAYLOAD_LIMITS: Limits = Limits {
+    bytes: 2 * 1024 * 1024,
+    ..DEFAULT_LIMITS
+};
 pub use cdk_rsx_macros::WireTypeStandalone as WireType;
 #[cfg(not(target_family = "wasm"))]
 mod schema;
@@ -464,5 +477,13 @@ impl Ord for Int {
 /// Validate a compiled endpoint budget before the canister can be built.
 pub const fn assert_limits(limits: Limits) -> Limits {
     assert!(limits.bytes > 0, "Wire byte limit must be positive");
+    assert!(
+        limits.allocation >= limits.bytes,
+        "Wire allocation allowance must cover its byte allowance"
+    );
+    assert!(
+        limits.nodes > 0 && limits.depth > 0,
+        "Wire traversal limits must be positive"
+    );
     limits
 }

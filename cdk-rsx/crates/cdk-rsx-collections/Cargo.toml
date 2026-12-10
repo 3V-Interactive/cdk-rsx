@@ -9,10 +9,10 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
-cdk-rsx-source-policy = { version = "=0.1.3", path = "../cdk-rsx-source-policy" }
-cdk-rsx-collections-derive = { version = "=0.1.3", path = "../cdk-rsx-collections-derive" }
-cdk-rsx-engine-nyxus = { version = "=0.1.3", path = "../cdk-rsx-engine-nyxus" }
-cdk-rsx-engine-hylix = { version = "=0.1.3", path = "../cdk-rsx-engine-hylix" }
+cdk-rsx-source-policy = { version = "=0.1.2", path = "../cdk-rsx-source-policy" }
+cdk-rsx-collections-derive = { version = "=0.1.2", path = "../cdk-rsx-collections-derive" }
+cdk-rsx-engine-nyxus = { version = "=0.1.2", path = "../cdk-rsx-engine-nyxus" }
+cdk-rsx-engine-hylix = { version = "=0.1.2", path = "../cdk-rsx-engine-hylix" }
 serde = { version = "1", features = ["derive", "rc"] }
 
 [dev-dependencies]

@@ -2,10 +2,32 @@
 pub mod api;
 mod lab;
 pub mod root;
-const SMALL: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(65536);
-const BUILD: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(2097152);
-const OUTPUT: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(32768);
-const NEIGHBOR_OUTPUT: cdk_rsx::wire::Limits = OUTPUT;
+const SMALL: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 65536,
+    allocation: 512 * 1024,
+    nodes: 8192,
+    depth: 12,
+};
+const BUILD: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 2097152,
+    // Native admission charges visited record/field sizes conservatively, at
+    // eight times their width. This ceiling admits the hard 65,536-edge build
+    // bound; it does not allocate a 64 MiB buffer.
+    allocation: 64 * 1024 * 1024,
+    nodes: 1048576,
+    depth: 12,
+};
+const OUTPUT: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 32768,
+    allocation: 1024 * 1024,
+    nodes: 32768,
+    depth: 12,
+};
+const NEIGHBOR_OUTPUT: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    // Reply preparation plus both visits to 1,024 four-value edges.
+    nodes: 1 + 8 * (1024 * 4 + 12),
+    ..OUTPUT
+};
 #[cdk_rsx::update(request_limits=SMALL,response_limits=OUTPUT)]
 fn noop() {}
 #[cdk_rsx::update(request_limits=SMALL,response_limits=OUTPUT)]
@@ -279,38 +301,37 @@ mod wire_tests {
         // Max-width values exercise the decoder allowance, independently of the
         // business vertex-domain validation that runs after decoding.
         let args = (u64::MAX, true, vec![edge; 65536], false);
-        // ic-wire 0.37+ uses a fixed internal node budget across the two-pass
-        // Rust encoder, while the canister endpoint only performs a single
-        // decode pass. Assemble the exact 65,536-edge payload from canonical
-        // empty/single-edge encodings so the test exercises the endpoint decoder.
-        let empty = cdk_rsx::wire::encode(&(u64::MAX, true, Vec::<EdgeInput>::new(), false), BUILD)
-            .expect("empty build encode");
-        let single = cdk_rsx::wire::encode(&(u64::MAX, true, vec![edge], false), BUILD)
-            .expect("single-edge build encode");
-        assert_eq!(empty.len(), 14);
-        assert_eq!(single.len(), 44);
-        assert_eq!(empty[..11], single[..11]);
-        assert_eq!(empty[11], 0);
-        assert_eq!(single[11], 1);
-        assert_eq!(empty[12..], single[42..]);
-        let encoded_edge = &single[12..42];
-        let mut bytes = Vec::with_capacity(65536 * 30 + 16);
-        bytes.extend_from_slice(&empty[..11]);
-        bytes.extend_from_slice(&[0x80, 0x80, 0x04]); // Postcard varint for 65,536
-        for _ in 0..65536 {
-            bytes.extend_from_slice(encoded_edge);
-        }
-        bytes.extend_from_slice(&empty[12..]);
+        // The standalone producer sizes and writes the sparse payload. Its
+        // allowance is independent of the endpoint's single decode.
+        let producer = cdk_rsx::wire::Limits {
+            allocation: BUILD.bytes + 16 * (65536 * 64 + 164),
+            nodes: 8 * (65536 * 5 + 7),
+            ..BUILD
+        };
+        let bytes = cdk_rsx::wire::encode(&args, producer).expect("maximum bounded build encode");
         assert_eq!(bytes.len(), 65536 * 30 + 16);
         assert!(bytes.len() < BUILD.bytes);
         let decoded: (u64, bool, Vec<EdgeInput>, bool) =
             cdk_rsx::wire::decode(&bytes, BUILD).expect("maximum bounded build decode");
         assert_eq!(decoded, args);
 
-        let one_byte_short = cdk_rsx::wire::Limits::new(bytes.len() - 1);
+        let insufficient_heap = cdk_rsx::wire::Limits {
+            allocation: BUILD.bytes + 1024,
+            ..BUILD
+        };
         assert!(matches!(
-            cdk_rsx::wire::decode::<(u64, bool, Vec<EdgeInput>, bool)>(&bytes, one_byte_short),
-            Err(cdk_rsx::wire::Error::Limit(cdk_rsx::wire::LimitKind::Bytes))
+            cdk_rsx::wire::decode::<(u64, bool, Vec<EdgeInput>, bool)>(&bytes, insufficient_heap),
+            Err(cdk_rsx::wire::Error::Limit(
+                cdk_rsx::wire::LimitKind::Allocation
+            ))
+        ));
+        let insufficient_nodes = cdk_rsx::wire::Limits {
+            nodes: 65536,
+            ..BUILD
+        };
+        assert!(matches!(
+            cdk_rsx::wire::decode::<(u64, bool, Vec<EdgeInput>, bool)>(&bytes, insufficient_nodes),
+            Err(cdk_rsx::wire::Error::Limit(cdk_rsx::wire::LimitKind::Nodes))
         ));
     }
 }

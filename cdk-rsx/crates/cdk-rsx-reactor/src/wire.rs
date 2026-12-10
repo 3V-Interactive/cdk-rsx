@@ -23,9 +23,24 @@ pub const TURN_METHOD_ID: u64 = 0x52544302;
 pub const MAX_WIRE_BYTES: usize = 2_000_000;
 pub const MAX_TURN_WIRE_BYTES: usize = 64;
 pub(crate) const FRAME_BASE_BYTES: u64 = 512;
-pub const PAYLOAD_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(MAX_WIRE_BYTES);
-pub const TURN_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(MAX_TURN_WIRE_BYTES);
-pub const ACK_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(1024);
+pub const PAYLOAD_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: MAX_WIRE_BYTES,
+    allocation: 66_000_000,
+    nodes: 2_000_000,
+    depth: 128,
+};
+pub const TURN_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: MAX_TURN_WIRE_BYTES,
+    allocation: 1024,
+    nodes: 16,
+    depth: 4,
+};
+pub const ACK_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 1024,
+    allocation: 32_768,
+    nodes: 128,
+    depth: 8,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WorkPriority {

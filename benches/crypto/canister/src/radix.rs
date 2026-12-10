@@ -555,7 +555,11 @@ mod tests {
             105
         ];
         let query = (items.clone(), 32u8, 160u16, 7u8, true, 1u8);
-        let bytes = cdk_rsx::wire::encode(&query, crate::RADIX_REQUEST).unwrap();
+        let producer = cdk_rsx::wire::Limits {
+            nodes: 8 * (105 * 200 + 9),
+            ..crate::RADIX_REQUEST
+        };
+        let bytes = cdk_rsx::wire::encode(&query, producer).unwrap();
         let (decoded, _, _, _, _, _): (Vec<FreshSchnorrItem>, u8, u16, u8, bool, u8) =
             cdk_rsx::wire::decode(&bytes, crate::RADIX_REQUEST).unwrap();
         assert_eq!(decoded.len(), 105);
@@ -566,7 +570,7 @@ mod tests {
             160u16,
             7u8,
         );
-        let bytes = cdk_rsx::wire::encode(&update, crate::RADIX_REQUEST).unwrap();
+        let bytes = cdk_rsx::wire::encode(&update, producer).unwrap();
         let (_, proof, _, _, _): (Vec<FreshSchnorrItem>, ByteBuf, u8, u16, u8) =
             cdk_rsx::wire::decode(&bytes, crate::RADIX_REQUEST).unwrap();
         assert_eq!(proof.len(), 2052);

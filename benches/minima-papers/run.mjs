@@ -20,6 +20,7 @@ export function checkInterface(iface) {
   for(const method of applicationMethods) {
     assert.equal(method.mode,modes[method.name]);
     assert.ok(method.requestBytes<=128);assert.ok(method.responseBytes<=8192);
+    assert.ok(method.requestNodes<=32);assert.ok(method.responseNodes<=1024);
   }
 }
 export async function loadArtifact(path,label,validateInterface=checkInterface) {

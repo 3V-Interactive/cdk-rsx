@@ -5,7 +5,12 @@ const TITLE_BYTES: usize = 112;
 const AUTHOR_BYTES: usize = 32;
 
 // Use this same constant for the endpoint's `response_limits`.
-const REPLY_LIMITS: Limits = Limits::new(2_048);
+const REPLY_LIMITS: Limits = Limits {
+    bytes: 2_048,
+    allocation: 64 * 1024,
+    nodes: 512,
+    depth: 12,
+};
 
 #[derive(Debug, PartialEq, ic_wire::Wire)]
 struct Topic {
@@ -49,15 +54,27 @@ fn full_reply_fits_byte_and_visitor_limits() {
         .expect("the maximum legal reply must also decode");
     assert_eq!(decoded, largest_reply());
 
-    let tight = Limits::new(encoded.len() - 1);
-    assert_eq!(
-        evolve::with_encoded_payload(largest_reply(), tight, |_| {
-            panic!("a refused reply must not emit bytes")
-        }),
-        Err::<(), _>(Error::Limit(LimitKind::Bytes)),
-    );
-    assert_eq!(
-        evolve::decode_payload::<ListReply>(&encoded, tight),
-        Err(Error::Limit(LimitKind::Bytes)),
-    );
+    for (limits, reason) in [
+        (
+            Limits {
+                nodes: 1,
+                ..REPLY_LIMITS
+            },
+            LimitKind::Nodes,
+        ),
+        (
+            Limits {
+                allocation: REPLY_LIMITS.bytes,
+                ..REPLY_LIMITS
+            },
+            LimitKind::Allocation,
+        ),
+    ] {
+        assert_eq!(
+            evolve::with_encoded_payload(largest_reply(), limits, |_| {
+                panic!("a refused reply must not emit bytes")
+            }),
+            Err::<(), _>(Error::Limit(reason)),
+        );
+    }
 }

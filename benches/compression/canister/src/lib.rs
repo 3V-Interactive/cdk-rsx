@@ -16,8 +16,21 @@ pub mod root;
 #[path = "../../../../cdk-rsx/crates/compression/vendor/lz4_flex/src/block/simd_match.rs"]
 mod simd_match_probe;
 
-const SMALL: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(32768);
-const LARGE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(2 * 1024 * 1024);
+const SMALL: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 32768,
+    allocation: 1048576,
+    nodes: 8192,
+    depth: 16,
+};
+// ByteBuf visits once. Probe batches admit at most500 records/4000 fields;
+// 32768 nodes covers four native encoding nodes per visited value. The
+// conservative decoder allowance covers byte buffers and256-byte DTO visits.
+const LARGE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 2 * 1024 * 1024,
+    allocation: 2 * 1024 * 1024 + 8 * (2 * 1024 * 1024 + 32768 * 256),
+    nodes: 32768,
+    depth: 16,
+};
 
 /// Direction pairs compress/decompress: 0/1 LZ4, 2/3 gzip level1, 4/5 gzip level6.
 /// single_output is a separately labelled diagnostic checking only the last output.

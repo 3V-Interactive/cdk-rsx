@@ -11,9 +11,11 @@ fn put(key: u64, value: u64) {
 }
 
 const MAX_TEXT_BYTES: usize = 120;
-// Widest u64 key, string length, UTF-8 bytes, and sparse tuple marker.
-const TEXT_REQUEST_LIMITS: cdk_rsx::wire::Limits =
-    cdk_rsx::wire::Limits::new(10 + 1 + MAX_TEXT_BYTES + 1);
+const TEXT_REQUEST_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    // Widest u64 key, string length, UTF-8 bytes, and sparse tuple marker.
+    bytes: 10 + 1 + MAX_TEXT_BYTES + 1,
+    ..cdk_rsx::wire::DEFAULT_LIMITS
+};
 
 #[cdk_rsx::update(request_limits = TEXT_REQUEST_LIMITS)]
 fn put_text(key: u64, text: String) -> Result<(), ()> {
@@ -23,6 +25,24 @@ fn put_text(key: u64, text: String) -> Result<(), ()> {
     }
     put(key, bytes as u64);
     Ok(())
+}
+
+#[cdk_rsx::update(request_limits = cdk_rsx::wire::Limits {
+    allocation: TEXT_REQUEST_LIMITS.bytes,
+    ..TEXT_REQUEST_LIMITS
+})]
+fn put_text_allocation_limit(key: u64, text: String) -> Result<(), ()> {
+    put_text(key, text)
+}
+
+#[cdk_rsx::update(request_limits = cdk_rsx::wire::Limits { nodes: 1, ..TEXT_REQUEST_LIMITS })]
+fn put_text_nodes_limit(key: u64, text: String) -> Result<(), ()> {
+    put_text(key, text)
+}
+
+#[cdk_rsx::update(request_limits = cdk_rsx::wire::Limits { depth: 1, ..TEXT_REQUEST_LIMITS })]
+fn put_text_depth_limit(key: u64, text: String) -> Result<(), ()> {
+    put_text(key, text)
 }
 
 #[cdk_rsx::query]

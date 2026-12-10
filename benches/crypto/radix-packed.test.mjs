@@ -71,7 +71,8 @@ const iface = {format: 'cdk-rsx-wire-v1', encoding: 'postcard', constructor: nul
   {id: '17', name: names.query, mode: 'query', request: {k: 'extension-tuple', projected: true, items: [bytes, u8, u16, u8, {k: 'bool'}, u8], extensions: []},
     response: {k: 'extension-tuple', projected: true, items: [{k: 'record', fields: [{name: 'accepted', value: bytes}, {name: 'proof', value: bytes}]}], extensions: []}},
   {id: '18', name: names.update, mode: 'update', request: {k: 'extension-tuple', projected: true, items: [bytes, bytes, u8, u16, u8], extensions: []}, response: {k: 'extension-tuple', projected: true, items: [{k: 'unit'}], extensions: []}},
-].map(method => ({...method, requestBytes: 32768, responseBytes: 32768}))};
+].map(method => ({...method, requestBytes: 32768, requestAllocation: 262144, requestNodes: 512, requestDepth: 8,
+  responseBytes: 32768, responseAllocation: 262144, responseNodes: 4096, responseDepth: 16}))};
 
 test('bounded byte-buffer Wire carries exact105 query records and an identical fresh100 update packet', () => {
   const population = prepareCorpus(makeRadixCorpus('ten-shared'), undefined, 'ten-shared');

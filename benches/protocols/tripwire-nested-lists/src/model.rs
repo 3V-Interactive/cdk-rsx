@@ -2,7 +2,12 @@ use serde::{Deserialize, Serialize};
 
 pub const MAX_ITEMS: usize = 128;
 pub const MAX_REQUEST: usize = 64 * 1024;
-pub const LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(MAX_REQUEST);
+pub const LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: MAX_REQUEST,
+    allocation: 1024 * 1024,
+    nodes: 8192,
+    depth: 16,
+};
 pub const UNAUTHORIZED: u8 = 1;
 pub const BUDGET: u8 = 2;
 pub const MALFORMED: u8 = 3;

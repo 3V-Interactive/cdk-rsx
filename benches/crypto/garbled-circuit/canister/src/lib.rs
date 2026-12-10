@@ -8,8 +8,18 @@ pub mod root;
 pub mod secret_batch;
 pub mod xof;
 
-const SMALL: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(32768);
-const XOF_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(32768);
+const SMALL: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 32768,
+    allocation: 1048576,
+    nodes: 16384,
+    depth: 16,
+};
+const XOF_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 32768,
+    allocation: 1048576,
+    nodes: 131072,
+    depth: 16,
+};
 
 #[cdk_rsx::update(request_limits=SMALL,response_limits=SMALL)]
 fn setup(case_id: String, batch: u16, prg_bytes: u32, seed: u64) -> api::Setup {
@@ -220,7 +230,11 @@ mod tests {
                 bob: 255,
             })
             .collect::<Vec<_>>();
-        let bytes = cdk_rsx::wire::encode(&(cases, u64::MAX), super::SMALL).unwrap();
+        let producer = cdk_rsx::wire::Limits {
+            nodes: 8 * (3 * cases.len() + 5),
+            ..super::SMALL
+        };
+        let bytes = cdk_rsx::wire::encode(&(cases, u64::MAX), producer).unwrap();
         let (decoded, _): (Vec<crate::api::EqualityProbe>, u64) =
             cdk_rsx::wire::decode(&bytes, super::SMALL).unwrap();
         assert_eq!(decoded.len(), 1024);

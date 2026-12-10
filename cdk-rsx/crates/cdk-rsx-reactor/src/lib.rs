@@ -1,5 +1,5 @@
 //! Direct retained transport, accessed through one borrowed actor frame.
-#![feature(arbitrary_self_types_pointers)]
+#![feature(arbitrary_self_types_pointers, allocator_ext)]
 mod error;
 pub use error::{Error, Result};
 pub mod ic;

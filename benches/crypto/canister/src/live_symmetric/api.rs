@@ -3,10 +3,33 @@ use cdk_rsx::wire::{Limits, bytes::ByteBuf};
 
 pub const MAX_RECORDS: usize = 500;
 pub const MAX_WIRE_BYTES: usize = 2 * 1024 * 1024;
-pub const RECORD_REQUEST: Limits = Limits::new(MAX_WIRE_BYTES);
-pub const PACKED_REQUEST: Limits = Limits::new(MAX_WIRE_BYTES);
-pub const OPEN_RESPONSE: Limits = Limits::new(MAX_WIRE_BYTES);
-pub const OPEN_RECORD_RESPONSE: Limits = OPEN_RESPONSE;
+// Native Serde encoding charges four nodes per visited value. The method's
+// outer argument tuple adds one value. ByteBuf is one value, regardless of len.
+// Record request: tuple + request + config +4 scalars +keys +records +5*N.
+pub const RECORD_NODES: usize = 4 * (9 + 5 * MAX_RECORDS);
+// Packed request: tuple + request + config +4 scalars +5 byte buffers
+// +2 length vectors +2*N scalar lengths.
+pub const PACKED_NODES: usize = 4 * (14 + 2 * MAX_RECORDS);
+// Existing decoder charges8*(visited Value size + borrowed/owned byte length).
+// Every visited DTO/value below fits256 bytes on both supported64-bit hosts.
+// Thus this covers the complete byte cap even for node-limited malformed input,
+// without assuming that the application1..500 count check already ran.
+const fn limits(nodes: usize) -> Limits {
+    Limits {
+        bytes: MAX_WIRE_BYTES,
+        allocation: MAX_WIRE_BYTES + 8 * (MAX_WIRE_BYTES + nodes * 256),
+        nodes,
+        depth: 16,
+    }
+}
+pub const RECORD_REQUEST: Limits = limits(RECORD_NODES);
+pub const PACKED_REQUEST: Limits = limits(PACKED_NODES);
+pub const OPEN_RESPONSE: Limits = limits(RECORD_NODES);
+pub const OPEN_RECORD_RESPONSE: Limits = Limits {
+    // Reply preparation and two visits to the envelope, stats, and rows.
+    nodes: 1 + 8 * (27 + 3 * MAX_RECORDS),
+    ..OPEN_RESPONSE
+};
 
 #[derive(
     Clone, Copy, Debug, cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType,

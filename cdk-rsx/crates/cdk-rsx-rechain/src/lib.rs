@@ -35,15 +35,6 @@ pub type ChainId = u8;
 /// return `Ok(Err(wire::ChainError::ReadRejected(_)))`, while direct
 /// [`View::get_blocks`] calls return `Err(cdk_rsx_reactor::Error::InvalidInput(_))`.
 pub const MAX_BLOCK_REQUEST_RANGES: usize = 1000;
-/// Maximum number of blocks returned in a single block query or archive batch.
-///
-/// IC Wire caps encoded payloads at 1,048,576 nodes across its sizing and
-/// writing passes, and each full [`block::ServiceBlock`] can carry up to seven
-/// 32-byte hashes (`genesis`, `phash`, three contract IDs, `payload_commitment`,
-/// and `opening`). Capping replies at 400 blocks keeps full pages — including
-/// archived-range redirects — comfortably inside `LARGE_PAYLOAD_LIMITS` without
-/// changing the V3 wire layout.
-pub const MAX_BLOCKS_PER_REPLY: usize = 400;
 /// A statically bound action stream. Cleanup uses a distinct marker/action type.
 pub trait Chain {
     const ID: u8;
@@ -107,6 +98,8 @@ pub struct GetBlocksResult {
     pub blocks: Vec<block::ServiceBlock>,
 }
 pub(crate) struct OriginalBlocksResult {
+    pub chain: u8,
+    pub log_length: u64,
     pub blocks: Vec<block::OriginalServiceBlock>,
 }
 #[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
@@ -291,7 +284,7 @@ impl<A: Access> View<'_, A> {
         'requests: for request in requests {
             let end = request.start.saturating_add(request.length).min(next);
             for index in request.start.max(state.first)..end {
-                if blocks.len() == MAX_BLOCKS_PER_REPLY {
+                if blocks.len() == 1000 {
                     break 'requests;
                 }
                 let Some(record) = state.history.get((index - state.first) as usize) else {
@@ -365,7 +358,7 @@ impl<A: Access> View<'_, A> {
         'requests: for request in requests {
             let end = request.start.saturating_add(request.length).min(next);
             for index in request.start.max(state.first)..end {
-                if blocks.len() == MAX_BLOCKS_PER_REPLY {
+                if blocks.len() == 1000 {
                     break 'requests;
                 }
                 let Some(saved) = state.history.get((index - state.first) as usize) else {
@@ -383,7 +376,11 @@ impl<A: Access> View<'_, A> {
                 bytes += cost;
             }
         }
-        Ok(Ok(OriginalBlocksResult { blocks }))
+        Ok(Ok(OriginalBlocksResult {
+            chain: id,
+            log_length: next,
+            blocks,
+        }))
     }
 }
 impl View<'_, Scope<'_>> {

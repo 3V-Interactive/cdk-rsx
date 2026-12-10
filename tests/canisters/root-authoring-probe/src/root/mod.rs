@@ -7,7 +7,12 @@
         arguments = (u64,), policies = [ROOT_POLICY], request_limits = INIT_LIMITS))]
 pub mod memory;
 
-const INIT_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(2);
+const INIT_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 2,
+    allocation: 1024,
+    nodes: 16,
+    depth: 4,
+};
 use crate::scores::{self, Scores};
 use cdk_rsx_store::{Access, Actor, Store};
 use memory::current as Mem;

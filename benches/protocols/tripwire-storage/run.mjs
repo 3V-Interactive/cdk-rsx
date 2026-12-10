@@ -46,7 +46,8 @@ async function artifact(path, codec) {
   const methods = new Map(iface.methods.map(method => [method.name, runtime.createMethodCodec(method, iface.types)]));
   const constructor = Object.hasOwn(iface, 'constructor') && iface.constructor;
   const init = !constructor || constructor.request.k === 'unit' ? new Uint8Array() : runtime.createPayloadCodec({
-    schema:constructor.request, bytes:constructor.requestBytes}, iface.types).encode([null]);
+    schema:constructor.request, bytes:constructor.requestBytes, nodes:constructor.requestNodes,
+    depth:constructor.requestDepth}, iface.types).encode([null]);
   const sdkSources = checked.manifest.sources.filter(record => record.path.includes('/cdk-rsx/'))
     .map(record => ({path: record.path.split('/cdk-rsx/')[1], bytes: record.bytes, sha256: record.sha256}))
     .sort((a, b) => a.path.localeCompare(b.path));

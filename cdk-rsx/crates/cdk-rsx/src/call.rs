@@ -249,7 +249,13 @@ impl<'a> Call<'_, 'a> {
     /// This applies to raw responses too; it does not change their byte protocol.
     #[must_use]
     pub fn with_response_limits(mut self, limits: Limits) -> Self {
-        assert!(limits.bytes > 0, "invalid Wire response limits");
+        assert!(
+            limits.bytes > 0
+                && limits.allocation >= limits.bytes
+                && limits.nodes > 0
+                && limits.depth > 0,
+            "invalid Wire response limits"
+        );
         self.response_limits = limits;
         self
     }
@@ -1346,7 +1352,10 @@ mod rejection_origin_tests {
         for (actual, cap, expected) in [(61, 1024, 60), (5, 4, 4)] {
             let error = BufferedResponse::<60>::read_with(
                 actual,
-                Limits::new(cap),
+                Limits {
+                    bytes: cap,
+                    ..DEFAULT_LIMITS
+                },
                 |_| panic!("oversized callback copied bytes"),
             )
             .unwrap_err();

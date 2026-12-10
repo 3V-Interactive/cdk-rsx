@@ -57,7 +57,12 @@ pub use metadata::schema_for;
 mod tests {
     use super::*;
 
-    const LIMITS: Limits = Limits::new(4096);
+    const LIMITS: Limits = Limits {
+        bytes: 4096,
+        allocation: 64 * 1024,
+        nodes: 1024,
+        depth: 16,
+    };
 
     #[derive(Debug, PartialEq, ic_wire::Wire)]
     struct Original {

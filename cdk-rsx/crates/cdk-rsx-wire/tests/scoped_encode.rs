@@ -62,7 +62,12 @@ fn allocations<R>(refuse: bool, action: impl FnOnce() -> R) -> (R, usize) {
     (value, count)
 }
 
-const LIMITS: Limits = Limits::new(8192);
+const LIMITS: Limits = Limits {
+    bytes: 8192,
+    allocation: 131_072,
+    nodes: 65536,
+    depth: 64,
+};
 
 #[test]
 fn small_replies_need_no_allocation() {
@@ -125,28 +130,61 @@ fn large_scalar_reply_matches_owned_bytes() {
 }
 
 #[test]
-fn byte_allowance_never_exposes_partial_reply() {
+fn byte_traversal_and_allocation_allowances_never_expose_partial_reply() {
     for length in [0, 1, 126, 127, 128, 129, 4096] {
         let payload = vec![13; length];
         let value = Bytes::new(&payload);
         let mut scratch = [0; 128];
         let encoded_size = encode(&value, LIMITS).unwrap().len();
-        let exact = Limits::new(encoded_size);
+        let exact = Limits {
+            bytes: encoded_size,
+            allocation: encoded_size
+                + if encoded_size <= scratch.len() { 1 } else { 2 }
+                    * (4 * size_of::<(&&Bytes, &[u8])>() + length)
+                    * 8,
+            ..LIMITS
+        };
         assert_eq!(
             with_encoded(value, exact, &mut scratch, |bytes| bytes.len()),
             Ok(exact.bytes)
         );
-        let consumed = Cell::new(false);
+        for (limits, kind) in [
+            (
+                Limits {
+                    bytes: exact.bytes - 1,
+                    ..exact
+                },
+                LimitKind::Bytes,
+            ),
+            (Limits { nodes: 0, ..exact }, LimitKind::Nodes),
+            (Limits { depth: 0, ..exact }, LimitKind::Depth),
+            (
+                Limits {
+                    allocation: exact.allocation - 1,
+                    ..exact
+                },
+                LimitKind::Allocation,
+            ),
+        ] {
+            let consumed = Cell::new(false);
+            assert_eq!(
+                with_encoded(value, limits, &mut scratch, |_| consumed.set(true)),
+                Err(Error::Limit(kind))
+            );
+            assert!(!consumed.get());
+        }
         assert_eq!(
             with_encoded(
                 value,
-                Limits::new(exact.bytes - 1),
+                Limits {
+                    allocation: exact.bytes,
+                    ..exact
+                },
                 &mut scratch,
-                |_| consumed.set(true),
+                |_| ()
             ),
-            Err(Error::Limit(LimitKind::Bytes))
+            Err(Error::Limit(LimitKind::Allocation))
         );
-        assert!(!consumed.get());
     }
 }
 

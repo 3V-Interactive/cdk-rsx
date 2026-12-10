@@ -14,7 +14,12 @@ pub use current::Transfer;
 #[cfg(feature = "evolution-v2")]
 pub use v2::{fee, invalid_transfer, note};
 
-const BODY_LIMITS: Limits = Limits::new(24);
+const BODY_LIMITS: Limits = Limits {
+    bytes: 24,
+    allocation: 32 * 1024,
+    nodes: 32,
+    depth: 8,
+};
 
 const ECONOMIC: u8 = 1;
 const AUXILIARY: u8 = 2;

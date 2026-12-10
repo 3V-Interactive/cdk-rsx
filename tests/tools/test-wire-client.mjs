@@ -8,7 +8,9 @@ const tuple = (...items) => ({k: 'tuple', items});
 const sparse = (...items) => ({k: 'extension-tuple', items, extensions: []});
 function method(name, request, response, mode = 'update', limits = {}) {
   return {name, request: sparse(...(request.k === 'unit' ? [] : request.items)),
-    response: sparse(response), mode, requestBytes: 1024, responseBytes: 1024, ...limits};
+    response: sparse(response), mode, requestBytes: 1024, responseBytes: 1024,
+    requestAllocation: 4096, responseAllocation: 4096, requestNodes: 1024, responseNodes: 1024,
+    requestDepth: 32, responseDepth: 32, ...limits};
 }
 function iface(methods, types = {}, constructor = null) {
   return {format: 'cdk-rsx-wire-v1', encoding: 'postcard', types, methods, constructor};
@@ -58,7 +60,8 @@ test('schema-directed host conversions preserve records, principal identities an
 });
 
 test('constructor uses the root argument tuple and bounded requests', () => {
-  const constructor = {request: sparse(tuple(u8, u8, u8, u8, u8, u8)), requestBytes: 7};
+  const constructor = {request: sparse(tuple(u8, u8, u8, u8, u8, u8)), requestBytes: 7,
+    requestAllocation: 64, requestNodes: 8, requestDepth: 3};
   assert.deepEqual(encodeWireInit(iface([], {}, constructor), [1, 2, 3, 4, 5, 6]),
     Uint8Array.of(1, 2, 3, 4, 5, 6, 0));
   assert.throws(() => encodeWireInit(iface([], {}, constructor), [1, 2, 3, 4, 5]));

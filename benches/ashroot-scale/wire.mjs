@@ -15,6 +15,6 @@ export function transport({pic,canisterId,iface,runtime,sender,onCall=()=>{}}){c
     onCall({name,mode:method.mode,requestBytes:arg.length,responseBytes:raw.length});return value;}
   const app=Object.fromEntries([...methods.keys()].map(name=>[name,(...args)=>call(name,args)]));
   let init=new Uint8Array();if(iface.constructor!==null){const c=iface.constructor;
-    const codec=runtime.createPayloadCodec({schema:c.request,bytes:c.requestBytes},iface.types);
+    const codec=runtime.createPayloadCodec({schema:c.request,bytes:c.requestBytes,nodes:c.requestNodes,depth:c.requestDepth},iface.types);
     init=codec.encode([null]);}
   return{app,call,encode,init};}

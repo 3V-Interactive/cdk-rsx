@@ -443,18 +443,39 @@ mod tests {
             255u8,
             true,
         );
-        let bytes = wire::encode(&request, crate::SCHNORR_REQUEST).unwrap();
-        assert_eq!(bytes.len(), 97505);
+        // The standalone producer shares its budget across sizing and writing.
+        let producer = Limits {
+            allocation: crate::SCHNORR_REQUEST.bytes + 16 * (500 * 1732 + 148),
+            nodes: 8 * (500 * 200 + 6),
+            ..crate::SCHNORR_REQUEST
+        };
         assert_eq!(
-            wire::encode(&request, Limits::new(bytes.len() - 1)),
-            Err(Error::Limit(LimitKind::Bytes))
+            wire::encode(&request, Limits { nodes: producer.nodes - 1, ..producer }),
+            Err(Error::Limit(LimitKind::Nodes))
         );
+        assert_eq!(
+            wire::encode(&request, Limits { allocation: producer.allocation - 1, ..producer }),
+            Err(Error::Limit(LimitKind::Allocation))
+        );
+        let bytes = wire::encode(&request, producer).unwrap();
+        assert_eq!(bytes.len(), 97505);
+        // Decoding has a smaller exact traversal allowance than encoding.
+        // Retain its independent boundary instead of testing encoder slack.
+        let decode_allocation = crate::SCHNORR_REQUEST.bytes + 8 * (500 * 1076 + 196);
+        let less_allocation = cdk_rsx::wire::Limits {
+            allocation: decode_allocation - 1,
+            ..crate::SCHNORR_REQUEST
+        };
         assert!(matches!(
-            wire::decode::<(Vec<FreshSchnorrItem>, u8, bool)>(&bytes, Limits::new(bytes.len() - 1)),
-            Err(Error::Limit(LimitKind::Bytes))
+            wire::decode::<(Vec<FreshSchnorrItem>, u8, bool)>(&bytes, less_allocation),
+            Err(Error::Limit(LimitKind::Allocation))
         ));
+        let exact_decode = cdk_rsx::wire::Limits {
+            allocation: decode_allocation,
+            ..crate::SCHNORR_REQUEST
+        };
         let (exact, _, _): (Vec<FreshSchnorrItem>, u8, bool) =
-            cdk_rsx::wire::decode(&bytes, Limits::new(bytes.len())).unwrap();
+            cdk_rsx::wire::decode(&bytes, exact_decode).unwrap();
         assert_eq!(exact.len(), 500);
         let (decoded, _, _): (Vec<FreshSchnorrItem>, u8, bool) =
             cdk_rsx::wire::decode(&bytes, crate::SCHNORR_REQUEST).unwrap();

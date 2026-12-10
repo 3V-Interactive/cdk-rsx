@@ -31,7 +31,7 @@ enum Operation {
         path: PathBuf,
         #[arg(long, default_value = "quickstart")]
         example: project::Example,
-        /// Install the matching SDK skills for this agent after creating the app (`neon` also accepts `antigravity` or `gemini`).
+        /// Install the matching SDK skills for this agent after creating the app.
         #[arg(long, value_enum)]
         agent: Option<project::Agent>,
     },
@@ -91,7 +91,6 @@ enum Operation {
 enum SkillOperation {
     Install {
         name: String,
-        /// Target agent layout (`neon` also accepts `antigravity` or `gemini`).
         #[arg(long, value_enum)]
         agent: project::Agent,
         #[arg(long, default_value = "Cargo.toml")]
@@ -101,7 +100,6 @@ enum SkillOperation {
     },
     /// Synchronize SDK skills for the selected canister and feature set.
     Sync {
-        /// Target agent layout (`neon` also accepts `antigravity` or `gemini`).
         #[arg(long, value_enum)]
         agent: project::Agent,
         #[arg(long, default_value = "Cargo.toml")]

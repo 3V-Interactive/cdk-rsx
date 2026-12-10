@@ -93,7 +93,9 @@ macro_rules! eprintln {
 /// #[cdk_rsx::root(
 ///     init = install, restore = ready, check = ready, shutdown = ready,
 ///     arguments = (),
-///     request_limits = cdk_rsx::wire::Limits::new(0)
+///     request_limits = cdk_rsx::wire::Limits {
+///         bytes: 0, ..cdk_rsx::wire::DEFAULT_LIMITS
+///     }
 /// )]
 /// pub mod memory {}
 /// ```

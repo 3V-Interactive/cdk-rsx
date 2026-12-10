@@ -2,8 +2,9 @@
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use syn::{
-    Fields, Ident, ItemStruct, Path, Token, Type,
+    Fields, Ident, ItemStruct, Meta, Path, Token, Type,
     parse::{Parse, ParseStream},
+    punctuated::Punctuated,
 };
 
 #[derive(Default)]
@@ -51,6 +52,24 @@ impl Parse for Options {
     }
 }
 
+fn contains_cfg(meta: &Meta) -> syn::Result<bool> {
+    if meta.path().is_ident("cfg") {
+        return Ok(true);
+    }
+    if meta.path().is_ident("cfg_attr") {
+        let args = meta
+            .require_list()?
+            .parse_args_with(Punctuated::<Meta, Token![,]>::parse_terminated)?;
+        // The first argument is the predicate, not an emitted attribute.
+        for attr in args.iter().skip(1) {
+            if contains_cfg(attr)? {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
 pub fn expand(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> {
     let options: Options = syn::parse2(attr)?;
     let mut item: ItemStruct = syn::parse2(item)?;
@@ -73,6 +92,16 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> 
     let mut dependencies = Vec::new();
     let mut field_cfgs = Vec::with_capacity(fields.len());
     for field in &mut fields {
+        for attr in &field.attrs {
+            if attr.path().is_ident("cfg_attr") && contains_cfg(&attr.meta)? {
+                let message = if options.actor.as_ref() == field.ident.as_ref() {
+                    "the actor field cannot be conditionally compiled with #[cfg_attr(..., cfg(...))]"
+                } else {
+                    "use #[cfg(...)] directly on service fields instead of #[cfg_attr(..., cfg(...))]"
+                };
+                return Err(syn::Error::new_spanned(attr, message));
+            }
+        }
         let projected = field
             .attrs
             .iter()
@@ -178,7 +207,8 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> 
         .memory
         .as_ref()
         .map(|_| quote!(memory: self.memory.view(access),));
-    let service_field = (!fields.is_empty()).then(|| quote!(#[allow(dead_code)] service: &'a #name,));
+    let service_field =
+        (!fields.is_empty()).then(|| quote!(#[allow(dead_code)] service: &'a #name,));
     let service_value = (!fields.is_empty()).then(|| quote!(service: self,));
     let access_field = options.memory.is_none().then(|| quote!(access: &'a A,));
     let access_value = options.memory.is_none().then(|| quote!(access,));
@@ -377,5 +407,61 @@ mod tests {
                 .to_string()
                 .contains("actor field cannot be conditionally compiled")
         );
+    }
+
+    #[test]
+    fn cfg_attr_cannot_make_service_fields_conditional() {
+        for attr in [
+            quote!(#[cfg_attr(feature = "v2", cfg(feature = "audit"))]),
+            quote!(#[cfg_attr(feature = "v2", allow(dead_code), cfg_attr(feature = "tracing", cfg(feature = "audit")))]),
+        ] {
+            for projection in [quote!(), quote!(#[service])] {
+                let error = expand(
+                    quote!(memory = Mem),
+                    quote! {
+                        pub struct App {
+                            #attr
+                            #projection
+                            audit: Rc<Audit>,
+                        }
+                    },
+                )
+                .unwrap_err();
+                assert!(error.to_string().contains("use #[cfg(...)] directly"));
+            }
+            let error = expand(
+                quote!(actor = actor),
+                quote! {
+                    pub struct App {
+                        #attr
+                        actor: Actor<Mem>,
+                    }
+                },
+            )
+            .unwrap_err();
+            assert!(
+                error
+                    .to_string()
+                    .contains("actor field cannot be conditionally compiled")
+            );
+        }
+    }
+
+    #[test]
+    fn cfg_attr_without_cfg_stays_on_the_field() {
+        let output = expand(
+            quote!(memory = Mem),
+            quote! {
+                pub struct App {
+                    #[cfg_attr(cfg, cfg_attr(feature = "audit", allow(dead_code)))]
+                    #[service]
+                    audit: Rc<Audit>,
+                }
+            },
+        )
+        .unwrap()
+        .to_string();
+        assert_eq!(output.matches("cfg_attr (cfg ,").count(), 1);
+        assert!(output.contains("pub fn audit"));
     }
 }

@@ -18,9 +18,9 @@ const item = {k: 'record', fields: [
 ]};
 const method = 'fresh_schnorr_radix_verify';
 const iface = {format: 'cdk-rsx-wire-v1', encoding: 'postcard', constructor: null, types: {}, methods: [{
-  id: '17', name: method, mode: 'update', requestBytes: 32768,
+  id: '17', name: method, mode: 'update', requestBytes: 32768, requestNodes: 84032, requestDepth: 16,
   request: {k: 'extension-tuple', projected: true, items: [{k: 'list', item}, {k: 'bytes'}, u8, {k: 'u', bits: 16}, u8], extensions: []},
-  response: {k: 'extension-tuple', projected: true, items: [{k: 'unit'}], extensions: []}, responseBytes: 1,
+  response: {k: 'extension-tuple', projected: true, items: [{k: 'unit'}], extensions: []}, responseBytes: 1, responseNodes: 8, responseDepth: 3,
 }]};
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 

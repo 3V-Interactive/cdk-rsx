@@ -6,7 +6,8 @@ const ref=name=>({k:'ref',name});
 const sparse=(...items)=>({k:'extension-tuple',items,extensions:[]});
 function codec(request,types,checks={},limits={}) {
  const c=createMethodCodec({request:sparse(request),response:sparse({k:'unit'}),
-   requestBytes:1024,responseBytes:1,...limits},types,checks);
+   requestBytes:1024,responseBytes:1,requestNodes:1024,responseNodes:2,
+   requestDepth:16,responseDepth:2,...limits},types,checks);
  return {encodeRequest:value=>c.encodeRequest([value]),decodeRequest:bytes=>c.decodeRequest(bytes)[0]};
 }
 const invalid=fn=>assert.throws(fn,error=>error.code==='value');
@@ -30,8 +31,7 @@ test('recursive concrete nodes and repeated sibling references use independent a
  const schema={k:'tuple',items:[ref('Tree'),ref('Tree')]},leaf={value:3,next:null},root={value:1,next:{some:{value:2,next:{some:leaf}}}};
  const c=codec(schema,types),bytes=c.encodeRequest([root,leaf]),decoded=c.decodeRequest(bytes);
  assert.equal(decoded[0].next.some.next.some.value,3);assert.equal(decoded[1].value,3);assert.deepEqual(c.encodeRequest(decoded),bytes);
- let deep=leaf; for(let i=0;i<40;i++) deep={value:i&255,next:{some:deep}};
- assert.throws(()=>c.encodeRequest([deep,leaf]),error=>error.code==='limit');
+ const shallow=codec(schema,types,{}, {requestDepth:2});assert.throws(()=>shallow.encodeRequest([root,leaf]),error=>error.code==='limit');
 });
 
 test('each codec freezes its metadata while separate registries define separate contracts',()=>{

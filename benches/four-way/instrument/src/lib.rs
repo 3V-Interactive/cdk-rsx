@@ -40,7 +40,10 @@ pub fn observer_wire_interface() -> Value {
     json!({"format":"cdk-rsx-wire-v1", "encoding":"postcard", "constructor":null,
     "types":registry.types, "methods":[{
         "name":"benchmark_instruction_totals", "mode":"query", "request":request, "response":response,
-        "requestBytes":DEFAULT_LIMITS.bytes,"responseBytes":DEFAULT_LIMITS.bytes
+        "requestBytes":DEFAULT_LIMITS.bytes,"responseBytes":DEFAULT_LIMITS.bytes,
+        "requestAllocation":DEFAULT_LIMITS.allocation,"responseAllocation":DEFAULT_LIMITS.allocation,
+        "requestNodes":DEFAULT_LIMITS.nodes,"responseNodes":DEFAULT_LIMITS.nodes,
+        "requestDepth":DEFAULT_LIMITS.depth,"responseDepth":DEFAULT_LIMITS.depth
     }]})
 }
 

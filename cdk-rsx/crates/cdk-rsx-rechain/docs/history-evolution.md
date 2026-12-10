@@ -20,7 +20,7 @@ Give each public action a stable kind ID. Store a bounded envelope containing
 that ID and the original payload bytes. Use it as the chain's action type,
 or encode it with `block::encode` in a custom record hook. Encode and decode
 a known kind's DTO with
-`cdk_rsx::wire::evolve::{encode_payload, decode_payload}` and IC Wire 0.37.1.
+`cdk_rsx::wire::evolve::{encode_payload, decode_payload}` and IC Wire 0.34.0.
 Use the Wire derive from V1 for kinds that will gain fields. Add optional
 fields with fresh `#[wire(id = N)]` tags, and keep each published tag's meaning
 and type. Treat the configured byte and visitor allowances of supported

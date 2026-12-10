@@ -189,13 +189,23 @@ fn wire_admits_500_real_2048_byte_records_with_exact_node_bounds() {
     for row in &mut source.records {
         row.aad = vec![255; 33].into();
     }
-    let encoded = wire::encode(&(source.clone(),), RECORD_REQUEST).unwrap();
+    // Two producer passes include the original tuple values and two
+    // additional visits per pass for the sparse envelope.
+    let producer = Limits {
+        nodes: 2 * RECORD_REQUEST.nodes + 16,
+        ..RECORD_REQUEST
+    };
+    let too_small = Limits {
+        nodes: producer.nodes - 1,
+        ..producer
+    };
+    assert_eq!(
+        wire::encode(&(source.clone(),), too_small),
+        Err(wire::Error::Limit(wire::LimitKind::Nodes))
+    );
+    let encoded = wire::encode(&(source.clone(),), producer).unwrap();
     assert!(encoded.len() < MAX_WIRE_BYTES);
     assert!(encoded.len() > 1_000_000);
-    assert_eq!(
-        wire::encode(&(source.clone(),), Limits::new(encoded.len() - 1)),
-        Err(wire::Error::Limit(wire::LimitKind::Bytes))
-    );
     let (decoded,): (RecordRequest,) = wire::decode(&encoded, RECORD_REQUEST).unwrap();
     assert_eq!(decoded.records.len(), 500);
     assert_eq!(decoded.records[499].body.len(), 2048);
@@ -227,11 +237,21 @@ fn wire_admits_500_real_2048_byte_records_with_exact_node_bounds() {
     assert_eq!(decoded.outputs[499].body.len(), 2048);
 
     let packed = pack(source);
-    let encoded = wire::encode(&(packed.clone(),), PACKED_REQUEST).unwrap();
+    let producer = Limits {
+        nodes: 2 * PACKED_REQUEST.nodes + 16,
+        ..PACKED_REQUEST
+    };
     assert_eq!(
-        wire::encode(&(packed,), Limits::new(encoded.len() - 1)),
-        Err(wire::Error::Limit(wire::LimitKind::Bytes))
+        wire::encode(
+            &(packed.clone(),),
+            Limits {
+                nodes: producer.nodes - 1,
+                ..producer
+            }
+        ),
+        Err(wire::Error::Limit(wire::LimitKind::Nodes))
     );
+    let encoded = wire::encode(&(packed,), producer).unwrap();
     let (decoded,): (PackedRequest,) = wire::decode(&encoded, PACKED_REQUEST).unwrap();
     assert_eq!(decoded.body_lengths.len(), 500);
     assert_eq!(decoded.bodies.len(), 500 * 2048);
@@ -240,15 +260,21 @@ fn wire_admits_500_real_2048_byte_records_with_exact_node_bounds() {
 fn bytes_adapter_keeps_postcard_bytes_and_reduces_traversal() {
     let bytebuf = ByteBuf::from(vec![255; 2048]);
     let ordinary = vec![255u8; 2048];
+    let generous = Limits {
+        nodes: 8 * (ordinary.len() + 3),
+        ..RECORD_REQUEST
+    };
     assert_eq!(
-        wire::encode(&bytebuf, RECORD_REQUEST).unwrap(),
-        wire::encode(&ordinary, RECORD_REQUEST).unwrap()
+        wire::encode(&bytebuf, generous).unwrap(),
+        wire::encode(&ordinary, generous).unwrap()
     );
-    let large = vec![255u8; 1_048_576];
-    let large_buf = ByteBuf::from(large.clone());
-    assert!(wire::encode(&large_buf, RECORD_REQUEST).is_ok());
+    let byte_span = Limits {
+        nodes: 8 * 3,
+        ..RECORD_REQUEST
+    };
+    assert!(wire::encode(&bytebuf, byte_span).is_ok());
     assert_eq!(
-        wire::encode(&large, RECORD_REQUEST),
+        wire::encode(&ordinary, byte_span),
         Err(wire::Error::Limit(wire::LimitKind::Nodes))
     );
 }

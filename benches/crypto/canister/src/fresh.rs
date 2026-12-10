@@ -440,12 +440,22 @@ mod tests {
             500
         ];
         let request = (items, u8::MAX, true);
-        let encoded = wire::encode(&request, crate::FRESH_REQUEST).unwrap();
-        assert_eq!(encoded.len(), 98005);
+        // The standalone producer shares its budget across sizing and writing.
+        let producer = Limits {
+            allocation: crate::FRESH_REQUEST.bytes + 16 * (500 * 2498 + 148),
+            nodes: 8 * (500 * 199 + 6),
+            ..crate::FRESH_REQUEST
+        };
         assert_eq!(
-            wire::encode(&request, Limits::new(encoded.len() - 1)),
-            Err(Error::Limit(LimitKind::Bytes))
+            wire::encode(&request, Limits { nodes: producer.nodes - 1, ..producer }),
+            Err(Error::Limit(LimitKind::Nodes))
         );
+        assert_eq!(
+            wire::encode(&request, Limits { allocation: producer.allocation - 1, ..producer }),
+            Err(Error::Limit(LimitKind::Allocation))
+        );
+        let encoded = wire::encode(&request, producer).unwrap();
+        assert_eq!(encoded.len(), 98005);
         let (rows, _, _): (Vec<FreshEcdsaItem>, u8, bool) =
             cdk_rsx::wire::decode(&encoded, crate::FRESH_REQUEST).unwrap();
         assert_eq!(rows.len(), 500);

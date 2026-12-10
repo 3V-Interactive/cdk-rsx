@@ -7,7 +7,12 @@ use cdk_rsx_wire::{
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-const LIMITS: Limits = Limits::new(4096);
+const LIMITS: Limits = Limits {
+    bytes: 4096,
+    allocation: 131_072,
+    nodes: 4096,
+    depth: 64,
+};
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 enum Tree {
     Leaf(String, u128),
@@ -154,29 +159,91 @@ fn framing_malformed_values_and_complete_consumption_still_reject() {
 
 #[test]
 fn every_input_budget_keeps_its_exact_boundary() {
-    let limits = Limits::new(11);
+    let limits = Limits {
+        bytes: 11,
+        allocation: 11 + 3 * size_of::<(u64, &[u8])>() * 8,
+        nodes: 6,
+        depth: 2,
+    };
     let bytes = encode(&u64::MAX, LIMITS).unwrap();
     assert_eq!(decode::<u64>(&bytes, limits), Ok(u64::MAX));
-    assert_eq!(
-        decode::<u64>(&bytes, Limits::new(limits.bytes - 1)),
-        Err(Error::Limit(LimitKind::Bytes))
-    );
+    for (refused, kind) in [
+        (
+            Limits {
+                bytes: limits.bytes - 1,
+                ..limits
+            },
+            LimitKind::Bytes,
+        ),
+        (
+            Limits {
+                allocation: limits.allocation - 1,
+                ..limits
+            },
+            LimitKind::Allocation,
+        ),
+        (
+            Limits {
+                nodes: limits.nodes - 1,
+                ..limits
+            },
+            LimitKind::Nodes,
+        ),
+        (
+            Limits {
+                depth: limits.depth - 1,
+                ..limits
+            },
+            LimitKind::Depth,
+        ),
+    ] {
+        assert_eq!(decode::<u64>(&bytes, refused), Err(Error::Limit(kind)));
+    }
     let text = "x".repeat(128);
     let bytes = encode(&text, LIMITS).unwrap();
-    assert_eq!(
-        decode::<String>(&bytes, Limits::new(1)),
-        Err(Error::Limit(LimitKind::Bytes))
-    );
-    let exact = Limits::new(12);
+    for (refused, kind) in [
+        (Limits { bytes: 1, ..LIMITS }, LimitKind::Bytes),
+        (
+            Limits {
+                allocation: 8,
+                ..LIMITS
+            },
+            LimitKind::Allocation,
+        ),
+        (Limits { nodes: 0, ..LIMITS }, LimitKind::Nodes),
+        (Limits { depth: 0, ..LIMITS }, LimitKind::Depth),
+    ] {
+        assert_eq!(decode::<String>(&bytes, refused), Err(Error::Limit(kind)));
+    }
+    let exact = Limits {
+        bytes: 12,
+        allocation: 12 + 3 * size_of::<((), &[u8])>() * 8,
+        ..LIMITS
+    };
     let frame = encode_request(7, &(), LIMITS).unwrap();
     assert_eq!(decode_request::<()>(7, &frame, exact), Ok(()));
+    let refused = Limits {
+        allocation: exact.allocation - 1,
+        ..exact
+    };
     assert_eq!(
-        decode_request::<()>(8, &frame, exact),
+        decode_request::<()>(7, &frame, refused),
+        Err(Error::Limit(LimitKind::Allocation))
+    );
+    assert_eq!(
+        decode_request::<()>(8, &frame, refused),
         Err(Error::Identity)
     );
     for short in 0..exact.bytes {
         assert_eq!(
-            decode_request::<()>(7, &frame, Limits::new(short)),
+            decode_request::<()>(
+                7,
+                &frame,
+                Limits {
+                    bytes: short,
+                    ..exact
+                }
+            ),
             Err(Error::Limit(LimitKind::Bytes))
         );
         if short < 11 {
@@ -190,25 +257,35 @@ fn every_input_budget_keeps_its_exact_boundary() {
 
 #[test]
 fn huge_zero_sized_sequences_and_nested_values_cannot_bypass_budgets() {
+    let units = encode(&vec![(); 100], LIMITS).unwrap();
+    assert_eq!(
+        decode::<Vec<()>>(
+            &units,
+            Limits {
+                nodes: 16,
+                ..LIMITS
+            }
+        ),
+        Err(Error::Limit(LimitKind::Nodes))
+    );
     let huge = encode(&u64::MAX, LIMITS).unwrap();
     assert!(decode::<Vec<()>>(&huge, LIMITS).is_err());
     assert!(decode::<Vec<u128>>(&huge, LIMITS).is_err());
     assert!(decode::<String>(&huge, LIMITS).is_err());
     let mut tree = Tree::Leaf("leaf".into(), 0);
+    let shallow = Limits {
+        depth: 16,
+        ..LIMITS
+    };
     let mut accepted = 0;
     let mut refused = 0;
-    for _ in 0..40 {
-        match encode(&tree, LIMITS) {
-            Ok(bytes) => match decode::<Tree>(&bytes, LIMITS) {
-                Ok(actual) => {
-                    accepted += 1;
-                    assert_eq!(actual, tree);
-                }
-                Err(error) => {
-                    refused += 1;
-                    assert_eq!(error, Error::Limit(LimitKind::Depth));
-                }
-            },
+    for _ in 0..20 {
+        let bytes = encode(&tree, LIMITS).unwrap();
+        match decode::<Tree>(&bytes, shallow) {
+            Ok(actual) => {
+                accepted += 1;
+                assert_eq!(actual, tree);
+            }
             Err(error) => {
                 refused += 1;
                 assert_eq!(error, Error::Limit(LimitKind::Depth));
@@ -221,14 +298,38 @@ fn huge_zero_sized_sequences_and_nested_values_cannot_bypass_budgets() {
 
 #[test]
 fn borrowing_keeps_input_admission_and_uses_the_borrowed_value_geometry() {
+    // The value's two fields are charged by their seeds and visitors.
     let bytes = [3, b'a', b'b', b'c', 0];
-    let limits = Limits::new(bytes.len());
+    let limits = Limits {
+        bytes: bytes.len(),
+        allocation: bytes.len() + (3 * size_of::<(&str, &[u8])>() + 3) * 8,
+        nodes: 6,
+        depth: 2,
+    };
     let text: &str = decode(&bytes, limits).unwrap();
     assert_eq!(text, "abc");
     assert_eq!(text.as_ptr(), bytes[1..].as_ptr());
     assert_eq!(
-        decode::<&str>(&bytes, Limits::new(bytes.len() - 1)),
-        Err(Error::Limit(LimitKind::Bytes))
+        decode::<&str>(
+            &bytes,
+            Limits {
+                allocation: limits.allocation - 1,
+                ..limits
+            }
+        ),
+        Err(Error::Limit(LimitKind::Allocation))
+    );
+    assert_eq!(
+        decode::<&str>(&bytes, Limits { nodes: 0, ..limits }),
+        Err(Error::Limit(LimitKind::Nodes))
+    );
+    assert_eq!(
+        decode::<&str>(&bytes, Limits { depth: 0, ..limits }),
+        Err(Error::Limit(LimitKind::Depth))
+    );
+    assert_eq!(
+        decode::<String>(&bytes, limits),
+        Err(Error::Limit(LimitKind::Allocation))
     );
     assert_eq!(decode::<&str>(&[1, 255], LIMITS), Err(Error::Malformed));
     assert_eq!(
@@ -261,7 +362,10 @@ fn encoder_visits_twice_and_reuses_successful_storage() {
     expected.push(0);
     assert_eq!(output, expected);
     let durable = output.clone();
-    let small = Limits::new(12);
+    let small = Limits {
+        bytes: 12,
+        ..LIMITS
+    };
     assert_eq!(
         encode_request_into(7, &Counted(&visits, &payload), small, &mut output),
         Err(Error::Limit(LimitKind::Bytes))
@@ -333,15 +437,36 @@ fn slice_output_checks_capacity_before_writing_and_preserves_frames() {
 }
 
 #[test]
-fn encoder_keeps_byte_limits_in_both_passes() {
+fn encoder_keeps_byte_and_traversal_limits_in_both_passes() {
     for length in [0, 1, 63, 64, 65, 127, 128, 255, 1024] {
         let payload = serde_bytes::ByteBuf::from(vec![91; length]);
         let expected = encode(&payload, LIMITS).unwrap();
-        let exact = Limits::new(expected.len());
+        let exact = Limits {
+            bytes: expected.len(),
+            allocation: expected.len()
+                + (8 * size_of::<(&serde_bytes::ByteBuf, &[u8])>() + 2 * length) * 8,
+            ..LIMITS
+        };
         assert_eq!(encode(&payload, exact).unwrap(), expected);
-        assert_eq!(
-            encode(&payload, Limits::new(exact.bytes - 1)),
-            Err(Error::Limit(LimitKind::Bytes))
-        );
+        for (refused, kind) in [
+            (
+                Limits {
+                    bytes: exact.bytes - 1,
+                    ..exact
+                },
+                LimitKind::Bytes,
+            ),
+            (Limits { nodes: 0, ..exact }, LimitKind::Nodes),
+            (Limits { depth: 0, ..exact }, LimitKind::Depth),
+            (
+                Limits {
+                    allocation: exact.allocation - 1,
+                    ..exact
+                },
+                LimitKind::Allocation,
+            ),
+        ] {
+            assert_eq!(encode(&payload, refused), Err(Error::Limit(kind)));
+        }
     }
 }

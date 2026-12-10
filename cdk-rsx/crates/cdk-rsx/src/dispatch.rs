@@ -28,7 +28,12 @@ pub struct DispatchStatus {
 }
 
 #[doc(hidden)]
-pub const __LIMITS: crate::wire::Limits = crate::wire::Limits::new(64);
+pub const __LIMITS: crate::wire::Limits = crate::wire::Limits {
+    bytes: 64,
+    allocation: 8 * 1024,
+    nodes: 32,
+    depth: 8,
+};
 
 /// Register Reactor's IC controller resume notification.
 #[doc(hidden)]

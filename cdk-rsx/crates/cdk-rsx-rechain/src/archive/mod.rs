@@ -73,7 +73,12 @@ pub struct Acknowledgement {
     pub full: bool,
 }
 pub type AppendResponse = core::result::Result<Acknowledgement, Error>;
-pub const ACK_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(1024);
+pub const ACK_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 1024,
+    allocation: 32_768,
+    nodes: 512,
+    depth: 16,
+};
 const TRANSFER_BYTES: u64 = 1_450_000;
 
 pub(crate) fn validate_configs(configs: &[ChainReadConfig]) -> Result<Vec<(u8, Vec<u8>)>> {
@@ -231,7 +236,7 @@ impl<A: Access> View<'_, A> {
                     .map_err(|_| {
                     StorageError::InvalidInput("archive read view exceeds Wire limits")
                 })? as u64;
-                if blocks.len() == crate::MAX_BLOCKS_PER_REPLY || bytes + cost > TRANSFER_BYTES {
+                if blocks.len() == 1000 || bytes + cost > TRANSFER_BYTES {
                     break 'requests;
                 }
                 blocks.push(item);
