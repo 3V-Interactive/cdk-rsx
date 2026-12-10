@@ -42,8 +42,7 @@ export function wireHeaderEncoder(schema, types, createPayloadCodec) {
     codec = createPayloadCodec({schema: envelope, bytes: 16_384}, types);
   } catch (error) {
     if (error?.code !== 'value') throw error;
-    codec = createPayloadCodec({schema: envelope,
-      limits: {bytes: 16_384, allocation: 262_144, nodes: 1_024, depth: 32}}, types);
+    codec = createPayloadCodec({schema: envelope, bytes: 16_384, nodes: 1_024, depth: 32}, types);
   }
   return value => {
     const {context} = value, {contract} = context;
