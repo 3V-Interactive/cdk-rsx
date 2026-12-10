@@ -21,7 +21,7 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const keep = {skip_pre_upgrade: [], wasm_memory_persistence: [{keep: null}]};
 const statusRequest = IDL.Record({canister_id: IDL.Principal});
 const statusResponse = IDL.Record({module_hash: IDL.Opt(IDL.Vec(IDL.Nat8))});
-let directory, child, closed;
+let directory, pocketIcDirectory, child, closed;
 
 async function check(record) {
   const hash = createHash('sha256');
@@ -54,8 +54,21 @@ async function loadImage(path, source) {
     wasmSha256: source.files.wasm.sha256};
 }
 
-async function startPocketIc(binary, portFile) {
-  const env = {...process.env, TMPDIR: directory, TMP: directory, TEMP: directory};
+async function makePocketIcDirectory(fallback) {
+  if (process.platform === 'win32') return fallback;
+  // PocketIC binds nested Unix sockets. Keep that state short even if the
+  // caller puts the artifact copies under a deeply nested TMPDIR.
+  try {
+    return await mkdtemp('/tmp/rsx-pic-');
+  } catch (error) {
+    if (['ENOENT', 'EACCES', 'EPERM', 'EROFS'].includes(error.code)) return fallback;
+    throw error;
+  }
+}
+
+async function startPocketIc(binary, stateDirectory) {
+  const portFile = join(stateDirectory, 'port');
+  const env = {...process.env, TMPDIR: stateDirectory, TMP: stateDirectory, TEMP: stateDirectory};
   delete env.LD_LIBRARY_PATH;
   if (process.env.POCKET_IC_LIBRARY_PATH !== undefined) {
     env.LD_LIBRARY_PATH = process.env.POCKET_IC_LIBRARY_PATH;
@@ -114,7 +127,8 @@ try {
   directory = await mkdtemp(join(tmpdir(), fresh ? 'rsx-test-' : 'rsx-keep-'));
   const baseline = await loadImage(join(directory, 'baseline'), input.baseline);
   const candidates = await Promise.all((input.steps ?? []).map(({image}, index) => loadImage(join(directory, `candidate-${index}`), image)));
-  const pic = await startPocketIc(input.binary.path, join(directory, 'port'));
+  pocketIcDirectory = await makePocketIcDirectory(directory);
+  const pic = await startPocketIc(input.binary.path, pocketIcDirectory);
   const sender = Principal.selfAuthenticating(Uint8Array.of(1));
   const canisterId = await pic.createCanister({sender, controllers: [sender], cycles: 100_000_000_000_000n});
   const callAs = (actor, image, name, ...args) => {
@@ -169,7 +183,8 @@ try {
       const force = setTimeout(() => child.kill('SIGKILL'), 2_000);
       try { await closed; } finally { clearTimeout(force); }
     }
-    if (directory) await rm(directory, {recursive: true, force: true});
+    const scratch = new Set([directory, pocketIcDirectory].filter(Boolean));
+    await Promise.all([...scratch].map(path => rm(path, {recursive: true, force: true})));
     if (!('error' in report)) report.status = 'PASS';
   } catch (error) {
     report.cleanupError = String(error?.stack ?? error);
