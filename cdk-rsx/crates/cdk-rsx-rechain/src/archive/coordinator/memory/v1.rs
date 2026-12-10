@@ -45,12 +45,6 @@ impl PendingSlot {
             Self::Pending(value) => Some(value),
         }
     }
-    pub(in crate::archive::coordinator) fn take(&mut self) -> Option<Pending> {
-        match std::mem::replace(self, Self::Empty) {
-            Self::Empty => None,
-            Self::Pending(value) => Some(value),
-        }
-    }
 }
 #[repr(C)]
 #[derive(NyxusData)]

@@ -1,5 +1,9 @@
-use crate::lifecycle::{Reclaimable, ReclaimableKey as _};
-use crate::method_registry::{MethodId, MethodRegistry};
+#[cfg(not(target_family = "wasm"))]
+use crate::lifecycle::Reclaimable;
+use crate::lifecycle::ReclaimableKey as _;
+use crate::method_registry::MethodId;
+#[cfg(not(target_family = "wasm"))]
+use crate::method_registry::MethodRegistry;
 use std::{
     collections::VecDeque,
     future::Future,
@@ -9,7 +13,9 @@ use std::{
     task::{Context, Poll, Wake, Waker},
 };
 
-use slotmap::{SlotMap, new_key_type};
+#[cfg(not(target_family = "wasm"))]
+use slotmap::SlotMap;
+use slotmap::new_key_type;
 use smallvec::SmallVec;
 #[cfg(not(target_family = "wasm"))]
 use std::cell::Cell;

@@ -90,6 +90,23 @@ directly with the context and borrowed stage value. Both return
 `Known<Output, Error>`. Choose the JSON form that matches your implementation.
 [Installed local handler](../../../../tests/canisters/rrt-pending-local-probe/src/flow/flow.takt.json)
 
+For a `Remote` node, declarative `"Call"` recipes (`Call.Request` and
+`Call.Reply`) receive only the stage value or peer reply, not `&Context`. When
+an outbound request must include Takt's deterministic operation key
+(`context.key`), attempt number, or clock (`context.now`), use `"Operation"`
+with a `RemoteOperation` implementation instead of `"Call"`.
+
+`Catch` routes only typed application errors (`Failure::App(Error)`).
+`Failure::Timeout` and `Failure::Unknown` represent uncertain remote or local
+effects and intentionally never enter `Catch`: configure `Retry` for retryable
+uncertain outcomes and `OnExhausted` (`"Pause"` or `"Fail"`) for what happens
+after retries are exhausted.
+
+The generated `settings(settings)` helper applies `Storage.MaxDataBytes` and
+`Storage.MaxErrorBytes` and preserves the caller's `settings.trace_events`
+unless `"Tracing"` is set explicitly in the JSON (`true` ensures at least 128
+events; `false` forces 0).
+
 Give each parallel branch its own states and terminal paths. A branch can
 contain a nested `Parallel`, whose branches have their own states. Reuse Rules
 and Operations when branches need the same behavior. The generator rejects a

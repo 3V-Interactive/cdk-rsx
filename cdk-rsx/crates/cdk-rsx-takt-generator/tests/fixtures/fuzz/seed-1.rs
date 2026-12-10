@@ -278,4 +278,4 @@ fn read1(&self, value: &<Progress as B::__takt_Progress::Stage>::Payload) -> <Pr
 fn read3(&self, value: &<Progress as B::__takt_Progress::Stage>::Payload) -> <Progress as B::__takt_Progress::Stage>::Payload;
 fn remote(&self, context: flow::Context, value: <Progress as B::__takt_Progress::Stage>::Payload) -> impl std::future::Future<Output=flow::Reply<<Progress as B::__takt_Progress::Stage>::Payload,Error>>+'static;
 }
-pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 16384; settings.max_error_bytes = 1024; settings.trace_events = 128; settings }
+pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 16384; settings.max_error_bytes = 1024; settings.trace_events = settings.trace_events.max(128); settings }

@@ -32,7 +32,7 @@
     },
     "Tracing": {
       "type": "boolean",
-      "description": "Enable bounded debugging history for newly admitted executions. Defaults to false; current state remains inspectable without tracing."
+      "description": "Enable bounded debugging history for newly admitted executions. Explicit true ensures at least 128 trace events; explicit false forces 0; omitting Tracing preserves the caller's Settings.trace_events (which defaults to 0). Current state remains inspectable without tracing."
     },
     "Modules": {
       "type": "object",
@@ -1124,7 +1124,7 @@
       ]
     },
     "nativeCallRecipe": {
-      "description": "One generated remote call with exact method argument/reply types. Request builds a typed RemotePlan; Reply interprets the concrete participant reply. The exact plan, destination and arguments persist before sending.",
+      "description": "One generated remote call with exact method argument/reply types. Request builds a typed RemotePlan from &Input; Reply interprets the concrete participant reply. Neither receives &Context — use a RemoteOperation via Operation when the outbound request needs context.key or attempt metadata. The exact plan, destination and arguments persist before sending.",
       "type": "object",
       "properties": {
         "Interface": {
@@ -1165,7 +1165,7 @@
       "additionalProperties": false
     },
     "reactorCallRecipe": {
-      "description": "One typed Reactor request or preflight Reply. The shared Reactor retains the exact request bytes and durable response address.",
+      "description": "One typed Reactor request or preflight Reply. Request builds a typed RemotePlan from &Input without &Context; use a RemoteOperation via Operation when the outbound request needs context.key. The shared Reactor retains the exact request bytes and durable response address.",
       "type": "object",
       "properties": {
         "Reactor": {"$ref": "#/$defs/symbol"},

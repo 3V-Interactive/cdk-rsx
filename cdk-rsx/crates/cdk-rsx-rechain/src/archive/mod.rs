@@ -231,7 +231,7 @@ impl<A: Access> View<'_, A> {
                     .map_err(|_| {
                     StorageError::InvalidInput("archive read view exceeds Wire limits")
                 })? as u64;
-                if blocks.len() == 1000 || bytes + cost > TRANSFER_BYTES {
+                if blocks.len() == crate::MAX_BLOCKS_PER_REPLY || bytes + cost > TRANSFER_BYTES {
                     break 'requests;
                 }
                 blocks.push(item);

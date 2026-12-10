@@ -66,8 +66,11 @@ pub(crate) enum Example {
 
 #[derive(Clone, Copy, ValueEnum)]
 pub(crate) enum Agent {
+    /// Codex agent layout (`.agents`).
     Codex,
+    /// Claude Code agent layout (`.claude`).
     Claude,
+    /// Neon / Antigravity / Gemini agent layout (`.agents`; aliases: `antigravity`, `gemini`).
     #[value(alias = "antigravity", alias = "gemini")]
     Neon,
 }

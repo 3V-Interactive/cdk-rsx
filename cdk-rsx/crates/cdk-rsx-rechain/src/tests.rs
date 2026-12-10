@@ -320,7 +320,50 @@ fn wire_ranges_bound_overflow_and_reply_count() {
         )
         .unwrap()
         .unwrap();
-    assert_eq!(reply.blocks.len(), 1000);
+    assert_eq!(reply.blocks.len(), MAX_BLOCKS_PER_REPLY);
+    let wire_reply = r
+        .wire_get_blocks(
+            &[wire::TransactionRange {
+                start: 0u8.into(),
+                length: 1002u16.into(),
+            }],
+            None,
+        )
+        .unwrap()
+        .unwrap();
+    assert_eq!(wire_reply.blocks.len(), MAX_BLOCKS_PER_REPLY);
+    let encoded = cdk_rsx_wire::encode(&(wire_reply,), cdk_rsx::wire::LARGE_PAYLOAD_LIMITS)
+        .expect("full-page wire_get_blocks reply must fit within IC Wire node and byte limits");
+    let (decoded,): (wire::GetBlocksResult,) =
+        cdk_rsx_wire::decode(&encoded, cdk_rsx::wire::LARGE_PAYLOAD_LIMITS)
+            .expect("full-page wire_get_blocks reply must decode cleanly");
+    assert_eq!(decoded.blocks.len(), MAX_BLOCKS_PER_REPLY);
+    let originals = r
+        .actor
+        .read(|cx, _| {
+            Ok(r.service
+                .view(cx)
+                .original_blocks(
+                    0,
+                    &[TransactionRange {
+                        start: 0,
+                        length: u64::MAX,
+                    }],
+                )
+                .unwrap()
+                .unwrap())
+        })
+        .unwrap();
+    assert_eq!(originals.blocks.len(), MAX_BLOCKS_PER_REPLY);
+    let append_request = crate::archive::AppendRequest {
+        chain: 0,
+        start: 0,
+        blocks: originals.blocks.into_iter().map(|b| b.block).collect(),
+    };
+    let encoded_append =
+        cdk_rsx_wire::encode(&(&append_request,), cdk_rsx_reactor::wire::PAYLOAD_LIMITS)
+            .expect("full-page AppendRequest must fit within Reactor Wire limits");
+    assert!(!encoded_append.is_empty());
     let reply = r
         .wire_get_blocks(
             &[wire::TransactionRange {

@@ -11,6 +11,92 @@ pub const UPSTREAM_RUNTIME: &str = ic_wire::typescript::RUNTIME;
 
 const WORK: usize = 65536;
 
+const RESERVED_IDENTIFIERS: &[&str] = &[
+    "as",
+    "break",
+    "case",
+    "catch",
+    "class",
+    "const",
+    "continue",
+    "debugger",
+    "default",
+    "delete",
+    "do",
+    "else",
+    "enum",
+    "export",
+    "extends",
+    "false",
+    "finally",
+    "for",
+    "function",
+    "if",
+    "import",
+    "in",
+    "instanceof",
+    "new",
+    "null",
+    "return",
+    "super",
+    "switch",
+    "this",
+    "throw",
+    "true",
+    "try",
+    "typeof",
+    "var",
+    "void",
+    "while",
+    "with",
+    "implements",
+    "interface",
+    "let",
+    "package",
+    "private",
+    "protected",
+    "public",
+    "static",
+    "yield",
+    "await",
+    "any",
+    "boolean",
+    "bigint",
+    "never",
+    "number",
+    "object",
+    "string",
+    "symbol",
+    "undefined",
+    "unknown",
+    "eval",
+    "arguments",
+    "globalThis",
+];
+
+/// Validate an exported Wire method name for generated JavaScript/TypeScript clients.
+///
+/// Mirrors the identifier rules enforced by `ic-wire` plus the `globalThis`
+/// binding guard, returning a diagnostic that identifies the offending method.
+pub fn validate_method_name(name: &str) -> Result<(), String> {
+    if name.is_empty()
+        || !name
+            .bytes()
+            .enumerate()
+            .all(|(i, b)| b.is_ascii_alphabetic() || b == b'_' || (i > 0 && b.is_ascii_digit()))
+    {
+        return Err(format!(
+            "method '{name}' is not a valid JavaScript/TypeScript identifier; rename the exported method"
+        ));
+    }
+    if RESERVED_IDENTIFIERS.contains(&name) {
+        return Err(format!(
+            "method '{name}' is a reserved JavaScript/TypeScript identifier; rename the exported method"
+        ));
+    }
+    Ok(())
+}
+
 fn text<'a>(value: &'a Value, key: &str) -> Result<&'a str, GenerationError> {
     value[key].as_str().ok_or(GenerationError::Schema)
 }

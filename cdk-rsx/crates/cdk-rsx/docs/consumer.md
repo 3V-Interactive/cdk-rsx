@@ -83,10 +83,26 @@ and assertions in `seed`, and export `args(context)` if your constructor takes
 a non-unit value. Choose a fresh report path for each run. To exercise retained
 state after an upgrade, use the [KEEP rehearsal](#rehearse-locally-with-an-app-scenario).
 
-When writing your own test, use the generated constructor codec even for a
-unit constructor. A constructor taking a Rust `(u64, u32)` tuple has one
-argument slot, so a client can encode it with `constructor.encode([[1n, 23]])`.
-For a unit constructor, use `constructor.encode([null])`.
+When writing your own test, encode constructor arguments with a Wire
+constructor codec even for a unit constructor. Generated `.wire.ts` files
+export method codecs only; `cdk-rsx test` scenarios receive a ready-made
+`context.image.constructor` codec, while standalone scripts build one from
+`.wire.json` and `.wire.runtime.mjs`:
+
+```js
+import { readFileSync } from 'node:fs';
+import { createPayloadCodec } from './artifacts/counter-app.wire.runtime.mjs';
+
+const descriptor = JSON.parse(readFileSync('./artifacts/counter-app.wire.json', 'utf8'));
+const init = createPayloadCodec(
+  { schema: descriptor.constructor.request, bytes: descriptor.constructor.requestBytes },
+  descriptor.types,
+);
+const arg = init.encode([null]);
+```
+
+A constructor taking a Rust `(u64, u32)` tuple has one argument slot, so encode
+it with `init.encode([[1n, 23]])`. For a unit constructor, use `init.encode([null])`.
 [Wire client value shapes](../../cdk-rsx-wire/docs/guide.md#calls-clients-and-artifacts)
 
 For an install or upgrade on ICP, use the [ICP CLI deployment guide](deployment.md).

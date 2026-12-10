@@ -164,4 +164,4 @@ fn submit(&self, action: M::Request) -> flow::Result<Result<u64,Self::DispatchEr
 type OperationTransform<'a>: flow::TransformOperation<Progress,Input=<Progress as M::__takt_Progress::Request>::Payload,Output=<Progress as M::__takt_Progress::Result>::Payload> where Self:'a;
 fn transform(&self)->Self::OperationTransform<'_>;
 }
-pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 16384; settings.max_error_bytes = 1024; settings.trace_events = 0; settings }
+pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 16384; settings.max_error_bytes = 1024; settings }

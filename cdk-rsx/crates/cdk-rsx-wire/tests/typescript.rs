@@ -175,3 +175,29 @@ fn own_property_aliases_and_runtime_sources_use_the_upstream_boundary() {
     assert!(typescript::RUNTIME.contains("from './wire-codec.mjs'"));
     assert!(typescript::UPSTREAM_RUNTIME.contains("export function createPayloadCodec"));
 }
+
+#[test]
+fn validate_method_name_reports_reserved_and_invalid_identifiers() {
+    assert!(typescript::validate_method_name("get_items").is_ok());
+    assert!(typescript::validate_method_name("remove_item").is_ok());
+
+    let reserved = typescript::validate_method_name("delete").unwrap_err();
+    assert!(reserved.contains("delete"));
+    assert!(reserved.contains("reserved JavaScript/TypeScript identifier"));
+
+    let global = typescript::validate_method_name("globalThis").unwrap_err();
+    assert!(global.contains("globalThis"));
+    assert!(global.contains("reserved"));
+
+    let invalid = typescript::validate_method_name("bad-name").unwrap_err();
+    assert!(invalid.contains("bad-name"));
+    assert!(invalid.contains("not a valid JavaScript/TypeScript identifier"));
+}
+
+#[test]
+fn sdk_runtime_avoids_non_erasable_parameter_properties() {
+    assert!(!typescript::RUNTIME.contains("constructor(public "));
+    assert!(!typescript::RUNTIME.contains("constructor(readonly "));
+    assert!(!typescript::RUNTIME.contains("constructor(private "));
+    assert!(!typescript::RUNTIME.contains("constructor(protected "));
+}

@@ -199,9 +199,8 @@ rejecting trailing bytes in scalar-only record opens.
 ## Owned reads and persistent destinations
 
 `BytesView::read_in(allocator)` copies a complete selected byte field into a
-buffer owned by the chosen allocator. With the pinned compiler, enable
-`#![feature(allocator_ext)]` in the consuming crate. Ordinary computation can
-use `body.read_in(std::alloc::Global)?`; the returned Vec does not borrow the
+buffer owned by the chosen allocator. Ordinary computation can use
+`body.read_in(std::alloc::Global)?`; the returned Vec does not borrow the
 request and can outlive its scope.
 
 For a Nyxus owner, select its allocator before the copy and adopt that exact

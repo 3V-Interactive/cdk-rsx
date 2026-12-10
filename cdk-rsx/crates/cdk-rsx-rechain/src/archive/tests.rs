@@ -1128,3 +1128,96 @@ fn coordinator_and_archive_queries_reject_excess_ranges_consistently() {
         })
         .unwrap();
 }
+
+#[test]
+fn archive_full_page_fits_wire_limits() {
+    let total = (crate::MAX_BLOCKS_PER_REPLY + 20) as u64;
+    let h = Harness::new(capacity(total));
+    let mut start = 0u64;
+    while start < total {
+        let batch = (total - start).min(5);
+        h.actor
+            .with(|cx, _| {
+                for offset in 0..batch {
+                    let index = start + offset;
+                    assert_eq!(
+                        h.history
+                            .view(cx)
+                            .dispatch::<Business, _>(&index, &(), index, |_, _| Ok(()))
+                            .unwrap(),
+                        Ok(index)
+                    );
+                }
+                Ok(())
+            })
+            .unwrap();
+        let blocks = h
+            .actor
+            .read(|cx, _| {
+                Ok(h.history
+                    .view(cx)
+                    .original_blocks(
+                        0,
+                        &[TransactionRange {
+                            start,
+                            length: batch,
+                        }],
+                    )
+                    .unwrap()
+                    .unwrap()
+                    .blocks
+                    .into_iter()
+                    .map(|b| b.block)
+                    .collect::<Vec<_>>())
+            })
+            .unwrap();
+        h.actor
+            .with(|cx, _| {
+                let appended = h
+                    .archive
+                    .view(cx)
+                    .append(
+                        source(),
+                        AppendRequest {
+                            chain: 0,
+                            start,
+                            blocks,
+                        },
+                    )
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(appended.accepted, batch as u32);
+                h.history
+                    .view(cx)
+                    .release_archived_prefix(0, start, batch, appended.last_hash)
+                    .unwrap();
+                Ok(())
+            })
+            .unwrap();
+        start += batch;
+    }
+    let reply = h
+        .actor
+        .read(|cx, _| {
+            Ok(h.archive
+                .view(cx)
+                .get_blocks(
+                    &[wire::TransactionRange {
+                        start: 0u8.into(),
+                        length: total.into(),
+                    }],
+                    0,
+                    &context(),
+                )
+                .unwrap()
+                .unwrap())
+        })
+        .unwrap();
+    assert_eq!(reply.blocks.len(), crate::MAX_BLOCKS_PER_REPLY);
+    let encoded = cdk_rsx_wire::encode(&(reply,), cdk_rsx::wire::LARGE_PAYLOAD_LIMITS)
+        .expect("full-page archive get_blocks reply must fit within IC Wire limits");
+    let (decoded,): (wire::GetBlocksResult,) =
+        cdk_rsx_wire::decode(&encoded, cdk_rsx::wire::LARGE_PAYLOAD_LIMITS)
+            .expect("full-page archive get_blocks reply must decode cleanly");
+    assert_eq!(decoded.blocks.len(), crate::MAX_BLOCKS_PER_REPLY);
+}

@@ -7,7 +7,6 @@
 //! consumers must use the same compiled positional contract; no schema identity
 //! or framing bytes are transmitted.
 #![no_std]
-#![feature(allocator_ext)]
 #![deny(unsafe_op_in_unsafe_fn)]
 #![doc = include_str!("../SCOPE.md")]
 

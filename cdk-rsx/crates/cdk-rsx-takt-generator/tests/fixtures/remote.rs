@@ -114,4 +114,4 @@ let _:flow::Backoff=flow::Backoff { interval_millis:1,multiplier:2,max_delay_mil
 type OperationSend<'a>: flow::RemoteOperation<Progress,Error,Input=<Progress as M::__takt_Progress::Request>::Payload,Output=<Progress as M::__takt_Progress::Result>::Payload> where Self:'a;
 fn send(&self)->Self::OperationSend<'_>;
 }
-pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 16384; settings.max_error_bytes = 1024; settings.trace_events = 0; settings }
+pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 16384; settings.max_error_bytes = 1024; settings }

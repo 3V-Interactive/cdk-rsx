@@ -122,7 +122,14 @@ function lowered(root: Node, found: WeakMap<object, Node>, references: Set<strin
 }
 
 class ProjectionBudget {
-  constructor(public nodes: number, readonly depth: number, public bytes: number) {}
+  nodes: number;
+  readonly depth: number;
+  bytes: number;
+  constructor(nodes: number, depth: number, bytes: number) {
+    this.nodes = nodes;
+    this.depth = depth;
+    this.bytes = bytes;
+  }
   visit(depth: number) {if (--this.nodes < 0 || depth > this.depth) fail('limit');}
   charge(bytes: number) {if (bytes > this.bytes) fail('limit'); this.bytes -= bytes;}
 }

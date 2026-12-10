@@ -39,21 +39,16 @@ impl DisposingKey {
         // SAFETY: read-only inspection of Store's private disposal flag.
         unsafe { cdk_rsx_executor::__with_store_controls(|_, disposing| disposing.get()) }
     }
-    fn set(&self, value: bool) {
-        // SAFETY: only Disposing's existing guard restores this flag.
-        unsafe { cdk_rsx_executor::__with_store_controls(|_, disposing| disposing.set(value)) }
-    }
-    fn replace(&self, value: bool) -> bool {
-        // SAFETY: only Disposing's existing guard enters disposal.
-        unsafe { cdk_rsx_executor::__with_store_controls(|_, disposing| disposing.replace(value)) }
-    }
 }
+#[cfg(not(target_family = "wasm"))]
 pub(crate) struct Disposing(bool);
+#[cfg(not(target_family = "wasm"))]
 impl Disposing {
     pub(crate) fn enter() -> Self {
         Self(DISPOSING.replace(true))
     }
 }
+#[cfg(not(target_family = "wasm"))]
 impl Drop for Disposing {
     fn drop(&mut self) {
         DISPOSING.set(self.0);

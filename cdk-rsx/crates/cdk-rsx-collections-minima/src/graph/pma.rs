@@ -939,7 +939,6 @@ impl GraphRead for PackedGraph {
             return Ok(NeighborPage::default());
         }
         let mut page = NeighborPage::default();
-        let mut node = found.node;
         let mut begin = found.slot + usize::from(exclusive && found.previous.is_some());
         let mut hops = 0;
         loop {
@@ -961,7 +960,7 @@ impl GraphRead for PackedGraph {
                 };
                 page.written += 1;
             }
-            node = u64_at(bytes, 8);
+            let node = u64_at(bytes, 8);
             if node == NONE {
                 return Ok(page);
             }

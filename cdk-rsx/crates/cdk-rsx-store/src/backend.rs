@@ -225,7 +225,10 @@ impl Store {
     }
     pub(crate) fn conversion_guard(&self) -> ConversionGuard<'_> {
         ConversionGuard {
+            #[cfg(not(target_family = "wasm"))]
             store: self,
+            #[cfg(target_family = "wasm")]
+            _store: std::marker::PhantomData,
             committed: false,
         }
     }
@@ -493,7 +496,10 @@ impl Store {
 }
 
 pub(crate) struct ConversionGuard<'a> {
+    #[cfg(not(target_family = "wasm"))]
     store: &'a Store,
+    #[cfg(target_family = "wasm")]
+    _store: std::marker::PhantomData<&'a Store>,
     pub committed: bool,
 }
 impl Drop for ConversionGuard<'_> {

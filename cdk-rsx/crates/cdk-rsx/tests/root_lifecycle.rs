@@ -107,3 +107,37 @@ fn explicit_hooks_and_complete_generated_inventory_are_enforced() {
     __cdk_rsx_clear_transient_0();
     cdk_rsx::transient::assert_registered_drained();
 }
+
+#[cdk_rsx::service]
+struct LeafService {
+    value: u64,
+}
+
+impl LeafServiceView<'_, cdk_rsx_store::ReadScope<'_>> {
+    fn value(&self) -> u64 {
+        self.service.value
+    }
+}
+
+#[cdk_rsx::service(actor = actor, error = DomainError)]
+struct CfgApp {
+    actor: Actor<memory::Memory>,
+    #[cfg(all())]
+    #[service]
+    active_leaf: Rc<LeafService>,
+    #[cfg(any())]
+    #[service]
+    disabled_leaf: Rc<NonExistentService>,
+    #[cfg(any())]
+    disabled_flag: NonExistentType,
+}
+
+#[test]
+fn service_respects_cfg_on_projected_and_plain_fields() {
+    let store = Store::default();
+    let actor = store
+        .install(&memory::KEY, |scope| scope.create(&memory::KEY, ()))
+        .unwrap();
+    let app = CfgApp::new(actor, Rc::new(LeafService::new(42)));
+    assert_eq!(app.read(|view| Ok(view.active_leaf().value())), Ok(42));
+}
