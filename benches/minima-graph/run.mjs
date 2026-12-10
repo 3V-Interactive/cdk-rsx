@@ -18,7 +18,7 @@ function checkInterface(iface) {
   const names=['noop','reset','freeze','mutate','status','grow','lookup','neighbors','scan','bfs_start','bfs_step','intersection'];
   const applicationMethods=iface.methods.filter(m=>m.name!=='set_dispatch_paused');
   assert.deepEqual(applicationMethods.map(x=>x.name).sort(),names.sort());
-  for(const m of applicationMethods) {assert.equal(m.mode,m.name==='status'?'query':'update');assert.ok(m.requestBytes<=2097152);assert.ok(m.responseBytes<=32768);}
+  for(const m of applicationMethods) {assert.equal(m.mode,m.name==='status'?'query':'update');const reqBytes=m.requestBytes??m.requestLimits?.bytes,resBytes=m.responseBytes??m.responseLimits?.bytes;assert.ok(reqBytes<=2097152);assert.ok(resBytes<=32768);}
 }
 async function sourceReceipt() {
  const names=['run.mjs','artifacts.mjs','artifacts.test.mjs','oracles.mjs','oracles.test.mjs','arguments.test.mjs','compare.mjs','compare.test.mjs','wire-options.test.mjs','fixtures/wire.json','fixtures/wire-source.json','measurement.mjs','README.md','../minima-papers/profile.mjs','../minima/measurement.mjs','../minima/run.mjs','../minima/pic-http.mjs','../../tests/pocketic/wire-client.mjs','../../tests/pocketic/wire-runtime.mjs','../../tests/pocketic/verify-build.mjs','../../tests/pocketic/binary.mjs','../nyxus-graph/artifacts.mjs','../../tests/pocketic/package-lock.json'];
