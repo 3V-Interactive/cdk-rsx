@@ -9,12 +9,12 @@ rust-version.workspace = true
 license-file.workspace = true
 
 [dependencies]
-cdk-rsx-source-policy = { version = "=0.1.2", path = "../cdk-rsx-source-policy" }
-cdk-rsx-engine-nyxus = { version = "=0.1.2", path = "../cdk-rsx-engine-nyxus" }
-cdk-rsx-engine-hylix = { version = "=0.1.2", path = "../cdk-rsx-engine-hylix" }
-cdk-rsx-memory-abi = { version = "=0.1.2", path = "../cdk-rsx-memory-abi" }
-cdk-rsx-platform = { version = "=0.1.2", path = "../cdk-rsx-platform" }
-cdk-rsx-store-derive = { version = "=0.1.2", path = "../cdk-rsx-store-derive" }
+cdk-rsx-source-policy = { version = "=0.1.3", path = "../cdk-rsx-source-policy" }
+cdk-rsx-engine-nyxus = { version = "=0.1.3", path = "../cdk-rsx-engine-nyxus" }
+cdk-rsx-engine-hylix = { version = "=0.1.3", path = "../cdk-rsx-engine-hylix" }
+cdk-rsx-memory-abi = { version = "=0.1.3", path = "../cdk-rsx-memory-abi" }
+cdk-rsx-platform = { version = "=0.1.3", path = "../cdk-rsx-platform" }
+cdk-rsx-store-derive = { version = "=0.1.3", path = "../cdk-rsx-store-derive" }
 
 [target.'cfg(target_family = "wasm")'.dependencies]
-cdk-rsx-executor = { version = "=0.1.2", path = "../cdk-rsx-executor" }
+cdk-rsx-executor = { version = "=0.1.3", path = "../cdk-rsx-executor" }

@@ -4,12 +4,7 @@ use cdk_rsx_dcid::{
 };
 use serde_json::Value;
 
-const LIMITS: cdk_rsx_wire::Limits = cdk_rsx_wire::Limits {
-    bytes: 1024 * 1024,
-    allocation: 2 * 1024 * 1024,
-    nodes: 4096,
-    depth: 16,
-};
+const LIMITS: cdk_rsx_wire::Limits = cdk_rsx_wire::Limits::new(1024 * 1024);
 
 fn main() {
     let path = std::env::args()

@@ -1,11 +1,8 @@
-use cdk_rsx::wire::{DEFAULT_LIMITS, Limits};
+use cdk_rsx::wire::Limits;
 
 pub const MAX_BATCH: u8 = 4;
 pub const MAX_RECORDS: usize = 16;
-pub const PEER_LIMITS: Limits = Limits {
-    bytes: 16_384,
-    ..DEFAULT_LIMITS
-};
+pub const PEER_LIMITS: Limits = Limits::new(16_384);
 
 #[cdk_rsx::dto]
 pub struct Snapshot {

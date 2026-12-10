@@ -1,18 +1,35 @@
 // Root supplies the exact compiled SDK adapter; this test never builds assets.
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {stripTypeScriptTypes} from 'node:module';
 import {test} from 'node:test';
 import {pathToFileURL} from 'node:url';
-import {resolve} from 'node:path';
+import {dirname, resolve} from 'node:path';
 
 assert.ok(process.env.CDK_RSX_WIRE_RUNTIME, 'Set CDK_RSX_WIRE_RUNTIME to the generated wire-runtime.mjs');
-const {createMethodCodec, createPayloadCodec, WireError} = await import(pathToFileURL(resolve(process.env.CDK_RSX_WIRE_RUNTIME)).href);
-const limits = {bytes:4096,nodes:4096,depth:32};
+const runtime = resolve(process.env.CDK_RSX_WIRE_RUNTIME);
+const {createMethodCodec, createPayloadCodec, WireError} = await import(pathToFileURL(runtime).href);
+const limits = {bytes:4096};
 const tuple = items => ({k:'extension-tuple',items,extensions:[]});
 const codec = (schema, types = {}, checks = {}, policy = limits) => {
   const wire = createPayloadCodec({schema:tuple([schema]),...policy},types,checks);
   return {encode: value => wire.encode([value]), decode: bytes => wire.decode(bytes)[0]};
 };
 const rejected = (action, code) => assert.throws(action,error => error instanceof WireError && (!code || error.code === code));
+
+test('both generated TypeScript runtimes use erasable syntax and preserve WireError', () => {
+  for (const name of ['wire-runtime.mts', 'wire-codec.mts']) {
+    stripTypeScriptTypes(readFileSync(resolve(dirname(runtime), name), 'utf8'), {mode: 'strip'});
+  }
+  const error = new WireError('malformed', 'trailing_bytes', 'trailing data');
+  assert.ok(error instanceof Error);
+  assert.deepEqual([error.name, error.code, error.reason, error.message],
+    ['WireError', 'malformed', 'trailing_bytes', 'trailing data']);
+  const defaultError = new WireError('value');
+  assert.ok(Object.hasOwn(defaultError, 'reason'));
+  assert.equal(defaultError.reason, undefined);
+  assert.equal(defaultError.message, 'wire value');
+});
 
 test('SDK domain scalar byte goldens and canonical constraints', () => {
   const nat = codec({k:'nat'}), int = codec({k:'int'}), principal = codec({k:'principal'});
@@ -30,14 +47,13 @@ test('SDK domain scalar byte goldens and canonical constraints', () => {
 
 test('method and constructor payloads have sparse roots', () => {
   const request = tuple([{k:'principal'},{k:'nat'}]);
-  const method = createMethodCodec({request,response:tuple([{k:'int'}]),requestBytes:128,responseBytes:128,
-    requestNodes:64,responseNodes:64,requestDepth:16,responseDepth:16});
+  const method = createMethodCodec({request,response:tuple([{k:'int'}]),requestBytes:128,responseBytes:128});
   const value = [Uint8Array.from([1,2]),256n];
   assert.deepEqual([...method.encodeRequest(value)],[2,1,2,2,0,1,0]);
   assert.deepEqual(method.decodeRequest(method.encodeRequest(value)),value);
   assert.deepEqual([...method.encodeResponse(-1n)],[1,1,1,0]);
   assert.equal(method.decodeResponse(method.encodeResponse(-1n)),-1n);
-  const init = codec({k:'unit'},{},{},{bytes:1,nodes:8,depth:4});
+  const init = codec({k:'unit'},{},{},{bytes:1});
   assert.deepEqual(init.encode(null),Uint8Array.of(0)); assert.equal(init.decode(Uint8Array.of(0)),null);
   const zeroBudget = {schema:tuple([]),...limits,bytes:0};
   rejected(() => createPayloadCodec(zeroBudget),'value');
@@ -64,7 +80,7 @@ test('evolving methods preserve domain values across sparse records', () => {
   const record = extensions => ({k:'extension-record',fields:[{name:'amount',value:{k:'nat'}}],extensions});
   const evolve = extensions => createMethodCodec({
     request:tuple([{k:'principal'},record(extensions)]), response:tuple([{k:'int'}]),
-    requestBytes:128,responseBytes:128,requestNodes:64,responseNodes:64,requestDepth:16,responseDepth:16});
+    requestBytes:128,responseBytes:128});
   const first = evolve([]), second = evolve([{id:9,name:'delta',value:{k:'int'},required:false}]);
   const owner = Uint8Array.of(3);
   const firstBytes = first.encodeRequest([owner,{amount:7n}]);
@@ -134,8 +150,7 @@ test('codec construction freezes reachable metadata without freezing payloads', 
   assert.throws(() => {metadata.bytes = 1;},TypeError);
   const value = {amount:1n}; instance.encode([value]); value.amount = 2n;
   assert.deepEqual([...instance.encode([value])],[1,2,0]);
-  const method = {request:tuple([]),response:tuple([{k:'nat'}]),requestBytes:8,responseBytes:8,
-    requestNodes:16,responseNodes:16,requestDepth:8,responseDepth:8};
+  const method = {request:tuple([]),response:tuple([{k:'nat'}]),requestBytes:8,responseBytes:8};
   createMethodCodec(method); assert.ok(Object.isFrozen(method));
 });
 
@@ -143,7 +158,7 @@ test('accessor or inherited metadata cannot change a frozen contract', () => {
   let calls = 0;
   const types = Object.defineProperty({},'Alias',{enumerable:true,get(){calls++;return {k:'nat'};}});
   rejected(() => codec({k:'ref',name:'Alias'},types),'value');
-  rejected(() => createPayloadCodec({schema:{k:'nat'},nodes:16,depth:8,get bytes(){calls++;return 8;}}),'value');
+  rejected(() => createPayloadCodec({schema:{k:'nat'},get bytes(){calls++;return 8;}}),'value');
   rejected(() => codec({get k(){calls++;return 'nat';}}),'value');
   rejected(() => codec(Object.create({k:'nat'})),'value');
   assert.equal(calls,0);
@@ -160,9 +175,9 @@ test('consumed scalar and bound fields require own data properties', () => {
 test('bounded projection rejects hostile recursion, aliases and magnitude work', () => {
   rejected(() => codec({k:'ref',name:'Loop'},{Loop:{k:'ref',name:'Loop'}}),'value');
   rejected(() => codec({k:'ref',name:'Missing'}),'value');
-  const small = codec({k:'nat'},{},{},{bytes:8,nodes:16,depth:8});
+  const small = codec({k:'nat'},{},{},{bytes:8});
   rejected(() => small.encode(1n<<512n),'limit');
-  const list = codec({k:'list',item:{k:'nat'}},{},{},{bytes:64,nodes:4,depth:8});
+  const list = codec({k:'list',item:{k:'nat'}},{},{},{bytes:4});
   rejected(() => list.encode([0n,0n,0n,0n]),'limit');
   rejected(() => codec({k:'list',item:{k:'nat'}}).encode(new Array(2)),'value');
 });

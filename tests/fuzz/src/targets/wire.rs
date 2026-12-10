@@ -12,20 +12,10 @@ use cdk_rsx_wire::{
 };
 use serde::{Deserialize, Serialize};
 
-const LIMITS: Limits = Limits {
-    bytes: 4096,
-    allocation: 32768,
-    nodes: 512,
-    depth: 16,
-};
+const LIMITS: Limits = Limits::new(4096);
 // Admission and serialization count different Serde visits. A successfully
 // admitted value gets a separate output allowance for round-trip comparison.
-const ROUNDTRIP: Limits = Limits {
-    bytes: 8192,
-    allocation: 1 << 20,
-    nodes: 8192,
-    depth: 64,
-};
+const ROUNDTRIP: Limits = Limits::new(8192);
 
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 struct Packet {
@@ -193,12 +183,7 @@ pub fn run(data: &[u8]) {
             value
         );
     }
-    let limited = Limits {
-        bytes: raw.len(),
-        allocation: 64,
-        nodes: 8,
-        depth: 2,
-    };
+    let limited = Limits::new(raw.len().min(32));
     let _ = decode::<Packet>(raw, limited);
     let nested = tree(&mut Input::new(raw), 5);
     let mut expected = Vec::new();

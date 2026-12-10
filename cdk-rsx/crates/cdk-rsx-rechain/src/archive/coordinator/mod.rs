@@ -10,6 +10,10 @@ use cdk_rsx_store::{
 };
 use std::rc::Rc;
 
+fn max_records_per_transfer(configured: u32) -> u64 {
+    u64::from(configured).min(crate::MAX_BLOCKS_PER_REPLY as u64)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Retention {
     pub max_records: u64,
@@ -169,11 +173,12 @@ impl<A: Access> View<'_, A> {
             Err(error) => return Ok(Err(error)),
         };
         let saved = self.state.read()?;
+        let max_records = max_records_per_transfer(saved.max_batch_records);
         response.chain.settings.archive_enabled = true;
-        response.chain.settings.max_records_to_archive = saved.max_batch_records.into();
+        response.chain.settings.max_records_to_archive = max_records.into();
         for chain in &mut response.chains {
             chain.settings.archive_enabled = true;
-            chain.settings.max_records_to_archive = saved.max_batch_records.into();
+            chain.settings.max_records_to_archive = max_records.into();
         }
         let mut found = request.from.is_none() || request.from == Some(me);
         let mut bytes = 512u64;
@@ -343,7 +348,7 @@ impl View<'_, Scope<'_>> {
             return Ok(Ok(TransferStatus::NeedArchive));
         };
         let count = (end - stats.first_index)
-            .min(saved.max_batch_records as u64)
+            .min(max_records_per_transfer(saved.max_batch_records))
             .min(destination.max_records - destination.records);
         let mut blocks = history
             .original_blocks(

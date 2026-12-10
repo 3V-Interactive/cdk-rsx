@@ -26,9 +26,9 @@ for(const name of ['v1','v2','bad-policy','undeclared-source','trap-after-save']
   artifacts[name]={manifest,filesChecked,wasm:await readFile(stem+'.wasm'),
     iface:JSON.parse(await readFile(stem+'.wire.json','utf8'))};
   assert.equal(artifacts[name].iface.constructor.requestBytes,2);
-  assert.equal(artifacts[name].iface.constructor.requestAllocation,1024);
-  assert.equal(artifacts[name].iface.constructor.requestNodes,16);
-  assert.equal(artifacts[name].iface.constructor.requestDepth,4);
+  assert.equal(artifacts[name].iface.constructor.requestAllocation,undefined);
+  assert.equal(artifacts[name].iface.constructor.requestNodes,undefined);
+  assert.equal(artifacts[name].iface.constructor.requestDepth,undefined);
   assert.deepEqual(artifacts[name].iface.constructor.request,{k:'extension-tuple',items:[{k:'tuple',items:[{k:'u',bits:64}]}],extensions:[],projected:true});
 }
 const session=await createSession({binary,subnets:1}),{pic}=session;
@@ -87,23 +87,11 @@ try {
   pass('maximum UTF-8 request succeeds, domain limit returns a typed refusal, and a valid cap-plus-one frame traps without mutation');
 
   const validText=encodeWireArgs(iface,'put_text',[rejectedKey,maxText]);
-  for (const [kind,expected] of [
-    ['allocation',/Wire request rejected: wire allocation limit[\s\S]*CanisterCalledTrap/],
-    ['nodes',/Wire request rejected: wire nodes limit[\s\S]*CanisterCalledTrap/],
-    ['depth',/Wire request rejected: wire depth limit[\s\S]*CanisterCalledTrap/],
-  ]) {
-    const method=`put_text_${kind}_limit`;
-    const bounded=iface.methods.find(candidate=>candidate.name===method);
-    assert.deepEqual(bounded.request,textMethod.request);
-    assert.ok(validText.length<=bounded.requestBytes);
-    await rejected(`typed update ${kind} budget`,expected,
-      ()=>pic.updateCall({canisterId:id,method,arg:validText}));
-  }
   await rejected('malformed typed update',/invalid or excessive evolving Wire arguments[\s\S]*CanisterCalledTrap/,
     ()=>pic.updateCall({canisterId:id,method:'put_text',arg:validText.slice(0,-1)}));
   assert.equal(await app.get(rejectedKey),null);
   assert.deepEqual(await app.last_score_key(),{some:wideKey});
-  pass('same legal frame reports allocation, nodes, and depth independently; malformed frame keeps its generic trap');
+  pass('malformed frame keeps its generic trap without mutation');
 
   for (const [long, length] of [[false,1],[true,256]]) {
     assert.deepEqual(await app.evolving_reply(long),{value:42n,label:{some:'x'.repeat(length)}});

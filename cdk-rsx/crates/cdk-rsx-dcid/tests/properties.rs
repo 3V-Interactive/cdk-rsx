@@ -5,13 +5,7 @@ use cdk_rsx_dcid::{
 use num_bigint::BigUint;
 use proptest::prelude::*;
 
-const WIRE_LIMITS: cdk_rsx_wire::Limits = cdk_rsx_wire::Limits {
-    bytes: 2048,
-    // The largest generated key pays for both sizing and writing its magnitude.
-    allocation: 16 * 1024,
-    nodes: 1024,
-    depth: 8,
-};
+const WIRE_LIMITS: cdk_rsx_wire::Limits = cdk_rsx_wire::Limits::new(2048);
 
 fn nat(bytes: &[u8]) -> Nat {
     let mut bytes = bytes.to_vec();

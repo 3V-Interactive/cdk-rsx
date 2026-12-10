@@ -291,18 +291,8 @@ mod tests {
         trailing.push(0);
         assert!(peer::decode_receive_batch(&trailing).is_err());
         for refused in [
-            cdk_rsx::wire::Limits {
-                allocation: 0,
-                ..PAYLOAD_LIMITS
-            },
-            cdk_rsx::wire::Limits {
-                nodes: 0,
-                ..PAYLOAD_LIMITS
-            },
-            cdk_rsx::wire::Limits {
-                depth: 0,
-                ..PAYLOAD_LIMITS
-            },
+            cdk_rsx::wire::Limits::new(0),
+            cdk_rsx::wire::Limits::new(raw.len() - 1),
         ] {
             assert!(
                 peer::decode_batch(

@@ -9,21 +9,8 @@ use zeroize::Zeroize;
 pub const MAX_RECORDS: usize = 500;
 pub const MAX_MESSAGE: usize = 2048;
 pub const MAX_BYTES: usize = 2 * 1024 * 1024;
-// ByteBuf is one visited value regardless of byte length. The signature
-// reply has at most 7*N+16 visits, including both Ed SIMD verdict vectors
-// and the sparse envelope. Only the reply producer sizes and writes the data.
-const VISITS: usize = 16 + 7 * MAX_RECORDS;
-const NODES: usize = 4 * VISITS;
-pub const LIMITS: Limits = Limits {
-    bytes: MAX_BYTES,
-    allocation: MAX_BYTES + 8 * (MAX_BYTES + NODES * 256),
-    nodes: NODES,
-    depth: 16,
-};
-pub const RESPONSE_LIMITS: Limits = Limits {
-    nodes: 8 * VISITS,
-    ..LIMITS
-};
+pub const LIMITS: Limits = Limits::new(MAX_BYTES);
+pub const RESPONSE_LIMITS: Limits = LIMITS;
 
 #[derive(
     Clone, Debug, cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType,
@@ -327,11 +314,7 @@ mod tests {
                 reference_signature: vec![11; 64].into(),
             })
             .collect();
-        let producer = Limits {
-            nodes: 8 * (5 + 6 * MAX_RECORDS),
-            ..LIMITS
-        };
-        let encoded = cdk_rsx::wire::encode(&(1u8, rows), producer).unwrap();
+        let encoded = cdk_rsx::wire::encode(&(1u8, rows), LIMITS).unwrap();
         assert!(encoded.len() <= MAX_BYTES);
         let (_, rows): (u8, Vec<SignRow>) = cdk_rsx::wire::decode(&encoded, LIMITS).unwrap();
         assert_eq!(rows.len(), MAX_RECORDS);

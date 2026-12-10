@@ -24,14 +24,7 @@ pub(super) const fn frame(method: u64, direction: Direction) -> Encoding {
     Encoding::Frame { method, direction }
 }
 
-// A reply inside two open cases charges nine copies of its byte length to the
-// producer ledger: three byte visits, two scratch writes and twice the unsized
-// Bytes value size at each open carrier. Each charge uses Wire's 8x geometry.
-// Receiver admission and both physical message limits retain their own caps.
-const SEND_LIMITS: Limits = Limits {
-    allocation: 144_000_000,
-    ..PAYLOAD_LIMITS
-};
+const SEND_LIMITS: Limits = PAYLOAD_LIMITS;
 // The current largest scalar overhead is 112 bytes for a Request: two
 // 29-byte principals and their lengths, maximum sequence, reader, ID and
 // expiry, length headers and empty extension blocks. Variable field contents
@@ -254,10 +247,7 @@ pub fn encode_ack(value: &Acknowledgement) -> Result<Vec<u8>, Error> {
             &mut output,
             frame(RECEIVE_METHOD_ID, Direction::Response),
             // Writing an open case adds projection depth to Serde's depth.
-            Limits {
-                depth: 10,
-                ..ACK_LIMITS
-            },
+            ACK_LIMITS,
             |context| {
                 let context = context.child();
                 let extensions = Extensions::empty();
@@ -506,12 +496,19 @@ mod tests {
             route: "max-reply".into(),
             outcome: Outcome::Reply(vec![17; body_len]),
         });
-        assert!(matches!(
-            encode_receive_batch_with_limits(&reply, PAYLOAD_LIMITS),
-            Err(Error::Limit(cdk_rsx::wire::LimitKind::Allocation))
-        ));
         let reply = encode_receive_batch(&reply).unwrap();
         assert!(reply.len() <= MAX_WIRE_BYTES);
+        assert!(matches!(
+            encode_receive_batch_with_limits(
+                &encode(Payload::Response {
+                    id: u64::MAX,
+                    route: "max-reply".into(),
+                    outcome: Outcome::Reply(vec![17; body_len]),
+                }),
+                Limits::new(reply.len() - 1),
+            ),
+            Err(Error::Limit(cdk_rsx::wire::LimitKind::Bytes))
+        ));
         let decoded = decode_receive_batch(&reply).unwrap();
         let super::super::PayloadRef::Response {
             outcome: super::super::OutcomeRef::Reply(body),
@@ -571,10 +568,7 @@ mod tests {
         encode_projected_into(
             &mut output,
             frame(RECEIVE_METHOD_ID, Direction::Response),
-            Limits {
-                depth: 10,
-                ..ACK_LIMITS
-            },
+            ACK_LIMITS,
             |context| {
                 let open_context = context.child();
                 let prefix_context = open_context.child().child().child().child();

@@ -6,8 +6,7 @@ const u8={k:'u',bits:8};
 const sparse=(...items)=>({k:'extension-tuple',items,extensions:[]});
 function codec(request, limits={}, types={}, checks={}) {
  const c=createMethodCodec({request:sparse(request),response:sparse({k:'unit'}),
-   requestBytes:1024,responseBytes:1,requestNodes:4096,responseNodes:2,
-   requestDepth:8,responseDepth:2,...limits},types,checks);
+   requestBytes:1024,responseBytes:1,...limits},types,checks);
  return {encodeRequest:value=>c.encodeRequest([value]),decodeRequest:bytes=>c.decodeRequest(bytes)[0]};
 }
 const code=(fn,expected)=>assert.throws(fn,error=>error.code===expected);
@@ -19,17 +18,15 @@ test('u8 list and fixed-array paths retain canonical Postcard and owned ordinary
   assert.deepEqual(bytes,schema.k==='list'?Uint8Array.of(128,2,...values,0):Uint8Array.of(...values,0));
   bytes[bytes.length-2]=0;assert.equal(decoded[255],255);
  }
- const zero=codec({k:'list',item:u8},{requestNodes:2,requestDepth:2});
+ const zero=codec({k:'list',item:u8},{requestBytes:2});
  assert.deepEqual(zero.encodeRequest([]),Uint8Array.of(0,0));assert.deepEqual(zero.decodeRequest(Uint8Array.of(0,0)),[]);
 });
 
-test('byte traversal charges every element and enforces child depth',()=>{
+test('byte traversal enforces exact byte limits',()=>{
  const schema={k:'list',item:u8};
- const exact=codec(schema,{requestNodes:5,requestDepth:3});assert.deepEqual(exact.encodeRequest([1,2,3]),Uint8Array.of(3,1,2,3,0));
- code(()=>codec(schema,{requestNodes:4}).encodeRequest([1,2,3]),'limit');
- code(()=>codec(schema,{requestNodes:4}).decodeRequest(Uint8Array.of(3,1,2,3,0)),'limit');
- code(()=>codec(schema,{requestDepth:2}).encodeRequest([1]),'limit');
- code(()=>codec(schema,{requestDepth:2}).decodeRequest(Uint8Array.of(1,1,0)),'limit');
+ const exact=codec(schema,{requestBytes:5});assert.deepEqual(exact.encodeRequest([1,2,3]),Uint8Array.of(3,1,2,3,0));
+ code(()=>codec(schema,{requestBytes:4}).encodeRequest([1,2,3]),'limit');
+ code(()=>codec(schema,{requestBytes:4}).decodeRequest(Uint8Array.of(3,1,2,3,0)),'limit');
 });
 
 test('byte arrays reject sparse, inherited, typed and invalid scalar values',()=>{

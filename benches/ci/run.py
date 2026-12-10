@@ -13,6 +13,7 @@ import time
 
 HERE = Path(__file__).resolve().parent
 CONFIG = json.loads((HERE / "config.json").read_text())
+WIRE_GUEST_VARIANTS = json.loads((HERE / "wire-guest-variants.json").read_text())
 REPOSITORY_ROOT = HERE.parents[1]
 if str(REPOSITORY_ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT / "tools"))
@@ -105,18 +106,21 @@ def normalized(suite, output):
     return rows, {"plannedRows": data["plannedRows"], "measuredRows": data["measuredRows"]}
 
 
-def workload_inputs(source, suite, measurement_root=None):
-    """Logical paths and physical files for fixtures and the measurement harness."""
-    host = source if measurement_root is None else measurement_root
+def guest_workload_inputs(source, suite):
     roots = {"heavy16": ["benches/rrt/canister/src"],
              "crypto": ["benches/crypto/api/src", "benches/crypto/cases/src", "benches/crypto/canister/src"],
              "compression": ["benches/compression/canister/src", "benches/compression/oracle/src"],
              "collections": ["benches/minima-graph/src"]}[suite]
+    return {path.relative_to(source).as_posix(): path for name in roots for path in (source / name).rglob("*")
+            if path.is_file() and path.suffix in {".rs", ".c", ".h", ".bin", ".hex", ".json"}}
+
+
+def workload_inputs(source, suite, measurement_root=None):
+    """Logical paths and physical files for fixtures and the measurement harness."""
+    host = source if measurement_root is None else measurement_root
     harnesses = {"heavy16": ["benches/rrt/host", "benches/rrt/support", "benches/rrt/tools"],
                  "crypto": ["benches/crypto"], "compression": ["benches/compression"],
                  "collections": ["benches/minima-graph"]}[suite]
-    fixtures = {path.relative_to(source).as_posix(): path for name in roots for path in (source / name).rglob("*")
-                if path.is_file() and path.suffix in {".rs", ".c", ".h", ".bin", ".hex", ".json"}}
     files = set()
     for name in [*harnesses, "tests/pocketic"]:
         files.update(path for path in (host / name).glob("*")
@@ -139,7 +143,7 @@ def workload_inputs(source, suite, measurement_root=None):
             path = host / name / manifest
             if path.is_file():
                 files.add(path)
-    return fixtures | {path.relative_to(host).as_posix(): path for path in files}
+    return guest_workload_inputs(source, suite) | {path.relative_to(host).as_posix(): path for path in files}
 
 
 def workload_files(source, suite):
@@ -193,10 +197,23 @@ def require_crypto_coverage(source, base):
         raise ValueError("Crypto performance coverage is blocked: add a matching bounded case for " + shown + extra)
 
 
-def workload_hash(source, suite, measurement_root=None):
+def workload_hashes(source, suite, measurement_root=None):
     # Preserve the exact first repository relocation, not arbitrary source edits.
-    return fingerprint({name: hashlib.sha256(path.read_bytes().replace(b"cdk-rsx/ver1", b"cdk-rsx")).hexdigest()
-                        for name, path in workload_inputs(source, suite, measurement_root).items()})
+    files = {name: hashlib.sha256(path.read_bytes().replace(b"cdk-rsx/ver1", b"cdk-rsx")).hexdigest()
+             for name, path in workload_inputs(source, suite, measurement_root).items()}
+    names = guest_workload_inputs(source, suite)
+    guest = fingerprint({name: files[name] for name in names})
+    variants = WIRE_GUEST_VARIANTS.get(suite, {})
+    if guest in variants.values():
+        # These exact variants differ only in Wire bounds and native codec
+        # tests. A change to ANY guest input stops matching the pair.
+        files = {name: digest for name, digest in files.items() if name not in names}
+        files["$reviewed-wire-guest-variants"] = fingerprint(variants)
+    return fingerprint(files), guest
+
+
+def workload_hash(source, suite, measurement_root=None):
+    return workload_hashes(source, suite, measurement_root)[0]
 
 
 def normalized_flags(flags):
@@ -455,11 +472,12 @@ def main(argv=None):
             measurement_before["trackedDiffSha256"] != hashlib.sha256(b"").hexdigest() or measurement_before["untracked"]):
         parser.error("The hosted measurement harness must be a clean checkout")
     clean = before["trackedDiffSha256"] == hashlib.sha256(b"").hexdigest() and not before["untracked"]
+    workload, guest_sources = workload_hashes(source, args.suite, measurement_root)
     report = {"schema": "newstack-pr-bench-v1", "suite": args.suite, "status": "running", "sourceCommit": commit,
         "sourceCommitKind": "clean-head" if clean else "head-with-local-changes", "sourceClean": clean,
         "sdkTree": subprocess.check_output(["git", "rev-parse", f"HEAD:{sdk.relative_to(source)}"], cwd=source, text=True).strip(),
         "serverSha256": sha(binary), "planSha256": fingerprint(CONFIG), "runnerSha256": sha(__file__),
-        "workloadSha256": workload_hash(source, args.suite, measurement_root), "sourceBefore": before,
+        "workloadSha256": workload, "guestSourcesSha256": guest_sources, "sourceBefore": before,
         "measurementSource": measurement_before, "rows": []}
     def save():
         (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")

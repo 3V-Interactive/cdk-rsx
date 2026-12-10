@@ -51,6 +51,14 @@ context block comparison. Benchmark-only definition changes can establish a new
 baseline with **no comparable delta**; simultaneous product/workload changes
 need a common valid harness.
 
+For the IC Wire 0.34 to 0.37 transition, the collections, compression and
+crypto guests have two exact
+[reviewed source variants](../benches/ci/wire-guest-variants.json).
+Only protocol bounds and native codec tests differ. The raw guest hash is
+reported separately. An unlisted source change still changes the workload
+fingerprint. The two versions use the same host, server and workload options,
+and still require identical case populations and logical result hashes.
+
 **Required checks** and the PR comment print the worst individual instruction
 change, Wasm sizes and warnings. They do not average different workloads into one
 score. Increases over 3% in instructions, 5% in capacity or 5% in simulated

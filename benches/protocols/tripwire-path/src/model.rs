@@ -1,11 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-pub const LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 2 * 1024 * 1024,
-    allocation: 64 * 1024 * 1024,
-    nodes: 9 * 1024 * 1024,
-    depth: 64,
-};
+pub const LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(2 * 1024 * 1024);
 pub const LENGTHS: [usize; 8] = [0, 32, 128, 512, 4096, 32768, 262144, 1048576];
 
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]

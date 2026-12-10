@@ -143,6 +143,7 @@ pub fn write_wire_bindings(interface: &[u8], output: &Path) -> Result<[PathBuf; 
         .to_str()
         .context("bindings UTF-8 name")?;
     let source = crate::wire_bindings_with_runtime(interface, &format!("./{name}.runtime.mjs"))?;
+    let codec_source = wire_runtime::erasable_codec_typescript()?;
     fs::write(output, source)?;
     let parent = output.parent().context("bindings parent directory")?;
     let runtime = parent.join(format!("{name}.runtime.mts"));
@@ -157,6 +158,6 @@ pub fn write_wire_bindings(interface: &[u8], output: &Path) -> Result<[PathBuf; 
             ),
         ),
     )?;
-    fs::write(&codec, cdk_rsx_wire::typescript::UPSTREAM_RUNTIME)?;
+    fs::write(&codec, codec_source)?;
     Ok([runtime, codec])
 }

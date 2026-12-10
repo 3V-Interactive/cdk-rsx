@@ -122,7 +122,14 @@ function lowered(root: Node, found: WeakMap<object, Node>, references: Set<strin
 }
 
 class ProjectionBudget {
-  constructor(public nodes: number, readonly depth: number, public bytes: number) {}
+  nodes: number;
+  readonly depth: number;
+  bytes: number;
+  constructor(nodes: number, depth: number, bytes: number) {
+    this.nodes = nodes;
+    this.depth = depth;
+    this.bytes = bytes;
+  }
   visit(depth: number) {if (--this.nodes < 0 || depth > this.depth) fail('limit');}
   charge(bytes: number) {if (bytes > this.bytes) fail('limit'); this.bytes -= bytes;}
 }
@@ -244,14 +251,15 @@ function project(node: Node, value: unknown, encode: boolean, budget: Projection
   return result;
 }
 
-/** Standalone unframed payload metadata: schema, bytes, nodes and depth. */
+const DEFAULT_NODES = 1_048_576;
+const DEFAULT_DEPTH = 64;
+
+/** Standalone unframed payload metadata: schema and byte ceiling. */
 export function createPayloadCodec(metadata: unknown, registry: unknown = {}, checks: Checks = {}) {
-  const meta = metadata as {schema:Schema;bytes:number;nodes:number;depth:number}, types = registry as Types;
-  dataObject(meta,['schema','bytes','nodes','depth']);
+  const meta = metadata as {schema:Schema;bytes:number}, types = registry as Types;
+  dataObject(meta,['schema','bytes']);
   if (!types || typeof types !== 'object' || Array.isArray(types)) return fail('value');
-  for (const key of ['bytes','nodes','depth'] as const) {
-    if (!Number.isSafeInteger(meta[key]) || meta[key] < 1) return fail('value');
-  }
+  if (!Number.isSafeInteger(meta.bytes) || meta.bytes < 1) return fail('value');
   const prepared = graph(meta.schema,types);
   // Metadata is one contract for the codec's lifetime. Freeze only reachable
   // schema structure; unrelated definitions and all payload values stay owned.
@@ -261,7 +269,7 @@ export function createPayloadCodec(metadata: unknown, registry: unknown = {}, ch
   if (!prepared.root.domain) return upstreamPayloadCodec(meta,types,checks);
   const wire = lowered(prepared.root,prepared.found,prepared.references,types);
   const codec = upstreamPayloadCodec({...meta,schema:wire.schema},wire.types,checks);
-  const budget = () => new ProjectionBudget(meta.nodes,meta.depth,meta.bytes);
+  const budget = () => new ProjectionBudget(DEFAULT_NODES,DEFAULT_DEPTH,meta.bytes);
   return {
     encode(value: unknown): Uint8Array {return codec.encode(project(prepared.root,value,true,budget(),checks));},
     decode(bytes: Uint8Array): unknown {
@@ -274,9 +282,8 @@ export function createPayloadCodec(metadata: unknown, registry: unknown = {}, ch
 /** Public methods compose two payload contracts; no synthetic envelope or ID. */
 export function createMethodCodec(metadata: unknown, types: unknown = {}, checks: Checks = {}) {
   const meta = metadata as Record<string, any>;
-  dataObject(meta,['request','response','requestBytes','responseBytes','requestNodes','responseNodes','requestDepth','responseDepth']);
-  const side = (name: string) => createPayloadCodec({schema:meta[name],bytes:meta[name+'Bytes'],
-    nodes:meta[name+'Nodes'],depth:meta[name+'Depth']},types,checks);
+  dataObject(meta,['request','response','requestBytes','responseBytes']);
+  const side = (name: string) => createPayloadCodec({schema:meta[name],bytes:meta[name+'Bytes']},types,checks);
   const request = side('request'), response = side('response');
   Object.freeze(meta);
   if ('evolution' in meta || meta.request.k !== 'extension-tuple' ||

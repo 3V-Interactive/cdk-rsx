@@ -11,8 +11,8 @@ mod schema;
 mod operations;
 mod dispatch { include!("generated_dispatch.rs"); }
 mod root;
-const INPUT:cdk_rsx::wire::Limits=cdk_rsx::wire::Limits{bytes:4096,allocation:16384,nodes:1024,depth:16};
-const OUTPUT:cdk_rsx::wire::Limits=cdk_rsx::wire::Limits{bytes:1<<20,allocation:4<<20,nodes:1<<16,depth:32};
+const INPUT:cdk_rsx::wire::Limits=cdk_rsx::wire::Limits::new(4096);
+const OUTPUT:cdk_rsx::wire::Limits=cdk_rsx::wire::Limits::new(1<<20);
 #[cdk_rsx::query(response_limits=OUTPUT)]
 fn info()->api::Info{root::info()}
 #[cdk_rsx::query(request_limits=INPUT,response_limits=OUTPUT)]
