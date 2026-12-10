@@ -10,7 +10,7 @@
       "k": "extension-tuple",
       "projected": true
     },
-    "requestBytes": 2097152
+    "requestBytes": 409600
   },
   "encoding": "postcard",
   "format": "cdk-rsx-wire-v1",
@@ -434,6 +434,33 @@
       "responseBytes": 32768
     },
     {
+      "mode": "update",
+      "name": "set_dispatch_paused",
+      "request": {
+        "extensions": [],
+        "items": [
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "extension-tuple",
+        "projected": true
+      },
+      "requestBytes": 64,
+      "response": {
+        "extensions": [],
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type13"
+          }
+        ],
+        "k": "extension-tuple",
+        "projected": true
+      },
+      "responseBytes": 64
+    },
+    {
       "mode": "query",
       "name": "status",
       "request": {
@@ -665,6 +692,31 @@
           "value": {
             "k": "ref",
             "name": "Type1"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type13": {
+      "fields": [
+        {
+          "name": "paused",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "pending_call_callbacks",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "pending_timer_callbacks",
+          "value": {
+            "bits": 32,
+            "k": "u"
           }
         }
       ],

@@ -1,4 +1,5 @@
 {
-  "source": "Minima graph canister's canonical native descriptor for IC Wire 0.37.1 (2708a95907c3bbf2bf42d149c5231076557e49d4). This fixture records the descriptor bytes, not a build receipt.",
-  "wireSha256": "cbd545190e88d815c1f9214d35902da78d261be6fd20269821765d79b6b051e7"
+  "source": "Canonical Minima graph canister descriptor using IC Wire 0.37.1 (2708a95907c3bbf2bf42d149c5231076557e49d4). SDK checkout 8229b8c6cc218913c4c3638d6735a8082c5d429c.",
+  "wireSha256": "42f23ec7e0180b1852ecb0f4121c47c2c025740db1b3e955138a7e48e7188cde",
+  "artifactManifestSha256": "7225391594be854dd86abf8154966ee660f240dea5264acda9dec17793dca160"
 }
