@@ -100,6 +100,14 @@ the roomy defaults even when initial examples are small. Run proposed
 tighter limits against the app's largest legal requests and replies in a
 populated simulation on its intended Wasm target before adopting them.
 
+Fitting the byte ceiling does not guarantee that Rust can encode a dense
+reply. The encoder shares its node budget across sizing and writing. For
+example, a 200,000-element `Vec<u8>` fits the default byte ceiling but can no
+longer be encoded within the node budget in 0.37.1. Use `wire::bytes::ByteBuf`
+for new byte-buffer fields so the codec visits one span. For an existing
+supported endpoint, test the largest legal reply and its original generated
+client before changing either the codec version or the field's representation.
+
 For files and other large payloads, opt in to **2 MiB** on the direction that
 carries the data. Use `request_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS`
 for uploads or `response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS` for
