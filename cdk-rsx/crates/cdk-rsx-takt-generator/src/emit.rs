@@ -514,7 +514,17 @@ impl<'a> Emitter<'a> {
         if max_data > u32::MAX as u64 || max_error > u32::MAX as u64 {
             return Err(failure("/Storage", "Rust payload bounds must fit u32"));
         }
-        self.add(format!("pub fn settings(mut settings: flow::Settings) -> flow::Settings {{ settings.max_data_bytes = {max_data}; settings.max_error_bytes = {max_error}; settings.trace_events = {}; settings }}",if self.doc["Tracing"]==true{128}else{0}),"/Storage");
+        let tracing = match self.doc.get("Tracing").and_then(Value::as_bool) {
+            Some(true) => " settings.trace_events = settings.trace_events.max(128);",
+            Some(false) => " settings.trace_events = 0;",
+            None => "",
+        };
+        self.add(
+            format!(
+                "pub fn settings(mut settings: flow::Settings) -> flow::Settings {{ settings.max_data_bytes = {max_data}; settings.max_error_bytes = {max_error};{tracing} settings }}"
+            ),
+            "/Storage",
+        );
         Ok(Generated {
             code: self.lines.join("\n") + "\n",
             source_map: self.map,

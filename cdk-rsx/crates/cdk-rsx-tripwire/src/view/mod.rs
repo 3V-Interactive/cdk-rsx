@@ -209,6 +209,27 @@ impl<'message, const MAX: usize> TextView<'message, MAX> {
         self.bytes.is_empty()
     }
 
+    /// Borrow this text range without copying when the source exposes native
+    /// backing bytes, validating UTF-8 before returning.
+    /// Current IC arguments and default custom sources return `Ok(None)`.
+    pub fn as_str(&self) -> Result<Option<&'message str>, Error> {
+        match self.bytes.as_slice() {
+            Some(bytes) => str::from_utf8(bytes).map(Some).map_err(|_| Error::Utf8),
+            None => Ok(None),
+        }
+    }
+
+    /// Fetch and validate the complete field as UTF-8 into an owned buffer
+    /// allocated with the chosen allocator.
+    pub fn read_in<A>(&self, allocator: A) -> Result<Vec<u8, A>, Error>
+    where
+        A: Allocator,
+    {
+        let bytes = self.bytes.read_in(allocator)?;
+        str::from_utf8(&bytes).map_err(|_| Error::Utf8)?;
+        Ok(bytes)
+    }
+
     /// Fetch and validate the complete field as UTF-8 in caller storage.
     pub fn read_into<'output>(&self, storage: &'output mut [u8]) -> Result<&'output str, Error> {
         str::from_utf8(self.bytes.read_into(storage)?).map_err(|_| Error::Utf8)

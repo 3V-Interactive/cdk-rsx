@@ -29,7 +29,7 @@ pub mod tripwire {
     #[cold]
     #[inline(never)]
     pub fn __reject_request(error: Error) -> ! {
-        crate::api::trap(format!("Tripwire request rejected: {error}"))
+        crate::api::trap(format!("Tripwire request rejected: {error:?}"))
     }
 }
 

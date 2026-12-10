@@ -237,3 +237,30 @@ fn generated_branch_scopes_include_nested_parallel_work() {
             .contains("with_parallel_results(&[|value|(ports::second().get)(value).is_some()])")
     );
 }
+
+#[test]
+fn settings_preserves_caller_trace_events_when_tracing_is_omitted() {
+    use cdk_rsx_takt::Settings;
+    let defaults = generated::settings(Settings::default());
+    assert_eq!(defaults.trace_events, 0);
+    let custom = generated::settings(Settings {
+        trace_events: 64,
+        ..Settings::default()
+    });
+    assert_eq!(custom.trace_events, 64);
+
+    let bindings = serde_json::from_str(include_str!("fixtures/bindings.json")).unwrap();
+    let mut enabled: serde_json::Value =
+        serde_json::from_str(include_str!("fixtures/controls.takt.json")).unwrap();
+    enabled["Tracing"] = serde_json::json!(true);
+    let enabled_code = cdk_rsx_takt_generator::generate(&enabled.to_string(), &bindings)
+        .unwrap()
+        .code;
+    assert!(enabled_code.contains("settings.trace_events = settings.trace_events.max(128);"));
+
+    enabled["Tracing"] = serde_json::json!(false);
+    let disabled_code = cdk_rsx_takt_generator::generate(&enabled.to_string(), &bindings)
+        .unwrap()
+        .code;
+    assert!(disabled_code.contains("settings.trace_events = 0;"));
+}

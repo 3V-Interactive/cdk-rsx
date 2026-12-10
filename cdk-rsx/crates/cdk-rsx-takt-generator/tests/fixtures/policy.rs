@@ -115,4 +115,4 @@ let _:flow::Policy<Error>=R::policy;
 type OperationSend<'a>: flow::RemoteOperation<Progress,Error,Input=<Progress as M::__takt_Progress::Request>::Payload,Output=<Progress as M::__takt_Progress::Result>::Payload> where Self:'a;
 fn send(&self)->Self::OperationSend<'_>;
 }
-pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 10000; settings.max_error_bytes = 1000; settings.trace_events = 0; settings }
+pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 10000; settings.max_error_bytes = 1000; settings }

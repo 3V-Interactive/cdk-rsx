@@ -1067,3 +1067,64 @@ fn failing_archive_policy_returns_typed_rejection_without_an_original_fallback()
         Ok(())
     }).unwrap();
 }
+
+#[test]
+fn coordinator_and_archive_queries_reject_excess_ranges_consistently() {
+    let h = Harness::new(capacity(2));
+    h.seed(5);
+    h.register(destination(), capacity(10));
+    let transfer = prepared(h.prepare());
+    let reply = h.send(&transfer, &h.archive);
+    h.finish(&transfer, reply).unwrap();
+
+    let mut excess = vec![
+        wire::TransactionRange {
+            start: 0u64.into(),
+            length: 0u64.into(),
+        };
+        crate::MAX_BLOCK_REQUEST_RANGES
+    ];
+    excess.push(wire::TransactionRange {
+        start: 0u64.into(),
+        length: 1u64.into(),
+    });
+
+    h.actor
+        .read(|cx, _| {
+            let coord_err = h
+                .coordinator
+                .view(cx)
+                .get_blocks(h.history.view(cx), &excess, Some(0), &context())
+                .unwrap();
+            assert!(matches!(
+                coord_err,
+                Err(wire::ChainError::ReadRejected(reason)) if reason.contains("too many block ranges")
+            ));
+            let archive_err = h
+                .archive
+                .view(cx)
+                .get_blocks(&excess, 0, &context())
+                .unwrap();
+            assert!(matches!(
+                archive_err,
+                Err(wire::ChainError::ReadRejected(reason)) if reason.contains("too many block ranges")
+            ));
+
+            let coord_ok = h
+                .coordinator
+                .view(cx)
+                .get_blocks(h.history.view(cx), &excess[1..], Some(0), &context())
+                .unwrap()
+                .unwrap();
+            assert_eq!(coord_ok.archived_blocks.len(), 1);
+            let archive_ok = h
+                .archive
+                .view(cx)
+                .get_blocks(&excess[1..], 0, &context())
+                .unwrap()
+                .unwrap();
+            assert_eq!(archive_ok.blocks.len(), 1);
+            Ok(())
+        })
+        .unwrap();
+}

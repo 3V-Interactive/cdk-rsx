@@ -167,12 +167,19 @@ impl<A: Access> View<'_, A> {
         Ok(self.state.read()?.total_bytes)
     }
     /// Query context is the real endpoint caller/time, never client Wire input.
+    ///
+    /// Rejects requests containing more than [`crate::MAX_BLOCK_REQUEST_RANGES`]
+    /// ranges with `Ok(Err(wire::ChainError::ReadRejected(_)))` before scanning
+    /// archived blocks.
     pub fn get_blocks(
         &self,
         requests: &[wire::TransactionRange],
         chain: u8,
         context: &ReadContext,
     ) -> Result<wire::GetBlocksResponse> {
+        if let Err(error) = wire::check_range_limit(requests.len()) {
+            return Ok(Err(error));
+        }
         let Some(config) = &self.owner.reads[chain as usize] else {
             return Ok(Err(wire::ChainError::UnknownChain(chain)));
         };

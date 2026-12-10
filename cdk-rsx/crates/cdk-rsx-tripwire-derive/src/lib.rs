@@ -602,9 +602,8 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                     }),
                     quote!(<#contract as #runtime::Message>::Args<'input>),
                     quote! {
-                        let size = <#contract as #runtime::Message>::encoded_len(&self.#ident)?;
-                        builder.encoded::<{ #maximum }>(#location, size, |output| {
-                            <#contract as #runtime::Message>::encode_into(&self.#ident, output)
+                        builder.write_encoded::<{ #maximum }>(#location, |output| {
+                            <#contract as #runtime::Message>::encode_direct(&self.#ident, output)
                         })?;
                     },
                 )
@@ -696,20 +695,19 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
         .collect::<Vec<_>>();
     let finish = if has_typed {
         quote! {
-            let encoded = builder.finish();
             if encoded.len() != length { return ::core::result::Result::Err(#runtime::Error::Bounds); }
             ::core::result::Result::Ok(encoded)
         }
     } else {
-        quote!(Ok(builder.finish()))
+        quote!(::core::result::Result::Ok(encoded))
     };
     let owned_write = if has_typed {
         quote! {
             let expected = output.len();
-            if self.encode_into(&mut output)?.len() != expected { return ::core::result::Result::Err(#runtime::Error::Bounds); }
+            if self.encode_direct(&mut output)?.len() != expected { return ::core::result::Result::Err(#runtime::Error::Bounds); }
         }
     } else {
-        quote!(self.encode_into(&mut output)?;)
+        quote!(self.encode_direct(&mut output)?;)
     };
     let field_count = parsed.len();
     Ok(quote! {
@@ -786,6 +784,9 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
             fn encode_into<'input, 'output>(args: &Self::Args<'input>, output: &'output mut [::core::primitive::u8]) -> ::core::result::Result<&'output [::core::primitive::u8], #runtime::Error> {
                 args.encode_into(output)
             }
+            fn encode_direct<'input, 'output>(args: &Self::Args<'input>, output: &'output mut [::core::primitive::u8]) -> ::core::result::Result<&'output [::core::primitive::u8], #runtime::Error> {
+                args.encode_direct(output)
+            }
         }
         /// Borrowed client values for the generated compact message.
         #visibility struct #args_name #args_generics {
@@ -800,12 +801,17 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                 if length > ::core::primitive::u32::MAX as ::core::primitive::usize { return Err(#runtime::Error::Limit); }
                 Ok(length)
             }
+            #[doc(hidden)]
+            pub fn encode_direct<'out>(&self, output: &'out mut [::core::primitive::u8]) -> ::core::result::Result<&'out [::core::primitive::u8], #runtime::Error> {
+                let mut builder = #runtime::Builder::<#fixed_len>::new(output)?;
+                #(#writes)*
+                ::core::result::Result::Ok(builder.finish())
+            }
             /// Write into caller storage; publish only the returned successful slice.
             pub fn encode_into<'out>(&self, storage: &'out mut [::core::primitive::u8]) -> ::core::result::Result<&'out [::core::primitive::u8], #runtime::Error> {
                 let length = self.encoded_len()?;
                 let output = storage.get_mut(..length).ok_or(#runtime::Error::BufferTooSmall)?;
-                let mut builder = #runtime::Builder::<#fixed_len>::new(output)?;
-                #(#writes)*
+                let encoded = self.encode_direct(output)?;
                 #finish
             }
             /// Own an exact encoded prefix without allocating heap output.

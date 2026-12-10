@@ -32,7 +32,7 @@
     },
     "Tracing": {
       "type": "boolean",
-      "description": "Enable bounded debugging history for newly admitted executions. Defaults to false; current state remains inspectable without tracing."
+      "description": "Enable bounded debugging history for newly admitted executions. Explicit true ensures at least 128 trace events; explicit false forces 0; omitting Tracing preserves the caller's Settings.trace_events (which defaults to 0). Current state remains inspectable without tracing."
     },
     "Modules": {
       "type": "object",
@@ -104,10 +104,7 @@
               "description": "Native ICP best-effort transport timeout, rounded up to whole seconds; separate from the logical task timeout. Reactor batches use shared transport settings."
             },
             "OnExhausted": {
-              "enum": [
-                "Fail",
-                "Pause"
-              ],
+              "$ref": "#/$defs/onExhausted",
               "default": "Fail"
             },
             "Retry": {
@@ -277,10 +274,7 @@
                 "description": "Native ICP best-effort transport timeout, rounded up to whole seconds; separate from the logical task timeout. Not supported on Call.Reactor."
               },
               "OnExhausted": {
-                "enum": [
-                  "Pause",
-                  "Fail"
-                ]
+                "$ref": "#/$defs/onExhausted"
               },
               "Contract": {
                 "type": "string",
@@ -407,10 +401,7 @@
                 "description": "Native ICP best-effort transport timeout, rounded up to whole seconds; separate from the logical task timeout. Reactor batches use shared transport settings."
               },
               "OnExhausted": {
-                "enum": [
-                  "Pause",
-                  "Fail"
-                ]
+                "$ref": "#/$defs/onExhausted"
               },
               "Capabilities": {
                 "type": "array",
@@ -823,10 +814,7 @@
                 "maxItems": 128
               },
               "OnExhausted": {
-                "enum": [
-                  "Pause",
-                  "Fail"
-                ]
+                "$ref": "#/$defs/onExhausted"
               },
               "Child": {
                 "$ref": "#/$defs/symbol"
@@ -1019,6 +1007,10 @@
       "type": "string",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
     },
+    "onExhausted": {
+      "description": "When a matching retry cannot run, Pause blocks and Fail continues to failure handling. An unresolved non-read-only effect blocks before this policy applies.",
+      "enum": ["Pause", "Fail"]
+    },
     "retry": {
       "type": "object",
       "properties": {
@@ -1124,7 +1116,7 @@
       ]
     },
     "nativeCallRecipe": {
-      "description": "One generated remote call with exact method argument/reply types. Request builds a typed RemotePlan; Reply interprets the concrete participant reply. The exact plan, destination and arguments persist before sending.",
+      "description": "One generated remote call with exact method argument/reply types. Request builds a typed RemotePlan from &Input. Reply receives &Input and the decoded participant reply. Neither receives &Context. Use a RemoteOperation via Operation when the outbound request needs context.key or attempt metadata. The exact plan, destination and arguments persist before sending.",
       "type": "object",
       "properties": {
         "Interface": {
@@ -1165,7 +1157,7 @@
       "additionalProperties": false
     },
     "reactorCallRecipe": {
-      "description": "One typed Reactor request or preflight Reply. The shared Reactor retains the exact request bytes and durable response address.",
+      "description": "One typed Reactor request or preflight Reply. Request builds a typed RemotePlan from &Input. Reply receives &Input and the decoded participant reply. Neither receives &Context. Use a RemoteOperation via Operation when the outbound request needs context.key or attempt metadata. The shared Reactor retains the exact request bytes and durable response address.",
       "type": "object",
       "properties": {
         "Reactor": {"$ref": "#/$defs/symbol"},

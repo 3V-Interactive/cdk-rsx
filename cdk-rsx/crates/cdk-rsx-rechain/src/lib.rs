@@ -26,6 +26,15 @@ pub use settings::{ChainConfig, ChainReadConfig, CommitmentMode, Limits, RecordC
 use std::rc::Rc;
 pub type BlockId = u64;
 pub type ChainId = u8;
+/// Maximum number of transaction ranges accepted by a single block query.
+///
+/// Requests containing more than this many ranges are rejected before range
+/// conversion or scanning so callers can distinguish an oversized request from
+/// an empty result: Wire queries (`View::wire_get_blocks`,
+/// `archive::coordinator::View::get_blocks`, and `archive::View::get_blocks`)
+/// return `Ok(Err(wire::ChainError::ReadRejected(_)))`, while direct
+/// [`View::get_blocks`] calls return `Err(cdk_rsx_reactor::Error::InvalidInput(_))`.
+pub const MAX_BLOCK_REQUEST_RANGES: usize = 1000;
 /// A statically bound action stream. Cleanup uses a distinct marker/action type.
 pub trait Chain {
     const ID: u8;
@@ -242,12 +251,19 @@ impl<A: Access> View<'_, A> {
             .filter_map(|(i, c)| c.as_ref().map(|_| i as u8))
             .collect())
     }
+    /// Query locally retained blocks for `id`.
+    ///
+    /// Rejects requests containing more than [`MAX_BLOCK_REQUEST_RANGES`]
+    /// ranges with `Err(Error::InvalidInput(_))` before scanning history.
     pub fn get_blocks(
         &self,
         id: u8,
         requests: &[TransactionRange],
         context: &ReadContext,
     ) -> Result<core::result::Result<GetBlocksResult, LibraryError>> {
+        if requests.len() > MAX_BLOCK_REQUEST_RANGES {
+            return Err(Error::InvalidInput("too many block ranges requested"));
+        }
         let Some(config) = self.runtime.chains[id as usize].as_ref() else {
             return Ok(Err(LibraryError::UnknownChain(id)));
         };
@@ -325,6 +341,9 @@ impl<A: Access> View<'_, A> {
         id: u8,
         requests: &[TransactionRange],
     ) -> Result<core::result::Result<OriginalBlocksResult, LibraryError>> {
+        if requests.len() > MAX_BLOCK_REQUEST_RANGES {
+            return Err(Error::InvalidInput("too many block ranges requested"));
+        }
         let Some(c) = &self.runtime.chains[id as usize] else {
             return Ok(Err(LibraryError::UnknownChain(id)));
         };
@@ -444,13 +463,20 @@ impl View<'_, Scope<'_>> {
             Ok(plan) => plan,
             Err(error) => return Ok(Err(DispatchError::App(error))),
         };
-        let (block_id, phash, local_records, local_bytes) = {
+        let (block_id, phash, local_records, local_bytes, blinding_ready, blinding_epoch_saved) = {
             let saved = self.state.read()?;
             let s = saved
                 .chains
                 .get(&id)
                 .ok_or(Error::Corrupt("missing Rechain chain"))?;
-            (s.next, s.phash.get(), s.history.len() as u64, s.local_bytes)
+            (
+                s.next,
+                s.phash.get(),
+                s.history.len() as u64,
+                s.local_bytes,
+                s.blinding.ready,
+                s.blinding.epoch,
+            )
         };
         let next = block_id.checked_add(1).ok_or(Error::Overflow)?;
         if c.contract != C::CONTRACT {
@@ -460,20 +486,13 @@ impl View<'_, Scope<'_>> {
         }
         let committed_at_ns = record_time(timestamp);
         let prepared_record = if c.limits.record {
-            let blinding_epoch = {
-                let saved = self.state.read()?;
-                let state = saved
-                    .chains
-                    .get(&id)
-                    .ok_or(Error::Corrupt("missing chain"))?;
-                match c.contract.commitment {
-                    CommitmentMode::Public => 0,
-                    CommitmentMode::Blinded if state.blinding.ready => state.blinding.epoch,
-                    CommitmentMode::Blinded => {
-                        return Ok(Err(DispatchError::Rechain(
-                            LibraryError::BlindingKeyUnavailable,
-                        )));
-                    }
+            let blinding_epoch = match c.contract.commitment {
+                CommitmentMode::Public => 0,
+                CommitmentMode::Blinded if blinding_ready => blinding_epoch_saved,
+                CommitmentMode::Blinded => {
+                    return Ok(Err(DispatchError::Rechain(
+                        LibraryError::BlindingKeyUnavailable,
+                    )));
                 }
             };
             let context = RecordContext {
@@ -494,13 +513,19 @@ impl View<'_, Scope<'_>> {
                     )));
                 }
             };
-            if record.bytes.len() > c.limits.max_payload_bytes as usize
-                || record.read_policy.len() > settings::MAX_READ_POLICY_BYTES
-            {
+            if record.bytes.len() > c.limits.max_payload_bytes as usize {
                 return Ok(Err(DispatchError::Rechain(
                     LibraryError::TransactionTooLarge {
                         actual_bytes: record.bytes.len() as u64,
                         max_bytes: c.limits.max_payload_bytes as u64,
+                    },
+                )));
+            }
+            if record.read_policy.len() > settings::MAX_READ_POLICY_BYTES {
+                return Ok(Err(DispatchError::Rechain(
+                    LibraryError::TransactionTooLarge {
+                        actual_bytes: record.read_policy.len() as u64,
+                        max_bytes: settings::MAX_READ_POLICY_BYTES as u64,
                     },
                 )));
             }

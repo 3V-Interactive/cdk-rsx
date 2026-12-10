@@ -237,12 +237,13 @@ pub(crate) fn sync(
     features: &[String],
     target: &str,
     agent: Agent,
+    offline: bool,
 ) -> Result<()> {
     let manifest = manifest
         .canonicalize()
         .with_context(|| format!("open {}", manifest.display()))?;
-    let compiler = Compiler::select(false)?;
-    compiler.prepare_lock(&manifest, false, false)?;
+    let compiler = Compiler::select(offline)?;
+    compiler.prepare_lock(&manifest, false, offline)?;
     let workspace = compiler.workspace_metadata(&manifest)?;
     let (app, _) = cargo::app_library(&workspace, &manifest, package)?;
     let manifest = Path::new(
@@ -251,7 +252,7 @@ pub(crate) fn sync(
             .context("missing app Cargo.toml path")?,
     );
     let name = app["name"].as_str().context("missing app package name")?;
-    let metadata = compiler.metadata(manifest, features, None, false)?;
+    let metadata = compiler.metadata(manifest, features, None, offline)?;
     let graph: Value = serde_json::from_slice(
         &cargo::checked(
             compiler

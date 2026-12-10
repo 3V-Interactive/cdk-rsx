@@ -125,13 +125,31 @@ pub fn tip_certificate(
             .collect(),
     }))
 }
+pub(crate) fn check_range_limit(len: usize) -> core::result::Result<(), ChainError> {
+    if len > crate::MAX_BLOCK_REQUEST_RANGES {
+        return Err(ChainError::ReadRejected(format!(
+            "too many block ranges requested (max {})",
+            crate::MAX_BLOCK_REQUEST_RANGES
+        )));
+    }
+    Ok(())
+}
+
 impl<A: cdk_rsx_store::Access> View<'_, A> {
+    /// Query locally retained blocks over the public Wire schema.
+    ///
+    /// Rejects requests containing more than [`crate::MAX_BLOCK_REQUEST_RANGES`]
+    /// ranges with `Ok(Err(ChainError::ReadRejected(_)))` before converting
+    /// ranges or scanning history.
     pub fn wire_get_blocks(
         &self,
         requests: &[TransactionRange],
         selected: Option<u8>,
         context: &ReadContext,
     ) -> Result<GetBlocksResponse> {
+        if let Err(error) = check_range_limit(requests.len()) {
+            return Ok(Err(error));
+        }
         let chain = selected.unwrap_or(0);
         let ranges: Vec<_> = requests
             .iter()

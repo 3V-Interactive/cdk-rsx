@@ -144,7 +144,8 @@ impl Runner {
         });
         let input = tempfile::NamedTempFile::new()?;
         fs::write(input.path(), serde_json::to_vec(&inputs)?)?;
-        let status = Command::new("node")
+        let node = cdk_rsx_wasm::wire_node()?;
+        let status = Command::new(&node.path)
             .args([
                 "--input-type=module",
                 "--eval",

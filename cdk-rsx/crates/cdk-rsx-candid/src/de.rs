@@ -170,9 +170,9 @@ impl DecoderConfig {
             skipping_quota: None,
             max_type_len: None,
             max_header_len: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(target_family = "wasm"))]
             full_error_message: true,
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(target_family = "wasm")]
             full_error_message: false,
         }
     }

@@ -482,6 +482,31 @@ impl Scheduler {
             deadline: c.deadline(),
         }
     }
+}
+
+struct PumpGuard<'a>(&'a RefCell<Core>);
+impl Drop for PumpGuard<'_> {
+    fn drop(&mut self) {
+        let mut c = self.0.borrow_mut();
+        c.pumping = false;
+        c.current_turn = None;
+    }
+}
+
+struct SelectedDriverGuard<'a> {
+    core: &'a RefCell<Core>,
+    driver: Option<DriverId>,
+}
+impl Drop for SelectedDriverGuard<'_> {
+    fn drop(&mut self) {
+        if let Some(id) = self.driver.take() {
+            // Re-mark dirty so a failed or unwinding step never strands a popped driver.
+            self.core.borrow_mut().mark(id);
+        }
+    }
+}
+
+impl Scheduler {
     pub fn run(
         &self,
         scope: &Scope<'_>,
@@ -498,57 +523,56 @@ impl Scheduler {
             c.next_turn += 1;
             c.turns += 1;
         }
-        let result = (|| {
-            loop {
-                let at = now();
-                crate::profile::measure(crate::profile::Phase::SchedulerReconcile, || {
-                    self.refresh(&scope.read_only(), at)
-                });
-                let selected = {
-                    let mut c = self.0.borrow_mut();
-                    let Some(p) = c.highest() else { break };
-                    if instructions() >= c.settings.instruction_budget {
-                        c.yields += 1;
-                        break;
-                    }
-                    let t = c.queues[p.rank()].pop_front().unwrap();
-                    let e = c.entries.get_mut(&t.driver).unwrap();
-                    e.queued = None;
-                    e.generation += 1;
-                    (t.driver, p, e.driver.clone())
-                };
-                let (id, p, driver) = selected;
-                let mut state = Readiness {
-                    priority: Some(p),
-                    ..Readiness::default()
-                };
-                for _ in 0..MAX_BATCH_STEPS {
-                    if state.priority != Some(p)
-                        || instructions() >= self.0.borrow().settings.instruction_budget
-                    {
-                        break;
-                    }
-                    let step = driver.step(scope, p, now())?;
-                    state = step.readiness;
-                    self.0.borrow_mut().steps += 1;
-                    if step.launched || !self.0.borrow().entries.contains_key(&id) {
-                        break;
-                    }
+        let _pump = PumpGuard(&self.0);
+        loop {
+            let at = now();
+            crate::profile::measure(crate::profile::Phase::SchedulerReconcile, || {
+                self.refresh(&scope.read_only(), at)
+            });
+            let selected = {
+                let mut c = self.0.borrow_mut();
+                let Some(p) = c.highest() else { break };
+                if instructions() >= c.settings.instruction_budget {
+                    c.yields += 1;
+                    break;
                 }
-                // Authoritative post-step state supersedes notifications made inside step.
-                self.0.borrow_mut().publish(id, state, now());
+                let t = c.queues[p.rank()].pop_front().unwrap();
+                let e = c.entries.get_mut(&t.driver).unwrap();
+                e.queued = None;
+                e.generation += 1;
+                (t.driver, p, e.driver.clone())
+            };
+            let (id, p, driver) = selected;
+            let mut selected_guard = SelectedDriverGuard {
+                core: &self.0,
+                driver: Some(id),
+            };
+            let mut state = Readiness {
+                priority: Some(p),
+                ..Readiness::default()
+            };
+            for _ in 0..MAX_BATCH_STEPS {
+                if state.priority != Some(p)
+                    || instructions() >= self.0.borrow().settings.instruction_budget
+                {
+                    break;
+                }
+                let step = driver.step(scope, p, now())?;
+                state = step.readiness;
+                self.0.borrow_mut().steps += 1;
+                if step.launched || !self.0.borrow().entries.contains_key(&id) {
+                    break;
+                }
             }
-            Ok(crate::profile::measure(
-                crate::profile::Phase::SchedulerReconcile,
-                || self.refresh(&scope.read_only(), now()),
-            ))
-        })();
-        {
-            let mut c = self.0.borrow_mut();
-            c.pumping = false;
-            c.current_turn = None;
+            // Authoritative post-step state supersedes notifications made inside step.
+            let at = now();
+            selected_guard.driver = None;
+            self.0.borrow_mut().publish(id, state, at);
         }
-        result
+        Ok(crate::profile::measure(
+            crate::profile::Phase::SchedulerReconcile,
+            || self.refresh(&scope.read_only(), now()),
+        ))
     }
     /// Run a local prefix without calling drivers.
     /// Only a driver capable of higher-priority work can defer the prefix.
@@ -563,54 +587,47 @@ impl Scheduler {
         mut ready: impl FnMut() -> bool,
         mut step: impl FnMut() -> Result<()>,
     ) -> Result<WakePlan> {
-        if self.0.borrow().pumping {
-            return Ok(WakePlan::default());
-        }
         {
             let mut c = self.0.borrow_mut();
+            if c.pumping {
+                return Ok(WakePlan::default());
+            }
             c.pumping = true;
             c.current_turn = Some((c.next_turn, true));
             c.next_turn += 1;
         }
-        let result = (|| {
-            let mut count = 0;
-            while ready() {
-                if count % MAX_BATCH_STEPS == 0 {
-                    let at = now();
-                    let mut c = self.0.borrow_mut();
-                    let uncertain = c.dirty_counts[..priority.rank()].iter().any(|n| *n != 0)
-                        || (c.capacity_dirty
-                            && c.capacity
-                                .iter()
-                                .any(|id| c.entries.get(id).is_some_and(|e| e.ceiling < priority)));
-                    let due = c.deadlines[..priority.rank()]
-                        .iter()
-                        .any(|queue| queue.first().is_some_and(|v| v.0 <= at));
-                    if uncertain || due || c.highest().is_some_and(|p| p < priority) {
-                        break;
-                    }
-                }
-                if instructions() >= self.instruction_budget() {
-                    self.0.borrow_mut().yields += 1;
+        let _pump = PumpGuard(&self.0);
+        let mut count = 0;
+        while ready() {
+            if count % MAX_BATCH_STEPS == 0 {
+                let at = now();
+                let mut c = self.0.borrow_mut();
+                let uncertain = c.dirty_counts[..priority.rank()].iter().any(|n| *n != 0)
+                    || (c.capacity_dirty
+                        && c.capacity
+                            .iter()
+                            .any(|id| c.entries.get(id).is_some_and(|e| e.ceiling < priority)));
+                let due = c.deadlines[..priority.rank()]
+                    .iter()
+                    .any(|queue| queue.first().is_some_and(|v| v.0 <= at));
+                if uncertain || due || c.highest().is_some_and(|p| p < priority) {
                     break;
                 }
-                step()?;
-                count += 1;
             }
-            let mut c = self.0.borrow_mut();
-            Ok(WakePlan {
-                immediate: c.highest().is_some()
-                    || c.capacity_dirty
-                    || c.dirty_counts.iter().any(|n| *n != 0),
-                deadline: c.deadline(),
-            })
-        })();
-        {
-            let mut c = self.0.borrow_mut();
-            c.pumping = false;
-            c.current_turn = None;
+            if instructions() >= self.instruction_budget() {
+                self.0.borrow_mut().yields += 1;
+                break;
+            }
+            step()?;
+            count += 1;
         }
-        result
+        let mut c = self.0.borrow_mut();
+        Ok(WakePlan {
+            immediate: c.highest().is_some()
+                || c.capacity_dirty
+                || c.dirty_counts.iter().any(|n| *n != 0),
+            deadline: c.deadline(),
+        })
     }
     pub fn current_turn(&self) -> Option<(u64, bool)> {
         self.0.borrow().current_turn
@@ -664,7 +681,7 @@ impl Scheduler {
                 .values()
                 .filter(|e| e.queued.is_some())
                 .map(|e| e.state.backlog)
-                .sum(),
+                .fold(0u64, u64::saturating_add),
             callback_units: c.callback_units,
             permits: c.permits,
             turns: c.turns,
@@ -1009,6 +1026,85 @@ mod shutdown_tests {
         scheduler.shutdown()?;
         assert!(weak.upgrade().is_none());
         assert_eq!(dropped.get(), 1);
+        scheduler.shutdown()?;
+        Ok(())
+    }
+
+    struct FlakyDriver {
+        fail_first: Cell<bool>,
+        panic_next: Cell<bool>,
+        steps: Cell<u32>,
+    }
+    impl Driver for FlakyDriver {
+        fn readiness(&self, _: &ReadScope<'_>, _: u64) -> Readiness {
+            if self.steps.get() < 1 {
+                Readiness {
+                    priority: Some(Priority::Interactive),
+                    backlog: 1,
+                    ..Readiness::default()
+                }
+            } else {
+                Readiness::default()
+            }
+        }
+        fn step(&self, _: &Scope<'_>, _: Priority, _: u64) -> Result<Step> {
+            if self.fail_first.replace(false) {
+                return Err(Error::InvalidInput("transient step error"));
+            }
+            if self.panic_next.replace(false) {
+                panic!("transient step panic");
+            }
+            self.steps.set(self.steps.get() + 1);
+            Ok(Step::done(Readiness::default()))
+        }
+    }
+
+    #[test]
+    fn step_error_does_not_strand_driver_and_unwind_clears_pumping() -> Result<()> {
+        let store = cdk_rsx_store::Store::default();
+        let scheduler = Scheduler::new(Default::default())?;
+        let driver = Rc::new(FlakyDriver {
+            fail_first: Cell::new(true),
+            panic_next: Cell::new(true),
+            steps: Cell::new(0),
+        });
+        let _lease = scheduler.register(driver.clone(), false);
+        store
+            .with(|scope| {
+                // First attempt returns Err: driver is re-marked dirty and turn clears.
+                assert!(scheduler.run(scope, || 1, || 0).is_err());
+                assert_eq!(scheduler.current_turn(), None);
+                assert_eq!(driver.steps.get(), 0);
+                // Second attempt unwinds inside driver.step(): PumpGuard clears
+                // pumping/current_turn AND SelectedDriverGuard re-marks the driver.
+                let step_panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    let _ = scheduler.run(scope, || 2, || 0);
+                }));
+                assert!(step_panicked.is_err());
+                assert_eq!(scheduler.current_turn(), None);
+                assert_eq!(driver.steps.get(), 0);
+                // Without any external notify(), the next run processes the driver.
+                let plan = scheduler.run(scope, || 3, || 0).expect("retry run");
+                assert!(!plan.immediate);
+                assert_eq!(driver.steps.get(), 1);
+                // Unwinding out of run_inline also clears pumping/current_turn.
+                let inline_panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    let _ = scheduler.run_inline(
+                        scope,
+                        Priority::Interactive,
+                        || 4,
+                        || 0,
+                        || true,
+                        || panic!("inline panic"),
+                    );
+                }));
+                assert!(inline_panicked.is_err());
+                assert_eq!(scheduler.current_turn(), None);
+                let plan = scheduler.run(scope, || 5, || 0).expect("post-panic run");
+                assert!(!plan.immediate);
+                Ok(())
+            })
+            .expect("native actor scope");
         scheduler.shutdown()?;
         Ok(())
     }

@@ -2,6 +2,7 @@
 #[macro_export]
 macro_rules! workflow {
     ($name:literal) => {
+        #[allow(dead_code)]
         pub mod generated {
             include!(concat!(env!("OUT_DIR"), "/", $name, ".rs"));
         }

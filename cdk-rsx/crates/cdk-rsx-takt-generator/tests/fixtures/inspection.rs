@@ -223,4 +223,4 @@ let _:flow::Backoff=flow::Backoff { interval_millis:2,multiplier:2,max_delay_mil
 #[allow(non_snake_case)] pub trait Bindings { const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = None;
 fn apply(&self, context: &flow::Context, value: &<Progress as M::__takt_Progress::Intermediate>::Payload) -> flow::Known<<Progress as M::__takt_Progress::Intermediate>::Payload, Error>;
 }
-pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 16384; settings.max_error_bytes = 1024; settings.trace_events = 0; settings }
+pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 16384; settings.max_error_bytes = 1024; settings }

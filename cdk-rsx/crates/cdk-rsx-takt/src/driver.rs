@@ -98,11 +98,10 @@ struct HandlerGuard {
 }
 impl HandlerGuard {
     fn finish(&mut self) {
-        if let Some(finish) = self.finish.as_ref() {
+        if let Some(finish) = self.finish.take() {
             finish().unwrap_or_else(|e| {
                 cdk_rsx::trap(format!("Takt handler finalization failed: {e:?}"))
             });
-            self.finish.take();
             if let Some(driver) = self.driver.upgrade() {
                 if let Some(lease) = driver.lease.borrow().as_ref() {
                     lease.changed();
@@ -204,23 +203,26 @@ impl Driver {
                             ticket: Some(ticket),
                             driver: weak.clone(),
                         };
-                        let ticket = guard.ticket.as_ref().expect("native callback ticket");
-                        let seconds = ticket.context.call_timeout_millis.saturating_add(999) / 1000;
-                        let reply = cdk_rsx::call::Call::bounded_wait(
-                            ticket.request.canister(),
-                            ticket.request.route(),
-                        )
-                        .change_timeout(seconds.max(1))
-                        .with_raw_args(ticket.request.args())
-                        // Native workflow routes own their raw response protocol.
-                        .with_response_limits(cdk_rsx::wire::LARGE_PAYLOAD_LIMITS)
-                        .await;
+                        let reply = {
+                            let ticket = guard.ticket.as_ref().expect("native callback ticket");
+                            let seconds =
+                                ticket.context.call_timeout_millis.saturating_add(999) / 1000;
+                            cdk_rsx::call::Call::bounded_wait(
+                                ticket.request.canister(),
+                                ticket.request.route(),
+                            )
+                            .change_timeout(seconds.max(1))
+                            .with_raw_args(ticket.request.args())
+                            // Native workflow routes own their raw response protocol.
+                            .with_response_limits(cdk_rsx::wire::LARGE_PAYLOAD_LIMITS)
+                            .await
+                        };
                         let bytes = reply.ok().map(|r| r.into_bytes());
+                        let ticket = guard.ticket.take().expect("native callback ticket");
                         callback(&store, |scope| {
-                            host.native_reply(scope, ticket, bytes, cdk_rsx::api::time())
+                            host.native_reply(scope, &ticket, bytes, cdk_rsx::api::time())
                         })
                         .unwrap_or_else(|e| cdk_rsx::trap(format!("Takt callback failure: {e:?}")));
-                        guard.ticket = None;
                         if let Some(d) = weak.upgrade() {
                             if let Some(lease) = d.lease.borrow().as_ref() {
                                 lease.changed();

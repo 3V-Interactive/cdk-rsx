@@ -738,11 +738,18 @@ def rehearse_cli(output, version, pocket_ic, env):
             run(executable, "build", "--offline", "--locked", "--compatibility-package-archives", archives,
                 "--name", name, "--out-dir", results / name, *flags, cwd=demo, env=app_env)
             manifests[name] = results / name / f"{name}.manifest.json"
+        rehearsal_env = app_env
+        if quickstart and os.name == "posix":
+            # Both CLI paths must work with a caller TMPDIR deeper than a
+            # Unix socket allows. PocketIC needs its own short state root.
+            deep_temp = results / ("long-temp-" + "x" * 100)
+            deep_temp.mkdir()
+            rehearsal_env = dict(app_env, TMPDIR=str(deep_temp))
         if quickstart:
             run(executable, "verify", manifests["v1"], cwd=demo, env=app_env)
             fresh = results / "fresh.json"
             run(executable, "test", "--artifact", manifests["v1"], "--scenario", "test/rehearse.mjs",
-                "--output", fresh, cwd=demo, env=app_env)
+                "--output", fresh, cwd=demo, env=rehearsal_env)
             fresh_result = json.loads(fresh.read_text())
             if (fresh_result["status"] != "PASS" or not fresh_result["assertionsPassed"]
                     or fresh_result["installedWasmSha256"] != digest(results / "v1/v1.wasm")):
@@ -752,7 +759,7 @@ def rehearse_cli(output, version, pocket_ic, env):
         report = results / "keep.json"
         targets = ("v2", "v3") if example == "ashroot" else ("v1",)
         run(*rehearse, *[arg for name in targets for arg in ("--candidate", manifests[name])],
-            "--output", report, cwd=demo, env=app_env)
+            "--output", report, cwd=demo, env=rehearsal_env)
         examples[example] = {"keep": json.loads(report.read_text())}
         if quickstart:
             examples[example]["fresh"] = fresh_result

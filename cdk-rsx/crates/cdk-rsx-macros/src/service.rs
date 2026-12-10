@@ -2,8 +2,9 @@
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use syn::{
-    Fields, Ident, ItemStruct, Path, Token, Type,
+    Fields, Ident, ItemStruct, Meta, Path, Token, Type,
     parse::{Parse, ParseStream},
+    punctuated::Punctuated,
 };
 
 #[derive(Default)]
@@ -51,6 +52,24 @@ impl Parse for Options {
     }
 }
 
+fn contains_cfg(meta: &Meta) -> syn::Result<bool> {
+    if meta.path().is_ident("cfg") {
+        return Ok(true);
+    }
+    if meta.path().is_ident("cfg_attr") {
+        let args = meta
+            .require_list()?
+            .parse_args_with(Punctuated::<Meta, Token![,]>::parse_terminated)?;
+        // The first argument is the predicate, not an emitted attribute.
+        for attr in args.iter().skip(1) {
+            if contains_cfg(attr)? {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
 pub fn expand(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> {
     let options: Options = syn::parse2(attr)?;
     let mut item: ItemStruct = syn::parse2(item)?;
@@ -71,27 +90,51 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> 
         }
     };
     let mut dependencies = Vec::new();
+    let mut field_cfgs = Vec::with_capacity(fields.len());
     for field in &mut fields {
+        for attr in &field.attrs {
+            if attr.path().is_ident("cfg_attr") && contains_cfg(&attr.meta)? {
+                let message = if options.actor.as_ref() == field.ident.as_ref() {
+                    "the actor field cannot be conditionally compiled with #[cfg_attr(..., cfg(...))]"
+                } else {
+                    "use #[cfg(...)] directly on service fields instead of #[cfg_attr(..., cfg(...))]"
+                };
+                return Err(syn::Error::new_spanned(attr, message));
+            }
+        }
         let projected = field
             .attrs
             .iter()
             .any(|attr| attr.path().is_ident("service"));
         field.attrs.retain(|attr| !attr.path().is_ident("service"));
+        let cfgs = field
+            .attrs
+            .iter()
+            .filter(|attr| attr.path().is_ident("cfg"))
+            .cloned()
+            .collect::<Vec<_>>();
         if projected {
-            dependencies.push((field.ident.clone().unwrap(), field.ty.clone()));
+            dependencies.push((field.ident.clone().unwrap(), field.ty.clone(), cfgs.clone()));
         }
+        field_cfgs.push(cfgs);
     }
     if let Some(actor) = &options.actor {
-        if !fields
+        let Some(actor_index) = fields
             .iter()
-            .any(|field| field.ident.as_ref() == Some(actor))
-        {
+            .position(|field| field.ident.as_ref() == Some(actor))
+        else {
             return Err(syn::Error::new_spanned(
                 actor,
                 "actor must name an owned field",
             ));
+        };
+        if !field_cfgs[actor_index].is_empty() {
+            return Err(syn::Error::new_spanned(
+                actor,
+                "the actor field cannot be conditionally compiled with #[cfg]",
+            ));
         }
-        if dependencies.iter().any(|(name, _)| name == actor) {
+        if dependencies.iter().any(|(name, _, _)| name == actor) {
             return Err(syn::Error::new_spanned(
                 actor,
                 "the actor field cannot be projected as a service",
@@ -133,26 +176,39 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> 
         .memory
         .as_ref()
         .map(|memory| quote!(memory: #binding::Memory::bind(reference, &#memory::KEY),));
-    let field_names = fields
+    let constructor_params = fields
         .iter()
-        .map(|field| field.ident.as_ref().unwrap())
+        .zip(&field_cfgs)
+        .map(|(field, cfgs)| {
+            let field_name = field.ident.as_ref().unwrap();
+            let field_ty = &field.ty;
+            quote!(#(#cfgs)* #field_name: #field_ty)
+        })
         .collect::<Vec<_>>();
-    let field_types = fields.iter().map(|field| &field.ty).collect::<Vec<_>>();
+    let constructor_inits = fields
+        .iter()
+        .zip(&field_cfgs)
+        .map(|(field, cfgs)| {
+            let field_name = field.ident.as_ref().unwrap();
+            quote!(#(#cfgs)* #field_name)
+        })
+        .collect::<Vec<_>>();
     let constructor = match &options.memory {
         Some(memory) => quote! {
-            pub(crate) fn bind(reference: ::cdk_rsx_store::ModuleRef<#memory::Memory>, #(#field_names: #field_types),*) -> Self {
-                Self { #bind_memory #(#field_names),* }
+            pub(crate) fn bind(reference: ::cdk_rsx_store::ModuleRef<#memory::Memory>, #(#constructor_params),*) -> Self {
+                Self { #bind_memory #(#constructor_inits),* }
             }
         },
         None => {
-            quote! { pub(crate) fn new(#(#field_names: #field_types),*) -> Self { Self { #(#field_names),* } } }
+            quote! { pub(crate) fn new(#(#constructor_params),*) -> Self { Self { #(#constructor_inits),* } } }
         }
     };
     let view_memory = options
         .memory
         .as_ref()
         .map(|_| quote!(memory: self.memory.view(access),));
-    let service_field = (!fields.is_empty()).then(|| quote!(service: &'a #name,));
+    let service_field =
+        (!fields.is_empty()).then(|| quote!(#[allow(dead_code)] service: &'a #name,));
     let service_value = (!fields.is_empty()).then(|| quote!(service: self,));
     let access_field = options.memory.is_none().then(|| quote!(access: &'a A,));
     let access_value = options.memory.is_none().then(|| quote!(access,));
@@ -161,8 +217,9 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> 
     } else {
         quote!(self.access)
     };
-    let projections = dependencies.iter().map(|(field, ty)| {
+    let projections = dependencies.iter().map(|(field, ty, cfgs)| {
         quote! {
+            #(#cfgs)*
             #[inline]
             pub fn #field(&self) -> <#ty as ::cdk_rsx_store::binding::Service>::View<'a, A> {
                 ::cdk_rsx_store::binding::Service::view(&self.service.#field, #view_access)
@@ -301,5 +358,110 @@ mod tests {
         assert!(!output.contains("clone"));
         assert!(!output.contains("Box"));
         assert!(!output.contains("dyn"));
+    }
+    #[test]
+    fn field_cfg_attributes_propagate_to_constructor_and_projection() {
+        let output = expand(
+            quote!(memory = Mem),
+            quote!(
+                pub struct App {
+                    #[cfg(feature = "v2")]
+                    #[service]
+                    #[allow(dead_code)]
+                    audit: Rc<Audit>,
+                    #[cfg(feature = "metrics")]
+                    metrics: u64,
+                }
+            ),
+        )
+        .unwrap()
+        .to_string();
+        // Both `#[cfg]` attributes appear on struct fields, bind params, Self initializers,
+        // and the projected `audit` view method; `#[allow(dead_code)]` stays off params/methods.
+        assert_eq!(output.matches("# [cfg (feature = \"v2\")]").count(), 4);
+        assert_eq!(output.matches("# [cfg (feature = \"metrics\")]").count(), 3);
+        assert!(output.contains("# [cfg (feature = \"v2\")] audit : Rc < Audit >"));
+        assert!(output.contains("# [cfg (feature = \"v2\")] # [inline] pub fn audit"));
+        assert_eq!(
+            output
+                .matches("# [allow (dead_code)] audit : Rc < Audit >")
+                .count(),
+            1
+        );
+        assert!(!output.contains("# [allow (dead_code)] # [inline] pub fn audit"));
+    }
+    #[test]
+    fn cfg_on_actor_field_is_rejected() {
+        let error = expand(
+            quote!(actor = actor),
+            quote!(
+                pub struct App {
+                    #[cfg(feature = "v2")]
+                    actor: Actor<Mem>,
+                }
+            ),
+        )
+        .unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("actor field cannot be conditionally compiled")
+        );
+    }
+
+    #[test]
+    fn cfg_attr_cannot_make_service_fields_conditional() {
+        for attr in [
+            quote!(#[cfg_attr(feature = "v2", cfg(feature = "audit"))]),
+            quote!(#[cfg_attr(feature = "v2", allow(dead_code), cfg_attr(feature = "tracing", cfg(feature = "audit")))]),
+        ] {
+            for projection in [quote!(), quote!(#[service])] {
+                let error = expand(
+                    quote!(memory = Mem),
+                    quote! {
+                        pub struct App {
+                            #attr
+                            #projection
+                            audit: Rc<Audit>,
+                        }
+                    },
+                )
+                .unwrap_err();
+                assert!(error.to_string().contains("use #[cfg(...)] directly"));
+            }
+            let error = expand(
+                quote!(actor = actor),
+                quote! {
+                    pub struct App {
+                        #attr
+                        actor: Actor<Mem>,
+                    }
+                },
+            )
+            .unwrap_err();
+            assert!(
+                error
+                    .to_string()
+                    .contains("actor field cannot be conditionally compiled")
+            );
+        }
+    }
+
+    #[test]
+    fn cfg_attr_without_cfg_stays_on_the_field() {
+        let output = expand(
+            quote!(memory = Mem),
+            quote! {
+                pub struct App {
+                    #[cfg_attr(cfg, cfg_attr(feature = "audit", allow(dead_code)))]
+                    #[service]
+                    audit: Rc<Audit>,
+                }
+            },
+        )
+        .unwrap()
+        .to_string();
+        assert_eq!(output.matches("cfg_attr (cfg ,").count(), 1);
+        assert!(output.contains("pub fn audit"));
     }
 }

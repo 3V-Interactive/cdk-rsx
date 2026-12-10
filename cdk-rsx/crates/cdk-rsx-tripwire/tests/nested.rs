@@ -496,3 +496,129 @@ fn native_typed_metadata_references_flat_child_schemas_only() {
     assert_eq!(visits, 1);
     assert_eq!(NoItemsArgs { items: &[] }.encode().unwrap(), [0, 0, 0, 0]);
 }
+
+#[test]
+fn nested_encoding_measures_lengths_linearly_without_redundant_passes() {
+    pub struct CountingLeaf<'schema>(PhantomData<&'schema ()>);
+    pub struct CountingArgs<'a> {
+        len_calls: &'a Cell<usize>,
+        write_calls: &'a Cell<usize>,
+    }
+
+    impl Message for CountingLeaf<'_> {
+        type View<'msg> = SourceWindow<'msg>;
+        type Args<'input> = CountingArgs<'input>;
+        const MAX_ENCODED_LEN: usize = 4;
+        const FIXED_ENCODED_LEN: Option<usize> = Some(4);
+        #[cfg(not(target_family = "wasm"))]
+        const SCHEMA: [u8; 16] = [0x42; 16];
+
+        fn open_window<'msg>(
+            window: SourceWindow<'msg>,
+            _max_bytes: usize,
+        ) -> Result<Self::View<'msg>, Error> {
+            Ok(window)
+        }
+
+        fn encoded_len<'input>(args: &Self::Args<'input>) -> Result<usize, Error> {
+            args.len_calls.set(args.len_calls.get() + 1);
+            Ok(4)
+        }
+
+        fn encode_into<'input, 'out>(
+            args: &Self::Args<'input>,
+            output: &'out mut [u8],
+        ) -> Result<&'out [u8], Error> {
+            args.write_calls.set(args.write_calls.get() + 1);
+            let slot = output.get_mut(..4).ok_or(Error::BufferTooSmall)?;
+            slot.copy_from_slice(&[1, 2, 3, 4]);
+            Ok(slot)
+        }
+    }
+
+    #[message]
+    pub struct Depth1 {
+        leaf: Nested<CountingLeaf>,
+    }
+    #[message]
+    pub struct Depth2 {
+        inner: Nested<Depth1>,
+    }
+    #[message]
+    pub struct Depth3 {
+        inner: Nested<Depth2>,
+    }
+
+    let len_calls = Cell::new(0);
+    let write_calls = Cell::new(0);
+    let args = Depth3Args {
+        inner: Depth2Args {
+            inner: Depth1Args {
+                leaf: CountingArgs {
+                    len_calls: &len_calls,
+                    write_calls: &write_calls,
+                },
+            },
+        },
+    };
+    let encoded = args.encode().unwrap();
+    assert_eq!(encoded, [1, 2, 3, 4]);
+    // 1 top-level encoded_len pass + 1 leaf default encode_direct check (O(1) in depth, not 2^depth).
+    assert_eq!(len_calls.get(), 2);
+    assert_eq!(write_calls.get(), 1);
+
+    len_calls.set(0);
+    write_calls.set(0);
+    let mut storage = [0u8; 8];
+    let slice = args.encode_into(&mut storage).unwrap();
+    assert_eq!(slice, [1, 2, 3, 4]);
+    assert_eq!(len_calls.get(), 2);
+    assert_eq!(write_calls.get(), 1);
+}
+
+#[test]
+fn text_view_as_str_and_read_in_validate_utf8() {
+    #[message]
+    pub struct Note {
+        body: Text<16>,
+    }
+
+    let encoded = NoteArgs { body: "hello-rsx" }.encode().unwrap();
+    Note::with_slice(&encoded, 16, |view| {
+        let text = view.body().unwrap();
+        assert_eq!(text.as_str(), Ok(Some("hello-rsx")));
+        let mut buf = [0u8; 16];
+        assert_eq!(text.read_into(&mut buf), Ok("hello-rsx"));
+        let mut small = [0u8; 4];
+        assert_eq!(text.read_into(&mut small), Err(Error::BufferTooSmall));
+        let owned = text.read_in(std::alloc::Global).unwrap();
+        assert_eq!(owned.as_slice(), b"hello-rsx");
+    })
+    .unwrap();
+
+    struct CopyOnlySource<'a>(&'a [u8]);
+    impl Source for CopyOnlySource<'_> {
+        fn len(&self) -> usize {
+            self.0.len()
+        }
+        fn copy_range(&self, at: usize, destination: &mut [u8]) -> Result<(), Error> {
+            let end = at.checked_add(destination.len()).ok_or(Error::Bounds)?;
+            let slice = self.0.get(at..end).ok_or(Error::Bounds)?;
+            destination.copy_from_slice(slice);
+            Ok(())
+        }
+    }
+    Note::with_source(&CopyOnlySource(&encoded), 16, |view| {
+        let text = view.body().unwrap();
+        assert_eq!(text.as_str(), Ok(None));
+    })
+    .unwrap();
+
+    let invalid = [0xff, 0xfe];
+    Note::with_slice(&invalid, 16, |view| {
+        let text = view.body().unwrap();
+        assert_eq!(text.as_str(), Err(Error::Utf8));
+        assert_eq!(text.read_in(std::alloc::Global), Err(Error::Utf8));
+    })
+    .unwrap();
+}
