@@ -11,6 +11,7 @@ pub mod cleanup;
 pub mod ic;
 pub mod idempotency;
 pub mod memory;
+mod read_limits;
 pub mod reader;
 pub mod reducer;
 pub mod settings;
@@ -21,20 +22,12 @@ pub use block::{
 };
 use cdk_rsx_reactor::{Error, Result};
 use memory::v1::ParentHash;
+pub use read_limits::{DEFAULT_MAX_BLOCK_REQUEST_RANGES, ReadLimits};
 pub use reducer::{Commit, CommitToken, Prepare};
 pub use settings::{ChainConfig, ChainReadConfig, CommitmentMode, Limits, RecordContract};
 use std::rc::Rc;
 pub type BlockId = u64;
 pub type ChainId = u8;
-/// Maximum number of transaction ranges accepted by a single block query.
-///
-/// Requests containing more than this many ranges are rejected before range
-/// conversion or scanning so callers can distinguish an oversized request from
-/// an empty result: Wire queries (`View::wire_get_blocks`,
-/// `archive::coordinator::View::get_blocks`, and `archive::View::get_blocks`)
-/// return `Ok(Err(wire::ChainError::ReadRejected(_)))`, while direct
-/// [`View::get_blocks`] calls return `Err(cdk_rsx_reactor::Error::InvalidInput(_))`.
-pub const MAX_BLOCK_REQUEST_RANGES: usize = 1000;
 /// A statically bound action stream. Cleanup uses a distinct marker/action type.
 pub trait Chain {
     const ID: u8;
@@ -128,6 +121,7 @@ struct Registered {
 pub struct Runtime {
     chains: [Option<Registered>; 256],
     state: Binding<memory::Memory>,
+    read_limits: ReadLimits,
 }
 /// A borrowed service view in the caller's shared root frame. No method opens a
 /// second frame, and no access guard can survive the caller's scope.
@@ -156,6 +150,16 @@ impl Runtime {
         access: &impl Access,
         state: ModuleRef<memory::Memory>,
         configs: &[ChainConfig<'_>],
+    ) -> Result<Rc<Self>> {
+        Self::bind_with_read_limits(access, state, configs, ReadLimits::default())
+    }
+    /// Bind existing history with an application-selected public read limit.
+    /// The limit is not saved and can change on rebind without a migration.
+    pub fn bind_with_read_limits(
+        access: &impl Access,
+        state: ModuleRef<memory::Memory>,
+        configs: &[ChainConfig<'_>],
+        read_limits: ReadLimits,
     ) -> Result<Rc<Self>> {
         validate_configs(configs)?;
         let state = memory::bind(state);
@@ -190,7 +194,11 @@ impl Runtime {
                 read: c.read,
             });
         }
-        Ok(Rc::new(Self { chains, state }))
+        Ok(Rc::new(Self {
+            chains,
+            state,
+            read_limits,
+        }))
     }
     pub fn view<'a, A: Access>(&'a self, access: &'a A) -> View<'a, A> {
         View {
@@ -223,6 +231,10 @@ pub(crate) fn validate_configs(configs: &[ChainConfig<'_>]) -> Result<()> {
     Ok(())
 }
 impl<A: Access> View<'_, A> {
+    /// Advertise the limits used by this view and by a coordinator reading it.
+    pub fn read_limits(&self) -> ReadLimits {
+        self.runtime.read_limits
+    }
     pub fn stats(&self, id: u8) -> Result<Option<Stats>> {
         let Some(c) = &self.runtime.chains[id as usize] else {
             return Ok(None);
@@ -253,17 +265,26 @@ impl<A: Access> View<'_, A> {
     }
     /// Query locally retained blocks for `id`.
     ///
-    /// Rejects requests containing more than [`MAX_BLOCK_REQUEST_RANGES`]
-    /// ranges with `Err(Error::InvalidInput(_))` before scanning history.
+    /// Rejects requests over [`Self::read_limits`] with
+    /// `Err(Error::InvalidInput(_))` before scanning history.
     pub fn get_blocks(
         &self,
         id: u8,
         requests: &[TransactionRange],
         context: &ReadContext,
     ) -> Result<core::result::Result<GetBlocksResult, LibraryError>> {
-        if requests.len() > MAX_BLOCK_REQUEST_RANGES {
+        if !self.read_limits().allows_ranges(requests.len()) {
             return Err(Error::InvalidInput("too many block ranges requested"));
         }
+        self.get_blocks_within_range_limit(id, requests, context)
+    }
+
+    fn get_blocks_within_range_limit(
+        &self,
+        id: u8,
+        requests: &[TransactionRange],
+        context: &ReadContext,
+    ) -> Result<core::result::Result<GetBlocksResult, LibraryError>> {
         let Some(config) = self.runtime.chains[id as usize].as_ref() else {
             return Ok(Err(LibraryError::UnknownChain(id)));
         };
@@ -335,15 +356,13 @@ impl<A: Access> View<'_, A> {
         }))
     }
 
-    /// Internal original-record transfer. Never expose as a public query.
+    /// Internal original-record transfer, not subject to the public query cap.
+    /// The coordinator constructs its own range. Never expose as a public query.
     pub(crate) fn original_blocks(
         &self,
         id: u8,
         requests: &[TransactionRange],
     ) -> Result<core::result::Result<OriginalBlocksResult, LibraryError>> {
-        if requests.len() > MAX_BLOCK_REQUEST_RANGES {
-            return Err(Error::InvalidInput("too many block ranges requested"));
-        }
         let Some(c) = &self.runtime.chains[id as usize] else {
             return Ok(Err(LibraryError::UnknownChain(id)));
         };

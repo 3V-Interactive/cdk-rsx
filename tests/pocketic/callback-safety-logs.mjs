@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {resolve,join} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 const output=resolve(process.argv[3]);
-const tools=resolve(process.argv[4]??fileURLToPath(new URL('../../',import.meta.url)));
+const tools=resolve(process.argv[5]??fileURLToPath(new URL('../../',import.meta.url)));
 const load=relative=>import(pathToFileURL(join(tools,relative)));
 const {PocketIc}=await load('tests/pocketic/node_modules/@dfinity/pic/dist/index.js');
 const {Principal}=await load('tests/pocketic/node_modules/@icp-sdk/core/lib/esm/principal/index.js');

@@ -7,19 +7,21 @@ fixes. The separate IC Wire 0.37 upgrade is not part of this release.
 
 ### Changes you may notice
 
-- **Rechain** rejects `get_blocks` requests with more than 1,000 ranges,
-  including requests that fit within the Wire byte limit. This also applies
-  to the archive and `wire_get_blocks` paths. If a reader sends more ranges,
-  split its requests into batches of at most 1,000 and keep the usual reply
-  size and pagination limits in place.
+- **Rechain** sources default to 1,000 ranges per block request. Apps can
+  set a source limit at binding time and opt into a limit for each archive
+  endpoint. Apps can expose these limits through a Wire query without
+  changing existing log metadata or retained history. Readers should batch
+  to the serving app's advertised limit. Request and reply byte bounds still
+  apply.
 - **Takt** keeps the caller's trace budget when `Tracing` is omitted from a
   workflow. With `Tracing: true`, the budget is at least 128 events and larger
-  caller budgets are kept. With `Tracing: false`, tracing stays off.
+  caller budgets are kept. With `Tracing: false`, the configured budget is
+  zero. A saved namespace override still takes precedence.
 - **Service macros** support `#[cfg(...)]` on non-actor service fields.
   Use it directly on the field. The macro rejects conditional actor fields
   and `#[cfg_attr(..., cfg(...))]` on service fields.
-- **Tripwire** correctly encodes nested lists and messages when using the
-  staged builders.
+- **Tripwire** adds UTF-8 checked text-view helpers. The existing checked
+  nested encoder and its encoding are unchanged.
 - **CLI** fresh-install tests and upgrade rehearsals work with a long
   `TMPDIR` on Unix. PocketIC uses a short private path for its socket.
   For SDK-only KEEP, `build --upgrade-from` now checks the installed
@@ -36,9 +38,10 @@ fixes. The separate IC Wire 0.37 upgrade is not part of this release.
    client your users run. Keep the build directory at its original path so
    the CLI can verify the receipt.
 2. Update the CDK RSX dependencies you use together, including build
-   dependencies, and use the matching `0.1.3` CLI and pinned compiler. Check
-   Rechain range batching and regenerate workflow code and clients as part of
-   the build. Keep the old client for testing.
+   dependencies, and use the matching `0.1.3` CLI and pinned compiler. Update
+   any exact Serde `1.0.229` pins to `1.0.230` before refreshing the lockfile.
+   Check Rechain range batching and regenerate workflow code and clients as
+   part of the build. Keep the old client for testing.
 3. Build the candidate in a separate artifact directory. Run
    `cdk-rsx upgrade preflight --baseline /path/to/old.manifest.json --candidate /path/to/new.manifest.json`.
    A passing preflight checks compiler policy. It does not show that the
