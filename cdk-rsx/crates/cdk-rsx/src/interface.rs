@@ -35,11 +35,7 @@ pub fn export_service(package: &str) -> Result<String, String> {
     export_interface(package, None)
 }
 fn valid(limits: Limits) -> Result<(), String> {
-    if limits.bytes == 0
-        || limits.allocation < limits.bytes
-        || limits.nodes == 0
-        || limits.depth == 0
-    {
+    if limits.bytes == 0 {
         return Err("invalid Wire endpoint limits".into());
     }
     Ok(())
@@ -68,16 +64,11 @@ fn export_interface(
         valid(m.response_limits)?;
         let (request, response) = (m.signature)(&mut registry);
         let metadata = json!({"name":m.name,"mode":m.mode,"request":request,"response":response,
-            "requestBytes":m.request_limits.bytes,"responseBytes":m.response_limits.bytes,
-            "requestAllocation":m.request_limits.allocation,"responseAllocation":m.response_limits.allocation,
-            "requestNodes":m.request_limits.nodes,"responseNodes":m.response_limits.nodes,
-            "requestDepth":m.request_limits.depth,"responseDepth":m.response_limits.depth});
+            "requestBytes":m.request_limits.bytes,"responseBytes":m.response_limits.bytes});
         output.push(metadata);
     }
     let mut constructor = constructor.map(|(f, limits)| {
-        json!({"request":evolution_tuple(vec![f(&mut registry)]),"requestBytes":limits.bytes,
-        "requestAllocation":limits.allocation,"requestNodes":limits.nodes,
-        "requestDepth":limits.depth})
+        json!({"request":evolution_tuple(vec![f(&mut registry)]),"requestBytes":limits.bytes})
     });
     let mut payloads: Vec<_> = inventory::iter::<PayloadType>
         .into_iter()

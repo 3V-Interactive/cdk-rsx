@@ -145,18 +145,11 @@ fn payload_label(types: &BTreeMap<String, Value>, next: &mut usize) -> String {
     }
 }
 
-fn admit_payload_limits(
-    bytes: &Value,
-    nodes: &Value,
-    depth: &Value,
-) -> Result<(), GenerationError> {
-    let limits = [bytes, nodes, depth];
-    for value in limits {
-        if !value.as_u64().is_some_and(|limit| limit < (1 << 53)) {
-            return Err(GenerationError::Complexity);
-        }
+fn admit_payload_limits(bytes: &Value) -> Result<(), GenerationError> {
+    if !bytes.as_u64().is_some_and(|limit| limit < (1 << 53)) {
+        return Err(GenerationError::Complexity);
     }
-    if limits.into_iter().any(|value| value.as_u64() == Some(0)) {
+    if bytes.as_u64() == Some(0) {
         return Err(GenerationError::Schema);
     }
     Ok(())
@@ -378,11 +371,7 @@ fn method_schema_registry(
     for method in methods {
         let name = text(method, "name")?;
         for side in ["request", "response"] {
-            admit_payload_limits(
-                &method[format!("{side}Bytes")],
-                &method[format!("{side}Nodes")],
-                &method[format!("{side}Depth")],
-            )?;
+            admit_payload_limits(&method[format!("{side}Bytes")])?;
             let label = label(&lowered, name, side);
             let mut root = lower(&method[side], types, &mut work, 0)?;
             prepare_root(&mut root);
@@ -431,7 +420,7 @@ pub fn generate_method_registry(
 }
 
 /// Export IC Wire's admitted structural payload manifests together with SDK
-/// modes, allocation bounds and the original SDK value projections.
+/// modes and the original SDK value projections.
 #[cfg(feature = "api-manifest")]
 pub fn api_manifests(
     types: &BTreeMap<String, Value>,
@@ -485,8 +474,6 @@ pub fn api_manifests(
             let name = text(method, "name")?;
             let limits = |side: &str| PayloadLimits {
                 bytes: method[format!("{side}Bytes")].as_u64().unwrap(),
-                nodes: method[format!("{side}Nodes")].as_u64().unwrap(),
-                depth: method[format!("{side}Depth")].as_u64().unwrap(),
             };
             Ok((
                 name,
@@ -517,12 +504,6 @@ pub fn api_manifests(
             }
             row.insert("mode".into(), method["mode"].clone());
             for side in ["request", "response"] {
-                let bytes = method[format!("{side}Bytes")].as_u64().unwrap();
-                let allocation = method[format!("{side}Allocation")]
-                    .as_u64()
-                    .filter(|value| *value >= bytes && *value < (1 << 53))
-                    .ok_or(GenerationError::Schema)?;
-                manifest[side]["allocation_limit"] = json!(allocation);
                 manifest[side]["sdk_schema"] = method[side].clone();
                 if method[side]["projected"] == true {
                     let root = manifest[side]["root"]
@@ -553,7 +534,7 @@ pub fn generate_payload_registry(
         if name == "globalThis" || lowered.contains_key(name) {
             return Err(GenerationError::Schema);
         }
-        admit_payload_limits(&payload["bytes"], &payload["nodes"], &payload["depth"])?;
+        admit_payload_limits(&payload["bytes"])?;
         let core = lower(&payload["schema"], types, &mut work, 0)?;
         lowered.insert(
             name.into(),

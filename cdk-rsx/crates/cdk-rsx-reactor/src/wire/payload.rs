@@ -97,6 +97,40 @@ pub(super) struct ReplyRecord<'a> {
     pub extensions: Extensions<'a>,
 }
 
+struct StagedOpen<'a> {
+    id: u32,
+    bytes: &'a [u8],
+}
+
+impl Serialize for StagedOpen<'_> {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeTuple;
+
+        struct BytesSlice<'a>(&'a [u8]);
+        impl Serialize for BytesSlice<'_> {
+            fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+                serializer.serialize_bytes(self.0)
+            }
+        }
+
+        let has_payload = !self.bytes.is_empty();
+        let mut tuple = serializer.serialize_tuple(1 + usize::from(has_payload))?;
+        tuple.serialize_element(&((self.id << 1) | u32::from(has_payload)))?;
+        if has_payload {
+            tuple.serialize_element(&BytesSlice(self.bytes))?;
+        }
+        tuple.end()
+    }
+}
+
+#[derive(Serialize)]
+struct ResponseRecordWrite<'a> {
+    id: u64,
+    route: &'a str,
+    outcome: StagedOpen<'a>,
+    extensions: Extensions<'a>,
+}
+
 /// Reuse the caller's scratch for the current frame. A response first stages
 /// its outcome, then uses the remaining storage for the complete case.
 pub(super) fn prepare<'a>(
@@ -124,20 +158,41 @@ pub(super) fn prepare<'a>(
             OpaqueOpen::write(context, REQUEST, &request, scratch)
         }
         SharedPayload::Response { id, route, outcome } => {
-            let outcome_context = context.child().child().child();
             let (outcome, tail) = match outcome {
                 SharedOutcome::Reply(body) => {
-                    let reply = ReplyRecord {
-                        body: body.as_slice(),
-                        extensions,
-                    };
-                    OpaqueOpen::write_in(&outcome_context, REPLY, &reply, scratch)?
+                    #[derive(Serialize)]
+                    struct ReplyBody<'a>(#[serde(with = "cdk_rsx::wire::bytes")] &'a [u8]);
+                    let len = cdk_rsx::wire::upstream::evolution::encode_projected_to_slice(
+                        scratch,
+                        cdk_rsx::wire::upstream::Encoding::Payload,
+                        cdk_rsx::wire::upstream::Limits::new(
+                            scratch.len().min(super::MAX_WIRE_BYTES),
+                        ),
+                        |_| {
+                            Ok(cdk_rsx::wire::upstream::evolution::Projected::empty(
+                                ReplyBody(body.as_slice()),
+                            ))
+                        },
+                    )?
+                    .len();
+                    let (bytes, tail) = scratch.split_at_mut(len);
+                    (StagedOpen { id: REPLY, bytes }, tail)
                 }
                 SharedOutcome::Expired => {
-                    OpaqueOpen::write_in(&outcome_context, EXPIRED, &extensions, scratch)?
+                    let len = cdk_rsx::wire::upstream::evolution::encode_projected_to_slice(
+                        scratch,
+                        cdk_rsx::wire::upstream::Encoding::Payload,
+                        cdk_rsx::wire::upstream::Limits::new(
+                            scratch.len().min(super::MAX_WIRE_BYTES),
+                        ),
+                        |_| Ok(cdk_rsx::wire::upstream::evolution::Projected::empty(())),
+                    )?
+                    .len();
+                    let (bytes, tail) = scratch.split_at_mut(len);
+                    (StagedOpen { id: EXPIRED, bytes }, tail)
                 }
             };
-            let response = ResponseRecord {
+            let response = ResponseRecordWrite {
                 id: *id,
                 route: route.as_str(),
                 outcome,

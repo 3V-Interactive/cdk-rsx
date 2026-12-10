@@ -307,10 +307,7 @@ async fn call_failure_probe(input: u64, preflight: bool) -> CallFailureState {
     let bytes = input.to_le_bytes();
     let mut call = Call::bounded_wait(peer, "native_echo")
         .with_raw_args(&bytes)
-        .with_response_limits(cdk_rsx::wire::Limits {
-            bytes: 4,
-            ..cdk_rsx::wire::DEFAULT_LIMITS
-        });
+        .with_response_limits(cdk_rsx::wire::Limits::new(4));
     if preflight {
         call = call.with_cycles(u128::MAX);
     }

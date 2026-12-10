@@ -49,10 +49,7 @@ fn installed_wire_is_compact_and_preserves_schema_strings_and_clients() {
         "methods": [{"name": "lookup", "mode": "query",
             "request": {"k": "extension-tuple", "projected": true, "items": [{"k": "ref", "name": "Named"}], "extensions": []},
             "response": {"k": "extension-tuple", "items": [{"k": "unit"}], "extensions": []},
-            "requestBytes": 2097152, "responseBytes": 2097152,
-            "requestAllocation": 67108864, "responseAllocation": 67108864,
-            "requestNodes": 1048576, "responseNodes": 1048576,
-            "requestDepth": 64, "responseDepth": 64}]
+            "requestBytes": 2097152, "responseBytes": 2097152}]
     });
     let pretty = serde_json::to_string_pretty(&interface).unwrap();
     let compact = serde_json::to_string(&interface).unwrap();
@@ -85,10 +82,6 @@ fn installed_wire_is_compact_and_preserves_schema_strings_and_clients() {
     assert_eq!(
         contract["methods"]["lookup"]["request"]["payload_limits"]["bytes"],
         2097152
-    );
-    assert_eq!(
-        contract["methods"]["lookup"]["request"]["allocation_limit"],
-        67108864
     );
     assert!(contract["methods"]["lookup"].get("id").is_none());
     let root = contract["methods"]["lookup"]["request"]["root"]

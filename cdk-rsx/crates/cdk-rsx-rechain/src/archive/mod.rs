@@ -73,12 +73,7 @@ pub struct Acknowledgement {
     pub full: bool,
 }
 pub type AppendResponse = core::result::Result<Acknowledgement, Error>;
-pub const ACK_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 1024,
-    allocation: 32_768,
-    nodes: 512,
-    depth: 16,
-};
+pub const ACK_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(1024);
 const TRANSFER_BYTES: u64 = 1_450_000;
 
 pub(crate) fn validate_configs(configs: &[ChainReadConfig]) -> Result<Vec<(u8, Vec<u8>)>> {

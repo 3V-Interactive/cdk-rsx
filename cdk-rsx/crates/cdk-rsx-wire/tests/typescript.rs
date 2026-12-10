@@ -8,8 +8,7 @@ fn method_bindings_keep_sdk_domains_and_have_no_frame_identity() {
     let methods = [json!({"name":"pay","mode":"update",
         "request":{"k":"extension-tuple","items":[{"k":"principal"},{"k":"ref","name":"Amount"}],"extensions":[]},
         "response":{"k":"extension-tuple","items":[{"k":"result","ok":{"k":"int"},"err":{"k":"text"}}],"extensions":[]},
-        "requestBytes":128,"responseBytes":128,"requestNodes":64,"responseNodes":64,
-        "requestDepth":16,"responseDepth":16})];
+        "requestBytes":128,"responseBytes":128})];
     let called = Cell::new(false);
     let output = typescript::generate_method_registry(
         &types,
@@ -35,14 +34,12 @@ fn manifests_preserve_sdk_domains_and_mounting_without_exporting_framed_ids() {
     let method = json!({"name":"pay","mode":"update",
         "request":{"k":"extension-tuple","items":[{"k":"principal"},{"k":"ref","name":"Amount"}],"extensions":[]},
         "response":{"k":"extension-tuple","items":[{"k":"int"}],"extensions":[]},
-        "requestBytes":128,"responseBytes":256,"requestNodes":64,"responseNodes":128,
-        "requestDepth":16,"responseDepth":24,"requestAllocation":4096,"responseAllocation":8192});
+        "requestBytes":128,"responseBytes":256});
     let original = typescript::api_manifests(&types, std::slice::from_ref(&method)).unwrap();
     let pay = &original["pay"];
     assert_eq!(pay["mode"], "update");
     assert_eq!(pay["request"]["payload_limits"]["bytes"], 128);
-    assert_eq!(pay["response"]["payload_limits"]["nodes"], 128);
-    assert_eq!(pay["response"]["allocation_limit"], 8192);
+    assert_eq!(pay["response"]["payload_limits"]["bytes"], 256);
     assert_eq!(pay["request"]["sdk_schema"]["items"][0]["k"], "principal");
     assert_eq!(pay["schemas"]["Amount"]["k"], "bytes");
     assert!(pay.get("id").is_none());
@@ -60,8 +57,7 @@ fn evolving_bindings_render_nested_extensions_and_the_logical_reply() {
             {"name":"owner","value":{"k":"principal"}}],"extensions":[
             {"id":7,"name":"amount","value":{"k":"nat"},"required":false}]}],"extensions":[]},
         "response":{"k":"extension-tuple","items":[{"k":"int"}],"extensions":[]},
-        "requestBytes":128,"responseBytes":128,"requestNodes":64,"responseNodes":64,
-        "requestDepth":16,"responseDepth":16})];
+        "requestBytes":128,"responseBytes":128})];
     let output = typescript::generate_method_registry(
         &BTreeMap::new(),
         &methods,
@@ -79,7 +75,7 @@ fn evolving_bindings_render_nested_extensions_and_the_logical_reply() {
 fn standalone_payloads_use_the_published_payload_shape() {
     let payloads = [
         json!({"name":"Snapshot","schema":{"k":"tuple","items":[{"k":"nat"},{"k":"bytes"}]},
-        "bytes":128,"nodes":64,"depth":16}),
+        "bytes":128}),
     ];
     let output = typescript::generate_payload_registry(
         &BTreeMap::new(),
@@ -98,8 +94,7 @@ fn standalone_payloads_use_the_published_payload_shape() {
 #[test]
 fn standalone_payloads_require_a_byte_for_the_sparse_root() {
     for bytes in [0, 1] {
-        let payload = json!({"name":"Empty","schema":{"k":"unit"},
-            "bytes":bytes,"nodes":8,"depth":4});
+        let payload = json!({"name":"Empty","schema":{"k":"unit"},"bytes":bytes});
         let result = typescript::generate_payload_registry(
             &BTreeMap::new(),
             &[payload],
@@ -137,7 +132,7 @@ fn recursive_domains_validate_without_expanding_aliases() {
 
 #[test]
 fn identifiers_modes_and_domains_remain_checked() {
-    let payload = json!({"name":"class","schema":{"k":"nat"},"bytes":128,"nodes":16,"depth":8});
+    let payload = json!({"name":"class","schema":{"k":"nat"},"bytes":128});
     assert!(
         typescript::generate_payload_registry(
             &BTreeMap::new(),

@@ -48,8 +48,7 @@ async function loadImage(path, source) {
   const descriptor = JSON.parse(values['wire.json'].bytes);
   const init = descriptor.constructor;
   const {createPayloadCodec} = await import(values['wire.runtime.mjs'].url);
-  const constructor = createPayloadCodec({schema: init.request, bytes: init.requestBytes,
-    nodes: init.requestNodes, depth: init.requestDepth, allocation: init.requestAllocation}, descriptor.types);
+  const constructor = createPayloadCodec({schema: init.request, bytes: init.requestBytes}, descriptor.types);
   return {descriptor, constructor, createPayloadCodec, wire: await import(values['wire.ts'].url), wasm: values.wasm.bytes,
     wasmSha256: source.files.wasm.sha256};
 }

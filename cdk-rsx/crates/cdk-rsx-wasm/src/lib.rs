@@ -860,21 +860,14 @@ pub fn wire_interface(bytes: &[u8]) -> Result<Value> {
     )
     .map_err(|e| anyhow::anyhow!("invalid Wire schema: {e:?}"))?;
     let validate_limits = |m: &Value, side: &str| -> Result<()> {
-        let get = |suffix: &str| -> Result<u64> {
-            let value = m[format!("{side}{suffix}")]
-                .as_u64()
-                .context("Wire resource limit")?;
-            ensure!(
-                value <= (1u64 << 53) - 1,
-                "Wire resource limit exceeds JavaScript integer range"
-            );
-            Ok(value)
-        };
-        let bytes = get("Bytes")?;
+        let bytes = m[format!("{side}Bytes")]
+            .as_u64()
+            .context("Wire resource limit")?;
         ensure!(
-            bytes > 0 && get("Allocation")? >= bytes && get("Nodes")? > 0 && get("Depth")? > 0,
-            "invalid Wire limits"
+            bytes <= (1u64 << 53) - 1,
+            "Wire resource limit exceeds JavaScript integer range"
         );
+        ensure!(bytes > 0, "invalid Wire limits");
         Ok(())
     };
     for m in methods {

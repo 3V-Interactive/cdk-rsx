@@ -2,7 +2,7 @@
 edition.workspace = true
 rust-version.workspace = true
 name = "cdk-rsx-management-types"
-version = "0.11.2"
+version = "0.11.3"
 authors = ["The Internet Computer Project Developers"]
 build = false
 include = [
@@ -40,7 +40,7 @@ path = "src/lib.rs"
 [dependencies.candid]
 package = "cdk-rsx-candid"
 path = "../cdk-rsx-candid"
-version = "=0.10.40"
+version = "=0.10.41"
 
 [dependencies.serde]
 version = "1.0.203"

@@ -1385,29 +1385,27 @@ mod certificate_wire {
             assert_eq!(restored.0.unwrap().unwrap(), previous);
 
             if certificate_len == 760 {
-                let limits = wire::Limits {
-                    nodes: 512,
-                    ..DEFAULT_LIMITS
-                };
-                assert_eq!(
-                    wire::encode(&list_reply, limits),
-                    Err(wire::Error::Limit(wire::LimitKind::Nodes))
-                );
-                assert_eq!(wire::encode(&byte_reply, limits).unwrap(), byte_bytes);
-                assert!(matches!(
-                    wire::decode::<(Result<Option<ListCertificate>, ChainError>,)>(
-                        &byte_bytes,
-                        limits
-                    ),
-                    Err(wire::Error::Limit(wire::LimitKind::Nodes))
-                ));
+                let exact = wire::Limits::new(byte_bytes.len());
+                assert_eq!(wire::encode(&byte_reply, exact).unwrap(), byte_bytes);
                 assert!(
                     wire::decode::<(Result<Option<DataCertificate>, ChainError>,)>(
                         &list_bytes,
-                        limits
+                        exact
                     )
                     .is_ok()
                 );
+                let tight = wire::Limits::new(byte_bytes.len() - 1);
+                assert_eq!(
+                    wire::encode(&byte_reply, tight),
+                    Err(wire::Error::Limit(wire::LimitKind::Bytes))
+                );
+                assert!(matches!(
+                    wire::decode::<(Result<Option<DataCertificate>, ChainError>,)>(
+                        &list_bytes,
+                        tight
+                    ),
+                    Err(wire::Error::Limit(wire::LimitKind::Bytes))
+                ));
             }
         }
     }

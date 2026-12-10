@@ -8,76 +8,19 @@ pub mod live_symmetric;
 mod radix;
 pub mod root;
 
-const REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 4096,
-    allocation: 65536,
-    nodes: 1024,
-    depth: 12,
-};
-const RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 262144,
-    allocation: 4194304,
-    nodes: 131072,
-    depth: 16,
-};
-const LIVE_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 512,
-    allocation: 8192,
-    nodes: 512,
-    depth: 12,
-};
-const LIVE_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 4096,
-    allocation: 65536,
-    nodes: 4096,
-    depth: 12,
-};
-const BULK_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    // Ingress covers both the 500 public-key rows and the 500 hinted records.
-    bytes: 131072,
-    allocation: 131072 + 8 * (500 * 1414 + 146),
-    nodes: 4 * (500 * 134 + 4),
-    depth: 16,
-};
-const BULK_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 65536,
-    allocation: 1048576,
-    nodes: 65536,
-    depth: 16,
-};
-const FRESH_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    // One ingress decode covers 500 full hinted SEC1-65 records.
-    bytes: 131072,
-    allocation: 131072 + 8 * (500 * 2498 + 116),
-    nodes: 4 * (500 * 199 + 4),
-    depth: 16,
-};
-const SCHNORR_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    // One ingress decode covers 500 rows with both point hints.
-    bytes: 131072,
-    allocation: 131072 + 8 * (500 * 1732 + 116),
-    nodes: 4 * (500 * 200 + 4),
-    depth: 16,
-};
+const REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(4096);
+const RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(262144);
+const LIVE_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(512);
+const LIVE_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(4096);
+const BULK_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(131072);
+const BULK_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(65536);
+const FRESH_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(131072);
+const SCHNORR_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(131072);
 // Full fresh P/R-hinted rows plus the largest b8 certificate. Bounds cover
 // 105 incoming query rows or 100 update rows, with no cross-call preparation.
-const RADIX_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 32768,
-    allocation: 4194304,
-    nodes: 4 * (105 * 200 + 8),
-    depth: 16,
-};
-const RADIX_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 32768,
-    allocation: 4194304,
-    nodes: 4 * (105 * 202 + 64),
-    depth: 16,
-};
-const RADIX_QUERY_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    // Reply preparation plus sizing and writing the maximum accepted cohort.
-    nodes: 1 + 8 * (105 * 202 + 64),
-    ..RADIX_RESPONSE
-};
+const RADIX_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(32768);
+const RADIX_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(32768);
+const RADIX_QUERY_RESPONSE: cdk_rsx::wire::Limits = RADIX_RESPONSE;
 
 #[cdk_rsx::query(request_limits=REQUEST,response_limits=RESPONSE)]
 fn cases() -> Vec<api::CaseInfo> {
@@ -239,27 +182,12 @@ fn fresh_schnorr_radix_fast_verify(
 }
 
 #[cfg(feature = "wasm-schnorr-msm-simd")]
-const PACKED_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 32768,
-    allocation: 262144,
-    nodes: 512,
-    depth: 8,
-};
+const PACKED_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(32768);
 #[cfg(feature = "wasm-schnorr-msm-simd")]
-const PACKED_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 32768,
-    allocation: 262144,
-    nodes: 4096,
-    depth: 16,
-};
+const PACKED_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(32768);
 
 #[cfg(feature = "wasm-schnorr-msm-simd")]
-const PACKED_QUERY_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    // Allow both visits to 105 packed rows, the largest checkpoint proof,
-    // error and rejected-index vectors, and fixed reply fields.
-    allocation: PACKED_RESPONSE.bytes + 16 * (105 * 192 + 3976 + 2 * 105 * 16 + 1024),
-    ..PACKED_RESPONSE
-};
+const PACKED_QUERY_RESPONSE: cdk_rsx::wire::Limits = PACKED_RESPONSE;
 
 #[cfg(feature = "wasm-schnorr-msm-simd")]
 #[cdk_rsx::query(request_limits=PACKED_REQUEST,response_limits=PACKED_QUERY_RESPONSE)]
@@ -310,22 +238,10 @@ mod wire_limits_tests {
     use super::*;
     use cdk_rsx::wire::{Error, LimitKind, Limits};
 
-    // The standalone producer shares its budget across sizing and writing.
-    const KEY_PRODUCER: Limits = Limits {
-        allocation: BULK_REQUEST.bytes + 16 * (500 * 1056 + 144),
-        nodes: 8 * (500 * 66 + 4),
-        ..BULK_REQUEST
-    };
-    const BULK_PRODUCER: Limits = Limits {
-        allocation: BULK_REQUEST.bytes + 16 * (500 * 1414 + 162),
-        nodes: 8 * (500 * 134 + 6),
-        ..BULK_REQUEST
-    };
-
     #[test]
     fn bulk_wire_admits_all_500_maximum_width_records_and_key_inputs() {
         let keys = vec![vec![255u8; 65]; 500];
-        let encoded = cdk_rsx::wire::encode(&(keys,), KEY_PRODUCER).unwrap();
+        let encoded = cdk_rsx::wire::encode(&(keys,), BULK_REQUEST).unwrap();
         let (decoded,): (Vec<Vec<u8>>,) = cdk_rsx::wire::decode(&encoded, BULK_REQUEST).unwrap();
         assert_eq!(decoded.len(), 500);
         let items = (0..500)
@@ -337,24 +253,12 @@ mod wire_limits_tests {
             })
             .collect::<Vec<_>>();
         let request = (u64::MAX, items, true);
-        let one_node_short = Limits {
-            nodes: BULK_PRODUCER.nodes - 1,
-            ..BULK_PRODUCER
-        };
-        assert_eq!(
-            cdk_rsx::wire::encode(&request, one_node_short),
-            Err(Error::Limit(LimitKind::Nodes))
-        );
-        let one_allocation_byte_short = Limits {
-            allocation: BULK_PRODUCER.allocation - 1,
-            ..BULK_PRODUCER
-        };
-        assert_eq!(
-            cdk_rsx::wire::encode(&request, one_allocation_byte_short),
-            Err(Error::Limit(LimitKind::Allocation))
-        );
-        let encoded = cdk_rsx::wire::encode(&request, BULK_PRODUCER).unwrap();
+        let encoded = cdk_rsx::wire::encode(&request, BULK_REQUEST).unwrap();
         assert!(encoded.len() <= 131072);
+        assert_eq!(
+            cdk_rsx::wire::encode(&request, Limits::new(encoded.len() - 1)),
+            Err(Error::Limit(LimitKind::Bytes))
+        );
         let (_, decoded, control): (u64, Vec<api::LiveItem>, bool) =
             cdk_rsx::wire::decode(&encoded, BULK_REQUEST).unwrap();
         assert!(control);

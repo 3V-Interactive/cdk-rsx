@@ -23,8 +23,7 @@ test('real verification argument shape charges exactly32 additional Wire bytes f
   const iface = {format: 'cdk-rsx-wire-v1', encoding: 'postcard', types: {}, constructor: null,
     methods: [{name: 'live_verify_ecdsa', mode: 'update', request: {k: 'extension-tuple', projected: true, items: [
       {k: 'u', bits: 64}, digest, {k: 'list', item: byte}, {k: 'option', item: digest}], extensions: []}, response: {k: 'extension-tuple', projected: true, items: [{k: 'unit'}], extensions: []},
-    requestBytes: 512, requestAllocation: 8192, requestNodes: 512, requestDepth: 12,
-    responseBytes: 4096, responseAllocation: 65536, responseNodes: 4096, responseDepth: 12}]};
+    requestBytes: 512, responseBytes: 4096}]};
   for (const keyId of [1n, 127n, 128n]) {
     const args = [keyId, new Uint8Array(32), new Uint8Array(64)];
     const ordinary = encodeWireArgs(iface, 'live_verify_ecdsa', [...args, null]);

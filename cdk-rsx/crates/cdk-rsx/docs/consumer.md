@@ -11,7 +11,7 @@ the [Xcode Command Line Tools](https://developer.apple.com/documentation/xcode/i
 Then give your coding agent this prompt.
 
 ```text
-Help me build an Internet Computer app with CDK RSX 0.1.2.
+Help me build an Internet Computer app with CDK RSX 0.1.3.
 Use any app description I've already shared. If I haven't shared one, ask
 what I want to build. Ask only the questions you need to build the first
 working version, then start building.
@@ -19,10 +19,10 @@ working version, then start building.
 Install the SDK toolchain and use it to build the CLI.
 
 rustup toolchain install nightly-2026-10-15 --profile minimal --component rust-src
-cargo +nightly-2026-10-15 install --locked cdk-rsx-cli --version 0.1.2
+cargo +nightly-2026-10-15 install --locked cdk-rsx-cli --version 0.1.3
 
 Choose a name for my app and create it with cdk-rsx new. Pass --agent codex
-in Codex or --agent claude in Claude Code. Read the installed skills and the
+in Codex, --agent claude in Claude Code, or --agent neon in Neon/Antigravity. Read the installed skills and the
 guide printed by cdk-rsx docs cdk-rsx docs/consumer.md from the app directory.
 Use cdk-rsx new --help to find starter examples. Run cdk-rsx docs with a
 resolved SDK crate's package name to locate its README. Read that crate's
@@ -167,8 +167,8 @@ PocketIC calls.
 
 After building or fetching the app's locked dependencies, install a skill
 from the app directory. The CLI selects the skill from the resolved
-SDK packages and writes it into the project's Codex or Claude skill directory.
-Choose `--agent codex` or `--agent claude`.
+SDK packages and writes it into the project's Codex, Claude, or Neon skill directory.
+Choose `--agent codex`, `--agent claude`, or `--agent neon`.
 
 ```sh
 cdk-rsx skills sync --agent codex

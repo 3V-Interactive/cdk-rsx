@@ -31,9 +31,8 @@ const record = {k: 'record', fields: [{name: 'public_x', value: fixed32}, {name:
 const iface = {format: 'cdk-rsx-wire-v1', encoding: 'postcard', constructor: null, types: {}, methods:
   Object.entries(CHECKPOINT_TRANSPORTS).map(([transport, names]) => ({name: names.update, mode: 'update',
     request: {k: 'extension-tuple', projected: true, items: [transport === 'packed' ? bytes : {k: 'list', item: record}, bytes, u8, u16, u8], extensions: []},
-    response: {k: 'extension-tuple', projected: true, items: [{k: 'unit'}], extensions: []}, requestBytes: 32768, requestAllocation: transport === 'packed' ? 262144 : 4194304,
-    requestNodes: transport === 'packed' ? 512 : 84032, requestDepth: transport === 'packed' ? 8 : 16,
-    responseBytes: 32768, responseAllocation: 262144, responseNodes: 4096, responseDepth: 16}))};
+    response: {k: 'extension-tuple', projected: true, items: [{k: 'unit'}], extensions: []}, requestBytes: 32768,
+    responseBytes: 32768}))};
 const plan = buildSecurityPlan();
 const full = plan.valid.find(row => row.id === 'valid-n100-b16-t128');
 const byId = id => {const row = plan.rejects.find(value => value.id === id); assert.ok(row, id); return row;};

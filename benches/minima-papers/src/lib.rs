@@ -2,18 +2,8 @@
 pub mod api;
 mod lab;
 pub mod root;
-const INPUT: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 128,
-    allocation: 512,
-    nodes: 32,
-    depth: 8,
-};
-const OUTPUT: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 8192,
-    allocation: 16384,
-    nodes: 1024,
-    depth: 8,
-};
+const INPUT: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(128);
+const OUTPUT: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(8192);
 
 #[cdk_rsx::update(request_limits = INPUT, response_limits = OUTPUT)]
 fn noop() {}

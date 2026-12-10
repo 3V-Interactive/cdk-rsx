@@ -37,7 +37,7 @@ export function blockHeaderSchema(descriptor) {
 // The generated artifact owns the canonical header schema and encoder.
 export function wireHeaderEncoder(schema, types, createPayloadCodec) {
   const codec = createPayloadCodec({schema: {k: 'extension-tuple', items: [schema], extensions: []},
-    bytes: 16_384, nodes: 16_384, depth: 32}, types);
+    bytes: 16_384}, types);
   return value => {
     const {context} = value, {contract} = context;
     const framed = codec.encode([{...value, read_policy: Uint8Array.from(value.read_policy), context: {

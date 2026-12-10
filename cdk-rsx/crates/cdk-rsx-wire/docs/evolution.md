@@ -40,7 +40,7 @@ you intend to evolve. Add the same exact IC Wire version the SDK uses to your
 app's `[dependencies]`.
 
 ```toml
-ic-wire = "=0.34.0"
+ic-wire = "=0.37.1"
 ```
 
 Cargo resolves one `ic-wire` package that the app and SDK share. Mark each
