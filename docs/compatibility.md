@@ -167,6 +167,9 @@ custom sections without initializing a duplicate in linear memory. ThinLTO can
 fold a constant into consumers and omit its separate record. Actual-target
 KEEP still checks the complete compiled catalog. An omitted changed recipe
 needs a scoped record before the planner can propose its alias. The
+planner may see additional records in a successor. It leaves them raw
+and never derives an alias for a scope absent from the predecessor. A
+successor that omits a predecessor scope still cannot qualify. The
 qualification fixture tests admission of the same contract without a
 predecessor conversion. The builder records the selected context, aliases and
 provenance. Selection is a tracked input, so a warm Cargo cache must pick up
