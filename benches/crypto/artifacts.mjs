@@ -70,24 +70,18 @@ export async function loadArtifact(path) {
   for (const method of applicationMethods) {
     assert.equal(method.mode, ['cases', 'footprint', radix[0], radixFast[0], radixPacked[0]].includes(method.name) ? 'query' : 'update');
     if (radixPacked.includes(method.name)) {
-      for (const [field, value] of Object.entries({requestBytes: 32768, requestAllocation: 262144,
-        requestNodes: 512, requestDepth: 8, responseBytes: 32768,
-        responseAllocation: method.name === radixPacked[0] ? 489088 : 262144,
-        responseNodes: 4096, responseDepth: 16})) assert.equal(method[field], value, `${method.name}.${field}`);
+      for (const [field, value] of Object.entries({requestBytes: 32768, responseBytes: 32768})) {
+        assert.equal(method[field], value, `${method.name}.${field}`);
+      }
     } else if (radix.includes(method.name) || radixFast.includes(method.name)) {
       assert.equal(method.requestBytes, 32768);
       assert.equal(method.responseBytes, 32768);
-      assert.equal(method.requestDepth, 16);
-      assert.equal(method.requestNodes, 4 * (105 * 200 + 8));
     } else if (interop.includes(method.name)) {
       assert.equal(method.requestBytes, 2 * 1024 * 1024);
       assert.equal(method.responseBytes, 2 * 1024 * 1024);
-      assert.equal(method.requestDepth, 16);
     } else if (['fresh_open_symmetric', 'fresh_open_symmetric_packed'].includes(method.name)) {
       assert.equal(method.requestBytes, 2 * 1024 * 1024);
       assert.equal(method.responseBytes, 2 * 1024 * 1024);
-      assert.equal(method.requestNodes, method.name.endsWith('_packed') ? 4056 : 10036);
-      assert.equal(method.requestDepth, 16);
     } else if (['live_prepare_ecdsa_keys', 'live_verify_ecdsa_bulk', 'fresh_verify_ecdsa', 'fresh_verify_schnorr'].includes(method.name)) {
       assert.ok(method.requestBytes <= 131072 && method.responseBytes <= 65536);
     } else {

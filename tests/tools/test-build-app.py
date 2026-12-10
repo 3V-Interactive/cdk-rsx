@@ -892,7 +892,7 @@ class BuildTests(unittest.TestCase):
              "error: no matching package named `serde` found\n"
              "note: offline mode (via `--offline`) can sometimes cause surprising resolution failures\n"),
             (self.manifest, "application",
-             "error: failed to select a version for the requirement `ic-wire = \"=0.34.0\"`\n"
+             "error: failed to select a version for the requirement `ic-wire = \"=0.37.1\"`\n"
              "note: offline mode (via `--offline`) can sometimes cause surprising resolution failures\n"),
             (self.sdk / "Cargo.toml", "SDK workspace",
              "error: failed to download `cipher v0.5.2`\n\nCaused by:\n"

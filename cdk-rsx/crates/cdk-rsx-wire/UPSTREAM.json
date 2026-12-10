@@ -1,19 +1,19 @@
 {
   "registryPackage": "ic-wire",
-  "version": "0.34.0",
-  "upstreamCommit": "6f88ba11c33385f3ab51ea866a30425798d7e94e",
+  "version": "0.37.1",
+  "upstreamCommit": "2708a95907c3bbf2bf42d149c5231076557e49d4",
   "source": "registry+https://github.com/rust-lang/crates.io-index",
   "repository": "https://github.com/dragginzgame/ic-wire",
   "sourceVcs": {
     "ic-wire": {
       "git": {
-        "sha1": "6f88ba11c33385f3ab51ea866a30425798d7e94e"
+        "sha1": "2708a95907c3bbf2bf42d149c5231076557e49d4"
       },
       "path_in_vcs": "crates/ic-wire"
     },
     "ic-wire-derive": {
       "git": {
-        "sha1": "6f88ba11c33385f3ab51ea866a30425798d7e94e"
+        "sha1": "2708a95907c3bbf2bf42d149c5231076557e49d4"
       },
       "path_in_vcs": "crates/ic-wire-derive"
     }

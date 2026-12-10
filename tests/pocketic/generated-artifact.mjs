@@ -21,8 +21,11 @@ export async function loadGeneratedArtifact(path, {requireCompletion = false, fr
   const wire = await import(pathToFileURL(stem + '.wire.ts'));
   const {createPayloadCodec} = await import(pathToFileURL(stem + '.wire.runtime.mjs'));
   const init = descriptor.constructor;
-  const constructor = createPayloadCodec({schema: init.request, bytes: init.requestBytes,
-    nodes: init.requestNodes, depth: init.requestDepth, allocation: init.requestAllocation}, descriptor.types);
+  // Use the contract shape expected by this image's original runtime.
+  const initContract = Object.hasOwn(init, 'requestNodes')
+    ? {schema: init.request, bytes: init.requestBytes, nodes: init.requestNodes, depth: init.requestDepth}
+    : {schema: init.request, bytes: init.requestBytes};
+  const constructor = createPayloadCodec(initContract, descriptor.types);
   return {stem, manifest, manifestSha256, filesChecked, hashes, wasm, descriptor, wire, createPayloadCodec, constructor};
 }
 

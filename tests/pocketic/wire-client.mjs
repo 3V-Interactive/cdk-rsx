@@ -90,15 +90,18 @@ function contract(iface, name) {
   return {...selected, types: all.types};
 }
 
+const DEFAULT_DEPTH = 64;
+
 export function encodeWireArgs(iface, name, args) {
   const {method, codec, types} = contract(iface, name);
   return codec.encodeRequest(hostValue(method.request, args,
-    types, false, 1, method.requestDepth));
+    types, false, 1, method.requestDepth ?? DEFAULT_DEPTH));
 }
 
 export function decodeWireResponse(iface, name, bytes) {
   const {method, codec, types} = contract(iface, name);
-  return hostValue(method.response.items[0], codec.decodeResponse(bytes), types, true, 2, method.responseDepth);
+  return hostValue(method.response.items[0], codec.decodeResponse(bytes),
+    types, true, 2, method.responseDepth ?? DEFAULT_DEPTH);
 }
 
 export function encodeWireInit(iface, args) {
@@ -107,10 +110,12 @@ export function encodeWireInit(iface, args) {
     if (args.length) throw new TypeError('Canister has no constructor arguments');
     return new Uint8Array();
   }
-  const codec = createPayloadCodec({schema:init.request, bytes:init.requestBytes,
-    nodes:init.requestNodes, depth:init.requestDepth}, types);
+  const initContract = Object.hasOwn(init, 'requestNodes')
+    ? {schema: init.request, bytes: init.requestBytes, nodes: init.requestNodes, depth: init.requestDepth}
+    : {schema: init.request, bytes: init.requestBytes};
+  const codec = createPayloadCodec(initContract, types);
   return codec.encode(hostValue(init.request, [args.length ? args : null],
-    types, false, 1, init.requestDepth));
+    types, false, 1, init.requestDepth ?? DEFAULT_DEPTH));
 }
 
 export function createWireActor({pic, canisterId, interface: iface, sender}) {

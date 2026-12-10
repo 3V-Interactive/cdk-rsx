@@ -70,8 +70,7 @@ async function artifact(path, codec) {
   let init = new Uint8Array();
   if (constructor && constructor.request.k !== 'unit') {
     const runtime = await import(pathToFileURL(runtimePath).href);
-    init = runtime.createPayloadCodec({schema:constructor.request, bytes:constructor.requestBytes,
-      nodes:constructor.requestNodes, depth:constructor.requestDepth}, iface.types).encode([null]);
+    init = runtime.createPayloadCodec({schema:constructor.request, bytes:constructor.requestBytes}, iface.types).encode([null]);
   }
   return {codec, wasm, iface, init, runtimePath, moduleHash: sha256(wasm), manifestPath: path,
     receipt: {codec, manifestPath: path, manifest: digest(await readFile(path)), preparedWasm: digest(wasm), rawWasm: digest(rawWasm),

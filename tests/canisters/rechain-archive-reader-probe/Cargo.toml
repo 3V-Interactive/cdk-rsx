@@ -18,4 +18,4 @@ cdk-rsx-engine-nyxus.workspace = true
 cdk-rsx-reactor.workspace = true
 cdk-rsx-rechain.workspace = true
 cdk-rsx-store.workspace = true
-ic-wire = "=0.34.0"
+ic-wire = "=0.37.1"

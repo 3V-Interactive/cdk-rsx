@@ -73,6 +73,29 @@ class MeasurementContext(unittest.TestCase):
                  patch.object(runner, "changed_files", return_value=[relative, "benches/rrt/host/benchmark.mjs"]):
                 self.assertTrue(runner.definition_only_change(self.root, BASE, suite, self.root))
 
+    def test_wire_transport_pair_keeps_exact_guest_and_common_host_identity(self):
+        guest = Path("benches/minima-graph/src/lib.rs")
+        host = self.root / "benches/minima-graph/run.mjs"
+        host.parent.mkdir(parents=True)
+        host.write_text("unchanged measurement")
+        base, candidate = [self.root / name for name in ("base", "candidate")]
+        for root, contents in ((base, "limits for 0.34"), (candidate, "limits for 0.37")):
+            (root / guest).parent.mkdir(parents=True)
+            (root / guest).write_text(contents)
+        suite = "collections"
+        raw_base = runner.workload_hashes(base, suite, self.root)[1]
+        raw_candidate = runner.workload_hashes(candidate, suite, self.root)[1]
+        self.assertNotEqual(raw_base, raw_candidate)
+        with patch.object(runner, "WIRE_GUEST_VARIANTS", {
+                suite: {"ic-wire-0.34.0": raw_base, "ic-wire-0.37.1": raw_candidate}}):
+            pinned = runner.workload_hash(base, suite, self.root)
+            self.assertEqual(pinned, runner.workload_hash(candidate, suite, self.root))
+            host.write_text("changed measurement")
+            self.assertNotEqual(pinned, runner.workload_hash(candidate, suite, self.root))
+            host.write_text("unchanged measurement")
+            (candidate / guest).write_text("different logical work")
+            self.assertNotEqual(pinned, runner.workload_hash(candidate, suite, self.root))
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)

@@ -86,8 +86,10 @@ physical calls on upgrade. Reader does not create a scheduler or detached future
 
 Payloads, headers, openings, counters and private commitment material use retained
 Nyxus containers. Limits count records and the logical retained header, payload
-and opening bytes; they are not physical page quotas. Read responses are bounded
-by their actual encoded metadata and disclosed body, with a bounded record count.
+and opening bytes; they are not physical page quotas. Local and archive reads cap
+each page at `MAX_BLOCKS_PER_REPLY` (400). The encoded metadata and disclosed
+body can reduce it further. Continue a contiguous read after the last block
+returned rather than skipping to the end of the requested range.
 The standard `wire_get_blocks` page can exceed the ordinary Wire frame cap.
 Declare `response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS` when exposing
 that page budget, and check the full page through the generated client.
@@ -100,10 +102,12 @@ is for authenticated retention transfer, not a public query. Public local and
 archive reads both apply their registered read hooks. Archive deployment must
 install the same policy implementation and satisfy the private-storage contract.
 
-`archive::Coordinator` retains exact request bytes until a source/range/hash-bound
-acknowledgement releases a local prefix. Missing or rejected replies preserve
-source records and uncertain work. Hosts explicitly provision archives, execute
-calls through the shared Reactor and finish transfers in a fresh write frame.
+`archive::Coordinator` prepares new transfers within the same record cap and
+advertises the effective `maxRecordsToArchive` limit. It retains exact request
+bytes until a source/range/hash-bound acknowledgement releases a local prefix.
+Missing or rejected replies preserve source records and uncertain work. Hosts
+explicitly provision archives, execute calls through the shared Reactor and
+finish transfers in a fresh write frame.
 Archive canister lifecycle, key provisioning, automatic age/byte maintenance and
 physical-call draining remain host responsibilities.
 

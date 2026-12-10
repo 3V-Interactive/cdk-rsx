@@ -10,8 +10,8 @@ impl Chain for Business {
 fn genesis() -> block::Hash {
     [44; 32]
 }
-fn read_configs() -> [crate::ChainReadConfig; 1] {
-    [crate::ChainReadConfig::of::<Business>()]
+fn read_configs<C: Chain>() -> [crate::ChainReadConfig; 1] {
+    [crate::ChainReadConfig::of::<C>()]
 }
 fn context() -> crate::ReadContext {
     crate::ReadContext {
@@ -35,12 +35,12 @@ fn capacity(records: u64) -> Limits {
         max_payload_bytes: 1_000_000,
     }
 }
-fn configs() -> [ChainConfig<'static>; 1] {
-    [ChainConfig::of::<Business>(
+fn configs<C: Chain>(max_local_records: u64) -> [ChainConfig<'static>; 1] {
+    [ChainConfig::of::<C>(
         "main",
         "archive fixture",
         crate::Limits {
-            max_local_records: 5,
+            max_local_records,
             ..Default::default()
         },
     )
@@ -72,24 +72,41 @@ struct Harness {
 }
 impl Harness {
     fn new(first_capacity: Limits) -> Self {
+        Self::new_configured::<Business>(first_capacity, 5, 4)
+    }
+    fn new_configured<C: Chain>(
+        first_capacity: Limits,
+        max_local_records: u64,
+        max_batch_records: u32,
+    ) -> Self {
         let store = cdk_rsx_store::Store::default();
         let actor = store
             .install(&KEY, |cx| {
                 let root = cx.create(&KEY, ())?;
                 let children = root.reference().children(cx, &KEY)?;
-                children
-                    .history
-                    .attach(cx, crate::memory::new(cx, &configs()).unwrap())?;
-                children
-                    .coordinator
-                    .attach(cx, coordinator::memory::new(cx, source(), 2, 4).unwrap())?;
+                children.history.attach(
+                    cx,
+                    crate::memory::new(cx, &configs::<C>(max_local_records)).unwrap(),
+                )?;
+                children.coordinator.attach(
+                    cx,
+                    coordinator::memory::new(cx, source(), 2, max_batch_records).unwrap(),
+                )?;
                 children.archive.attach(
                     cx,
-                    memory::new(cx, source(), genesis(), first_capacity, &read_configs()).unwrap(),
+                    memory::new(
+                        cx,
+                        source(),
+                        genesis(),
+                        first_capacity,
+                        &read_configs::<C>(),
+                    )
+                    .unwrap(),
                 )?;
                 children.second.attach(
                     cx,
-                    memory::new(cx, source(), genesis(), capacity(10), &read_configs()).unwrap(),
+                    memory::new(cx, source(), genesis(), capacity(10), &read_configs::<C>())
+                        .unwrap(),
                 )?;
                 children.reader.attach(
                     cx,
@@ -98,7 +115,7 @@ impl Harness {
                         source(),
                         genesis(),
                         0,
-                        Business::CONTRACT,
+                        C::CONTRACT,
                         crate::reader::Start::At(0),
                     )
                     .unwrap(),
@@ -106,15 +123,26 @@ impl Harness {
                 Ok(root)
             })
             .unwrap();
-        Self::bind(actor, first_capacity)
+        Self::bind_configured::<C>(actor, first_capacity, max_local_records)
     }
     fn bind(actor: cdk_rsx_store::Actor<Root>, first_capacity: Limits) -> Self {
+        Self::bind_configured::<Business>(actor, first_capacity, 5)
+    }
+    fn bind_configured<C: Chain>(
+        actor: cdk_rsx_store::Actor<Root>,
+        first_capacity: Limits,
+        max_local_records: u64,
+    ) -> Self {
         let (history, coordinator, archive, second) = actor
             .read(|cx, root| {
                 let children = root.children(cx, &KEY)?;
                 Ok((
-                    Runtime::bind(cx, children.history.reference(cx)?.unwrap(), &configs())
-                        .unwrap(),
+                    Runtime::bind(
+                        cx,
+                        children.history.reference(cx)?.unwrap(),
+                        &configs::<C>(max_local_records),
+                    )
+                    .unwrap(),
                     Coordinator::bind(cx, children.coordinator.reference(cx)?.unwrap(), source())
                         .unwrap(),
                     Store::bind(
@@ -123,7 +151,7 @@ impl Harness {
                         source(),
                         genesis(),
                         first_capacity,
-                        &read_configs(),
+                        &read_configs::<C>(),
                     )
                     .unwrap(),
                     Store::bind(
@@ -132,7 +160,7 @@ impl Harness {
                         source(),
                         genesis(),
                         capacity(10),
-                        &read_configs(),
+                        &read_configs::<C>(),
                     )
                     .unwrap(),
                 ))
@@ -147,13 +175,16 @@ impl Harness {
         }
     }
     fn seed(&self, count: u64) {
+        self.seed_as::<Business>(count);
+    }
+    fn seed_as<C: Chain<Action = u64>>(&self, count: u64) {
         self.actor
             .with(|cx, _| {
                 for value in 0..count {
                     assert_eq!(
                         self.history
                             .view(cx)
-                            .dispatch::<Business, _>(&value, &(), value, |_, _| Ok(()))
+                            .dispatch::<C, _>(&value, &(), value, |_, _| Ok(()))
                             .unwrap(),
                         Ok(value)
                     );
@@ -708,7 +739,7 @@ fn zero_progress_full_reply_preserves_records_and_frozen_empty_capacity() {
                     source(),
                     genesis(),
                     capacity(20),
-                    &read_configs()
+                    &read_configs::<Business>()
                 )
                 .is_err()
             );
@@ -1124,6 +1155,130 @@ fn coordinator_and_archive_queries_reject_excess_ranges_consistently() {
                 .unwrap()
                 .unwrap();
             assert_eq!(archive_ok.blocks.len(), 1);
+            Ok(())
+        })
+        .unwrap();
+}
+
+struct PageBusiness;
+impl Chain for PageBusiness {
+    const ID: u8 = 0;
+    type Action = u64;
+    const CONTRACT: crate::RecordContract = crate::RecordContract {
+        read_hook_id: [24; 32],
+        ..crate::RecordContract::IDENTITY
+    };
+    fn read(
+        header: &crate::RecordHeader,
+        _: &[u8],
+        context: &ReadContext,
+    ) -> core::result::Result<crate::ReadDecision, String> {
+        if header.context.index == crate::MAX_BLOCKS_PER_REPLY as u64 && context.caller != auditor()
+        {
+            return Err("auditor required for final record".into());
+        }
+        Ok(crate::ReadDecision::Original)
+    }
+}
+
+#[test]
+fn archive_full_page_fits_wire_limits_without_reading_next_block() {
+    use cdk_rsx::wire::evolve::{self, Fixed};
+
+    // The generated typed endpoint wraps the response in a one-slot Wire tuple.
+    #[derive(cdk_rsx::wire::upstream::Wire)]
+    #[wire(crate = "::cdk_rsx::wire::upstream")]
+    struct Reply(Fixed<wire::GetBlocksResponse>);
+
+    let page = crate::MAX_BLOCKS_PER_REPLY as u64;
+    let total = page + 1;
+    let h = Harness::new_configured::<PageBusiness>(capacity(total), total, 1000);
+    h.seed_as::<PageBusiness>(total);
+    h.register(destination(), capacity(total));
+    let prepare = || {
+        h.actor
+            .with(|cx, _| {
+                Ok(h.coordinator
+                    .view(cx)
+                    .prepare_prefix(h.history.view(cx), 0, total)
+                    .unwrap()
+                    .unwrap())
+            })
+            .unwrap()
+    };
+    for (start, count) in [(0, page), (page, 1)] {
+        let transfer = prepared(prepare());
+        let moved = h.finish(&transfer, h.send(&transfer, &h.archive)).unwrap();
+        assert_eq!(moved.start, start);
+        assert_eq!(u64::from(moved.count), count);
+        assert_eq!(moved.remaining, total - start - count);
+    }
+    assert_eq!(prepare(), TransferStatus::Idle);
+    assert_eq!(h.stats().first_index, total);
+
+    let reply = h
+        .actor
+        .read(|cx, _| {
+            Ok(h.archive
+                .view(cx)
+                .get_blocks(
+                    &[wire::TransactionRange {
+                        start: 0u8.into(),
+                        length: total.into(),
+                    }],
+                    0,
+                    &context(),
+                )
+                .unwrap()
+                .unwrap())
+        })
+        .unwrap();
+    assert_eq!(reply.log_length.try_to_u64(), Some(total));
+    assert_eq!(reply.blocks.len(), crate::MAX_BLOCKS_PER_REPLY);
+    let limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS;
+    let encoded = evolve::with_encoded_payload(Reply(Fixed(Ok(reply))), limits, <[u8]>::to_vec)
+        .expect("full-page archive get_blocks reply must fit within IC Wire limits");
+    let Reply(Fixed(decoded)) = evolve::decode_payload(&encoded, limits)
+        .expect("full-page archive get_blocks reply must decode cleanly");
+    let decoded = decoded.unwrap();
+    assert_eq!(decoded.blocks.len(), crate::MAX_BLOCKS_PER_REPLY);
+    assert_eq!(
+        decoded.blocks.last().unwrap().id.try_to_u64(),
+        Some(page - 1)
+    );
+
+    h.actor
+        .read(|cx, _| {
+            let info = h
+                .coordinator
+                .view(cx)
+                .chain_info(
+                    h.history.view(cx),
+                    source(),
+                    &wire::GetChainInfoArgs { from: None },
+                    Some(0),
+                )
+                .unwrap()
+                .unwrap();
+            assert_eq!(info.chain.settings.max_records_to_archive.try_to_u64(), Some(page));
+            for chain in info.chains {
+                assert_eq!(chain.settings.max_records_to_archive.try_to_u64(), Some(page));
+            }
+            let request = [wire::TransactionRange {
+                start: page.into(),
+                length: 1u8.into(),
+            }];
+            let archive = h.archive.view(cx);
+            assert!(matches!(
+                archive.get_blocks(&request, 0, &context()).unwrap(),
+                Err(wire::ChainError::ReadRejected(reason)) if reason == "auditor required for final record"
+            ));
+            let next = archive
+                .get_blocks(&request, 0, &ReadContext { caller: auditor(), ..context() })
+                .unwrap()
+                .unwrap();
+            assert_eq!(next.blocks.len(), 1);
+            assert_eq!(next.blocks[0].id.try_to_u64(), Some(page));
             Ok(())
         })
         .unwrap();

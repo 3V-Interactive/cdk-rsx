@@ -43,12 +43,7 @@ mod timer_executor;
 
 // The private SDK self-call uses the same canonical method framing as controlled peers.
 const TIMER_METHOD_ID: u64 = 0x52535801;
-const TIMER_LIMITS: cdk_rsx_wire::Limits = cdk_rsx_wire::Limits {
-    bytes: 32,
-    allocation: 2048,
-    nodes: 32,
-    depth: 4,
-};
+const TIMER_LIMITS: cdk_rsx_wire::Limits = cdk_rsx_wire::Limits::new(32);
 
 #[cfg(test)]
 #[test]

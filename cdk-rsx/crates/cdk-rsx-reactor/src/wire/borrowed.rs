@@ -229,6 +229,133 @@ mod tests {
         assert!((field.as_ptr() as usize + field.len()) <= raw.as_ptr() as usize + raw.len());
     }
     #[test]
+    fn mixed_lane_batch_matches_ic_wire_034_bytes() {
+        // Captured with ic-wire 0.34.0 at SDK commit
+        // 7424dae2dd82bf09d70579250b90e91164cb8dac, before the staged encoder.
+        const CANONICAL: &[u8] = &[
+            0x49, 0x57, 0x01, 0x43, 0x54, 0x52, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x03, 0x00,
+            0x02, 0x7f, 0x02, 0x05, 0x0e, 0x82, 0x01, 0x07, 0xc3, 0xa9, 0x2e, 0x77, 0x6f, 0x72,
+            0x6b, 0x05, 0x01, 0x00, 0x00, 0x00, 0x80, 0x01, 0x02, 0x05, 0x0f, 0x83, 0x01, 0x07,
+            0xc3, 0xa9, 0x2e, 0x77, 0x6f, 0x72, 0x6b, 0x03, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x01, 0x01, 0x7f, 0x02, 0x03, 0x23, 0x01, 0x01, 0x01, 0x02, 0x03, 0x80, 0x00, 0xfe,
+            0x00, 0x81, 0x01, 0x07, 0xc3, 0xa9, 0x2e, 0x77, 0x6f, 0x72, 0x6b, 0x03, 0x00, 0xff,
+            0x01, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01, 0x00, 0x00,
+            0x00, 0x02, 0x01, 0x7f, 0x02, 0x05, 0x13, 0x84, 0x01, 0x07, 0xc3, 0xa9, 0x2e, 0x77,
+            0x6f, 0x72, 0x6b, 0x03, 0x06, 0x04, 0xff, 0x80, 0x00, 0x7f, 0x00, 0x00, 0x00, 0x00,
+            0x00,
+        ];
+
+        let origin = Origin {
+            caller: Principal::from_slice(&[1]),
+            issuer: Principal::from_slice(&[2]),
+            operation: vec![0x80, 0x00, 0xfe],
+        };
+        let frames = |priority, payloads: Vec<_>| Segment {
+            priority,
+            frames: payloads
+                .into_iter()
+                .enumerate()
+                .map(|(index, payload)| Frame {
+                    sequence: 127 + index as u64,
+                    required_reader: 2,
+                    payload,
+                })
+                .collect(),
+        };
+        let request = Payload::Request {
+            origin,
+            id: 129,
+            route: "é.work".into(),
+            body: vec![0, 0xff, 1],
+            expires_at: Some(u64::MAX),
+        };
+        let response = |id, outcome| Payload::Response {
+            id,
+            route: "é.work".into(),
+            outcome,
+        };
+        let outbound = SharedBatch::from(Batch {
+            version: WIRE_VERSION,
+            segments: vec![
+                frames(
+                    Priority::Control,
+                    vec![
+                        response(130, Outcome::Expired),
+                        response(131, Outcome::Reply(vec![])),
+                    ],
+                ),
+                frames(Priority::Interactive, vec![request]),
+                frames(
+                    Priority::Maintenance,
+                    vec![response(132, Outcome::Reply(vec![0xff, 0x80, 0, 0x7f]))],
+                ),
+            ],
+        });
+        assert_eq!(peer::encode_receive_batch(&outbound).unwrap(), CANONICAL);
+        let decoded = peer::decode_receive_batch(CANONICAL).unwrap();
+        assert_eq!(decoded.version, WIRE_VERSION);
+        let [control, interactive, maintenance] = decoded.segments.as_slice() else {
+            panic!("expected all three priority lanes");
+        };
+        assert_eq!(control.priority, Priority::Control);
+        assert_eq!(interactive.priority, Priority::Interactive);
+        assert_eq!(maintenance.priority, Priority::Maintenance);
+        let [expired, empty_reply] = control.frames.as_slice() else {
+            panic!("expected both control frames");
+        };
+        assert_eq!((expired.sequence, empty_reply.sequence), (127, 128));
+        assert!(matches!(
+            expired.payload,
+            PayloadRef::Response {
+                id: 130,
+                route: "é.work",
+                outcome: OutcomeRef::Expired,
+            },
+        ));
+        assert!(matches!(
+            empty_reply.payload,
+            PayloadRef::Response {
+                id: 131,
+                route: "é.work",
+                outcome: OutcomeRef::Reply([]),
+            },
+        ));
+        let [request] = interactive.frames.as_slice() else {
+            panic!("expected the interactive request");
+        };
+        assert_eq!(request.required_reader, 2);
+        let PayloadRef::Request {
+            origin,
+            id: 129,
+            route: "é.work",
+            body,
+            expires_at: Some(u64::MAX),
+        } = request.payload
+        else {
+            panic!("expected the full request");
+        };
+        assert_eq!(origin.caller, Principal::from_slice(&[1]));
+        assert_eq!(origin.issuer, Principal::from_slice(&[2]));
+        assert_eq!(origin.operation, &[0x80, 0, 0xfe]);
+        assert_eq!(body, &[0, 0xff, 1]);
+        within(CANONICAL, origin.operation);
+        within(CANONICAL, body);
+        let [reply] = maintenance.frames.as_slice() else {
+            panic!("expected the maintenance reply");
+        };
+        let PayloadRef::Response {
+            id: 132,
+            route: "é.work",
+            outcome: OutcomeRef::Reply(body),
+        } = reply.payload
+        else {
+            panic!("expected the full reply");
+        };
+        assert_eq!(body, &[0xff, 0x80, 0, 0x7f]);
+        within(CANONICAL, body);
+    }
+
+    #[test]
     fn every_payload_matches_producer_bytes_and_borrows_only_the_argument() {
         let owned = batch();
         let raw = peer::encode_receive_batch(&SharedBatch::from(owned.clone())).unwrap();
@@ -291,18 +418,8 @@ mod tests {
         trailing.push(0);
         assert!(peer::decode_receive_batch(&trailing).is_err());
         for refused in [
-            cdk_rsx::wire::Limits {
-                allocation: 0,
-                ..PAYLOAD_LIMITS
-            },
-            cdk_rsx::wire::Limits {
-                nodes: 0,
-                ..PAYLOAD_LIMITS
-            },
-            cdk_rsx::wire::Limits {
-                depth: 0,
-                ..PAYLOAD_LIMITS
-            },
+            cdk_rsx::wire::Limits::new(0),
+            cdk_rsx::wire::Limits::new(raw.len() - 1),
         ] {
             assert!(
                 peer::decode_batch(

@@ -1,0 +1,14 @@
+{
+  "collections": {
+    "ic-wire-0.34.0": "c095acaf5a60039e88df1a80c5a2abff0b2520767ded10a94a2e30633985fd05",
+    "ic-wire-0.37.1": "16c5d13af8607b7e55f1a27b45baaf5e8461acc4451dd81bfdea3d5805318360"
+  },
+  "compression": {
+    "ic-wire-0.34.0": "4b2d66cdc32173d1868ab4584cfcab97545936b36e1a1f177481c64ef7a302e0",
+    "ic-wire-0.37.1": "b77d47caa22cd21b0eb990540e9c27a2078db974b29a3e4549e20bfc78867ffb"
+  },
+  "crypto": {
+    "ic-wire-0.34.0": "489793dbb66b70bcf4a23b557075455588e1b7080fe11d6bdcabc6c7088211dc",
+    "ic-wire-0.37.1": "0663aaf507581872ac15c58dc3e6fa980c4d1e29f6917aede7195a78f1ddb4eb"
+  }
+}

@@ -10,18 +10,8 @@ pub mod graph_input;
 pub mod model;
 mod root;
 
-const INPUT: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 4 << 20,
-    allocation: 16 << 20,
-    nodes: 1 << 20,
-    depth: 32,
-};
-const OUTPUT: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
-    bytes: 4 << 20,
-    allocation: 16 << 20,
-    nodes: 1 << 20,
-    depth: 32,
-};
+const INPUT: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(4 << 20);
+const OUTPUT: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits::new(4 << 20);
 
 #[cdk_rsx::query(response_limits = OUTPUT)]
 fn info() -> api::Info {

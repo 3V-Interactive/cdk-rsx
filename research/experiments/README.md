@@ -31,6 +31,7 @@ directory with a README stating method, source identity, result and limits.
 | [early-store](early-store) | early store |
 | [design-reviews](design-reviews/README.md) | Historical research supporting the persistence kernel |
 | [ashroot](ashroot/README.md) | Ashroot design and qualification records |
+| [2026-12-10-sdk-wire-037-keep](2026-12-10-sdk-wire-037-keep/README.md) | Populated KEEP across the SDK hardening and Wire migration |
 | [2026-11-28-ai-agent-app-trials](2026-11-28-ai-agent-app-trials/app-trials.md) | RSX application trials for AI coding agents |
 | [2026-11-25-timer-recovery](2026-11-25-timer-recovery/README.md) | CDK timer recovery after a lost wake |
 | [2026-11-22-ic-runtime-fix-review](2026-11-22-ic-runtime-fix-review/README.md) | IC runtime review of five SDK fixes |

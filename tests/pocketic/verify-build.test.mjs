@@ -14,7 +14,7 @@ async function put(path, contents) {
   return {path, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex')};
 }
 
-async function fixture(t) {
+async function fixture(t, {legacyConstructor = false} = {}) {
   const root = await mkdtemp(join(tmpdir(), 'rsx-frozen-build-'));
   t.after(() => rm(root, {recursive: true, force: true}));
   const appRoot = join(root, 'app'), frozenRoot = join(root, 'v1');
@@ -53,6 +53,10 @@ async function fixture(t) {
     source: null, manifest_path: join(appRoot, 'sdk-helper/Cargo.toml'),
   }]};
   const wasm = await put(stem + '.wasm', Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]));
+  const init = {request: {k: 'tuple', items: [{k: 'unit'}]}, requestBytes: 40,
+    ...(legacyConstructor ? {requestNodes: 3, requestDepth: 2} : {})};
+  const initContract = {schema: init.request, bytes: 40,
+    ...(legacyConstructor ? {nodes: 3, depth: 2} : {})};
   const manifest = {
     format: 'cdk-rsx-typed-root-artifacts-v1',
     sourceUnchangedDuringBuild: true,
@@ -72,11 +76,15 @@ async function fixture(t) {
     sources: [appManifest, appSource, ...liveRecords.values()],
     outputs: [
       wasm,
-      await put(stem + '.wire.json', JSON.stringify({constructor: {request: 'unit'}, types: []})),
+      await put(stem + '.wire.json', JSON.stringify({constructor: init, types: {}})),
       await put(stem + '.wire.ts', 'export const clientVersion = 1;\n'),
       await put(stem + '.wire.runtime.mjs',
         'export {createPayloadCodec} from "./example.wire.codec.mjs";\n'),
-      await put(stem + '.wire.codec.mjs', 'export const createPayloadCodec = ({schema}) => schema;\n'),
+      await put(stem + '.wire.codec.mjs', `import assert from 'node:assert/strict';
+export const createPayloadCodec = contract => {
+  assert.deepEqual(contract, ${JSON.stringify(initContract)});
+  return contract;
+};\n`),
       await put(stem + '.metadata.json.gz', gzipSync(JSON.stringify([app, sdk]))),
       await put(stem + '.source-archive.json.gz', gzipSync(JSON.stringify({files: [appSource]}))),
     ],
@@ -103,7 +111,13 @@ test('a completed V1 loads against its frozen sources while ordinary verificatio
   assert.equal(frozen.filesChecked, f.live.filesChecked);
   assert.deepEqual(frozen.hashes, f.live.hashes);
   assert.equal(frozen.wire.clientVersion, 1);
-  assert.equal(frozen.constructor, 'unit');
+  assert.deepEqual(frozen.constructor, {schema: frozen.descriptor.constructor.request, bytes: 40});
+});
+
+test('a frozen legacy constructor uses its recorded node and depth bounds', async t => {
+  const f = await fixture(t, {legacyConstructor: true});
+  const frozen = await loadGeneratedArtifact(f.stem, {frozenApp: f.frozenApp});
+  assert.deepEqual(frozen.constructor, {schema: frozen.descriptor.constructor.request, bytes: 40, nodes: 3, depth: 2});
 });
 
 test('frozen verification requires a saved manifest and its complete original checksum marker', async t => {

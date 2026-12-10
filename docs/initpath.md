@@ -45,7 +45,10 @@ under the response allowance. The generated reply first tries stack output.
    may allocate independently through the ordinary runtime allocator.
    Raw methods instead copy bounded bytes for the handler's explicit protocol.
    Typed methods use a 400 KiB frame cap per direction by default. Large
-   directions opt in through their declared limits.
+   directions opt in through their declared limits. With IC Wire 0.37 the
+   byte allowance is the endpoint setting, while Wire fixes its other
+   ceilings. Dense replies can exhaust the encoder's node budget during
+   sizing and writing even when their final bytes would fit.
    [Wire limits](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
 
    [Tripwire](../cdk-rsx/crates/cdk-rsx-tripwire/docs/guide.md) methods instead lend a scoped IC argument source to a

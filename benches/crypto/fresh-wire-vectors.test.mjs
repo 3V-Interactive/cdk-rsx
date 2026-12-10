@@ -12,8 +12,7 @@ function iface() {
   return {format: 'cdk-rsx-wire-v1', encoding: 'postcard', types: {}, constructor: null,
     methods: [{name: 'fresh_verify_ecdsa', mode: 'update', request: {k: 'extension-tuple', projected: true, items: [
       {k: 'list', item: row}, byte, {k: 'bool'}], extensions: []}, response: {k: 'extension-tuple', projected: true, items: [{k: 'unit'}], extensions: []},
-    requestBytes: 131072, requestAllocation: 4194304, requestNodes: 398016, requestDepth: 16,
-    responseBytes: 65536, responseAllocation: 1048576, responseNodes: 65536, responseDepth: 16}]};
+    requestBytes: 131072, responseBytes: 65536}]};
 }
 test('fresh100-person primary has100 supplied keys and hints; both encodings preserve actual bytes', () => {
   const corpus = populations(100), population = corpus.populations.find(row => row.id === 'many-keys-distinct');
