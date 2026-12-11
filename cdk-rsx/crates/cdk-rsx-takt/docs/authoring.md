@@ -105,7 +105,9 @@ non-read-only effect blocks before that choice, even with `"Fail"`.
 The generated `settings(settings)` helper applies `Storage.MaxDataBytes` and
 `Storage.MaxErrorBytes` and preserves the caller's `settings.trace_events`
 unless `"Tracing"` is set explicitly in the JSON (`true` ensures at least 128
-events; `false` forces 0).
+events; `false` configures 0). At admission, a saved namespace tracing override
+still takes precedence. Regenerating the same workflow does not resize trace
+buffers for existing executions.
 
 Give each parallel branch its own states and terminal paths. A branch can
 contain a nested `Parallel`, whose branches have their own states. Reuse Rules

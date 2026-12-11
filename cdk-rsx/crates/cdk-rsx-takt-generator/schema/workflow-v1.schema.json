@@ -32,7 +32,7 @@
     },
     "Tracing": {
       "type": "boolean",
-      "description": "Enable bounded debugging history for newly admitted executions. Explicit true ensures at least 128 trace events; explicit false forces 0; omitting Tracing preserves the caller's Settings.trace_events (which defaults to 0). Current state remains inspectable without tracing."
+      "description": "Configure the trace capacity for newly admitted executions. True configures at least 128 events, false configures zero, and omission preserves the Rust caller's value (default zero). A saved namespace override still takes precedence."
     },
     "Modules": {
       "type": "object",

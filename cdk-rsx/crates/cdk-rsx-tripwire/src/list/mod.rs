@@ -138,74 +138,45 @@ impl<M: Message, const MAX: usize> List<M, MAX> {
     ) -> Result<&'out [u8], Error> {
         let length = Self::encoded_len(items)?;
         let output = output.get_mut(..length).ok_or(Error::BufferTooSmall)?;
-        let encoded = Self::encode_direct_into(items, output)?;
-        if encoded.len() != length {
-            return Err(Error::Bounds);
-        }
-        Ok(encoded)
-    }
-
-    fn encode_direct_into<'input, 'out>(
-        items: &[M::Args<'input>],
-        output: &'out mut [u8],
-    ) -> Result<&'out [u8], Error> {
-        if items.len() > MAX || items.len() > u32::MAX as usize {
-            return Err(Error::Limit);
-        }
-        if output.len() < 4 {
-            return Err(Error::BufferTooSmall);
-        }
         output[..4].copy_from_slice(&(items.len() as u32).to_le_bytes());
         if items.is_empty() {
-            return Ok(&output[..4]);
+            return Ok(output);
         }
         let fixed = M::FIXED_ENCODED_LEN;
         let directory = if fixed.is_some() {
             0
         } else {
-            (items.len() - 1).checked_mul(4).ok_or(Error::Limit)?
+            (items.len() - 1) * 4
         };
-        let payload = 4usize.checked_add(directory).ok_or(Error::Limit)?;
-        if output.len() < payload {
-            return Err(Error::BufferTooSmall);
-        }
+        let payload = 4 + directory;
         let mut end = 0usize;
         for (index, item) in items.iter().enumerate() {
-            let start = payload.checked_add(end).ok_or(Error::Limit)?;
-            let destination = match fixed {
-                Some(width) => {
-                    let stop = start.checked_add(width).ok_or(Error::Limit)?;
-                    output.get_mut(start..stop).ok_or(Error::BufferTooSmall)?
-                }
-                None => output.get_mut(start..).ok_or(Error::BufferTooSmall)?,
+            let size = match fixed {
+                Some(width) => width,
+                None => M::encoded_len(item)?,
             };
-            let pointer = destination.as_ptr();
-            let available = destination.len();
-            let encoded = M::encode_direct(item, destination)?;
-            let size = encoded.len();
-            if encoded.as_ptr() != pointer || size > available {
-                return Err(Error::Bounds);
-            }
-            if let Some(width) = fixed {
-                if size != width {
-                    return Err(Error::Bounds);
-                }
-            }
             if size > M::MAX_ENCODED_LEN {
                 return Err(Error::Limit);
             }
             let next = end.checked_add(size).ok_or(Error::Limit)?;
+            let start = payload.checked_add(end).ok_or(Error::Limit)?;
+            let stop = payload.checked_add(next).ok_or(Error::Limit)?;
+            let destination = output.get_mut(start..stop).ok_or(Error::Bounds)?;
+            let pointer = destination.as_ptr();
+            let encoded = M::encode_into(item, destination)?;
+            if encoded.len() != size || encoded.as_ptr() != pointer {
+                return Err(Error::Bounds);
+            }
             if fixed.is_none() && index + 1 < items.len() {
                 let offset = 4 + index * 4;
                 output[offset..offset + 4].copy_from_slice(&(next as u32).to_le_bytes());
             }
             end = next;
         }
-        let total = payload.checked_add(end).ok_or(Error::Limit)?;
-        if total > u32::MAX as usize {
-            return Err(Error::Limit);
+        if payload.checked_add(end) != Some(length) {
+            return Err(Error::Bounds);
         }
-        Ok(&output[..total])
+        Ok(output)
     }
 }
 
@@ -243,12 +214,6 @@ impl<M: Message + 'static, const MAX: usize> Message for List<M, MAX> {
         output: &'out mut [u8],
     ) -> Result<&'out [u8], Error> {
         Self::encode_into(*items, output)
-    }
-    fn encode_direct<'input, 'out>(
-        items: &Self::Args<'input>,
-        output: &'out mut [u8],
-    ) -> Result<&'out [u8], Error> {
-        Self::encode_direct_into(*items, output)
     }
 }
 

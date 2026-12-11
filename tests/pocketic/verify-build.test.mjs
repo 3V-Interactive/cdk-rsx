@@ -14,7 +14,7 @@ async function put(path, contents) {
   return {path, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex')};
 }
 
-async function fixture(t) {
+async function fixture(t, rustCli = false) {
   const root = await mkdtemp(join(tmpdir(), 'rsx-frozen-build-'));
   t.after(() => rm(root, {recursive: true, force: true}));
   const appRoot = join(root, 'app'), frozenRoot = join(root, 'v1');
@@ -52,6 +52,10 @@ async function fixture(t) {
   const sdk = {workspace_root: sdkRoot, packages: [{
     source: null, manifest_path: join(appRoot, 'sdk-helper/Cargo.toml'),
   }]};
+  const producer = {source: null, name: 'app-generator', version: '0.1.0'};
+  const tooling = rustCli
+    ? {format: 'cdk-rsx-cli-tooling-v1', local_producers: [{package: producer}]}
+    : {format: 'cdk-rsx-compat-tooling-v1', local_packages: [producer]};
   const wasm = await put(stem + '.wasm', Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]));
   const manifest = {
     format: 'cdk-rsx-typed-root-artifacts-v1',
@@ -67,7 +71,7 @@ async function fixture(t) {
         `--remap-path-prefix=${join(appRoot, 'cache')}=/cargo`,
         `--remap-path-prefix=${join(appRoot, 'toolchain/rust-src')}=/rust-src`,
       ],
-      compatibility: {tooling: {inputs: {local_packages: [{name: 'app-generator', version: '0.1.0'}]}}},
+      compatibility: {tooling: {inputs: tooling}},
     },
     sources: [appManifest, appSource, ...liveRecords.values()],
     outputs: [
@@ -86,6 +90,7 @@ async function fixture(t) {
     const record = await put(stem + '.manifest.json', JSON.stringify(manifest));
     const checksums = [...manifest.outputs, record].map(row => `${row.sha256}  ${basename(row.path)}\n`).join('');
     await put(marker, checksums);
+    return record;
   }
   await complete();
   const live = await loadGeneratedArtifact(stem, {requireCompletion: true});
@@ -133,15 +138,34 @@ test('frozen verification refuses changed inputs and source symlinks outside the
 });
 
 test('all supplied SDK, compiler, producer, runtime, and registry inputs keep their original paths', async t => {
-  const f = await fixture(t);
-  for (const [name, contents] of Object.entries(f.liveFiles)) {
-    const live = join(f.appRoot, name);
-    await put(live, 'changed');
-    await assert.rejects(loadGeneratedArtifact(f.stem, {frozenApp: f.frozenApp}), error => {
-      assert.ok(error.message.endsWith(live));
-      return true;
+  for (const [name, rustCli] of [['Python', false], ['Rust CLI', true]]) {
+    await t.test(name, async t => {
+      const f = await fixture(t, rustCli);
+      await loadGeneratedArtifact(f.stem, {frozenApp: f.frozenApp});
+      for (const [file, contents] of Object.entries(f.liveFiles)) {
+        const live = join(f.appRoot, file);
+        await put(live, 'changed');
+        await assert.rejects(loadGeneratedArtifact(f.stem, {frozenApp: f.frozenApp}), error => {
+          assert.ok(error.message.endsWith(live));
+          return true;
+        });
+        await put(live, contents);
+      }
     });
-    await put(live, contents);
+  }
+});
+
+test('frozen verification refuses unknown or malformed producer inventories', async t => {
+  for (const tooling of [
+    {format: 'unknown', local_packages: []},
+    {format: 'cdk-rsx-cli-tooling-v1', local_producers: [{}]},
+    {format: 'cdk-rsx-cli-tooling-v1', local_producers: [{package: {name: 'app-generator'}}]},
+  ]) {
+    const f = await fixture(t, true);
+    f.manifest.canonicalBuild.compatibility.tooling.inputs = tooling;
+    const {sha256} = await f.complete();
+    const frozenApp = {...f.frozenApp, manifestSha256: sha256};
+    await assert.rejects(loadGeneratedArtifact(f.stem, {frozenApp}), /Invalid local producer inventory/);
   }
 });
 

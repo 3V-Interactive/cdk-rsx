@@ -3,7 +3,7 @@ use anyhow::{Context, Result, ensure};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 const GEOMETRY: &[&str] = &[
     "profile",
@@ -96,6 +96,8 @@ pub(crate) struct Artifact {
     wasm_sha256: String,
     compiler: Value,
     path_remaps: Vec<String>,
+    memory: Value,
+    inventory: Value,
 }
 
 impl Artifact {
@@ -106,6 +108,85 @@ impl Artifact {
             "compiler": self.compiler,
         })
     }
+
+    pub(crate) fn check_destination(&self, directory: &Path, stem: &str) -> Result<()> {
+        let destination = directory.join(format!("{stem}{MANIFEST_SUFFIX}"));
+        ensure!(
+            destination != self.completed.manifest_record.path,
+            "the candidate cannot overwrite its KEEP predecessor"
+        );
+        Ok(())
+    }
+
+    pub(crate) fn input_paths(&self) -> impl Iterator<Item = PathBuf> + '_ {
+        let marker = self
+            .completed
+            .manifest_record
+            .path
+            .with_file_name(format!("{}.SHA256SUMS", self.completed.stem));
+        std::iter::once(self.completed.manifest_record.path.clone())
+            .chain(std::iter::once(marker))
+            .chain(
+                self.completed
+                    .outputs
+                    .values()
+                    .map(|record| record.path.clone()),
+            )
+    }
+
+    pub(crate) fn check_keep_build(
+        &self,
+        target: &str,
+        package: &str,
+        library: &str,
+        features: &Value,
+        memory: &Value,
+        inventory: &Value,
+    ) -> Result<()> {
+        let baseline = &self.completed.manifest["canonicalBuild"];
+        ensure!(
+            baseline["target"] == target
+                && GEOMETRY.iter().all(|key| self.memory[key] == memory[key]),
+            "KEEP predecessor uses a different target memory profile"
+        );
+        let mut old_features = strings(&baseline["features"], "predecessor Cargo features")?;
+        let mut new_features = strings(features, "candidate Cargo features")?;
+        old_features.sort_unstable();
+        new_features.sort_unstable();
+        ensure!(
+            baseline["package"] == package
+                && baseline["library"] == library
+                && old_features == new_features,
+            "--upgrade-from requires the same app package, library and Cargo features"
+        );
+        let previous = effective_policies(&self.inventory)?;
+        let current = effective_policies(inventory)?;
+        for (scope, old) in previous {
+            ensure!(
+                current.get(scope) == Some(&old),
+                "KEEP policy {scope} did not match the predecessor; qualify the exact build pair and pass its reviewed compatibility registry"
+            );
+        }
+        Ok(())
+    }
+}
+
+fn effective_policies(inventory: &Value) -> Result<BTreeMap<&str, &str>> {
+    let mut result = BTreeMap::new();
+    for row in inventory["entries"]
+        .as_array()
+        .context("missing policies")?
+    {
+        let scope = row["scope"].as_str().context("missing policy scope")?;
+        let identity = row["identity"]
+            .as_str()
+            .context("missing effective identity")?;
+        ensure!(
+            result.insert(scope, identity).is_none(),
+            "ambiguous effective KEEP policy for {scope}"
+        );
+    }
+    Ok(result)
 }
 
 pub(crate) struct CompletedOutputs {
@@ -334,6 +415,8 @@ pub(crate) fn artifact(path: &Path, verify_sources: bool) -> Result<Artifact> {
         wasm_sha256,
         compiler: compiler.context("missing compiler policy")?,
         path_remaps,
+        memory,
+        inventory: installed,
     })
 }
 
@@ -400,6 +483,8 @@ mod tests {
             compiler: json!({"scope": "compiler/wasm64-unknown-unknown",
                 "identity": "2".repeat(64), "raw": raw}),
             path_remaps: Vec::new(),
+            memory: Value::Null,
+            inventory: json!({"entries": []}),
         }
     }
 

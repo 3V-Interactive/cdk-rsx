@@ -93,6 +93,18 @@ Declare `response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS` when exposing
 that page budget, and check the full page through the generated client.
 [Wire limits and rehearsal](../cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
 
+Source reads accept up to 1,000 submitted ranges by default, including empty
+and duplicate ranges. Set a higher or lower cap with `Runtime::bind_with_read_limits`.
+The coordinator uses the cap on its source. For archive endpoints, opt in with
+`archive::View::get_blocks_with_read_limits` and pass the cap for that endpoint.
+`ReadLimits::default()` selects 1,000. The original archive method is unchanged.
+
+Neither cap is stored, so changing it does not require migrating history.
+The caps do not change request decoding budgets or reply block and byte budgets.
+To advertise the limit without changing chain-info replies, a query can return
+`view.read_limits()` from the source or the `ReadLimits` passed by the archive.
+[Source and archive query example](../../../tests/canisters/rechain-archive-reader-probe/src/lib.rs)
+
 An optional `archive::Store` independently pins source, genesis and each chain's
 read contract. Authenticated append retains original immutable records and checks
 complete metadata and exact retries. The coordinator's internal original accessor

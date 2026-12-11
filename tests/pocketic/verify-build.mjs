@@ -46,7 +46,17 @@ async function frozenSourcePaths(manifestPath, manifest, records, frozenApp) {
     throw new Error(`Build inputs or outputs changed; rebuild the selected artifacts:\n${metadataPath}`);
   }
   const [app, sdk] = JSON.parse(gunzipSync(metadataBytes));
-  const producerPackages = manifest.canonicalBuild.compatibility.tooling.inputs.local_packages;
+  const tooling = manifest.canonicalBuild?.compatibility?.tooling?.inputs;
+  let producerPackages;
+  if (tooling?.format === 'cdk-rsx-compat-tooling-v1') {
+    producerPackages = tooling.local_packages;
+  } else if (tooling?.format === 'cdk-rsx-cli-tooling-v1' && Array.isArray(tooling.local_producers)) {
+    producerPackages = tooling.local_producers.map(row => row?.package);
+  }
+  if (!Array.isArray(producerPackages) || producerPackages.some(pkg =>
+    typeof pkg?.name !== 'string' || typeof pkg?.version !== 'string')) {
+    throw new Error('Invalid local producer inventory in the artifact receipt');
+  }
   const producers = new Set(producerPackages.map(({name, version}) => `${name}@${version}`));
   const protectedRoots = [
     sdk.workspace_root,

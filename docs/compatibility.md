@@ -143,6 +143,22 @@ implementation and preserve the referenced evidence. Separate SDK builds and
 applications do not become qualified merely because their test commands have
 similar names.
 
+The installed Rust CLI can use a reviewed detached index without changing the
+app's memory declarations. Use the same CLI and crate archives tested by the
+qualification.
+
+```sh
+cdk-rsx build --locked --upgrade-from /build/old/app.manifest.json \
+  --compatibility-registry /build/reviewed/approved.json --out-dir /build/keep
+```
+
+The CLI validates the portable approval and matches the predecessor's
+effective SDK policies and memory profile before publishing the build. It
+records the predecessor manifest hash. The detached index is explicit local
+trust. It grants no alias to an unknown context, app declaration, physical
+layout, or changed stored meaning. Test actual admission with a populated
+KEEP rehearsal before deployment. [SDK release gate](release-keep.md)
+
 ## Build and upgrade boundaries
 
 The builder extracts the emitted policy inventory from both raw and prepared
@@ -151,6 +167,9 @@ custom sections without initializing a duplicate in linear memory. ThinLTO can
 fold a constant into consumers and omit its separate record. Actual-target
 KEEP still checks the complete compiled catalog. An omitted changed recipe
 needs a scoped record before the planner can propose its alias. The
+planner may see additional records in a successor. It leaves them raw
+and never derives an alias for a scope absent from the predecessor. A
+successor that omits a predecessor scope still cannot qualify. The
 qualification fixture tests admission of the same contract without a
 predecessor conversion. The builder records the selected context, aliases and
 provenance. Selection is a tracked input, so a warm Cargo cache must pick up
