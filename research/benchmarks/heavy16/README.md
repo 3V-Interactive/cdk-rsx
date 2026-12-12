@@ -1,5 +1,7 @@
 # Heavy16 evidence
 
+The [direct Rechain storage experiment](bench-2026-12-12-rechain-direct.md) compares recording into Hylix with the default Nyxus history.
+
 The [benchmark catalog](../README.md) selects the latest recorded comparison.
 Its report owns the numbers; current guides own the measurement method.
 
