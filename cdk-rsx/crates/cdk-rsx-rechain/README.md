@@ -115,7 +115,9 @@ On the IC a trap rolls back both memories. Native hosts must restore the
 whole snapshot before reuse if a commit aborts.
 
 The mode removes the retained heap copy. Encoding, hashing, range reads and
-Hylix segment buffers still use working memory. Both stable and heap pages
+Hylix segment buffers still use working memory. Rechain limits each blob
+write to 4 KiB to bound temporary cross-segment edits, even when the record
+hook returns a much larger payload. Both stable and heap pages
 can contribute to the IC's state delta. Reserve physical space for blob
 allocation classes, index nodes and the arena. A configured limit returns
 `StorageFull` before mutation. Physical allocation failure can trap.

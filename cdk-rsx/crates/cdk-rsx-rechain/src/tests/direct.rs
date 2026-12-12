@@ -349,3 +349,37 @@ fn direct_unrecorded_chain_advances_without_publishing_a_block() {
     );
     assert!(r.get_blocks(0, &[ALL]).unwrap().unwrap().blocks.is_empty());
 }
+
+#[test]
+fn direct_stable_preserves_bytes_at_segment_boundaries() {
+    struct Opaque;
+    impl Chain for Opaque {
+        const ID: u8 = 0;
+        type Action = cdk_rsx::wire::bytes::ByteBuf;
+    }
+    let configs = [ChainConfig::of::<Opaque>("opaque", "", Limits::default())];
+    let direct = direct(&configs);
+    let retained = runtime_with_configs(&configs);
+    // The ICWire length prefix occupies two bytes around the first boundary.
+    for (n, len) in [0, 4093, 4094, 4095, 8190, 8191, 70_009]
+        .into_iter()
+        .enumerate()
+    {
+        let bytes = (0..len)
+            .map(|i| ((i * 13 + i / 251) % 256) as u8)
+            .collect::<Vec<_>>();
+        let action = cdk_rsx::wire::bytes::ByteBuf::from(bytes);
+        for r in [&direct, &retained] {
+            assert_eq!(
+                r.dispatch::<Opaque, _>(&action, &(), n as u64, |_, _| Ok(()))
+                    .unwrap(),
+                Ok(n as u64)
+            );
+        }
+    }
+    let direct = reopen(direct, &configs);
+    let blocks =
+        |r: &TestRuntime| block::encode(&r.get_blocks(0, &[ALL]).unwrap().unwrap()).unwrap();
+    assert_eq!(blocks(&direct), blocks(&retained));
+    assert_eq!(direct.stats(0).unwrap(), retained.stats(0).unwrap());
+}

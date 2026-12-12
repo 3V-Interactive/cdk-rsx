@@ -79,8 +79,8 @@ impl History {
             .get_mut(&id)
             .ok_or(Error::Corrupt("missing stable chain"))?;
         let stored = Stored {
-            header: Blob::from_slice(header),
-            payload: Blob::from_slice(payload),
+            header: store_bytes(header),
+            payload: store_bytes(payload),
             opening,
         };
         if chain.insert(index, stored).is_some() {
@@ -143,6 +143,19 @@ impl History {
         }
         Ok(bytes)
     }
+}
+
+// A cross-segment Hylix edit materializes the full edited range. Bound
+// each edit even for a megabyte payload. Small writes need no staging.
+fn store_bytes(bytes: &[u8]) -> Blob {
+    const CHUNK: usize = 4096;
+    if bytes.len() <= CHUNK {
+        return Blob::from_slice(bytes);
+    }
+    Blob::from_reader(bytes.len(), &mut [0; CHUNK], |at, chunk| {
+        chunk.copy_from_slice(&bytes[at..at + chunk.len()]);
+        Ok(())
+    })
 }
 
 impl Stored {
