@@ -1,7 +1,8 @@
 # cdk-rsx-rechain
 
 Rechain dispatches an action through synchronous reducers and retains a bounded,
-canonical history in its owner-private Nyxus module. The original action is
+canonical history in a private module. The application chooses Nyxus or
+[direct stable recording](#direct-stable-recording). The original action is
 prepared once. Recording, admission checks and all expected rejections finish
 before the original prepared plan is committed. A failure after persistent
 mutation traps so IC rollback covers history, reducers and synchronous listener.
@@ -82,11 +83,53 @@ A callback acknowledges a leading prefix, and cursor/hash advance by exactly tha
 acknowledgement. Hosts own polling, backoff, authenticated transports and draining
 physical calls on upgrade. Reader does not create a scheduler or detached future.
 
+## Direct stable recording
+
+Use this option on a fresh owner when records should live in the canister's
+own stable memory from their first commit. A local-only chain needs no
+transfer coordinator. See the [complete root](../../../tests/canisters/rechain-stable-probe/src/root/mod.rs)
+and [installed test](../../../tests/canisters/rechain-stable-probe/README.md).
+
+1. Give the actor Store one Hylix arena. Format it on install and open it
+   after a KEEP upgrade. Share that provider with the actor's other Hylix
+   owners. Never format an existing arena during restore.
+2. Declare a child of type `cdk_rsx_rechain::stable::Memory`. Attach the
+   ticket returned by `stable::new(scope, &configs)?` in the install frame.
+   The owner attaches and manages its private Nyxus child.
+3. At startup bind the attached reference with
+   `Runtime::bind_stable(access, history, &configs)?` or
+   `Runtime::bind_stable_with_read_limits`. Use `stable::configure` before
+   rebinding to reconcile supported settings changes.
+4. Use the same dispatch, stats, read hooks, certification and optional
+   archive APIs. A setting of `record: false` advances the action index
+   without writing a history entry.
+
+During dispatch the record hook and logical limit checks finish first.
+Rechain writes the header and payload as immutable Hylix blobs with a
+32-byte opening in a per-chain map keyed by absolute block index. The
+private Nyxus child keeps settings, blinding material, range, totals and
+tip. Its block queue stays empty. No second message moves records.
+The append, prepared reducer commit and synchronous listener share one
+execution. Internal failures after mutation must abort that execution.
+On the IC a trap rolls back both memories. Native hosts must restore the
+whole snapshot before reuse if a commit aborts.
+
+The mode removes the retained heap copy. Encoding, hashing, range reads and
+Hylix segment buffers still use working memory. Both stable and heap pages
+can contribute to the IC's state delta. Reserve physical space for blob
+allocation classes, index nodes and the arena. A configured limit returns
+`StorageFull` before mutation. Physical allocation failure can trap.
+Plan for retention or admission backpressure. A local chain keeps its
+records until a verified archive acknowledgement retires a prefix.
+
+Switching an existing Nyxus owner to this type changes the root catalog.
+The experiment includes no converter. Keep the chosen type when reopening.
+
 ## Retention, archives and certification
 
-Payloads, headers, openings, counters and private commitment material use retained
-Nyxus containers. Limits count records and the logical retained header, payload
-and opening bytes; they are not physical page quotas. Read responses are bounded
+By default, Nyxus retains the blocks and metadata. Both storage modes count
+records and logical header, payload and opening bytes toward the local limits.
+Physical space also includes indexing and allocation overhead. Read responses are bounded
 by their actual encoded metadata and disclosed body, with a bounded record count.
 The standard `wire_get_blocks` page can exceed the ordinary Wire frame cap.
 Declare `response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS` when exposing

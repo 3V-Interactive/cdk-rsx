@@ -585,6 +585,7 @@ dependencies = [
  "cdk-rsx",
  "cdk-rsx-collections",
  "cdk-rsx-crypto-blake3",
+ "cdk-rsx-engine-hylix",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi",
  "cdk-rsx-reactor",
@@ -1488,6 +1489,17 @@ dependencies = [
  "cdk-rsx-rechain",
  "cdk-rsx-store",
  "ic-wire",
+]
+
+[[package]]
+name = "rechain-stable-probe"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx",
+ "cdk-rsx-engine-hylix",
+ "cdk-rsx-platform",
+ "cdk-rsx-rechain",
+ "cdk-rsx-store",
 ]
 
 [[package]]

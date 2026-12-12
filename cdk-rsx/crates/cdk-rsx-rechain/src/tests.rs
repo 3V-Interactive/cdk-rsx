@@ -40,6 +40,7 @@ impl Commit<Action> for Reducer<'_> {
 struct Root;
 cdk_rsx_store::module_children! { struct Children {
     history: cdk_rsx_store::ChildSlot<memory::Memory>,
+    direct: cdk_rsx_store::ChildSlot<stable::Memory>,
     replay: cdk_rsx_store::ChildSlot<idempotency::memory::Memory>,
 } }
 unsafe impl cdk_rsx_store::ModuleMemory for Root {
@@ -1512,3 +1513,5 @@ mod certificate_wire {
         assert_eq!(new["value"]["k"], "bytes");
     }
 }
+
+mod direct;
