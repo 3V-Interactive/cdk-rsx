@@ -7,7 +7,11 @@ listener trap after the append, a populated same-image KEEP upgrade, the
 next contiguous index and capacity refusal. It compares the entire stable
 image across rollback, KEEP and refusal. It runs in its own local session.
 
-From the source repository root with the pinned SDK toolchain, locked
+The root harness registers this as `integration:rechain-stable`.
+Run `python3 tools/test.py run --task integration:rechain-stable` from
+a prepared checkout.
+
+To run the same commands directly with the pinned SDK toolchain, locked
 dependencies, Node 24, and `POCKET_IC_BIN` set to the benchmark binary,
 choose a fresh output directory and run
 
