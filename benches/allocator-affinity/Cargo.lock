@@ -11,6 +11,7 @@ dependencies = [
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-platform",
  "cdk-rsx-store",
+ "cdk-rsx-timers",
 ]
 
 [[package]]

@@ -1,4 +1,11 @@
-#[cdk_rsx::root(state = App, init = install, restore = reopen, transients = [crate::lab::CACHE])]
+#[cfg_attr(
+    feature = "scratch-lifecycle",
+    cdk_rsx::root(state = App, init = install, restore = reopen, transients = [crate::lab::CACHE, crate::scratch::STATE])
+)]
+#[cfg_attr(
+    not(feature = "scratch-lifecycle"),
+    cdk_rsx::root(state = App, init = install, restore = reopen, transients = [crate::lab::CACHE])
+)]
 pub mod memory;
 use crate::lab::{self, Lab};
 use cdk_rsx_store::{Actor, Error, Result, Store};
@@ -46,6 +53,9 @@ fn reopen() -> Result<()> {
     {
         let store = unsafe { Store::reopen() }?;
         save(App::bind(store.open(&Mem::KEY)?)?);
+        #[cfg(feature = "scratch-reject")]
+        crate::scratch::reject_restore();
+        #[cfg(not(feature = "scratch-reject"))]
         Ok(())
     }
     #[cfg(not(target_family = "wasm"))]

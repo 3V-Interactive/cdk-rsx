@@ -1,6 +1,8 @@
 //! Mixed retained/transient placement fixture, not an application policy.
 mod lab;
 pub mod root;
+#[cfg(feature = "scratch-lifecycle")]
+mod scratch;
 #[derive(
     cdk_rsx::serde::Serialize,
     cdk_rsx::serde::Deserialize,
