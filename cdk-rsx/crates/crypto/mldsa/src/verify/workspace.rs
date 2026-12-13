@@ -1,5 +1,5 @@
 //! Checked views over caller-initialized bytes for public verification only.
-use super::{ENTRY_PREFIX, PreparedPublicKey, PublicKey, VerificationScratch};
+use super::{ENTRY_PREFIX, PreparedPublicKey, PublicKey, VerificationScratch, paired_expansion};
 use core::mem::{align_of, needs_drop, size_of};
 
 #[repr(C)]
@@ -60,6 +60,12 @@ impl Workspace<'_> {
     /// Replace the previous key in place. Both SHAKE streams reuse space in
     /// verification scratch while the products are dead.
     pub fn prepare_paired(&mut self, public: &PublicKey) {
+        self.prepare_paired_bytes(public.as_bytes());
+    }
+
+    /// Prepare a length-checked public key directly from its encoding,
+    /// avoiding a copy into an owned [PublicKey]. Every encoding is valid.
+    pub fn prepare_paired_bytes(&mut self, public: &[u8; crate::PUBLIC_KEY_BYTES]) {
         self.prepared = false;
         let Storage { key, scratch } = &mut *self.storage;
         type Streams = [[u8; ENTRY_PREFIX]; 2];
@@ -69,16 +75,18 @@ impl Workspace<'_> {
         // and any bytes written by the XOF are valid u64 representations.
         #[allow(unsafe_code)]
         let streams = unsafe { &mut *scratch.products.as_mut_ptr().cast::<Streams>() };
-        public.prepare_paired_into(key, streams);
+        cdk_rsx_crypto_hash::keccak::shake256_fixed(public, &mut key.tr);
+        key.expand_rows(public, paired_expansion(public, streams));
         self.prepared = true;
     }
 
-    /// Check one complete signature. Returns false until [Self::prepare_paired]
-    /// has completed in this scope. Reuse is safe after either verdict.
+    /// Check one complete signature. Returns false until a preparation
+    /// completes in this scope. Reuse is safe after either verdict.
     #[must_use]
     pub fn verify(&mut self, message: &[u8], context: &[u8], signature: &[u8]) -> bool {
         self.prepared
-            && self.storage.key.verify_with_scratch(
+            && super::verify(
+                super::Material::Workspace(&self.storage.key),
                 message,
                 context,
                 signature,

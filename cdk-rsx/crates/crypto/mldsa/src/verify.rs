@@ -20,6 +20,7 @@ const SHAKE128_RATE: usize = 168;
 const SHAKE256_RATE: usize = 136;
 const ENTRY_PREFIX: usize = 5 * SHAKE128_RATE;
 type Poly = [u32; N];
+type EncodedPublicKey = [u8; crate::PUBLIC_KEY_BYTES];
 
 pub(crate) mod workspace;
 
@@ -80,61 +81,55 @@ pub struct PreparedPublicKey {
     tr: [u8; 64],
 }
 
+fn paired_expansion<'a>(
+    public: &'a EncodedPublicKey,
+    streams: &'a mut [[u8; ENTRY_PREFIX]; 2],
+) -> impl FnMut(usize, &mut [Poly; L]) + 'a {
+    const { assert!(L.is_multiple_of(2)) };
+    let mut inputs = [[0; 34]; 2];
+    for input in &mut inputs {
+        input[..32].copy_from_slice(&public[..32]);
+    }
+    move |i, row| {
+        for (j, pair) in row.as_chunks_mut::<2>().0.iter_mut().enumerate() {
+            let col = 2 * j;
+            for (lane, input) in inputs.iter_mut().enumerate() {
+                input[32] = (col + lane) as u8;
+                input[33] = i as u8;
+            }
+            shake128x2_fixed(inputs.each_ref(), streams);
+            sample_pair(public, i, col, streams, pair);
+        }
+    }
+}
+
 impl PublicKey {
     /// Expand all 16 matrix entries and transform the four public polynomials.
     #[must_use]
     pub fn prepare(&self) -> PreparedPublicKey {
-        let mut prepared = PreparedPublicKey::empty();
-        self.prepare_into(&mut prepared, |i, row| {
+        self.prepare_with(|i, row| {
             for (j, poly) in row.iter_mut().enumerate() {
-                expand_entry(self, i, j, poly);
+                expand_entry(self.as_bytes(), i, j, poly);
             }
-        });
-        prepared
+        })
     }
 
     /// Prepare the same public key using paired SHAKE128 for adjacent columns.
     /// Each lane uses five rate blocks, with scalar expansion for a short lane.
     #[must_use]
     pub fn prepare_paired(&self) -> PreparedPublicKey {
-        let mut prepared = PreparedPublicKey::empty();
-        self.prepare_paired_into(&mut prepared, &mut [[0; ENTRY_PREFIX]; 2]);
+        let mut streams = [[0; ENTRY_PREFIX]; 2];
+        self.prepare_with(paired_expansion(self.as_bytes(), &mut streams))
+    }
+
+    fn prepare_with(&self, expand_row: impl FnMut(usize, &mut [Poly; L])) -> PreparedPublicKey {
+        let mut prepared = PreparedPublicKey {
+            matrix: [[[0; N]; L]; K],
+            t1: [[0; N]; K],
+            tr: hash_key(self.as_bytes()),
+        };
+        prepared.expand_rows(self.as_bytes(), expand_row);
         prepared
-    }
-
-    fn prepare_paired_into(
-        &self,
-        prepared: &mut PreparedPublicKey,
-        streams: &mut [[u8; ENTRY_PREFIX]; 2],
-    ) {
-        const { assert!(L.is_multiple_of(2)) };
-        let mut inputs = [[0; 34]; 2];
-        for input in &mut inputs {
-            input[..32].copy_from_slice(&self.as_bytes()[..32]);
-        }
-        self.prepare_into(prepared, |i, row| {
-            for (j, pair) in row.as_chunks_mut::<2>().0.iter_mut().enumerate() {
-                let col = 2 * j;
-                for (lane, input) in inputs.iter_mut().enumerate() {
-                    input[32] = (col + lane) as u8;
-                    input[33] = i as u8;
-                }
-                shake128x2_fixed(inputs.each_ref(), streams);
-                sample_pair(self, i, col, streams, pair);
-            }
-        })
-    }
-
-    fn prepare_into(
-        &self,
-        prepared: &mut PreparedPublicKey,
-        mut expand_row: impl FnMut(usize, &mut [Poly; L]),
-    ) {
-        prepared.tr = hash_key(self);
-        for (i, row) in prepared.matrix.iter_mut().enumerate() {
-            public_poly(self, i, &mut prepared.t1[i]);
-            expand_row(i, row);
-        }
     }
 
     /// Verify with at most one expanded matrix entry live at a time.
@@ -162,11 +157,14 @@ impl PublicKey {
 }
 
 impl PreparedPublicKey {
-    fn empty() -> Self {
-        Self {
-            matrix: [[[0; N]; L]; K],
-            t1: [[0; N]; K],
-            tr: [0; 64],
+    fn expand_rows(
+        &mut self,
+        public: &EncodedPublicKey,
+        mut expand_row: impl FnMut(usize, &mut [Poly; L]),
+    ) {
+        for (i, row) in self.matrix.iter_mut().enumerate() {
+            public_poly(public, i, &mut self.t1[i]);
+            expand_row(i, row);
         }
     }
 
@@ -203,14 +201,29 @@ impl PreparedPublicKey {
 enum Material<'a> {
     Stream(&'a PublicKey),
     Prepared(&'a PreparedPublicKey),
+    Workspace(&'a PreparedPublicKey),
 }
 
-fn hash_key(key: &PublicKey) -> [u8; 64] {
+fn hash_key(key: &EncodedPublicKey) -> [u8; 64] {
     let mut tr = [0; 64];
     sha3::Shake256::default()
-        .chain(key.as_bytes())
+        .chain(key)
         .finalize_xof_into(&mut tr);
     tr
+}
+
+// Only the SIMD workspace row product accepts unreduced response and
+// challenge polynomials. Matrix entries and public polynomials stay canonical.
+fn verification_transform(out: &mut Poly, _key: &Material) {
+    #[cfg(all(
+        feature = "simd128-ntt",
+        target_family = "wasm",
+        target_feature = "simd128"
+    ))]
+    if matches!(_key, Material::Workspace(_)) {
+        return simd128::forward::<true>(out);
+    }
+    ntt(out);
 }
 
 fn verify(
@@ -238,11 +251,11 @@ fn verify(
         if !decode_z(bytes, out) {
             return false;
         }
-        ntt(out);
+        verification_transform(out, &key);
     }
     let tr = match key {
-        Material::Stream(pk) => hash_key(pk),
-        Material::Prepared(pk) => pk.tr,
+        Material::Stream(pk) => hash_key(pk.as_bytes()),
+        Material::Prepared(pk) | Material::Workspace(pk) => pk.tr,
     };
     let mut mu = [0; 64];
     let header = [0, context.len() as u8];
@@ -266,7 +279,7 @@ fn verify(
     let mut challenge = Shake256::default();
     challenge.update(&mu);
     sample_challenge(commitment, c);
-    ntt(c);
+    verification_transform(c, &key);
 
     let mut first = 0;
     for i in 0..K {
@@ -294,18 +307,25 @@ fn row_product(
         target_family = "wasm",
         target_feature = "simd128"
     ))]
-    if let Material::Prepared(pk) = key {
-        simd128::row_product(&pk.matrix[i], &pk.t1[i], z, c, poly);
+    if let Material::Prepared(pk) | Material::Workspace(pk) = key {
+        simd128::row_product(
+            &pk.matrix[i],
+            &pk.t1[i],
+            z,
+            c,
+            poly,
+            matches!(key, Material::Workspace(_)),
+        );
         return;
     }
     // Compute one row of A z - c t1 · 2^13. Add q² so the accumulator
     // stays unsigned. Each operand is canonical and the sum is < 5q².
     let t1 = match key {
         Material::Stream(pk) => {
-            public_poly(pk, i, poly);
+            public_poly(pk.as_bytes(), i, poly);
             &*poly
         }
-        Material::Prepared(pk) => &pk.t1[i],
+        Material::Prepared(pk) | Material::Workspace(pk) => &pk.t1[i],
     };
     for n in 0..N {
         products[n] = u64::from(Q).pow(2) - u64::from(c[n]) * u64::from(t1[n]);
@@ -313,10 +333,10 @@ fn row_product(
     for (j, zj) in z.iter().enumerate() {
         let a = match key {
             Material::Stream(pk) => {
-                expand_entry(pk, i, j, poly);
+                expand_entry(pk.as_bytes(), i, j, poly);
                 &*poly
             }
-            Material::Prepared(pk) => &pk.matrix[i][j],
+            Material::Prepared(pk) | Material::Workspace(pk) => &pk.matrix[i][j],
         };
         for n in 0..N {
             products[n] += u64::from(a[n]) * u64::from(zj[n]);
@@ -340,8 +360,8 @@ fn canonical_hints(h: &[u8]) -> bool {
     h[first..OMEGA].iter().all(|&b| b == 0)
 }
 
-fn public_poly(key: &PublicKey, i: usize, out: &mut Poly) {
-    unpack_t1(&key.as_bytes()[32..].as_chunks::<320>().0[i], out);
+fn public_poly(key: &EncodedPublicKey, i: usize, out: &mut Poly) {
+    unpack_t1(&key[32..].as_chunks::<320>().0[i], out);
     ntt(out);
 }
 
@@ -362,9 +382,9 @@ fn sample_coefficients(bytes: &[u8], out: &mut Poly, mut len: usize) -> usize {
 }
 
 // Algorithm 32. One SHAKE128 rate block holds exactly 56 triples.
-fn expand_entry(key: &PublicKey, row: usize, col: usize, out: &mut Poly) {
+fn expand_entry(key: &EncodedPublicKey, row: usize, col: usize, out: &mut Poly) {
     let mut reader = Shake128::default()
-        .chain(&key.as_bytes()[..32])
+        .chain(&key[..32])
         .chain([col as u8, row as u8])
         .finalize_xof();
     let mut block = [0; SHAKE128_RATE];
@@ -376,7 +396,7 @@ fn expand_entry(key: &PublicKey, row: usize, col: usize, out: &mut Poly) {
 }
 
 fn sample_pair(
-    key: &PublicKey,
+    key: &EncodedPublicKey,
     row: usize,
     col: usize,
     streams: &[[u8; ENTRY_PREFIX]; 2],
@@ -522,7 +542,7 @@ mod tests {
                 }
             }
             let mut pair = [[Q; N]; 2];
-            sample_pair(&key, 1, 2, &streams, &mut pair);
+            sample_pair(key.as_bytes(), 1, 2, &streams, &mut pair);
             for lane in 0..2 {
                 let expected = if short[lane] {
                     scalar.matrix[1][2 + lane]

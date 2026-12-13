@@ -256,7 +256,7 @@ fn byte_workspace_admission_and_key_replacement() {
                 (&b.public, &sig_b, &sig_a),
                 (&a.public, &sig_a, &sig_b),
             ] {
-                w.prepare_paired(key);
+                w.prepare_paired_bytes(key.as_bytes());
                 let control = key.prepare_paired();
                 for (m, c, s) in [
                     (msg.as_slice(), ctx.as_slice(), valid.as_slice()),

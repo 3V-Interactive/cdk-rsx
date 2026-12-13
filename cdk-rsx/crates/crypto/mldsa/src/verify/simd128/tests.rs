@@ -22,6 +22,12 @@ fn forward_and_inverse_match_scalar_independently() {
         scalar::ntt(&mut expected);
         ntt(&mut actual);
         assert_eq!(actual, expected);
+        let mut lazy = input;
+        forward::<true>(&mut lazy);
+        for (x, y) in lazy.into_iter().zip(expected) {
+            assert!(x < 17 * Q);
+            assert_eq!(x % Q, y);
+        }
 
         let (mut expected, mut actual) = (input, input);
         scalar::inverse_product(&mut expected);
@@ -138,7 +144,13 @@ fn prepared_row_matches_signed_equation() {
         let z = core::array::from_fn(|_| polynomial(0));
         let (t1, c) = (polynomial(1), polynomial(1));
         let mut actual = [Q; N];
-        row_product(&row, &t1, &z, &c, &mut actual);
+        row_product(&row, &t1, &z, &c, &mut actual, false);
+        // Keep the residues identical but exercise the worst possible
+        // positive and negative terms of the lazy accumulator.
+        let lift = |poly: Poly| poly.map(|x| x + 16 * Q);
+        let mut lazy = [Q; N];
+        row_product(&row, &t1, &z.map(lift), &lift(c), &mut lazy, true);
+        assert_eq!(lazy, actual);
         for n in 0..N {
             let mut sum = -i64::from(t1[n]) * i64::from(c[n]);
             for k in 0..L {

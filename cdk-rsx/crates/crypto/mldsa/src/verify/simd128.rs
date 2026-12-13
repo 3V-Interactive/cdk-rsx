@@ -187,6 +187,11 @@ fn finish(x: v128) -> v128 {
 }
 
 pub(super) fn ntt(poly: &mut Poly) {
+    forward::<false>(poly)
+}
+
+pub(super) fn forward<const LAZY: bool>(poly: &mut Poly) {
+    let reduce = |x| if LAZY { x } else { finish(x) };
     stage_pair::<64, false>(poly);
     stage_pair::<16, false>(poly);
     stage_pair::<4, false>(poly);
@@ -201,8 +206,8 @@ pub(super) fn ntt(poly: &mut Poly) {
             u32x4_shuffle::<0, 4, 2, 6>(a, b),
             u32x4_shuffle::<1, 5, 3, 7>(a, b),
         );
-        store(lo, finish(u32x4_shuffle::<0, 4, 1, 5>(a, b)));
-        store(hi, finish(u32x4_shuffle::<2, 6, 3, 7>(a, b)));
+        store(lo, reduce(u32x4_shuffle::<0, 4, 1, 5>(a, b)));
+        store(hi, reduce(u32x4_shuffle::<2, 6, 3, 7>(a, b)));
     }
 }
 
@@ -231,23 +236,34 @@ pub(super) fn inverse_product(poly: &mut Poly) {
 
 // Compute one prepared row of A z - c t1 · 2^13. Carry two pairs of
 // u64 lanes through all five products, then reduce once before storing.
-pub(super) fn row_product(row: &[Poly; L], t1: &Poly, z: &[Poly; L], c: &Poly, out: &mut Poly) {
+// Lazy z and c are below 17q. The matrix and t1 remain below q, so
+// adding 17q² before subtracting c*t1 keeps the sum in [0,85q²). This
+// is a multiple-of-q bias and 85q² < Rq, enough for one Montgomery step.
+pub(super) fn row_product(
+    row: &[Poly; L],
+    t1: &Poly,
+    z: &[Poly; L],
+    c: &Poly,
+    out: &mut Poly,
+    lazy: bool,
+) {
     const Q2: u64 = Q as u64 * Q as u64;
     const {
-        assert!(L == 4 && 5 * Q2 < (Q as u64) << 32);
+        assert!(L == 4 && 85 * Q2 < (Q as u64) << 32);
     }
+    let bias = if lazy { 17 * Q2 } else { Q2 };
     for (i, dst) in out.as_chunks_mut::<4>().0.iter_mut().enumerate() {
         let lanes = |poly: &Poly| load(&poly.as_chunks::<4>().0[i]);
         let (x, y) = (lanes(c), lanes(t1));
-        let mut lo = u64x2_sub(u64x2_splat(Q2), u64x2_extmul_low_u32x4(x, y));
-        let mut hi = u64x2_sub(u64x2_splat(Q2), u64x2_extmul_high_u32x4(x, y));
+        let mut lo = u64x2_sub(u64x2_splat(bias), u64x2_extmul_low_u32x4(x, y));
+        let mut hi = u64x2_sub(u64x2_splat(bias), u64x2_extmul_high_u32x4(x, y));
         for (a, b) in row.iter().zip(z) {
             let (x, y) = (lanes(a), lanes(b));
             lo = u64x2_add(lo, u64x2_extmul_low_u32x4(x, y));
             hi = u64x2_add(hi, u64x2_extmul_high_u32x4(x, y));
         }
         // Same Montgomery cancellation as super::montgomery. Before
-        // cancellation each sum is in [0,5q²), afterwards in [0,2Rq).
+        // cancellation each sum is in [0,Rq), afterwards in [0,2Rq).
         let m = u32x4_mul(
             u32x4_shuffle::<0, 2, 4, 6>(lo, hi),
             u32x4_splat(4_236_238_847),
