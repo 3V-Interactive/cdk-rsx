@@ -6,7 +6,7 @@ default = ["static", "tooling", "host", "native", "authoring", "doctest", "bench
 workspaces = ["cdk-rsx/Cargo.toml", "tests/Cargo.toml", "tests/authoring/fixtures/wire-app/Cargo.toml"]
 
 [benchmark_native]
-workspaces = ["benches/rrt/Cargo.toml", "benches/ashroot-overhead/Cargo.toml", "benches/ashroot-scale/Cargo.toml", "benches/crypto/Cargo.toml", "benches/compression/Cargo.toml", "benches/allocator-affinity/Cargo.toml", "benches/memory-scale/Cargo.toml", "benches/minima/Cargo.toml", "benches/minima-papers/Cargo.toml", "benches/minima-writes/Cargo.toml", "benches/minima-graph/Cargo.toml", "benches/nyxus-graph/Cargo.toml", "benches/protocols/tripwire-20/Cargo.toml", "benches/protocols/tripwire-methods/Cargo.toml", "benches/protocols/tripwire-nested-lists/Cargo.toml", "benches/protocols/tripwire-path/Cargo.toml", "benches/protocols/tripwire-storage/Cargo.toml"]
+workspaces = ["benches/rrt/Cargo.toml", "benches/ashroot-overhead/Cargo.toml", "benches/ashroot-scale/Cargo.toml", "benches/crypto/Cargo.toml", "benches/crypto/ml-log/Cargo.toml", "benches/compression/Cargo.toml", "benches/allocator-affinity/Cargo.toml", "benches/memory-scale/Cargo.toml", "benches/minima/Cargo.toml", "benches/minima-papers/Cargo.toml", "benches/minima-writes/Cargo.toml", "benches/minima-graph/Cargo.toml", "benches/nyxus-graph/Cargo.toml", "benches/protocols/tripwire-20/Cargo.toml", "benches/protocols/tripwire-methods/Cargo.toml", "benches/protocols/tripwire-nested-lists/Cargo.toml", "benches/protocols/tripwire-path/Cargo.toml", "benches/protocols/tripwire-storage/Cargo.toml"]
 
 [impact]
 workspaces = ["tests/fuzz/Cargo.toml"]
