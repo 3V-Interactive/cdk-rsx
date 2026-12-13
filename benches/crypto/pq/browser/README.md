@@ -34,8 +34,13 @@ imports, traps, missing exports, false results or an incomplete run.
   The SDK and RustCrypto use the keyGen 1 seed and each case's message, context
   and signing mode to compare full deterministic and hedged signatures.
 - SLH-DSA-SHAKE-128s checks all 14 ACVP verdicts with fixed and paired hashing.
+  The signing check expands the seeds for deterministic case 214 and hedged
+  case 526 and compares full signatures to ACVP.
   Both ML-DSA and SLH-DSA also reject changed messages, contexts, signature
   bytes and short signatures before rechecking the valid inputs.
 - `verify_kat` and `sign_kat` reuse the [leanSPHINCS example](../../../../cdk-rsx/crates/crypto/lean-sphincs/examples/lean_sphincs_kat.rs).
   They check all three verification paths, a bit flip, truncation and the complete
   leanVM public key and signature produced by prepared signing.
+- leanXMSS checks the upstream answer and independent mixed SIMD verdicts.
+- X-Wing checks all three draft 11 answers, including public keys, ciphertexts
+  and shared secrets through ordinary and prepared decapsulation.

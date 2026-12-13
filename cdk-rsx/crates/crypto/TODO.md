@@ -26,8 +26,13 @@ checked implementation is not a claim that every listed variant is optimized.
       verifier on [matched cohorts](../../../research/crypto/benchmarks/2026-12-13-post-quantum.md).
 - [ ] Obtain independent cryptographic and compiled side-channel review.
       Bound the proof allocator and qualify browser proving separately.
-- [ ] Treat leanXMSS signing as a separate durable leaf-reservation exercise.
-      Evaluate standardized hybrid key establishment separately.
+- [x] Add checked, opt-in SLH-DSA-SHAKE-128s signing and experimental
+      leanXMSS verification with independent paired verdicts.
+- [x] Exercise the experimental X-Wing draft with ML-KEM-768 and X25519,
+      including seed expansion and prepared decapsulation.
+- [ ] Qualify a durable, exclusive leaf reservation protocol before enabling
+      leanXMSS signing. Qualify a standardized authenticated hybrid protocol
+      separately from the X-Wing KEM.
 
 ## Garbled-circuit function foundation
 

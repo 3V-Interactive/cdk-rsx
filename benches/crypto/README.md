@@ -12,6 +12,17 @@ hash and signature work from complete wasm32 and wasm64 requests. The
 [experimental leanVM benchmark](lean-vm/README.md) keeps guest preparation
 and native proving separate from verifying each fresh claim set.
 
+The [X-Wing cases](cases/src/xwing.rs) use public deterministic test inputs.
+Run `--sizes 32 --batches 100 --patterns valid --inputs distinct` with
+`--cases xwing.keygen,xwing.encapsulate,xwing.decapsulate,xwing.decapsulate.one-seed,xwing.decapsulate.one-key,xwing.decapsulate.prepared`.
+The keygen case checks exported public bytes and drops the secret.
+The last three cases compare the same ciphertexts for one recipient.
+They expand the seed per ciphertext, once per update, or once per update
+followed by a separate cached decapsulation matrix. Key generation itself
+streams the matrix. Use `--patterns invalid,mixed` only with decapsulation.
+Mutation changes the first ML-KEM ciphertext byte and checks implicit rejection.
+The controls measure staged operations and exclude live application ingress.
+
 Dedicated private-computation fixtures have separate matrices and timing scopes:
 
 | Fixture | Current guide | Evidence and report tools |
@@ -49,7 +60,11 @@ python3 cdk-rsx/tools/build-app.py \
 
 The workspace lockfile must first be resolved when dependencies are added. The
 canonical builder supplies the typed-root startup transform, bounded Wire
-metadata, source archive, hashes and optimized DWARF/origin sidecars. A raw Cargo
+metadata, source archive, hashes and optimized DWARF/origin sidecars.
+For a dedicated generated test runtime set
+`CDK_RSX_WIRE_RUNTIME="$PWD/playground/crypto-host-001/wire-runtime.mjs"`
+in the environment before building and running. The shared builder requires
+the basename `wire-runtime.mjs` for this option. A raw Cargo
 Wasm is not the artifact accepted by this runner. Preserve the complete artifact
 directory without moving its absolute-path receipts.
 

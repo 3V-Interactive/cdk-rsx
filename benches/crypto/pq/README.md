@@ -22,9 +22,15 @@ cohorts. Neither keys nor results survive an update.
 | ML-DSA-44 | 3,768 | reference, streaming, prepared, paired |
 | leanSPHINCS | 5,718 | reference, fixed, paired |
 | SLH-DSA-SHAKE-128s | 7,924 | reference, fixed, paired |
+| leanXMSS | 1,966 | scalar, paired, x2 |
 
 The standard controls use fips204 and fips205 with the empty context.
 The leanSPHINCS control uses the pinned parameters and ordinary Keccak.
+leanXMSS uses pruned test keys with a single signed leaf each. Its paired
+path works within one record. `x2` hashes across adjacent records, returns
+two independent decisions and checks an odd tail with the paired path.
+Only distinct and identical populations are available for this fixture.
+There is no SDK leanXMSS signer or persistent leaf counter.
 `prepared` and `paired` in ML-DSA sort up to 500 indices by the full public
 key. Both charge sorting and preparing one matrix for each distinct key.
 A single active matrix and scratch area serve the entire update. The other
@@ -35,7 +41,7 @@ Whole instructions come from the committed execution including Wire and page
 charges. Also retain all-attempt round instructions, discarded attempts,
 memory completeness, stable pages and local elapsed time. The 2 MiB limit
 applies to the complete Wire argument. Signed ingress adds its own overhead.
-At 500 signatures only ML-DSA fits directly. The runner explicitly records
+At 500 signatures ML-DSA and leanXMSS fit directly. The runner explicitly records
 cohorts whose records alone exceed the limit. It never substitutes a smaller
 batch or counts two updates as one.
 
@@ -76,6 +82,8 @@ for pop in distinct one-key mixed; do
   bash benches/crypto/cases/src/lean_sphincs/generate.sh \
     "$LEANVM" "$pop" "$lean" > "$P/inputs/lean-$pop"
 done
+bash benches/crypto/cases/src/lean_xmss/generate.sh \
+  "$LEANVM" distinct 500 > "$P/inputs/xmss-distinct"
 ```
 
 OpenSSL creates new keys and signatures each time. Persist only the public
@@ -95,15 +103,21 @@ for bits in 64 32; do
         --pocket-ic "$POCKET_IC_BIN")
   samples=1
   if [[ $bits == 64 ]]; then samples=3; fi
-  node "$B/run.mjs" "${opts[@]}" --out "$P/sweep$bits" \
+  common=ml-dsa-44,lean-sphincs,slh-dsa-shake-128s
+  node "$B/run.mjs" "${opts[@]}" --schemes "$common" --out "$P/sweep$bits" \
     --batches 1,8,16,32,64,85,100,128,256,500
-  node "$B/run.mjs" "${opts[@]}" --out "$P/matrix$bits" --samples "$samples" \
+  node "$B/run.mjs" "${opts[@]}" --schemes "$common" --out "$P/matrix$bits" --samples "$samples" \
     --populations distinct,one-key,mixed,identical --patterns valid,invalid,mixed,early
   node "$B/run.mjs" "${opts[@]}" --out "$P/paired$bits" --schemes lean-sphincs \
-    --backends paired --samples 2 --batches 1,8,16,32,33,36,64,85,91,92,93,100,128,256,320,360,500
+    --backends paired --samples 2 --batches 1,8,16,32,33,36,52,56,60,62,64,66,68,70,72,76,80,85,91,92,93,96,100,104,128,256,320,360,500
+  node "$B/run.mjs" "${opts[@]}" --out "$P/xmss$bits" --schemes lean-xmss \
+    --samples 2 --batches 1,8,16,32,64,85,100,128,160,192,224,256,320,500
+  node "$B/run.mjs" "${opts[@]}" --out "$P/xmss-matrix$bits" --schemes lean-xmss \
+    --samples 2 --batches 99,100 --populations distinct,identical --patterns valid,mixed,invalid
 done
 node "$B/run.mjs" --artifact "$P/direct64" --out "$P/profile" --bits 64 \
-  --corpora "$P/inputs" --pocket-ic "$POCKET_IC_BIN" --batches 1 --profiles
+  --corpora "$P/inputs" --pocket-ic "$POCKET_IC_BIN" --batches 1 --profiles \
+  --schemes "$common" --backends paired
 ```
 
 `invalid` changes the ML-DSA commitment or last authentication node.
@@ -113,26 +127,32 @@ or first WOTS+C counter only on qualified fixtures. See the exclusions in
 coverage and observer delta separately from primary rows. Keep the canonical
 build, source bundle, public corpus and traces together when analyzing.
 
+To compare two direct builds, run the same sweep on the same public files
+and use `node "$B/replay.mjs" "$P/before" "$P/after"`. The join checks each
+request digest, population, preparation count and ordered decision vector.
+It keeps retries, discarded instructions and incomplete attempt memory
+separate from the committed execution. It excludes diagnostic calls.
+
 To compare proofs, pass the matching proof-run directories after the direct
-directory, population and backend. Generate the additional proof prefixes
-33, 36, 91, 92, 93, 320 and 360 with the same fixture tool, guest and
-distinct corpus. The comparison checks the target, guest, proof module, raw
+directory, population and backend. Generate all prefixes using the
+[proof guide](../lean-vm/README.md) with the same guest and corpus. The comparison checks the target, guest, proof module, raw
 prefix hash, independently reconstructed sorted claim bytes, work counts
 and complete memory accounting. It reports the first strict saving at a
 measured size for each metric. Guest preparation is returned separately.
-The 500-claim proof remains unmatched.
+The 500-claim leanSPHINCS proof remains unmatched.
 
 ```bash
 node "$B/compare.mjs" "$P/paired64" distinct paired \
   "$D/rows64-sweep" "$D/rows64-large" "$D/rows64-breakpoints"
 node "$B/compare.mjs" "$P/matrix64" one-key paired "$D/rows64-prove-one-key"
+node "$B/compare.mjs" --xmss "$P/xmss64" distinct x2 "$D/rows64-xmss"
 ```
 
 ## Staged registry
 
 Use the shared artifact for `keccak256`, `shake128-840`, `shake256-64` and
 `shake256-16` with suffixes `-baseline`, `-scalar`, `-fixed`, `-simd2` and
-`-simd2-fixed`. Fixed dispatch uses 32, 34, 36, 64, 66 or 72 input bytes.
+`-simd2-fixed`. Fixed dispatch uses 32, 34, 36, 58, 64, 66, 72, 76 or 80 input bytes.
 Use size 36 for `lean-sphincs.verify` and its `.fixed`, `.paired` and
 `.early` variants. Distinct staged records stop at 100. ML-DSA key generation
 and signing require valid inputs. Verification uses `mldsa44.verify.` followed
@@ -152,5 +172,5 @@ cargo run --manifest-path benches/crypto/Cargo.toml --offline --locked \
   --profile test -p cdk-rsx-crypto-pq-bench --example allocations -- "$P/inputs"
 ```
 
-This checks all ten backends with the first 100 distinct records. It excludes
+This checks all thirteen backends with the first 100 distinct records. It excludes
 Wire decoding, stack frames, host reads and allocator metadata.
