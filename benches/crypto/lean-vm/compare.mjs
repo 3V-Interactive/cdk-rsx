@@ -5,13 +5,17 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {parseArgs} from 'node:util';
 import {gunzipSync} from 'node:zlib';
 import {committedDelta, execution} from '../profile.mjs';
+
+const {values, positionals} = parseArgs({options: {'across-builds': {type: 'boolean'}}, allowPositionals: true});
+const acrossBuilds = values['across-builds'];
 
 function readRun(dir) {
   const file = path => readFileSync(join(dir, path), 'utf8');
   const load = path => JSON.parse(file(path));
-  const {options, inputs, corpora, guest, artifact} = load('inputs.json');
+  const {options, inputs, corpora, guest, artifact, target} = load('inputs.json');
   const {binarySha256, settings} = load('session/receipt.json');
   assert.equal(load('session/shutdown.json').exitCode, 0);
   const history = load('history.json');
@@ -19,7 +23,11 @@ function readRun(dir) {
   const samples = rows.filter(r => r.sample !== undefined);
   assert.equal(samples.length, inputs.length * Number(options.rounds));
   assert.ok(samples.length > 0 && samples.every(r => r.report.status === 'ok'));
+  const verify = options.scoped ? 'scoped_verify' : 'verify';
   for (const row of rows) {
+    if (row.method === 'verify' || row.method === 'scoped_verify' || row.sample !== undefined) {
+      assert.equal(row.method, verify);
+    }
     if (options.ordinary) {
       assert.equal(row.delta, null);
       continue;
@@ -32,6 +40,8 @@ function readRun(dir) {
     const measured = {metadata, summary: metadata.summary, trace: JSON.parse(raw),
       systemProfile: JSON.parse(unzip('system-profile.json.gz'))};
     const turn = execution(measured, row.method);
+    assert.equal(turn.module_hash_kind, 'installed_uncompressed_sha256');
+    assert.equal(turn.module_hash, artifact.wasmSha256);
     assert.deepEqual(turn.executionAccounting, row.accounting);
     assert.equal(turn.instructions, row.instructions);
     assert.equal(turn.page_access_instructions, row.pageInstructions);
@@ -39,8 +49,11 @@ function readRun(dir) {
     assert.ok(row.delta.crossChecked, row.label);
   }
   const workload = rows.filter(r => r.method !== 'configure').map(r =>
-    [r.label, r.method, r.requestSha256, r.report?.status, r.n, r.sample, r.variant, !!r.profile]);
-  return {mode: options.mode, samples, match: {binarySha256, settings, wasm: artifact.wasmSha256,
+    [r.label, r.method === verify ? 'verify' : r.method, r.requestSha256, r.report?.status, r.n, r.sample, r.variant, !!r.profile]);
+  const mode = options.mode + (options.scoped ? '-scoped' : '');
+  const wasm = artifact.wasmSha256;
+  return {mode, wasm, samples, match: {binarySha256, settings, target,
+    ...(acrossBuilds ? {opening: options.mode} : {wasm}),
     guest, corpora, inputs, workload, history, ordinary: options.ordinary}};
 }
 
@@ -69,14 +82,14 @@ function summarize(rows) {
     discarded: rows.reduce((sum, r) => sum + r.accounting.discardedAttempts.length, 0)};
 }
 
-const runs = process.argv.slice(2).map(readRun);
-assert.ok(runs.length >= 2 && new Set(runs.map(r => r.mode)).size === runs.length,
-  'Pass separate result directories for two or more different modes');
+const runs = positionals.map(readRun);
+assert.ok(runs.length >= 2 && new Set(runs.map(r => acrossBuilds ? r.wasm : r.mode)).size === runs.length,
+  'Pass separate results for different modes, or use --across-builds for different artifacts of one opening mode');
 const [control] = runs;
 for (const {match} of runs) assert.deepEqual(match, control.match);
 for (const n of new Set(control.samples.map(r => r.n))) {
-  for (const {mode, samples} of runs) {
+  for (const {mode, wasm, samples} of runs) {
     const [first, ...warm] = samples.filter(r => r.n === n);
-    console.log(JSON.stringify({n, mode, firstOfSize: summarize([first]), warm: warm.length ? summarize(warm) : null}));
+    console.log(JSON.stringify({n, mode, wasm, firstOfSize: summarize([first]), warm: warm.length ? summarize(warm) : null}));
   }
 }

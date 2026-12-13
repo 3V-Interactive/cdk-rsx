@@ -142,6 +142,27 @@ fn split(proof: &[u8]) -> Result<(&[u8; DEFERRED_BYTES], &[u8]), Error> {
     Ok((deferred, execution))
 }
 
+/// Borrowed verifier inputs after cheap structural checks. Parsing does
+/// not authenticate anything. Only [Verifier::verify_request] does that.
+pub struct Request<'a> {
+    expected: Expected<'a>,
+    deferred: &'a [u8; DEFERRED_BYTES],
+    execution: &'a [u8],
+}
+
+impl<'a> Request<'a> {
+    /// Validate before acquiring an opening table, without parsing twice.
+    pub fn parse(expected: &'a [u8], proof: &'a [u8]) -> Result<Self, Error> {
+        let expected = Expected::parse(expected)?;
+        let (deferred, execution) = split(proof)?;
+        Ok(Self {
+            expected,
+            deferred,
+            execution,
+        })
+    }
+}
+
 /// Reusable, immutable prepared guest. Contains no proof or verdict cache.
 pub struct Verifier {
     program: Bytecode,
@@ -189,11 +210,21 @@ impl Verifier {
         &self,
         expected: &[u8],
         proof: &[u8],
+        scratch: Option<&mut Opening<'_>>,
+    ) -> Result<(), Error> {
+        self.verify_request(&Request::parse(expected, proof)?, scratch)
+    }
+
+    /// Perform both execution and deferred verification on the original
+    /// immutable slices admitted by [Request::parse].
+    pub fn verify_request(
+        &self,
+        request: &Request<'_>,
         mut scratch: Option<&mut Opening<'_>>,
     ) -> Result<(), Error> {
-        let expected = Expected::parse(expected)?;
-        let (deferred, execution) = split(proof)?;
-        let input = expected.statement(deferred);
+        let deferred = request.deferred;
+        let execution = request.execution;
+        let input = request.expected.statement(deferred);
         match scratch.as_deref_mut() {
             Some(table) => verifier::verify_execution_in(&self.program, &input, execution, table),
             None => verifier::verify_execution(&self.program, &input, execution),
@@ -317,6 +348,20 @@ mod tests {
         bytes.copy_within(8..80, 80);
         assert!(Expected::parse(&bytes).is_err());
         assert!(Expected::parse(&xmss(MAX_CLAIMS + 1)).is_err());
+    }
+
+    #[test]
+    fn request_checks_claims_first_and_borrows_the_exact_proof() {
+        let claims = repeated_key(2);
+        assert!(matches!(Request::parse(&[], &[]), Err(Error::Claims)));
+        assert!(matches!(Request::parse(&claims, &[]), Err(Error::Shape)));
+        let mut bytes = vec![0; DEFERRED_BYTES + HEADER_BYTES + 8];
+        bytes[DEFERRED_BYTES] = 22;
+        bytes[DEFERRED_BYTES + 112] = LOG_INV_RATE as u8;
+        let request = Request::parse(&claims, &bytes).unwrap();
+        assert_eq!(request.deferred.as_ptr(), bytes.as_ptr());
+        assert_eq!(request.execution, &bytes[DEFERRED_BYTES..]);
+        assert_eq!(request.execution.as_ptr(), bytes[DEFERRED_BYTES..].as_ptr());
     }
 
     #[test]

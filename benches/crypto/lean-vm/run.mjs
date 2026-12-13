@@ -18,6 +18,7 @@ const {values: opts} = parseArgs({options: {
   scheme: {type: 'string', default: 'sphincs'}, 'profile-prepare': {type: 'boolean'},
   diagnostics: {type: 'boolean'}, profile: {type: 'boolean'}, 'cold-prover': {type: 'string'},
   mode: {type: 'string', default: 'baseline'}, history: {type: 'boolean', default: false},
+  scoped: {type: 'boolean', default: false},
   variant: {type: 'string', multiple: true, default: []}, rounds: {type: 'string', default: '1'},
   delta: {type: 'boolean', default: false}, ordinary: {type: 'boolean', default: false},
 }});
@@ -94,14 +95,20 @@ try {
   assert.equal(Buffer.from(installed.status.module_hash[0]).toString('hex'), artifact.receipt.wasmSha256);
   const page = Buffer.alloc(opts.history ? 4096 : 0);
   let writes = 0;
-  async function capture(label, method, args, status, profile = false, sample = {}) {
-    const arg = encodeWireArgs(artifact.iface, method, args);
+  async function capture(label, codec, args, status, profile = false, sample = {}) {
+    // Both endpoints use the generated verify codec, including diagnostics.
+    const method = opts.scoped && codec === 'verify' ? 'scoped_verify' : codec;
+    const arg = encodeWireArgs(artifact.iface, codec, args);
     const invoke = () => pic.updateCall({canisterId, sender, method, arg});
     const start = performance.now();
     const result = opts.ordinary ? {value: await invoke(), hostMillis: performance.now() - start}
       : await traceDeltaCall(session, {canisterId, label, invoke, profile, expectedCalls: 1});
     const e = opts.ordinary ? null : execution(result, method);
-    const report = decodeWireResponse(artifact.iface, method, result.value);
+    if (e) {
+      assert.equal(e.module_hash_kind, 'installed_uncompressed_sha256');
+      assert.equal(e.module_hash, artifact.receipt.wasmSha256);
+    }
+    const report = decodeWireResponse(artifact.iface, codec, result.value);
     const complete = !!e && e.attempt.memory_details_available && !e.detail_truncated;
     const detail = profile ? checkedProfile(result) : null;
     const row = {
@@ -120,10 +127,12 @@ try {
     await appendFile(join(out, 'rows.jsonl'), JSON.stringify(row, json) + '\n');
     console.log(label, report?.status, row.instructions, row.delta?.bytes, row.requestBytes);
     assert.equal(report?.status, status, label);
-    if (method === 'verify' && status !== 'not prepared') {
-      assert.equal(report.borrowed_bytes, mode === 0 ? 0 : 524288);
-      assert.equal(report.cleared_bytes, opts.mode === 'clean' ? 524288 : 0);
-      if (opts.history) {
+    if (codec === 'verify') {
+      const input = opts.scoped ? arg.length : 0;
+      const opening = mode === 0 || ['not prepared', 'claims', 'shape'].includes(status) ? 0 : 524288;
+      assert.equal(report.borrowed_bytes, input + opening, label);
+      assert.equal(report.cleared_bytes, input + (opts.mode === 'clean' ? opening : 0), label);
+      if (opts.history && status !== 'not prepared') {
         page.fill(++writes & 255);
         page.writeBigUInt64LE(BigInt(writes));
         args[0].copy(page, 8, 0, 32);

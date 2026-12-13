@@ -1,9 +1,10 @@
 //! Fresh-install benchmark. Program, workspace and history have separate owners.
 mod root;
+mod scoped;
 use cdk_rsx::wire::bytes::ByteBuf;
 use cdk_rsx_platform::scratch::Workspace;
 use cdk_rsx_store::{Access, Scope};
-use lean_vm_verifier::{Error, Opening, Verifier};
+use lean_vm_verifier::{Error, Opening, Request, Verifier};
 use std::cell::RefCell;
 
 #[cdk_rsx::service(view = View)]
@@ -81,8 +82,19 @@ fn measure(f: impl FnOnce() -> Result<(), &'static str>) -> Report {
     }
 }
 
+fn status(error: Error) -> &'static str {
+    match error {
+        Error::Guest => "guest",
+        Error::Claims => "claims",
+        Error::Shape => "shape",
+        Error::Execution => "execution",
+        Error::Deferred => "deferred",
+    }
+}
+
 impl<A: Access> View<'_, A> {
     fn history(&self) -> ByteBuf {
+        scoped::check_input();
         let experiment = self.service.experiment.borrow();
         // A subsequent query sees the previously committed image. The
         // platform initializes only newly exposed ranges on entry.
@@ -137,14 +149,18 @@ impl View<'_, Scope<'_>> {
             let program = self.service.program.borrow();
             let program = program.as_ref().ok_or("not prepared")?;
             let mut experiment = self.service.experiment.borrow_mut();
+            if let Some(history) = experiment.as_mut().and_then(|e| e.history.as_mut()) {
+                history.record(expected);
+            }
+            let request = Request::parse(expected, proof).map_err(status)?;
             let mut verify = |bytes: &mut [u8]| {
                 let mut table = Opening::from_bytes(bytes).expect("aligned opening");
                 borrowed = Opening::BYTES as u32;
-                let result = program.verify_with(expected, proof, Some(&mut table));
+                let result = program.verify_request(&request, Some(&mut table));
                 (result, counter())
             };
             let result = match experiment.as_mut().map(|e| &mut e.mode) {
-                None | Some(Mode::Baseline) => program.verify(expected, proof),
+                None | Some(Mode::Baseline) => program.verify_request(&request, None),
                 Some(Mode::Allocate) => {
                     let mut words = vec![0u64; Opening::BYTES / 8];
                     verify(bytemuck::cast_slice_mut(&mut words)).0
@@ -164,16 +180,7 @@ impl View<'_, Scope<'_>> {
                     result
                 }
             };
-            if let Some(history) = experiment.as_mut().and_then(|e| e.history.as_mut()) {
-                history.record(expected);
-            }
-            result.map_err(|e| match e {
-                Error::Guest => "guest",
-                Error::Claims => "claims",
-                Error::Shape => "shape",
-                Error::Execution => "execution",
-                Error::Deferred => "deferred",
-            })
+            result.map_err(status)
         });
         report.borrowed_bytes = borrowed;
         report.cleared_bytes = cleared;
