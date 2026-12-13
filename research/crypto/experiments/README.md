@@ -18,7 +18,12 @@ own notes rather than this table. Run output remains untracked.
 | [hkdf-four-lane](hkdf-four-lane/README.md) | Four-lane HKDF prototype |
 | [curve-simd128-review](curve-simd128-review/README.md) | Independent secp256k1 SIMD128 reviews |
 | [blake3-direct-scalar](blake3-direct-scalar/README.md) | Rejected direct scalar BLAKE3 user derivation, 2026-10-25 |
+| [2026-12-13-scratch-proof](2026-12-13-scratch-proof/README.md) | A reusable leanVM opening table on PocketIC |
+| [2026-12-13-scratch-platform](2026-12-13-scratch-platform/README.md) | Page-aligned scratch across suspension and KEEP |
+| [2026-12-13-scratch-direct](2026-12-13-scratch-direct/README.md) | Borrowing Wire input and verification scratch across a signature batch |
 | [2026-12-13-scratch-delta](2026-12-13-scratch-delta/README.md) | Committed memory delta, checkpoint retries and skipped rounds |
+| [2026-12-13-scratch-crypto](2026-12-13-scratch-crypto/README.md) | Caller-owned verification storage on Wasm |
+| [2026-12-13-scratch-controls](2026-12-13-scratch-controls/README.md) | Committed pages after temporary heap writes |
 | [2026-12-13-pq-xmss](2026-12-13-pq-xmss/README.md) | leanXMSS verification with scalar and paired Keccak |
 | [2026-12-13-pq-sphincs](2026-12-13-pq-sphincs/README.md) | Pinned leanSPHINCS client and direct verification screen |
 | [2026-12-13-pq-proof2](2026-12-13-pq-proof2/README.md) | Faster leanVM verification and leanXMSS proofs on PocketIC |

@@ -189,3 +189,71 @@ cargo run --manifest-path benches/crypto/Cargo.toml --offline --locked \
 
 This checks all thirteen backends with the first 100 distinct records. It excludes
 Wire decoding, stack frames, host reads and allocator metadata.
+
+## Committed heap delta on successive updates
+
+The [scratch runner](scratch.mjs) compares the ordinary typed update with
+four local controls. All receive the same complete bounded Wire packet and
+return the same Report schema. The scoped handler uses the SDK's synchronous
+argument source to copy the packet once. It explicitly decodes the tuple
+and borrows the byte string. The handler restores storage before encoding
+the owned reply. The standard client uses the `fresh_verify_pq` codec for
+both endpoints. The custom endpoint has raw method metadata.
+
+| Mode | Wire request | Verifier storage | Restoration |
+| --- | --- | --- | --- |
+| ordinary | Typed, owned | Original | None |
+| verifier | Typed, owned | In place | Verifier only |
+| reuse | Borrowed | In place | None, laboratory control |
+| clean | Borrowed | In place | Both in one grant |
+| input | Borrowed | Original | Request only |
+
+Use the same compiler, setup and public input generation as above. Only
+`ml-*` and `lean-*` files are required. Set `POCKET_IC_BIN` to the absolute
+path of the [delta profiler](../../../research/crypto/experiments/2026-12-13-scratch-delta/README.md).
+The runner pins this build independently. The ordinary [runner](run.mjs)
+also accepts `--delta` with that binary and its ordinary two-method artifact.
+Without the flag it retains the earlier pin and reports unavailable delta.
+
+```bash
+unset LD_LIBRARY_PATH
+for bits in 64 32; do
+  dir="$P/scoped$bits"
+  python3 cdk-rsx/tools/build-app.py --manifest-path benches/crypto/Cargo.toml \
+    --package cdk-rsx-crypto-pq-bench --name pq --out-dir "$dir" \
+    --wasm-target "wasm$bits-unknown-unknown" --features simd128-ntt,scratch-bench \
+    --archive-sources --debug-artifacts --offline --locked
+  export CDK_RSX_WIRE_RUNTIME="$dir/pq.wire.runtime.mjs"
+  opts=(--artifact "$dir" --bits "$bits" --corpora "$P/inputs" --pocket-ic "$POCKET_IC_BIN")
+  for scheme in ml-dsa-44 lean-sphincs; do
+    node "$B/scratch.mjs" "${opts[@]}" --out "$P/$scheme-$bits" \
+      --scheme "$scheme" --rounds 32 --plain
+  done
+  node "$B/scratch.mjs" "${opts[@]}" --out "$P/profile-$bits" --history off \
+    --compact --rounds 1 --modes ordinary,clean --profiles
+  if [[ $bits == 64 ]]; then
+    node "$B/scratch.mjs" "${opts[@]}" --out "$P/long" --history on --compact \
+      --scheme ml-dsa-44 --rounds 512 --modes ordinary,clean
+  fi
+done
+node "$B/scratch-summary.mjs" "$P"/{ml-dsa-44,lean-sphincs,profile}-{64,32} \
+  "$P/long" >"$P/summary.jsonl"
+```
+
+Each mode and history setting gets a fresh installation. One cold N100
+update precedes the requested warm count. Every next request rotates by
+17 complete records. The full sequence also exercises small and large
+batches, one-key and mixed-key groups, negatives and recovery. The optional
+history overwrites one separate 4 KiB heap page with the counter and
+record prefix. An out-of-band query checks every byte after each update.
+`--plain` repeats the cold call and up to five warm calls on fresh installs
+without either observer. `--profiles` repeats the first pair and instruction
+profiles the second update. Use only a private, quiescent server.
+
+The [summary tool](scratch-summary.mjs) replays each measured call against
+the trace digest, receipt and system ledger. It pairs ordered verdicts,
+preparation counts, retained bytes and request hashes before reporting
+differences. Scope exit includes the performance counter and return overhead.
+The instruction difference between clean and reuse isolates the incremental
+cost of restoration. The complete comparison is in the
+[direct results](../../../research/crypto/experiments/2026-12-13-scratch-direct/README.md).

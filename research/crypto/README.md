@@ -8,6 +8,7 @@ for supported APIs, invariants and development guidance.
 | --- | --- |
 | Dated experiments, rejected candidates and qualification notes | [Experiment catalog](experiments/README.md) |
 | Benchmark reports | [Recorded benchmarks](benchmarks/README.md) |
+| Wasm scratch and checkpoint pressure | [Direct signature batches](experiments/2026-12-13-scratch-direct/README.md), [proof verification](experiments/2026-12-13-scratch-proof/README.md), [memory controls](experiments/2026-12-13-scratch-controls/README.md), [scheduler accounting](experiments/2026-12-13-scratch-delta/README.md) |
 | Post-quantum round two | [Direct verification, proof crossover and X-Wing](benchmarks/2026-12-13-pq-round2.md), [IC qualification and profiles](experiments/2026-12-13-pq-ic2/README.md) |
 | Post-quantum signatures | [Direct and proof verification](benchmarks/2026-12-13-post-quantum.md), [SIMD128 profiles](experiments/2026-12-13-pq-ic/README.md) |
 | Algorithm inventory and source assessment | [Inventory](inventory.md) |
