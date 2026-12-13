@@ -12,7 +12,7 @@ license.workspace = true
 proc-macro = true
 
 [dependencies]
-cdk-rsx-const-sha256 = { version = "=0.1.2", path = "../cdk-rsx-const-sha256" }
+cdk-rsx-const-sha256 = { version = "=0.1.3", path = "../cdk-rsx-const-sha256" }
 proc-macro2 = "1"
 quote = "1"
 syn = { version = "2", features = ["full"] }

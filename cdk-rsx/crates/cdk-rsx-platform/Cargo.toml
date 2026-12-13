@@ -14,5 +14,5 @@ page-profile = ["cdk-rsx-page-profile/markers"]
 source-policy = ["dep:cdk-rsx-source-policy"]
 
 [dependencies]
-cdk-rsx-page-profile = { version = "=0.1.2", path = "../cdk-rsx-page-profile" }
-cdk-rsx-source-policy = { version = "=0.1.2", path = "../cdk-rsx-source-policy", optional = true }
+cdk-rsx-page-profile = { version = "=0.1.3", path = "../cdk-rsx-page-profile" }
+cdk-rsx-source-policy = { version = "=0.1.3", path = "../cdk-rsx-source-policy", optional = true }

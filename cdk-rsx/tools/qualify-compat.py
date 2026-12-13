@@ -198,18 +198,29 @@ def by_scope(inventory):
     return result
 
 
+def policy_changes(old, new):
+    require(old.keys() <= new.keys(), "candidate is missing a predecessor policy scope")
+    # ThinLTO can retain more inventory records in the successor. A new
+    # record has no old identity to qualify. Keep it raw in both builds;
+    # installed KEEP still checks the complete compiled catalog.
+    require(all(new[scope]["identity"] == new[scope]["raw"] for scope in new.keys() - old.keys()),
+            "candidate-only policy scopes cannot be aliased")
+    changed = []
+    for scope in sorted(old):
+        row = new[scope]
+        if row["identity"] != old[scope]["identity"]:
+            require(row["identity"] == row["raw"], "cannot reinterpret an already approved identity")
+            changed.append(dict(row, identity=old[scope]["identity"]))
+    return changed
+
+
 def plan(baseline_path, candidate_path, output_path):
     baseline = artifact_manifest(baseline_path)
     candidate = artifact_manifest(candidate_path)
     require(baseline["configuration"] == candidate["configuration"],
             "package, target, features or persisted geometry changed")
     old, new = by_scope(baseline["policies"]), by_scope(candidate["policies"])
-    require(old.keys() == new.keys(), "policy scopes changed; unknown scopes cannot be aliased")
-    changed = []
-    for scope, row in sorted(new.items()):
-        if row["identity"] != old[scope]["identity"]:
-            require(row["identity"] == row["raw"], "cannot reinterpret an already approved identity")
-            changed.append(dict(row, identity=old[scope]["identity"]))
+    changed = policy_changes(old, new)
     require(changed, "no new SDK policy aliases require qualification")
     aliases = merge_aliases(candidate["aliases"], {"format": EMPTY_ALIASES["format"], "entries": changed})
     output = fresh_output(output_path)
@@ -231,11 +242,9 @@ def load_plan(path):
         checked(saved["manifest"])
         require(artifact_manifest(saved["manifest"]["path"]) == saved, f"changed planned {key} build")
     old, new = by_scope(value["baseline"]["policies"]), by_scope(value["candidate"]["policies"])
-    require(old.keys() == new.keys()
-            and value["baseline"]["configuration"] == value["candidate"]["configuration"],
-            "plan changed scopes or configuration")
-    expected = [dict(row, identity=old[scope]["identity"]) for scope, row in sorted(new.items())
-                if row["identity"] != old[scope]["identity"]]
+    require(value["baseline"]["configuration"] == value["candidate"]["configuration"],
+            "plan changed configuration")
+    expected = policy_changes(old, new)
     require(value["changes"] == expected and expected, "plan's scoped policy mapping changed")
     require(aliases == merge_aliases(value["candidate"]["aliases"],
                                     {"format": EMPTY_ALIASES["format"], "entries": expected}),
@@ -253,12 +262,13 @@ def candidate_matches_plan(candidate, planned):
     old = by_scope(planned["baseline"]["policies"])
     raw = by_scope(planned["candidate"]["policies"])
     built = by_scope(candidate["policies"])
-    require(old.keys() == raw.keys() == built.keys(), "rebuilt policy scopes changed")
+    require(old.keys() <= raw.keys() and raw.keys() == built.keys(), "rebuilt policy scopes changed")
     require(candidate["aliases"] == validate_aliases(load_document(planned["aliases"]["path"])),
             "candidate did not compile the exact plan alias payload")
     for scope, row in built.items():
+        identity = old[scope]["identity"] if scope in old else raw[scope]["raw"]
         require((row["raw"], row["context"]) == (raw[scope]["raw"], raw[scope]["context"])
-                and row["identity"] == old[scope]["identity"], f"unqualified rebuilt policy: {scope}")
+                and row["identity"] == identity, f"unqualified rebuilt policy: {scope}")
     require(candidate["wasm"]["sha256"] != planned["baseline"]["wasm"]["sha256"],
             "qualification must use distinct old/new executables")
 

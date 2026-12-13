@@ -12,6 +12,7 @@ to install from Cargo and build your first canister. The
 guides to the documentation owned by each crate.
 See [current support and limits](docs/status.md) for supported APIs and upgrade
 paths.
+See the [changelog](docs/changelog.md) for release changes and upgrade notes.
 
 ## Find your way
 

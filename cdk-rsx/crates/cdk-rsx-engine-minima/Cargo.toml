@@ -9,10 +9,10 @@ license-file.workspace = true
 description = "Fixed-width stable block storage for cdk-rsx"
 
 [dependencies]
-cdk-rsx-source-policy = { version = "=0.1.2", path = "../cdk-rsx-source-policy" }
+cdk-rsx-source-policy = { version = "=0.1.3", path = "../cdk-rsx-source-policy" }
 cdk-rsx-engine-nyxus.workspace = true
 cdk-rsx-platform.workspace = true
-cdk-rsx-const-sha256 = { version = "=0.1.2", path = "../cdk-rsx-const-sha256" }
+cdk-rsx-const-sha256 = { version = "=0.1.3", path = "../cdk-rsx-const-sha256" }
 
 [dev-dependencies]
 cdk-rsx-engine-hylix = { path = "../cdk-rsx-engine-hylix" }

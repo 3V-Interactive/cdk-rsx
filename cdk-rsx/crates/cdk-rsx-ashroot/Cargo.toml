@@ -18,10 +18,10 @@ cdk-rsx-store.workspace = true
 cdk-rsx-collections.workspace = true
 cdk-rsx-engine-nyxus.workspace = true
 cdk-rsx-memory-abi.workspace = true
-cdk-rsx-source-policy = { version = "=0.1.2", path = "../cdk-rsx-source-policy" }
-cdk-rsx-engine-hylix = { version = "=0.1.2", path = "../cdk-rsx-engine-hylix", optional = true }
-cdk-rsx-engine-minima = { version = "=0.1.2", path = "../cdk-rsx-engine-minima", optional = true }
-cdk-rsx-collections-minima = { version = "=0.1.2", path = "../cdk-rsx-collections-minima", optional = true }
+cdk-rsx-source-policy = { version = "=0.1.3", path = "../cdk-rsx-source-policy" }
+cdk-rsx-engine-hylix = { version = "=0.1.3", path = "../cdk-rsx-engine-hylix", optional = true }
+cdk-rsx-engine-minima = { version = "=0.1.3", path = "../cdk-rsx-engine-minima", optional = true }
+cdk-rsx-collections-minima = { version = "=0.1.3", path = "../cdk-rsx-collections-minima", optional = true }
 
 [dev-dependencies]
 cdk-rsx-platform = { path = "../cdk-rsx-platform" }

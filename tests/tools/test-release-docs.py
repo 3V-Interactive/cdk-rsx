@@ -143,6 +143,63 @@ hash = { package = "cdk-rsx-hash", path = "../sdk/vendor/hash", version = "=1.8.
         self.assertEqual(evidence["resolved_consumer_guide"], str(guide))
         self.assertNotIn("resolved_store_authoring", evidence)
 
+    def test_retained_crate_requires_agreement_with_previous_sha_and_registry_lock(self):
+        crate = self.write("cargo/registry/cache/crates-io/rsx-retained-1.0.0.crate", "published archive\n")
+        checksum = STAGER["digest"](crate)
+        row = {"name": "rsx-retained", "version": "1.0.0", "sha256": checksum}
+        roster = self.write("previous.json", json.dumps({"sdk_packages": [row]}))
+        pins = STAGER["previous_package_pins"](roster)
+        self.assertEqual(pins, {("rsx-retained", "1.0.0"): checksum})
+        manifest = self.write("proof/Cargo.toml", "")
+        self.write("proof/Cargo.lock", f"""\
+[[package]]
+name = "rsx-retained"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "{checksum}"
+""")
+        self.assertEqual(STAGER["retained_archive_inputs"](pins, manifest, self.root / "cargo"),
+                         {("rsx-retained", "1.0.0"): crate})
+        with self.assertRaisesRegex(ValueError, "crates.io lock checksum differs"):
+            STAGER["retained_archive_inputs"]({("rsx-retained", "1.0.0"): "a" * 64}, manifest,
+                                              self.root / "cargo")
+        crate.write_text("repacked archive\n")
+        with self.assertRaisesRegex(ValueError, "no checksum-verified crates.io archive"):
+            STAGER["retained_archive_inputs"](pins, manifest, self.root / "cargo")
+        roster.write_text(json.dumps([row, row]))
+        with self.assertRaisesRegex(ValueError, "duplicate previous public package pin"):
+            STAGER["previous_package_pins"](roster)
+
+    def test_retained_implementation_must_not_change_without_new_version(self):
+        manifest = self.write("retained/Cargo.toml", '[package]\nversion = "1.0.0"\n')
+        source = self.write("retained/src/lib.rs", "fn original() {}\n")
+        self.write("retained/README.md", "Current commit link\n")
+        files = {"Cargo.toml.orig": STAGER["digest"](manifest),
+                 "src/lib.rs": STAGER["digest"](source), "README.md": "a" * 64}
+        STAGER["verify_retained_source"](manifest.parent, files)
+        source.write_text("fn changed() {}\n")
+        with self.assertRaisesRegex(ValueError, "retained package input changed without a version bump"):
+            STAGER["verify_retained_source"](manifest.parent, files)
+
+    def test_new_archive_lock_uses_exact_retained_archive_checksum(self):
+        checksums = {("cdk-rsx", "0.1.3"): "a" * 64, ("cdk-rsx-retained", "1.0.0"): "b" * 64}
+        package = {"name": "cdk-rsx", "version": "0.1.3"}
+        lock = self.write("vendor/cdk-rsx-0.1.3/Cargo.lock", f"""\
+[[package]]
+name = "cdk-rsx"
+version = "0.1.3"
+
+[[package]]
+name = "cdk-rsx-retained"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "{'b' * 64}"
+""")
+        STAGER["verify_embedded_sdk_locks"]([package], checksums, self.root / "vendor")
+        lock.write_text(lock.read_text().replace("b" * 64, "c" * 64))
+        with self.assertRaisesRegex(ValueError, "embedded lock does not pin the staged archive"):
+            STAGER["verify_embedded_sdk_locks"]([package], checksums, self.root / "vendor")
+
 
 class ReleaseLinks(unittest.TestCase):
     def setUp(self):

@@ -15,6 +15,7 @@ compression libraries.
 | Understand the persistent module tree | [Store architecture](../cdk-rsx/crates/cdk-rsx-store/docs/architecture.md) |
 | Decide when to preserve compatibility and plan a production release | [Application evolution](evolution.md) |
 | Change memory and qualify an upgrade | [Store upgrades](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md), [build compatibility](compatibility.md) |
+| Qualify an SDK version before publishing | [Populated SDK release KEEP chain](release-keep.md) |
 | Choose or implement collections | [Collections](../cdk-rsx/crates/cdk-rsx-collections/docs/guide.md), [Minima](../cdk-rsx/crates/cdk-rsx-collections-minima/docs/guide.md) |
 | Store exact relationships | [Graph guide](../cdk-rsx/crates/cdk-rsx-graph/docs/guide.md) |
 | Maintain tables, indexes and foreign keys | [Ashroot](../cdk-rsx/crates/cdk-rsx-ashroot/README.md) |

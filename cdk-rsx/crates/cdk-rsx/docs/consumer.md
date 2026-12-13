@@ -11,7 +11,7 @@ the [Xcode Command Line Tools](https://developer.apple.com/documentation/xcode/i
 Then give your coding agent this prompt.
 
 ```text
-Help me build an Internet Computer app with CDK RSX 0.1.2.
+Help me build an Internet Computer app with CDK RSX 0.1.3.
 Use any app description I've already shared. If I haven't shared one, ask
 what I want to build. Ask only the questions you need to build the first
 working version, then start building.
@@ -19,7 +19,7 @@ working version, then start building.
 Install the SDK toolchain and use it to build the CLI.
 
 rustup toolchain install nightly-2026-10-15 --profile minimal --component rust-src
-cargo +nightly-2026-10-15 install --locked cdk-rsx-cli --version 0.1.2
+cargo +nightly-2026-10-15 install --locked cdk-rsx-cli --version 0.1.3
 
 Choose a name for my app and create it with cdk-rsx new. Pass --agent codex
 in Codex or --agent claude in Claude Code. Read the installed skills and the
@@ -122,6 +122,20 @@ rejected upgrade. Keep original artifacts at their recorded paths. Changing
 the locked SDK package set or switching build tools can change the build
 identity. Qualify that transition before deploying it to production.
 [Build compatibility](../../../../docs/compatibility.md)
+
+For an SDK-only bump with a reviewed compatibility registry for your build,
+keep the same app memory declarations and bind the rebuild to the original
+receipt.
+
+```sh
+cdk-rsx build --locked --upgrade-from /build/v1/app.manifest.json \
+  --compatibility-registry /build/reviewed/approved.json --out-dir artifacts-v2
+```
+
+If the exact build still needs qualification, use the compatibility guide
+above. The CLI does not treat an unreviewed alias as an approval. A passing
+build checks the predecessor's SDK policies. It does not replace the
+installed KEEP rehearsal or admit a changed application contract.
 
 Use the installed app's dispatch switch to hold new calls during the KEEP
 rehearsal. Check whether outstanding work can be kept and verify that

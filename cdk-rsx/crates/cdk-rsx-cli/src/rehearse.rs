@@ -144,8 +144,9 @@ impl Runner {
         });
         let input = tempfile::NamedTempFile::new()?;
         fs::write(input.path(), serde_json::to_vec(&inputs)?)?;
-        let node = cdk_rsx_wasm::wire_node()?;
-        let status = Command::new(&node.path)
+        // Resolve Node in the scenario directory. The runner reports an
+        // unsupported version after opening its structured result.
+        let status = Command::new("node")
             .args([
                 "--input-type=module",
                 "--eval",

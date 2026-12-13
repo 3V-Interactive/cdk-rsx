@@ -55,6 +55,27 @@ try {
   assert.deepEqual(redirect.args.map(range => ({...range})), [{start: 0n, length: 3n}]);
   pass('The Rechain source archives three records and advertises their real peer redirect.');
 
+  const sourceLimits = (await call(source, wire.get_read_limits)).some;
+  const archiveLimits = (await call(archive, wire.get_read_limits)).some;
+  assert.equal(sourceLimits.max_block_request_ranges, 1_001);
+  assert.equal(archiveLimits.max_block_request_ranges, 1);
+  assert.equal(await call(indexer, wire.get_read_limits), null);
+  const liveRange = {start: 0n, length: 4n};
+  const emptyRange = {start: 0n, length: 0n};
+  const atSourceCap = [liveRange, ...Array(sourceLimits.max_block_request_ranges - 1).fill(emptyRange)];
+  assert.deepEqual(ok(await call(source, wire.get_blocks, atSourceCap, null)), served);
+  const overSourceCap = await call(source, wire.get_blocks, [...atSourceCap, emptyRange], null);
+  assert.equal(overSourceCap.err.tag, 'ReadRejected');
+  assert.equal(overSourceCap.err.value, 'too many block ranges requested (max 1001)');
+  const archived = ok(await call(archive, wire.get_blocks, redirect.args, null));
+  assert.deepEqual(archived.blocks.map(({id}) => id), [0n, 1n, 2n]);
+  const overArchiveCap = await call(archive, wire.get_blocks, [...redirect.args, emptyRange], null);
+  assert.equal(overArchiveCap.err.tag, 'ReadRejected');
+  assert.equal(overArchiveCap.err.value, 'too many block ranges requested (max 1)');
+  assert.deepEqual(ok(await call(source, wire.get_blocks, [liveRange], null)), served);
+  assert.deepEqual(ok(await call(archive, wire.get_blocks, redirect.args, null)), archived);
+  pass('Generated clients discover and verify different range caps for the populated source and archive.');
+
   assert.deepEqual({...ok(await call(indexer, wire.scan, 1))}, {
     first_block: 0n, supplied: 4, accepted: 1, next_block: 1n, source_calls: 1, archive_calls: 1,
   });

@@ -1218,7 +1218,8 @@ fn block_queries_bound_empty_request_ranges() {
     r.dispatch::<Business, _>(&Action(42), &(), 0, |_, _| Ok(()))
         .unwrap()
         .unwrap();
-    let mut ranges = vec![TransactionRange { start: 0, length: 0 }; MAX_BLOCK_REQUEST_RANGES];
+    let default_limit = DEFAULT_MAX_BLOCK_REQUEST_RANGES as usize;
+    let mut ranges = vec![TransactionRange { start: 0, length: 0 }; default_limit];
     ranges.push(TransactionRange {
         start: 0,
         length: 1,
@@ -1227,11 +1228,6 @@ fn block_queries_bound_empty_request_ranges() {
         r.get_blocks(0, &ranges),
         Err(Error::InvalidInput(_))
     ));
-    let original = r
-        .actor
-        .read(|cx, _| Ok(r.service.view(cx).original_blocks(0, &ranges)))
-        .unwrap();
-    assert!(matches!(original, Err(Error::InvalidInput(_))));
     let within = r.get_blocks(0, &ranges[1..]).unwrap().unwrap();
     assert_eq!(within.blocks.len(), 1);
 
@@ -1240,7 +1236,7 @@ fn block_queries_bound_empty_request_ranges() {
             start: 0u64.into(),
             length: 0u64.into(),
         };
-        MAX_BLOCK_REQUEST_RANGES
+        default_limit
     ];
     wire_ranges.push(wire::TransactionRange {
         start: 0u64.into(),
@@ -1253,6 +1249,81 @@ fn block_queries_bound_empty_request_ranges() {
     ));
     let accepted = r.wire_get_blocks(&wire_ranges[1..], Some(0)).unwrap().unwrap();
     assert_eq!(accepted.blocks.len(), 1);
+}
+
+#[test]
+fn read_limit_can_change_when_rebinding_existing_history() {
+    let configs = configs(Limits::default());
+    let r = runtime_with_configs(&configs);
+    r.dispatch::<Business, _>(&Action(42), &(), 0, |_, _| Ok(()))
+        .unwrap()
+        .unwrap();
+
+    r.actor
+        .read(|cx, root| {
+            let module = root
+                .children(cx, &ROOT_KEY)?
+                .history
+                .reference(cx)?
+                .unwrap();
+            let request = TransactionRange {
+                start: 0,
+                length: 1,
+            };
+            let wire_request = wire::TransactionRange {
+                start: 0u64.into(),
+                length: 1u64.into(),
+            };
+            for cap in [0, 1, DEFAULT_MAX_BLOCK_REQUEST_RANGES + 1] {
+                let limits = ReadLimits {
+                    max_block_request_ranges: cap,
+                };
+                let bound = Runtime::bind_with_read_limits(cx, module, &configs, limits).unwrap();
+                let view = bound.view(cx);
+                assert_eq!(view.read_limits(), limits);
+                let mut wire_ranges = vec![
+                    wire::TransactionRange {
+                        start: 0u64.into(),
+                        length: 0u64.into(),
+                    };
+                    cap.saturating_sub(1) as usize
+                ];
+                if cap > 0 {
+                    wire_ranges.push(wire_request.clone());
+                }
+                let accepted = view
+                    .wire_get_blocks(&wire_ranges, Some(0), &read_context())
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(accepted.blocks.len(), usize::from(cap > 0));
+                wire_ranges.resize_with(cap as usize + 1, || wire_request.clone());
+                let rejected = view
+                    .wire_get_blocks(&wire_ranges, Some(0), &read_context())
+                    .unwrap();
+                assert!(matches!(
+                    rejected,
+                    Err(wire::ChainError::ReadRejected(reason)) if reason ==
+                        format!("too many block ranges requested (max {cap})")
+                ));
+                let direct = view.get_blocks(0, &[request], &read_context());
+                if cap == 0 {
+                    assert!(matches!(direct, Err(Error::InvalidInput(_))));
+                } else {
+                    assert_eq!(direct.unwrap().unwrap().blocks.len(), 1);
+                }
+                // Disabling public reads must not stop internal archive transfers.
+                assert_eq!(
+                    view.original_blocks(0, &[request])
+                        .unwrap()
+                        .unwrap()
+                        .blocks
+                        .len(),
+                    1
+                );
+            }
+            Ok(())
+        })
+        .unwrap();
 }
 
 struct ScanBoundBusiness;

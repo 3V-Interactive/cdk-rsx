@@ -1082,7 +1082,7 @@ fn coordinator_and_archive_queries_reject_excess_ranges_consistently() {
             start: 0u64.into(),
             length: 0u64.into(),
         };
-        crate::MAX_BLOCK_REQUEST_RANGES
+        crate::DEFAULT_MAX_BLOCK_REQUEST_RANGES as usize
     ];
     excess.push(wire::TransactionRange {
         start: 0u64.into(),
@@ -1100,10 +1100,10 @@ fn coordinator_and_archive_queries_reject_excess_ranges_consistently() {
                 coord_err,
                 Err(wire::ChainError::ReadRejected(reason)) if reason.contains("too many block ranges")
             ));
-            let archive_err = h
-                .archive
-                .view(cx)
-                .get_blocks(&excess, 0, &context())
+            let archive = h.archive.view(cx);
+            let limits = crate::ReadLimits::default();
+            let archive_err = archive
+                .get_blocks_with_read_limits(&excess, 0, &context(), limits)
                 .unwrap();
             assert!(matches!(
                 archive_err,
@@ -1117,13 +1117,21 @@ fn coordinator_and_archive_queries_reject_excess_ranges_consistently() {
                 .unwrap()
                 .unwrap();
             assert_eq!(coord_ok.archived_blocks.len(), 1);
-            let archive_ok = h
-                .archive
-                .view(cx)
-                .get_blocks(&excess[1..], 0, &context())
+            let archive_ok = archive
+                .get_blocks_with_read_limits(&excess[1..], 0, &context(), limits)
                 .unwrap()
                 .unwrap();
             assert_eq!(archive_ok.blocks.len(), 1);
+            // The original archive entry point does not impose the opt-in cap.
+            assert_eq!(
+                archive
+                    .get_blocks(&excess, 0, &context())
+                    .unwrap()
+                    .unwrap()
+                    .blocks
+                    .len(),
+                1
+            );
             Ok(())
         })
         .unwrap();
