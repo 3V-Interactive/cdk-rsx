@@ -14,6 +14,8 @@ cdk-rsx-crypto-secp256k1 = { path = "../../../cdk-rsx/crates/crypto/secp256k1" }
 cdk-rsx-crypto-curves = { path = "../../../cdk-rsx/crates/crypto/curves" }
 cdk-rsx-crypto-hpke = { path = "../../../cdk-rsx/crates/crypto/hpke" }
 cdk-rsx-crypto-rsa = { path = "../../../cdk-rsx/crates/crypto/rsa" }
+cdk-rsx-crypto-lean-sphincs = { path = "../../../cdk-rsx/crates/crypto/lean-sphincs" }
+cdk-rsx-crypto-mldsa = { path = "../../../cdk-rsx/crates/crypto/mldsa" }
 cdk-rsx-crypto-mlkem = { path = "../../../cdk-rsx/crates/crypto/mlkem" }
 cdk-rsx-crypto-saber = { path = "../../../cdk-rsx/crates/crypto/saber" }
 cdk-rsx-crypto-bench-api = { path = "../api" }

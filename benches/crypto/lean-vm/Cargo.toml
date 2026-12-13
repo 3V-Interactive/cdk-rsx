@@ -1,0 +1,18 @@
+[workspace]
+members = ["verifier", "fixture", "canister"]
+resolver = "3"
+
+[workspace.dependencies]
+aggregation = { git = "https://github.com/leanEthereum/leanVM.git", rev = "05d8a464e96ee79132fdfc3ca9323ea6b427f76f" }
+isa = { git = "https://github.com/leanEthereum/leanVM.git", rev = "05d8a464e96ee79132fdfc3ca9323ea6b427f76f" }
+lean_sphincs = { git = "https://github.com/leanEthereum/leanVM.git", rev = "05d8a464e96ee79132fdfc3ca9323ea6b427f76f" }
+stable_lean_vm_core = { git = "https://github.com/leanEthereum/leanVM.git", rev = "05d8a464e96ee79132fdfc3ca9323ea6b427f76f" }
+verifier = { git = "https://github.com/leanEthereum/leanVM.git", rev = "05d8a464e96ee79132fdfc3ca9323ea6b427f76f" }
+lean-vm-verifier = { path = "verifier" }
+miniz_oxide = "=0.8.9"
+sha3 = { version = "=0.10.9", default-features = false }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"

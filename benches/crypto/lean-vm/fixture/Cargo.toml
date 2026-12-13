@@ -1,0 +1,16 @@
+[package]
+name = "lean-vm-fixture"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+aggregation.workspace = true
+isa.workspace = true
+lean_sphincs.workspace = true
+stable_lean_vm_core.workspace = true
+verifier.workspace = true
+lean-vm-verifier.workspace = true
+miniz_oxide.workspace = true
+sha3.workspace = true

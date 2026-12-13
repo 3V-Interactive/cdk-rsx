@@ -1,0 +1,17 @@
+[package]
+name = "cdk-rsx-crypto-pq-bench"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cdk-rsx = { path = "../../../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../../cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-crypto-lean-sphincs = { path = "../../../../cdk-rsx/crates/crypto/lean-sphincs", features = ["wasm-simd"] }
+cdk-rsx-crypto-mldsa = { path = "../../../../cdk-rsx/crates/crypto/mldsa" }
+cdk-rsx-crypto-slhdsa = { path = "../../../../cdk-rsx/crates/crypto/slhdsa" }
+fips205 = { version = "=0.5.0", default-features = false, features = ["slh-dsa-shake-128s"] }

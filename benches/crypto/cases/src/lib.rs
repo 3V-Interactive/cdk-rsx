@@ -8,6 +8,9 @@ mod curves_simd128;
 mod fourq;
 mod hash;
 mod hpke;
+mod keccak;
+mod lean_sphincs;
+mod mldsa;
 mod mlkem;
 mod mlkem_simd;
 mod rsa;
@@ -21,6 +24,7 @@ mod user_kdf_blake3_simd;
 pub fn cases() -> Vec<cdk_rsx_crypto_bench_api::Case> {
     let mut out = Vec::new();
     out.extend(hash::cases());
+    out.extend(keccak::cases());
     out.extend(blake::cases());
     out.extend(sha256_simd4::cases());
     out.extend(user_kdf_blake3::cases());
@@ -37,6 +41,8 @@ pub fn cases() -> Vec<cdk_rsx_crypto_bench_api::Case> {
     out.extend(curves_simd128::cases());
     out.extend(hpke::cases());
     out.extend(rsa::cases());
+    out.extend(lean_sphincs::cases());
+    out.extend(mldsa::cases());
     out.extend(mlkem::cases());
     #[cfg(feature = "mlkem-simd128")]
     out.extend(mlkem_simd::cases());

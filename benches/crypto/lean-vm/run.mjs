@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+// Run one complete proof per update. Each request carries the caller's expected
+// list and the aggregate only. The host checks the list against the raw corpus.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {appendFile, mkdir, readFile, writeFile} from 'node:fs/promises';
+import {join, resolve} from 'node:path';
+import {parseArgs} from 'node:util';
+import {localTools} from '../gc-artifacts.mjs';
+import {execution, profile as checkedProfile} from '../profile.mjs';
+import {createSession, inspectCanister, json, Principal, traceCall} from '../../minima-graph/measurement.mjs';
+
+const {values: opts} = parseArgs({options: {
+  artifact: {type: 'string'}, fixtures: {type: 'string'}, corpus: {type: 'string'},
+  out: {type: 'string'}, 'pocket-ic': {type: 'string'}, batches: {type: 'string', default: '1,8,16,32,64,85,100'},
+  diagnostics: {type: 'boolean'}, profile: {type: 'boolean'},
+}});
+for (const name of ['artifact', 'fixtures', 'corpus', 'out', 'pocket-ic']) assert.ok(opts[name], 'Missing --' + name);
+const batches = opts.batches.split(',').map(Number);
+const pages = ranges => ranges.reduce((sum, [from, to]) => sum + BigInt(to) - BigInt(from), 0n);
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const corpus = await readFile(opts.corpus);
+assert.ok(corpus.length % 5718 === 0 && corpus.length <= 5718 * 500);
+assert.equal(new Set(batches).size, batches.length);
+function expected(n) {
+  assert.ok(Number.isInteger(n) && n > 0 && n * 5718 <= corpus.length);
+  const claims = Array.from({length: n}, (_, i) => corpus.subarray(i * 5718, i * 5718 + 72)).sort(Buffer.compare);
+  for (let i = 1; i < n; i++) assert.ok(Buffer.compare(claims[i-1], claims[i]) < 0);
+  const header = Buffer.alloc(16);
+  header.writeBigUInt64LE(BigInt(n), 8);
+  return Buffer.concat([header, ...claims, Buffer.alloc(1)]);
+}
+const guest = await readFile(join(opts.fixtures, 'guest.deflate'));
+const inputs = await Promise.all(batches.map(async n => {
+  const dir = join(opts.fixtures, String(n)), claims = expected(n);
+  assert.deepEqual(await readFile(join(dir, 'expected.bin')), claims);
+  return {n, claims, proof: await readFile(join(dir, 'proof.bin'))};
+}));
+
+const out = resolve(opts.out);
+await mkdir(out);
+const {loadArtifact, artifactPath, encodeWireArgs, decodeWireResponse} = await localTools(out, opts.artifact);
+const artifact = await loadArtifact(artifactPath, 'lean-vm-bench', iface => {
+  for (const name of ['prepare', 'verify', 'noop']) assert.equal(iface.methods.find(m => m.name === name)?.mode, 'update');
+});
+const manifest = JSON.parse(await readFile(artifact.receipt.manifestPath));
+assert.equal(manifest.canonicalBuild.runtime, 'typed-root');
+await writeFile(join(out, 'inputs.json'), JSON.stringify({
+  options: opts, artifact: artifact.receipt, target: manifest.canonicalBuild.target,
+  wasmBytes: artifact.wasm.length, guest: sha(guest), corpus: sha(corpus),
+  inputs: inputs.map(({n, claims, proof}) => ({
+    n, rawBytes: 5718 * n, rawSha256: sha(corpus.subarray(0, 5718 * n)),
+    claims: sha(claims), claimBytes: claims.length, proof: sha(proof), proofBytes: proof.length,
+  })),
+}, null, 2), {flag: 'wx'});
+
+const session = await createSession({outputDir: out, binaryPath: resolve(opts['pocket-ic'])});
+try {
+  const {pic} = session, sender = Principal.anonymous();
+  const canisterId = await pic.createCanister({cycles: 10_000_000_000_000_000n});
+  await pic.installCode({canisterId, wasm: artifact.wasm, arg: artifact.init});
+  const installed = await inspectCanister(session, canisterId, {label: 'installed'});
+  assert.equal(Buffer.from(installed.status.module_hash[0]).toString('hex'), artifact.receipt.wasmSha256);
+  async function capture(label, method, args, status, profile = false) {
+    const arg = encodeWireArgs(artifact.iface, method, args);
+    const invoke = () => pic.updateCall({canisterId, sender, method, arg});
+    const result = await traceCall(session, {canisterId, label, invoke, profile, expectedCalls: 1});
+    const e = execution(result, method);
+    const report = decodeWireResponse(artifact.iface, method, result.value);
+    const complete = e.attempt.memory_details_available && !e.detail_truncated;
+    const detail = profile ? checkedProfile(result) : null;
+    const row = {
+      label, method, report, instructions: e.instructions, pageInstructions: e.page_access_instructions,
+      accounting: e.executionAccounting, complete, accessedHeap: complete ? pages(e.accessed_pages) : null,
+      dirtyHeap: complete && e.dirty_pages_tracked ? pages(e.dirty_pages) : null,
+      dirtyStable: complete && e.stable_pages_tracked ? pages(e.stable_dirty_pages) : null,
+      requestBytes: arg.length, replyBytes: result.value.length, requestSha256: sha(arg),
+      cycleDebit: result.metadata.cycleDebit, hostMillis: result.hostMillis, trace: result.tracePath,
+      pageBytes: result.trace.wasm_page_size,
+      profile: detail && {ledger: detail.ledger, truncated: detail.truncated,
+        pageDetailsTruncated: detail.pageDetailsTruncated, stackDetailsTruncated: detail.stackDetailsTruncated,
+        moduleOriginMapTruncated: detail.moduleOriginMapTruncated},
+    };
+    await appendFile(join(out, 'rows.jsonl'), JSON.stringify(row, json) + '\n');
+    console.log(label, report?.status, e.instructions, String(row.dirtyHeap), row.requestBytes);
+    assert.equal(report?.status, status, label);
+  }
+  await capture('noop', 'noop', [], undefined);
+  if (opts.diagnostics) {
+    const wrongGuest = Buffer.from(guest);
+    wrongGuest[0] ^= 1;
+    await capture('wrong-guest', 'prepare', [wrongGuest], 'guest');
+    await capture('unprepared', 'verify', [inputs[0].claims, inputs[0].proof], 'not prepared');
+  }
+  await capture('prepare', 'prepare', [guest], 'ok');
+  for (const {n, claims, proof} of inputs) {
+    await capture('valid-' + n, 'verify', [claims, proof], 'ok');
+  }
+  if (opts.profile) {
+    const {n, claims, proof} = inputs.at(-1);
+    await capture('profile-' + n, 'verify', [claims, proof], 'ok', true);
+  }
+  if (opts.diagnostics) {
+    const claims = expected(1), proof = await readFile(join(opts.fixtures, '1/proof.bin'));
+    const flip = (bytes, i) => {const copy = Buffer.from(bytes); copy[i] ^= 1; return copy;};
+    await capture('wrong-key', 'verify', [flip(claims, 16), proof], 'execution');
+    const duplicate = expected(2);
+    duplicate.copy(duplicate, 88, 16, 88);
+    await capture('duplicate', 'verify', [duplicate, proof], 'claims');
+    const otherScheme = Buffer.from(claims);
+    otherScheme[0] = 1;
+    otherScheme[8] = 0;
+    await capture('other-scheme', 'verify', [otherScheme, proof], 'claims');
+    await capture('wrong-message', 'verify', [flip(claims, 52), proof], 'execution');
+    await capture('subset', 'verify', [expected(2), proof], 'execution');
+    await capture('bad-limb', 'verify', [claims, flip(proof, 392)], 'shape');
+    await capture('extra-word', 'verify', [claims, Buffer.concat([proof, Buffer.alloc(8)])], 'execution');
+    await capture('wrong-evaluation', 'verify', [claims, await readFile(join(opts.fixtures, 'false-value.bin'))], 'deferred');
+    await capture('recovery', 'verify', [claims, proof], 'ok');
+    const recursive = await readFile(join(opts.fixtures, 'recursive.bin'));
+    await capture('recursive', 'verify', [expected(2), recursive], 'ok');
+  }
+  await inspectCanister(session, canisterId, {label: 'final'});
+} finally {
+  await session.shutdown();
+}

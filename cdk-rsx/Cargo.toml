@@ -12,12 +12,15 @@ members = [
     "crates/crypto/garbled-circuit",
     "crates/crypto/hash",
     "crates/crypto/hpke",
+    "crates/crypto/lean-sphincs",
+    "crates/crypto/mldsa",
     "crates/crypto/mlkem",
     "crates/crypto/prg",
     "crates/crypto/private-los",
     "crates/crypto/rsa",
     "crates/crypto/saber",
     "crates/crypto/secp256k1",
+    "crates/crypto/slhdsa",
     "crates/crypto/symmetric",
     "crates/crypto/vendor/blake3",
     "crates/crypto/vendor/curve25519-dalek",
@@ -152,6 +155,14 @@ debug = 0
 opt-level = 2
 debug = 0
 
+[profile.test.package.cdk-rsx-crypto-lean-sphincs]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-mldsa]
+opt-level = 2
+debug = 0
+
 [profile.test.package.cdk-rsx-crypto-mlkem]
 opt-level = 2
 debug = 0
@@ -173,6 +184,10 @@ opt-level = 2
 debug = 0
 
 [profile.test.package.cdk-rsx-crypto-secp256k1]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-slhdsa]
 opt-level = 2
 debug = 0
 

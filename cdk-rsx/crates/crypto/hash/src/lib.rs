@@ -9,7 +9,7 @@
 
 mod blake;
 pub mod blake_candidates;
-mod keccak;
+pub mod keccak;
 mod mac;
 mod sha256;
 pub mod sha256_simd4;
@@ -19,7 +19,10 @@ pub mod user_kdf;
 
 pub use blake::{Blake2s, Blake2sKey, blake2s, blake2s_keyed};
 pub use blake3;
-pub use keccak::{Keccak256, keccak256, keccak256_parts};
+pub use keccak::{
+    Keccak256, Shake128, Shake128Reader, Shake256, Shake256Reader, keccak256, keccak256_parts,
+    shake128, shake256,
+};
 pub use mac::{HkdfSha256, HmacSha256, HmacSha512, PreparedHmacSha256, PreparedHmacSha512};
 pub use sha256::{INITIAL256, Sha256, compress256, sha256};
 pub use sha512::{INITIAL512, Sha512, compress512, sha384, sha512};
@@ -43,6 +46,21 @@ pub fn sha256_parts(parts: &[&[u8]]) -> Result<[u8; 32], Error> {
 pub mod baseline {
     use hmac::{Hmac, Mac};
     use sha2::{Digest, Sha256, Sha512};
+    use sha3::digest::{ExtendableOutput, XofReader};
+
+    pub use crate::keccak::keccak256;
+
+    pub fn shake128(input: &[u8], out: &mut [u8]) {
+        let mut state = sha3::Shake128::default();
+        sha3::digest::Update::update(&mut state, input);
+        state.finalize_xof().read(out);
+    }
+
+    pub fn shake256(input: &[u8], out: &mut [u8]) {
+        let mut state = sha3::Shake256::default();
+        sha3::digest::Update::update(&mut state, input);
+        state.finalize_xof().read(out);
+    }
 
     pub fn sha256(input: &[u8]) -> [u8; 32] {
         Sha256::digest(input).into()

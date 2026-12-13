@@ -1,0 +1,17 @@
+[package]
+name = "cdk-rsx-crypto-slhdsa"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+description = "Allocation-free verification of pure SLH-DSA-SHAKE-128s signatures"
+
+[dependencies]
+cdk-rsx-crypto-hash = { path = "../hash", version = "=0.1.0" }
+sha3 = { version = "=0.10.9", default-features = false, features = ["zeroize"] }
+
+[dev-dependencies]
+fips205 = { version = "=0.5.0", default-features = false, features = ["slh-dsa-shake-128s"] }
+serde_json = "1"

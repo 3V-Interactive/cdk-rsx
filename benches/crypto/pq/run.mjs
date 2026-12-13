@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+// Every update carries all public keys, messages and signatures. No staged input.
+import assert from 'node:assert/strict';
+import {appendFile, mkdir, readFile, writeFile} from 'node:fs/promises';
+import {join, resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {parseArgs} from 'node:util';
+import {gzipSync} from 'node:zlib';
+import {createSession, traceCall, inspectCanister} from '../../minima-graph/measurement.mjs';
+import {encodeWireArgs, decodeWireResponse} from '../../../tests/pocketic/wire-client.mjs';
+import {loadPqArtifact, sha} from '../artifacts.mjs';
+import {execution, profile, symbolize} from '../profile.mjs';
+import {schemes, messageBytes, validateCorpus, width} from './corpus.mjs';
+
+const json = (_, value) => typeof value === 'bigint' ? value.toString() : value;
+const save = (path, value) => writeFile(path, JSON.stringify(value, json, 2) + '\n', {flag: 'wx'});
+const list = (option, allowed) => {
+  const values = option.split(',');
+  assert.ok(values.every(value => allowed.includes(value)) && new Set(values).size === values.length, option);
+  return values;
+};
+const regions = ranges => ranges.reduce((n, [a, b]) => n + Number(b) - Number(a), 0);
+const names = ['ml', 'lean', 'slh'];
+
+export function challenge(scheme, records, pattern) {
+  const bytes = Buffer.from(records), stride = width(scheme);
+  const verdicts = new Uint8Array(bytes.length / stride);
+  assert.equal(bytes.length, verdicts.length * stride);
+  assert.ok(['valid', 'invalid', 'mixed', 'early'].includes(pattern));
+  for (let i = 0; i < verdicts.length; i++) {
+    if (pattern === 'valid' || (pattern === 'mixed' && i % 2 === 0)) {
+      verdicts[i] = 1;
+      continue;
+    }
+    const start = i * stride + scheme.pk + messageBytes;
+    const end = (i + 1) * stride - 1;
+    if (pattern === 'early') {
+      // ML-DSA malformed last hint endpoint or upstream-checked first WOTS+C counter.
+      if (scheme.id === 0) bytes[end] = 255;
+      else if (scheme.id === 1) bytes[start + 18 + 16 * 198 + 3] ^= 1;
+      else throw new Error('No short-circuit encoding in SLH-DSA');
+    } else bytes[scheme.id === 0 ? start : end] ^= 1;
+  }
+  return {bytes, verdicts};
+}
+
+async function corpus(dir, output, scheme, population, count) {
+  const identical = population === 'identical';
+  const base = names[scheme.id] + '-' + (identical ? 'distinct' : population);
+  const source = await readFile(join(dir, base));
+  const size = width(scheme);
+  assert.ok(source.length % size === 0 && source.length >= (identical ? 1 : count) * size, base);
+  const records = identical ? Buffer.alloc(count * size, source.subarray(0, size)) : source.subarray(0, count * size);
+  const counts = validateCorpus(scheme, records, population);
+  if (scheme.id === 1 && population === 'distinct') {
+    const known = await readFile(new URL('../cases/src/lean_sphincs/distinct.bin', import.meta.url));
+    assert.deepEqual(records.subarray(0, known.length), known.subarray(0, records.length));
+  }
+  const file = names[scheme.id] + '-' + population + '-' + count;
+  await writeFile(join(output, file), records, {flag: 'wx'});
+  return {records, counts, file};
+}
+
+export async function main(argv = process.argv.slice(2)) {
+  const string = {type: 'string'};
+  const {values: opt} = parseArgs({args: argv, options: {
+    artifact: string, out: string, corpora: string, 'pocket-ic': string, bits: string,
+    schemes: string, batches: string, populations: string, patterns: string, samples: string,
+    profiles: {type: 'boolean'}, backends: string,
+  }});
+  assert.ok(opt.artifact && opt.out && opt.corpora && opt['pocket-ic'],
+    'run.mjs --artifact DIR --bits 64 --corpora DIR --pocket-ic BINARY --out NEW_DIR');
+  const batches = (opt.batches ?? '100').split(',').map(Number);
+  assert.ok(batches.every(n => Number.isInteger(n) && n > 0 && n <= 500) && new Set(batches).size === batches.length);
+  const samples = Number(opt.samples ?? '1');
+  assert.ok(Number.isInteger(samples) && samples >= 1 && samples <= 100);
+  const selected = list(opt.schemes ?? [...schemes.keys()].join(','), [...schemes.keys()]);
+  const populations = list(opt.populations ?? 'distinct', ['distinct', 'one-key', 'mixed', 'identical']);
+  const patterns = list(opt.patterns ?? 'valid', ['valid', 'invalid', 'mixed', 'early']);
+  const output = resolve(opt.out), bits = Number(opt.bits ?? 64);
+  await mkdir(output);
+  let session;
+  const rows = [], excluded = [];
+  try {
+    const sources = {};
+    for (const file of ['run.mjs', 'corpus.mjs', '../artifacts.mjs', '../profile.mjs',
+      '../../minima-graph/measurement.mjs', '../../../tests/pocketic/wire-client.mjs']) {
+      sources[file] = sha(await readFile(new URL(file, import.meta.url)));
+    }
+    await save(join(output, 'host.json'), {argv, node: process.version, openssl: process.versions.openssl, sources});
+    const artifact = await loadPqArtifact(opt.artifact, bits);
+    const transport = gzipSync(artifact.wasm);
+    await save(join(output, 'artifact.json'), {...artifact.receipt, wasmBytes: artifact.wasm.length,
+      transportSha256: sha(transport), transportBytes: transport.length});
+    session = await createSession({outputDir: output, binaryPath: resolve(opt['pocket-ic'])});
+    const id = await session.pic.createCanister({cycles: 10_000_000_000_000_000n});
+    await session.pic.installCode({canisterId: id, wasm: transport, arg: artifact.init});
+    const installed = await inspectCanister(session, id, {label: 'installed'});
+    assert.equal(Buffer.from(installed.status.module_hash[0]).toString('hex'), sha(transport));
+    async function call(method, args, data, check, diagnostic = false) {
+      const request = encodeWireArgs(artifact.iface, method, args);
+      const label = 'r' + String(rows.length).padStart(4, '0');
+      let response;
+      const measured = await traceCall(session, {canisterId: id, label, expectedCalls: 1, profile: diagnostic,
+        invoke: async () => {
+          response = await session.pic.updateCall({canisterId: id, method, arg: request});
+          return decodeWireResponse(artifact.iface, method, response);
+        }});
+      const turn = execution(measured, method);
+      assert.equal(turn.module_hash, artifact.receipt.wasmSha256);
+      const reply = measured.value;
+      check(reply);
+      const row = {label, method, bits, ...data, diagnostic, status: 'PASS',
+        body: reply?.body_instructions, checked: reply?.checked, prepared: reply?.prepared_keys,
+        verdicts: reply && Array.from(reply.verdicts), instructions: turn.instructions,
+        pageInstructions: turn.page_access_instructions, memoryComplete: !turn.detail_truncated &&
+          turn.attempt.memory_details_available && turn.dirty_pages_tracked && turn.stable_pages_tracked,
+        heapAccessed: regions(turn.accessed_pages), heapDirty: regions(turn.dirty_pages),
+        stableAccessed: regions(turn.stable_accessed_pages), stableDirty: regions(turn.stable_dirty_pages),
+        heapSize: turn.wasm_memory_size, stableSize: turn.stable_memory_size,
+        accounting: turn.executionAccounting, attempt: turn.attempt, tracePath: measured.tracePath,
+        hostMillis: measured.hostMillis, cycleDebit: measured.metadata.cycleDebit,
+        requestBytes: request.length, requestSha256: sha(request), replyBytes: response.length, replySha256: sha(response)};
+      if (diagnostic) {
+        row.profile = profile(measured);
+        row.source = await symbolize(artifact, measured.tracePath, join(output, label + '-source.json'), 'auto');
+        const prior = rows.at(-1);
+        assert.equal(row.requestSha256, prior.requestSha256);
+        assert.deepEqual(row.verdicts, prior.verdicts);
+        row.observerDelta = BigInt(row.instructions) - BigInt(prior.instructions);
+      }
+      rows.push(row);
+      await appendFile(join(output, 'rows.jsonl'), JSON.stringify(row, json) + '\n');
+      console.log(label, data.name ?? method, data.population, data.count, data.pattern, data.backend, row.instructions);
+    }
+    await call('noop', [], {}, () => {});
+    const method = 'fresh_verify_pq';
+    for (const name of selected) {
+      const scheme = schemes.get(name);
+      const backends = opt.backends ? list(opt.backends, scheme.backends) : scheme.backends;
+      await call(method, [scheme.id, 0, new Uint8Array(width(scheme) - 1)], {name, pattern: 'truncated'},
+        r => {assert.equal(r.admitted, false); assert.equal(r.checked, 0); assert.equal(r.verdicts.length, 0);});
+      for (const population of populations) for (const count of batches) {
+        const input = {name, population, count};
+        if (count * width(scheme) >= 2 ** 21) {
+          excluded.push({...input, reason: 'records alone exceed Wire limit'}); continue;
+        }
+        const {records, counts, file} = await corpus(opt.corpora, output, scheme, population, count);
+        for (const pattern of patterns) {
+          if (pattern === 'early' && (scheme.id === 2 || (scheme.id === 1 && (population !== 'distinct' || count > 100)))) {
+            excluded.push({...input, pattern, reason: 'no qualified early mutation'}); continue;
+          }
+          const {bytes, verdicts} = challenge(scheme, records, pattern);
+          for (const backend of backends) {
+            const args = [scheme.id, scheme.backends.indexOf(backend), bytes];
+            const detail = {...input, ...counts, file, pattern, backend, corpusSha256: sha(records), recordsSha256: sha(bytes)};
+            const check = r => {
+              assert.equal(r.admitted, true);
+              assert.equal(r.checked, count);
+              assert.equal(r.prepared_keys, scheme.id === 0 && ['prepared', 'paired'].includes(backend) ? counts.keys : 0);
+              assert.deepEqual(Uint8Array.from(r.verdicts), verdicts);
+              assert.ok(r.body_instructions > 0);
+            };
+            for (let sample = 0; sample < samples; sample++) await call(method, args, {...detail, sample}, check);
+            if (opt.profiles) await call(method, args, detail, check, true);
+          }
+        }
+      }
+    }
+    assert.ok(rows.some(row => row.checked > 0), 'No admitted measurements');
+    await inspectCanister(session, id, {label: 'finished'});
+    await save(join(output, 'results.json'), {status: 'PASS', count: rows.length, excluded});
+  } catch (error) {
+    await save(join(output, 'failure.json'), {error: error.stack, completed: rows.length, excluded});
+    throw error;
+  } finally {if (session) await session.shutdown();}
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await main();

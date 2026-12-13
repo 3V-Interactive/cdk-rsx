@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["api", "cases", "canister", "garbled-circuit/canister", "private-los/canister"]
+members = ["api", "cases", "canister", "garbled-circuit/canister", "private-los/canister", "pq/canister"]
 
 [workspace.package]
 rust-version = "1.99"

@@ -4,9 +4,9 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
 import {gzipSync} from 'node:zlib';
-import {loadArtifact, sha} from './artifacts.mjs';
+import {loadArtifact, loadPqArtifact, parseSourceArchive, sha} from './artifacts.mjs';
 
-async function fixture(directory, extraEndpoints = [], extraOverrides = {}) {
+async function fixture(directory, extraEndpoints = [], extraOverrides = {}, pqBits) {
   const stem = 'fixture', source = Buffer.from('archived source, not live checkout');
   const sources = [{path: '/recorded/crypto/src/lib.rs', bytes: source.length, sha256: sha(source)}];
   const archive = {format: 'cdk-rsx-exact-source-v1', recorded_build_root: '/recorded/crypto', commit: 'fixture',
@@ -27,10 +27,13 @@ async function fixture(directory, extraEndpoints = [], extraOverrides = {}) {
     requestNodes: name.includes('_packed_') ? 512 : 4 * (105 * 200 + 8),
     responseNodes: name.includes('_packed_') ? 4096 : name.endsWith('_query') ? 170193 : 85096,
     requestDepth: name.includes('_packed_') ? 8 : 16, responseDepth: 16, ...extraOverrides});
-  const canonicalBuild = {target: 'wasm64-unknown-unknown', runtime: 'typed-root', features: [], debug_artifacts: false};
+  if (pqBits) {
+    iface.methods = iface.methods.filter(m => m.name === 'noop' || m.name === 'fresh_verify_pq');
+  }
+  const canonicalBuild = {target: 'wasm' + (pqBits ?? 64) + '-unknown-unknown', runtime: 'typed-root', features: [], debug_artifacts: false};
   const texts = {'wasm': Buffer.from('test-only module bytes'), 'raw.wasm': Buffer.from('raw'),
     'wire.json': Buffer.from(JSON.stringify(iface)), 'wire.ts': Buffer.from('bindings'),
-    'memory.json': Buffer.from(JSON.stringify({memory64: true, pointer_width: 64})),
+    'memory.json': Buffer.from(JSON.stringify({memory64: pqBits !== 32, pointer_width: pqBits ?? 64})),
     'inspect.json': Buffer.from('{}'), 'toolchain.txt': Buffer.from('pinned'),
     'build.json': Buffer.from(JSON.stringify(canonicalBuild)), 'metadata.json.gz': gzipSync('{}'),
     'source-before.json': Buffer.from(JSON.stringify(sources)), 'source-archive.json.gz': gzipSync(JSON.stringify(archive)),
@@ -121,4 +124,30 @@ test('omitted canonical artifacts and a different memory profile cannot qualify'
     await writeFile(path, JSON.stringify(changed));
     await assert.rejects(() => loadArtifact(path));
   } finally {await rm(directory, {recursive: true, force: true});}
+});
+
+test('source archive parsing keeps every canonical file and escaped path byte', () => {
+  const files = ['first', 'path with },{"path": punctuation', 'λ/last'].map(path =>
+    ({path, bytes: 1, contents_base64: 'Zg==', sha256: sha('f')}));
+  for (const archive of [{files: []}, {commit: 'fixture', files}]) {
+    assert.deepEqual(parseSourceArchive(Buffer.from(JSON.stringify(archive))), archive);
+  }
+  for (const bad of ['{}', '{"files":[{},]}', '{"files":[{"path":"broken"}']) {
+    assert.throws(() => parseSourceArchive(Buffer.from(bad)));
+  }
+});
+
+test('direct signature artifacts enforce the chosen pointer width and bounded Wire contract', async () => {
+  for (const bits of [32, 64]) {
+    const directory = await mkdtemp(join(tmpdir(), 'pq-artifact-test-'));
+    try {
+      const limits = {requestBytes: 2 * 1024 * 1024, responseBytes: 4096};
+      const {path} = await fixture(directory, ['fresh_verify_pq'], limits, bits);
+      await loadPqArtifact(path, bits);
+      await assert.rejects(() => loadPqArtifact(path, bits === 32 ? 64 : 32));
+      await assert.rejects(() => loadArtifact(path));
+      await fixture(directory, ['fresh_verify_pq'], {...limits, requestBytes: 48}, bits);
+      await assert.rejects(() => loadPqArtifact(path, bits));
+    } finally {await rm(directory, {recursive: true, force: true});}
+  }
 });
