@@ -203,7 +203,30 @@ fn verify(scheme: u8, backend: u8, records: &[u8], work: &mut [u8]) -> Report {
         order.sort_unstable_by(|a, b| key(*a).cmp(key(*b)));
         ml::with_workspace(work, |workspace| {
             let mut keys = 0;
-            for group in order.chunk_by(|a, b| key(*a) == key(*b)) {
+            let mut groups = order.chunk_by(|a, b| key(*a) == key(*b)).peekable();
+            while let Some(group) = groups.next() {
+                // Consecutive singleton groups can share SHAKE lanes. Consume
+                // the second only if neither key benefits from matrix reuse.
+                if let [first] = group
+                    && let Some(second) = groups.next_if(|next| next.len() == 1)
+                {
+                    let indices = [*first, second[0]];
+                    let tails =
+                        indices.map(|i| rows[i as usize][ml::PUBLIC_KEY_BYTES..].split_at(M));
+                    let decisions = workspace.verify_pair_bytes(
+                        indices.map(|i| key(i).try_into().expect("exact key")),
+                        tails.map(|(message, _)| message),
+                        [b""; 2],
+                        tails.map(|(_, signature)| signature),
+                    );
+                    for (i, decision) in indices.into_iter().zip(decisions) {
+                        verdicts[i as usize] = u8::from(decision);
+                    }
+                    // Count distinct input keys even if a malformed signature
+                    // lets its lane reject before matrix expansion.
+                    keys += 2;
+                    continue;
+                }
                 workspace.prepare_paired_bytes(key(group[0]).try_into().expect("exact key"));
                 keys += 1;
                 for &idx in group {
@@ -238,6 +261,38 @@ fn verify(scheme: u8, backend: u8, records: &[u8], work: &mut [u8]) -> Report {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mixed_key_groups_preserve_order_across_pairs_reuse_and_odd_tails() {
+        let mut keys = (0..7)
+            .map(|i| ml::keygen_from_seed(&[i; 32]))
+            .collect::<Vec<_>>();
+        keys.sort_by_key(|pair| *pair.public.as_bytes());
+        // Sorted order 0,1 / 2,2 / 3,4 / 5 / 6,6.
+        let mut records = Vec::new();
+        for (i, k) in [5, 6, 2, 1, 3, 0, 4, 6, 2].into_iter().enumerate() {
+            let pair = &keys[k];
+            let message = [i as u8; M];
+            let signature = pair.secret.sign_deterministic(&message, b"").unwrap();
+            records.extend_from_slice(pair.public.as_bytes());
+            records.extend_from_slice(&message);
+            records.extend_from_slice(&signature);
+        }
+        #[repr(align(8))]
+        struct Work([u8; ml::WORKSPACE_BYTES]);
+        let mut storage = Work([0; ml::WORKSPACE_BYTES]);
+        let work = &mut storage.0;
+        for bad in (0..9).map(Some).chain([None]) {
+            let mut input = records.clone();
+            if let Some(i) = bad {
+                input[(i + 1) * ML - 1] = 255;
+            }
+            let control = check(0, 0, &input);
+            let result = verify(0, 3, &input, work);
+            assert_eq!(result.prepared_keys, 7);
+            assert_eq!(&result.verdicts[..], &control.verdicts[..]);
+        }
+    }
 
     #[test]
     fn xmss_scoped_pairs_and_tail_keep_independent_verdicts() {
