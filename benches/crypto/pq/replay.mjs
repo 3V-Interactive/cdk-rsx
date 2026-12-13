@@ -18,7 +18,10 @@ function charge(row) {
   assert.equal(a.physicalAttempts, a.discardedAttempts.length + 1);
   assert.equal(BigInt(a.allAttemptRoundInstructions),
     BigInt(a.committedAttemptRoundInstructions) + BigInt(a.discardedAttemptRoundInstructions));
+  // The body counter is encoded in the reply and may cross a varint boundary.
+  assert.ok(Number.isInteger(row.replyBytes) && row.replyBytes > 0);
   return {whole: Number(row.instructions), body: Number(row.body), pages: Number(row.pageInstructions),
+    replyBytes: row.replyBytes,
     dirty: row.heapDirty, accessed: row.heapAccessed, hostMillis: row.hostMillis,
     attempts: a.physicalAttempts, allRounds: Number(a.allAttemptRoundInstructions),
     discarded: Number(a.discardedAttemptRoundInstructions), memoryComplete: a.allAttemptMemoryDetailsAvailable};
@@ -33,7 +36,7 @@ export function matchRuns(before, after) {
     assert.ok(b, 'missing or repeated sample ' + key(a));
     right.delete(key(a));
     for (const field of ['bits', 'keys', 'claims', 'corpusSha256', 'recordsSha256', 'requestSha256',
-      'requestBytes', 'replyBytes', 'checked', 'prepared', 'verdicts']) {
+      'requestBytes', 'checked', 'prepared', 'verdicts']) {
       assert.ok(a[field] != null, 'missing ' + field);
       assert.deepEqual(a[field], b[field], field + ' differs for ' + key(a));
     }

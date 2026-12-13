@@ -75,10 +75,11 @@ test('replay binds requests, completed work and independent verdicts across retr
     accounting: {physicalAttempts: 1, committedMessageInstructions: '40', committedAttemptRoundInstructions: '40',
       allAttemptRoundInstructions: '40', discardedAttemptRoundInstructions: '0',
       allAttemptMemoryDetailsAvailable: true, discardedAttempts: []}};
-  const retried = {...row, accounting: {...row.accounting, physicalAttempts: 2, allAttemptRoundInstructions: '60',
+  const retried = {...row, replyBytes: 10, accounting: {...row.accounting, physicalAttempts: 2, allAttemptRoundInstructions: '60',
     discardedAttemptRoundInstructions: '20', discardedAttempts: [{}], allAttemptMemoryDetailsAvailable: false}};
   const [{before, after}] = matchRuns([row], [retried]);
   assert.equal(before.whole, after.whole);
+  assert.equal(after.replyBytes, 10);
   assert.equal(after.discarded, 20);
   assert.equal(after.memoryComplete, false);
   for (const delta of [{checked: 1}, {keys: 1}, {verdicts: [0, 1]}, {requestSha256: 'changed'},

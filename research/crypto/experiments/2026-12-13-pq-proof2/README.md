@@ -198,6 +198,42 @@ and host times 98.5 and 99.1 ms. On wasm32 the same inputs used bodies of
 and 108.2 and 130.1 ms. No direct verification crossover follows from
 these proof rows alone.
 
+### Additional distinct-key trials
+
+The same artifacts and corpus prefixes ran in three separate batches on
+each width. Each fresh instance received a no-op, preparation, then only
+the listed sizes in ascending order. For reproduction omit diagnostics
+and use `--batches 65,67,69` for leanSPHINCS and two runs with
+`--scheme xmss` and `--batches 86,87,88,89,90` or
+`--batches 91,92,93,94,95,96,97,98,99`. Generate the corresponding proof
+sizes in the same order with the two-worker fixture executable.
+
+| Scheme | N | Proof B | Wire B | wasm64 total | Dirty | wasm32 total | Dirty |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| leanSPHINCS | 65 | 198960 | 203663 | 380667768 | 52 | 366896573 | 47 |
+| leanSPHINCS | 67 | 198256 | 203103 | 380419146 | 52 | 366658260 | 47 |
+| leanSPHINCS | 69 | 198064 | 203055 | 380360085 | 52 | 366604917 | 47 |
+| leanXMSS | 86 | 179080 | 185295 | 366878077 | 50 | 353279568 | 45 |
+| leanXMSS | 87 | 180520 | 186807 | 367395348 | 50 | 353794194 | 45 |
+| leanXMSS | 88 | 179560 | 185919 | 367057870 | 50 | 353466205 | 45 |
+| leanXMSS | 89 | 180936 | 187367 | 367550750 | 50 | 353978502 | 45 |
+| leanXMSS | 90 | 179784 | 186287 | 367129188 | 50 | 353566083 | 45 |
+| leanXMSS | 91 | 180776 | 187351 | 367499806 | 50 | 353903442 | 45 |
+| leanXMSS | 92 | 179272 | 185919 | 366997072 | 50 | 353397979 | 45 |
+| leanXMSS | 93 | 180296 | 187015 | 367350102 | 50 | 353745610 | 45 |
+| leanXMSS | 94 | 182944 | 189735 | 367298250 | 50 | 353790202 | 45 |
+| leanXMSS | 95 | 182592 | 189455 | 367166096 | 50 | 353678243 | 45 |
+| leanXMSS | 96 | 182400 | 189335 | 367088183 | 50 | 353643076 | 45 |
+| leanXMSS | 97 | 163528 | 170535 | 371204787 | 51 | 357582943 | 45 |
+| leanXMSS | 98 | 162088 | 169167 | 370543294 | 50 | 357065234 | 45 |
+| leanXMSS | 99 | 163912 | 171063 | 371375861 | 51 | 357733028 | 45 |
+
+At N96 the leanXMSS proof request exceeded 188,736 raw record bytes by 599.
+At N97 it saved 20,167 bytes against 190,702 raw bytes, while verification
+instructions increased on both widths. These comparisons exclude any
+framing on the raw records. The third guest table height moved from 32,760
+to 32,955. Proof length need not rise monotonically with the claim count.
+
 ## Verification and negative controls
 
 The [native corpus reader](../../../../benches/crypto/lean-vm/fixture/src/corpus.rs)
