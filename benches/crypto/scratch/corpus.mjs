@@ -4,6 +4,9 @@ export const MiB = 1 << 20;
 export const page = 4096;
 export const region = 65536;
 export const sizes = [0, page, region, 4 * region, MiB, 8 * MiB];
+// Check the first complete vector lengths and both extremes of the scalar tail.
+export const shortSizes = [1, 15, ...Array.from({length: 24}, (_, i) => (i + 1) * 16)
+  .flatMap(n => [n, n + 1, n + 15]), 512, 513, 527, 648, 1024, 1025, 1039, 2048, 4093, 4096];
 export const shapes = ['Dense', 'Sparse', 'Prefix', 'Reuse'];
 export const modes = ['Fresh', 'Dirty', 'Fill', 'Simd', 'Sdk'];
 export const controls = ['Empty', 'Leave', 'Restore', 'OneByte', 'Regions', 'Boundary', 'Seeded', 'Stable', 'Split'];
@@ -51,7 +54,8 @@ export function controlReport(operation, seed, before) {
 }
 
 export function sampleReport({shape, cap, seed, mode}) {
-  assert.ok(modes.includes(mode) && shapes.includes(shape) && sizes.includes(cap));
+  assert.ok(modes.includes(mode) && shapes.includes(shape) &&
+    (sizes.includes(cap) || (shape === 'Dense' && shortSizes.includes(cap))));
   const borrowed = shape === 'Prefix' ? Math.min(cap, page - 3) : cap;
   const passes = shape === 'Reuse' ? 4 : 1;
   const sparse = shape === 'Sparse';

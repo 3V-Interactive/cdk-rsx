@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {committedDelta, execution} from '../profile.mjs';
-import {MiB, page, controls, modes, sizes, shapes} from './corpus.mjs';
+import {MiB, page, controls, modes, sizes, shapes, shortSizes} from './corpus.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const fields = ['instructions', 'pageInstructions', 'cleanup', 'heapAccessed', 'heapDirty',
@@ -69,9 +69,11 @@ async function main(directory) {
   const tests = rows.filter(r => r.method === 'control');
   const sweep = rows.filter(r => r.method === 'sample' && !r.diagnostic);
   const diagnostic = rows.filter(r => r.diagnostic);
-  assert.equal(tests.length, suite === 'sweep' ? 0 : controls.length + 1);
-  assert.equal(sweep.length, suite === 'controls' ? 0 : sizes.length * shapes.length * 2 * modes.length * (warm + 1));
-  assert.equal(diagnostic.length, profiles && sweep.length ? modes.length * 2 : 0);
+  const short = suite === 'short';
+  assert.equal(tests.length, suite === 'sweep' || short ? 0 : controls.length + 1);
+  const groups = short ? shortSizes.length * 2 : sizes.length * shapes.length * 2 * modes.length;
+  assert.equal(sweep.length, suite === 'controls' ? 0 : groups * (warm + 1));
+  assert.equal(diagnostic.length, profiles && sweep.length && !short ? modes.length * 2 : 0);
   assert.equal(tests.length + sweep.length + diagnostic.length, rows.length);
   for (const [i, row] of rows.entries()) {
     assert.equal(row.bits, bits);
@@ -83,9 +85,11 @@ async function main(directory) {
       'Whole-call difference does not match independent range and stable measurements');
   }
   const matrix = [], pairedProfiles = [];
-  if (sweep.length) for (const cap of sizes) for (const shape of shapes) for (const history of [false, true]) {
+  const capacities = short ? shortSizes : sizes;
+  const patterns = short ? ['Dense'] : shapes;
+  if (sweep.length) for (const cap of capacities) for (const shape of patterns) for (const history of short ? [false] : [false, true]) {
     const group = sweep.filter(r => r.shape === shape && r.cap === cap && r.history === history);
-    for (const mode of modes) {
+    for (const mode of short ? ['Fill', 'Simd'] : modes) {
       const members = group.filter(r => r.mode === mode);
       assert.deepEqual(members.map(r => r.sample), Array.from({length: warm + 1}, (_, i) => i));
       assert.equal(new Set(members.map(r => r.install)).size, 1);
@@ -96,7 +100,8 @@ async function main(directory) {
         const sample = r => (r.sample === 0) === (phase === 'cold');
         const set = members.filter(sample);
         const against = baseline => compare(set, group.filter(r => r.mode === baseline && sample(r)));
-        row[phase] = {n: set.length, ...summarize(set), vsDirty: against('Dirty'), vsFresh: against('Fresh')};
+        const contrasts = short ? {vsFill: against('Fill')} : {vsDirty: against('Dirty'), vsFresh: against('Fresh')};
+        row[phase] = {n: set.length, ...summarize(set), ...contrasts};
       }
       matrix.push(row);
     }
