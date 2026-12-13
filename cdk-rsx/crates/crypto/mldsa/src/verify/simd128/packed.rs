@@ -82,52 +82,74 @@ pub(in super::super) fn decode_z(bytes: &[u8; 576], out: &mut Poly) -> bool {
     true
 }
 
-// Isolate the rare scalar path. Otherwise LLVM reuses individual words
-// from it instead of issuing three vector loads for the common path.
+// A block with a rejection is rare. Locate just the rejected positions,
+// then slide the accepted runs together without changing their order.
 #[inline(never)]
-fn compact(block: &[u8; 48], out: &mut Poly, len: usize) -> usize {
-    sample_coefficients(block, out, len)
+fn compact(block: &mut [u32; 64]) -> usize {
+    let mut mask = 0u64;
+    for (i, group) in block.as_chunks::<16>().0.iter().enumerate() {
+        let v = group.as_chunks::<4>().0;
+        let rejected = |k: usize| u32x4_ge(load(&v[k]), u32x4_splat(Q));
+        let lo = i16x8_narrow_i32x4(rejected(0), rejected(1));
+        let hi = i16x8_narrow_i32x4(rejected(2), rejected(3));
+        mask |= u64::from(i8x16_bitmask(i8x16_narrow_i16x8(lo, hi))) << (16 * i);
+    }
+    let mut first = mask.trailing_zeros() as usize;
+    let mut len = first;
+    while mask != 0 {
+        mask &= mask - 1;
+        let next = mask.trailing_zeros() as usize;
+        block.copy_within(first + 1..next, len);
+        len += next - first - 1;
+        first = next;
+    }
+    len
 }
 
-// Read the first 256 triples in groups of 16. A group containing any
-// rejection is compacted in order by the scalar sampler. No group can
-// overrun the output because len never exceeds the number of triples read.
+#[inline(always)]
+fn unpack16(block: &[u8; 48], out: &mut [u32; 16]) -> v128 {
+    let (a, b, c) = (read(block), read(&block[16..]), read(&block[32..]));
+    let mask = u32x4_splat(0x7f_ffff);
+    let x = v128_and(
+        i8x16_shuffle::<0, 1, 2, 3, 3, 4, 5, 6, 6, 7, 8, 9, 9, 10, 11, 12>(a, a),
+        mask,
+    );
+    let y = v128_and(
+        i8x16_shuffle::<12, 13, 14, 15, 15, 16, 17, 18, 18, 19, 20, 21, 21, 22, 23, 24>(a, b),
+        mask,
+    );
+    let z = v128_and(
+        i8x16_shuffle::<8, 9, 10, 11, 11, 12, 13, 14, 14, 15, 16, 17, 17, 18, 19, 20>(b, c),
+        mask,
+    );
+    let w = v128_and(
+        i8x16_shuffle::<4, 5, 6, 7, 7, 8, 9, 10, 10, 11, 12, 13, 13, 14, 15, 0>(c, c),
+        mask,
+    );
+
+    for (dst, v) in out.as_chunks_mut::<4>().0.iter_mut().zip([x, y, z, w]) {
+        store(dst, v);
+    }
+    u32x4_max(u32x4_max(x, y), u32x4_max(z, w))
+}
+
+// Decode the first 256 candidates in order. Even with rejections,
+// len never exceeds the number of triples already read.
+#[inline(never)]
 pub(in super::super) fn sample_prefix(bytes: &[u8; ENTRY_PREFIX], out: &mut Poly) -> usize {
     let (main, tail) = bytes.split_at(3 * N);
     let mut len = 0;
-    for block in main.as_chunks::<48>().0 {
-        let (a, b, c) = (read(block), read(&block[16..]), read(&block[32..]));
-        let mask = u32x4_splat(0x7f_ffff);
-        let x = v128_and(
-            i8x16_shuffle::<0, 1, 2, 3, 3, 4, 5, 6, 6, 7, 8, 9, 9, 10, 11, 12>(a, a),
-            mask,
-        );
-        let y = v128_and(
-            i8x16_shuffle::<12, 13, 14, 15, 15, 16, 17, 18, 18, 19, 20, 21, 21, 22, 23, 24>(a, b),
-            mask,
-        );
-        let z = v128_and(
-            i8x16_shuffle::<8, 9, 10, 11, 11, 12, 13, 14, 14, 15, 16, 17, 17, 18, 19, 20>(b, c),
-            mask,
-        );
-        let w = v128_and(
-            i8x16_shuffle::<4, 5, 6, 7, 7, 8, 9, 10, 10, 11, 12, 13, 13, 14, 15, 0>(c, c),
-            mask,
-        );
-        let max = u32x4_max(u32x4_max(x, y), u32x4_max(z, w));
-        if v128_any_true(u32x4_ge(max, u32x4_splat(Q))) {
-            len = compact(block, out, len);
+    for input in main.as_chunks::<192>().0 {
+        let output = out[len..].first_chunk_mut::<64>().unwrap();
+        let src = input.as_chunks::<48>().0;
+        let dst = output.as_chunks_mut::<16>().0;
+        let mut group = |i: usize| unpack16(&src[i], &mut dst[i]);
+        let max = u32x4_max(u32x4_max(group(0), group(1)), u32x4_max(group(2), group(3)));
+        len += if v128_any_true(u32x4_ge(max, u32x4_splat(Q))) {
+            compact(output)
         } else {
-            for (dst, v) in out[len..len + 16]
-                .as_chunks_mut::<4>()
-                .0
-                .iter_mut()
-                .zip([x, y, z, w])
-            {
-                store(dst, v);
-            }
-            len += 16;
-        }
+            64
+        };
     }
     if len == N {
         N

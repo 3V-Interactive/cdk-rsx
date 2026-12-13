@@ -297,13 +297,14 @@ pub(super) fn inverse_product(poly: &mut Poly) {
 
 // Compute one prepared row of A z - c t1 · 2^13. Carry two pairs of
 // signed 64-bit lanes through all five products, then reduce once before storing.
-// For lazy z and c the magnitude of the sum is below 65q² < Rq/2.
+// The pair also leaves t1 lazy. Even at |z|, |c|, |t1| < 13q,
+// the sum has magnitude below (4·13 + 13²)q² = 221q² < Rq/2.
 // The signed Montgomery correction m has |m| <= R/2. After cancellation
 // the signed high word lies strictly between -q and q, ready for inverse.
 pub(super) fn row_product(row: &[Poly; L], t1: &Poly, z: &[Poly; L], c: &Poly, out: &mut Poly) {
     const Q2: u64 = Q as u64 * Q as u64;
     const {
-        assert!(L == 4 && 65 * Q2 < (Q as u64) << 31);
+        assert!(L == 4 && (4 * 13 + 13 * 13) * Q2 < (Q as u64) << 31);
     }
     for (i, dst) in out.as_chunks_mut::<4>().0.iter_mut().enumerate() {
         let lanes = |poly: &Poly| load(&poly.as_chunks::<4>().0[i]);

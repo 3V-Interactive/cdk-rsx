@@ -366,3 +366,71 @@ fn fresh_pairs_preserve_order_and_expire_preparation() {
     assert_eq!(&buffer.0[..8], &[0xa5; 8]);
     assert_eq!(&buffer.0[8 + WORKSPACE_BYTES..], &[0xa5; 8]);
 }
+
+#[test]
+fn pairs_and_odd_tail_match_upstream_after_rejection_and_key_changes() {
+    let a = keygen_from_seed(&[90; 32]);
+    let b = keygen_from_seed(&[91; 32]);
+    let keys = [&a.public, &b.public];
+    let mut bytes = Aligned([0x5a; WORKSPACE_BYTES + 16]);
+    with_workspace(&mut bytes.0, |w| {
+        // Equal lengths select paired hashing. Include both sides of the
+        // padded SHAKE256 rate boundary and a multi-block input.
+        for (m, c) in [(36, 0), (65, 4), (66, 4), (512, MAX_CONTEXT_BYTES)] {
+            let messages: [&[u8]; 2] = [&[1; 512][..m], &[2; 512][..m]];
+            let contexts: [&[u8]; 2] = [&[3; MAX_CONTEXT_BYTES][..c], &[4; MAX_CONTEXT_BYTES][..c]];
+            let secrets = [&a.secret, &b.secret];
+            let sigs = [0, 1].map(|i| {
+                secrets[i]
+                    .sign_deterministic(messages[i], contexts[i])
+                    .unwrap()
+            });
+            let valid = sigs.each_ref().map(|s| s.as_slice());
+            let mut bad = sigs;
+            bad[0][31] ^= 0x80;
+            bad[1][0] ^= 1;
+            let mut malformed = sigs[0];
+            malformed[SIGNATURE_BYTES - 4] = 81;
+            let mut check =
+                |keys: [&PublicKey; 2], msgs: [&[u8]; 2], ctx: [&[u8]; 2], sigs: [&[u8]; 2]| {
+                    let oracle = [0, 1].map(|i| keys[i].verify(msgs[i], ctx[i], sigs[i]));
+                    assert_eq!(
+                        w.verify_pair_bytes(keys.map(PublicKey::as_bytes), msgs, ctx, sigs),
+                        oracle
+                    );
+                };
+            check(keys, messages, contexts, valid);
+            check([keys[1], keys[0]], messages, contexts, valid);
+            check([keys[1]; 2], messages, contexts, valid);
+            check(keys, [messages[0]; 2], contexts, valid);
+            check(keys, messages, [contexts[1]; 2], valid);
+            check(keys, messages, contexts, [&bad[0], &bad[1]]);
+            check(keys, messages, contexts, [&malformed, &bad[1]]);
+            check(keys, messages, contexts, [&malformed, &valid[1][1..]]);
+            check(
+                keys,
+                messages,
+                contexts,
+                [valid[0], &[0; SIGNATURE_BYTES + 1]],
+            );
+            check(keys, messages, contexts, valid);
+            for i in [1, 0] {
+                assert!(!w.verify(messages[i], contexts[i], valid[i]));
+                w.prepare_paired_bytes(keys[i].as_bytes());
+                for sig in [bad[i].as_slice(), &malformed, valid[i]] {
+                    assert_eq!(
+                        w.verify(messages[i], contexts[i], sig),
+                        keys[i].verify(messages[i], contexts[i], sig)
+                    );
+                }
+                // A new pair consumes the odd tail's preparation.
+                assert_eq!(
+                    w.verify_pair_bytes(keys.map(PublicKey::as_bytes), messages, contexts, valid),
+                    [true; 2]
+                );
+            }
+        }
+    })
+    .unwrap();
+    assert_eq!(bytes.0[WORKSPACE_BYTES..], [0x5a; 16]);
+}

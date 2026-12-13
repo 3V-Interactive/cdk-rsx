@@ -131,8 +131,8 @@ fn packed_coefficients_match_scalar_in_every_lane() {
 #[test]
 fn prefix_rejections_preserve_order_and_refill_length() {
     use super::super::ENTRY_PREFIX;
-    for rejects in [0, 1, 2, 15, 16, 17, 23, 24, 25, 280] {
-        for start in 0..16 {
+    for rejects in [0, 1, 2, 15, 16, 17, 23, 24, 25, 63, 64, 65, 279, 280] {
+        for start in 0..280 {
             let mut input = [0; ENTRY_PREFIX];
             for (i, triple) in input.as_chunks_mut::<3>().0.iter_mut().enumerate() {
                 let x = if (i + start) % 280 < rejects {
@@ -145,7 +145,9 @@ fn prefix_rejections_preserve_order_and_refill_length() {
             let (mut expected, mut actual) = ([Q; N], [Q; N]);
             let len = scalar::sample_prefix(&input, &mut expected);
             assert_eq!(sample_prefix(&input, &mut actual), len);
-            assert_eq!(actual, expected);
+            // Only the accepted prefix is live. A short prefix is
+            // overwritten by scalar replay in sample_entry.
+            assert_eq!(actual[..len], expected[..len]);
         }
     }
 }
@@ -161,11 +163,10 @@ fn prepared_row_matches_signed_equation() {
             })
         };
         let row = core::array::from_fn(|_| polynomial(Q));
-        let t1 = polynomial(Q);
         // Use opposite signs for the matrix and challenge terms to
         // exercise both extremes of the signed five-product sum.
-        for bound in [Q, 13 * Q] {
-            let mut signed = |challenge: bool| {
+        for (bound, public_bound) in [(Q, Q), (13 * Q, Q), (13 * Q, 13 * Q)] {
+            let mut signed = |bound, challenge: bool| {
                 let mut p: Poly = polynomial(bound);
                 for x in &mut p {
                     let negative = if trial < 2 {
@@ -179,12 +180,18 @@ fn prepared_row_matches_signed_equation() {
                 }
                 p
             };
-            let z = core::array::from_fn(|_| signed(false));
-            let c = signed(true);
+            let z = core::array::from_fn(|_| signed(bound, false));
+            let c = signed(bound, true);
+            let mut t1 = signed(public_bound, false);
+            if trial < 2 || public_bound == Q {
+                for x in &mut t1 {
+                    *x = (*x as i32).unsigned_abs();
+                }
+            }
             let mut actual = [Q; N];
             row_product(&row, &t1, &z, &c, &mut actual);
             for n in 0..N {
-                let mut sum = -i64::from(t1[n]) * i64::from(c[n] as i32);
+                let mut sum = -i64::from(t1[n] as i32) * i64::from(c[n] as i32);
                 for k in 0..L {
                     sum += i64::from(row[k][n]) * i64::from(z[k][n] as i32);
                 }

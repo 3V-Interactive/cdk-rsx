@@ -166,7 +166,7 @@ impl PreparedPublicKey {
         mut expand_row: impl FnMut(usize, &mut [Poly; L]),
     ) {
         for (i, row) in self.matrix.iter_mut().enumerate() {
-            public_poly(public, i, &mut self.t1[i]);
+            public_poly(public, i, &mut self.t1[i], ntt);
             expand_row(i, row);
         }
     }
@@ -236,9 +236,9 @@ fn decode_response<'a>(
     context: &[u8],
     z: &mut [Poly; L],
     mut transform: impl FnMut(&mut Poly),
-) -> Option<(&'a [u8], &'a [u8])> {
+) -> Option<(&'a [u8; 32], &'a [u8])> {
     let sig: &Signature = signature.try_into().ok()?;
-    let (commitment, body) = sig.split_at(32);
+    let (commitment, body) = sig.split_first_chunk::<32>().unwrap();
     let (encoded_z, hints) = body.split_at(576 * L);
     if context.len() > MAX_CONTEXT_BYTES || !canonical_hints(hints) {
         return None;
@@ -357,7 +357,7 @@ fn row_product(
     // stays unsigned. Each operand is canonical and the sum is < 5q².
     let t1 = match key {
         Material::Stream(pk) => {
-            public_poly(pk.as_bytes(), i, poly);
+            public_poly(pk.as_bytes(), i, poly, ntt);
             &*poly
         }
         Material::Prepared(pk) | Material::Workspace(pk) => &pk.t1[i],
@@ -395,9 +395,14 @@ fn canonical_hints(h: &[u8]) -> bool {
     h[first..OMEGA].iter().all(|&b| b == 0)
 }
 
-fn public_poly(key: &EncodedPublicKey, i: usize, out: &mut Poly) {
+fn public_poly(
+    key: &EncodedPublicKey,
+    i: usize,
+    out: &mut Poly,
+    transform: impl FnOnce(&mut Poly),
+) {
     unpack_t1(&key[32..].as_chunks::<320>().0[i], out);
-    ntt(out);
+    transform(out);
 }
 
 // Algorithm 30. Consume complete triples in order, discarding values >= q.
@@ -453,15 +458,30 @@ fn sample_challenge(commitment: &[u8], out: &mut Poly) {
 }
 
 fn draw_challenge(mut read: impl FnMut(&mut [u8]), out: &mut Poly) {
-    out.fill(0);
     let mut block = [0; SHAKE256_RATE];
     read(&mut block);
+    draw_from_block(&mut block, out, |block| {
+        read(block);
+        true
+    });
+}
+
+// A paired prefix has no reader. If it runs out, the caller must replay
+// just this lane with a continuing XOF, from the original commitment.
+fn draw_from_block(
+    block: &mut [u8; SHAKE256_RATE],
+    out: &mut Poly,
+    mut refill: impl FnMut(&mut [u8]) -> bool,
+) -> bool {
+    out.fill(0);
     let mut signs = u64::from_le_bytes(block[..8].try_into().unwrap());
     let mut pos = 8;
     for i in N - TAU..N {
         let j = loop {
             if pos == block.len() {
-                read(&mut block);
+                if !refill(block) {
+                    return false;
+                }
                 pos = 0;
             }
             let candidate = usize::from(block[pos]);
@@ -474,6 +494,7 @@ fn draw_challenge(mut read: impl FnMut(&mut [u8]), out: &mut Poly) {
         out[j] = if signs & 1 == 0 { 1 } else { Q - 1 };
         signs >>= 1;
     }
+    true
 }
 
 // Algorithms 36 and 40. Ties round down. At the q - 1 wrap, the high
