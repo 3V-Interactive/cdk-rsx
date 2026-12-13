@@ -11,6 +11,7 @@ pub enum Mode {
     Fill,
     Simd,
     Sdk,
+    Ranges,
 }
 
 #[cdk_rsx::dto]
@@ -30,6 +31,15 @@ thread_local! {
     static HISTORY: RefCell<History> = const { RefCell::new(History([0; PAGE])) };
 }
 
+fn with_workspace<R>(cap: usize, f: impl FnOnce(&Workspace) -> R) -> R {
+    assert!(cap <= 8 * MIB);
+    WORKSPACE.with(|slot| {
+        let workspace = slot.get_or_init(|| Workspace::new(cap));
+        assert_eq!(workspace.capacity(), cap);
+        f(workspace)
+    })
+}
+
 fn borrow<R>(mode: Mode, cap: u32, shape: Shape, f: impl FnOnce(&mut [u8]) -> R) -> R {
     let cap = cap as usize;
     assert!(cap <= 8 * MIB);
@@ -44,11 +54,8 @@ fn borrow<R>(mode: Mode, cap: u32, shape: Shape, f: impl FnOnce(&mut [u8]) -> R)
             vec.resize(len, 0);
             f(&mut vec)
         }
-        Mode::Sdk => WORKSPACE.with(|slot| {
-            let workspace = slot.get_or_init(|| Workspace::new(cap));
-            assert_eq!(workspace.capacity(), cap);
-            workspace.with_bytes(len, f).unwrap()
-        }),
+        Mode::Sdk => with_workspace(cap, |workspace| workspace.with_bytes(len, f).unwrap()),
+        Mode::Ranges => unreachable!("islands use independent grants"),
         _ => lab::with(cap, len, WASM_PAGE, f),
     }
 }
@@ -76,6 +83,40 @@ fn simd_clear(bytes: &mut [u8]) {
     clear(bytes);
 }
 
+fn islands(len: usize) -> impl Iterator<Item = std::ops::Range<usize>> {
+    (0..len).step_by(4 * WASM_PAGE).map(move |block| {
+        let start = (block + 257).min(len);
+        start..(start + 64).min(len)
+    })
+}
+
+// Same ordered writes as Sparse with a whole prefix. Count the return and
+// cleanup interval of every grant, including both counter calls per island.
+fn ranges(cap: usize, seed: u8) -> Report {
+    with_workspace(cap, |workspace| {
+        let mut report = Report::new(&[]);
+        report.passes = 1;
+        for range in islands(cap).filter(|r| !r.is_empty()) {
+            let offset = range.start;
+            let start = workspace
+                .with_range(range, |bytes| {
+                    let base = (bytes.as_ptr().addr() - offset) as u64;
+                    if report.borrowed == 0 {
+                        report.address = base;
+                    }
+                    assert_eq!(report.address, base);
+                    report.borrowed += bytes.len() as u32;
+                    report.write(bytes, seed);
+                    counter()
+                })
+                .unwrap();
+            report.cleanup_instructions += counter() - start;
+        }
+        report.cleared = report.borrowed;
+        report
+    })
+}
+
 fn work(bytes: &mut [u8], shape: Shape, seed: u8) -> Report {
     let mut report = Report::new(bytes);
     report.passes = if shape == Shape::Reuse { 4 } else { 1 };
@@ -83,10 +124,8 @@ fn work(bytes: &mut [u8], shape: Shape, seed: u8) -> Report {
         if shape == Shape::Sparse {
             // 64 initialized bytes per 256 KiB. The skipped regions are cold
             // until a full-slice clear touches them.
-            for block in bytes.chunks_mut(4 * WASM_PAGE) {
-                let start = 257.min(block.len());
-                let end = (start + 64).min(block.len());
-                report.write(&mut block[start..end], seed);
+            for range in islands(bytes.len()) {
+                report.write(&mut bytes[range], seed);
             }
         } else {
             report.write(bytes, seed + pass);
@@ -98,21 +137,27 @@ fn work(bytes: &mut [u8], shape: Shape, seed: u8) -> Report {
 #[cfg_attr(not(test), cdk_rsx::update)]
 fn sample(mode: Mode, cap: u32, shape: Shape, seed: u8, history: bool) -> Report {
     assert!((1..=252).contains(&seed));
-    let (mut report, start) = borrow(mode, cap, shape, |bytes| {
-        let mut report = work(bytes, shape, seed);
-        let start = counter();
-        match mode {
-            Mode::Fill => clear(bytes),
-            Mode::Simd => simd_clear(bytes),
-            _ => {}
-        }
-        if matches!(mode, Mode::Fill | Mode::Simd | Mode::Sdk) {
-            report.cleared = report.borrowed;
-        }
-        (report, start)
-    });
-    // Includes closure return, SDK restoration or Vec drop, and counter cost.
-    report.cleanup_instructions = counter() - start;
+    let report = if mode == Mode::Ranges {
+        assert!(shape == Shape::Sparse);
+        ranges(cap as usize, seed)
+    } else {
+        let (mut report, start) = borrow(mode, cap, shape, |bytes| {
+            let mut report = work(bytes, shape, seed);
+            let start = counter();
+            match mode {
+                Mode::Fill => clear(bytes),
+                Mode::Simd => simd_clear(bytes),
+                _ => {}
+            }
+            if matches!(mode, Mode::Fill | Mode::Simd | Mode::Sdk) {
+                report.cleared = report.borrowed;
+            }
+            (report, start)
+        });
+        // Includes closure return, SDK restoration or Vec drop, and counter cost.
+        report.cleanup_instructions = counter() - start;
+        report
+    };
     if history {
         HISTORY.with_borrow_mut(|page| {
             let count = u64::from_le_bytes(page.0[..8].try_into().unwrap()) + 1;
@@ -142,6 +187,29 @@ pub struct Check {
 #[cfg_attr(not(test), cdk_rsx::query)]
 fn check_sample(mode: Mode, cap: u32, shape: Shape) -> Check {
     assert!(mode != Mode::Fresh);
+    if mode == Mode::Ranges {
+        assert!(shape == Shape::Sparse);
+        // Beyond the contiguous prefix, a new range is initialized on entry.
+        // This checks the next grant. The host checks committed delta separately.
+        return with_workspace(cap as usize, |workspace| {
+            let mut check = Check {
+                address: (&[] as &[u8]).as_ptr().addr() as u64,
+                digest: INITIAL,
+                nonzero: 0,
+            };
+            for range in islands(cap as usize).filter(|r| !r.is_empty()) {
+                let offset = range.start;
+                workspace
+                    .with_range(range, |bytes| {
+                        check.address = (bytes.as_ptr().addr() - offset) as u64;
+                        check.digest = digest(check.digest, bytes);
+                        check.nonzero += bytes.iter().filter(|&&b| b != 0).count() as u32;
+                    })
+                    .unwrap();
+            }
+            check
+        });
+    }
     borrow(mode, cap, shape, |bytes| Check {
         address: bytes.as_ptr().addr() as u64,
         digest: digest(INITIAL, bytes),
@@ -162,6 +230,23 @@ mod tests {
         assert_eq!(bytes[256], 0);
         assert_eq!(bytes[257], 9);
         assert_eq!(bytes[321], 0);
+    }
+
+    #[test]
+    fn same_sparse_work_on_one_reservation() {
+        let mut bytes = vec![0; MIB];
+        let full = work(&mut bytes, Shape::Sparse, 37);
+        let sparse = sample(Mode::Ranges, MIB as u32, Shape::Sparse, 37, true);
+        assert_eq!(sparse.digest, full.digest);
+        assert_eq!(sparse.borrowed, 4 * 64);
+        assert_eq!(sparse.written, full.written);
+        assert_eq!(sparse.cleared, full.written);
+        assert_eq!(sparse.address % WASM_PAGE as u64, 0);
+        assert_eq!(
+            check_sample(Mode::Ranges, MIB as u32, Shape::Sparse).nonzero,
+            0
+        );
+        assert_eq!(&read_history()[8..40], &[37; 32]);
     }
 
     #[test]
