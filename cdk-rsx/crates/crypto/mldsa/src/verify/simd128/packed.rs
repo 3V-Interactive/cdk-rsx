@@ -147,7 +147,7 @@ fn high_bits(a: v128, b: v128) -> v128 {
     const {
         assert!(2 * GAMMA2 == 2048 * 93 && MAX_Y < 1 << 15);
         assert!(MAX_Y * ((1 << 21) - K * 93) <= 93 * (1 << 14));
-        assert!(93 * (1 << 14) < 1 << 21);
+        assert!(K < 1 << 15);
     }
     let y = |x| u32x4_shr(u32x4_add(x, u32x4_splat(GAMMA2 - 1)), 11);
     let scaled = i16x8_q15mulr_sat(u16x8_narrow_i32x4(y(a), y(b)), i16x8_splat(K as i16));
