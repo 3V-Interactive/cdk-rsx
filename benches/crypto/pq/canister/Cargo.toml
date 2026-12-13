@@ -9,11 +9,13 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [features]
+scratch-bench = ["dep:cdk-rsx-platform"]
 simd128-ntt = ["cdk-rsx-crypto-mldsa/simd128-ntt"]
 
 [dependencies]
 cdk-rsx = { path = "../../../../cdk-rsx/crates/cdk-rsx" }
 cdk-rsx-store = { path = "../../../../cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-platform = { path = "../../../../cdk-rsx/crates/cdk-rsx-platform", optional = true }
 cdk-rsx-crypto-lean-sphincs = { path = "../../../../cdk-rsx/crates/crypto/lean-sphincs", features = ["wasm-simd"] }
 cdk-rsx-crypto-lean-xmss = { path = "../../../../cdk-rsx/crates/crypto/lean-xmss", features = ["wasm-simd"] }
 cdk-rsx-crypto-mldsa = { path = "../../../../cdk-rsx/crates/crypto/mldsa" }

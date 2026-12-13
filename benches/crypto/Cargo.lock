@@ -404,6 +404,7 @@ dependencies = [
  "cdk-rsx-crypto-lean-xmss",
  "cdk-rsx-crypto-mldsa",
  "cdk-rsx-crypto-slhdsa",
+ "cdk-rsx-platform",
  "cdk-rsx-store",
  "fips205",
 ]

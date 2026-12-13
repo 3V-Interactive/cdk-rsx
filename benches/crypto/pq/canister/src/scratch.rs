@@ -1,0 +1,260 @@
+//! Identical bounded Wire requests, with separately selected memory policies.
+//! This feature belongs to the local benchmark only.
+use super::*;
+use cdk_rsx::{
+    tripwire::{self, Source},
+    wire::{self, LARGE_PAYLOAD_LIMITS as REQUEST},
+};
+use cdk_rsx_platform::scratch::Workspace;
+use std::cell::{Cell, RefCell};
+
+const PAGE: usize = 65536;
+const CAP: usize = REQUEST.bytes + ml::WORKSPACE_BYTES;
+const _: () = assert!(lean::WORKSPACE_BYTES <= ml::WORKSPACE_BYTES);
+
+#[derive(Clone, Copy)]
+struct Config {
+    mode: u8,
+    scheme: u8,
+    history: bool,
+}
+
+#[repr(C, align(4096))]
+struct History([u8; 4096]);
+
+thread_local! {
+    static CONFIG: Cell<Option<Config>> = const { Cell::new(None) };
+    static HISTORY: RefCell<History> = const { RefCell::new(History([0; 4096])) };
+    static STATS: Cell<(u64, u64, u64)> = const { Cell::new((0,0,0)) };
+    static CLEAN: Workspace = const { Workspace::new(CAP) };
+    static REUSE: RefCell<LabBuffer> = const { RefCell::new(LabBuffer(Vec::new(),0)) };
+}
+
+/// Fresh installation per setting. The mode cannot be changed under a live buffer.
+/// 0 ordinary, 1 verifier cleanup, 2 combined reuse, 3 combined cleanup, 4 input cleanup.
+#[cdk_rsx::update]
+fn configure_scratch(mode: u8, scheme: u8, history: bool) {
+    assert!(mode <= 4 && scheme <= 1 && CONFIG.get().is_none());
+    CONFIG.set(Some(Config {
+        mode,
+        scheme,
+        history,
+    }));
+}
+
+#[cdk_rsx::dto]
+pub struct Diagnostics {
+    pub granted: u64,
+    pub cleared: u64,
+    pub exit_instructions: u64,
+    pub history: ByteBuf,
+}
+
+#[cdk_rsx::query]
+fn scratch_stats() -> Diagnostics {
+    let (granted, cleared, exit_instructions) = STATS.get();
+    Diagnostics {
+        granted,
+        cleared,
+        exit_instructions,
+        history: HISTORY.with_borrow(|h| h.0.to_vec().into()),
+    }
+}
+
+fn record(config: Config, records: &[u8], result: Report) -> Report {
+    if config.history && result.admitted {
+        HISTORY.with_borrow_mut(|page| {
+            let count = u64::from_le_bytes(page.0[..8].try_into().unwrap()) + 1;
+            page.0[..8].copy_from_slice(&count.to_le_bytes());
+            page.0[8..40].copy_from_slice(&records[..32]);
+            page.0[40..].fill(count as u8);
+        });
+    }
+    result
+}
+
+// Lab-only control. Match the platform's allocation layout and initial zero
+// frontier. Previously exposed bytes remain initialized but arbitrarily dirty.
+#[repr(C, align(65536))]
+struct Page([u8; PAGE]);
+struct LabBuffer(Vec<Page>, usize);
+impl LabBuffer {
+    fn lend<R>(&mut self, len: usize, f: impl FnOnce(&mut [u8]) -> R) -> R {
+        assert!(len <= CAP);
+        if self.0.capacity() == 0 {
+            self.0.reserve_exact(CAP.div_ceil(PAGE));
+        }
+        let base = self.0.as_mut_ptr().cast::<u8>();
+        // SAFETY: single aligned allocation for at least CAP bytes, never
+        // resized. Initialize the new tail before lending the exclusive slice.
+        let bytes = unsafe {
+            if len > self.1 {
+                base.add(self.1).write_bytes(0, len - self.1);
+                self.1 = len;
+            }
+            std::slice::from_raw_parts_mut(base, len)
+        };
+        f(bytes)
+    }
+}
+
+fn lend(len: usize, clear: bool, f: impl FnOnce(&mut [u8]) -> Report) -> Report {
+    let body = |bytes: &mut [u8]| (f(bytes), instructions());
+    let (report, end) = if clear {
+        CLEAN.with(|workspace| workspace.with_bytes(len, body).expect("bounded workspace"))
+    } else {
+        REUSE.with_borrow_mut(|storage| storage.lend(len, body))
+    };
+    STATS.set((
+        len as u64,
+        if clear { len as u64 } else { 0 },
+        instructions() - end,
+    ));
+    report
+}
+
+fn size(config: Config) -> usize {
+    match (config.mode, config.scheme) {
+        (4, _) => 0,
+        (_, 0) => ml::WORKSPACE_BYTES,
+        _ => lean::WORKSPACE_BYTES,
+    }
+}
+
+pub(super) fn typed(scheme: u8, backend: u8, records: &[u8]) -> Option<Report> {
+    let config = CONFIG.get()?;
+    assert_eq!(config.scheme, scheme);
+    let result = match config.mode {
+        0 => check(scheme, backend, records),
+        1 => lend(size(config), true, |work| {
+            verify(scheme, backend, records, work)
+        }),
+        _ => panic!("use the scoped endpoint"),
+    };
+    Some(record(config, records, result))
+}
+
+// Reuse the SDK's bounded synchronous argument source. The payload is the
+// ordinary Wire tuple for fresh_verify_pq. No alternate record format or
+// private system API is required, and no borrowed record escapes the call.
+struct WireRequest<'a>(&'a dyn Source);
+impl WireRequest<'_> {
+    #[cfg(target_family = "wasm")]
+    fn with_current<R>(
+        max: usize,
+        f: impl for<'a> FnOnce(WireRequest<'a>) -> R,
+    ) -> Result<R, tripwire::Error> {
+        tripwire::with_current(max, |source| Ok(f(WireRequest(source))))
+    }
+}
+
+#[cdk_rsx::update(tripwire, max_arg_bytes = REQUEST.bytes)]
+fn scoped_verify_pq(request: WireRequest<'_>) -> Vec<u8> {
+    let config = CONFIG.get().expect("configure first");
+    assert!(config.mode >= 2);
+    let work_len = size(config);
+    let result = lend(work_len + request.0.len(), config.mode != 2, |storage| {
+        let (work, packet) = storage.split_at_mut(work_len);
+        request.0.copy_range(0, packet).expect("complete request");
+        let (scheme, backend, records): (u8, u8, &[u8]) =
+            wire::decode(packet, REQUEST).expect("bounded Wire request");
+        assert_eq!(scheme, config.scheme);
+        let result = if config.mode == 4 {
+            check(scheme, backend, records)
+        } else {
+            verify(scheme, backend, records, work)
+        };
+        record(config, records, result)
+    });
+    wire::encode(&result, RESPONSE).expect("bounded Wire reply")
+}
+
+fn verify(scheme: u8, backend: u8, records: &[u8], work: &mut [u8]) -> Report {
+    let stride = match (scheme, backend) {
+        (0, 3) => ML,
+        (1, 2) => LEAN,
+        _ => return rejected(),
+    };
+    let n = records.len() / stride;
+    if !(1..=MAX).contains(&n) || n * stride != records.len() {
+        return rejected();
+    }
+    let start = instructions();
+    let mut verdicts = vec![0; n];
+    let prepared_keys = if scheme == 0 {
+        let rows = records.as_chunks::<ML>().0;
+        let mut order = [0u16; MAX];
+        let order = &mut order[..n];
+        for (i, slot) in order.iter_mut().enumerate() {
+            *slot = i as u16;
+        }
+        let key = |i: u16| &rows[i as usize][..ml::PUBLIC_KEY_BYTES];
+        order.sort_unstable_by(|a, b| key(*a).cmp(key(*b)));
+        ml::with_workspace(work, |workspace| {
+            let mut keys = 0;
+            for group in order.chunk_by(|a, b| key(*a) == key(*b)) {
+                let public = ml::PublicKey::from_bytes(key(group[0])).expect("exact key");
+                workspace.prepare_paired(&public);
+                keys += 1;
+                for &idx in group {
+                    let i = idx as usize;
+                    let (msg, sig) = rows[i][ml::PUBLIC_KEY_BYTES..].split_at(M);
+                    verdicts[i] = u8::from(workspace.verify(msg, b"", sig));
+                }
+            }
+            keys
+        })
+        .expect("aligned ML workspace")
+    } else {
+        lean::with_workspace(work, |workspace| {
+            for (row, verdict) in records.chunks_exact(LEAN).zip(&mut verdicts) {
+                let (pk, tail) = row.split_at(lean::PUBLIC_KEY_SIZE);
+                let (msg, sig) = tail.split_at(M);
+                *verdict = u8::from(workspace.verify_bytes_paired(pk, msg, sig));
+            }
+        })
+        .expect("lean workspace");
+        0
+    };
+    Report {
+        admitted: true,
+        checked: n as u16,
+        prepared_keys,
+        body_instructions: instructions() - start,
+        verdicts: verdicts.into(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn wire_borrows_and_replies_survive_cleanup() {
+        let corpus = include_bytes!("../../../cases/src/lean_sphincs/distinct.bin");
+        let mut records = corpus[..3 * LEAN].to_vec();
+        records[2 * LEAN - 1] ^= 1;
+        for mode in 0..=4 {
+            CONFIG.set(Some(Config {
+                mode,
+                scheme: 1,
+                history: true,
+            }));
+            for len in [records.len(), LEAN, LEAN - 1] {
+                let packet =
+                    wire::encode(&(1u8, 2u8, ByteBuf::from(records[..len].to_vec())), REQUEST)
+                        .unwrap();
+                let (_, _, borrowed): (u8, u8, &[u8]) = wire::decode(&packet, REQUEST).unwrap();
+                assert!(packet.as_ptr_range().contains(&borrowed.as_ptr()));
+                let result = if mode < 2 {
+                    fresh_verify_pq(1, 2, records[..len].to_vec().into())
+                } else {
+                    let source = tripwire::SliceSource::new(&packet);
+                    wire::decode(&scoped_verify_pq(WireRequest(&source)), RESPONSE).unwrap()
+                };
+                assert_eq!(result.admitted, len >= LEAN);
+                assert_eq!(&result.verdicts[..], &[1, 0, 1][..len / LEAN]);
+            }
+        }
+        assert_eq!(scratch_stats().history[0], 10);
+    }
+}

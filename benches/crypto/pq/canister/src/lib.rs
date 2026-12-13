@@ -1,5 +1,7 @@
 //! All inputs arrive on every call. No retained keys, verdicts or proof state.
 pub mod root;
+#[cfg(feature = "scratch-bench")]
+mod scratch;
 
 use cdk_rsx::wire::{Limits, bytes::ByteBuf};
 use cdk_rsx_crypto_lean_sphincs as lean;
@@ -39,6 +41,10 @@ fn noop() {}
 
 #[cdk_rsx::update(request_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS, response_limits = RESPONSE)]
 fn fresh_verify_pq(scheme: u8, backend: u8, records: ByteBuf) -> Report {
+    #[cfg(feature = "scratch-bench")]
+    if let Some(result) = scratch::typed(scheme, backend, &records) {
+        return result;
+    }
     check(scheme, backend, &records)
 }
 
@@ -53,15 +59,19 @@ fn instructions() -> u64 {
     }
 }
 
-/// The native allocation probe exercises the same body as the update.
-pub fn check(scheme: u8, backend: u8, records: &[u8]) -> Report {
-    let mut report = Report {
+fn rejected() -> Report {
+    Report {
         admitted: false,
         checked: 0,
         prepared_keys: 0,
         body_instructions: 0,
         verdicts: Vec::new().into(),
-    };
+    }
+}
+
+/// The native allocation probe exercises the same body as the update.
+pub fn check(scheme: u8, backend: u8, records: &[u8]) -> Report {
+    let mut report = rejected();
     let stride = match (scheme, backend) {
         (0, 0..=3) => ML,
         (1, 0..=2) => LEAN,
