@@ -6,23 +6,23 @@ use aggregation::{AggregateProof, OutputClaims, aggregate, unified_guest};
 use isa::{Program, Prover, Stats};
 use lean_vm_verifier::{DEFERRED_BYTES, Error, Expected, LOG_INV_RATE, Verifier};
 use sha3::{Digest, Keccak256};
-use stable_lean_vm_core::StableProver;
+use std::marker::PhantomData;
 use verifier::E;
 
-struct FalseLeaf;
+struct FalseLeaf<P>(PhantomData<P>);
 const VALUE_AT: usize = DEFERRED_BYTES - 16;
 
-impl Prover for FalseLeaf {
+impl<P: Prover> Prover for FalseLeaf<P> {
     const NAME: &'static str = "test-false-leaf";
 
     fn init() {
-        StableProver::init()
+        P::init()
     }
     fn set_num_threads(n: usize) {
-        StableProver::set_num_threads(n)
+        P::set_num_threads(n)
     }
     fn map_collect<T: Send>(n: usize, f: impl Fn(usize) -> T + Sync) -> Vec<T> {
-        StableProver::map_collect(n, f)
+        P::map_collect(n, f)
     }
     fn combine_rows(_: &[u64], _: &[E]) -> Vec<E> {
         unreachable!("leaf only")
@@ -65,13 +65,13 @@ impl Prover for FalseLeaf {
             .chain_update(claim)
             .finalize();
         let (a, b) = verifier::Digest(pi.into()).halves();
-        StableProver::prove(program, &witness, [a, b], rate)
+        P::prove(program, &witness, [a, b], rate)
     }
 }
 
-pub(super) fn generate(inputs: Inputs, verifier: &Verifier) -> Vec<u8> {
-    let expected = inputs.expected();
-    let (claims, proof, _) = aggregate::<FalseLeaf>(
+pub(super) fn generate<P: Prover>(inputs: Inputs, verifier: &Verifier) -> Vec<u8> {
+    let expected = inputs.expected().unwrap();
+    let (claims, proof, _) = aggregate::<FalseLeaf<P>>(
         &[],
         inputs.xmss,
         inputs.sphincs,

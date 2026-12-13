@@ -5,7 +5,11 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 publish = false
 
+[features]
+fast-prover = ["dep:experimental_lean_vm_core"]
+
 [dependencies]
+experimental_lean_vm_core = { git = "https://github.com/leanEthereum/leanVM.git", rev = "05d8a464e96ee79132fdfc3ca9323ea6b427f76f", optional = true }
 aggregation.workspace = true
 isa.workspace = true
 lean_sphincs.workspace = true

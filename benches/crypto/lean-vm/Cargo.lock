@@ -339,6 +339,64 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
 
 [[package]]
+name = "experimental_keccak_gkr"
+version = "0.1.0"
+source = "git+https://github.com/leanEthereum/leanVM.git?rev=05d8a464e96ee79132fdfc3ca9323ea6b427f76f#05d8a464e96ee79132fdfc3ca9323ea6b427f76f"
+dependencies = [
+ "experimental_parallel",
+ "experimental_pcs",
+ "experimental_primitives",
+ "fiat_shamir_prover",
+ "tracing",
+ "verifier",
+]
+
+[[package]]
+name = "experimental_lean_vm_core"
+version = "0.1.0"
+source = "git+https://github.com/leanEthereum/leanVM.git?rev=05d8a464e96ee79132fdfc3ca9323ea6b427f76f#05d8a464e96ee79132fdfc3ca9323ea6b427f76f"
+dependencies = [
+ "experimental_keccak_gkr",
+ "experimental_parallel",
+ "experimental_pcs",
+ "experimental_primitives",
+ "isa",
+ "tracing",
+ "verifier",
+]
+
+[[package]]
+name = "experimental_parallel"
+version = "0.1.0"
+source = "git+https://github.com/leanEthereum/leanVM.git?rev=05d8a464e96ee79132fdfc3ca9323ea6b427f76f#05d8a464e96ee79132fdfc3ca9323ea6b427f76f"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "experimental_pcs"
+version = "0.1.0"
+source = "git+https://github.com/leanEthereum/leanVM.git?rev=05d8a464e96ee79132fdfc3ca9323ea6b427f76f#05d8a464e96ee79132fdfc3ca9323ea6b427f76f"
+dependencies = [
+ "experimental_parallel",
+ "experimental_primitives",
+ "fiat_shamir_prover",
+ "tracing",
+ "verifier",
+]
+
+[[package]]
+name = "experimental_primitives"
+version = "0.1.0"
+source = "git+https://github.com/leanEthereum/leanVM.git?rev=05d8a464e96ee79132fdfc3ca9323ea6b427f76f#05d8a464e96ee79132fdfc3ca9323ea6b427f76f"
+dependencies = [
+ "experimental_parallel",
+ "fiat_shamir_prover",
+ "keccak256",
+ "verifier",
+]
+
+[[package]]
 name = "fiat_shamir_prover"
 version = "0.1.0"
 source = "git+https://github.com/leanEthereum/leanVM.git?rev=05d8a464e96ee79132fdfc3ca9323ea6b427f76f#05d8a464e96ee79132fdfc3ca9323ea6b427f76f"
@@ -476,6 +534,7 @@ name = "lean-vm-fixture"
 version = "0.1.0"
 dependencies = [
  "aggregation",
+ "experimental_lean_vm_core",
  "isa",
  "lean-vm-verifier",
  "lean_sphincs",
