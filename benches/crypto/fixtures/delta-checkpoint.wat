@@ -1,0 +1,47 @@
+(module
+  (import "ic0" "msg_reply" (func $reply))
+  (import "ic0" "stable64_grow" (func $grow (param i64) (result i64)))
+  (import "ic0" "stable64_write" (func $write (param i64 i64 i64)))
+  (import "ic0" "canister_self_size" (func $size (result i32)))
+  (import "ic0" "canister_self_copy" (func $copy (param i32 i32 i32)))
+  (import "ic0" "call_new" (func $new (param i32 i32 i32 i32 i32 i32 i32 i32)))
+  (import "ic0" "call_perform" (func $send (result i32)))
+  (memory (export "memory") 2)
+  (table (export "table") 1 funcref)
+  (data (i32.const 16) "ping")
+  (elem (i32.const 0) $return)
+
+  (func (export "canister_update restore")
+    (memory.fill (i32.const 65536) (i32.const 255) (i32.const 65536))
+    (memory.fill (i32.const 65536) (i32.const 0) (i32.const 65536))
+    (call $reply))
+
+  (func (export "canister_update checkpoint") (local $n i32)
+    ;; Cross a DTS boundary cheaply on the host. Restore the entire second
+    ;; Wasm page before committing changes on two OS pages in the first.
+    (local.set $n (i32.const 45000))
+    (loop $again
+      (memory.fill (i32.const 65536) (local.get $n) (i32.const 65536))
+      (local.tee $n (i32.sub (local.get $n) (i32.const 1)))
+      (br_if $again))
+    (memory.fill (i32.const 65536) (i32.const 0) (i32.const 65536))
+    (drop (call $grow (i64.const 1)))
+    (i32.store8 (i32.const 0) (i32.const 1))
+    (i32.store8 (i32.const 4096) (i32.const 1))
+    ;; Write and restore one stable page using the zero at heap offset 1.
+    (call $write (i64.const 2) (i64.const 0) (i64.const 1))
+    (call $write (i64.const 2) (i64.const 1) (i64.const 1))
+    (call $reply))
+
+  (func (export "canister_update split")
+    (i32.store8 (i32.const 12288) (i32.const 1))
+    (call $copy (i32.const 0) (i32.const 0) (call $size))
+    (call $new (i32.const 0) (call $size) (i32.const 16) (i32.const 4)
+      (i32.const 0) (i32.const 0) (i32.const 0) (i32.const 0))
+    (if (call $send) (then unreachable)))
+  (func (export "canister_update ping")
+    (i32.store8 (i32.const 8192) (i32.const 1))
+    (call $reply))
+  (func $return (param i32)
+    (i32.store8 (i32.const 12288) (i32.const 0))
+    (call $reply)))
