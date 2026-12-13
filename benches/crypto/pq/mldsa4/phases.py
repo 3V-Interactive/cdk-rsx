@@ -36,7 +36,7 @@ def phase(path):
     return "other"
 
 
-def profile(path, batch):
+def instrument(path, batch, classify):
     names = ["run"]
     frames = [0]
     calls, fuel, hashes = Counter(), Counter(), Counter()
@@ -53,13 +53,13 @@ def profile(path, batch):
 
     def event(remaining, i):
         nonlocal last
-        fuel[phase("/".join(names[j] for j in frames))] += last - remaining
+        fuel[classify("/".join(names[j] for j in frames))] += last - remaining
         last = remaining
         if i > 0:
             frames.append(i)
             calls[names[i]] += 1
             if "7permuteKj" in names[i]:
-                group = phase("/".join(names[j] for j in frames))
+                group = classify("/".join(names[j] for j in frames))
                 hashes[group, 2 if "7permuteKj2" in names[i] else 1] += 1
         else:
             assert frames.pop() == -i
@@ -74,6 +74,11 @@ def profile(path, batch):
     assert frames == [0]
     fuel["other"] += total - (FUEL - last)
     assert sum(fuel.values()) == total
+    return binary, total, fuel, calls, hashes
+
+
+def profile(path, batch):
+    binary, total, fuel, calls, hashes = instrument(path, batch, phase)
     counts = {}
     for symbol, per_key in {
         "9unpack_t1": 4, "13sample_prefix": 16, "8decode_z": 4,
