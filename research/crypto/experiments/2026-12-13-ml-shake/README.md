@@ -152,7 +152,10 @@ doctest. The root native suite passed on the clean test commit.
 The Wasm tests used `cargo test --lib --release --no-run` with
 `-Zbuild-std=std,panic_abort,test`. Node ran the generated test binaries
 with `main(0, 0)` on wasm32 and `main(0, 0n)` on wasm64. Both SIMD runs
-passed. The wasm32 run with only `-simd128` also passed.
+passed. To disable SIMD throughout the test binary, I used both
+`--no-default-features` and `RUSTFLAGS="-C target-feature=-simd128"`.
+Both widths passed the full test suite and WABT validation with
+`--enable-memory64 --disable-simd` under those settings.
 Native and wasm32 Clippy reported existing chunk and divisibility
 warnings outside the changed files. There was no cryptographic audit.
 
