@@ -9,7 +9,9 @@ import {parseArgs} from 'node:util';
 import {gunzipSync} from 'node:zlib';
 import {committedDelta, execution} from '../profile.mjs';
 
-const {values, positionals} = parseArgs({options: {'across-builds': {type: 'boolean'}}, allowPositionals: true});
+const {values, positionals} = parseArgs({options: {
+  'across-builds': {type: 'boolean'}, single: {type: 'boolean'},
+}, allowPositionals: true});
 const acrossBuilds = values['across-builds'];
 
 function readRun(dir) {
@@ -84,8 +86,12 @@ function summarize(rows) {
 }
 
 const runs = positionals.map(readRun);
-assert.ok(runs.length >= 2 && new Set(runs.map(r => acrossBuilds ? r.wasm : r.mode)).size === runs.length,
-  'Pass separate results for different modes, or use --across-builds for different artifacts of one opening mode');
+if (values.single) {
+  assert.ok(!acrossBuilds && runs.length === 1, 'Use --single with exactly one result directory');
+} else {
+  assert.ok(runs.length >= 2 && new Set(runs.map(r => acrossBuilds ? r.wasm : r.mode)).size === runs.length,
+    'Pass separate results for different modes, or use --across-builds for different artifacts of one opening mode');
+}
 const [control] = runs;
 for (const {match} of runs) assert.deepEqual(match, control.match);
 for (const n of new Set(control.samples.map(r => r.n))) {

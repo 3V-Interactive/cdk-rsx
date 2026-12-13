@@ -46,9 +46,10 @@ enforce the policy separately.
   WHIR has at most six query levels, 112 positions per level, 64 lanes per
   leaf and 32 residual coefficients at this rate. Program evaluation splits
   the equality tables into 2¹⁵ and 2⁸ entries. Verification still allocates
-  internally. The optional caller-owned opening table covers only the
-  low-coordinate weights. There is no proven whole-heap bound. Wire decoding
-  precedes these checks under the SDK's large payload limits.
+  internally. The optional caller-owned opening table also holds temporary
+  Merkle and Keccak data between evaluations. There is no proven whole-heap
+  bound. Wire decoding precedes these checks under the SDK's large payload
+  limits.
 
 The leanXMSS guest proves that a key signed a message at some leaf index.
 It does not publish that index or enforce safe leaf reservation or reuse.
@@ -75,13 +76,21 @@ build dependency is unused because the script consumes its source via metadata.
   linear, so high halves can be reversed back and both limbs reduced once
   after summing each block's products. Every requested opening is evaluated
   independently. No proofs or verdicts are cached.
+* The aggregate wrapper is the only supported protocol. It checks inverse-rate
+  log 2 before using `verify_execution_only`. That function checks execution
+  without recording a recursion witness. Its [Merkle frontier](execution/src/frontier.rs)
+  holds at most 112 queries per level. Other rates can require more queries.
+  Use `verify_execution_in` for other rates or to obtain a recursion witness.
+  The prepared bytecode also owns the immutable instruction tables.
 * The optional opening table takes exactly 524,288 initialized bytes aligned
   for u64. It expands one field element into twice as many weights per round,
   overwriting every new entry before reading it. Each private position is a
   15-bit block offset. Four independent lookups at a time contribute to the
-  same XOR sum, with a scalar tail. The checked execution walk accepts an
-  optional loan at its existing bytecode check. A nonzero deferred point then
-  rebuilds the table in the same space. The guest and proof stay separate.
+  same XOR sum, with a scalar tail. The checked execution walk reuses this
+  storage for the 4,480-byte frontier and the 30,720-byte
+  [Keccak transpose](execution/src/transpose.rs) in separate phases. Authenticated
+  rows remain borrowed from the proof. Execution and nonzero deferred
+  evaluations each rebuild the weights. The guest and proof stay separate.
 
 ## Reproduce from the repository root
 
@@ -200,10 +209,10 @@ proof header pass [structural checks](verifier/src/lib.rs) before any
 opening loan. A structurally valid request can still fail during execution
 before the first opening. Acceptance requires the independent deferred check.
 
-| `--mode` | Low-coordinate opening |
+| `--mode` | Verification workspace |
 | --- | --- |
 | `baseline` (default) | Original allocating equality kernel and position sum. |
-| `allocate` | New table and grouped sum with fresh storage for each verification. |
+| `allocate` | Frontier, transpose and grouped opening with fresh storage for each verification. |
 | `reuse` | Same calculation on a lazily allocated vector retained without cleanup. Lab control only. |
 | `clean` | Same calculation in a lazy [platform workspace](../../../cdk-rsx/crates/cdk-rsx-platform/src/scratch.rs), cleared once at scope exit. |
 
@@ -222,6 +231,13 @@ distinct keys, including three full sweeps, plus three sets of 100 messages
 under one key. Wrapped N500 inputs change the message for key zero, so
 canonical sorting cannot produce the same statement. Proving takes several
 minutes. Set `POCKET_IC_BIN` to the [delta profiler pin](../../minima-graph/measurement.mjs).
+
+For five circular XMSS windows over exactly 500 signed records, use
+`--permuted-500` only with the original 500 records followed by rotations
+of 100, 200, 300 and 400 records. The runner checks each rotation and
+requires identical canonical claims and proof bytes at N500. Label that
+row **repeated**. Smaller batches still require five different statements
+and proofs.
 
 ```bash
 S="$D/changing"
@@ -264,7 +280,8 @@ The [comparison](compare.mjs) takes two or more matched modes from the same
 artifact with either delta captures or ordinary timings. It checks ordered
 requests, verdicts and history, replays the delta accounting and reports the
 first call of each size separately from warm medians and nearest-rank p95.
-Only the first size begins with an unused workspace.
+Only the first size begins with an unused workspace. Use `--single` with
+one result directory for replay and summary without an across-arm comparison.
 
 The exit counter covers closure return, cleanup and metering overhead. Page
 charges are already part of whole instructions. Runtime pages are sampled
@@ -279,11 +296,15 @@ Add `--scoped` to route verification updates to
 `verify` codec in both directions. The canister takes the bounded synchronous
 argument source from Tripwire, copies the complete Wire packet once, borrows
 its two byte strings during verification and restores the packet before
-encoding the owned report. The opening mode is independent of this flag.
+encoding the report into a fixed 96-byte slice with Wire's projected
+encoder. It replies from the initialized prefix only. The opening mode
+is independent of this flag.
 The input workspace lazily reserves seven 64 KiB pages. Oversized packets
 up to the same 2 MiB Wire limit use temporary storage and pass through the
 same checks. The final history query checks the entire previously lent
 prefix of the reusable input workspace.
+Add `--readback` to repeat the query after each verification, including
+normal rejections, and to compare the history bytes with the host model.
 
 The report includes the packet length in borrowed and cleared bytes and
 adds its exit interval. The body counter still brackets the verifier only,
@@ -330,6 +351,13 @@ cdk-rsx profile symbolize --artifact "$D/artifact-64/lean-vm-bench.manifest.json
   --trace "$D/rows64-sweep/traces/profile-100/trace.json.gz" \
   --output "$D/profile-64.json"
 ```
+
+For a separate `--scoped --mode clean --delta --profile --writes` run,
+save the symbolized profile as `symbol.json` in the run directory. After
+replay with `compare.mjs`, run `python3 "$B/regions.py" RUN_DIRECTORY`.
+It groups first accesses and first writes by physical function. Stack
+write spans are lower bounds when the write mask is truncated. See the
+[workspace measurements](../../../research/crypto/experiments/2026-12-13-pq-proof4/README.md).
 
 ## Attribution and scope
 

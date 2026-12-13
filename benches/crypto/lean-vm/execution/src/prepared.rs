@@ -15,8 +15,9 @@ const _: () = assert!(CAPACITY <= u16::MAX as usize);
 // without relying on the Rust layout of the upstream field element.
 type Weights = [[u64; 2]; CAPACITY];
 
-/// One reusable low-coordinate equality table. Arbitrary initial contents
-/// are allowed. The caller owns cleanup after the last opening.
+/// Storage shared by the low-coordinate equality table and the aggregate
+/// verifier's Merkle frontier and Keccak transpose in separate phases.
+/// Arbitrary initial contents are allowed. The caller owns final cleanup.
 pub struct Opening<'a>(&'a mut Weights);
 
 impl<'a> Opening<'a> {

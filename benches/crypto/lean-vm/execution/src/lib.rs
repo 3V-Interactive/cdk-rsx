@@ -21,8 +21,13 @@ pub fn verify_execution_in(
     )
 }
 
-/// The aggregate verifier only consumes the verdict. Verify every check
-/// without constructing the recursion witness returned by verify_execution_in.
+/// Verify execution without constructing a recursion witness.
+///
+/// Specialized for the aggregate wrapper, the only supported protocol here.
+/// It validates inverse-rate log 2 before calling this function. At that
+/// rate the Merkle frontier needs at most 112 queries per level. Other
+/// rates can exceed this bound. Use [`verify_execution_in`] for other
+/// rates or whenever the caller needs the recursion witness.
 pub fn verify_execution_only(
     bytecode: &Bytecode,
     public_input: &[u8; 32],
