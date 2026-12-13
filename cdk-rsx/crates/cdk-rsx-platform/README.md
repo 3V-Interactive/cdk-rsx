@@ -57,6 +57,45 @@ See [testing](../../../docs/sdk-testing.md) for qualification requirements and t
 [engine guide](../../../docs/engines.md) for engine boundaries.
 StableMemory is an independent byte provider.
 
+## Reusable scratch
+
+Use [`scratch::Workspace`](src/scratch.rs) for temporary bytes that can be
+released together at the end of one synchronous operation. Construction is
+explicit and needs no feature flag. Keep the workspace in transient state to
+reuse its allocation. Leave replies, retained keys, pending calls and saved
+retry bytes in their own storage.
+
+```rust
+use cdk_rsx_platform::scratch::Workspace;
+
+let workspace = Workspace::new(8192);
+let reply = workspace.with_bytes(32, |bytes| {
+    bytes[..4].copy_from_slice(b"data");
+    bytes[..4].to_vec()
+}).unwrap();
+assert_eq!(reply, b"data");
+```
+
+`capacity()` reports the logical byte cap. The first nonempty call reserves
+the whole cap rounded up to 64 KiB, even for a short request. The runtime
+allocator gives it a direct page run separate from metadata and other live
+objects. Only the newly exposed prefix needs initialization. Recycled bytes
+can be nonzero, so first use or extending the prefix can incur heap delta.
+Empty scopes allocate nothing. Dropping the owner releases the run for reuse.
+
+Each call lends exactly the requested number of zero bytes starting at a
+64 KiB boundary. A private guard clears that entire slice once on return,
+including business errors and native unwinding. Reuse it within one callback
+to amortize clearing across a batch. A trap relies on IC rollback. Preserve
+cryptographic wipes separately. Cleanup here targets committed heap changes
+and provides no secret-erasure guarantee.
+
+The callback cannot return a borrow or a future holding it. Reacquire after
+`await`. Same-instance nesting returns `Error::Busy`, including empty scopes.
+Different workspaces may nest. A request over the cap, unrepresentable
+allocation layout or allocator refusal returns an error before the callback
+runs. A system memory-growth trap can still abort the execution.
+
 ## License
 
 This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).
