@@ -37,9 +37,11 @@ workspace path pairs adjacent groups of one signature each. It processes
 repeated groups and an odd tail with one prepared matrix at a time. Every
 decision goes back to its original position. A malformed lane may skip
 expansion while its sibling is checked independently. The `prepared_keys`
-field counts distinct input keys for these grouped methods, even in this
-case. The other
-schemes verify each record independently, including identical repetitions.
+field counts distinct input keys for these grouped methods, including
+the streaming control that deliberately expands a repeated key again.
+See the [ML-DSA group comparison](mldsa4/README.md) for paired, prepared
+and mixed scheduling on the same input. The other schemes verify each
+record independently, including identical repetitions.
 
 The body counter surrounds verification, output allocation and scatter.
 Whole instructions come from the committed execution including Wire and page
