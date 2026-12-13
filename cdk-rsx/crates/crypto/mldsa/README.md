@@ -117,12 +117,17 @@ single-key `verify`.
 With the SIMD option below, the [paired verifier](src/verify/pair.rs)
 expands one matrix row per key. The two SHAKE128 lanes use different key
 seeds at the same row and column. Each short prefix replays its own entry.
-SHAKE256 hashes the two keys together and later hashes the two independent
-challenge transcripts together. The equations, message framing, challenge
-sampling and comparisons remain independent. A decoding error rejects that
-lane and checks its sibling through the single-key path. Other builds use
-the single-key path twice. Both modes reuse one workspace. For repeated
-keys, prepare once per group. Use the same single-key path for an odd tail.
+Paired SHAKE256 computes the two key digests, the first challenge sampling
+blocks and the final transcript hashes. If a challenge needs another block,
+that lane replays its own commitment through the streaming sampler. Message
+representatives use paired hashing when the two context lengths match and
+the two message lengths match. Otherwise each lane hashes its own frame
+separately. Each signature has its own equation and comparison.
+
+A decoding error rejects that lane and checks its sibling through the
+single-key path. Other builds use the single-key path twice. Both modes
+reuse one workspace. For repeated keys, prepare once per group. Use the same
+single-key path for an odd tail.
 
 ### Optional SIMD128 transforms
 
@@ -159,19 +164,21 @@ four groups of four and then within each group. The four shortest stages
 use four adjacent vectors, shuffling pairs for the last two stages.
 The inverse transform reverses this schedule.
 
-Paired preparation checks 16 consecutive 23-bit candidates at once.
-Any group with a rejection goes through the ordered scalar sampler.
-The matrix and transformed public key always use canonical residues.
-The byte workspace keeps the four transformed responses and challenge
-at magnitude below 13q until the row product. Other verification paths
-canonicalize those transforms first.
+Each paired matrix stream decodes the first 256 candidates in groups of
+64. If any candidate reaches q, a bit mask identifies the rejected positions
+and the sampler slides the accepted runs together in order. The remaining
+24 triples can fill the gap before replay. Matrix entries and the transformed
+public polynomials in a prepared key use canonical residues.
 
-Prepared verification accumulates each row in signed 64-bit lanes.
-The five-term sum has magnitude below 65q² < Rq/2 even with the workspace
-bounds. The signed Montgomery multiplier has magnitude at most R/2, so
-adding its product with q cancels the low word and leaves a signed high
-word of magnitude below q. The inverse accepts that word directly.
-Streaming verification retains its one-entry accumulator.
+The byte workspace keeps the four transformed responses and the challenge
+at magnitude below 13q until the row product. With a prepared key the
+five-term sum has magnitude below 65q². A fresh pair also defers reducing
+the transformed public polynomial, so the bound becomes
+(4 × 13 + 13²)q² = 221q² < Rq/2. Both sums fit signed 64-bit lanes. The
+signed Montgomery multiplier has magnitude at most R/2, so adding its
+product with q cancels the low word and leaves a signed high word of
+magnitude below q. The inverse accepts that word directly. Single-key
+streaming verification retains its one-entry accumulator.
 
 The [SIMD tests](src/verify/simd128/tests.rs) compare each transform
 independently with scalar outputs on every basis vector, boundary values
@@ -184,8 +191,9 @@ The production backend is unmodified [IntegrityChain fips204 0.5.0](https://gith
 with only `ml-dsa-44` enabled. The local verifier implements Algorithms
 3 and 8 with RustCrypto `sha3` 0.10.9 and the SDK hash crate. The latter
 supplies paired matrix expansion. Under the SIMD option it also supplies
-SHAKE256 for challenge sampling, the final challenge digest and message
-representatives whose entire framed input fits one padded rate block.
+SHAKE256 for challenge sampling, the final challenge digest and paired
+message representatives. An independently hashed representative uses the
+SDK implementation when its framed input fits one padded rate block.
 The independent test
 implementation is [RustCrypto ml-dsa 0.1.3](https://github.com/RustCrypto/signatures/tree/358f4a76d033b9e440d1e2caf3f916af009b4ea1/ml-dsa).
 Both ML-DSA packages include MIT and Apache-2.0 licenses.
