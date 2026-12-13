@@ -14,6 +14,7 @@ import {createSession, inspectCanister, json, Principal, traceCall} from '../../
 const {values: opts} = parseArgs({options: {
   artifact: {type: 'string'}, fixtures: {type: 'string'}, corpus: {type: 'string'},
   out: {type: 'string'}, 'pocket-ic': {type: 'string'}, batches: {type: 'string', default: '1,8,16,32,64,85,100'},
+  scheme: {type: 'string', default: 'sphincs'}, 'profile-prepare': {type: 'boolean'},
   diagnostics: {type: 'boolean'}, profile: {type: 'boolean'}, 'cold-prover': {type: 'string'},
 }});
 for (const name of ['artifact', 'fixtures', 'corpus', 'out', 'pocket-ic']) assert.ok(opts[name], 'Missing --' + name);
@@ -21,15 +22,19 @@ const batches = opts.batches.split(',').map(Number);
 const pages = ranges => ranges.reduce((sum, [from, to]) => sum + BigInt(to) - BigInt(from), 0n);
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const corpus = await readFile(opts.corpus);
-assert.ok(corpus.length % 5718 === 0 && corpus.length <= 5718 * 500);
+assert.ok(['xmss', 'sphincs'].includes(opts.scheme));
+const xmss = opts.scheme === 'xmss';
+const recordBytes = xmss ? 1966 : 5718;
+assert.ok(corpus.length % recordBytes === 0 && corpus.length <= recordBytes * 500);
 assert.equal(new Set(batches).size, batches.length);
-function expected(n) {
-  assert.ok(Number.isInteger(n) && n > 0 && n * 5718 <= corpus.length);
-  const claims = Array.from({length: n}, (_, i) => corpus.subarray(i * 5718, i * 5718 + 72)).sort(Buffer.compare);
+function expected(n, asXmss = xmss) {
+  assert.ok(Number.isInteger(n) && n > 0 && n * recordBytes <= corpus.length);
+  const claims = Array.from({length: n}, (_, i) => corpus.subarray(i * recordBytes, i * recordBytes + 72)).sort(Buffer.compare);
   for (let i = 1; i < n; i++) assert.ok(Buffer.compare(claims[i-1], claims[i]) < 0);
-  const header = Buffer.alloc(16);
-  header.writeBigUInt64LE(BigInt(n), 8);
-  return Buffer.concat([header, ...claims, Buffer.alloc(1)]);
+  const count = Buffer.alloc(8);
+  count.writeBigUInt64LE(BigInt(n));
+  const nonempty = [count, ...claims], empty = Buffer.alloc(8);
+  return Buffer.concat(asXmss ? [...nonempty, empty, Buffer.alloc(1)] : [empty, ...nonempty, Buffer.alloc(1)]);
 }
 const guest = await readFile(join(opts.fixtures, 'guest.deflate'));
 const inputs = await Promise.all(batches.map(async n => {
@@ -47,10 +52,10 @@ const artifact = await loadArtifact(artifactPath, 'lean-vm-bench', iface => {
 const manifest = JSON.parse(await readFile(artifact.receipt.manifestPath));
 assert.equal(manifest.canonicalBuild.runtime, 'typed-root');
 await writeFile(join(out, 'inputs.json'), JSON.stringify({
-  options: opts, artifact: artifact.receipt, target: manifest.canonicalBuild.target,
+  options: opts, host: {node: process.versions.node, bun: process.versions.bun}, artifact: artifact.receipt, target: manifest.canonicalBuild.target,
   wasmBytes: artifact.wasm.length, guest: sha(guest), corpus: sha(corpus),
   inputs: inputs.map(({n, claims, proof}) => ({
-    n, rawBytes: 5718 * n, rawSha256: sha(corpus.subarray(0, 5718 * n)),
+    n, rawBytes: recordBytes * n, rawSha256: sha(corpus.subarray(0, recordBytes * n)),
     claims: sha(claims), claimBytes: claims.length, proof: sha(proof), proofBytes: proof.length,
   })),
 }, null, 2), {flag: 'wx'});
@@ -93,7 +98,7 @@ try {
     await capture('wrong-guest', 'prepare', [wrongGuest], 'guest');
     await capture('unprepared', 'verify', [inputs[0].claims, inputs[0].proof], 'not prepared');
   }
-  await capture('prepare', 'prepare', [guest], 'ok');
+  await capture('prepare', 'prepare', [guest], 'ok', opts['profile-prepare']);
   for (const {n, claims, proof} of inputs) {
     await capture('valid-' + n, 'verify', [claims, proof], 'ok');
   }
@@ -105,10 +110,10 @@ try {
     const prover = resolve(opts['cold-prover']);
     const proverSha256 = sha(await readFile(prover));
     const prefix = join(out, 'signed.bin');
-    await writeFile(prefix, corpus.subarray(0, 5718 * n), {flag: 'wx'});
+    await writeFile(prefix, corpus.subarray(0, recordBytes * n), {flag: 'wx'});
     const fresh = join(out, 'fresh');
     const start = performance.now();
-    const log = execFileSync(prover, [prefix, fresh, '2', String(n)], {encoding: 'utf8'});
+    const log = execFileSync(prover, ['--scheme', opts.scheme, prefix, fresh, '2', String(n)], {encoding: 'utf8'});
     const nativeMillis = performance.now() - start;
     const dir = join(fresh, String(n));
     const computed = await readFile(join(dir, 'proof.bin'));
@@ -117,7 +122,7 @@ try {
     await capture('cold-' + n, 'verify', [claims, computed], 'ok');
     const totalMillis = performance.now() - start;
     await writeFile(join(out, 'cold.json'), JSON.stringify({proverSha256, workers: 2, n, log,
-      rawBytes: 5718 * n, nativeMillis, totalMillis}, null, 2), {flag: 'wx'});
+      rawBytes: recordBytes * n, nativeMillis, totalMillis}, null, 2), {flag: 'wx'});
   }
   if (opts.profile) {
     const {n, claims, proof} = inputs.at(-1);
@@ -126,15 +131,14 @@ try {
   if (opts.diagnostics) {
     const claims = expected(1), proof = await readFile(join(opts.fixtures, '1/proof.bin'));
     const flip = (bytes, i) => {const copy = Buffer.from(bytes); copy[i] ^= 1; return copy;};
-    await capture('wrong-key', 'verify', [flip(claims, 16), proof], 'execution');
+    const start = xmss ? 8 : 16;
+    await capture('wrong-key', 'verify', [flip(claims, start), proof], 'execution');
     const duplicate = expected(2);
-    duplicate.copy(duplicate, 88, 16, 88);
+    duplicate.copy(duplicate, start + 72, start, start + 72);
     await capture('duplicate', 'verify', [duplicate, proof], 'claims');
-    const otherScheme = Buffer.from(claims);
-    otherScheme[0] = 1;
-    otherScheme[8] = 0;
-    await capture('other-scheme', 'verify', [otherScheme, proof], 'claims');
-    await capture('wrong-message', 'verify', [flip(claims, 52), proof], 'execution');
+    await capture('other-scheme', 'verify', [expected(1, !xmss), proof], 'execution');
+    await capture('wrong-message', 'verify', [flip(claims, start + 36), proof], 'execution');
+    await capture('damaged-proof', 'verify', [claims, flip(proof, proof.length - 1)], 'execution');
     await capture('subset', 'verify', [expected(2), proof], 'execution');
     await capture('bad-limb', 'verify', [claims, flip(proof, 392)], 'shape');
     await capture('extra-word', 'verify', [claims, Buffer.concat([proof, Buffer.alloc(8)])], 'execution');

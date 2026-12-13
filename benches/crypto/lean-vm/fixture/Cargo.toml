@@ -9,6 +9,7 @@ publish = false
 aggregation.workspace = true
 isa.workspace = true
 lean_sphincs.workspace = true
+lean_xmss.workspace = true
 stable_lean_vm_core.workspace = true
 verifier.workspace = true
 lean-vm-verifier.workspace = true

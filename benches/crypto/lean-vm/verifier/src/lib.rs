@@ -1,4 +1,4 @@
-//! Experimental protocol-7 leanSPHINCS aggregate verification.
+//! Experimental protocol-7 leanSPHINCS or leanXMSS aggregate verification.
 //!
 //! The application chooses the expected set independently of the prover.
 //! A successful check says nothing about original order, repetition, or
@@ -45,43 +45,73 @@ pub enum Error {
     Deferred,
 }
 
-/// Borrowed canonical AggregateClaims, restricted to leanSPHINCS.
-pub struct Expected<'a>(&'a [[u8; 72]]);
+/// A borrowed, canonical single-scheme AggregateClaims. No mixed sets or DA.
+pub struct Expected<'a> {
+    xmss: bool,
+    pairs: &'a [[u8; 72]],
+}
 
 impl<'a> Expected<'a> {
     pub fn parse(bytes: &'a [u8]) -> Result<Self, Error> {
-        // u64 XMSS count, u64 SPHINCS count, fixed pairs, no DA root.
-        let (header, rest) = bytes.split_first_chunk::<16>().ok_or(Error::Claims)?;
-        let (flag, pairs) = rest.split_last().ok_or(Error::Claims)?;
+        // Each u64 count immediately precedes its own list. Require
+        // exactly one nonempty list without narrowing an untrusted count.
+        let (flag, rest) = bytes.split_last().ok_or(Error::Claims)?;
+        let (nx, rest) = rest.split_first_chunk::<8>().ok_or(Error::Claims)?;
+        let xmss = *nx != [0; 8];
+        let (count, pairs) = if xmss {
+            let (pairs, ns) = rest.split_last_chunk::<8>().ok_or(Error::Claims)?;
+            if *ns != [0; 8] {
+                return Err(Error::Claims);
+            }
+            (nx, pairs)
+        } else {
+            rest.split_first_chunk::<8>().ok_or(Error::Claims)?
+        };
         let (pairs, tail) = pairs.as_chunks::<72>();
         if !(1..=MAX_CLAIMS).contains(&pairs.len())
-            || header[..8] != [0; 8]
-            || header[8..] != (pairs.len() as u64).to_le_bytes()
+            || *count != (pairs.len() as u64).to_le_bytes()
             || *flag != 0
             || !tail.is_empty()
             || !pairs.windows(2).all(|p| p[0] < p[1])
         {
             return Err(Error::Claims);
         }
-        Ok(Self(pairs))
+        Ok(Self { xmss, pairs })
     }
 
     /// The public input only. Authentication requires [Verifier::verify].
     pub fn statement(&self, deferred: &[u8; DEFERRED_BYTES]) -> [u8; 32] {
         let mut list = Keccak256::new();
-        for pair in self.0 {
-            // Five consecutive guest cells. Key = seed[18] || root[18].
-            // root[12..14], seed, root[..12], message, root[14..], zero limb.
-            list.update(&pair[30..32]);
-            list.update(&pair[..30]);
-            list.update(&pair[36..]);
-            list.update(&pair[32..36]);
+        for pair in self.pairs {
+            // Five consecutive guest cells. XMSS keys put the root first.
+            // Both pack root[12..14], P, root[..12], the message,
+            // root[14..] and a zero limb. XMSS rotates M[..32] right by 2.
+            let (root, param) = if self.xmss {
+                (&pair[..18], &pair[18..36])
+            } else {
+                (&pair[18..36], &pair[..18])
+            };
+            list.update(&root[12..14]);
+            list.update(param);
+            list.update(&root[..12]);
+            if self.xmss {
+                list.update(&pair[66..68]);
+                list.update(&pair[36..66]);
+                list.update(&pair[68..]);
+            } else {
+                list.update(&pair[36..]);
+            }
+            list.update(&root[14..]);
             list.update([0; 8]);
+        }
+        let mut digests = [Keccak256::digest([]), list.finalize()];
+        if self.xmss {
+            digests.swap(0, 1);
         }
         Keccak256::new()
             .chain_update(GUEST_IV)
-            .chain_update(Keccak256::digest([]))
-            .chain_update(list.finalize())
+            .chain_update(digests[0])
+            .chain_update(digests[1])
             .chain_update(verifier::da::digest(None))
             .chain_update(deferred)
             .finalize()
@@ -122,25 +152,23 @@ impl Verifier {
         if compressed.len() != GUEST_BYTES || Sha3_256::digest(compressed)[..] != COMPRESSED_SHA3 {
             return Err(Error::Guest);
         }
-        let mut raw = vec![0; STACKED_BYTES];
+        // Inflate directly into aligned storage. Every bit pattern is a valid
+        // u64, and the byte slice aliases the words only during inflation.
+        let mut words = vec![0u64; STACKED_BYTES / 8];
         let result = decompress(
             &mut DecompressorOxide::new(),
             compressed,
-            &mut raw,
+            bytemuck::cast_slice_mut(&mut words),
             0,
             TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF,
         );
         if result != (TINFLStatus::Done, GUEST_BYTES, STACKED_BYTES) {
             return Err(Error::Guest);
         }
-        let words: Vec<_> = raw
-            .as_chunks()
-            .0
-            .iter()
-            .copied()
-            .map(u64::from_le_bytes)
-            .collect();
-        drop(raw);
+        #[cfg(target_endian = "big")]
+        for word in &mut words {
+            *word = u64::from_le(*word);
+        }
         let program = Bytecode::new(&words).map_err(|_| Error::Guest)?;
         if program.fiat_shamir_iv() != GUEST_IV {
             return Err(Error::Guest);
@@ -222,11 +250,13 @@ mod tests {
     }
 
     #[test]
-    fn reject_other_schemes_blobs_noncanonical_lengths_and_counts() {
+    fn reject_mixed_lists_blobs_noncanonical_lengths_and_counts() {
         let reject = |bytes: &[u8]| assert!(matches!(Expected::parse(bytes), Err(Error::Claims)));
-        let mut xmss = repeated_key(1);
-        xmss[..16].rotate_left(8);
-        reject(&xmss);
+        let single = repeated_key(1);
+        let mut both = [single[8..88].to_vec(), single[8..].to_vec()].concat();
+        reject(&both);
+        both[88..96].fill(0);
+        reject(&both);
         let mut mixed = repeated_key(2);
         mixed[0] = 1;
         mixed[8] = 1;
@@ -242,6 +272,35 @@ mod tests {
         let mut huge = repeated_key(1);
         huge[8..16].fill(0xff);
         reject(&huge);
+    }
+
+    #[test]
+    fn xmss_count_precedes_pairs_and_zero_sphincs_count_follows() {
+        let xmss = |n| {
+            let mut bytes = repeated_key(n);
+            bytes[8..16 + 72 * n].rotate_left(8);
+            bytes[..8].copy_from_slice(&(n as u64).to_le_bytes());
+            bytes[8 + 72 * n..].fill(0);
+            bytes
+        };
+        for n in [1, 2, MAX_CLAIMS] {
+            let valid = xmss(n);
+            let claims = Expected::parse(&valid).unwrap();
+            assert!(claims.xmss);
+            assert_eq!(claims.pairs.len(), n);
+        }
+        let mut bytes = xmss(2);
+        for n in 0..bytes.len() {
+            assert!(Expected::parse(&bytes[..n]).is_err());
+        }
+        for at in [0, 7, 152, 159, 160] {
+            bytes[at] ^= 1;
+            assert!(Expected::parse(&bytes).is_err());
+            bytes[at] ^= 1;
+        }
+        bytes.copy_within(8..80, 80);
+        assert!(Expected::parse(&bytes).is_err());
+        assert!(Expected::parse(&xmss(MAX_CLAIMS + 1)).is_err());
     }
 
     #[test]

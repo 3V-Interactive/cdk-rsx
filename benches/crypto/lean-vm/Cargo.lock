@@ -460,6 +460,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "lean-vm-execution"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "keccak",
+ "serde_json",
+ "sha3",
+ "verifier",
+]
+
+[[package]]
 name = "lean-vm-fixture"
 version = "0.1.0"
 dependencies = [
@@ -467,6 +478,7 @@ dependencies = [
  "isa",
  "lean-vm-verifier",
  "lean_sphincs",
+ "lean_xmss",
  "miniz_oxide",
  "sha3",
  "stable_lean_vm_core",
@@ -477,9 +489,10 @@ dependencies = [
 name = "lean-vm-verifier"
 version = "0.1.0"
 dependencies = [
+ "bytemuck",
+ "lean-vm-execution",
  "miniz_oxide",
  "sha3",
- "verifier",
 ]
 
 [[package]]

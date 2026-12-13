@@ -6,6 +6,7 @@ license = "MIT OR Apache-2.0"
 publish = false
 
 [dependencies]
-verifier.workspace = true
+verifier = { package = "lean-vm-execution", path = "../execution" }
 miniz_oxide.workspace = true
+bytemuck.workspace = true
 sha3.workspace = true

@@ -1,7 +1,7 @@
 //! Negative control for the final check. The guest accepts a leaf at an
 //! arbitrary deferred value, so prove that precise execution and ensure that
 //! both complete aggregate verifiers still reject it.
-use super::{Signed, expected};
+use super::Inputs;
 use aggregation::{AggregateProof, OutputClaims, aggregate, unified_guest};
 use isa::{Program, Prover, Stats};
 use lean_vm_verifier::{DEFERRED_BYTES, Error, Expected, LOG_INV_RATE, Verifier};
@@ -50,10 +50,17 @@ impl Prover for FalseLeaf {
         }
         let mut claim = [0; DEFERRED_BYTES];
         claim[VALUE_AT] = 1;
+        // A single signature in exactly one of the guest's two input lists.
+        let has = |name| witness.iter().any(|(key, _)| key == name);
+        assert_ne!(has("lx_claim"), has("sp_claim"));
+        let mut digests = [Keccak256::digest([]), list.finalize()];
+        if has("lx_claim") {
+            digests.swap(0, 1);
+        }
         let pi = Keccak256::new()
             .chain_update(program.bytecode().fiat_shamir_iv())
-            .chain_update(Keccak256::digest([]))
-            .chain_update(list.finalize())
+            .chain_update(digests[0])
+            .chain_update(digests[1])
             .chain_update([0; 32])
             .chain_update(claim)
             .finalize();
@@ -62,17 +69,18 @@ impl Prover for FalseLeaf {
     }
 }
 
-pub(super) fn generate(row: &Signed, verifier: &Verifier) -> Vec<u8> {
+pub(super) fn generate(inputs: Inputs, verifier: &Verifier) -> Vec<u8> {
+    let expected = inputs.expected();
     let (claims, proof, _) = aggregate::<FalseLeaf>(
         &[],
-        vec![],
-        vec![row.clone()],
+        inputs.xmss,
+        inputs.sphincs,
         None,
         OutputClaims::All,
         LOG_INV_RATE,
     )
     .unwrap();
-    assert_eq!(claims, expected(std::slice::from_ref(row)));
+    assert_eq!(claims, expected);
     let encoded = claims.to_bytes();
     let mut bytes = proof.to_bytes();
     bytes[VALUE_AT] = 1;
