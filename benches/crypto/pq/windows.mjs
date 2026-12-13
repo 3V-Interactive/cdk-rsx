@@ -38,7 +38,7 @@ export function matchWindows(corpus, direct, proofs, inputs, name, history, targ
   assert.equal(ordinary.length, proofs.length);
   assert.equal(clean.length, proofs.length);
   assert.ok(proofs.length > 0);
-  const counts = new Map();
+  const counts = new Map(), wireHashes = new Map();
   const pairs = proofs.map((proof, i) => {
     const {n, sample, variant} = proof;
     assert.equal(sample, counts.get(n) ?? 0, 'sample order');
@@ -50,6 +50,15 @@ export function matchWindows(corpus, direct, proofs, inputs, name, history, targ
     assert.equal(proof.report.status, 'ok');
     assert.equal(proof.profile, null);
     assert.equal(proof.pageBytes, '65536');
+    assert.match(proof.requestSha256, /^[0-9a-f]{64}$/);
+    const identity = input.claims + '/' + input.proof;
+    if (wireHashes.has(identity)) {
+      assert.equal(proof.requestSha256, wireHashes.get(identity), 'changed proof request');
+    } else {
+      wireHashes.set(identity, proof.requestSha256);
+    }
+    assert.equal(proof.report.borrowed_bytes, proof.requestBytes + 524288);
+    assert.equal(proof.report.cleared_bytes, proof.report.borrowed_bytes);
     const a = ordinary[i], b = clean[i];
     assert.equal(a.method, 'fresh_verify_pq');
     assert.equal(b.method, 'scoped_verify_pq');
@@ -69,9 +78,11 @@ export function matchWindows(corpus, direct, proofs, inputs, name, history, targ
       assert.deepEqual(row.verdicts, Array(n).fill(1));
     }
     return {n, sample, variant, records: input.rawSha256, claims: input.claims, proofBytes: input.proofBytes,
+      directRequest: b.requestSha256, proofRequest: proof.requestSha256,
       phase: b.phase, ordinary: checked(a, false), clean: checked(b, false), proof: checked(proof, true)};
   });
   assert.equal(versions.size, 5 * counts.size);
+  assert.equal(new Set(wireHashes.values()).size, wireHashes.size, 'reused request for different proofs');
   for (const [n, samples] of counts) {
     assert.equal(samples % 5, 0, 'incomplete rotation');
     const group = inputs.filter(v => v.n === n);
@@ -97,6 +108,12 @@ export async function compareWindows(directDir, proofDir, file) {
   assert.equal((await load(directDir, name + '.json')).distinct.sha256, corpus);
   await summarize(directDir);
   const captures = await rows(proofDir);
+  // The runner writes this receipt only after an exact query of the retained page.
+  const retained = await load(proofDir, 'history.json');
+  const writes = captures.filter(r => r.method === 'scoped_verify' && r.report.status !== 'not prepared');
+  assert.equal(retained.writes, options.history ? writes.length : 0);
+  assert.equal(retained.bytes, options.history ? 4096 : 0);
+  assert.match(retained.sha256, /^[0-9a-f]{64}$/);
   const setup = captures.find(r => r.label === 'prepare');
   assert.equal(setup.report.status, 'ok');
   const successes = captures.filter(r => r.label.startsWith('valid-'));

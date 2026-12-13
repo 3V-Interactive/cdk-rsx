@@ -106,13 +106,15 @@ test('window join checks ordered raw records, canonical claims, verdicts and pre
       name: 'lean-xmss', backend: 'x2', history: false, population: 'distinct', pattern: 'valid',
       checked: 1, verdicts: [1], stableDirty: 0, heapDirty: 2, requestSha256: 'wire' + sample};
     direct.push({...row, mode: 'ordinary', method: 'fresh_verify_pq'}, {...row, mode: 'clean', method: 'scoped_verify_pq'});
-    proofs.push({...cost, n: 1, sample, variant: sample, method: 'scoped_verify', report: {status: 'ok'},
+    proofs.push({...cost, n: 1, sample, variant: sample, method: 'scoped_verify', requestSha256: digest(raw),
+      report: {status: 'ok', borrowed_bytes: 526288, cleared_bytes: 526288},
       profile: null, pageBytes: '65536', complete: true, dirtyStable: 0, dirtyHeap: 2});
   }
   const check = () => matchWindows(corpus, direct, proofs, inputs, 'lean-xmss', false, 'wasm64-unknown-unknown');
   assert.equal(check().length, 5);
   for (const [object, field, value] of [[inputs[2], 'claims', 'other'], [direct[4], 'rawSha256', 'other'],
-    [direct[7], 'verdicts', [0]], [proofs[3], 'variant', 1], [proofs[1].delta, 'crossChecked', false]]) {
+    [direct[7], 'verdicts', [0]], [proofs[3], 'variant', 1], [proofs[1].delta, 'crossChecked', false],
+    [proofs[0].report, 'cleared_bytes', 0], [proofs[0], 'requestSha256', proofs[1].requestSha256]]) {
     const saved = object[field];
     object[field] = value;
     assert.throws(check);
