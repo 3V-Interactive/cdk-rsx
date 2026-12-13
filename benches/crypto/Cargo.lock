@@ -176,7 +176,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-crypto-batch"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-crypto-hash",
  "cdk-rsx-crypto-k256",
@@ -317,7 +317,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-crypto-hash"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "blake2",
  "cdk-rsx-crypto-blake3",
@@ -331,7 +331,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-crypto-hpke"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-crypto-curves",
  "cdk-rsx-crypto-hash",
