@@ -35,7 +35,7 @@ fn prove<P: Prover>(
     )
     .unwrap();
     let prove_us = start.elapsed().as_micros();
-    assert_eq!(published, claims);
+    assert!(published == claims, "prover published unexpected claims");
     let bytes = proof.to_bytes();
     let encoded = claims.to_bytes();
     let t = Instant::now();
@@ -185,9 +185,12 @@ fn run<P: Prover>(
     low_memory: bool,
 ) -> io::Result<()> {
     let (workers, service) = match args {
-        [flag, workers] if flag == "--worker" => (workers, true),
-        [_, _, workers, _, ..] => (workers, false),
-        _ => panic!("expected CORPUS NEW_DIR WORKERS N... [--diagnostics] or --worker WORKERS"),
+        [flag, workers] if flag == "--worker" => (workers, Some(false)),
+        [flag, workers] if flag == "--worker-indexed" => (workers, Some(true)),
+        [_, _, workers, _, ..] => (workers, None),
+        _ => panic!(
+            "expected CORPUS NEW_DIR WORKERS N... [--diagnostics] or --worker[-indexed] WORKERS"
+        ),
     };
     let workers: usize = workers.parse().unwrap();
     assert!((1..=32).contains(&workers), "expected 1 to 32 workers");
@@ -195,13 +198,13 @@ fn run<P: Prover>(
     P::set_low_memory(low_memory);
     P::init();
 
-    if service {
+    if let Some(indexed) = service {
         eprintln!(
             "prover={} workers={workers} low_memory={low_memory}",
             P::NAME
         );
         let (verifier, _) = prepare(guest, workers, io::stderr())?;
-        return worker::serve::<P>(&verifier);
+        return worker::serve::<P>(&verifier, indexed);
     }
     let [corpus, output, _, batches @ ..] = args else {
         unreachable!()

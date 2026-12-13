@@ -56,8 +56,10 @@ The [Python client](worker.py) submits one cold job followed by disjoint
 warm batches. The cold job uses the last window. It prints one JSON record
 per success. Times include request creation, transport over local pipes,
 signature checks, aggregation, both proof checks and comparison with
-independently encoded claims. The worker logs `prove_us` separately on
-stderr. Drain stderr or redirect it to a file in a long-lived application.
+independently encoded claims. The worker logs `source_us` (signature and
+uniqueness checks plus expected claims), `prove_us`, `upstream_verify_us`
+and `verify_us` separately on stderr. Drain stderr or redirect it to a file
+in a long-lived application.
 
 Use `--guest` to reuse an exact compressed transport from an earlier run.
 The native guest compiler still runs once. With multiple threads it can
@@ -79,7 +81,7 @@ Two independent options change host memory behavior.
 
 ## Pipe contract
 
-Run `"$F" --prover fast --guest "$G" --worker 8` under a trusted local
+Run `"$F" --prover fast --guest "$G" --worker-indexed 8` under a trusted local
 supervisor. Use the [client's `prove` function](worker.py) or send the
 following binary frames over stdin and stdout. Process one job and read
 the complete response before writing the next. The worker opens no socket.
@@ -88,7 +90,27 @@ the complete response before writing the next. The worker opens no socket.
 | --- | --- |
 | Request | One byte, 1 for SPHINCS or 2 for XMSS. A little-endian u16 count followed by that many raw records. |
 | Success | Two little-endian u32 lengths for claims and proof, followed by canonical claims then proof. |
-| Invalid signature or duplicate key/message pair | Eight zero bytes. The next complete request can proceed. |
+| Rejection with `--worker-indexed` | Zero u32, little-endian u32 body length, then a truncation byte and 1–16 pairs of little-endian u16 indices. |
+| Rejection with the original `--worker` | Eight zero bytes. |
+
+Both modes keep the same requests and successful replies. The indexed
+body has 5–65 bytes. Each pair refers to zero-based input rows before
+sorting. Equal indices mark an invalid signature. Unequal indices identify
+the first occurrence and a later occurrence of the same key and message,
+even when the signature changed. A row can have both issues. The worker
+checks every row and reports in input order, signature first within a row.
+The truncation byte is one if more than 16 issues occurred, zero otherwise.
+Any issue rejects the entire job. The next complete request can proceed.
+
+The Python CLI uses indexed mode. `prove` raises `RejectedBatch` with
+`invalid`, `duplicates` and `truncated` fields for an indexed rejection,
+or returns `None` on a legacy rejection. To exercise both formats, recovery,
+unchanged proof bytes and a fatal short frame, supply at least five distinct
+signed records from each scheme. The two intentional EOF errors go to stderr.
+
+```bash
+python3 "$B/fixture/check_worker.py" "$F" "$G" "$S" "$D/xmss.bin"
+```
 
 Invalid tags, counts outside 1–500 and incomplete frames terminate the
 worker. EOF between frames shuts it down cleanly. An internal prover or

@@ -11,6 +11,40 @@ import subprocess
 from time import perf_counter_ns
 
 SCHEMES = {"sphincs": (1, 5718), "xmss": (2, 1966)}
+MAX_ISSUES = 16
+
+
+class RejectedBatch(ValueError):
+    """A complete, recoverable indexed rejection. Never retain signed records."""
+
+    def __init__(self, invalid, duplicates, truncated):
+        self.invalid = invalid
+        self.duplicates = duplicates
+        self.truncated = truncated
+        super().__init__(f"invalid signatures={invalid} duplicate claims={duplicates} "
+                         f"truncated={truncated}")
+
+
+def rejection(stream, length, count):
+    if not 5 <= length <= 1 + 4 * MAX_ISSUES or length % 4 != 1:
+        raise ValueError("invalid rejection length")
+    data = stream.read(length)
+    if len(data) != length:
+        raise EOFError("incomplete rejection")
+    if data[0] not in (0, 1) or (data[0] and length != 1 + 4 * MAX_ISSUES):
+        raise ValueError("invalid truncation flag")
+    invalid, duplicates = [], []
+    previous = (-1, False)
+    for first, row in struct.iter_unpack("<HH", data[1:]):
+        order = (row, first != row)
+        if not first <= row < count or order <= previous:
+            raise ValueError("invalid rejection indices")
+        previous = order
+        if first == row:
+            invalid.append(row)
+        else:
+            duplicates.append((first, row))
+    return RejectedBatch(invalid, duplicates, bool(data[0]))
 
 
 def worker_environment(retain_heap):
@@ -50,6 +84,8 @@ def prove(worker, scheme, records):
     public_len, proof_len = struct.unpack("<II", header)
     if (public_len, proof_len) == (0, 0):
         return None
+    if public_len == 0:
+        raise rejection(worker.stdout, proof_len, n)
     if public_len != len(expected) or not 512 <= proof_len <= 384 * 1024 or proof_len % 8:
         raise ValueError("invalid reply lengths")
     public = worker.stdout.read(public_len)
@@ -79,7 +115,7 @@ def main():
         command.extend(["--guest", args.guest])
     if args.low_memory:
         command.append("--low-memory")
-    command.extend(["--worker", str(args.workers)])
+    command.extend(["--worker-indexed", str(args.workers)])
     stride = SCHEMES[args.scheme][1]
     batch = stride * args.count
     if not 1 <= args.count <= 500 or args.batches < 1:
@@ -97,9 +133,17 @@ def main():
             records = data[offset : offset + batch]
             if i == 0 and args.check_rejection:
                 row = records[:stride]
-                for invalid in (row + row, row[:-1] + bytes([row[-1] ^ 1])):
-                    if prove(worker, args.scheme, invalid) is not None:
-                        raise ValueError("worker accepted invalid batch")
+                for bad, invalid, duplicates in (
+                    (row + row, [], [(0, 1)]),
+                    (row[:-1] + bytes([row[-1] ^ 1]), [0], []),
+                ):
+                    try:
+                        prove(worker, args.scheme, bad)
+                    except RejectedBatch as error:
+                        if (error.invalid, error.duplicates, error.truncated) != (invalid, duplicates, False):
+                            raise
+                    else:
+                        raise ValueError("missing indexed rejection")
             if i >= 0:
                 start = perf_counter_ns()
             reply = prove(worker, args.scheme, records)

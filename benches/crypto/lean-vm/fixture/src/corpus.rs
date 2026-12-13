@@ -3,7 +3,7 @@ use aggregation::AggregateClaims;
 use lean_sphincs::{LeanSphincsPublicKey, LeanSphincsSignature};
 use lean_vm_verifier::MAX_CLAIMS;
 use lean_xmss::{LeanXmssPublicKey, LeanXmssSignature};
-use std::{fs, ops::Range, path::Path};
+use std::{collections::BTreeMap, fs, ops::Range, path::Path};
 
 type Sphincs = (
     LeanSphincsPublicKey,
@@ -23,23 +23,69 @@ pub struct Inputs {
     pub sphincs: Vec<Sphincs>,
 }
 
+pub const MAX_ISSUES: usize = 16;
+
+#[derive(Debug, PartialEq)]
+pub enum Issue {
+    InvalidSignature(usize),
+    Duplicate { first: usize, row: usize },
+}
+
+#[derive(Debug, Default, PartialEq)]
+pub struct Rejection {
+    pub issues: Vec<Issue>,
+    pub truncated: bool,
+}
+
+impl Rejection {
+    fn push(&mut self, issue: Issue) {
+        if self.issues.len() < MAX_ISSUES {
+            self.issues.push(issue);
+        } else {
+            self.truncated = true;
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub enum SourceError {
+    Shape,
+    Rejected(Rejection),
+}
+
 fn parse<P: isa::Prover, const SIG: usize, T: Send>(
     bytes: &[u8],
     check: impl Fn(&[u8; 36], &[u8; 36], &[u8; SIG]) -> Option<T> + Sync,
-) -> Option<Vec<T>> {
+) -> Result<Vec<T>, SourceError> {
     let record = 72 + SIG;
     let n = bytes.len() / record;
     if !(1..=MAX_CLAIMS).contains(&n) || !bytes.len().is_multiple_of(record) {
-        return None;
+        return Err(SourceError::Shape);
     }
-    P::map_collect(n, |i| {
+    let rows = P::map_collect(n, |i| {
         let row = &bytes[i * record..(i + 1) * record];
         let (key, rest) = row.split_first_chunk().unwrap();
         let (message, signature) = rest.split_first_chunk().unwrap();
         check(key, message, signature.try_into().unwrap())
-    })
-    .into_iter()
-    .collect()
+    });
+    // Both provers return map_collect results in source order. Each scheme
+    // encodes its key and message verbatim in the first 72 bytes. Include
+    // invalid rows in this scan so a changed signature cannot hide a repeat.
+    let mut first_seen = BTreeMap::new();
+    let mut rejection = Rejection::default();
+    for (row, (raw, checked)) in bytes.chunks_exact(record).zip(&rows).enumerate() {
+        if checked.is_none() {
+            rejection.push(Issue::InvalidSignature(row));
+        }
+        let first = *first_seen.entry(&raw[..72]).or_insert(row);
+        if first != row {
+            rejection.push(Issue::Duplicate { first, row });
+        }
+    }
+    if !rejection.issues.is_empty() {
+        return Err(SourceError::Rejected(rejection));
+    }
+    Ok(rows.into_iter().map(Option::unwrap).collect())
 }
 
 impl Corpus {
@@ -55,10 +101,10 @@ impl Corpus {
         );
         let bytes = fs::read(path).unwrap();
         assert_eq!(bytes.len() as u64, len);
-        Self::checked::<P>(&bytes, scheme).expect("invalid source signature")
+        Self::checked::<P>(&bytes, scheme).expect("invalid source batch")
     }
 
-    pub fn checked<P: isa::Prover>(bytes: &[u8], scheme: &str) -> Option<Self> {
+    pub fn checked<P: isa::Prover>(bytes: &[u8], scheme: &str) -> Result<Self, SourceError> {
         match scheme {
             "sphincs" => parse::<P, _, _>(bytes, |key, message, signature| {
                 let pk = LeanSphincsPublicKey::from_bytes(key);
@@ -72,7 +118,7 @@ impl Corpus {
                 lean_xmss::verify(&pk, message, &sig).then_some((pk, *message, sig))
             })
             .map(Self::Xmss),
-            _ => None,
+            _ => Err(SourceError::Shape),
         }
     }
 
