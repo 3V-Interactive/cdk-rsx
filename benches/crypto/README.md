@@ -12,6 +12,12 @@ hash and signature work from complete wasm32 and wasm64 requests. The
 [experimental leanVM benchmark](lean-vm/README.md) keeps guest preparation
 and native proving separate from verifying each fresh claim set.
 
+For ML-DSA-44, compare [key grouping on installed wasm32](pq/mldsa4/README.md),
+then [trace temporary writes through stable append](ml-log/README.md).
+The [browser worker](pq/browser/README.md) signs randomized requests and
+replays them through native and Wasm verifiers. See the [combined results](../../research/crypto/experiments/2026-12-13-ml-direct/README.md)
+for the measured costs and limits.
+
 The [X-Wing cases](cases/src/xwing.rs) use public deterministic test inputs.
 Run `--sizes 32 --batches 100 --patterns valid --inputs distinct` with
 `--cases xwing.keygen,xwing.encapsulate,xwing.decapsulate,xwing.decapsulate.one-seed,xwing.decapsulate.one-key,xwing.decapsulate.prepared`.

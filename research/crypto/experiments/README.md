@@ -54,6 +54,11 @@ own notes rather than this table. Run output remains untracked.
 | [2026-12-13-pq-gkr5](2026-12-13-pq-gkr5/README.md) | Keccak reduction in the native leanVM prover |
 | [2026-12-13-pq-execution3](2026-12-13-pq-execution3/README.md) | Short field-power runs for protocol 7 guest openings |
 | [2026-12-13-pq-browser4](2026-12-13-pq-browser4/README.md) | ML-DSA-44 in desktop Chromium workers and a separate X-Wing protocol review |
+| [2026-12-13-ml-worker](2026-12-13-ml-worker/README.md) | Hedged ML-DSA-44 bursts in Chromium and replay through three pair verifiers |
+| [2026-12-13-ml-shake](2026-12-13-ml-shake/README.md) | Paired SHAKE in ML-DSA-44 verification |
+| [2026-12-13-ml-pair](2026-12-13-ml-pair/README.md) | ML-DSA-44 fresh pairs with paired challenge sampling and deferred reduction |
+| [2026-12-13-ml-log](2026-12-13-ml-log/README.md) | What survives an ML-DSA-44 log update |
+| [2026-12-13-ml-direct](2026-12-13-ml-direct/README.md) | Direct ML-DSA-44 on installed wasm32 and in browser workers |
 | [2026-10-31-private-proximity](2026-10-31-private-proximity/README.md) | Private 2D proximity evidence — 31 October 2026 |
 | [2026-10-31-private-los](2026-10-31-private-los/README.md) | Private LOS evidence index |
 | [2026-10-31-garbled-circuit](2026-10-31-garbled-circuit/README.md) | Garbled-circuit function foundation |
