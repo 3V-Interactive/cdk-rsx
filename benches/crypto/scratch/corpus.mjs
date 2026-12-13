@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+
+export const MiB = 1 << 20;
+export const page = 4096;
+export const region = 65536;
+export const sizes = [0, page, region, 4 * region, MiB, 8 * MiB];
+export const shapes = ['Dense', 'Sparse', 'Prefix', 'Reuse'];
+export const modes = ['Fresh', 'Dirty', 'Fill', 'Simd', 'Sdk'];
+export const controls = ['Empty', 'Leave', 'Restore', 'OneByte', 'Regions', 'Boundary', 'Seeded', 'Stable', 'Split'];
+export const initial = 0x811c9dc5;
+
+export function digest(bytes, state = initial) {
+  let i = 0;
+  for (; i + 4 <= bytes.length; i += 4) state = Math.imul(state ^ bytes.readUInt32LE(i), 0x01000193);
+  for (; i < bytes.length; i++) state = Math.imul(state ^ bytes[i], 0x01000193);
+  return state >>> 0;
+}
+
+export function changedPages(before, after) {
+  assert.equal(before.length, after.length);
+  const pages = [];
+  for (let i = 0; i < before.length; i += page) {
+    if (!before.subarray(i, i + page).equals(after.subarray(i, i + page))) pages.push(i / page);
+  }
+  return pages;
+}
+
+// Independent committed image. Only the bytes that should survive are set.
+export function controlImage(operation, seed) {
+  const bytes = Buffer.alloc(MiB);
+  switch (operation) {
+    case 'Leave': bytes.fill(seed); break;
+    case 'Seeded': bytes.fill(0xa5, 0, page); break;
+    case 'OneByte': bytes[0] = seed; break;
+    case 'Regions':
+      for (let i = 0; i < MiB; i += region) bytes[i] = seed;
+      break;
+    case 'Boundary': bytes[page - 1] = bytes[page] = seed; break;
+    case 'Empty': case 'Restore': case 'ClearOnly': case 'Stable': break;
+    default: throw new Error('Unrecognized control ' + operation);
+  }
+  return bytes;
+}
+
+export function controlReport(operation, seed, before) {
+  const empty = operation === 'Empty', clearOnly = operation === 'ClearOnly';
+  const keep = {Leave: MiB, OneByte: 1, Regions: 16, Boundary: 2};
+  return {borrowed: MiB, written: empty || clearOnly ? 0 : MiB,
+    cleared: empty ? 0 : MiB - (keep[operation] ?? 0), passes: empty ? 0 : 1,
+    digest: empty ? initial : digest(clearOnly ? before : Buffer.alloc(MiB, seed))};
+}
+
+export function sampleReport({shape, cap, seed, mode}) {
+  assert.ok(modes.includes(mode) && shapes.includes(shape) && sizes.includes(cap));
+  const borrowed = shape === 'Prefix' ? Math.min(cap, page - 3) : cap;
+  const passes = shape === 'Reuse' ? 4 : 1;
+  const sparse = shape === 'Sparse';
+  const written = sparse ? Math.ceil(borrowed / (4 * region)) * 64 : passes * borrowed;
+  const cleared = ['Fresh', 'Dirty'].includes(mode) ? 0 : borrowed;
+  let hash = initial;
+  for (let i = 0; i < passes; i++) hash = digest(Buffer.alloc(written / passes, seed + i), hash);
+  return {borrowed, written, cleared, passes, digest: hash};
+}
+
+export function sampleImage({shape, mode, seed}, {borrowed, passes, written}) {
+  assert.notEqual(mode, 'Fresh');
+  const bytes = Buffer.alloc(borrowed);
+  if (mode === 'Dirty') {
+    if (shape === 'Sparse') {
+      for (let i = 257; i < borrowed; i += 4 * region) bytes.fill(seed, i, i + 64);
+    } else bytes.fill(seed + passes - 1);
+  }
+  return {digest: digest(bytes), nonzero: mode === 'Dirty' ? written / passes : 0};
+}
+
+export function historyImage(count, seed, written) {
+  const bytes = Buffer.alloc(page, count & 255);
+  bytes.writeBigUInt64LE(BigInt(count));
+  bytes.fill(0, 8, 40);
+  bytes.fill(seed, 8, 8 + Math.min(32, written));
+  return bytes;
+}
