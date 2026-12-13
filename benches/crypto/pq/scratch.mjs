@@ -10,11 +10,13 @@ import {createSession, inspectCanister, json} from '../../minima-graph/measureme
 import {encodeWireArgs, decodeWireResponse} from '../../../tests/pocketic/wire-client.mjs';
 import {loadPqArtifact, sha} from '../artifacts.mjs';
 import {traceDeltaCall} from '../delta-capture.mjs';
-import {execution, committedDelta, profile} from '../profile.mjs';
+import {execution, committedDelta, profile, symbolize} from '../profile.mjs';
 import {schemes, validateCorpus, width} from './corpus.mjs';
 import {challenge} from './run.mjs';
 
 const modes = ['ordinary', 'verifier', 'reuse', 'clean', 'input'];
+const wireModes = [...modes, 'prepare', 'stream'];
+const mlPopulations = ['distinct', 'one-key', 'interleaved', 'mixed', 'two', 'three'];
 const typed = 'fresh_verify_pq';
 const regions = ranges => ranges.reduce((n, [a, b]) => n + Number(b) - Number(a), 0);
 const write = (file, value) => writeFile(file, JSON.stringify(value, json, 2) + '\n', {flag: 'wx'});
@@ -53,6 +55,45 @@ export function windows(scheme, batches, rounds, population, pattern) {
   });
 }
 
+// Three non-overlapping windows per cell. At N84 every group has exactly
+// two or three members. At N85 an unpaired singleton exercises the tail.
+export function mlGroups(rounds) {
+  const plan = [];
+  for (const population of mlPopulations) {
+    const sizes = ['two', 'three'].includes(population) ? [84] : [85, 32];
+    for (const count of sizes) {
+      for (let sample = 0; sample <= rounds; sample++) {
+        plan.push({count, population, pattern: 'valid', sample,
+          phase: sample ? 'sustained' : plan.length ? 'transition' : 'cold'});
+      }
+    }
+  }
+  for (const pattern of ['mixed', 'early', 'invalid']) {
+    for (const population of ['distinct', 'mixed']) {
+      plan.push({count: 85, population, pattern, sample: 1, phase: 'negative'});
+    }
+  }
+  plan.push({count: 0, population: 'distinct', pattern: 'valid', sample: 0, phase: 'truncated'});
+  plan.push({count: 85, population: 'distinct', pattern: 'valid', sample: 2, phase: 'recovery'});
+  return plan;
+}
+
+export function checkGroups(scheme, source, population) {
+  assert.equal(scheme.id, 0);
+  assert.equal(source.length, 500 * width(scheme));
+  const period = {distinct: 500, 'one-key': 1, interleaved: 13, two: 42, three: 28}[population];
+  assert.ok(period || population === 'mixed');
+  const keys = new Map();
+  for (let i = 0; i < 500; i++) {
+    const start = i * width(scheme);
+    const key = source.toString('hex', start, start + scheme.pk);
+    const group = period ? i % period : i % 3 ? i : 0;
+    if (!keys.has(group)) keys.set(group, key);
+    assert.equal(keys.get(group), key, 'unexpected group at index ' + i);
+  }
+  assert.equal(new Set(keys.values()).size, keys.size, 'unexpected key reuse');
+}
+
 export function prepare(scheme, corpora, spec, step, rotateBy = 17) {
   const {count, population, pattern} = spec;
   const stride = width(scheme);
@@ -74,7 +115,7 @@ export function prepare(scheme, corpora, spec, step, rotateBy = 17) {
 async function replay(ctx, name, history, mode, trace) {
   const {artifact, session, out, transport, bits, corpora, rounds} = ctx;
   const {pic} = session, {iface} = artifact;
-  const scheme = schemes.get(name), index = modes.indexOf(mode);
+  const scheme = schemes.get(name), index = wireModes.indexOf(mode);
   const method = index < 2 ? typed : 'scoped_verify_pq';
   const canisterId = await pic.createCanister({cycles: 10_000_000_000_000_000n});
   await pic.installCode({canisterId, wasm: transport, arg: artifact.init});
@@ -85,13 +126,13 @@ async function replay(ctx, name, history, mode, trace) {
   await call('updateCall', 'configure_scratch', [index, scheme.id, history]);
   const retained = Buffer.alloc(4096);
   let count = 0, prior;
-  const steps = ctx.batches
+  const steps = ctx.mlGroups ? mlGroups(rounds).slice(0, trace === 'profile' ? 2 : undefined) : ctx.batches
     ? windows(scheme, ctx.batches, rounds, ctx.population, ctx.pattern)
     : schedule(scheme.id, trace === 'measure' ? rounds : trace === 'plain' ? Math.min(5, rounds) : 1,
       trace !== 'measure' || ctx.compact);
   const backend = scheme.id === 3 ? 'x2' : 'paired';
   for (const [step, spec] of steps.entries()) {
-    const rotation = ctx.batches ? spec.sample : step;
+    const rotation = ctx.mlGroups ? spec.sample % 3 : ctx.batches ? spec.sample : step;
     const {bytes, verdicts, keys} = prepare(scheme, corpora, spec, rotation, ctx.rotateBy);
     const arg = encodeWireArgs(iface, typed, [scheme.id, scheme.backends.indexOf(backend), bytes]);
     const digest = sha(arg);
@@ -125,7 +166,11 @@ async function replay(ctx, name, history, mode, trace) {
         stableDirty: regions(turn.stable_dirty_pages), heapSize: Number(turn.wasm_memory_size),
         stableSize: Number(turn.stable_memory_size), accounting: turn.executionAccounting,
         traceSha256: measured.metadata.rawSha256, hostMillis: measured.hostMillis});
-      if (detailed) row.profile = profile(measured);
+      if (detailed) {
+        row.profile = profile(measured);
+        if (ctx.mlGroups) row.source = await symbolize(artifact, measured.tracePath,
+          join(out, label + '-source.json'), 'auto');
+      }
       raw = measured.value;
     }
     const result = decodeWireResponse(iface, typed, raw);
@@ -141,7 +186,7 @@ async function replay(ctx, name, history, mode, trace) {
     const stats = decodeWireResponse(iface, 'scratch_stats', await call('queryCall', 'scratch_stats', []));
     assert.deepEqual(Buffer.from(stats.history), retained, 'Unexpected retained history');
     const size = scheme.id === 0 ? 28736 : scheme.id === 1 ? 648 : 0;
-    const granted = (index >= 2 ? arg.length : 0) + (index > 0 && index < 4 ? size : 0);
+    const granted = (index >= 2 ? arg.length : 0) + (index > 0 && index !== 4 ? size : 0);
     assert.equal(Number(stats.granted), granted);
     assert.equal(Number(stats.cleared), index === 2 ? 0 : granted);
     Object.assign(row, {body: Number(result.body_instructions), checked: result.checked, preparedKeys: keys,
@@ -162,16 +207,20 @@ async function main(argv) {
   const {values: opt} = parseArgs({args: argv, options: {artifact: string, out: string, bits: string,
     corpora: string, 'pocket-ic': string, rounds: string, compact: flag, profiles: flag, plain: flag,
     scheme: string, modes: string, history: string, 'rotate-by': string, batches: string,
-    population: string, pattern: string}});
+    population: string, pattern: string, 'ml-groups': flag}});
   const out = resolve(opt.out), bits = Number(opt.bits), rounds = Number(opt.rounds ?? 32);
   assert.ok(Number.isSafeInteger(rounds) && rounds >= 1);
-  const rotateBy = Number(opt['rotate-by'] ?? 17);
+  const groups = opt['ml-groups'];
+  if (groups) assert.ok(opt.scheme === 'ml-dsa-44' && !opt.compact && !opt.batches && opt.history === 'off',
+    'use --ml-groups with --scheme ml-dsa-44 --history off and no compact/batches');
+  const rotateBy = groups ? 85 : Number(opt['rotate-by'] ?? 17);
   assert.ok(Number.isInteger(rotateBy) && rotateBy > 0 && rotateBy <= 500);
   const batches = opt.batches?.split(',').map(Number);
   assert.ok(!opt['rotate-by'] || opt.compact || batches, 'custom rotation requires --compact or --batches');
   assert.ok(batches || !(opt.population || opt.pattern), 'population and pattern require --batches');
   if (batches) assert.ok(opt.scheme && !opt.compact && !opt.profiles, 'use --batches with one scheme and no compact/profile');
-  const available = opt.scheme === 'lean-xmss' ? ['ordinary', 'reuse', 'clean'] : modes;
+  const available = groups ? ['clean', 'prepare', 'stream']
+    : opt.scheme === 'lean-xmss' ? ['ordinary', 'reuse', 'clean'] : modes;
   const selected = opt.modes?.split(',') ?? available;
   assert.ok(selected.every(m => available.includes(m)) && new Set(selected).size === selected.length);
   const names = opt.scheme ? [opt.scheme] : ['ml-dsa-44', 'lean-sphincs'];
@@ -186,26 +235,30 @@ async function main(argv) {
   const historyModes = opt.history ? [opt.history === 'on'] : [false, true];
   await mkdir(out);
   const artifact = await loadPqArtifact(opt.artifact, bits, true);
-  const transport = gzipSync(artifact.wasm), transportHash = sha(transport);
+  // The source symbolizer checks the installed uncompressed module hash.
+  const transport = groups ? artifact.wasm : gzipSync(artifact.wasm), transportHash = sha(transport);
   const sources = {};
   for (const file of ['scratch.mjs','run.mjs','corpus.mjs','../profile.mjs','../delta-capture.mjs','../artifacts.mjs',
-    '../../minima-graph/measurement.mjs','../../minima/measurement.mjs','../../../tests/pocketic/wire-client.mjs']) {
+    '../../minima-graph/measurement.mjs','../../minima/measurement.mjs','../../../tests/pocketic/wire-client.mjs',
+    ...(groups ? ['mldsa4/groups.py', 'mldsa4/inputs.py'] : [])]) {
     sources[file] = sha(await readFile(new URL(file, import.meta.url)));
   }
   await write(join(out, 'inputs.json'), {argv, node: process.version, sources, artifact: artifact.receipt, transportHash});
   const session = await createSession({outputDir: out, binaryPath: resolve(opt['pocket-ic']), deltaProfiler: true});
   const ctx = {session, artifact, transport, transportHash, out, rounds, bits, rotateBy, batches, population, pattern, compact: opt.compact,
-    references: new Map(), completed: 0};
+    mlGroups: groups, references: new Map(), completed: 0};
   try {
     for (const name of names) {
       const scheme = schemes.get(name), hashes = {};
       ctx.corpora = {};
-      const populations = batches ? [population] : scheme.id === 3 || opt.compact
+      const populations = groups ? mlPopulations : batches ? [population] : scheme.id === 3 || opt.compact
         ? ['distinct'] : ['distinct', 'mixed', 'one-key'];
       for (const population of populations) {
         const path = join(opt.corpora, ['ml-', 'lean-', null, 'xmss-'][scheme.id] + population);
         const records = await readFile(path);
-        hashes[population] = {...validateCorpus(scheme, records, population, disjointWindows), sha256: sha(records)};
+        if (groups) checkGroups(scheme, records, population);
+        const type = groups && !['distinct', 'one-key'].includes(population) ? 'mixed' : population;
+        hashes[population] = {...validateCorpus(scheme, records, type, disjointWindows), sha256: sha(records)};
         ctx.corpora[population] = records;
       }
       await write(join(out, name + '.json'), hashes);

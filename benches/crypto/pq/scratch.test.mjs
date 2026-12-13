@@ -1,7 +1,32 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {generate, schemes, validateCorpus, width} from './corpus.mjs';
-import {prepare, schedule, windows} from './scratch.mjs';
+import {checkGroups, mlGroups, prepare, schedule, windows} from './scratch.mjs';
+
+test('ML group policy comparisons rotate whole claims and enforce the expected key layout', () => {
+  const scheme = schemes.get('ml-dsa-44');
+  const plan = mlGroups(12);
+  assert.equal(plan.filter(s => s.phase === 'sustained').length, 120);
+  assert.deepEqual(plan.slice(-2).map(s => s.count), [0, 85]);
+  for (const [population, period] of Object.entries({distinct: 500, 'one-key': 1,
+    interleaved: 13, two: 42, three: 28, mixed: 0})) {
+    const bytes = Buffer.alloc(500 * width(scheme));
+    for (let i = 0; i < 500; i++) {
+      bytes.writeUInt16LE(period ? i % period : i % 3 ? i : 0, i * width(scheme));
+      bytes.writeUInt16LE(i, i * width(scheme) + scheme.pk);
+    }
+    checkGroups(scheme, bytes, population);
+    const cells = plan.filter(s => s.phase === 'sustained' && s.population === population);
+    for (const cell of cells) {
+      const {bytes: packet, keys} = prepare(scheme, {[population]: bytes}, cell, cell.sample % 3, 85);
+      assert.equal(packet.readUInt16LE(scheme.pk), (cell.sample % 3) * 85);
+      if (period) assert.equal(keys, Math.min(period, cell.count));
+      else assert.ok(keys > 13 && keys < cell.count);
+    }
+    bytes.writeUInt16LE(65535, 3 * width(scheme));
+    if (period !== 500) assert.throws(() => checkGroups(scheme, bytes, population));
+  }
+});
 
 test('rotations preserve complete records, reuse counts and mixed ordering', () => {
   const scheme = schemes.get('ml-dsa-44');
