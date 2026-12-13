@@ -116,3 +116,63 @@ Invalid tags, counts outside 1–500 and incomplete frames terminate the
 worker. EOF between frames shuts it down cleanly. An internal prover or
 verifier failure can terminate the process. Discard any partial reply.
 The stream is local process I/O. It is separate from the IC's Wire interface.
+
+## Run a fixed-arrival pool
+
+Build the fast worker above and generate the 500-row distinct
+[corpora](../README.md#reproduce-from-the-repository-root) as
+`$D/xmss.bin` and `$D/distinct`. Use a Linux host with glibc, cgroup v2,
+a systemd user manager and Python 3.11+. Clear allocator overrides. Pin
+one logical CPU per physical core. Adjust these masks to your topology.
+Run the trials serially on an otherwise idle machine.
+
+```bash
+python3 -B -m unittest discover -s "$B/tuning"
+for cores in 8 16 32; do
+  for suite in xmss xmss-repeat; do
+    taskset -c "0-$((cores-1))" bash "$B/tuning/pool-matrix.sh" \
+      "$F" "$G" "$D/xmss.bin" "$D/$suite-$cores" "$suite"
+  done
+done
+taskset -c 0-7 bash "$B/tuning/pool-matrix.sh" \
+  "$F" "$G" "$D/distinct" "$D/sphincs-8" sphincs
+python3 -B "$B/tuning/compare_pool.py" "$D"/{xmss,xmss-repeat}-{8,16,32} \
+  "$D/sphincs-8" >"$D/pool.csv"
+```
+
+The [matrix](../tuning/pool-matrix.sh) rotates three policies. Each trial
+starts a fresh fast pool inside a new 10 GiB memory cgroup, including the
+driver. `default` uses normal glibc, `retain` selects `--retain-heap` in
+each child and `compact` uses normal glibc with `--low-memory`. One process
+owns each group of eight cores. Only the worker pool proves. The client
+shares that CPU allocation.
+
+The [driver](../tuning/pool.py) fixes every arrival before the first job.
+After all guests are ready, it offers one job every `--period-ms` divided by
+the process count. `--jobs` (1–128) scales by that count. A burst schedules
+that many groups of 32, one group of 500 per process, then the same number
+of small jobs. The next available worker receives the oldest queued job.
+Each 32- or 100-row request selects one of three disjoint windows using
+the job index modulo three. The 500-row requests use the full corpus.
+Every request creates a fresh proof. No work is skipped when the pool falls
+behind. Queuing and out-of-order buffering are bounded by the finite plan.
+
+Queue time starts at the scheduled arrival and ends when the client thread
+begins the request. Service includes local transport, all checks and the
+first proof on each cold process. Hold time covers waiting for earlier
+replies and consuming the complete input, claims and proof in an ordered
+SHA-256 sink. The JSON includes every phase, counts at the end of the
+arrival window and after drain, child CPU time and minor faults. The
+[comparison](../tuning/compare_pool.py) rejects partial trials, mismatched
+schedules, changed bytes and missing policies. It reports nearest-rank
+percentiles and signatures per second over the longer of the offer window
+and the time to last ordered delivery. Signing, networking and IC calls
+are outside this experiment.
+
+The driver samples summed child RSS about every 10 ms during work and
+again 200 ms after drain. A sample can miss brief peaks and shared pages
+can appear in more than one process. The kernel's cgroup peak includes
+setup, the driver and other charged memory. At the end of that idle interval
+the driver closes all worker pipes, waits for clean exits and records
+remaining cgroup memory. This releases even retained heaps. The next trial
+pays cold setup again.

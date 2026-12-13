@@ -10,7 +10,7 @@ scheme=xmss
 policies=(default retain compact)
 case "$suite" in
   xmss) cells=('32 8 400' '100 8 800' '32 24 100' '100 32 200' 'burst 6 220') ;;
-  xmss-repeat) cells=('100 32 200'); policies=(compact retain default) ;;
+  xmss-repeat) cells=('100 32 200' '32 24 100'); policies=(compact retain default) ;;
   sphincs) scheme=sphincs; cells=('burst 3 900') ;;
   *) echo 'expected xmss, xmss-repeat or sphincs' >&2; exit 1 ;;
 esac
