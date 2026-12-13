@@ -33,6 +33,51 @@ mod differential {
     }
 
     #[test]
+    fn runs_with_gaps_and_omitted_weights_match_the_original() {
+        // Build the operands with the original field implementation. The
+        // first run wraps across x^64 and uses every gap from 1 to 16. The
+        // gap of 17 starts a new run. Shuffle to break encounter order.
+        let n = 1 << 15;
+        let mut words = vec![0u64; n << BUS_BITS];
+        words[3 * n..4 * n].fill(1 << OP_XOR);
+        let mut word = verifier::K(u64::MAX);
+        for i in 0..n {
+            let gap = 1 + i % 17;
+            word = word * verifier::K(1 << gap);
+            let pos = (i * 919) % n;
+            words[4 * n + pos] = word.0;
+            // Sparse block, then a dense one whose most frequent word
+            // sits in the middle of a run of consecutive powers of x.
+            words[5 * n + pos] = if i % 5 == 0 { 0 } else { word.0 };
+            words[6 * n + pos] = if i % 3 == 0 { 1 << (i % 64) } else { 1 << 28 };
+        }
+        let original = verifier::Bytecode::new(&words).unwrap();
+        let grouped = Bytecode::new(&words).unwrap();
+        let mut dirty = vec![u64::MAX; Opening::BYTES / 8];
+        let mut table = Opening::from_bytes(bytemuck::cast_slice_mut(&mut dirty)).unwrap();
+        let mut point: Vec<_> = (0..words.len().ilog2())
+            .map(|i| E::new(u64::MAX << i, u64::MAX >> i))
+            .collect();
+        for index in [None, Some(6 * n + 919), Some(4 * n), Some(5 * n)] {
+            if let Some(index) = index {
+                for (i, r) in point.iter_mut().enumerate() {
+                    *r = E::new(((index >> i) & 1) as u64, 0);
+                }
+            }
+            let reference: Vec<_> = point.iter().map(|x| verifier::E::new(x.c0, x.c1)).collect();
+            let expected = original.evaluate(&reference).unwrap().to_bytes();
+            assert_eq!(grouped.evaluate(&point).unwrap().to_bytes(), expected);
+            assert_eq!(
+                grouped
+                    .evaluate_with(&point, Some(&mut table))
+                    .unwrap()
+                    .to_bytes(),
+                expected
+            );
+        }
+    }
+
+    #[test]
     fn grouped_evaluation_matches_original_on_full_and_sparse_blocks() {
         let n = 1 << 15;
         let mut words = vec![0u64; n << BUS_BITS];
