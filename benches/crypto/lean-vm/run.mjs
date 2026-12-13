@@ -8,28 +8,38 @@ import {appendFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {localTools} from '../gc-artifacts.mjs';
-import {execution, profile as checkedProfile} from '../profile.mjs';
-import {createSession, inspectCanister, json, Principal, traceCall} from '../../minima-graph/measurement.mjs';
+import {committedDelta, execution, profile as checkedProfile} from '../profile.mjs';
+import {traceDeltaCall} from '../delta-capture.mjs';
+import {createSession, inspectCanister, json, Principal} from '../../minima-graph/measurement.mjs';
 
 const {values: opts} = parseArgs({options: {
   artifact: {type: 'string'}, fixtures: {type: 'string'}, corpus: {type: 'string'},
   out: {type: 'string'}, 'pocket-ic': {type: 'string'}, batches: {type: 'string', default: '1,8,16,32,64,85,100'},
   scheme: {type: 'string', default: 'sphincs'}, 'profile-prepare': {type: 'boolean'},
   diagnostics: {type: 'boolean'}, profile: {type: 'boolean'}, 'cold-prover': {type: 'string'},
+  mode: {type: 'string', default: 'baseline'}, history: {type: 'boolean', default: false},
+  variant: {type: 'string', multiple: true, default: []}, rounds: {type: 'string', default: '1'},
+  delta: {type: 'boolean', default: false}, ordinary: {type: 'boolean', default: false},
 }});
 for (const name of ['artifact', 'fixtures', 'corpus', 'out', 'pocket-ic']) assert.ok(opts[name], 'Missing --' + name);
 const batches = opts.batches.split(',').map(Number);
+const mode = ['baseline', 'allocate', 'reuse', 'clean'].indexOf(opts.mode);
+assert.ok(mode >= 0, 'Unknown opening mode');
+const rounds = Number(opts.rounds);
+assert.ok(Number.isSafeInteger(rounds) && rounds >= 1);
+if (rounds > 1) assert.ok(opts.variant.length, 'Changing inputs require --variant');
+if (opts.ordinary) assert.ok(!opts.profile && !opts['profile-prepare'], 'Cannot profile an ordinary call');
 const pages = ranges => ranges.reduce((sum, [from, to]) => sum + BigInt(to) - BigInt(from), 0n);
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const corpus = await readFile(opts.corpus);
 assert.ok(['xmss', 'sphincs'].includes(opts.scheme));
 const xmss = opts.scheme === 'xmss';
 const recordBytes = xmss ? 1966 : 5718;
-assert.ok(corpus.length % recordBytes === 0 && corpus.length <= recordBytes * 500);
 assert.equal(new Set(batches).size, batches.length);
-function expected(n, asXmss = xmss) {
-  assert.ok(Number.isInteger(n) && n > 0 && n * recordBytes <= corpus.length);
-  const claims = Array.from({length: n}, (_, i) => corpus.subarray(i * recordBytes, i * recordBytes + 72)).sort(Buffer.compare);
+function expected(n, asXmss = xmss, raw = corpus) {
+  assert.ok(raw.length % recordBytes === 0 && raw.length <= recordBytes * 500);
+  assert.ok(Number.isInteger(n) && n > 0 && n * recordBytes <= raw.length);
+  const claims = Array.from({length: n}, (_, i) => raw.subarray(i * recordBytes, i * recordBytes + 72)).sort(Buffer.compare);
   for (let i = 1; i < n; i++) assert.ok(Buffer.compare(claims[i-1], claims[i]) < 0);
   const count = Buffer.alloc(8);
   count.writeBigUInt64LE(BigInt(n));
@@ -37,59 +47,88 @@ function expected(n, asXmss = xmss) {
   return Buffer.concat(asXmss ? [...nonempty, empty, Buffer.alloc(1)] : [empty, ...nonempty, Buffer.alloc(1)]);
 }
 const guest = await readFile(join(opts.fixtures, 'guest.deflate'));
-const inputs = await Promise.all(batches.map(async n => {
-  const dir = join(opts.fixtures, String(n)), claims = expected(n);
-  assert.deepEqual(await readFile(join(dir, 'expected.bin')), claims);
-  return {n, claims, proof: await readFile(join(dir, 'proof.bin'))};
-}));
+const variants = [{dir: opts.fixtures, raw: corpus}];
+for (const dir of opts.variant) {
+  assert.deepEqual(await readFile(join(dir, 'guest.deflate')), guest);
+  variants.push({dir, raw: await readFile(join(dir, 'corpus.bin'))});
+}
+const inputs = [];
+for (const n of batches) {
+  const seenClaims = new Set(), seenProofs = new Set();
+  for (const [variant, {dir, raw}] of variants.entries()) {
+    const path = join(dir, String(n)), claims = expected(n, xmss, raw);
+    assert.deepEqual(await readFile(join(path, 'expected.bin')), claims);
+    const proof = await readFile(join(path, 'proof.bin'));
+    assert.ok(!seenClaims.has(sha(claims)) && !seenProofs.has(sha(proof)), 'Repeated claims or proof');
+    seenClaims.add(sha(claims));
+    seenProofs.add(sha(proof));
+    inputs.push({n, variant, claims, proof, rawSha256: sha(raw.subarray(0, recordBytes * n))});
+  }
+}
 
 const out = resolve(opts.out);
 await mkdir(out);
 const {loadArtifact, artifactPath, encodeWireArgs, decodeWireResponse} = await localTools(out, opts.artifact);
 const artifact = await loadArtifact(artifactPath, 'lean-vm-bench', iface => {
-  for (const name of ['prepare', 'verify', 'noop']) assert.equal(iface.methods.find(m => m.name === name)?.mode, 'update');
+  for (const name of ['prepare', 'configure', 'verify', 'noop']) assert.equal(iface.methods.find(m => m.name === name)?.mode, 'update');
+  assert.equal(iface.methods.find(m => m.name === 'history')?.mode, 'query');
 });
 const manifest = JSON.parse(await readFile(artifact.receipt.manifestPath));
 assert.equal(manifest.canonicalBuild.runtime, 'typed-root');
 await writeFile(join(out, 'inputs.json'), JSON.stringify({
   options: opts, host: {node: process.versions.node, bun: process.versions.bun}, artifact: artifact.receipt, target: manifest.canonicalBuild.target,
   wasmBytes: artifact.wasm.length, guest: sha(guest), corpus: sha(corpus),
-  inputs: inputs.map(({n, claims, proof}) => ({
-    n, rawBytes: recordBytes * n, rawSha256: sha(corpus.subarray(0, recordBytes * n)),
+  corpora: variants.map(({raw}) => sha(raw)),
+  inputs: inputs.map(({n, variant, claims, proof, rawSha256}) => ({
+    n, variant, rawBytes: recordBytes * n, rawSha256,
     claims: sha(claims), claimBytes: claims.length, proof: sha(proof), proofBytes: proof.length,
   })),
 }, null, 2), {flag: 'wx'});
 
-const session = await createSession({outputDir: out, binaryPath: resolve(opts['pocket-ic'])});
+const session = await createSession({outputDir: out, binaryPath: resolve(opts['pocket-ic']), deltaProfiler: opts.delta});
 try {
   const {pic} = session, sender = Principal.anonymous();
   const canisterId = await pic.createCanister({cycles: 10_000_000_000_000_000n});
   await pic.installCode({canisterId, wasm: artifact.wasm, arg: artifact.init});
   const installed = await inspectCanister(session, canisterId, {label: 'installed'});
   assert.equal(Buffer.from(installed.status.module_hash[0]).toString('hex'), artifact.receipt.wasmSha256);
-  async function capture(label, method, args, status, profile = false) {
+  const page = Buffer.alloc(opts.history ? 4096 : 0);
+  let writes = 0;
+  async function capture(label, method, args, status, profile = false, sample = {}) {
     const arg = encodeWireArgs(artifact.iface, method, args);
     const invoke = () => pic.updateCall({canisterId, sender, method, arg});
-    const result = await traceCall(session, {canisterId, label, invoke, profile, expectedCalls: 1});
-    const e = execution(result, method);
+    const start = performance.now();
+    const result = opts.ordinary ? {value: await invoke(), hostMillis: performance.now() - start}
+      : await traceDeltaCall(session, {canisterId, label, invoke, profile, expectedCalls: 1});
+    const e = opts.ordinary ? null : execution(result, method);
     const report = decodeWireResponse(artifact.iface, method, result.value);
-    const complete = e.attempt.memory_details_available && !e.detail_truncated;
+    const complete = !!e && e.attempt.memory_details_available && !e.detail_truncated;
     const detail = profile ? checkedProfile(result) : null;
     const row = {
-      label, method, report, instructions: e.instructions, pageInstructions: e.page_access_instructions,
-      accounting: e.executionAccounting, complete, accessedHeap: complete ? pages(e.accessed_pages) : null,
+      label, method, ...sample, report, instructions: e?.instructions ?? null, pageInstructions: e?.page_access_instructions ?? null,
+      delta: e && committedDelta(result, e), systemProfile: result.systemProfilePath ?? null,
+      accounting: e?.executionAccounting ?? null, complete, accessedHeap: complete ? pages(e.accessed_pages) : null,
       dirtyHeap: complete && e.dirty_pages_tracked ? pages(e.dirty_pages) : null,
       dirtyStable: complete && e.stable_pages_tracked ? pages(e.stable_dirty_pages) : null,
       requestBytes: arg.length, replyBytes: result.value.length, requestSha256: sha(arg),
-      cycleDebit: result.metadata.cycleDebit, hostMillis: result.hostMillis, trace: result.tracePath,
-      pageBytes: result.trace.wasm_page_size,
+      cycleDebit: result.metadata?.cycleDebit ?? null, hostMillis: result.hostMillis, trace: result.tracePath ?? null,
+      pageBytes: result.trace?.wasm_page_size ?? null,
       profile: detail && {ledger: detail.ledger, truncated: detail.truncated,
         pageDetailsTruncated: detail.pageDetailsTruncated, stackDetailsTruncated: detail.stackDetailsTruncated,
         moduleOriginMapTruncated: detail.moduleOriginMapTruncated},
     };
     await appendFile(join(out, 'rows.jsonl'), JSON.stringify(row, json) + '\n');
-    console.log(label, report?.status, e.instructions, String(row.dirtyHeap), row.requestBytes);
+    console.log(label, report?.status, row.instructions, row.delta?.bytes, row.requestBytes);
     assert.equal(report?.status, status, label);
+    if (method === 'verify' && status !== 'not prepared') {
+      assert.equal(report.borrowed_bytes, mode === 0 ? 0 : 524288);
+      assert.equal(report.cleared_bytes, opts.mode === 'clean' ? 524288 : 0);
+      if (opts.history) {
+        page.fill(++writes & 255);
+        page.writeBigUInt64LE(BigInt(writes));
+        args[0].copy(page, 8, 0, 32);
+      }
+    }
   }
   await capture('noop', 'noop', [], undefined);
   if (opts.diagnostics) {
@@ -99,8 +138,14 @@ try {
     await capture('unprepared', 'verify', [inputs[0].claims, inputs[0].proof], 'not prepared');
   }
   await capture('prepare', 'prepare', [guest], 'ok', opts['profile-prepare']);
-  for (const {n, claims, proof} of inputs) {
-    await capture('valid-' + n, 'verify', [claims, proof], 'ok');
+  await capture('configure', 'configure', [mode, opts.history], 'ok');
+  for (const n of batches) {
+    const cohort = inputs.filter(input => input.n === n);
+    for (let sample = 0; sample < rounds * cohort.length; sample++) {
+      const {claims, proof, variant} = cohort[sample % cohort.length];
+      const label = 'valid-' + n + (cohort.length === 1 ? '' : '-' + sample);
+      await capture(label, 'verify', [claims, proof], 'ok', false, {n, sample, variant});
+    }
   }
   if (opts['cold-prover']) {
     // Measure a real, independent process through successful IC verification.
@@ -147,6 +192,10 @@ try {
     const recursive = await readFile(join(opts.fixtures, 'recursive.bin'));
     await capture('recursive', 'verify', [expected(2), recursive], 'ok');
   }
+  const arg = encodeWireArgs(artifact.iface, 'history', []);
+  const result = await pic.queryCall({canisterId, sender, method: 'history', arg});
+  assert.deepEqual(Buffer.from(decodeWireResponse(artifact.iface, 'history', result)), page);
+  await writeFile(join(out, 'history.json'), JSON.stringify({writes, bytes: page.length, sha256: sha(page)}), {flag: 'wx'});
   await inspectCanister(session, canisterId, {label: 'final'});
 } finally {
   await session.shutdown();

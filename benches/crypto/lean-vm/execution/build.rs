@@ -1,4 +1,4 @@
-//! Compile the pinned verifier with two local substitutions. Keep the original
+//! Compile the pinned verifier with local substitutions. Keep the original
 //! crate intact as the prover's verifier and as a separate test oracle.
 use sha3::{Digest, Sha3_256};
 use std::{env, fs, path::PathBuf, process::Command};
@@ -76,7 +76,26 @@ fn main() {
         match name.as_str() {
             // include! cannot contain inner doc comments or crate attributes.
             // Our crate root retains the original forbid(unsafe_code).
-            "src/lib.rs" => data = data.split_off(data.find("mod bus;").unwrap()),
+            "src/lib.rs" => {
+                data = data.split_off(data.find("mod bus;").unwrap());
+                // Thread an optional loan to the existing checked opening.
+                // Preserve both upstream entry points and their checked flags.
+                for (from, to) in [
+                    (
+                        "proof: &[u8], checked: bool)",
+                        "proof: &[u8], checked: bool, scratch: Option<&mut Opening<'_>>)",
+                    ),
+                    ("proof, true)", "proof, true, None)"),
+                    ("proof, false)", "proof, false, None)"),
+                    (
+                        "layout.bytecode.evaluate(&bus.bytecode_point)?",
+                        "layout.bytecode.evaluate_with(&bus.bytecode_point, scratch)?",
+                    ),
+                ] {
+                    assert_eq!(data.matches(from).count(), 1);
+                    data = data.replace(from, to);
+                }
+            }
             "src/hash.rs" => {
                 let permutation =
                     data.find("pub fn keccak_f(").unwrap()..data.find("fn xor_block(").unwrap();

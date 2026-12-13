@@ -1,13 +1,40 @@
-//! Fresh-install benchmark. Only the authenticated program survives a call.
+//! Fresh-install benchmark. Program, workspace and history have separate owners.
 mod root;
 use cdk_rsx::wire::bytes::ByteBuf;
-use cdk_rsx_store::Scope;
-use lean_vm_verifier::{Error, Verifier};
+use cdk_rsx_platform::scratch::Workspace;
+use cdk_rsx_store::{Access, Scope};
+use lean_vm_verifier::{Error, Opening, Verifier};
 use std::cell::RefCell;
 
 #[cdk_rsx::service(view = View)]
 pub(crate) struct Bench {
     program: RefCell<Option<Verifier>>,
+    experiment: RefCell<Option<Experiment>>,
+}
+
+enum Mode {
+    Baseline,
+    Allocate,
+    Reuse(Vec<u64>),
+    Clean(Workspace),
+}
+
+struct Experiment {
+    mode: Mode,
+    history: Option<Box<History>>,
+}
+
+#[repr(align(4096))]
+struct History([u8; 4096]);
+
+impl History {
+    fn record(&mut self, claims: &[u8]) {
+        let count = u64::from_le_bytes(self.0[..8].try_into().unwrap()) + 1;
+        self.0.fill(count as u8);
+        self.0[..8].copy_from_slice(&count.to_le_bytes());
+        let len = claims.len().min(32);
+        self.0[8..8 + len].copy_from_slice(&claims[..len]);
+    }
 }
 
 #[cdk_rsx::dto]
@@ -15,6 +42,10 @@ pub struct Report {
     pub status: String,
     pub body_instructions: u64,
     pub heap_pages: u64,
+    pub runtime_pages: u64,
+    pub borrowed_bytes: u32,
+    pub cleared_bytes: u32,
+    pub scope_exit_instructions: u64,
 }
 
 fn counter() -> u64 {
@@ -33,17 +64,62 @@ fn measure(f: impl FnOnce() -> Result<(), &'static str>) -> Report {
     let result = f();
     let body_instructions = counter().saturating_sub(start);
     #[cfg(target_family = "wasm")]
-    let heap_pages = cdk_rsx_platform::shared_page_stats().committed_pages as u64;
+    let (heap_pages, runtime_pages) = {
+        let stats = cdk_rsx_platform::shared_page_stats();
+        (stats.committed_pages as u64, stats.runtime_pages as u64)
+    };
     #[cfg(not(target_family = "wasm"))]
-    let heap_pages = 0;
+    let (heap_pages, runtime_pages) = (0, 0);
     Report {
         status: result.err().unwrap_or("ok").into(),
         body_instructions,
         heap_pages,
+        runtime_pages,
+        borrowed_bytes: 0,
+        cleared_bytes: 0,
+        scope_exit_instructions: 0,
+    }
+}
+
+impl<A: Access> View<'_, A> {
+    fn history(&self) -> ByteBuf {
+        let experiment = self.service.experiment.borrow();
+        // A subsequent query sees the previously committed image. The
+        // platform initializes only newly exposed ranges on entry.
+        if let Some(Mode::Clean(workspace)) = experiment.as_ref().map(|e| &e.mode) {
+            workspace
+                .with_bytes(Opening::BYTES, |bytes| {
+                    assert!(bytes.iter().all(|&b| b == 0));
+                })
+                .expect("opening readback");
+        }
+        let page = experiment.as_ref().and_then(|e| e.history.as_ref());
+        ByteBuf::from(page.map_or_else(Vec::new, |p| p.0.to_vec()))
     }
 }
 
 impl View<'_, Scope<'_>> {
+    fn configure(&self, mode: u8, history: bool) -> Report {
+        measure(|| {
+            let mut experiment = self.service.experiment.borrow_mut();
+            if experiment.is_some() {
+                return Err("already configured");
+            }
+            let mode = match mode {
+                0 => Mode::Baseline,
+                1 => Mode::Allocate,
+                2 => Mode::Reuse(Vec::new()),
+                3 => Mode::Clean(Workspace::new(Opening::BYTES)),
+                _ => return Err("mode"),
+            };
+            *experiment = Some(Experiment {
+                mode,
+                history: history.then(|| Box::new(History([0; 4096]))),
+            });
+            Ok(())
+        })
+    }
+
     fn prepare(&self, bytes: &[u8]) -> Report {
         measure(|| {
             let mut program = self.service.program.borrow_mut();
@@ -56,21 +132,64 @@ impl View<'_, Scope<'_>> {
     }
 
     fn verify(&self, expected: &[u8], proof: &[u8]) -> Report {
-        measure(|| {
+        let (mut borrowed, mut cleared, mut exit) = (0, 0, 0);
+        let mut report = measure(|| {
             let program = self.service.program.borrow();
-            program
-                .as_ref()
-                .ok_or("not prepared")?
-                .verify(expected, proof)
-                .map_err(|e| match e {
-                    Error::Guest => "guest",
-                    Error::Claims => "claims",
-                    Error::Shape => "shape",
-                    Error::Execution => "execution",
-                    Error::Deferred => "deferred",
-                })
-        })
+            let program = program.as_ref().ok_or("not prepared")?;
+            let mut experiment = self.service.experiment.borrow_mut();
+            let mut verify = |bytes: &mut [u8]| {
+                let mut table = Opening::from_bytes(bytes).expect("aligned opening");
+                borrowed = Opening::BYTES as u32;
+                let result = program.verify_with(expected, proof, Some(&mut table));
+                (result, counter())
+            };
+            let result = match experiment.as_mut().map(|e| &mut e.mode) {
+                None | Some(Mode::Baseline) => program.verify(expected, proof),
+                Some(Mode::Allocate) => {
+                    let mut words = vec![0u64; Opening::BYTES / 8];
+                    verify(bytemuck::cast_slice_mut(&mut words)).0
+                }
+                Some(Mode::Reuse(words)) => {
+                    words.resize(Opening::BYTES / 8, 0);
+                    let (result, end) = verify(bytemuck::cast_slice_mut(words));
+                    exit = counter() - end;
+                    result
+                }
+                Some(Mode::Clean(workspace)) => {
+                    let (result, end) = workspace
+                        .with_bytes(Opening::BYTES, verify)
+                        .map_err(|_| "scratch")?;
+                    exit = counter() - end;
+                    cleared = Opening::BYTES as u32;
+                    result
+                }
+            };
+            if let Some(history) = experiment.as_mut().and_then(|e| e.history.as_mut()) {
+                history.record(expected);
+            }
+            result.map_err(|e| match e {
+                Error::Guest => "guest",
+                Error::Claims => "claims",
+                Error::Shape => "shape",
+                Error::Execution => "execution",
+                Error::Deferred => "deferred",
+            })
+        });
+        report.borrowed_bytes = borrowed;
+        report.cleared_bytes = cleared;
+        report.scope_exit_instructions = exit;
+        report
     }
+}
+
+#[cdk_rsx::update]
+fn configure(mode: u8, history: bool) -> Report {
+    root::with(|app| Ok(app.bench().configure(mode, history)))
+}
+
+#[cdk_rsx::query]
+fn history() -> ByteBuf {
+    root::read(|app| Ok(app.bench().history()))
 }
 
 #[cdk_rsx::update(request_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS)]

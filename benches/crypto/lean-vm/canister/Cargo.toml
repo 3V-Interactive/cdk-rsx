@@ -13,3 +13,4 @@ cdk-rsx = { path = "../../../../cdk-rsx/crates/cdk-rsx" }
 cdk-rsx-store = { path = "../../../../cdk-rsx/crates/cdk-rsx-store" }
 cdk-rsx-platform = { path = "../../../../cdk-rsx/crates/cdk-rsx-platform" }
 lean-vm-verifier.workspace = true
+bytemuck.workspace = true

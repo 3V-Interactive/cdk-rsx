@@ -12,6 +12,7 @@ use miniz_oxide::inflate::{
     },
 };
 use sha3::{Digest, Keccak256, Sha3_256};
+pub use verifier::Opening;
 use verifier::{Bytecode, E};
 
 pub const MAX_CLAIMS: usize = 500;
@@ -180,11 +181,24 @@ impl Verifier {
     }
 
     pub fn verify(&self, expected: &[u8], proof: &[u8]) -> Result<(), Error> {
+        self.verify_with(expected, proof, None)
+    }
+
+    /// Lend the same equality table to both independent bytecode openings.
+    pub fn verify_with(
+        &self,
+        expected: &[u8],
+        proof: &[u8],
+        mut scratch: Option<&mut Opening<'_>>,
+    ) -> Result<(), Error> {
         let expected = Expected::parse(expected)?;
         let (deferred, execution) = split(proof)?;
         let input = expected.statement(deferred);
-        verifier::verify_execution(&self.program, &input, execution)
-            .map_err(|_| Error::Execution)?;
+        match scratch.as_deref_mut() {
+            Some(table) => verifier::verify_execution_in(&self.program, &input, execution, table),
+            None => verifier::verify_execution(&self.program, &input, execution),
+        }
+        .map_err(|_| Error::Execution)?;
 
         // This is a second evaluation, distinct from the execution proof's
         // internal bytecode opening. Even an honest VM proof can carry a
@@ -202,7 +216,9 @@ impl Verifier {
         let computed = if point.iter().all(|x| *x == E::ZERO) {
             self.first
         } else {
-            self.program.evaluate(&point).map_err(|_| Error::Deferred)?
+            self.program
+                .evaluate_with(&point, scratch)
+                .map_err(|_| Error::Deferred)?
         };
         if computed != word(VARIABLES) {
             return Err(Error::Deferred);

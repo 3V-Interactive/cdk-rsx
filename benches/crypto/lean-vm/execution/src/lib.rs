@@ -3,12 +3,34 @@
 
 include!(concat!(env!("OUT_DIR"), "/src/lib.rs"));
 
+pub use bytecode::Opening;
+
+pub fn verify_execution_in(
+    bytecode: &Bytecode,
+    public_input: &[u8; 32],
+    proof: &[u8],
+    scratch: &mut Opening<'_>,
+) -> Result<Summary, VerifierError> {
+    walk(bytecode, public_input, proof, true, Some(scratch))
+}
+
 #[cfg(test)]
 mod differential {
     use super::{
-        Bytecode, E, VerifierError,
+        Bytecode, E, Opening, VerifierError,
         layout::{BUS_BITS, OP_XOR},
     };
+
+    #[test]
+    fn opening_requires_the_exact_aligned_range() {
+        let mut storage = vec![u64::MAX; Opening::BYTES / 8 + 2];
+        let bytes = bytemuck::cast_slice_mut(&mut storage);
+        assert!(Opening::from_bytes(&mut bytes[1..=Opening::BYTES]).is_none());
+        assert!(Opening::from_bytes(&mut bytes[..Opening::BYTES - 1]).is_none());
+        assert!(Opening::from_bytes(&mut bytes[..Opening::BYTES + 1]).is_none());
+        assert!(Opening::from_bytes(&mut bytes[..Opening::BYTES]).is_some());
+        assert!(storage.iter().all(|&x| x == u64::MAX));
+    }
 
     #[test]
     fn grouped_evaluation_matches_original_on_full_and_sparse_blocks() {
@@ -32,6 +54,15 @@ mod differential {
             Err(VerifierError::MultilinearSize)
         );
         let mut seed = 0x7d1b_32e6_6134_bac3u64;
+        let mut storage = vec![u64::MAX; Opening::BYTES / 8 + 2];
+        let mut table = Opening::from_bytes(bytemuck::cast_slice_mut(
+            &mut storage[1..][..Opening::BYTES / 8],
+        ))
+        .unwrap();
+        assert_eq!(
+            grouped.evaluate_with(&point[1..], Some(&mut table)),
+            Err(VerifierError::MultilinearSize)
+        );
         let mut next = || {
             seed ^= seed << 13;
             seed ^= seed >> 7;
@@ -40,12 +71,19 @@ mod differential {
         };
         for _ in 0..6 {
             let reference: Vec<_> = point.iter().map(|x| verifier::E::new(x.c0, x.c1)).collect();
+            let expected = original.evaluate(&reference).unwrap().to_bytes();
+            assert_eq!(expected, grouped.evaluate(&point).unwrap().to_bytes());
             assert_eq!(
-                original.evaluate(&reference).unwrap().to_bytes(),
-                grouped.evaluate(&point).unwrap().to_bytes()
+                expected,
+                grouped
+                    .evaluate_with(&point, Some(&mut table))
+                    .unwrap()
+                    .to_bytes()
             );
             point.fill_with(|| E::new(next(), next()));
         }
+        assert_eq!(storage[0], u64::MAX);
+        assert_eq!(storage.last(), Some(&u64::MAX));
         // Include an impossible instruction, and a malformed table length.
         words[0] = 1;
         for bad in [&words[..], &words[1..]] {

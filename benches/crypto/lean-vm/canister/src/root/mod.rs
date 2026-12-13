@@ -18,7 +18,10 @@ fn install((): ()) -> Result<()> {
     #[cfg(not(target_family = "wasm"))]
     let store = Store::default();
     let actor = store.install(&Mem::KEY, |scope| scope.create(&Mem::KEY, ()))?;
-    save(App::new(actor, Bench::new(Default::default())));
+    save(App::new(
+        actor,
+        Bench::new(Default::default(), Default::default()),
+    ));
     Ok(())
 }
 
@@ -29,7 +32,7 @@ fn reopen() -> Result<()> {
         let store = unsafe { Store::reopen() }?;
         save(App::new(
             store.open(&Mem::KEY)?,
-            Bench::new(Default::default()),
+            Bench::new(Default::default(), Default::default()),
         ));
         Ok(())
     }

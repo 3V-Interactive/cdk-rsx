@@ -24,7 +24,7 @@ crate-type = ["cdylib"]
 lean-vm-verifier = { path = "$bench/verifier" }
 TOML
 cat > "$probe/probe.rs" <<'RUST'
-use lean_vm_verifier::{Error, Verifier};
+use lean_vm_verifier::{Error, Opening, Verifier};
 
 #[unsafe(no_mangle)]
 pub extern "C" fn verify() {
@@ -34,6 +34,12 @@ pub extern "C" fn verify() {
     let negative = include_bytes!(concat!(env!("FIXTURES"), "/false-value.bin"));
     assert_eq!(v.verify(expected, negative), Err(Error::Deferred));
     v.verify(expected, proof).unwrap();
+    let mut dirty = vec![0xa5; Opening::BYTES + Opening::ALIGN];
+    let offset = dirty.as_ptr().align_offset(Opening::ALIGN);
+    let mut table = Opening::from_bytes(&mut dirty[offset..][..Opening::BYTES]).unwrap();
+    assert_eq!(v.verify_with(expected, negative, Some(&mut table)), Err(Error::Deferred));
+    assert_eq!(v.verify_with(expected, &proof[..8], Some(&mut table)), Err(Error::Shape));
+    v.verify_with(expected, proof, Some(&mut table)).unwrap();
 }
 RUST
 # Cargo prunes other members of the copied lock when adding this test root.

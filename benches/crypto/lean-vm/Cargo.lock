@@ -453,6 +453,7 @@ source = "git+https://github.com/leanEthereum/leanVM.git?rev=05d8a464e96ee79132f
 name = "lean-vm-bench"
 version = "0.1.0"
 dependencies = [
+ "bytemuck",
  "cdk-rsx",
  "cdk-rsx-platform",
  "cdk-rsx-store",
