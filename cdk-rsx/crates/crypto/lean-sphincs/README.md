@@ -32,6 +32,30 @@ plus hash state, output and compiler temporaries. Enable the `wasm-simd`
 feature and target `+simd128` to use Wasm SIMD128. Native builds emulate
 the two lanes. The scalar entry points keep their original backends.
 
+For a batch, `with_workspace` borrows the first `WORKSPACE_BYTES` (648)
+initialized bytes of a mutable slice. Any starting address works
+(`WORKSPACE_ALIGN` is 1). A short slice returns `None` without writing or
+entering the closure. The initial bytes may have any values. The nodes can
+be reused after any verdict. The caller owns cleanup once the synchronous
+borrow ends. Extra bytes remain untouched.
+
+```rust
+use cdk_rsx_crypto_lean_sphincs::with_workspace;
+
+fn check_batch(
+    bytes: &mut [u8],
+    records: &[(&[u8], &[u8], &[u8])],
+    results: &mut [bool],
+) -> Option<()> {
+    assert_eq!(records.len(), results.len());
+    with_workspace(bytes, |work| {
+        for (&(key, message, signature), verdict) in records.iter().zip(results) {
+            *verdict = work.verify_bytes_paired(key, message, signature);
+        }
+    })
+}
+```
+
 The framed digest selects 16 ten-bit FORS leaves and a 28-bit tree index.
 The signature begins with an 18-byte randomizer and 16 openings, each with a
 secret and ten path nodes. Layers of heights 5, 5 and 18 follow in order.

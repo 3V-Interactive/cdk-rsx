@@ -94,3 +94,28 @@ impl Workspace<'_> {
             )
     }
 }
+
+#[test]
+fn initialized_storage_matches_the_prepared_key() {
+    #[repr(align(8))]
+    struct Aligned([u8; WORKSPACE_BYTES]);
+
+    let public = PublicKey::from_bytes(&[0x5c; crate::PUBLIC_KEY_BYTES]).unwrap();
+    let expected = public.prepare();
+    let mut buffer = Aligned([0xff; WORKSPACE_BYTES]);
+    with_workspace(&mut buffer.0, |w| {
+        w.prepare_paired(&public);
+        assert_eq!(w.storage.key.tr, expected.tr);
+        assert_eq!(w.storage.key.t1, expected.t1);
+        assert_eq!(w.storage.key.matrix, expected.matrix);
+        assert!(!w.verify(b"", b"", b""));
+    })
+    .unwrap();
+    // Reading every byte also checks for uninitialized padding under Miri.
+    let bytes = &buffer.0;
+    core::hint::black_box(bytes.iter().fold(0_u8, |acc, byte| acc ^ byte));
+    assert_eq!(
+        &bytes[size_of::<PreparedPublicKey>() - 64..size_of::<PreparedPublicKey>()],
+        &expected.tr
+    );
+}

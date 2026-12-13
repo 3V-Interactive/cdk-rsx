@@ -19,3 +19,7 @@ zeroize = { version = "=1.9.1", default-features = false }
 [[example]]
 name = "lean_sphincs_kat"
 crate-type = ["cdylib"]
+
+[[example]]
+name = "lean_workspace"
+crate-type = ["cdylib"]

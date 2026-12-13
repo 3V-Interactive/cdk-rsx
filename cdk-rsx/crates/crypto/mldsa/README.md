@@ -69,6 +69,41 @@ norm and the recomputed challenge. Their shared arithmetic has separate
 schoolbook and rounding tests. Keep upstream verification as a control
 pending independent review and matched installed measurements.
 
+### Borrow initialized bytes for a batch
+
+`with_workspace` uses the first `WORKSPACE_BYTES` (28,736) bytes of an
+exclusive slice. Its starting address must satisfy `WORKSPACE_ALIGN` (8 on
+wasm32 and wasm64). A short or misaligned slice returns `None` before any
+write. Larger buffers keep their unused suffix. The initial bytes can have
+any values. The caller owns cleanup once the synchronous borrow ends.
+
+```rust
+use cdk_rsx_crypto_mldsa::{PUBLIC_KEY_BYTES, with_workspace};
+
+fn check_group(
+    bytes: &mut [u8],
+    public: &[u8; PUBLIC_KEY_BYTES],
+    records: &[(&[u8], &[u8])],
+    results: &mut [bool],
+) -> Option<()> {
+    assert_eq!(records.len(), results.len());
+    with_workspace(bytes, |work| {
+        work.prepare_paired_bytes(public);
+        for (&(message, signature), verdict) in records.iter().zip(results) {
+            *verdict = work.verify(message, b"", signature);
+        }
+    })
+}
+```
+
+For several keys, loop over groups inside the closure. Each preparation
+replaces the full matrix, transformed public polynomials and key digest in
+place. `prepare_paired_bytes` borrows the exact encoding. `prepare_paired`
+accepts an existing `&PublicKey`. Both reuse the row accumulator for the two
+SHAKE streams during expansion. Each new scope rejects verification until
+the first preparation completes. Every subsequent call checks the complete
+signature independently, even after rejection or a key change.
+
 ### Optional SIMD128 transforms
 
 The `simd128-ntt` feature selects [four-lane transforms](src/verify/simd128.rs)
@@ -79,7 +114,7 @@ for public data. It affects streaming verification, both preparation methods
 and prepared verification. Key generation, signing, upstream verification
 and workspace sizes stay unchanged.
 
-Both transforms take and return canonical residues modulo q = 8,380,417.
+The regular transforms take and return canonical residues modulo q = 8,380,417.
 The SIMD implementation uses ordinary bit-reversed powers of 1753. For each
 root w it precomputes the Shoup quotient s = floor(wR/q), with R = 2³².
 Widening products give h = floor(xs/R). For 0 ≤ x < R, the two roundings
@@ -107,6 +142,13 @@ Prepared verification accumulates each row in two pairs of unsigned
 challenge term and adding the four matrix terms keeps each sum in
 [0, 5q²). One Montgomery reduction suffices since 5q² < Rq.
 Streaming verification retains its one-entry accumulator.
+
+The byte workspace keeps the forward transforms of the four response
+polynomials and challenge below 17q until the row product. The matrix and
+transformed public key still use canonical residues. Adding 17q² before the
+subtraction keeps the five-term sum in [0, 85q²). Since 85q² < Rq, one
+Montgomery reduction returns the same canonical residue. The scalar path
+and other SIMD verification methods keep the original bounds.
 
 The [SIMD tests](src/verify/simd128/tests.rs) compare each transform
 independently with scalar outputs on every basis vector, boundary values
