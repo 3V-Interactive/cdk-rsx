@@ -27,6 +27,13 @@ ML-KEM secret key, prepared key, X25519 scalar and shared secrets erase on
 drop. Compiler temporaries, spills and caller buffers may retain copies.
 The crate does not acquire randomness or use IC APIs.
 
+For Wasm with target feature `+simd128`, enable the optional Cargo feature
+`simd128` to select [ML-KEM vector arithmetic](../mlkem/SIMD128.md).
+X25519 and the combiner are unchanged. The default uses scalar ML-KEM unless
+another dependency enables the same backend through Cargo feature unification.
+The [browser test](../../../../benches/crypto/pq/browser/README.md) and
+[IC benchmark](../../../../benches/crypto/README.md) forward `mlkem-simd128`.
+
 ## Byte contract and provenance
 
 The ML-KEM component precedes the 32-byte X25519 component in both encodings.

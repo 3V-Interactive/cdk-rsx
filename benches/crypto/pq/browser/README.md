@@ -21,7 +21,9 @@ python3 benches/crypto/pq/browser/run.py \
   "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/cdk_rsx_crypto_pq_browser.wasm"
 ```
 
-Omit `--features simd128-ntt` for scalar ML-DSA public transforms.
+Omit `--features simd128-ntt` for scalar ML-DSA public transforms. Use
+`--features simd128-ntt,mlkem-simd128` to exercise both the ML-DSA transforms
+and X-Wing's opt-in ML-KEM arithmetic on the same vectors.
 The runner prints the Chromium version, module size, SHA-256 and completed
 checks. It opens a temporary local page with a fresh profile and fails on
 imports, traps, missing exports, false results or an incomplete run.

@@ -11,6 +11,7 @@ crate-type = ["cdylib"]
 
 [features]
 simd128-ntt = ["cdk-rsx-crypto-mldsa/simd128-ntt"]
+mlkem-simd128 = ["cdk-rsx-crypto-xwing/simd128"]
 
 [dependencies]
 cdk-rsx-crypto-hash = { path = "../../../../cdk-rsx/crates/crypto/hash" }
