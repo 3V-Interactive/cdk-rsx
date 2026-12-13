@@ -1,5 +1,8 @@
 # ML-DSA-44 verification with signed SIMD128 butterflies
 
+See the [installed IC comparison](../2026-12-13-pq-ic3/README.md) for whole
+updates, including preparation, Wire decoding, page charges and cleanup.
+
 13 December 2026. **Wasmtime fuel fell 4.25% for 100 fresh keys and
 9.45% for 100 messages from one key on wasm64.** The corresponding wasm32
 reductions were 4.17% and 9.30%. Both widths kept the same measured Wasm

@@ -1,5 +1,9 @@
 # Short Keccak rounds in leanSPHINCS verification
 
+**Selection update.** The fully unrolled candidate below increased
+installed IC instructions on both widths. The [installed comparison](../2026-12-13-pq-ic3/README.md)
+selected a seven-round loop with paired rotations instead.
+
 13 December 2026. **Estimated Wasm work for 100 distinct signatures fell
 3.22% on wasm64 and 3.05% on wasm32.** The scoped verifier kept its
 648-byte workspace and used 32 fewer bytes of linear stack. The standalone
