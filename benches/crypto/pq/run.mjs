@@ -7,10 +7,11 @@ import {runtimeSourceUrls} from '../../../tests/pocketic/wire-runtime.mjs';
 import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 import {gzipSync} from 'node:zlib';
-import {createSession, traceCall, inspectCanister} from '../../minima-graph/measurement.mjs';
+import {createSession, inspectCanister} from '../../minima-graph/measurement.mjs';
 import {encodeWireArgs, decodeWireResponse} from '../../../tests/pocketic/wire-client.mjs';
 import {loadPqArtifact, sha} from '../artifacts.mjs';
-import {execution, profile, symbolize} from '../profile.mjs';
+import {traceDeltaCall} from '../delta-capture.mjs';
+import {execution, committedDelta, profile, symbolize} from '../profile.mjs';
 import {schemes, messageBytes, validateCorpus, width} from './corpus.mjs';
 
 const json = (_, value) => typeof value === 'bigint' ? value.toString() : value;
@@ -67,7 +68,7 @@ export async function main(argv = process.argv.slice(2)) {
   const {values: opt} = parseArgs({args: argv, options: {
     artifact: string, out: string, corpora: string, 'pocket-ic': string, bits: string,
     schemes: string, batches: string, populations: string, patterns: string, samples: string,
-    profiles: {type: 'boolean'}, backends: string,
+    profiles: {type: 'boolean'}, delta: {type: 'boolean'}, backends: string,
   }});
   assert.ok(opt.artifact && opt.out && opt.corpora && opt['pocket-ic'],
     'run.mjs --artifact DIR --bits 64 --corpora DIR --pocket-ic BINARY --out NEW_DIR');
@@ -84,7 +85,7 @@ export async function main(argv = process.argv.slice(2)) {
   const rows = [], excluded = [];
   try {
     const sources = {};
-    for (const file of ['run.mjs', 'corpus.mjs', '../artifacts.mjs', '../profile.mjs',
+    for (const file of ['run.mjs', 'corpus.mjs', '../artifacts.mjs', '../profile.mjs', '../delta-capture.mjs',
       '../../minima-graph/measurement.mjs', '../../minima/measurement.mjs', '../../minima/pic-http.mjs',
       '../../minima-graph/artifacts.mjs', '../../minima-papers/profile.mjs', '../../../tests/pocketic/wire-client.mjs',
       '../../../tests/pocketic/wire-runtime.mjs', '../../../tests/pocketic/package-lock.json']) {
@@ -99,7 +100,7 @@ export async function main(argv = process.argv.slice(2)) {
     const transport = gzipSync(artifact.wasm);
     await save(join(output, 'artifact.json'), {...artifact.receipt, wasmBytes: artifact.wasm.length,
       transportSha256: sha(transport), transportBytes: transport.length});
-    session = await createSession({outputDir: output, binaryPath: resolve(opt['pocket-ic'])});
+    session = await createSession({outputDir: output, binaryPath: resolve(opt['pocket-ic']), deltaProfiler: opt.delta});
     const id = await session.pic.createCanister({cycles: 10_000_000_000_000_000n});
     await session.pic.installCode({canisterId: id, wasm: transport, arg: artifact.init});
     const installed = await inspectCanister(session, id, {label: 'installed'});
@@ -108,13 +109,15 @@ export async function main(argv = process.argv.slice(2)) {
       const request = encodeWireArgs(artifact.iface, method, args);
       const label = 'r' + String(rows.length).padStart(4, '0');
       let response;
-      const measured = await traceCall(session, {canisterId: id, label, expectedCalls: 1, profile: diagnostic,
+      const measured = await traceDeltaCall(session, {canisterId: id, label, expectedCalls: 1, profile: diagnostic,
         invoke: async () => {
           response = await session.pic.updateCall({canisterId: id, method, arg: request});
           return decodeWireResponse(artifact.iface, method, response);
         }});
       const turn = execution(measured, method);
-      assert.equal(turn.module_hash, artifact.receipt.wasmSha256);
+      assert.ok(['installed_uncompressed_sha256', 'installed_compressed_sha256'].includes(turn.module_hash_kind));
+      assert.equal(turn.module_hash, turn.module_hash_kind === 'installed_compressed_sha256'
+        ? sha(transport) : artifact.receipt.wasmSha256);
       const reply = measured.value;
       check(reply);
       const row = {label, method, bits, ...data, diagnostic, status: 'PASS',
@@ -125,7 +128,7 @@ export async function main(argv = process.argv.slice(2)) {
         heapAccessed: regions(turn.accessed_pages), heapDirty: regions(turn.dirty_pages),
         stableAccessed: regions(turn.stable_accessed_pages), stableDirty: regions(turn.stable_dirty_pages),
         heapSize: turn.wasm_memory_size, stableSize: turn.stable_memory_size,
-        accounting: turn.executionAccounting, attempt: turn.attempt, tracePath: measured.tracePath,
+        delta: committedDelta(measured, turn), accounting: turn.executionAccounting, attempt: turn.attempt, tracePath: measured.tracePath,
         hostMillis: measured.hostMillis, cycleDebit: measured.metadata.cycleDebit,
         requestBytes: request.length, requestSha256: sha(request), replyBytes: response.length, replySha256: sha(response)};
       if (diagnostic) {

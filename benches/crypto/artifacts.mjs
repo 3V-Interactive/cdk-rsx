@@ -33,12 +33,14 @@ export async function loadArtifact(path) {
   return loadVerified(path, 64, checkBenchmarkInterface);
 }
 
-export async function loadPqArtifact(path, bits) {
+export async function loadPqArtifact(path, bits, scratch = false) {
   assert.ok(bits === 32 || bits === 64);
   return loadVerified(path, bits, iface => {
     const methods = iface.methods.filter(m => m.name !== 'set_dispatch_paused');
-    assert.deepEqual(methods.map(m => m.name).sort(), ['fresh_verify_pq', 'noop']);
-    for (const method of methods) assert.equal(method.mode, 'update');
+    const expected = ['fresh_verify_pq', 'noop'];
+    if (scratch) expected.push('configure_scratch', 'scratch_stats');
+    assert.deepEqual(methods.map(m => m.name).sort(), expected.sort());
+    for (const method of methods) assert.equal(method.mode, method.name === 'scratch_stats' ? 'query' : 'update');
     const verify = methods.find(m => m.name === 'fresh_verify_pq');
     assert.equal(verify.requestBytes, 2 * 1024 * 1024);
     assert.equal(verify.responseBytes, 4096);
