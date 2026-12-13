@@ -54,7 +54,8 @@ function readRun(dir) {
   const wasm = artifact.wasmSha256;
   return {mode, wasm, samples, match: {binarySha256, settings, target,
     ...(acrossBuilds ? {opening: options.mode} : {wasm}),
-    guest, corpora, inputs, workload, history, ordinary: options.ordinary}};
+    guest, corpora, inputs, workload, history, ordinary: options.ordinary,
+    writes: !!options.writes, readback: !!options.readback, permuted: !!options['permuted-500']}};
 }
 
 function distribution(values) {

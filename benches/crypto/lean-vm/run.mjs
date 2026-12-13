@@ -18,6 +18,7 @@ const {values: opts} = parseArgs({options: {
   scheme: {type: 'string', default: 'sphincs'}, 'profile-prepare': {type: 'boolean'},
   diagnostics: {type: 'boolean'}, profile: {type: 'boolean'}, 'cold-prover': {type: 'string'},
   mode: {type: 'string', default: 'baseline'}, history: {type: 'boolean', default: false},
+  'permuted-500': {type: 'boolean'}, writes: {type: 'boolean'}, readback: {type: 'boolean'},
   scoped: {type: 'boolean', default: false},
   variant: {type: 'string', multiple: true, default: []}, rounds: {type: 'string', default: '1'},
   delta: {type: 'boolean', default: false}, ordinary: {type: 'boolean', default: false},
@@ -29,6 +30,8 @@ assert.ok(mode >= 0, 'Unknown opening mode');
 const rounds = Number(opts.rounds);
 assert.ok(Number.isSafeInteger(rounds) && rounds >= 1);
 if (rounds > 1) assert.ok(opts.variant.length, 'Changing inputs require --variant');
+if (opts['permuted-500']) assert.ok(opts.scheme === 'xmss' && batches.includes(500) && opts.variant.length === 4);
+if (opts.writes) assert.ok(opts.profile && opts.delta);
 if (opts.ordinary) assert.ok(!opts.profile && !opts['profile-prepare'], 'Cannot profile an ordinary call');
 const pages = ranges => ranges.reduce((sum, [from, to]) => sum + BigInt(to) - BigInt(from), 0n);
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -60,7 +63,15 @@ for (const n of batches) {
     const path = join(dir, String(n)), claims = expected(n, xmss, raw);
     assert.deepEqual(await readFile(join(path, 'expected.bin')), claims);
     const proof = await readFile(join(path, 'proof.bin'));
-    assert.ok(!seenClaims.has(sha(claims)) && !seenProofs.has(sha(proof)), 'Repeated claims or proof');
+    if (n === 500 && opts['permuted-500']) {
+      // Rotating a complete corpus changes the raw order only. Check both
+      // the exact rotation and the invariant canonical statement.
+      const offset = variant * 100 * recordBytes;
+      assert.deepEqual(raw, Buffer.concat([corpus.subarray(offset), corpus.subarray(0, offset)]));
+      if (variant) assert.ok(seenClaims.has(sha(claims)) && seenProofs.has(sha(proof)));
+    } else {
+      assert.ok(!seenClaims.has(sha(claims)) && !seenProofs.has(sha(proof)), 'Repeated claims or proof');
+    }
     seenClaims.add(sha(claims));
     seenProofs.add(sha(proof));
     inputs.push({n, variant, claims, proof, rawSha256: sha(raw.subarray(0, recordBytes * n))});
@@ -89,12 +100,22 @@ await writeFile(join(out, 'inputs.json'), JSON.stringify({
 const session = await createSession({outputDir: out, binaryPath: resolve(opts['pocket-ic']), deltaProfiler: opts.delta});
 try {
   const {pic} = session, sender = Principal.anonymous();
+  if (opts.writes) {
+    const start = session.http.post.bind(session.http);
+    session.http.post = (path, body) => start(path,
+      path === '/update/start_instruction_profiling' ? {...body, write_mask: true} : body);
+  }
   const canisterId = await pic.createCanister({cycles: 10_000_000_000_000_000n});
   await pic.installCode({canisterId, wasm: artifact.wasm, arg: artifact.init});
   const installed = await inspectCanister(session, canisterId, {label: 'installed'});
   assert.equal(Buffer.from(installed.status.module_hash[0]).toString('hex'), artifact.receipt.wasmSha256);
   const page = Buffer.alloc(opts.history ? 4096 : 0);
   let writes = 0;
+  async function checkHistory(expected = page) {
+    const arg = encodeWireArgs(artifact.iface, 'history', []);
+    const result = await pic.queryCall({canisterId, sender, method: 'history', arg});
+    assert.deepEqual(Buffer.from(decodeWireResponse(artifact.iface, 'history', result)), expected);
+  }
   async function capture(label, codec, args, status, profile = false, sample = {}) {
     // Both endpoints use the generated verify codec, including diagnostics.
     const method = opts.scoped && codec === 'verify' ? 'scoped_verify' : codec;
@@ -111,6 +132,7 @@ try {
     const report = decodeWireResponse(artifact.iface, codec, result.value);
     const complete = !!e && e.attempt.memory_details_available && !e.detail_truncated;
     const detail = profile ? checkedProfile(result) : null;
+    if (profile && opts.writes) assert.ok(e.write_profile?.ranges.length, 'Missing write mask');
     const row = {
       label, method, ...sample, report, instructions: e?.instructions ?? null, pageInstructions: e?.page_access_instructions ?? null,
       delta: e && committedDelta(result, e), systemProfile: result.systemProfilePath ?? null,
@@ -137,6 +159,7 @@ try {
         page.writeBigUInt64LE(BigInt(writes));
         args[0].copy(page, 8, 0, 32);
       }
+      if (opts.readback) await checkHistory(status === 'not prepared' ? Buffer.alloc(0) : page);
     }
   }
   await capture('noop', 'noop', [], undefined);
@@ -179,7 +202,8 @@ try {
       rawBytes: recordBytes * n, nativeMillis, totalMillis}, null, 2), {flag: 'wx'});
   }
   if (opts.profile) {
-    const {n, claims, proof} = inputs.at(-1);
+    // Continue the rotation so this profile sees a changing request.
+    const {n, claims, proof} = inputs.at(-variants.length);
     await capture('profile-' + n, 'verify', [claims, proof], 'ok', true);
   }
   if (opts.diagnostics) {
@@ -195,15 +219,14 @@ try {
     await capture('damaged-proof', 'verify', [claims, flip(proof, proof.length - 1)], 'execution');
     await capture('subset', 'verify', [expected(2), proof], 'execution');
     await capture('bad-limb', 'verify', [claims, flip(proof, 392)], 'shape');
+    await capture('shape-recovery', 'verify', [claims, proof], 'ok');
     await capture('extra-word', 'verify', [claims, Buffer.concat([proof, Buffer.alloc(8)])], 'execution');
     await capture('wrong-evaluation', 'verify', [claims, await readFile(join(opts.fixtures, 'false-value.bin'))], 'deferred');
     await capture('recovery', 'verify', [claims, proof], 'ok');
     const recursive = await readFile(join(opts.fixtures, 'recursive.bin'));
     await capture('recursive', 'verify', [expected(2), recursive], 'ok');
   }
-  const arg = encodeWireArgs(artifact.iface, 'history', []);
-  const result = await pic.queryCall({canisterId, sender, method: 'history', arg});
-  assert.deepEqual(Buffer.from(decodeWireResponse(artifact.iface, 'history', result)), page);
+  await checkHistory();
   await writeFile(join(out, 'history.json'), JSON.stringify({writes, bytes: page.length, sha256: sha(page)}), {flag: 'wx'});
   await inspectCanister(session, canisterId, {label: 'final'});
 } finally {

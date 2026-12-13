@@ -11,7 +11,33 @@ pub fn verify_execution_in(
     proof: &[u8],
     scratch: &mut Opening<'_>,
 ) -> Result<Summary, VerifierError> {
-    walk(bytecode, public_input, proof, true, Some(scratch))
+    walk(
+        bytecode,
+        public_input,
+        proof,
+        true,
+        Some(scratch.reborrow()),
+        true,
+    )
+}
+
+/// The aggregate verifier only consumes the verdict. Verify every check
+/// without constructing the recursion witness returned by verify_execution_in.
+pub fn verify_execution_only(
+    bytecode: &Bytecode,
+    public_input: &[u8; 32],
+    proof: &[u8],
+    scratch: &mut Opening<'_>,
+) -> Result<(), VerifierError> {
+    walk(
+        bytecode,
+        public_input,
+        proof,
+        true,
+        Some(scratch.reborrow()),
+        false,
+    )
+    .map(drop)
 }
 
 #[cfg(test)]

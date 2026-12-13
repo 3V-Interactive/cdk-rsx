@@ -226,8 +226,8 @@ impl Verifier {
         let execution = request.execution;
         let input = request.expected.statement(deferred);
         match scratch.as_deref_mut() {
-            Some(table) => verifier::verify_execution_in(&self.program, &input, execution, table),
-            None => verifier::verify_execution(&self.program, &input, execution),
+            Some(table) => verifier::verify_execution_only(&self.program, &input, execution, table),
+            None => verifier::verify_execution(&self.program, &input, execution).map(drop),
         }
         .map_err(|_| Error::Execution)?;
 

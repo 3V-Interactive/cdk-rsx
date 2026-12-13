@@ -42,7 +42,48 @@ impl WireRequest<'_> {
     }
 }
 
-fn receive(source: &dyn Source, verify: impl FnOnce(&[u8], &[u8]) -> Report) -> Vec<u8> {
+// The longest status is 18 bytes. Even allowing ten bytes per integer
+// and per length leaves room for the empty extension section. Tripwire
+// replies from the initialized prefix only, after both loans have ended.
+struct Reply {
+    bytes: [u8; 96],
+    len: usize,
+}
+
+impl Reply {
+    fn write(report: &Report, bytes: &mut [u8]) -> Result<usize, wire::Error> {
+        use wire::upstream::{
+            Encoding,
+            evolution::{Projected, encode_projected_to_slice},
+        };
+        let limits = wire::DEFAULT_LIMITS;
+        let len = wire::encoded_len(report, limits)?;
+        let output = bytes
+            .get_mut(..len)
+            .ok_or(wire::Error::Limit(wire::LimitKind::Output))?;
+        let written = encode_projected_to_slice(output, Encoding::Payload, limits, |_| {
+            Ok(Projected::empty(report))
+        })?;
+        if written.len() != len {
+            return Err(wire::Error::Malformed);
+        }
+        Ok(len)
+    }
+
+    fn encode(report: &Report) -> Self {
+        let mut bytes = [0; 96];
+        let len = Self::write(report, &mut bytes).expect("bounded Wire reply");
+        Self { bytes, len }
+    }
+}
+
+impl AsRef<[u8]> for Reply {
+    fn as_ref(&self) -> &[u8] {
+        &self.bytes[..self.len]
+    }
+}
+
+fn receive(source: &dyn Source, verify: impl FnOnce(&[u8], &[u8]) -> Report) -> Reply {
     let len = source.len();
     let (mut report, end) = INPUT.with(|input| {
         let overflow;
@@ -65,13 +106,13 @@ fn receive(source: &dyn Source, verify: impl FnOnce(&[u8], &[u8]) -> Report) -> 
     report.scope_exit_instructions += counter() - end;
     report.borrowed_bytes += len as u32;
     report.cleared_bytes += len as u32;
-    wire::encode(&report, wire::DEFAULT_LIMITS).expect("bounded Wire reply")
+    Reply::encode(&report)
 }
 
 // Only the IC argument source comes from Tripwire. The host uses the
 // generated verify codec for both directions and checks the same verdicts.
 #[cdk_rsx::update(tripwire, max_arg_bytes = REQUEST.bytes)]
-fn scoped_verify(request: WireRequest<'_>) -> Vec<u8> {
+fn scoped_verify(request: WireRequest<'_>) -> Reply {
     receive(request.0, |expected, proof| {
         super::root::with(|app| Ok(app.bench().verify(expected, proof)))
     })
@@ -84,6 +125,27 @@ mod tests {
         tripwire::SliceSource,
         wire::{bytes::ByteBuf, evolve::Fixed},
     };
+
+    #[test]
+    fn fixed_reply_matches_owned_encoding_and_rejects_short_output() {
+        let report = Report {
+            status: "already configured".into(),
+            body_instructions: u64::MAX,
+            heap_pages: u64::MAX,
+            runtime_pages: u64::MAX,
+            borrowed_bytes: u32::MAX,
+            cleared_bytes: u32::MAX,
+            scope_exit_instructions: u64::MAX,
+        };
+        let expected = wire::encode(&report, wire::DEFAULT_LIMITS).unwrap();
+        assert_eq!(Reply::encode(&report).as_ref(), expected);
+        let mut short = vec![0xa5; expected.len() - 1];
+        assert_eq!(
+            Reply::write(&report, &mut short),
+            Err(wire::Error::Limit(wire::LimitKind::Output))
+        );
+        assert!(short.iter().all(|&b| b == 0xa5));
+    }
 
     #[test]
     fn typed_frames_and_owned_reply_survive_input_cleanup() {
@@ -112,7 +174,7 @@ mod tests {
             });
             check_input();
             let Reply(Fixed(report)) =
-                wire::evolve::decode_payload(&result, wire::DEFAULT_LIMITS).unwrap();
+                wire::evolve::decode_payload(result.as_ref(), wire::DEFAULT_LIMITS).unwrap();
             assert_eq!(report.status, "shape");
             assert_eq!(report.borrowed_bytes as usize, bytes.len());
             assert_eq!(report.cleared_bytes, report.borrowed_bytes);

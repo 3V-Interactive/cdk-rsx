@@ -33,6 +33,8 @@ fn upstream() -> PathBuf {
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=src/prepared.rs");
+    println!("cargo:rerun-if-changed=src/frontier.rs");
+    println!("cargo:rerun-if-changed=src/transpose.rs");
     let root = upstream();
     let src = root.join("src");
     println!("cargo:rerun-if-changed={}", src.display());
@@ -81,20 +83,134 @@ fn main() {
                 // Thread an optional loan to the existing checked opening.
                 // Preserve both upstream entry points and their checked flags.
                 for (from, to) in [
+                    ("fn walk(", "fn walk<'a>("),
                     (
                         "proof: &[u8], checked: bool)",
-                        "proof: &[u8], checked: bool, scratch: Option<&mut Opening<'_>>)",
+                        "proof: &'a [u8], checked: bool, mut scratch: Option<Opening<'a>>, record: bool)",
                     ),
-                    ("proof, true)", "proof, true, None)"),
-                    ("proof, false)", "proof, false, None)"),
+                    ("proof, true)", "proof, true, None, true)"),
+                    ("proof, false)", "proof, false, None, true)"),
+                    (
+                        "bytecode.fiat_shamir_iv, public_input, checked);",
+                        "bytecode.fiat_shamir_iv, public_input, checked); if !record { transcript.frontier = scratch.take(); }",
+                    ),
                     (
                         "layout.bytecode.evaluate(&bus.bytecode_point)?",
-                        "layout.bytecode.evaluate_with(&bus.bytecode_point, scratch)?",
+                        "layout.bytecode.evaluate_with(&bus.bytecode_point, transcript.frontier.as_mut().or(scratch.as_mut()))?",
                     ),
                 ] {
                     assert_eq!(data.matches(from).count(), 1);
                     data = data.replace(from, to);
                 }
+            }
+            "src/transcript.rs" => {
+                for (from, to) in [
+                    (
+                        "    read: Read,",
+                        "    read: Read, pub(crate) frontier: Option<crate::Opening<'a>>, scalars: usize,",
+                    ),
+                    (
+                        "read: Read::default(),",
+                        "read: Read::default(), frontier: None, scalars: 0,",
+                    ),
+                    ("self.read.scalars.len()", "self.scalars"),
+                    (
+                        "self.read.scalars.push(value);",
+                        "self.scalars += 1; if self.frontier.is_none() { self.read.scalars.push(value); }",
+                    ),
+                ] {
+                    assert_eq!(data.matches(from).count(), 1);
+                    data = data.replace(from, to);
+                }
+                data.push_str(include_str!("src/frontier.rs"));
+            }
+            "src/whir.rs" => {
+                // Both the terminal and non-terminal folds use exactly the
+                // original lane conversion and order, including duplicates.
+                for (from, to, count) in [
+                    ("transcript.merkle(", "transcript.rows(", 2),
+                    ("(&query, row)", "(i, &query)", 2),
+                    ("queries.iter().zip(words)", "queries.iter().enumerate()", 2),
+                    ("lanes_of(&row)", "words.lanes(i, query, lanes_of)", 2),
+                ] {
+                    assert_eq!(data.matches(from).count(), count);
+                    data = data.replace(from, to);
+                }
+            }
+            "src/keccak.rs" => {
+                let product = "let weights: Vec<E> = (0..BITS).map(|j| lane_weights[j / 64] * eq_z[j % 64]).collect();";
+                let transpose = "weights: linear_transpose(&weights),";
+                assert_eq!(data.matches(product).count(), 1);
+                assert_eq!(data.matches(transpose).count(), 1);
+                data = data.replace(product, "").replace(
+                    transpose,
+                    &format!(
+                        "weights: match transcript.frontier.as_mut() {{
+                        Some(table) => transpose_in(table, &lane_weights, &eq_z),
+                        None => {{ {product} linear_transpose(&weights) }},
+                    }},"
+                    ),
+                );
+                data.push_str(include_str!("src/transpose.rs"));
+            }
+            "src/layout.rs" => {
+                // Instruction definitions depend only on the pinned protocol.
+                // Borrow their immutable flush tuples from the prepared guest.
+                // Count-column tuples are still materialized for this layout.
+                for (from, to, count) in [
+                    (
+                        "pub struct Table {",
+                        "#[derive(Clone, Debug)] pub struct Table {",
+                        1,
+                    ),
+                    ("pub tables: Vec<Table>", "pub tables: &'a [Table]", 1),
+                    (
+                        "let tables = tables();\n    let [push, pull, count]",
+                        "let tables = &bytecode.tables;\n    let [push, pull, count]",
+                        1,
+                    ),
+                    ("pub struct BusBlock {", "pub struct BusBlock<'a> {", 1),
+                    (
+                        "pub coordinates: Vec<Form>",
+                        "pub coordinates: std::borrow::Cow<'a, [Form]>",
+                        1,
+                    ),
+                    ("Vec<BusBlock>", "Vec<BusBlock<'a>>", 4),
+                    (
+                        "fn table_bus_blocks(tables: &[Table]",
+                        "fn table_bus_blocks<'a>(tables: &'a [Table]",
+                        1,
+                    ),
+                    (
+                        "|coordinates: &Vec<Form>|",
+                        "|coordinates: std::borrow::Cow<'a, [Form]>|",
+                        1,
+                    ),
+                    ("coordinates: coordinates.clone(),", "coordinates,", 1),
+                    (
+                        ".iter().map(block)",
+                        ".iter().map(|tuple| block(std::borrow::Cow::Borrowed(tuple)))",
+                        2,
+                    ),
+                    (
+                        "block(&vec![col(local, 0)])",
+                        "block(std::borrow::Cow::Owned(vec![col(local, 0)]))",
+                        1,
+                    ),
+                    // Extend the temporary table's lifetime in the pinned test.
+                    (
+                        "let [push, pull, count] = table_bus_blocks(&tables(),",
+                        "let defs = tables(); let [push, pull, count] = table_bus_blocks(&defs,",
+                        1,
+                    ),
+                ] {
+                    assert_eq!(data.matches(from).count(), count, "{from}");
+                    data = data.replace(from, to);
+                }
+            }
+            "src/bus.rs" => {
+                assert_eq!(data.matches("&'a [BusBlock]").count(), 1);
+                data = data.replace("&'a [BusBlock]", "&'a [BusBlock<'a>]");
             }
             "src/hash.rs" => {
                 let permutation =

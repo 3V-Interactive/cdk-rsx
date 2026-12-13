@@ -28,6 +28,14 @@ impl<'a> Opening<'a> {
         Some(Self(words.try_into().ok()?))
     }
 
+    pub(crate) fn reborrow(&mut self) -> Opening<'_> {
+        Opening(self.0)
+    }
+
+    pub(crate) fn weights(&mut self) -> &mut [[u64; 2]] {
+        self.0
+    }
+
     fn fill(&mut self, point: &[E]) {
         // Same recurrence and scaling threshold as multilinear::eq_kernel.
         // Before round k only the first 2^k entries are read. The new upper
@@ -272,6 +280,9 @@ pub struct Bytecode {
     len: usize,
     pub(crate) fiat_shamir_iv: Digest,
     blocks: Vec<Block>,
+    // Protocol constants only. All row counts, placements and constraints
+    // are still derived and checked on each request.
+    pub(crate) tables: Vec<Table>,
 }
 
 impl Bytecode {
@@ -298,6 +309,7 @@ impl Bytecode {
             len: words.len(),
             fiat_shamir_iv,
             blocks,
+            tables: tables(),
         })
     }
 
