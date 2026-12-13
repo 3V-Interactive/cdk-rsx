@@ -117,7 +117,7 @@ fn truncate(hash: [u8; 32]) -> Node {
 }
 
 fn th<const FIXED: bool>(seed: &Node, address: &[u8; 22], values: &[u8]) -> Node {
-    if FIXED && values.len() <= 2 * N {
+    if FIXED && (values.len() == N || values.len() == 2 * N) {
         return verify::short_hash(seed, address, values);
     }
     truncate(keccak256_parts(&[seed, address, values]))

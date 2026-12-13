@@ -3,15 +3,6 @@ use super::*;
 use cdk_rsx_crypto_hash::keccak::keccak256x2_fixed;
 
 #[inline]
-fn input<const LEN: usize>(seed: &Node, address: [u8; 22], values: &[u8]) -> [u8; LEN] {
-    let mut block = [0; LEN];
-    block[..N].copy_from_slice(seed);
-    block[N..40].copy_from_slice(&address);
-    block[40..].copy_from_slice(values);
-    block
-}
-
-#[inline]
 fn hash<const LEN: usize>(blocks: [[u8; LEN]; 2]) -> [Node; 2] {
     keccak256x2_fixed(blocks.each_ref()).map(truncate)
 }
@@ -52,6 +43,11 @@ pub(super) fn chains(seed: &Node, key: Key, mut digits: [u8; CHAINS], nodes: &mu
     // at most 15 consecutive slots, so slots 100 apart are always independent.
     const STEPS: usize = 15 * CHAINS - TARGET_SUM as usize;
     const { assert!(STEPS.is_multiple_of(2) && STEPS / 2 >= 15) };
+    // Seed and address prefix stay fixed for the layer. The chain and
+    // step each fit the last byte of their big-endian address field.
+    const { assert!(CHAINS <= 256) };
+    let mut blocks = [input::<58>(seed, key.address(CHAIN, 0, 0), &[0; N]); 2];
+
     // Visit runs of adjacent steps without expanding their chain IDs. The
     // second lane starts at the midpoint. For a chain crossing it, b runs
     // first from the original step, leaving its reserved suffix for a.
@@ -67,10 +63,11 @@ pub(super) fn chains(seed: &Node, key: Key, mut digits: [u8; CHAINS], nodes: &mu
             }
             debug_assert!(a < b);
             let rounds = (15 - digits[a]).min(end - digits[b]);
-            let mut blocks =
-                [a, b].map(|i| input::<58>(seed, key.address(CHAIN, i as u32, 0), &nodes[i]));
+            blocks[0][35] = a as u8;
+            blocks[1][35] = b as u8;
+            blocks[0][40..].copy_from_slice(&nodes[a]);
+            blocks[1][40..].copy_from_slice(&nodes[b]);
             for j in 0..rounds {
-                // Only the low byte of each big-endian step word changes.
                 blocks[0][39] = digits[a] + j;
                 blocks[1][39] = digits[b] + j;
                 let [x, y] = keccak256x2_fixed(blocks.each_ref());

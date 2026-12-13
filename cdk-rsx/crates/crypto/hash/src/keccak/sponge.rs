@@ -139,7 +139,8 @@ impl<W: Word<L>, const L: usize, const RATE: usize> Sponge<W, L, RATE> {
     ) {
         // SLH-DSA and leanSPHINCS only need the first two or four words.
         // Leave the remaining rate and capacity implicit until permutation.
-        if W::SIMD && RATE == 136 && N <= 80 && (M == 16 || M == 32) {
+        let short = W::SIMD || (L == 1 && cfg!(target_family = "wasm"));
+        if short && RATE == 136 && N <= 80 && (M == 16 || M == 32) {
             let mut prefix = [W::default(); 11];
             Self::pack_padded(&mut prefix, inputs, suffix);
             permute_prefix(&mut prefix);

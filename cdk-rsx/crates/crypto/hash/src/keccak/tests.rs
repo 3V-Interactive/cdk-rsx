@@ -272,7 +272,7 @@ fn fixed_one_block_and_general_fallback() {
     fixed::<273, 409>();
 }
 
-// Exercise the SIMD schedule even on hosts where Pair emulates two words.
+// Exercise both Wasm schedules even on hosts where Pair emulates two words.
 // Construct the padded lanes independently of the fixed-array packer.
 #[test]
 fn short_prefix_schedule_matches_both_domains() {
@@ -294,7 +294,10 @@ fn short_prefix_schedule_matches_both_domains() {
                         .map(|s| u64::from_le_bytes(s.as_chunks::<8>().0[i])),
                 )
             });
+            let mut scalar = prefix.map(|word| word.unpack()[0]);
+            permute_prefix(&mut scalar);
             permute_prefix(&mut prefix);
+            assert_eq!(scalar[..4], prefix.map(|word| word.unpack()[0])[..4]);
             for (lane, message) in messages.iter().enumerate() {
                 let mut expected = [0; 32];
                 if suffix == ETHEREUM {

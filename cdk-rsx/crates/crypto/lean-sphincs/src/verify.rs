@@ -171,25 +171,24 @@ fn fold<const FIXED: bool>(
     node
 }
 
-/// One permutation for the 58-byte chain or 76-byte parent input.
-/// Used only on public inputs. Keccak padding begins with 0x01.
-pub(super) fn short_hash(seed: &Node, address: &[u8; 22], values: &[u8]) -> Node {
-    let mut block = [0u8; 80];
+#[inline]
+fn input<const LEN: usize>(seed: &Node, address: [u8; 22], values: &[u8]) -> [u8; LEN] {
+    let mut block = [0; LEN];
     block[..N].copy_from_slice(seed);
-    block[N..40].copy_from_slice(address);
-    block[40..40 + values.len()].copy_from_slice(values);
-    block[40 + values.len()] = 1;
-    let mut state = [0u64; 25];
-    for (lane, bytes) in state.iter_mut().zip(block.as_chunks::<8>().0) {
-        *lane = u64::from_le_bytes(*bytes);
+    block[N..40].copy_from_slice(&address);
+    block[40..].copy_from_slice(values);
+    block
+}
+
+/// One padded Keccak block for a chain value or a pair of child nodes.
+pub(super) fn short_hash(seed: &Node, address: &[u8; 22], values: &[u8]) -> Node {
+    use cdk_rsx_crypto_hash::keccak::keccak256_fixed;
+
+    if values.len() == N {
+        truncate(keccak256_fixed(&input::<58>(seed, *address, values)))
+    } else {
+        truncate(keccak256_fixed(&input::<76>(seed, *address, values)))
     }
-    state[16] = 1 << 63;
-    keccak::f1600(&mut state);
-    let mut out = [0; N];
-    out[..8].copy_from_slice(&state[0].to_le_bytes());
-    out[8..16].copy_from_slice(&state[1].to_le_bytes());
-    out[16..].copy_from_slice(&state[2].to_le_bytes()[..2]);
-    out
 }
 
 /// Verify using local fixed-size scratch.

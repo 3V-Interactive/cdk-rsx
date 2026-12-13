@@ -71,17 +71,21 @@ mod lanes {
         }
         #[inline(always)]
         fn rol(self, count: u32) -> Self {
-            // The two byte-aligned ρ rotations can each use a single shuffle.
-            // Each index stays in its own 8-byte half of the vector.
+            // The rotation is constant at every call. Byte rotations use one
+            // shuffle, with each index confined to its own 64-bit half.
             Self(match count {
-                8 => i8x16_swizzle(
-                    self.0,
-                    u8x16(7, 0, 1, 2, 3, 4, 5, 6, 15, 8, 9, 10, 11, 12, 13, 14),
-                ),
-                56 => i8x16_swizzle(
-                    self.0,
-                    u8x16(1, 2, 3, 4, 5, 6, 7, 0, 9, 10, 11, 12, 13, 14, 15, 8),
-                ),
+                0 => self.0,
+                8 | 16 | 24 | 40 | 48 | 56 => {
+                    let byte = |i: u8| (i & 8) | (i.wrapping_sub(count as u8 / 8) & 7);
+                    #[rustfmt::skip]
+                    let mask = u8x16(
+                        byte(0), byte(1), byte(2), byte(3),
+                        byte(4), byte(5), byte(6), byte(7),
+                        byte(8), byte(9), byte(10), byte(11),
+                        byte(12), byte(13), byte(14), byte(15),
+                    );
+                    i8x16_swizzle(self.0, mask)
+                }
                 _ => v128_or(u64x2_shl(self.0, count), u64x2_shr(self.0, 64 - count)),
             })
         }
@@ -163,16 +167,16 @@ pub(super) fn permute<const L: usize, W: Word<L>>(a: &mut [W; 25]) {
     // state in Wasm locals and amortizes the loop's 25 loop-carried words.
     if W::SIMD {
         for group in RC.as_chunks::<6>().0 {
-            round(a, group[0]);
-            round(a, group[1]);
-            round(a, group[2]);
-            round(a, group[3]);
-            round(a, group[4]);
-            round(a, group[5]);
+            round(a, group[0], 0);
+            round(a, group[1], 0);
+            round(a, group[2], 0);
+            round(a, group[3], 0);
+            round(a, group[4], 0);
+            round(a, group[5], 0);
         }
     } else {
         for rc in RC {
-            round(a, rc);
+            round(a, rc, 0);
         }
     }
 }
@@ -191,27 +195,42 @@ pub(super) fn permute_prefix<const L: usize, W: Word<L>>(a: &mut [W; 11]) {
         z, W::pack([1 << 63; L]), z, z, z,
         z, z, z, z, z,
     ];
-    // Keep the first and last rounds visible to the optimizer so it can
-    // fold the initial zeros and omit unused final output rows. All 24
-    // rounds use the same θ, ρ, π, χ and ι as the general permutation.
-    round(&mut state, RC[0]);
-    for group in RC[1..22].as_chunks::<7>().0 {
-        round(&mut state, group[0]);
-        round(&mut state, group[1]);
-        round(&mut state, group[2]);
-        round(&mut state, group[3]);
-        round(&mut state, group[4]);
-        round(&mut state, group[5]);
-        round(&mut state, group[6]);
+    if L == 2 {
+        // Rotate every word by an extra 44 bits in the first ρ of a pair
+        // of rounds and undo that in the second ρ. A common rotation
+        // commutes with θ, π and χ. Only ι needs a rotated constant.
+        // Adding 44 or 20 to the offsets 20, 28, 36 and 44 gives one
+        // identity and three byte shuffles in each round. Expanding the
+        // pairs also folds the constants and avoids loop-carried copies.
+        macro_rules! rounds {
+            ($($i:literal),*) => {$(
+                round(&mut state, RC[$i].rotate_left(44), 44);
+                round(&mut state, RC[$i + 1], 64 - 44);
+            )*};
+        }
+        rounds!(0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22);
+    } else {
+        // Scalar Wasm has a native rotate. Keep the smaller loop with
+        // the first and last rounds visible for constant folding.
+        round(&mut state, RC[0], 0);
+        for group in RC[1..22].as_chunks::<7>().0 {
+            round(&mut state, group[0], 0);
+            round(&mut state, group[1], 0);
+            round(&mut state, group[2], 0);
+            round(&mut state, group[3], 0);
+            round(&mut state, group[4], 0);
+            round(&mut state, group[5], 0);
+            round(&mut state, group[6], 0);
+        }
+        round(&mut state, RC[22], 0);
+        round(&mut state, RC[23], 0);
     }
-    round(&mut state, RC[22]);
-    round(&mut state, RC[23]);
     a[..4].copy_from_slice(&state[..4]);
     zeroize::Zeroize::zeroize(&mut state);
 }
 
 #[inline(always)]
-fn round<const L: usize, W: Word<L>>(a: &mut [W; 25], rc: u64) {
+fn round<const L: usize, W: Word<L>>(a: &mut [W; 25], rc: u64, offset: u32) {
     // θ column parities. The linear index of (x, y) is x + 5*y.
     let parity = |x: usize| a[x] ^ a[x + 5] ^ a[x + 10] ^ a[x + 15] ^ a[x + 20];
     let (c0, c1, c2, c3, c4) = (parity(0), parity(1), parity(2), parity(3), parity(4));
@@ -223,31 +242,32 @@ fn round<const L: usize, W: Word<L>>(a: &mut [W; 25], rc: u64) {
 
     // Finish θ at each source. Fetch ρ and π in destination row order:
     // source ((x+3*y)%5, x), rotation from FIPS 202 Table 2 modulo 64.
-    let b0 = a[0] ^ d0;
-    let b1 = (a[6] ^ d1).rol(44);
-    let b2 = (a[12] ^ d2).rol(43);
-    let b3 = (a[18] ^ d3).rol(21);
-    let b4 = (a[24] ^ d4).rol(14);
-    let b5 = (a[3] ^ d3).rol(28);
-    let b6 = (a[9] ^ d4).rol(20);
-    let b7 = (a[10] ^ d0).rol(3);
-    let b8 = (a[16] ^ d1).rol(45);
-    let b9 = (a[22] ^ d2).rol(61);
-    let b10 = (a[1] ^ d1).rol(1);
-    let b11 = (a[7] ^ d2).rol(6);
-    let b12 = (a[13] ^ d3).rol(25);
-    let b13 = (a[19] ^ d4).rol(8);
-    let b14 = (a[20] ^ d0).rol(18);
-    let b15 = (a[4] ^ d4).rol(27);
-    let b16 = (a[5] ^ d0).rol(36);
-    let b17 = (a[11] ^ d1).rol(10);
-    let b18 = (a[17] ^ d2).rol(15);
-    let b19 = (a[23] ^ d3).rol(56);
-    let b20 = (a[2] ^ d2).rol(62);
-    let b21 = (a[8] ^ d3).rol(55);
-    let b22 = (a[14] ^ d4).rol(39);
-    let b23 = (a[15] ^ d0).rol(41);
-    let b24 = (a[21] ^ d1).rol(2);
+    let rho = |word: W, count: u32| word.rol((count + offset) % 64);
+    let b0 = rho(a[0] ^ d0, 0);
+    let b1 = rho(a[6] ^ d1, 44);
+    let b2 = rho(a[12] ^ d2, 43);
+    let b3 = rho(a[18] ^ d3, 21);
+    let b4 = rho(a[24] ^ d4, 14);
+    let b5 = rho(a[3] ^ d3, 28);
+    let b6 = rho(a[9] ^ d4, 20);
+    let b7 = rho(a[10] ^ d0, 3);
+    let b8 = rho(a[16] ^ d1, 45);
+    let b9 = rho(a[22] ^ d2, 61);
+    let b10 = rho(a[1] ^ d1, 1);
+    let b11 = rho(a[7] ^ d2, 6);
+    let b12 = rho(a[13] ^ d3, 25);
+    let b13 = rho(a[19] ^ d4, 8);
+    let b14 = rho(a[20] ^ d0, 18);
+    let b15 = rho(a[4] ^ d4, 27);
+    let b16 = rho(a[5] ^ d0, 36);
+    let b17 = rho(a[11] ^ d1, 10);
+    let b18 = rho(a[17] ^ d2, 15);
+    let b19 = rho(a[23] ^ d3, 56);
+    let b20 = rho(a[2] ^ d2, 62);
+    let b21 = rho(a[8] ^ d3, 55);
+    let b22 = rho(a[14] ^ d4, 39);
+    let b23 = rho(a[15] ^ d0, 41);
+    let b24 = rho(a[21] ^ d1, 2);
 
     macro_rules! chi {
         ($i:literal, $v:ident, $w:ident, $x:ident, $y:ident, $z:ident) => {

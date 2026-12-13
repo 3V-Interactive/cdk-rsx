@@ -30,7 +30,9 @@ The paired path reuses the same 648-byte scratch. Its additional local
 storage includes 36 step counters and two hash inputs of 58 or 76 bytes,
 plus hash state, output and compiler temporaries. Enable the `wasm-simd`
 feature and target `+simd128` to use Wasm SIMD128. Native builds emulate
-the two lanes. The scalar entry points keep their original backends.
+the two lanes. The fixed and paired verifiers use the SDK's fixed-size
+Keccak for single chain or parent hashes. The ordinary `verify_bytes`
+path keeps RustCrypto as an independent comparison.
 
 For a batch, `with_workspace` borrows the first `WORKSPACE_BYTES` (648)
 initialized bytes of a mutable slice. Any starting address works
