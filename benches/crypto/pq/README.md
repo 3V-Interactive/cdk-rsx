@@ -276,3 +276,37 @@ differences. Scope exit includes the performance counter and return overhead.
 The instruction difference between clean and reuse isolates the incremental
 cost of restoration. The complete comparison is in the
 [direct results](../../../research/crypto/experiments/2026-12-13-scratch-direct/README.md).
+
+### Match rotating direct and aggregate requests
+
+Select `--scheme lean-xmss` to run `x2` with the distinct upstream corpus.
+The verifier already uses bounded stack storage. Its three modes are
+`ordinary` (owned packet), `reuse` (borrowed packet kept dirty) and
+`clean` (borrowed packet restored before returning). Each pair yields
+two separate verdicts. An odd tail uses single-record paired verification.
+
+Use the scratch build above and a separate installation per mode. For example,
+this sequence makes 25 calls at each size, restarting at the first record
+each time the size changes. The first call of each size is reported separately.
+At 500 all five rotations have the same canonical claims.
+
+```bash
+sizes=32,99,100,380,385,387,388,390,392,393,395,400,405,410,500
+node "$B/scratch.mjs" "${opts[@]}" --scheme lean-xmss --modes ordinary,clean \
+  --history off --rotate-by 100 --rounds 24 --batches "$sizes" --out "$P/direct-windows"
+node "$B/scratch-summary.mjs" "$P/direct-windows"
+node "$B/windows.mjs" "$P/direct-windows" "$proof_run" "$P/inputs/xmss-distinct"
+```
+
+Set `proof_run` to the [leanVM runner](../lean-vm/README.md) output for
+the same ordered sizes and five 100-record offsets, five cycles, scoped clean
+updates and the same history setting. The join reconstructs the canonical
+claim bytes, checks raw record hashes and reports setup separately. With
+history enabled both routes overwrite a dedicated 4 KiB page. The stored
+prefix comes from raw records on direct calls and sorted claims on proof calls.
+
+`--batches` also accepts ML-DSA and leanSPHINCS with `--population`
+(`distinct`, `mixed` or `one-key`) and `--pattern` (`valid`, `invalid`
+or `mixed`). Use `--plain` to repeat the complete explicit size list without
+observers. Use the separate default schedule for malformed inputs, recovery
+and detailed profiles.

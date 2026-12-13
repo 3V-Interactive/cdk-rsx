@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {generate, schemes, width} from './corpus.mjs';
-import {prepare, schedule} from './scratch.mjs';
+import {prepare, schedule, windows} from './scratch.mjs';
 
 test('rotations preserve complete records, reuse counts and mixed ordering', () => {
   const scheme = schemes.get('ml-dsa-44');
@@ -20,7 +20,7 @@ test('rotations preserve complete records, reuse counts and mixed ordering', () 
 });
 
 test('each schedule changes the workload after the largest admitted request and after rejection', () => {
-  for (const [id, maximum] of [[0, 500], [1, 256]]) {
+  for (const [id, maximum] of [[0, 500], [1, 256], [3, 500]]) {
     const plan = schedule(id, 32);
     assert.equal(plan[0].phase, 'cold');
     assert.equal(plan.filter(s => s.phase === 'sustained').length, 32);
@@ -29,7 +29,31 @@ test('each schedule changes the workload after the largest admitted request and 
     assert.equal(plan[small - 1].count, maximum);
     assert.ok(plan.slice(small, small + 12).every(s => s.count === 1));
     assert.deepEqual(plan.slice(-2).map(s => s.count), [0, 100]);
+    if (id === 3) assert.ok(plan.every(s => s.population === 'distinct' && s.pattern !== 'early'));
   }
+});
+
+test('XMSS restarts each size at the first whole record and wraps at the corpus boundary', () => {
+  const scheme = schemes.get('lean-xmss');
+  const stride = width(scheme);
+  const distinct = Buffer.alloc(500 * stride);
+  for (let i = 0; i < 500; i++) distinct.fill(i % 251, i * stride, (i + 1) * stride);
+  const plan = windows(scheme, [99, 500], 5, 'distinct', 'valid');
+  assert.equal(plan.length, 12);
+  for (const [i, spec] of plan.entries()) {
+    assert.equal(spec.sample, i % 6);
+    const {bytes, verdicts, keys} = prepare(scheme, {distinct}, spec, spec.sample, 100);
+    const offset = (spec.sample % 5) * 100 * stride;
+    assert.deepEqual(bytes, Buffer.concat([distinct, distinct]).subarray(offset, offset + stride * spec.count));
+    assert.equal(keys, 0);
+    assert.deepEqual([...verdicts], Array(spec.count).fill(1));
+  }
+  assert.equal(plan[6].phase, 'first-size');
+  for (const batches of [[0], [1, 1], [1.5], [501]]) {
+    assert.throws(() => windows(scheme, batches, 1, 'distinct', 'valid'));
+  }
+  assert.throws(() => windows(scheme, [99], 2, 'one-key', 'valid'));
+  assert.throws(() => windows(schemes.get('lean-sphincs'), [500], 1, 'distinct', 'valid'));
 });
 
 test('paired costs require the same request, decisions, prepared work and retained state', async () => {
@@ -42,4 +66,40 @@ test('paired costs require the same request, decisions, prepared work and retain
   for (const mismatch of [{requestSha256: 'other'}, {preparedKeys: 1}, {checked: 1}, {historySha256: 'other'},
     {verdicts: [0, 1]}, {bits: 32}, {step: 0}]) assert.throws(() => paired({...clean, ...mismatch}, control));
   assert.deepEqual(distribution([6, 0, 2, 1]), {median: 1.5, max: 6, p95: 6, total: 9});
+});
+
+test('window join checks ordered raw records, canonical claims, verdicts and precise costs', async () => {
+  const {matchWindows} = await import('./windows.mjs');
+  const {digest} = await import('./corpus.mjs');
+  const stride = width(schemes.get('lean-xmss'));
+  const corpus = Buffer.alloc(500 * stride);
+  for (let i = 0; i < 500; i++) corpus.writeUInt32LE(i, i * stride);
+  const direct = [], proofs = [], inputs = [];
+  for (let sample = 0; sample < 5; sample++) {
+    const start = sample * 100 * stride;
+    const raw = corpus.subarray(start, start + stride);
+    const rawSha256 = digest(raw);
+    const claims = digest(Buffer.concat([Buffer.of(1), Buffer.alloc(7), raw.subarray(0, 72), Buffer.alloc(9)]));
+    inputs.push({n: 1, variant: sample, rawBytes: stride, rawSha256, claimBytes: 89, claims, proof: 'proof' + sample});
+    const cost = {instructions: 123, pageInstructions: 10, requestBytes: 2000, replyBytes: 15,
+      delta: {bytes: 4096, heapBytes: 4096, stableBytes: 0, available: true, crossChecked: true},
+      accounting: {physicalAttempts: 1, committedMessageInstructions: '123', allAttemptMemoryDetailsAvailable: true}};
+    const row = {...cost, trace: 'measure', sample, rawSha256, step: sample, count: 1, bits: 64,
+      name: 'lean-xmss', backend: 'x2', history: false, population: 'distinct', pattern: 'valid',
+      checked: 1, verdicts: [1], stableDirty: 0, heapDirty: 2, requestSha256: 'wire' + sample};
+    direct.push({...row, mode: 'ordinary', method: 'fresh_verify_pq'}, {...row, mode: 'clean', method: 'scoped_verify_pq'});
+    proofs.push({...cost, n: 1, sample, variant: sample, method: 'scoped_verify', report: {status: 'ok'},
+      profile: null, pageBytes: '65536', complete: true, dirtyStable: 0, dirtyHeap: 2});
+  }
+  const check = () => matchWindows(corpus, direct, proofs, inputs, 'lean-xmss', false, 'wasm64-unknown-unknown');
+  assert.equal(check().length, 5);
+  for (const [object, field, value] of [[inputs[2], 'claims', 'other'], [direct[4], 'rawSha256', 'other'],
+    [direct[7], 'verdicts', [0]], [proofs[3], 'variant', 1], [proofs[1].delta, 'crossChecked', false]]) {
+    const saved = object[field];
+    object[field] = value;
+    assert.throws(check);
+    object[field] = saved;
+  }
+  proofs.pop();
+  assert.throws(check);
 });

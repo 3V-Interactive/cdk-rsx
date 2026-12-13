@@ -29,7 +29,7 @@ export function matchInput(bytes, input, population, name = 'lean-sphincs') {
   assert.equal(digest(expected), claims, 'claim set differs');
 }
 
-function cost(row, aggregate) {
+export function cost(row, aggregate) {
   assert.equal(row.accounting.physicalAttempts, 1, 'account for discarded attempts separately');
   assert.equal(aggregate ? row.complete : row.memoryComplete, true);
   assert.equal(Number(aggregate ? row.dirtyStable : row.stableDirty), 0);

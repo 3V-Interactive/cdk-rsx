@@ -27,13 +27,30 @@ export function schedule(id, rounds, compact = false) {
   add(100, 1, 'cold');
   add(100, rounds, 'sustained');
   if (compact) return cases;
-  for (const n of [1, 32, 99, 256, ...(id === 0 ? [500] : [])]) add(n, 4, 'sweep');
+  for (const n of [1, 32, 99, 256, ...(id === 1 ? [] : [500])]) add(n, 4, 'sweep');
   add(1, 12, 'after-peak');
-  for (const pop of ['one-key', 'mixed']) add(100, 4, 'keys', pop);
-  for (const pattern of ['mixed', 'invalid', 'early']) add(100, 3, 'negative', 'distinct', pattern);
+  if (id !== 3) for (const pop of ['one-key', 'mixed']) add(100, 4, 'keys', pop);
+  for (const pattern of id === 3 ? ['mixed', 'invalid'] : ['mixed', 'invalid', 'early']) {
+    add(100, 3, 'negative', 'distinct', pattern);
+  }
   add(0, 1, 'truncated');
   add(100, 1, 'recovery');
   return cases;
+}
+
+// Restart the rotation at each size without resetting the canister. The first
+// call at a larger size may expose new pages even after the initial warmup.
+export function windows(scheme, batches, rounds, population, pattern) {
+  assert.ok(batches.length && new Set(batches).size === batches.length);
+  assert.ok(['distinct', 'mixed', 'one-key'].includes(population));
+  assert.ok(['valid', 'invalid', 'mixed'].includes(pattern));
+  if (scheme.id === 3) assert.equal(population, 'distinct');
+  return batches.flatMap((count, i) => {
+    assert.ok(Number.isInteger(count) && count >= 1 && count <= 500 && count * width(scheme) + 8 <= 2 ** 21);
+    return Array.from({length: rounds + 1}, (_, sample) => ({
+      count, population, pattern, sample, phase: sample ? 'sustained' : i ? 'first-size' : 'cold',
+    }));
+  });
 }
 
 export function prepare(scheme, corpora, spec, step, rotateBy = 17) {
@@ -68,18 +85,22 @@ async function replay(ctx, name, history, mode, trace) {
   await call('updateCall', 'configure_scratch', [index, scheme.id, history]);
   const retained = Buffer.alloc(4096);
   let count = 0, prior;
-  const steps = schedule(scheme.id, trace === 'measure' ? rounds : trace === 'plain' ? Math.min(5, rounds) : 1,
-    trace !== 'measure' || ctx.compact);
+  const steps = ctx.batches
+    ? windows(scheme, ctx.batches, rounds, ctx.population, ctx.pattern)
+    : schedule(scheme.id, trace === 'measure' ? rounds : trace === 'plain' ? Math.min(5, rounds) : 1,
+      trace !== 'measure' || ctx.compact);
+  const backend = scheme.id === 3 ? 'x2' : 'paired';
   for (const [step, spec] of steps.entries()) {
-    const {bytes, verdicts, keys} = prepare(scheme, corpora, spec, step, ctx.rotateBy);
-    const arg = encodeWireArgs(iface, typed, [scheme.id, scheme.backends.indexOf('paired'), bytes]);
+    const rotation = ctx.batches ? spec.sample : step;
+    const {bytes, verdicts, keys} = prepare(scheme, corpora, spec, rotation, ctx.rotateBy);
+    const arg = encodeWireArgs(iface, typed, [scheme.id, scheme.backends.indexOf(backend), bytes]);
     const digest = sha(arg);
     assert.notEqual(digest, prior, 'Consecutive requests must differ');
     prior = digest;
     const label = prefix + '-' + step;
     const invoke = () => pic.updateCall({canisterId, method, arg});
     const row = {label, bits, name, mode, history, trace, ...spec, method, step, requestBytes: arg.length,
-      requestSha256: digest};
+      backend, rawSha256: sha(bytes), requestSha256: digest};
     let raw;
     if (trace === 'plain') {
       const start = performance.now();
@@ -119,7 +140,7 @@ async function replay(ctx, name, history, mode, trace) {
     }
     const stats = decodeWireResponse(iface, 'scratch_stats', await call('queryCall', 'scratch_stats', []));
     assert.deepEqual(Buffer.from(stats.history), retained, 'Unexpected retained history');
-    const size = scheme.id === 0 ? 28736 : 648;
+    const size = scheme.id === 0 ? 28736 : scheme.id === 1 ? 648 : 0;
     const granted = (index >= 2 ? arg.length : 0) + (index > 0 && index < 4 ? size : 0);
     assert.equal(Number(stats.granted), granted);
     assert.equal(Number(stats.cleared), index === 2 ? 0 : granted);
@@ -140,16 +161,23 @@ async function main(argv) {
   const string = {type: 'string'}, flag = {type: 'boolean'};
   const {values: opt} = parseArgs({args: argv, options: {artifact: string, out: string, bits: string,
     corpora: string, 'pocket-ic': string, rounds: string, compact: flag, profiles: flag, plain: flag,
-    scheme: string, modes: string, history: string, 'rotate-by': string}});
+    scheme: string, modes: string, history: string, 'rotate-by': string, batches: string,
+    population: string, pattern: string}});
   const out = resolve(opt.out), bits = Number(opt.bits), rounds = Number(opt.rounds ?? 32);
   assert.ok(Number.isSafeInteger(rounds) && rounds >= 1);
   const rotateBy = Number(opt['rotate-by'] ?? 17);
   assert.ok(Number.isInteger(rotateBy) && rotateBy > 0 && rotateBy < 500);
-  assert.ok(!opt['rotate-by'] || opt.compact, 'custom rotation requires --compact');
-  const selected = (opt.modes ?? modes.join(',')).split(',');
-  assert.ok(selected.every(m => modes.includes(m)) && new Set(selected).size === selected.length);
+  const batches = opt.batches?.split(',').map(Number);
+  assert.ok(!opt['rotate-by'] || opt.compact || batches, 'custom rotation requires --compact or --batches');
+  assert.ok(batches || !(opt.population || opt.pattern), 'population and pattern require --batches');
+  if (batches) assert.ok(opt.scheme && !opt.compact && !opt.profiles, 'use --batches with one scheme and no compact/profile');
+  const available = opt.scheme === 'lean-xmss' ? ['ordinary', 'reuse', 'clean'] : modes;
+  const selected = opt.modes?.split(',') ?? available;
+  assert.ok(selected.every(m => available.includes(m)) && new Set(selected).size === selected.length);
   const names = opt.scheme ? [opt.scheme] : ['ml-dsa-44', 'lean-sphincs'];
-  assert.ok(names.every(n => schemes.get(n)?.id < 2));
+  assert.ok(names.every(n => [0, 1, 3].includes(schemes.get(n)?.id)));
+  const population = opt.population ?? 'distinct', pattern = opt.pattern ?? 'valid';
+  if (batches) windows(schemes.get(opt.scheme), batches, rounds, population, pattern);
   assert.ok([undefined, 'on', 'off'].includes(opt.history));
   const historyModes = opt.history ? [opt.history === 'on'] : [false, true];
   await mkdir(out);
@@ -162,14 +190,16 @@ async function main(argv) {
   }
   await write(join(out, 'inputs.json'), {argv, node: process.version, sources, artifact: artifact.receipt, transportHash});
   const session = await createSession({outputDir: out, binaryPath: resolve(opt['pocket-ic']), deltaProfiler: true});
-  const ctx = {session, artifact, transport, transportHash, out, rounds, bits, rotateBy, compact: opt.compact,
+  const ctx = {session, artifact, transport, transportHash, out, rounds, bits, rotateBy, batches, population, pattern, compact: opt.compact,
     references: new Map(), completed: 0};
   try {
     for (const name of names) {
       const scheme = schemes.get(name), hashes = {};
       ctx.corpora = {};
-      for (const population of ['distinct', 'mixed', 'one-key']) {
-        const path = join(opt.corpora, (scheme.id ? 'lean-' : 'ml-') + population);
+      const populations = batches ? [population] : scheme.id === 3 || opt.compact
+        ? ['distinct'] : ['distinct', 'mixed', 'one-key'];
+      for (const population of populations) {
+        const path = join(opt.corpora, ['ml-', 'lean-', null, 'xmss-'][scheme.id] + population);
         const records = await readFile(path);
         hashes[population] = {...validateCorpus(scheme, records, population), sha256: sha(records)};
         ctx.corpora[population] = records;
