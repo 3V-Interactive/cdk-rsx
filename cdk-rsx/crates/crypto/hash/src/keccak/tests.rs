@@ -253,7 +253,9 @@ fn fixed_one_block_and_general_fallback() {
     fixed::<0, 32>();
     fixed::<7, 16>();
     fixed::<32, 64>();
+    fixed::<34, 839>();
     fixed::<34, 840>();
+    fixed::<34, 841>();
     fixed::<36, 16>();
     fixed::<58, 32>();
     fixed::<64, 16>();
@@ -269,7 +271,35 @@ fn fixed_one_block_and_general_fallback() {
     fixed::<167, 168>();
     fixed::<168, 169>();
     fixed::<169, 512>();
+    fixed::<272, 64>();
     fixed::<273, 409>();
+    fixed::<336, 169>();
+    fixed::<832, 32>();
+    fixed::<1312, 64>();
+}
+
+// Check every capacity word as well as both output streams. Calling the
+// paired schedule directly exercises its rotated constants on native hosts.
+#[test]
+fn full_paired_schedule_matches_two_scalar_states() {
+    use super::permutation::{Word, permute, permute_paired};
+
+    let mut scalar: [[u64; 25]; 2] = core::array::from_fn(|lane| {
+        core::array::from_fn(|i| {
+            let start = 8 * i + 71 * lane;
+            u64::from_le_bytes(core::array::from_fn(|j| (start + j) as u8))
+        })
+    });
+    let mut paired = core::array::from_fn(|i| Pair::pack([scalar[0][i], scalar[1][i]]));
+    for _ in 0..5 {
+        for state in &mut scalar {
+            permute(state);
+        }
+        permute_paired(&mut paired);
+        for (i, word) in paired.iter().enumerate() {
+            assert_eq!(word.unpack(), [scalar[0][i], scalar[1][i]]);
+        }
+    }
 }
 
 // Exercise both Wasm schedules even on hosts where Pair emulates two words.
