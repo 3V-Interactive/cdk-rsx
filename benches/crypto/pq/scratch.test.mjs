@@ -136,6 +136,26 @@ test('window join checks ordered raw records, canonical claims, verdicts and pre
     assert.throws(check);
     object[field] = saved;
   }
+  // At N1, each 13-signer window has one key even though the entire
+  // population mixes signers. The claim must still bind that exact row.
+  const mixed = Buffer.alloc(1500 * stride);
+  for (let i = 0; i < 1500; i++) {
+    mixed.writeUInt32LE(i % 13, i * stride);
+    mixed.writeUInt32LE(i, i * stride + 36);
+    mixed.writeUInt32LE(Math.floor(i / 13), i * stride + 72);
+  }
+  const short = inputs.slice(0, 3).map((input, i) => {
+    const raw = mixed.subarray(i * 500 * stride, (i * 500 + 1) * stride);
+    return {...input, rawSha256: digest(raw),
+      claims: digest(Buffer.concat([Buffer.of(1), Buffer.alloc(7), raw.subarray(0, 72), Buffer.alloc(9)]))};
+  });
+  const calls = direct.slice(0, 6).map(row =>
+    ({...row, population: 'mixed', rawSha256: short[row.sample].rawSha256}));
+  const joined = () => matchWindows(mixed, calls, proofs.slice(0, 3), short,
+    'lean-xmss', false, 'wasm64-unknown-unknown');
+  assert.equal(joined().length, 3);
+  short[1].claims = short[0].claims;
+  assert.throws(joined, /claim set/);
   proofs.pop();
   assert.throws(check);
 });

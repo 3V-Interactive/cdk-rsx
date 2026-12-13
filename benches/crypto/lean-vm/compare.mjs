@@ -6,15 +6,11 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {parseArgs} from 'node:util';
+import {pathToFileURL} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {committedDelta, execution} from '../profile.mjs';
 
-const {values, positionals} = parseArgs({options: {
-  'across-builds': {type: 'boolean'}, single: {type: 'boolean'},
-}, allowPositionals: true});
-const acrossBuilds = values['across-builds'];
-
-function readRun(dir) {
+export function readRun(dir, acrossBuilds = false) {
   const file = path => readFileSync(join(dir, path), 'utf8');
   const load = path => JSON.parse(file(path));
   const {options, inputs, corpora, guest, artifact, target} = load('inputs.json');
@@ -85,18 +81,25 @@ function summarize(rows) {
     discarded: rows.reduce((sum, r) => sum + r.accounting.discardedAttempts.length, 0)};
 }
 
-const runs = positionals.map(readRun);
-if (values.single) {
-  assert.ok(!acrossBuilds && runs.length === 1, 'Use --single with exactly one result directory');
-} else {
-  assert.ok(runs.length >= 2 && new Set(runs.map(r => acrossBuilds ? r.wasm : r.mode)).size === runs.length,
-    'Pass separate results for different modes, or use --across-builds for different artifacts of one opening mode');
-}
-const [control] = runs;
-for (const {match} of runs) assert.deepEqual(match, control.match);
-for (const n of new Set(control.samples.map(r => r.n))) {
-  for (const {mode, wasm, samples} of runs) {
-    const [first, ...warm] = samples.filter(r => r.n === n);
-    console.log(JSON.stringify({n, mode, wasm, firstOfSize: summarize([first]), warm: warm.length ? summarize(warm) : null}));
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const {values, positionals} = parseArgs({options: {
+    'across-builds': {type: 'boolean'}, single: {type: 'boolean'},
+  }, allowPositionals: true});
+  const acrossBuilds = values['across-builds'];
+
+  const runs = positionals.map(dir => readRun(dir, acrossBuilds));
+  if (values.single) {
+    assert.ok(!acrossBuilds && runs.length === 1, 'Use --single with exactly one result directory');
+  } else {
+    assert.ok(runs.length >= 2 && new Set(runs.map(r => acrossBuilds ? r.wasm : r.mode)).size === runs.length,
+      'Pass separate results for different modes, or use --across-builds for different artifacts of one opening mode');
+  }
+  const [control] = runs;
+  for (const {match} of runs) assert.deepEqual(match, control.match);
+  for (const n of new Set(control.samples.map(r => r.n))) {
+    for (const {mode, wasm, samples} of runs) {
+      const [first, ...warm] = samples.filter(r => r.n === n);
+      console.log(JSON.stringify({n, mode, wasm, firstOfSize: summarize([first]), warm: warm.length ? summarize(warm) : null}));
+    }
   }
 }

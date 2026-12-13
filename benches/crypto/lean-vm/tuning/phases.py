@@ -37,6 +37,16 @@ def cases(args):
         stride = SCHEMES[scheme][1]
         if len(raw) < 1500 * stride or len(raw) % stride:
             raise ValueError("need three disjoint 500-record windows")
+        keys, claims = set(), set()
+        for start in range(0, 1500 * stride, stride):
+            pair = raw[start:start + 72]
+            keys.add(pair[:36])
+            claims.add(pair)
+        if len(keys) != 13 or len(claims) != 1500:
+            raise ValueError("need 13 keys with 1,500 distinct claims")
+        if scheme == "xmss" and len({raw[s:s + 36] + raw[s + 72:s + 76]
+                                     for s in range(0, 1500 * stride, stride)}) != 1500:
+            raise ValueError("repeated XMSS leaf in phase inputs")
         for n in sizes:
             for i in range(3):
                 offset = 500 * i * stride

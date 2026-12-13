@@ -4,6 +4,7 @@
 import argparse
 import csv
 import json
+from hashlib import file_digest, sha256
 from math import ceil, isfinite
 from pathlib import Path
 import re
@@ -196,17 +197,48 @@ def check_rate(r, worker, proofs):
     return seen
 
 
-def paired(arms, disjoint=False):
+def recheck_corpus(report, corpora, identities):
+    """Replay the signed bytes behind receipts, including setup groups, across trial boundaries."""
+    path = corpora.get(report["corpus_sha256"])
+    require(path is not None, "missing or changed signed corpus")
+    scheme = report["scheme"]
+    stride = SCHEMES[scheme][1]
+    require(path.stat().st_size == report["corpus_records"] * stride, "changed signed file length")
+    with path.open("rb") as source:
+        for row in report["warmup_rows"] + report["rows"]:
+            source.seek(row["offset"] * stride)
+            data = pool_rate.read_exact(source, stride * row["size"])
+            require(sha256(data).hexdigest() == row["raw_sha256"], "signed group mismatch")
+            pairs = []
+            for start in range(0, len(data), stride):
+                pair = data[start:start + 72]
+                pairs.append(pair)
+                identity = pair[:36] + data[start + 72:start + 76] if scheme == "xmss" else pair
+                require(identity not in identities, "repeated XMSS leaf or stateless claim across trials")
+                identities.add(identity)
+            entries = len(pairs).to_bytes(8, "little") + b"".join(sorted(pairs))
+            claims = entries + bytes(8) if scheme == "xmss" else bytes(8) + entries
+            require(sha256(claims + bytes(1)).hexdigest() == row["claims_sha256"],
+                    "claim set differs from signed records")
+
+
+def paired(arms, disjoint=False, files=()):
     """Match filenames across arms, including the complete set of trials."""
     require(len({label for label, _, _ in arms}) == len(arms), "duplicate arm label")
     require(len({Path(directory).resolve() for _, _, directory in arms}) == len(arms), "duplicate directory")
+    corpora = {}
+    for path in files:
+        with path.open("rb") as source:
+            stamp = file_digest(source, "sha256").hexdigest()
+        require(stamp not in corpora, "duplicate signed corpus")
+        corpora[stamp] = path
     trials, pins, proofs = {}, {}, {}
     guest = None
     for label, worker, directory in arms:
         files = {path.name: path for path in Path(directory).glob("*.json")}
         require(files and (not trials or files.keys() == trials.keys()), f"unmatched trial files in {directory}")
         trials = files
-        ranges, inputs = {}, set()
+        ranges, inputs, identities_seen = {}, set(), set()
         for name, path in sorted(files.items()):
             try:
                 r = json.loads(path.read_text())
@@ -224,6 +256,8 @@ def paired(arms, disjoint=False):
                             and inputs.isdisjoint(seen), "overlapping trial inputs")
                     prior.append((r["offset"], r["next_offset"]))
                     inputs.update(seen)
+                    if corpora:
+                        recheck_corpus(r, corpora, identities_seen)
                 yield dict(arm=label, trial=name, worker_sha256=worker, **summary(Path(directory).name, r))
             except (KeyError, TypeError, ValueError, IndexError) as error:
                 raise ValueError(f"{path}: {error}") from error
@@ -294,12 +328,16 @@ def main():
     parser.add_argument("--arm", action="append", nargs=3, metavar=("LABEL", "WORKER_SHA256", "DIRECTORY"),
                         help="rate trials, matched by JSON filename across arms")
     parser.add_argument("--disjoint", action="store_true", help="require independent slices within each arm")
+    parser.add_argument("--corpus", action="append", type=Path, default=[],
+                        help="with --disjoint, replay one or more original signed files and check every leaf")
     args = parser.parse_args()
+    if args.corpus and not args.disjoint:
+        parser.error("--corpus requires --disjoint")
     if bool(args.arm) == bool(args.directories) or (args.disjoint and not args.arm):
         parser.error("use --arm for rate trials or positional directories for a legacy matrix")
     try:
         if args.arm:
-            summaries = list(paired(args.arm, args.disjoint))
+            summaries = list(paired(args.arm, args.disjoint, args.corpus))
         else:
             summaries = [summary(*trial) for trial in matched(args.directories)]
     except (ValueError, KeyError, TypeError, OSError) as error:

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {readRun} from '../lean-vm/compare.mjs';
 import {cost, matchInput} from './compare.mjs';
 import {digest, schemes, validateCorpus, width} from './corpus.mjs';
 import {paired, summarize} from './scratch-summary.mjs';
@@ -33,7 +34,11 @@ export function matchWindows(corpus, direct, proofs, inputs, name, history, targ
     const key = n + '/' + variant;
     assert.ok(!versions.has(key), 'duplicate proof input');
     const start = variant * (disjoint ? 500 : 100) * stride;
-    matchInput(doubled.subarray(start, start + n * stride), input, population, name);
+    const raw = doubled.subarray(start, start + n * stride);
+    // A short prefix of a mixed corpus may end before the first key repeats.
+    const keys = new Set(Array.from({length: n}, (_, i) =>
+      raw.toString('hex', i * stride, i * stride + scheme.pk)));
+    matchInput(raw, input, keys.size === n ? 'distinct' : keys.size === 1 ? 'one-key' : 'mixed', name);
     versions.set(key, input);
   }
   const arms = mode => direct.filter(r => r.trace === 'measure' && r.mode === mode);
@@ -104,12 +109,18 @@ export async function compareWindows(directDir, proofDir, file) {
   assert.equal(options.delta, true);
   assert.equal(options.mode, 'clean');
   assert.equal(target, direct.artifact.canonicalBuild.target);
-  const binary = async dir => (await load(dir, 'session/receipt.json')).binarySha256;
-  assert.equal(await binary(directDir), await binary(proofDir));
+  const {match, samples} = readRun(proofDir);
+  const session = await load(directDir, 'session/receipt.json');
+  assert.equal((await load(directDir, 'session/shutdown.json')).exitCode, 0);
+  assert.equal(session.binarySha256, match.binarySha256);
+  assert.deepEqual(session.settings, match.settings);
   const raw = await readFile(file);
   const length = width(schemes.get(name)) * 500;
   assert.equal(corpus, digest(raw.subarray(0, length)));
   const population = raw.length === 3 * length ? 'mixed' : 'distinct';
+  if (population === 'mixed') {
+    assert.deepEqual(match.corpora, [0, 1, 2].map(i => digest(raw.subarray(i * length, (i + 1) * length))));
+  }
   assert.equal((await load(directDir, name + '.json'))[population].sha256, digest(raw));
   await summarize(directDir);
   const captures = await rows(proofDir);
@@ -121,8 +132,8 @@ export async function compareWindows(directDir, proofDir, file) {
   assert.match(retained.sha256, /^[0-9a-f]{64}$/);
   const setup = captures.find(r => r.label === 'prepare');
   assert.equal(setup.report.status, 'ok');
-  const successes = captures.filter(r => r.label.startsWith('valid-'));
-  const pairs = matchWindows(raw, await rows(directDir), successes, inputs, name, options.history, target);
+  assert.deepEqual(samples, captures.filter(r => r.label.startsWith('valid-')));
+  const pairs = matchWindows(raw, await rows(directDir), samples, inputs, name, options.history, target);
   return {name, history: options.history, target, guest, directModule: direct.artifact.wasmSha256,
     proofModule: artifact.wasmSha256, setup: checked(setup, true), pairs};
 }

@@ -150,5 +150,21 @@ timing, timeouts and incomplete shutdown. A single arm can validate
 accounting but needs a matching reference arm for independent proof-byte
 comparison. `--disjoint` also rejects overlapping offsets in the same
 corpus and repeated whole input groups within an arm. Omit it for
-deliberate replays across screening configurations. It cannot certify
-leaf ownership across different files.
+deliberate replays across screening configurations.
+
+For sustained runs supply the original files as well. With `--disjoint`,
+add one `--corpus FILE` per file. The comparator pins each digest, reads
+each used group at its recorded offset, reconstructs the canonical claim
+bytes and checks every XMSS key and leaf or SPHINCS key and message
+across the whole arm, including warm-up. For example, for three independent
+files sharing one candidate directory, use
+
+```bash
+python3 -B "$T/compare_pool.py" --disjoint \
+  --corpus "$I/xmss-trial-1.bin" --corpus "$I/xmss-trial-2.bin" \
+  --corpus "$I/xmss-trial-3.bin" \
+  --arm candidate "$CANDIDATE_SHA" "$D/candidate" > "$D/replayed.csv"
+```
+
+This checks the supplied benchmark population. A real signer still needs
+independent rollback protection and exclusive ownership of every leaf.
