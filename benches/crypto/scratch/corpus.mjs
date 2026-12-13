@@ -9,6 +9,7 @@ export const shortSizes = [1, 15, ...Array.from({length: 24}, (_, i) => (i + 1) 
   .flatMap(n => [n, n + 1, n + 15]), 512, 513, 527, 648, 1024, 1025, 1039, 2048, 4093, 4096];
 export const shapes = ['Dense', 'Sparse', 'Prefix', 'Reuse'];
 export const modes = ['Fresh', 'Dirty', 'Fill', 'Simd', 'Sdk'];
+export const modesFor = shape => shape === 'Sparse' ? [...modes, 'Ranges'] : modes;
 export const controls = ['Empty', 'Leave', 'Restore', 'OneByte', 'Regions', 'Boundary', 'Seeded', 'Stable', 'Split'];
 export const initial = 0x811c9dc5;
 
@@ -54,12 +55,13 @@ export function controlReport(operation, seed, before) {
 }
 
 export function sampleReport({shape, cap, seed, mode}) {
-  assert.ok(modes.includes(mode) && shapes.includes(shape) &&
+  assert.ok(modesFor(shape).includes(mode) && shapes.includes(shape) &&
     (sizes.includes(cap) || (shape === 'Dense' && shortSizes.includes(cap))));
-  const borrowed = shape === 'Prefix' ? Math.min(cap, page - 3) : cap;
+  const extent = shape === 'Prefix' ? Math.min(cap, page - 3) : cap;
   const passes = shape === 'Reuse' ? 4 : 1;
   const sparse = shape === 'Sparse';
-  const written = sparse ? Math.ceil(borrowed / (4 * region)) * 64 : passes * borrowed;
+  const written = sparse ? Math.ceil(extent / (4 * region)) * 64 : passes * extent;
+  const borrowed = mode === 'Ranges' ? written : extent;
   const cleared = ['Fresh', 'Dirty'].includes(mode) ? 0 : borrowed;
   let hash = initial;
   for (let i = 0; i < passes; i++) hash = digest(Buffer.alloc(written / passes, seed + i), hash);
@@ -83,4 +85,18 @@ export function historyImage(count, seed, written) {
   bytes.fill(0, 8, 40);
   bytes.fill(seed, 8, 8 + Math.min(32, written));
   return bytes;
+}
+
+// Check the *positions* of the touched regions in the allocation, not only
+// the aggregate count. Outside the allocation the endpoint also touches TLS,
+// the Wire buffers, the stack, allocator metadata and optionally the history.
+export function checkIslands(address, cap, ranges) {
+  const base = Number(address) / region;
+  assert.ok(!cap || Number.isInteger(base));
+  const inside = [];
+  for (let i = 0; i < Math.ceil(cap / region); i++) {
+    if (ranges.some(([a, b]) => Number(a) <= base + i && base + i < Number(b))) inside.push(i);
+  }
+  assert.deepEqual(inside, Array.from({length: Math.ceil(cap / (4 * region))}, (_, i) => 4 * i));
+  return inside.length;
 }

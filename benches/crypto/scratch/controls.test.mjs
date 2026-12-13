@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {MiB, changedPages, controlImage, controlReport, digest, historyImage,
+import {MiB, changedPages, checkIslands, controlImage, controlReport, digest, historyImage,
   modes, page, sampleImage, sampleReport, shapes, sizes} from './corpus.mjs';
 import {compare} from './summary.mjs';
 
@@ -57,7 +57,20 @@ test('compare matches work before reporting signed extra cost per positive savin
   assert.equal(compare([a], [b]).extraPerKiBSaved, null);
   assert.equal(compare([b], [b]).extraPerKiBSaved, null);
   assert.equal(compare([{...b, instructions: 192}], [a]).extraPerKiBSaved, -2);
-  for (const change of [{cap: 0}, {sample: 0}, {written: 1}, {digest: 0}, {historySha256: 'other'}, {seed: 3}]) {
+  for (const change of [{cap: 0}, {sample: 0}, {borrowed: 1}, {written: 1}, {digest: 0}, {historySha256: 'other'}, {seed: 3}]) {
     assert.throws(() => compare([{...b, ...change}], [a]));
   }
+});
+
+test('range loans preserve logical writes and reject a touched gap or a missing island', () => {
+  const data = {cap: MiB, shape: 'Sparse', seed: 37};
+  const full = sampleReport({...data, mode: 'Sdk'});
+  const ranges = sampleReport({...data, mode: 'Ranges'});
+  assert.deepEqual(ranges, {...full, borrowed: 256, cleared: 256});
+  assert.equal(sampleImage({...data, mode: 'Ranges'}, ranges).digest, digest(Buffer.alloc(256)));
+  const touches = [[1, 2], [16, 17], [20, 21], [24, 25], [28, 29], [32, 33]];
+  assert.equal(checkIslands(MiB, MiB, touches), 4);
+  assert.throws(() => checkIslands(MiB, MiB, [...touches, [17, 18]]));
+  assert.throws(() => checkIslands(MiB, MiB, touches.slice(0, -2)));
+  assert.throws(() => sampleReport({...data, mode: 'Ranges', shape: 'Dense'}));
 });

@@ -9,7 +9,7 @@ import {loadVerified, sha} from '../artifacts.mjs';
 import {traceDeltaCall} from '../delta-capture.mjs';
 import {committedDelta, execution, profile} from '../profile.mjs';
 import {MiB, page, region, changedPages, controls, controlImage, controlReport,
-  historyImage, modes, sampleImage, sampleReport, shapes, shortSizes, sizes} from './corpus.mjs';
+  checkIslands, historyImage, modes, modesFor, sampleImage, sampleReport, shapes, shortSizes, sizes} from './corpus.mjs';
 
 const string = {type: 'string'};
 const {values: opt} = parseArgs({options: {artifact: string, bits: string, out: string,
@@ -17,7 +17,7 @@ const {values: opt} = parseArgs({options: {artifact: string, bits: string, out: 
 const bits = Number(opt.bits), warm = Number(opt.warm ?? 3), suite = opt.suite ?? 'all';
 assert.ok(opt.artifact && opt.out && process.env.POCKET_IC_BIN && [32, 64].includes(bits),
   'Set POCKET_IC_BIN and pass --artifact DIR --bits 64 --out NEW_DIR [--warm 3] [--profiles]');
-assert.ok(['all', 'controls', 'sweep', 'short'].includes(suite));
+assert.ok(['all', 'controls', 'sweep', 'short', 'ranges'].includes(suite));
 assert.ok(Number.isInteger(warm) && warm >= 1 && warm <= 32);
 const output = resolve(opt.out);
 await mkdir(output);
@@ -81,6 +81,10 @@ async function measure(method, args, data, expected, postcommit) {
   const {address, cleanup_instructions, ...work} = decodeWireResponse(artifact.iface, method, measured.value);
   assert.deepEqual(work, expected);
   const checked = await postcommit(address, delta);
+  if (data.mode === 'Ranges') {
+    checked.payloadRegions = checkIslands(address, data.cap, turn.accessed_pages);
+    checkIslands(address, data.cap, turn.dirty_pages);
+  }
   const row = {label, method, bits, install: installs, ...data, ...work, ...checked, address,
     requestSha256: sha(arg), replySha256: sha(measured.value), delta, cleanup: Number(cleanup_instructions),
     instructions: Number(turn.instructions), pageInstructions: Number(turn.page_access_instructions),
@@ -164,15 +168,18 @@ async function sweepOne(mode, cap, shape, history, diagnostic) {
 }
 
 try {
-  if (suite === 'controls' || suite === 'all') await firstTests();
+  if (['all', 'controls', 'ranges'].includes(suite)) await firstTests();
   if (suite === 'short') {
     for (const cap of shortSizes) {
       for (const mode of ['Fill', 'Simd']) await sweepOne(mode, cap, 'Dense', false, false);
       console.log(bits, 'short', cap, completed);
     }
   } else if (suite !== 'controls') {
-    for (const cap of sizes) for (const shape of shapes) {
-      for (const history of [false, true]) for (const mode of modes) await sweepOne(mode, cap, shape, history, false);
+    const patterns = suite === 'ranges' ? ['Dense', 'Sparse'] : shapes;
+    for (const cap of sizes) for (const shape of patterns) {
+      for (const history of [false, true]) {
+        for (const mode of modesFor(shape)) await sweepOne(mode, cap, shape, history, false);
+      }
       console.log(bits, cap, shape, completed);
     }
     if (opt.profiles) for (const mode of modes) await sweepOne(mode, MiB, 'Dense', false, true);
