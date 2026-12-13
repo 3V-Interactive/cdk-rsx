@@ -18,6 +18,7 @@ workspaces = ["tests/fuzz/Cargo.toml"]
 "cdk-rsx/**/vendor/**" = "Independent upstream reference and audit workspaces; consumed vendor packages are already in Cargo metadata."
 
 [native_features]
+cdk-rsx-crypto-pq-bench = ["scratch-bench", "simd128-ntt"]
 cdk-rsx-crypto-slhdsa = ["signing"]
 cdk-rsx-ashroot = ["hylix", "minima"]
 ashroot-scale-canister = ["tables1", "indexes4"]

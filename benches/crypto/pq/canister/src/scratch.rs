@@ -1,5 +1,10 @@
 //! Identical bounded Wire requests, with separately selected memory policies.
 //! This feature belongs to the local benchmark only.
+// Native descriptor generation omits the endpoint bodies.
+#![cfg_attr(
+    not(any(test, target_family = "wasm")),
+    allow(dead_code, unused_imports)
+)]
 use super::*;
 use cdk_rsx::{
     tripwire::{self, Source},
@@ -193,8 +198,7 @@ fn verify(scheme: u8, backend: u8, records: &[u8], work: &mut [u8]) -> Report {
         ml::with_workspace(work, |workspace| {
             let mut keys = 0;
             for group in order.chunk_by(|a, b| key(*a) == key(*b)) {
-                let public = ml::PublicKey::from_bytes(key(group[0])).expect("exact key");
-                workspace.prepare_paired(&public);
+                workspace.prepare_paired_bytes(key(group[0]).try_into().expect("exact key"));
                 keys += 1;
                 for &idx in group {
                     let i = idx as usize;
