@@ -59,7 +59,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-crypto-hash"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "blake2",
  "cdk-rsx-crypto-blake3",

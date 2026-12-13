@@ -13,6 +13,8 @@ workspaces = ["tests/fuzz/Cargo.toml"]
 
 [impact.exclusions]
 "benches/crypto/lean-vm/**" = "Opt-in proof workspace with a pinned external guest and native prover. Run its locked suite separately per benches/crypto/lean-vm/README.md to keep the large git dependency out of SDK and benchmark discovery."
+"benches/crypto/lean-xmss-state/**" = "Private signer experiment using the same pinned leanVM checkout. Run its locked native and browser tests separately per benches/crypto/lean-xmss-state/README.md."
+"tests/tools/pq-consumer/**" = "Downstream registry-only package rehearsal in docs/building.md. Its candidate versions come from staged archives outside the repository."
 "benches/app-scenarios/**" = "Frozen historical comparison controls; not a maintained benchmark."
 "benches/four-way/**" = "Frozen historical comparison controls; not a maintained benchmark."
 "cdk-rsx/**/vendor/**" = "Independent upstream reference and audit workspaces; consumed vendor packages are already in Cargo metadata."

@@ -9,8 +9,10 @@ use cdk_rsx_platform::scratch::Workspace;
 #[unsafe(no_mangle)]
 pub extern "C" fn check() -> bool {
     let keys = ml::keygen_from_seed(&[7; 32]);
+    let other = ml::keygen_from_seed(&[8; 32]);
     let msg = b"downstream archive";
     let mut sig = keys.secret.sign_deterministic(msg, b"").unwrap();
+    let other_sig = other.secret.sign_deterministic(msg, b"").unwrap();
     let scratch = Workspace::new(ml::WORKSPACE_BYTES);
     let ok = scratch
         .with_bytes(ml::WORKSPACE_BYTES, |bytes| {
@@ -18,7 +20,14 @@ pub extern "C" fn check() -> bool {
                 w.prepare_paired_bytes(keys.public.as_bytes());
                 let valid = w.verify(msg, b"", &sig);
                 sig[0] ^= 1;
-                valid && !w.verify(msg, b"", &sig)
+                let invalid = !w.verify(msg, b"", &sig);
+                let verdicts = w.verify_pair_bytes(
+                    [keys.public.as_bytes(), other.public.as_bytes()],
+                    [msg, msg],
+                    [b"", b""],
+                    [&sig, &other_sig],
+                );
+                valid && invalid && verdicts == [false, true] && !w.verify(msg, b"", &other_sig)
             })
             .unwrap()
         })
