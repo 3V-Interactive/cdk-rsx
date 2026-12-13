@@ -37,11 +37,16 @@ thread_local! {
 
 /// Fresh installation per setting. The mode cannot be changed under a live buffer.
 /// 0 ordinary, 1 verifier cleanup, 2 combined reuse, 3 combined cleanup, 4 input cleanup.
+/// ML-only controls 5 and 6 keep combined cleanup and the exact same request
+/// while forcing one preparation per key or streaming pairs for every row.
 #[cfg_attr(not(test), cdk_rsx::update)]
 fn configure_scratch(mode: u8, scheme: u8, history: bool) {
     // XMSS x2 already verifies from borrowed records using only the stack.
     // Its only scratch grant is the Wire packet itself.
-    assert!(matches!((scheme, mode), (0 | 1, 0..=4) | (3, 0 | 2 | 3)));
+    assert!(matches!(
+        (scheme, mode),
+        (0, 0..=6) | (1, 0..=4) | (3, 0 | 2 | 3)
+    ));
     assert!(CONFIG.get().is_none());
     CONFIG.set(Some(Config {
         mode,
@@ -135,7 +140,7 @@ pub(super) fn typed(scheme: u8, backend: u8, records: &[u8]) -> Option<Report> {
     let result = match config.mode {
         0 => check(scheme, backend, records),
         1 => lend(size(config), true, |work| {
-            verify(scheme, backend, records, work)
+            verify(scheme, backend, records, work, config.mode)
         }),
         _ => panic!("use the scoped endpoint"),
     };
@@ -170,14 +175,14 @@ fn scoped_verify_pq(request: WireRequest<'_>) -> Vec<u8> {
         let result = if config.mode == 4 {
             check(scheme, backend, records)
         } else {
-            verify(scheme, backend, records, work)
+            verify(scheme, backend, records, work, config.mode)
         };
         record(config, records, result)
     });
     wire::encode(&result, RESPONSE).expect("bounded Wire reply")
 }
 
-fn verify(scheme: u8, backend: u8, records: &[u8], work: &mut [u8]) -> Report {
+fn verify(scheme: u8, backend: u8, records: &[u8], work: &mut [u8], mode: u8) -> Report {
     if (scheme, backend) == (3, 2) {
         return check(scheme, backend, records);
     }
@@ -204,26 +209,42 @@ fn verify(scheme: u8, backend: u8, records: &[u8], work: &mut [u8]) -> Report {
         ml::with_workspace(work, |workspace| {
             let mut keys = 0;
             let mut groups = order.chunk_by(|a, b| key(*a) == key(*b)).peekable();
+            let pair = |workspace: &mut ml::Workspace<'_>,
+                        indices: [u16; 2],
+                        verdicts: &mut [u8]| {
+                let tails = indices.map(|i| rows[i as usize][ml::PUBLIC_KEY_BYTES..].split_at(M));
+                let decisions = workspace.verify_pair_bytes(
+                    indices.map(|i| key(i).try_into().expect("exact key")),
+                    tails.map(|(message, _)| message),
+                    [b""; 2],
+                    tails.map(|(_, signature)| signature),
+                );
+                for (i, decision) in indices.into_iter().zip(decisions) {
+                    verdicts[i as usize] = u8::from(decision);
+                }
+            };
+            if mode == 6 {
+                // Charge the same sort, group count and scatter as the other
+                // policies. Deliberately forgo reuse even on repeated keys.
+                let groups = groups.count();
+                let (pairs, tail) = order.as_chunks::<2>();
+                for indices in pairs {
+                    pair(workspace, *indices, &mut verdicts);
+                }
+                if let [i] = tail {
+                    let (msg, sig) = rows[*i as usize][ml::PUBLIC_KEY_BYTES..].split_at(M);
+                    workspace.prepare_paired_bytes(key(*i).try_into().unwrap());
+                    verdicts[*i as usize] = u8::from(workspace.verify(msg, b"", sig));
+                }
+                return groups as u16;
+            }
             while let Some(group) = groups.next() {
-                // Consecutive singleton groups can share SHAKE lanes. Consume
-                // the second only if neither key benefits from matrix reuse.
-                if let [first] = group
+                if mode != 5
+                    && let [first] = group
                     && let Some(second) = groups.next_if(|next| next.len() == 1)
                 {
-                    let indices = [*first, second[0]];
-                    let tails =
-                        indices.map(|i| rows[i as usize][ml::PUBLIC_KEY_BYTES..].split_at(M));
-                    let decisions = workspace.verify_pair_bytes(
-                        indices.map(|i| key(i).try_into().expect("exact key")),
-                        tails.map(|(message, _)| message),
-                        [b""; 2],
-                        tails.map(|(_, signature)| signature),
-                    );
-                    for (i, decision) in indices.into_iter().zip(decisions) {
-                        verdicts[i as usize] = u8::from(decision);
-                    }
-                    // Count distinct input keys even if a malformed signature
-                    // lets its lane reject before matrix expansion.
+                    pair(workspace, [*first, second[0]], &mut verdicts);
+                    // Count input groups even if one lane rejects early.
                     keys += 2;
                     continue;
                 }
@@ -288,9 +309,11 @@ mod tests {
                 input[(i + 1) * ML - 1] = 255;
             }
             let control = check(0, 0, &input);
-            let result = verify(0, 3, &input, work);
-            assert_eq!(result.prepared_keys, 7);
-            assert_eq!(&result.verdicts[..], &control.verdicts[..]);
+            for mode in [3, 5, 6] {
+                let result = verify(0, 3, &input, work, mode);
+                assert_eq!(result.prepared_keys, 7);
+                assert_eq!(&result.verdicts[..], &control.verdicts[..]);
+            }
         }
     }
 
