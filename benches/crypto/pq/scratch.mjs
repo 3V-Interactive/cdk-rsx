@@ -36,7 +36,7 @@ export function schedule(id, rounds, compact = false) {
   return cases;
 }
 
-export function prepare(scheme, corpora, spec, step) {
+export function prepare(scheme, corpora, spec, step, rotateBy = 17) {
   const {count, population, pattern} = spec;
   const stride = width(scheme);
   const source = corpora[population];
@@ -46,7 +46,7 @@ export function prepare(scheme, corpora, spec, step) {
   const records = Buffer.alloc(count * stride);
   const keys = new Set();
   for (let i = 0; i < count; i++) {
-    const start = (i + step * 17) % n * stride;
+    const start = (i + step * rotateBy) % n * stride;
     source.copy(records, i * stride, start, start + stride);
     keys.add(source.toString('hex', start, start + scheme.pk));
   }
@@ -71,7 +71,7 @@ async function replay(ctx, name, history, mode, trace) {
   const steps = schedule(scheme.id, trace === 'measure' ? rounds : trace === 'plain' ? Math.min(5, rounds) : 1,
     trace !== 'measure' || ctx.compact);
   for (const [step, spec] of steps.entries()) {
-    const {bytes, verdicts, keys} = prepare(scheme, corpora, spec, step);
+    const {bytes, verdicts, keys} = prepare(scheme, corpora, spec, step, ctx.rotateBy);
     const arg = encodeWireArgs(iface, typed, [scheme.id, scheme.backends.indexOf('paired'), bytes]);
     const digest = sha(arg);
     assert.notEqual(digest, prior, 'Consecutive requests must differ');
@@ -140,9 +140,12 @@ async function main(argv) {
   const string = {type: 'string'}, flag = {type: 'boolean'};
   const {values: opt} = parseArgs({args: argv, options: {artifact: string, out: string, bits: string,
     corpora: string, 'pocket-ic': string, rounds: string, compact: flag, profiles: flag, plain: flag,
-    scheme: string, modes: string, history: string}});
+    scheme: string, modes: string, history: string, 'rotate-by': string}});
   const out = resolve(opt.out), bits = Number(opt.bits), rounds = Number(opt.rounds ?? 32);
   assert.ok(Number.isSafeInteger(rounds) && rounds >= 1);
+  const rotateBy = Number(opt['rotate-by'] ?? 17);
+  assert.ok(Number.isInteger(rotateBy) && rotateBy > 0 && rotateBy < 500);
+  assert.ok(!opt['rotate-by'] || opt.compact, 'custom rotation requires --compact');
   const selected = (opt.modes ?? modes.join(',')).split(',');
   assert.ok(selected.every(m => modes.includes(m)) && new Set(selected).size === selected.length);
   const names = opt.scheme ? [opt.scheme] : ['ml-dsa-44', 'lean-sphincs'];
@@ -159,7 +162,7 @@ async function main(argv) {
   }
   await write(join(out, 'inputs.json'), {argv, node: process.version, sources, artifact: artifact.receipt, transportHash});
   const session = await createSession({outputDir: out, binaryPath: resolve(opt['pocket-ic']), deltaProfiler: true});
-  const ctx = {session, artifact, transport, transportHash, out, rounds, bits, compact: opt.compact,
+  const ctx = {session, artifact, transport, transportHash, out, rounds, bits, rotateBy, compact: opt.compact,
     references: new Map(), completed: 0};
   try {
     for (const name of names) {

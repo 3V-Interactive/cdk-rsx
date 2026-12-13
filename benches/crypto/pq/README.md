@@ -97,6 +97,24 @@ ten keys at N100 and `identical` repeats the entire first row as a control.
 
 ## Measure
 
+Use `--scratch-artifact` with `run.mjs` to exercise the ordinary typed
+update on a fresh build that also exposes scratch controls. This checks
+the extended interface and leaves the scratch configuration unset.
+The [aggregate comparison](compare.mjs) accepts scoped or typed proof runs
+and requires matching verification mode, history setting and entry point
+across the proof directories. When both sides have cross-checked scheduler
+data, it also compares committed bytes separately from dirty heap regions.
+
+For changing batches, pass the same ordered `--variant DIR` options as
+the proof runner. Use one scheme and batch size, `--patterns valid`,
+distinct keys and no instruction profiles. The first input is the usual
+corpus prefix. Each extra directory supplies exactly one batch in
+`corpus.bin`. Set `--samples` to the proof runner's `--rounds` value.
+Each round cycles through the original batch and all variants. The
+comparison checks each pair in order, including repeated rounds. Keep the
+first call separate when computing warm medians. The [matched experiment](../../../research/crypto/experiments/2026-12-13-pq-ic3/README.md)
+shows why reused prefixes can understate committed bytes.
+
 ```bash
 for bits in 64 32; do
   opts=(--artifact "$P/direct$bits" --bits "$bits" --corpora "$P/inputs"
@@ -242,7 +260,8 @@ node "$B/scratch-summary.mjs" "$P"/{ml-dsa-44,lean-sphincs,profile}-{64,32} \
 
 Each mode and history setting gets a fresh installation. One cold N100
 update precedes the requested warm count. Every next request rotates by
-17 complete records. The full sequence also exercises small and large
+17 complete records by default. In compact mode, `--rotate-by 100` advances
+one whole N100 window on a 500-record corpus. The full sequence also exercises small and large
 batches, one-key and mixed-key groups, negatives and recovery. The optional
 history overwrites one separate 4 KiB heap page with the counter and
 record prefix. An out-of-band query checks every byte after each update.

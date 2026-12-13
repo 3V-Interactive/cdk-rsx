@@ -13,6 +13,9 @@ test('rotations preserve complete records, reuse counts and mixed ordering', () 
   assert.deepEqual(a.bytes.subarray(0, stride), bytes.subarray(17 * stride, 18 * stride));
   assert.deepEqual([...a.verdicts], Array.from({length: 19}, (_, i) => 1 - i % 2));
   assert.notDeepEqual(a.bytes, prepare(scheme, {mixed: bytes}, spec, 2).bytes);
+  const rotated = prepare(scheme, {mixed: bytes}, spec, 1, 10);
+  assert.deepEqual(rotated.bytes.subarray(0, stride), bytes.subarray(10 * stride, 11 * stride));
+  assert.deepEqual(prepare(scheme, {mixed: bytes}, spec, 2, 10), prepare(scheme, {mixed: bytes}, spec, 0));
   assert.throws(() => prepare(scheme, {mixed: bytes}, {...spec, count: 21}, 2));
 });
 

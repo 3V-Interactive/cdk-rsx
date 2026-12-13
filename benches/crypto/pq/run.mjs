@@ -69,6 +69,7 @@ export async function main(argv = process.argv.slice(2)) {
     artifact: string, out: string, corpora: string, 'pocket-ic': string, bits: string,
     schemes: string, batches: string, populations: string, patterns: string, samples: string,
     profiles: {type: 'boolean'}, delta: {type: 'boolean'}, backends: string,
+    'scratch-artifact': {type: 'boolean'}, variant: {type: 'string', multiple: true, default: []},
   }});
   assert.ok(opt.artifact && opt.out && opt.corpora && opt['pocket-ic'],
     'run.mjs --artifact DIR --bits 64 --corpora DIR --pocket-ic BINARY --out NEW_DIR');
@@ -79,6 +80,13 @@ export async function main(argv = process.argv.slice(2)) {
   const selected = list(opt.schemes ?? [...schemes.keys()].join(','), [...schemes.keys()]);
   const populations = list(opt.populations ?? 'distinct', ['distinct', 'one-key', 'mixed', 'identical']);
   const patterns = list(opt.patterns ?? 'valid', ['valid', 'invalid', 'mixed', 'early']);
+  if (opt.variant.length) {
+    // Keep the order identical to the leanVM runner, including cold sample zero.
+    assert.ok(selected.length === 1 && batches.length === 1 && !opt.profiles);
+    assert.deepEqual(populations, ['distinct']);
+    assert.deepEqual(patterns, ['valid']);
+    assert.ok(samples * (opt.variant.length + 1) <= 100);
+  }
   const output = resolve(opt.out), bits = Number(opt.bits ?? 64);
   await mkdir(output);
   let session;
@@ -96,7 +104,9 @@ export async function main(argv = process.argv.slice(2)) {
       ? new URL(runtime.href.replace(/runtime\.mjs$/, 'codec.mjs')) : new URL(runtimeSourceUrls[1]);
     for (const url of [runtime, codec]) sources[url.href] = sha(await readFile(url));
     await save(join(output, 'host.json'), {argv, node: process.version, openssl: process.versions.openssl, sources});
-    const artifact = await loadPqArtifact(opt.artifact, bits);
+    // A fresh scratch build also exposes the original typed update. Leave
+    // scratch unconfigured so these comparisons run the ordinary check.
+    const artifact = await loadPqArtifact(opt.artifact, bits, opt['scratch-artifact']);
     const transport = gzipSync(artifact.wasm);
     await save(join(output, 'artifact.json'), {...artifact.receipt, wasmBytes: artifact.wasm.length,
       transportSha256: sha(transport), transportBytes: transport.length});
@@ -160,23 +170,43 @@ export async function main(argv = process.argv.slice(2)) {
           excluded.push({...input, reason: 'records alone exceed Wire limit'}); continue;
         }
         const {records, counts, file} = await corpus(opt.corpora, output, scheme, population, count);
+        const cohort = [{records, file}];
+        for (const dir of opt.variant) {
+          const bytes = await readFile(join(dir, 'corpus.bin'));
+          assert.equal(bytes.length, records.length);
+          assert.ok(!cohort.some(item => item.records.equals(bytes)), 'duplicate variant');
+          assert.deepEqual(validateCorpus(scheme, bytes, population), counts);
+          const path = file + '-' + cohort.length;
+          await writeFile(join(output, path), bytes, {flag: 'wx'});
+          cohort.push({records: bytes, file: path});
+        }
         for (const pattern of patterns) {
           if (pattern === 'early' && (scheme.id >= 2 || (scheme.id === 1 && (population !== 'distinct' || count > 100)))) {
             excluded.push({...input, pattern, reason: 'no qualified early mutation'}); continue;
           }
-          const {bytes, verdicts} = challenge(scheme, records, pattern);
+          const cases = cohort.map(({records, file}, variant) => {
+            const {bytes, verdicts} = challenge(scheme, records, pattern);
+            return {bytes, verdicts, detail: {...input, ...counts, file, pattern,
+              variant: cohort.length > 1 ? variant : undefined,
+              corpusSha256: sha(records), recordsSha256: sha(bytes)}};
+          });
           for (const backend of backends) {
-            const args = [scheme.id, scheme.backends.indexOf(backend), bytes];
-            const detail = {...input, ...counts, file, pattern, backend, corpusSha256: sha(records), recordsSha256: sha(bytes)};
-            const check = r => {
+            const check = verdicts => r => {
               assert.equal(r.admitted, true);
               assert.equal(r.checked, count);
               assert.equal(r.prepared_keys, scheme.id === 0 && ['prepared', 'paired'].includes(backend) ? counts.keys : 0);
               assert.deepEqual(Uint8Array.from(r.verdicts), verdicts);
               assert.ok(r.body_instructions > 0);
             };
-            for (let sample = 0; sample < samples; sample++) await call(method, args, {...detail, sample}, check);
-            if (opt.profiles) await call(method, args, detail, check, true);
+            const args = bytes => [scheme.id, scheme.backends.indexOf(backend), bytes];
+            for (let sample = 0; sample < samples * cases.length; sample++) {
+              const {bytes, verdicts, detail} = cases[sample % cases.length];
+              await call(method, args(bytes), {...detail, backend, sample}, check(verdicts));
+            }
+            if (opt.profiles) {
+              const {bytes, verdicts, detail} = cases[0];
+              await call(method, args(bytes), {...detail, backend}, check(verdicts), true);
+            }
           }
         }
       }

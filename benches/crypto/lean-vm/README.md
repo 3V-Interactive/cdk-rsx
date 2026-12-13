@@ -1,8 +1,10 @@
 # Experimental leanVM proof benchmark
 
 This private workspace measures complete leanSPHINCS and leanXMSS aggregate checks. Its
-[verifier](verifier/src/lib.rs) has no IC dependency. The [fixture](fixture/src/main.rs)
-uses the native stable prover, guest compiler and upstream aggregate verifier.
+[verifier](verifier/src/lib.rs) has no IC dependency. The [off-chain prover](fixture/README.md)
+offers a stable control and an opt-in parallel backend with a reusable local
+worker. Only verification runs on the IC. Both native backends check their
+output with the upstream verifier and the specialized verifier.
 The standalone runtime uses a [specialized execution verifier](execution/src/lib.rs),
 bytemuck, miniz_oxide and RustCrypto SHA-3/Keccak. Cargo still fetches the
 whole leanVM repository. Keep this experiment outside the SDK and the shared crypto lock.
@@ -145,7 +147,7 @@ bash "$B/test-wasm32.sh" "$D/xmss"
 
 For a single proof, use `"$F" "$D/distinct" "$D/first" 2 1` and pass
 `--batches 1` to the host without diagnostics. Worker count includes the
-dispatcher and must be 1–4. The optional diagnostics require at least two
+dispatcher and must be 1–32. The optional diagnostics require at least two
 source records and a batch of one. They generate a real recursive proof and
 a [negative control](fixture/src/false_leaf.rs) with a valid execution proof
 of a false deferred value. The allocation probe counts requested layout sizes

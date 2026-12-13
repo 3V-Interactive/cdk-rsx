@@ -35,7 +35,14 @@ function cost(row, aggregate) {
   assert.equal(Number(aggregate ? row.dirtyStable : row.stableDirty), 0);
   const heapDirty = aggregate ? row.dirtyHeap : row.heapDirty;
   assert.ok(heapDirty != null);
-  return {instructions: Number(row.instructions), requestBytes: row.requestBytes, replyBytes: row.replyBytes,
+  const delta = row.delta;
+  const committedBytes = delta?.available && delta.crossChecked ? delta.bytes : null;
+  if (committedBytes !== null) {
+    assert.ok(Number.isSafeInteger(committedBytes) && committedBytes >= 0);
+    assert.equal(delta.stableBytes, 0);
+    assert.equal(committedBytes, delta.heapBytes);
+  }
+  return {committedBytes, instructions: Number(row.instructions), requestBytes: row.requestBytes, replyBytes: row.replyBytes,
     heapDirty: Number(heapDirty), pageInstructions: Number(row.pageInstructions), hostMillis: row.hostMillis};
 }
 
@@ -48,14 +55,25 @@ export async function compare(direct, population, backend, dirs, name = 'lean-sp
   assert.equal(results.status, 'PASS');
   const directRows = await rows(direct);
   assert.equal(results.count, directRows.length);
-  const selected = directRows.filter(r => r.name === name && r.pattern === 'valid' &&
-    r.population === population && r.backend === backend && r.sample === 0 && !r.diagnostic);
+  const cohort = directRows.filter(r => r.name === name && r.pattern === 'valid' &&
+    r.population === population && r.backend === backend && !r.diagnostic);
+  const changing = cohort.some(r => r.variant !== undefined);
+  const selected = changing ? cohort : cohort.filter(r => r.sample === 0);
   assert.ok(selected.length > 0 && dirs.length > 0);
+  if (changing) {
+    assert.equal(dirs.length, 1, 'changing inputs need a single ordered proof run');
+    assert.equal(new Set(selected.map(r => r.count)).size, 1);
+    selected.forEach((row, i) => assert.equal(row.sample, i));
+  }
   const proofs = new Map();
-  let program, setup, guest;
+  let program, setup, guest, route;
   for (const dir of dirs) {
     const {inputs, artifact: proofArtifact, target, guest: guestHash, options} = await load(dir, 'inputs.json');
     assert.equal(options?.scheme ?? 'sphincs', name === 'lean-xmss' ? 'xmss' : 'sphincs');
+    const config = {method: options?.scoped ? 'scoped_verify' : 'verify',
+      mode: options?.mode ?? 'baseline', history: options?.history ?? false};
+    route ??= config;
+    assert.deepEqual(config, route, 'aggregate verification settings differ');
     assert.equal(target, artifact.canonicalBuild.target);
     program ??= proofArtifact.wasmSha256;
     guest ??= guestHash;
@@ -65,15 +83,32 @@ export async function compare(direct, population, backend, dirs, name = 'lean-sp
     const prep = captures.find(row => row.label === 'prepare');
     assert.equal(prep.report.status, 'ok');
     setup ??= cost(prep, true);
-    for (const input of inputs) {
-      const row = captures.find(r => r.label === 'valid-' + input.n);
-      assert.equal(row.method, 'verify');
+    const valid = captures.filter(r => r.label.startsWith('valid-'));
+    if (changing) {
+      assert.equal(valid.length, selected.length, 'different sample counts');
+      assert.ok(inputs.length > 1 && valid.length % inputs.length === 0);
+      assert.equal(new Set(inputs.map(x => x.claims)).size, inputs.length, 'repeated claim set');
+      inputs.forEach((input, i) => assert.equal(input.variant, i));
+    }
+    for (const [i, row] of valid.entries()) {
+      const input = changing ? inputs[i % inputs.length] : inputs.find(x => row.label === 'valid-' + x.n);
+      assert.ok(input, 'no input for ' + row.label);
+      if (changing) {
+        assert.equal(row.sample, i);
+        assert.equal(row.n, selected[i].count);
+        assert.equal(row.n, input.n);
+        assert.equal(row.variant, input.variant);
+        assert.equal(row.variant, selected[i].variant, 'variant order differs');
+      }
+      assert.equal(row.method, route.method);
       assert.equal(row.report.status, 'ok');
       assert.equal(row.profile, null);
       assert.equal(row.pageBytes, '65536');
-      assert.ok(!proofs.has(input.n), 'duplicate proof prefix');
-      proofs.set(input.n, {row, input});
+      const key = changing ? i : input.n;
+      assert.ok(!proofs.has(key), 'duplicate proof prefix');
+      proofs.set(key, {row, input});
     }
+    if (!changing) assert.equal(valid.length, inputs.length, 'missing proof prefix');
   }
   const pairs = [];
   for (const row of selected.sort((a, b) => a.count - b.count)) {
@@ -82,20 +117,27 @@ export async function compare(direct, population, backend, dirs, name = 'lean-sp
     assert.equal(row.checked, n);
     assert.equal(row.claims, n);
     assert.deepEqual(row.verdicts, Array(n).fill(1));
-    assert.ok(proofs.has(n), 'missing proof for N=' + n);
-    const {row: other, input} = proofs.get(n);
+    const key = changing ? row.sample : n;
+    assert.ok(proofs.has(key), 'missing proof for N=' + n);
+    const {row: other, input} = proofs.get(key);
     assert.equal(row.recordsSha256, input.rawSha256);
     matchInput(await readFile(join(direct, row.file)), input, population, name);
-    pairs.push({n, keys: row.keys, records: input.rawSha256, proofBytes: input.proofBytes,
+    pairs.push({n, sample: changing ? row.sample : undefined, variant: row.variant, keys: row.keys,
+      records: input.rawSha256, proofBytes: input.proofBytes,
       claimBytes: input.claimBytes, direct: cost(row, false), aggregate: cost(other, true)});
-    proofs.delete(n);
+    proofs.delete(key);
   }
+  const result = {name, population, backend, route, directModule: artifact.wasmSha256,
+    proofModule: program, guest, setup, pairs};
+  if (changing) return result;
   const firstSaving = {};
   for (const field of ['instructions', 'requestBytes', 'heapDirty']) {
     firstSaving[field] = pairs.find(p => p.aggregate[field] < p.direct[field])?.n ?? null;
   }
-  return {name, population, backend, directModule: artifact.wasmSha256, proofModule: program, guest,
-    setup, firstSaving, pairs, unmatchedProofCounts: [...proofs.keys()]};
+  if (pairs.every(p => p.aggregate.committedBytes !== null && p.direct.committedBytes !== null)) {
+    firstSaving.committedBytes = pairs.find(p => p.aggregate.committedBytes < p.direct.committedBytes)?.n ?? null;
+  }
+  return {...result, firstSaving, unmatchedProofCounts: [...proofs.keys()]};
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

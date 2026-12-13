@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
-import {generate, schemes, validateCorpus, width} from './corpus.mjs';
+import {digest, generate, schemes, validateCorpus, width} from './corpus.mjs';
 import {challenge} from './run.mjs';
 
 test('independent signatures, distribution checks and negative controls', () => {
@@ -87,4 +87,68 @@ test('replay binds requests, completed work and independent verdicts across retr
     assert.throws(() => matchRuns([row], [{...row, ...delta}]));
   }
   assert.throws(() => matchRuns([row, row], [row, row]), /duplicate/);
+});
+
+test('aggregate comparison binds the scoped method and reports only confirmed delta', async t => {
+  const {mkdtemp, mkdir, writeFile, rm} = await import('node:fs/promises');
+  const {join} = await import('node:path');
+  const {tmpdir} = await import('node:os');
+  const {compare} = await import('./compare.mjs');
+  const direct = await mkdtemp(join(tmpdir(), 'pq-compare-'));
+  t.after(() => rm(direct, {recursive: true, force: true}));
+  const aggregate = join(direct, 'aggregate');
+  await mkdir(aggregate);
+  const bytes = await readFile(new URL('../../../cdk-rsx/crates/crypto/lean-xmss/tests/vectors/known.kat', import.meta.url));
+  const input = {n: 1, rawBytes: 1966, claimBytes: 89,
+    rawSha256: '88921f23c0b9dded11588b718a3935c0fcdeabb5bbc791c7309c1b28423d0085',
+    claims: 'da2128b5acc36c761aa13e85d61a9909a529e7c03ea19100109db41010a66fe4'};
+  const delta = {available: true, crossChecked: true, heapBytes: 4096, stableBytes: 0, bytes: 4096};
+  const base = {instructions: '20', pageInstructions: '10', requestBytes: 10, replyBytes: 2,
+    accounting: {physicalAttempts: 1}, delta};
+  const verify = {...base, label: 'valid-1', method: 'scoped_verify', report: {status: 'ok'},
+    complete: true, dirtyStable: '0', dirtyHeap: '1', profile: null, pageBytes: '65536'};
+  const save = (dir, file, value) => writeFile(join(dir, file), JSON.stringify(value));
+  await writeFile(join(direct, 'records'), bytes);
+  await save(direct, 'artifact.json', {wasmSha256: 'direct', canonicalBuild: {target: 'wasm64-unknown-unknown'}});
+  await save(direct, 'results.json', {status: 'PASS', count: 1});
+  await save(direct, 'rows.jsonl', {...base, backend: 'x2', name: 'lean-xmss', population: 'distinct',
+    sample: 0, count: 1, pattern: 'valid', checked: 1, claims: 1, verdicts: [1], status: 'PASS',
+    recordsSha256: input.rawSha256, file: 'records', memoryComplete: true, stableDirty: 0, heapDirty: 1});
+  await save(aggregate, 'inputs.json', {target: 'wasm64-unknown-unknown', artifact: {wasmSha256: 'proof'},
+    guest: 'guest', inputs: [input], options: {scheme: 'xmss', scoped: true, mode: 'clean'}});
+  const run = async row => {
+    await writeFile(join(aggregate, 'rows.jsonl'),
+      [{...verify, label: 'prepare', method: 'prepare'}, row].map(r => JSON.stringify(r)).join('\n'));
+    return compare(direct, 'distinct', 'x2', [aggregate], 'lean-xmss');
+  };
+  assert.equal((await run(verify)).pairs[0].aggregate.committedBytes, 4096);
+  assert.equal((await run({...verify, delta: {available: false}})).pairs[0].aggregate.committedBytes, null);
+  await assert.rejects(run({...verify, method: 'verify'}));
+  await assert.rejects(run({...verify, delta: {...delta, bytes: 0}}));
+
+  // Two changing windows followed by the same windows in the same order.
+  const second = Buffer.from(bytes);
+  second[36] ^= 1;
+  await writeFile(join(direct, 'second'), second);
+  const prefix = Buffer.alloc(8);
+  prefix.writeBigUInt64LE(1n);
+  const inputs = [{...input, variant: 0}, {...input, variant: 1, rawSha256: digest(second),
+    claims: digest(Buffer.concat([prefix, second.subarray(0, 72), Buffer.alloc(9)]))}];
+  await save(aggregate, 'inputs.json', {target: 'wasm64-unknown-unknown', artifact: {wasmSha256: 'proof'},
+    guest: 'guest', inputs, options: {scheme: 'xmss', scoped: true, mode: 'clean'}});
+  const first = JSON.parse(await readFile(join(direct, 'rows.jsonl'), 'utf8'));
+  const variants = [0, 1, 0, 1];
+  await save(direct, 'results.json', {status: 'PASS', count: variants.length});
+  await writeFile(join(direct, 'rows.jsonl'), variants.map((variant, sample) =>
+    JSON.stringify({...first, sample, variant, file: variant ? 'second' : 'records',
+      recordsSha256: inputs[variant].rawSha256})).join('\n'));
+  const replay = async order => {
+    const calls = order.map((variant, sample) => ({...verify, n: 1, label: 'valid-1-' + sample, sample, variant}));
+    await writeFile(join(aggregate, 'rows.jsonl'),
+      [{...verify, label: 'prepare', method: 'prepare'}, ...calls].map(r => JSON.stringify(r)).join('\n'));
+    return compare(direct, 'distinct', 'x2', [aggregate], 'lean-xmss');
+  };
+  assert.deepEqual((await replay(variants)).pairs.map(p => p.variant), variants);
+  await assert.rejects(replay([0, 1, 1, 0]));
+  await assert.rejects(replay([0, 1]), /different sample counts/);
 });
