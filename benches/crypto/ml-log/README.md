@@ -39,6 +39,12 @@ node --max-old-space-size=6144 "$B/run.mjs" --artifact "$P/app" --fixtures "$P/c
 node "$B/summary.mjs" "$P/run" > "$P/summary.json"
 ```
 
+For separate stable-page fees, repeat the last two commands with a fresh
+output path and add `--profiles` to the runner. This enables detailed instruction
+profiles on calls 12 and 13 of each captured sequence. The summary checks the
+ledger against each trace and reports those two calls in `details`. Stack
+detail can be truncated independently of a complete instruction ledger.
+
 ## What is compared
 
 The [generator](canister/src/bin/fixtures.rs) signs three sets per load and a
@@ -87,8 +93,12 @@ is omitted. The ordinary pass measures local submit-to-reply time with
 profiling off. Replay queries, setup and snapshot transfers are outside the
 timing interval. The summary gives medians for all twelve calls and separately
 for the last eleven. Phase intervals include counter overhead and charges
-where incurred. Whole instructions include cleanup and reply. Page charges
-are already included. The residual covers uninstrumented work.
+where incurred. The residual covers uninstrumented work. The summary's
+`whole` includes cleanup, reply and both heap and stable fees. The trace's
+`turn.page_access_instructions` (stored as `pageInstructions` in the rows
+and `heapPageFee` in the summary) counts **heap fees only** on this profiler.
+Only the detailed ledger supplies `stablePageFee`. Do not add these fees to
+the whole or infer them from the number of changed 4 KiB pages.
 
 The [capture helper](../delta-capture.mjs) joins one ingress trace and the
 scheduler window. The [page analysis](pages.mjs) starts the pinned profiler's

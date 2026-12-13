@@ -6,12 +6,12 @@ import {createSession, inspectCanister, json} from '../../minima-graph/measureme
 import {decodeWireResponse, encodeWireArgs} from '../../../tests/pocketic/wire-client.mjs';
 import {loadVerified, sha} from '../artifacts.mjs';
 import {traceDeltaCall} from '../delta-capture.mjs';
-import {committedDelta, execution} from '../profile.mjs';
+import {committedDelta, execution, profile} from '../profile.mjs';
 import {snapshots} from './pages.mjs';
 import {buffers, checkReport, corpus, loads, modes, sequence} from './workload.mjs';
 
 const path = {type: 'string'};
-const {values: opts} = parseArgs({options: {artifact: path, fixtures: path, out: path}});
+const {values: opts} = parseArgs({options: {artifact: path, fixtures: path, out: path, profiles: {type: 'boolean'}}});
 assert.ok(opts.artifact && opts.fixtures && opts.out && process.env.POCKET_IC_BIN,
   'Set POCKET_IC_BIN and pass --artifact DIR --fixtures DIR --out NEW_DIR');
 const output = resolve(opts.out);
@@ -31,7 +31,7 @@ assert.equal(memory.stack_bytes, 1081344);
 assert.equal(memory.raw_methods.copied, 'update');
 assert.equal(memory.raw_methods.scoped, 'update');
 const files = ['run.mjs','pages.mjs','workload.mjs','../profile.mjs','../delta-capture.mjs','../artifacts.mjs',
-  '../../minima-graph/measurement.mjs','../../minima-graph/artifacts.mjs','../../minima/measurement.mjs',
+  '../../minima-graph/measurement.mjs','../../minima-graph/artifacts.mjs','../../minima-papers/profile.mjs','../../minima/measurement.mjs',
   '../../minima/pic-http.mjs','../../../tests/pocketic/wire-client.mjs','../../../tests/pocketic/wire-runtime.mjs',
   '../../../tests/pocketic/package-lock.json','../../../tests/pocketic/binary.mjs'];
 const sources = {};
@@ -74,9 +74,10 @@ async function series(load, {method, reuse}, traced) {
     const arg = encode('owned', [input.envelopes, input.signatures]);
     const invoke = () => pic.updateCall({canisterId: id, method, arg});
     const before = traced && await images.take();
-    let reply, hostMillis, after, turn, delta, capture;
+    let reply, hostMillis, after, turn, delta, capture, charges;
     if (traced) {
-      const measured = await traceDeltaCall(session, {canisterId: id, label, expectedCalls: 1, invoke});
+      const detailed = opts.profiles && (index === 11 || index === 12);
+      const measured = await traceDeltaCall(session, {canisterId: id, label, expectedCalls: 1, invoke, profile: detailed});
       after = await images.take();
       turn = execution(measured, method);
       assert.equal(turn.module_hash, artifact.receipt.wasmSha256);
@@ -84,6 +85,10 @@ async function series(load, {method, reuse}, traced) {
       assert.ok(turn.executionAccounting.allAttemptMemoryDetailsAvailable);
       delta = committedDelta(measured, turn);
       assert.ok(delta.available && delta.crossChecked, delta.reason ?? 'Missing OS page counters');
+      if (detailed) {
+        const {ledger, apiCalls, stackDetailsTruncated, moduleOriginMapTruncated} = profile(measured);
+        charges = {ledger, apiCalls, stackDetailsTruncated, moduleOriginMapTruncated};
+      }
       ({value: reply, hostMillis} = measured);
     } else {
       const start = performance.now();
@@ -103,7 +108,7 @@ async function series(load, {method, reuse}, traced) {
         expected.push(i);
       }
       assert.deepEqual(pages.stable, expected);
-      capture = {delta, pages, instructions: Number(turn.instructions),
+      capture = {delta, pages, charges, instructions: Number(turn.instructions),
         pageInstructions: Number(turn.page_access_instructions), accounting: turn.executionAccounting,
         heapAccessed: regions(turn.accessed_pages), heapDirty: regions(turn.dirty_pages),
         stableAccessed: regions(turn.stable_accessed_pages), stableDirty: regions(turn.stable_dirty_pages),
