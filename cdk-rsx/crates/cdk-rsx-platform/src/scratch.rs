@@ -103,11 +103,33 @@ impl Workspace {
         len: usize,
         f: impl for<'a> FnOnce(&'a mut [u8]) -> R,
     ) -> Result<R, Error> {
+        self.with_range(0..len, f)
+    }
+
+    /// Borrow and restore one exact island in the reserved allocation. This
+    /// leaves intervening pages untouched. The byte address is page-aligned
+    /// plus the supplied offset for nonempty ranges. An inverted range or an
+    /// endpoint beyond the cap returns [Error::CapacityExceeded].
+    ///
+    /// Each disjoint island beyond the known contiguous prefix is initialized
+    /// on every entry. This avoids scanning or tracking holes, at the cost of
+    /// a second write over that island. Use [Self::with_bytes] for dense work.
+    pub fn with_range<R>(
+        &self,
+        range: core::ops::Range<usize>,
+        f: impl for<'a> FnOnce(&'a mut [u8]) -> R,
+    ) -> Result<R, Error> {
         let mut storage = self.storage.try_borrow_mut().map_err(|_| Error::Busy)?;
-        if len > self.cap {
+        if range.start > range.end || range.end > self.cap {
             return Err(Error::CapacityExceeded);
         }
-        if len != 0 && storage.pages.capacity() == 0 {
+        if range.is_empty() {
+            // SAFETY: the Vec pointer is aligned and non-null even before
+            // reservation. An empty slice requires no initialized storage.
+            let base = storage.pages.as_mut_ptr().cast::<u8>();
+            return Ok(f(unsafe { slice::from_raw_parts_mut(base, 0) }));
+        }
+        if storage.pages.capacity() == 0 {
             let count = self.cap.div_ceil(WASM_PAGE);
             Layout::array::<Page>(count).map_err(|_| Error::SizeOverflow)?;
             storage
@@ -117,17 +139,22 @@ impl Workspace {
         }
         let base = storage.pages.as_mut_ptr().cast::<u8>();
         // SAFETY: the Vec is never resized after reservation. Its single
-        // allocation covers the cap, and even an empty Vec has an aligned
-        // non-null pointer. The exclusive borrow lasts through restoration.
-        // Prior scopes left [0, initialized) zero. Write the new tail before
-        // creating any u8 references, without reading the spare capacity.
+        // allocation covers the cap. The exclusive borrow lasts through
+        // restoration. Prior scopes left [0, initialized) zero. Initialize
+        // every other lent byte before creating references. A hole must
+        // never be included in the known prefix.
         let restore = unsafe {
-            if len > storage.initialized {
-                base.add(storage.initialized)
-                    .write_bytes(0, len - storage.initialized);
-                storage.initialized = len;
+            let start = range.start.max(storage.initialized);
+            if start < range.end {
+                base.add(start).write_bytes(0, range.end - start);
+                if range.start <= storage.initialized {
+                    storage.initialized = range.end;
+                }
             }
-            Restore(slice::from_raw_parts_mut(base, len))
+            Restore(slice::from_raw_parts_mut(
+                base.add(range.start),
+                range.len(),
+            ))
         };
         Ok(f(restore.0))
     }
@@ -138,11 +165,35 @@ struct Restore<'a>(&'a mut [u8]);
 
 impl Drop for Restore<'_> {
     fn drop(&mut self) {
-        self.0.fill(0);
+        restore_bytes(self.0);
         // Heap delta observes even the final clear before a workspace is
         // dropped. Discourage dead-store elimination in that case too.
         core::hint::black_box(&*self.0);
     }
+}
+
+// The IC meters bulk fill by byte. Keep large clears as vector stores even
+// under LTO. This restores public scratch and does not guarantee erasure.
+#[inline]
+fn restore_bytes(bytes: &mut [u8]) {
+    #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
+    if bytes.len() >= 128 {
+        #[cfg(target_arch = "wasm32")]
+        use core::arch::wasm32::{u8x16_splat, v128};
+        #[cfg(target_arch = "wasm64")]
+        use core::arch::wasm64::{u8x16_splat, v128};
+        // SAFETY: v128 accepts all bit patterns and contains no padding.
+        // align_to_mut yields disjoint aligned lanes within initialized bytes.
+        let (head, lanes, tail) = unsafe { bytes.align_to_mut::<v128>() };
+        head.fill(0);
+        for lane in lanes {
+            // SAFETY: the exclusive reference covers the full aligned store.
+            unsafe { core::ptr::write_volatile(lane, u8x16_splat(0)) };
+        }
+        tail.fill(0);
+        return;
+    }
+    bytes.fill(0);
 }
 
 #[cfg(test)]
