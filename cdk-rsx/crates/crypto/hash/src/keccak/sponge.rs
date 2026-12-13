@@ -1,6 +1,6 @@
 //! Byte-aligned sponge. The private callers supply one or two equal-length
 //! streams. Positions, indexing and rotation counts depend only on public data.
-use super::permutation::{Word, permute, permute_prefix};
+use super::permutation::{Word, permute, permute_paired, permute_prefix};
 use zeroize::Zeroize;
 
 #[derive(Clone)]
@@ -103,6 +103,16 @@ impl<W: Word<L>, const L: usize, const RATE: usize> Sponge<W, L, RATE> {
         Self::write_words(&self.state[..RATE / 8], outputs);
     }
 
+    // The fixed input has a whole number of words. Each call starts
+    // at word zero and covers at most one rate block.
+    #[inline(always)]
+    fn absorb_words(&mut self, inputs: [&[u8]; L]) {
+        let chunks = inputs.map(|s| s.as_chunks::<8>().0);
+        for (i, word) in self.state[..chunks[0].len()].iter_mut().enumerate() {
+            *word = *word ^ W::pack(chunks.map(|s| u64::from_le_bytes(s[i])));
+        }
+    }
+
     // Pack the final partial word and suffix together. Even when N is a
     // multiple of eight there is a separate slot for the suffix.
     #[inline(always)]
@@ -148,6 +158,26 @@ impl<W: Word<L>, const L: usize, const RATE: usize> Sponge<W, L, RATE> {
             prefix.zeroize();
             return;
         }
+        // ML-DSA matrix expansion consumes five complete SHAKE128 blocks.
+        // Keep the paired words live between blocks and store each lane
+        // directly into the caller's output. No sixth permutation is due.
+        if W::SIMD && RATE == 168 && N == 34 && M == 5 * RATE {
+            let mut state = [W::default(); 25];
+            Self::pack_padded(&mut state, inputs, suffix);
+            state[RATE / 8 - 1] = W::pack([1 << 63; L]);
+            let mut blocks = outputs
+                .each_mut()
+                .map(|s| s.as_chunks_mut::<RATE>().0.iter_mut());
+            for _ in 0..M / RATE {
+                permute_paired(&mut state);
+                Self::write_words(
+                    &state[..RATE / 8],
+                    blocks.each_mut().map(|s| s.next().unwrap()),
+                );
+            }
+            state.zeroize();
+            return;
+        }
         let mut sponge = Self::default();
         if N < RATE {
             Self::pack_padded(&mut sponge.state, inputs, suffix);
@@ -155,7 +185,16 @@ impl<W: Word<L>, const L: usize, const RATE: usize> Sponge<W, L, RATE> {
             *last = *last ^ W::pack([1 << 63; L]);
             permute(&mut sponge.state);
         } else {
-            sponge.absorb(inputs.map(|s| s.as_slice()));
+            if W::SIMD && N.is_multiple_of(8) {
+                for block in 0..N / RATE {
+                    sponge.absorb_words(inputs.map(|s| &s.as_chunks::<RATE>().0[block][..]));
+                    permute(&mut sponge.state);
+                }
+                sponge.absorb_words(inputs.map(|s| s.as_chunks::<RATE>().1));
+                sponge.pos = N % RATE;
+            } else {
+                sponge.absorb(inputs.map(|s| s.as_slice()));
+            }
             sponge.finalize(suffix);
         }
         if M <= RATE && M.is_multiple_of(8) {

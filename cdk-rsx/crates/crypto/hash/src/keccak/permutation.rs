@@ -163,21 +163,36 @@ const RC: [u64; 24] = [
 
 #[inline(never)]
 pub(super) fn permute<const L: usize, W: Word<L>>(a: &mut [W; 25]) {
-    // Borrow constants in four groups. Unrolling several rounds keeps the
-    // state in Wasm locals and amortizes the loop's 25 loop-carried words.
     if W::SIMD {
-        for group in RC.as_chunks::<6>().0 {
-            round(a, group[0], 0);
-            round(a, group[1], 0);
-            round(a, group[2], 0);
-            round(a, group[3], 0);
-            round(a, group[4], 0);
-            round(a, group[5], 0);
-        }
+        permute_paired(a);
     } else {
         for rc in RC {
             round(a, rc, 0);
         }
+    }
+}
+
+// Use the same change of orientation as round_pair, with the rotated
+// first ι constants computed at compile time. Two groups amortize the
+// 25 loop-carried words without spilling a fully unrolled permutation.
+#[inline(always)]
+pub(super) fn permute_paired<const L: usize, W: Word<L>>(a: &mut [W; 25]) {
+    const PAIRS: [[u64; 2]; 12] = {
+        let mut pairs = [[0; 2]; 12];
+        let mut i = 0;
+        while i < pairs.len() {
+            pairs[i] = [RC[2 * i].rotate_left(44), RC[2 * i + 1]];
+            i += 1;
+        }
+        pairs
+    };
+    for group in PAIRS.as_chunks::<6>().0 {
+        rotated_pair(a, group[0]);
+        rotated_pair(a, group[1]);
+        rotated_pair(a, group[2]);
+        rotated_pair(a, group[3]);
+        rotated_pair(a, group[4]);
+        rotated_pair(a, group[5]);
     }
 }
 
@@ -218,12 +233,17 @@ pub(super) fn permute_prefix<const L: usize, W: Word<L>>(a: &mut [W; 11]) {
 #[inline(always)]
 fn round_pair<const L: usize, W: Word<L>>(a: &mut [W; 25], first: u64, second: u64) {
     if L == 2 {
-        round(a, first.rotate_left(44), 44);
-        round(a, second, 20);
+        rotated_pair(a, [first.rotate_left(44), second]);
     } else {
         round(a, first, 0);
         round(a, second, 0);
     }
+}
+
+#[inline(always)]
+fn rotated_pair<const L: usize, W: Word<L>>(a: &mut [W; 25], [first, second]: [u64; 2]) {
+    round(a, first, 44);
+    round(a, second, 20);
 }
 
 #[inline(always)]
