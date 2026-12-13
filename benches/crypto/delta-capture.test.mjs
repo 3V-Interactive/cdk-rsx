@@ -9,8 +9,8 @@ import {committedDelta, execution} from './profile.mjs';
 const binaryPath = process.env.CDK_RSX_DELTA_PROFILER;
 const skip = binaryPath ? false : 'Set CDK_RSX_DELTA_PROFILER to the pinned system profiler';
 
-async function probe(fixture, run) {
-  const {createSession} = await import('../minima-graph/measurement.mjs');
+async function probe(fixture, run, systemProfile = true) {
+  const {createSession, traceCall} = await import('../minima-graph/measurement.mjs');
   const {traceDeltaCall} = await import('./delta-capture.mjs');
   const root = fileURLToPath(new URL('../../tmp/', import.meta.url));
   await mkdir(root, {recursive: true});
@@ -23,7 +23,8 @@ async function probe(fixture, run) {
     const {pic} = session;
     const canisterId = await pic.createCanister({cycles: 10_000_000_000_000_000n});
     await pic.installCode({canisterId, wasm: await readFile(wasm), arg: new Uint8Array()});
-    const call = (method, profile = false) => traceDeltaCall(session, {canisterId, label: method,
+    const capture = systemProfile ? traceDeltaCall : traceCall;
+    const call = (method, profile = false) => capture(session, {canisterId, label: method,
       profile, expectedCalls: 1, invoke: () => pic.updateCall({canisterId, method, arg: new Uint8Array()})});
     await run(call, pic);
   } finally {
@@ -66,6 +67,15 @@ test('real profiler isolates heap restore, checkpoint retry and callback commits
 
 test('round budget and canister eligibility after a 192 MiB write and optional restore', {skip}, async t => {
   for (const method of ['fill', 'zero']) {
+    let control;
+    await probe('delta-limit', async call => {
+      const m = await call(method), turn = execution(m, method);
+      assert.equal(committedDelta(m, turn).available, false);
+      const after = await call('after');
+      const round = measured => measured.trace.runtime_costs.find(c => c.rule_id === 'ic.scheduler.slice.v1').round;
+      control = {instructions: turn.instructions, pages: turn.page_access_instructions,
+        rounds: [round(m), round(after)]};
+    }, false);
     await probe('delta-limit', async call => {
       const m = await call(method), turn = execution(m, method);
       const bytes = method === 'fill' ? 192 * 1024 * 1024 : 0;
@@ -78,6 +88,8 @@ test('round budget and canister eligibility after a 192 MiB write and optional r
       assert.equal(committedDelta(after, execution(after, 'after')).bytes, 0);
       const rounds = after.systemProfile.rounds.rounds.rows;
       assert.deepEqual(rounds.map(r => r.completed_messages), method === 'fill' ? ['0', '1'] : ['1']);
+      assert.deepEqual({instructions: turn.instructions, pages: turn.page_access_instructions,
+        rounds: [round.round, rounds.at(-1).round]}, control);
       t.diagnostic(JSON.stringify({method, bytes, instructions: turn.instructions,
         pages: turn.page_access_instructions, remaining: round.remaining_instructions,
         rounds: [round, ...rounds].map(r => [r.round, r.stop_reasons, r.completed_messages])}));

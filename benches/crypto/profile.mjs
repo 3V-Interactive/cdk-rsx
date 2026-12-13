@@ -34,7 +34,7 @@ export function execution(measurement, method) {
   const committed = rows.filter(row => row.attempt.status === 'completed' && row.disposition.state === 'committed');
   assert.equal(committed.length, 1, 'One endpoint invocation must have one committed execution');
   const row = committed[0];
-  if (method !== undefined) assert.ok(row.function.includes(method), `Unexpected execution ${row.function}`);
+  if (method !== undefined) assert.equal(row.function, 'canister_update ' + method, `Unexpected execution ${row.function}`);
   assert.ok(row.disposition.logical_execution_id != null && row.disposition.logical_execution_id !== '');
   const attempts = new Set(), sequences = new Set();
   for (const attempt of rows) {
@@ -178,8 +178,10 @@ function checkDelta(measured, turn) {
     trace.runtime_cost_totals_incomplete === false, 'Incomplete or non-isolated trace');
   const row = execution(measured);
   assert.ok(row.sequence_number === turn.sequence_number && row.attempt.attempt_id === turn.attempt.attempt_id &&
+    turn.attempt.status === 'completed' && turn.disposition.state === 'committed' &&
     row.disposition.logical_execution_id === turn.disposition.logical_execution_id &&
-    row.function === turn.function && row.call_context_id === turn.call_context_id &&
+    row.function === turn.function && row.call_context_id && row.call_context_id === turn.call_context_id &&
+    row.module_hash && row.module_hash === turn.module_hash && row.instructions === turn.instructions &&
     row.function.startsWith('canister_update ') && row.outcome === 'reply' &&
     trace.executions.every(e => e.api_type === 'update' && e.detail_truncated === false) &&
     trace.executions.at(-1).sequence_number === row.sequence_number, 'Expected one isolated committed update');
@@ -194,6 +196,7 @@ function checkDelta(measured, turn) {
       view.scope.instance_id === profile.instanceId && view.scope.metadata.server_binary_hash === trace.server_binary_hash &&
       view.scope.metadata.server_generation === trace.server_generation, 'System profile does not match trace');
   }
+  counter(row.instructions);
   const slices = isolatedSlices(profile);
   const costs = trace.runtime_costs.filter(c => c.rule_id === 'ic.scheduler.slice.v1');
   assert.equal(costs.length, slices.length, 'Scheduler cost coverage mismatch');

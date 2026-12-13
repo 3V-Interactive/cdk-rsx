@@ -29,6 +29,7 @@ test('one completed attempt already includes its slices and is never summed twic
 });
 
 test('unrelated or incomplete executions cannot be folded into an endpoint', () => {
+  assert.throws(() => execution(fixture.measurement, 'set'), /Unexpected execution/);
   for (const mutate of [
     m => {m.summary.instructionTotalsComplete = false;},
     m => {m.trace.executions[0].disposition.logical_execution_id = 'other';},
@@ -168,6 +169,8 @@ test('missing, contradictory and ambiguous evidence fails closed with serializab
     ({m}) => {m.metadata.rawSha256 = 'another';},
     ({m}) => {m.systemProfile.events.run_id = 'stale';},
     ({trace}) => {trace.dropped_executions = '1';},
+    ({trace}) => {trace.executions[1].detail_truncated = true;},
+    ({trace}) => {trace.executions[1].function = 'canister_update setup_other';},
     ({trace}) => {trace.runtime_costs.pop();},
     ({trace}) => {trace.runtime_costs[0].round = '501';},
     ({trace}) => {trace.runtime_configurations.subnet['memory.os_page_bytes'] = '65536';},
