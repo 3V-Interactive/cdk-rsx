@@ -12,6 +12,7 @@ import tempfile
 CHECKS = [
     "wasm32_simd128", "keccak256", "shake128", "shake256",
     "mldsa44", "slhdsa_shake_128s", "verify_kat", "sign_kat",
+    "slhdsa_sign", "lean_xmss", "xwing",
 ]
 
 

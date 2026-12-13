@@ -8,6 +8,12 @@ use std::{collections::BTreeSet, hint::black_box};
 // Adding or removing a case requires reviewing its semantic work shape here;
 // there is no fixed registry length and no unknown-ID fallback.
 const COHORT_CASES: &[&str] = &[
+    "xwing.keygen",
+    "xwing.encapsulate",
+    "xwing.decapsulate",
+    "xwing.decapsulate.one-seed",
+    "xwing.decapsulate.one-key",
+    "xwing.decapsulate.prepared",
     "keccak256-baseline",
     "keccak256-scalar",
     "keccak256-fixed",
@@ -657,6 +663,7 @@ fn complete_registry_declares_and_executes_logical_batches_once_per_phase() {
                 } else if case.id.starts_with("saber-polynomial-") {
                     512
                 } else if case.id.starts_with("mlkem")
+                    || case.id.starts_with("xwing.")
                     || case.id.starts_with("lightsaber-")
                     || case.id.starts_with("saber-")
                 {

@@ -11,6 +11,7 @@ export const schemes = new Map([
   ['lean-sphincs', {id: 1, pk: 36, sig: 5646, backends: ['reference', 'fixed', 'paired']}],
   ['slh-dsa-shake-128s', {id: 2, pk: 32, sig: 7856, spki: '3030300b060960864801650304031a032100',
     backends: ['reference', 'fixed', 'paired']}],
+  ['lean-xmss', {id: 3, pk: 36, sig: 1894, backends: ['scalar', 'paired', 'x2']}],
 ]);
 export const messageBytes = 36;
 export const width = scheme => scheme.pk + messageBytes + scheme.sig;

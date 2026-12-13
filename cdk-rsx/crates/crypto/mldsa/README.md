@@ -73,10 +73,11 @@ pending independent review and matched installed measurements.
 
 The `simd128-ntt` feature selects [four-lane transforms](src/verify/simd128.rs)
 only on wasm32 or wasm64 built with `-Ctarget-feature=+simd128`. All other
-builds use the [scalar butterflies](src/verify/scalar.rs). The feature
-affects public polynomials in streaming verification, both preparation
-methods and prepared verification. Key generation, signing, upstream
-verification and workspace sizes stay unchanged.
+builds use the [scalar verifier kernels](src/verify/scalar.rs). This option
+also selects [packed decoding, sampling and hint encoding](src/verify/simd128/packed.rs)
+for public data. It affects streaming verification, both preparation methods
+and prepared verification. Key generation, signing, upstream verification
+and workspace sizes stay unchanged.
 
 Both transforms take and return canonical residues modulo q = 8,380,417.
 The SIMD implementation uses ordinary bit-reversed powers of 1753. For each
@@ -95,17 +96,32 @@ low 32 bits give the exact result even when the products wrap.
   modulo q cancels the pointwise Montgomery factor and the transform
   length, followed by one conditional subtraction.
 
-The two shortest stages shuffle adjacent groups of eight coefficients.
-The SIMD unit suite compares each direction independently with scalar
-outputs on every basis vector, boundary values and seeded inputs. It also
-runs the shared negacyclic schoolbook, vector, rejection and recovery tests.
+The six longer stages run in pairs over four vectors. The last inverse
+butterfly folds the scale into the root on its difference branch. The two
+shortest stages shuffle adjacent groups of eight coefficients.
+
+Paired preparation checks 16 consecutive 23-bit candidates at once.
+Any group with a rejection goes through the ordered scalar sampler.
+Prepared verification accumulates each row in two pairs of unsigned
+64-bit lanes. With canonical inputs, adding q² before subtracting the
+challenge term and adding the four matrix terms keeps each sum in
+[0, 5q²). One Montgomery reduction suffices since 5q² < Rq.
+Streaming verification retains its one-entry accumulator.
+
+The [SIMD tests](src/verify/simd128/tests.rs) compare each transform
+independently with scalar outputs on every basis vector, boundary values
+and seeded inputs. They also check signed row equations, rejection order,
+strict response bounds in every field and high-bit packing over all residues.
 
 ## Sources and tests
 
 The production backend is unmodified [IntegrityChain fips204 0.5.0](https://github.com/integritychain/fips204/tree/66129c49273f3daa1338f9634acdf84ee8d1faf8)
 with only `ml-dsa-44` enabled. The local verifier implements Algorithms
-3 and 8 with RustCrypto `sha3` 0.10.9 for all SHAKE operations except the
-optional paired matrix expansion. The independent test
+3 and 8 with RustCrypto `sha3` 0.10.9 and the SDK hash crate. The latter
+supplies paired matrix expansion. Under the SIMD option it also supplies
+SHAKE256 for challenge sampling, the final challenge digest and message
+representatives whose entire framed input fits one padded rate block.
+The independent test
 implementation is [RustCrypto ml-dsa 0.1.3](https://github.com/RustCrypto/signatures/tree/358f4a76d033b9e440d1e2caf3f916af009b4ea1/ml-dsa).
 Both ML-DSA packages include MIT and Apache-2.0 licenses.
 [Provenance](PROVENANCE.json) records archive hashes and test selection.

@@ -222,6 +222,7 @@ dependencies = [
  "cdk-rsx-crypto-saber",
  "cdk-rsx-crypto-secp256k1",
  "cdk-rsx-crypto-symmetric",
+ "cdk-rsx-crypto-xwing",
  "rand_core",
  "zeroize",
 ]
@@ -360,6 +361,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdk-rsx-crypto-lean-xmss"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-crypto-hash",
+]
+
+[[package]]
 name = "cdk-rsx-crypto-mldsa"
 version = "0.1.0"
 dependencies = [
@@ -393,6 +401,7 @@ version = "0.1.0"
 dependencies = [
  "cdk-rsx",
  "cdk-rsx-crypto-lean-sphincs",
+ "cdk-rsx-crypto-lean-xmss",
  "cdk-rsx-crypto-mldsa",
  "cdk-rsx-crypto-slhdsa",
  "cdk-rsx-store",
@@ -405,8 +414,10 @@ version = "0.1.0"
 dependencies = [
  "cdk-rsx-crypto-hash",
  "cdk-rsx-crypto-lean-sphincs",
+ "cdk-rsx-crypto-lean-xmss",
  "cdk-rsx-crypto-mldsa",
  "cdk-rsx-crypto-slhdsa",
+ "cdk-rsx-crypto-xwing",
  "hex",
  "ml-dsa",
  "serde_json",
@@ -475,7 +486,9 @@ name = "cdk-rsx-crypto-slhdsa"
 version = "0.1.0"
 dependencies = [
  "cdk-rsx-crypto-hash",
+ "fips205",
  "sha3",
+ "zeroize",
 ]
 
 [[package]]
@@ -500,6 +513,16 @@ version = "2.0.1"
 dependencies = [
  "cdk-rsx-crypto-curve25519-dalek",
  "rand_core",
+ "zeroize",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-xwing"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-crypto-mlkem",
+ "cdk-rsx-crypto-x25519-dalek",
+ "sha3",
  "zeroize",
 ]
 

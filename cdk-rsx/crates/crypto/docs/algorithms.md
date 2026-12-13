@@ -19,8 +19,10 @@ temporary buffers when a streaming or in-place construction suffices.
 | [hpke](../hpke/README.md) | DHKEM and HPKE compositions |
 | [rsa](../rsa/README.md) | RSA-PSS-3072 fixed-exponent verification |
 | [mldsa](../mldsa/README.md) | Pure ML-DSA-44, explicit hedged and deterministic signing, streamed and prepared verification |
-| [slhdsa](../slhdsa/README.md) | Pure SLH-DSA-SHAKE-128s verification, fixed and paired WOTS+ |
+| [slhdsa](../slhdsa/README.md) | Pure SLH-DSA-SHAKE-128s verification, fixed and paired WOTS+, optional key generation and signing |
 | [lean-sphincs](../lean-sphincs/README.md) | Experimental leanVM signatures, bounded key usage and WOTS+C |
+| [lean-xmss](../lean-xmss/README.md) | Experimental leanXMSS verification, including independent paired signatures |
+| [xwing](../xwing/README.md) | Experimental X-Wing draft 11 using ML-KEM-768 and X25519 |
 | [mlkem](../mlkem/README.md) | ML-KEM-512/768 |
 | [`saber`](../saber/README.md) | LightSABER/SABER KEMs, scalar and SIMD128 polynomial backends |
 | [fourq](../fourq/README.md) | Research-only FourQ ECDH |

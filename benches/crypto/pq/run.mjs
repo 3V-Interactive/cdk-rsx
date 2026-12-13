@@ -21,7 +21,7 @@ const list = (option, allowed) => {
   return values;
 };
 const regions = ranges => ranges.reduce((n, [a, b]) => n + Number(b) - Number(a), 0);
-const names = ['ml', 'lean', 'slh'];
+const names = ['ml', 'lean', 'slh', 'xmss'];
 
 export function challenge(scheme, records, pattern) {
   const bytes = Buffer.from(records), stride = width(scheme);
@@ -39,7 +39,7 @@ export function challenge(scheme, records, pattern) {
       // ML-DSA malformed last hint endpoint or upstream-checked first WOTS+C counter.
       if (scheme.id === 0) bytes[end] = 255;
       else if (scheme.id === 1) bytes[start + 18 + 16 * 198 + 3] ^= 1;
-      else throw new Error('No short-circuit encoding in SLH-DSA');
+      else throw new Error('No qualified early mutation for this scheme');
     } else bytes[scheme.id === 0 ? start : end] ^= 1;
   }
   return {bytes, verdicts};
@@ -150,12 +150,15 @@ export async function main(argv = process.argv.slice(2)) {
         r => {assert.equal(r.admitted, false); assert.equal(r.checked, 0); assert.equal(r.verdicts.length, 0);});
       for (const population of populations) for (const count of batches) {
         const input = {name, population, count};
+        if (scheme.id === 3 && !['distinct', 'identical'].includes(population)) {
+          excluded.push({...input, reason: 'pruned XMSS fixture has one signature per key'}); continue;
+        }
         if (count * width(scheme) >= 2 ** 21) {
           excluded.push({...input, reason: 'records alone exceed Wire limit'}); continue;
         }
         const {records, counts, file} = await corpus(opt.corpora, output, scheme, population, count);
         for (const pattern of patterns) {
-          if (pattern === 'early' && (scheme.id === 2 || (scheme.id === 1 && (population !== 'distinct' || count > 100)))) {
+          if (pattern === 'early' && (scheme.id >= 2 || (scheme.id === 1 && (population !== 'distinct' || count > 100)))) {
             excluded.push({...input, pattern, reason: 'no qualified early mutation'}); continue;
           }
           const {bytes, verdicts} = challenge(scheme, records, pattern);

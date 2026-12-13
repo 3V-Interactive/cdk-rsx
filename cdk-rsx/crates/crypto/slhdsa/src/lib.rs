@@ -1,5 +1,5 @@
-//! Pure SLH-DSA-SHAKE-128s verification (FIPS 205, Algorithms 8, 11, 13,
-//! 17, 20 and 24). This code processes public data only. No signing API.
+//! Pure SLH-DSA-SHAKE-128s (FIPS 205). Verification uses public inputs only.
+//! Enable `signing` for key generation and signing with caller-supplied entropy.
 #![no_std]
 #![forbid(unsafe_code)]
 
@@ -11,6 +11,14 @@ use sha3::{
 
 pub const PUBLIC_KEY_BYTES: usize = 32;
 pub const SIGNATURE_BYTES: usize = 7856;
+pub const MAX_CONTEXT_BYTES: usize = u8::MAX as usize;
+pub type Signature = [u8; SIGNATURE_BYTES];
+
+#[cfg(feature = "signing")]
+mod sign;
+#[cfg(feature = "signing")]
+pub use sign::*;
+
 const N: usize = 16;
 const FORS_TREES: usize = 14;
 const FORS_HEIGHT: usize = 12;
@@ -24,12 +32,16 @@ type Node = [u8; N];
 
 /// The first 16 bytes are PK.seed and the rest PK.root. All bit strings
 /// of this length can be represented. Authenticating the key is up to the caller.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub struct PublicKey([u8; PUBLIC_KEY_BYTES]);
 
 impl PublicKey {
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
         Some(Self(bytes.try_into().ok()?))
+    }
+
+    pub fn as_bytes(&self) -> &[u8; PUBLIC_KEY_BYTES] {
+        &self.0
     }
 
     /// Check the exact external message with the caller's context (0..=255 bytes).

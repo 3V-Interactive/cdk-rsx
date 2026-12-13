@@ -33,6 +33,7 @@ fn main() {
         (0, "ml", 3768, 4),
         (1, "lean", 5718, 3),
         (2, "slh", 7924, 3),
+        (3, "xmss", 1966, 3),
     ] {
         let data = fs::read(dir.join(format!("{prefix}-distinct"))).unwrap();
         for backend in 0..backends {

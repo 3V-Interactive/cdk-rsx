@@ -742,6 +742,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdk-rsx-crypto-lean-xmss"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-crypto-hash",
+]
+
+[[package]]
 name = "cdk-rsx-crypto-mldsa"
 version = "0.1.0"
 dependencies = [
@@ -837,6 +844,7 @@ dependencies = [
  "fips205",
  "serde_json",
  "sha3",
+ "zeroize",
 ]
 
 [[package]]
@@ -865,6 +873,16 @@ dependencies = [
  "criterion",
  "rand_core 0.6.4",
  "serde",
+ "zeroize",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-xwing"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-crypto-mlkem",
+ "cdk-rsx-crypto-x25519-dalek",
+ "sha3",
  "zeroize",
 ]
 

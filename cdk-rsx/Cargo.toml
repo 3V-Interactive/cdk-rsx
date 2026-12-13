@@ -13,6 +13,7 @@ members = [
     "crates/crypto/hash",
     "crates/crypto/hpke",
     "crates/crypto/lean-sphincs",
+    "crates/crypto/lean-xmss",
     "crates/crypto/mldsa",
     "crates/crypto/mlkem",
     "crates/crypto/prg",
@@ -22,6 +23,7 @@ members = [
     "crates/crypto/secp256k1",
     "crates/crypto/slhdsa",
     "crates/crypto/symmetric",
+    "crates/crypto/xwing",
     "crates/crypto/vendor/blake3",
     "crates/crypto/vendor/curve25519-dalek",
     "crates/crypto/vendor/ed25519-dalek",
@@ -159,6 +161,10 @@ debug = 0
 opt-level = 2
 debug = 0
 
+[profile.test.package.cdk-rsx-crypto-lean-xmss]
+opt-level = 2
+debug = 0
+
 [profile.test.package.cdk-rsx-crypto-mldsa]
 opt-level = 2
 debug = 0
@@ -192,6 +198,10 @@ opt-level = 2
 debug = 0
 
 [profile.test.package.cdk-rsx-crypto-symmetric]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-xwing]
 opt-level = 2
 debug = 0
 

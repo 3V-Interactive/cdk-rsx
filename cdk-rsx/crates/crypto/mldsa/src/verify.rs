@@ -3,7 +3,7 @@
 use crate::{MAX_CONTEXT_BYTES, PublicKey, Signature};
 use cdk_rsx_crypto_hash::keccak::shake128x2_fixed;
 use sha3::{
-    Shake128, Shake256,
+    Shake128,
     digest::{ExtendableOutput, Update, XofReader},
 };
 
@@ -17,6 +17,7 @@ const N: usize = 256;
 const K: usize = 4;
 const L: usize = 4;
 const SHAKE128_RATE: usize = 168;
+const SHAKE256_RATE: usize = 136;
 const ENTRY_PREFIX: usize = 5 * SHAKE128_RATE;
 type Poly = [u32; N];
 
@@ -27,13 +28,23 @@ core::cfg_select! {
         target_feature = "simd128"
     ) => {
         mod simd128;
-        use simd128::{inverse_product, ntt};
+        use cdk_rsx_crypto_hash::keccak::Shake256;
+        fn squeeze(hash: Shake256) -> impl FnMut(&mut [u8]) {
+            let mut reader = hash.finalize();
+            move |bytes| reader.squeeze(bytes)
+        }
+        use simd128::{decode_z, encode_high_bits, inverse_product, ntt, sample_prefix, unpack_t1};
         #[cfg(test)]
         mod scalar;
     }
     _ => {
         mod scalar;
-        use scalar::{inverse_product, ntt};
+        use sha3::Shake256;
+        fn squeeze(hash: Shake256) -> impl FnMut(&mut [u8]) {
+            let mut reader = hash.finalize_xof();
+            move |bytes| reader.read(bytes)
+        }
+        use scalar::{decode_z, encode_high_bits, inverse_product, ntt, sample_prefix, unpack_t1};
     }
 }
 
@@ -174,7 +185,7 @@ enum Material<'a> {
 
 fn hash_key(key: &PublicKey) -> [u8; 64] {
     let mut tr = [0; 64];
-    Shake256::default()
+    sha3::Shake256::default()
         .chain(key.as_bytes())
         .finalize_xof_into(&mut tr);
     tr
@@ -212,53 +223,86 @@ fn verify(
         Material::Prepared(pk) => pk.tr,
     };
     let mut mu = [0; 64];
-    Shake256::default()
-        .chain(tr)
-        .chain([0, context.len() as u8])
-        .chain(context)
-        .chain(message)
-        .finalize_xof_into(&mut mu);
-    let mut challenge = Shake256::default().chain(mu);
+    let header = [0, context.len() as u8];
+    // Single-block inputs can use the SDK's lazy reader in SIMD builds.
+    // Keep RustCrypto's bulk absorb for longer messages on all targets.
+    if context.len() + message.len() < SHAKE256_RATE - tr.len() - header.len() {
+        let mut hash = Shake256::default();
+        hash.update(&tr);
+        hash.update(&header);
+        hash.update(context);
+        hash.update(message);
+        squeeze(hash)(&mut mu);
+    } else {
+        sha3::Shake256::default()
+            .chain(tr)
+            .chain(header)
+            .chain(context)
+            .chain(message)
+            .finalize_xof_into(&mut mu);
+    }
+    let mut challenge = Shake256::default();
+    challenge.update(&mu);
     sample_challenge(commitment, c);
     ntt(c);
 
     let mut first = 0;
     for i in 0..K {
-        // Compute one row of A z - c t1 · 2^13. Add q² so the accumulator
-        // stays unsigned. Each operand is canonical and the sum is < 5q².
-        let t1 = match key {
-            Material::Stream(pk) => {
-                public_poly(pk, i, poly);
-                &*poly
-            }
-            Material::Prepared(pk) => &pk.t1[i],
-        };
-        for n in 0..N {
-            products[n] = u64::from(Q).pow(2) - u64::from(c[n]) * u64::from(t1[n]);
-        }
-        for (j, zj) in z.iter().enumerate() {
-            let a = match key {
-                Material::Stream(pk) => {
-                    expand_entry(pk, i, j, poly);
-                    &*poly
-                }
-                Material::Prepared(pk) => &pk.matrix[i][j],
-            };
-            for n in 0..N {
-                products[n] += u64::from(a[n]) * u64::from(zj[n]);
-            }
-        }
-        for n in 0..N {
-            poly[n] = montgomery(products[n]);
-        }
+        row_product(&key, i, z, c, products, poly);
         inverse_product(poly);
         let end = usize::from(hints[OMEGA + i]);
         challenge.update(&encode_high_bits(poly, &hints[first..end]));
         first = end;
     }
     let mut computed = [0; 32];
-    challenge.finalize_xof_into(&mut computed);
+    squeeze(challenge)(&mut computed);
     computed == commitment
+}
+
+fn row_product(
+    key: &Material<'_>,
+    i: usize,
+    z: &[Poly; L],
+    c: &Poly,
+    products: &mut [u64; N],
+    poly: &mut Poly,
+) {
+    #[cfg(all(
+        feature = "simd128-ntt",
+        target_family = "wasm",
+        target_feature = "simd128"
+    ))]
+    if let Material::Prepared(pk) = key {
+        simd128::row_product(&pk.matrix[i], &pk.t1[i], z, c, poly);
+        return;
+    }
+    // Compute one row of A z - c t1 · 2^13. Add q² so the accumulator
+    // stays unsigned. Each operand is canonical and the sum is < 5q².
+    let t1 = match key {
+        Material::Stream(pk) => {
+            public_poly(pk, i, poly);
+            &*poly
+        }
+        Material::Prepared(pk) => &pk.t1[i],
+    };
+    for n in 0..N {
+        products[n] = u64::from(Q).pow(2) - u64::from(c[n]) * u64::from(t1[n]);
+    }
+    for (j, zj) in z.iter().enumerate() {
+        let a = match key {
+            Material::Stream(pk) => {
+                expand_entry(pk, i, j, poly);
+                &*poly
+            }
+            Material::Prepared(pk) => &pk.matrix[i][j],
+        };
+        for n in 0..N {
+            products[n] += u64::from(a[n]) * u64::from(zj[n]);
+        }
+    }
+    for n in 0..N {
+        poly[n] = montgomery(products[n]);
+    }
 }
 
 // Algorithm 21. Endpoints are cumulative. Indices may repeat across rows only.
@@ -274,41 +318,9 @@ fn canonical_hints(h: &[u8]) -> bool {
     h[first..OMEGA].iter().all(|&b| b == 0)
 }
 
-// Exact 10- or 18-bit little-endian fields. The final field ends at the
-// byte boundary. At most BITS + 7 bits are live in the accumulator.
-fn unpack<const BITS: usize>(bytes: &[u8], out: &mut Poly) {
-    debug_assert_eq!(bytes.len(), BITS * 32);
-    let (mut value, mut bits, mut pos) = (0u32, 0, 0);
-    for coefficient in out {
-        while bits < BITS {
-            value |= u32::from(bytes[pos]) << bits;
-            bits += 8;
-            pos += 1;
-        }
-        *coefficient = value & ((1 << BITS) - 1);
-        value >>= BITS;
-        bits -= BITS;
-    }
-}
-
 fn public_poly(key: &PublicKey, i: usize, out: &mut Poly) {
-    let start = 32 + 320 * i;
-    unpack::<10>(&key.as_bytes()[start..start + 320], out);
-    for x in out.iter_mut() {
-        *x <<= 13; // 1023 · 8192 = q - 1
-    }
+    unpack_t1(&key.as_bytes()[32..].as_chunks::<320>().0[i], out);
     ntt(out);
-}
-
-fn decode_z(bytes: &[u8], out: &mut Poly) -> bool {
-    unpack::<18>(bytes, out);
-    for x in out {
-        if x.abs_diff(GAMMA1) >= GAMMA1 - BETA {
-            return false;
-        }
-        *x = canonical(Q + GAMMA1 - *x);
-    }
-    true
 }
 
 // Algorithm 30. Consume complete triples in order, discarding values >= q.
@@ -349,7 +361,7 @@ fn sample_pair(
     pair: &mut [Poly; 2],
 ) {
     for (lane, poly) in pair.iter_mut().enumerate() {
-        if sample_coefficients(&streams[lane], poly, 0) < N {
+        if sample_prefix(&streams[lane], poly) < N {
             // The fixed XOF returned only a prefix. Replay this entry from
             // byte zero, overwriting the partial polynomial in full.
             expand_entry(key, row, col + lane, poly);
@@ -359,17 +371,27 @@ fn sample_pair(
 
 // Algorithm 29. Draw signs and positions from a single SHAKE256 stream.
 fn sample_challenge(commitment: &[u8], out: &mut Poly) {
+    let mut hash = Shake256::default();
+    hash.update(commitment);
+    draw_challenge(squeeze(hash), out);
+}
+
+fn draw_challenge(mut read: impl FnMut(&mut [u8]), out: &mut Poly) {
     out.fill(0);
-    let mut reader = Shake256::default().chain(commitment).finalize_xof();
-    let mut bytes = [0; 8];
-    reader.read(&mut bytes);
-    let mut signs = u64::from_le_bytes(bytes);
+    let mut block = [0; SHAKE256_RATE];
+    read(&mut block);
+    let mut signs = u64::from_le_bytes(block[..8].try_into().unwrap());
+    let mut pos = 8;
     for i in N - TAU..N {
-        let mut byte = [0];
         let j = loop {
-            reader.read(&mut byte);
-            if usize::from(byte[0]) <= i {
-                break usize::from(byte[0]);
+            if pos == block.len() {
+                read(&mut block);
+                pos = 0;
+            }
+            let candidate = usize::from(block[pos]);
+            pos += 1;
+            if candidate <= i {
+                break candidate;
             }
         };
         out[i] = out[j];
@@ -390,23 +412,6 @@ fn use_hint(x: u32, hint: bool) -> u32 {
     } else {
         (high + 43) % 44
     }
-}
-
-fn encode_high_bits(row: &Poly, indices: &[u8]) -> [u8; 192] {
-    let mut hints = [false; N];
-    for &index in indices {
-        hints[usize::from(index)] = true;
-    }
-    let mut encoded = [0; 192];
-    for (i, bytes) in encoded.as_chunks_mut::<3>().0.iter_mut().enumerate() {
-        let mut word = 0u32;
-        for j in 0..4 {
-            let n = 4 * i + j;
-            word |= use_hint(row[n], hints[n]) << (6 * j);
-        }
-        bytes.copy_from_slice(&word.to_le_bytes()[..3]);
-    }
-    encoded
 }
 
 // Input in [0, 2q).
@@ -438,6 +443,34 @@ const fn roots(mut power: u64) -> Poly {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn challenge_continues_after_full_blocks_of_rejections() {
+        let mut reads = 0;
+        let mut out = [Q; N];
+        draw_challenge(
+            |block| {
+                block.fill(0xff);
+                match reads {
+                    0 => block[..8].fill(0xaa),
+                    1 => (),
+                    2 => {
+                        for (i, byte) in block.iter_mut().take(TAU).enumerate() {
+                            *byte = (N - TAU + i) as u8;
+                        }
+                    }
+                    _ => panic!("unexpected refill"),
+                }
+                reads += 1;
+            },
+            &mut out,
+        );
+        assert_eq!(reads, 3);
+        assert_eq!(out[..N - TAU], [0; N - TAU]);
+        for (i, &x) in out[N - TAU..].iter().enumerate() {
+            assert_eq!(x, if i % 2 == 0 { 1 } else { Q - 1 });
+        }
+    }
 
     #[test]
     fn paired_preparation_matches_scalar() {

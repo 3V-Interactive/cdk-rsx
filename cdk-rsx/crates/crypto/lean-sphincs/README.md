@@ -72,6 +72,13 @@ Both signing paths take a fixed 5,646-byte output buffer. They try randomizers
 and WOTS+C counters in deterministic order and return an error with wiped
 output on exhaustion. Never skip candidates or resume a search elsewhere.
 
+With `wasm-simd` and `+simd128`, top and lower tree generation takes two
+adjacent chain starts at a time from the original SHAKE stream. Each pair
+advances the full 15 steps with the [hash crate's paired Keccak](../hash/README.md#keccak-and-shake).
+The two 58-byte inputs and both 32-byte digests use zeroizing storage. Other
+builds keep the scalar tree path. Opening a selected chain to its message
+digit still uses the scalar path on every target.
+
 The 37,008-byte signing buffer holds a complete height-ten subtree and eight
 surrogate nodes. FORS and the two lower trees stream leaves with one pending
 child per level. Scratch excludes input, output, key objects, hash state and
@@ -83,6 +90,7 @@ retained by the caller.
 
 Signing has variable-time searches, including the search from the PRF-derived
 randomizer. Rejected-candidate counts may leak via timing. The fixed block
-operations use RustCrypto Keccak-f and no secret-indexed lookups. This
+operations use RustCrypto Keccak-f or the SDK paired permutation and have
+no secret-indexed lookups. This
 implementation has not undergone independent side-channel review and must
 remain experimental.

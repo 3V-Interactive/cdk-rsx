@@ -88,6 +88,7 @@ implementations through ordinary Cargo resolution.
 | [`cdk-rsx-crypto-hash`](../cdk-rsx/crates/crypto/hash/README.md) | Hash, MAC and KDF building blocks |
 | [`cdk-rsx-crypto-hpke`](../cdk-rsx/crates/crypto/hpke/README.md) | Fixed-suite Base HPKE |
 | [`cdk-rsx-crypto-lean-sphincs`](../cdk-rsx/crates/crypto/lean-sphincs/README.md) | Experimental fixed-parameter leanSPHINCS signatures |
+| [`cdk-rsx-crypto-lean-xmss`](../cdk-rsx/crates/crypto/lean-xmss/README.md) | Experimental leanXMSS verification |
 | [`cdk-rsx-crypto-mldsa`](../cdk-rsx/crates/crypto/mldsa/README.md) | Pure ML-DSA-44 signatures |
 | [`cdk-rsx-crypto-mlkem`](../cdk-rsx/crates/crypto/mlkem/README.md) | ML-KEM-512 and ML-KEM-768 |
 | [`cdk-rsx-crypto-prg`](../cdk-rsx/crates/crypto/prg/README.md) | Experimental session PRGs |
@@ -95,7 +96,8 @@ implementations through ordinary Cargo resolution.
 | [`cdk-rsx-crypto-rsa`](../cdk-rsx/crates/crypto/rsa/README.md) | Fixed-profile RSA-PSS public verification |
 | [`cdk-rsx-crypto-saber`](../cdk-rsx/crates/crypto/saber/README.md) | Round-3 LightSABER and SABER |
 | [`cdk-rsx-crypto-secp256k1`](../cdk-rsx/crates/crypto/secp256k1/README.md) | Strict ECDSA/BIP340 plus explicitly named arithmetic experiments |
-| [`cdk-rsx-crypto-slhdsa`](../cdk-rsx/crates/crypto/slhdsa/README.md) | Pure SLH-DSA-SHAKE-128s verification |
+| [`cdk-rsx-crypto-slhdsa`](../cdk-rsx/crates/crypto/slhdsa/README.md) | Pure SLH-DSA-SHAKE-128s with optional signing |
+| [`cdk-rsx-crypto-xwing`](../cdk-rsx/crates/crypto/xwing/README.md) | Experimental X-Wing hybrid key establishment |
 | [`cdk-rsx-crypto-symmetric`](../cdk-rsx/crates/crypto/symmetric/README.md) | Symmetric building blocks |
 
 ## Compression

@@ -190,3 +190,79 @@ pub extern "C" fn slhdsa_shake_128s() -> bool {
     }
     accepted == 2
 }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn slhdsa_sign() -> bool {
+    let cases: Vec<Value> =
+        serde_json::from_str(vector!("slhdsa/tests/vectors/siggen.json")).unwrap();
+    // One deterministic and one hedged pure signing example from ACVP.
+    for (i, id) in [(0, 214), (7, 526)] {
+        let c = &cases[i];
+        assert_eq!(c["tcId"], id);
+        let sk = bytes(c, "sk");
+        let pair = slh::keygen_from_seed(sk[..slh::SEED_BYTES].try_into().unwrap());
+        assert_eq!(pair.public.as_bytes(), bytes(c, "pk").as_slice());
+        assert_eq!(*pair.secret.to_expanded_bytes(), sk.as_slice());
+        let msg = bytes(c, "message");
+        let ctx = bytes(c, "context");
+        let sig = if i == 0 {
+            pair.secret.sign_deterministic(&msg, &ctx)
+        } else {
+            pair.secret.sign(
+                &msg,
+                &ctx,
+                bytes(c, "additionalRandomness")
+                    .as_slice()
+                    .try_into()
+                    .unwrap(),
+            )
+        }
+        .unwrap();
+        assert_eq!(sig, bytes(c, "signature").as_slice());
+        assert!(pair.public.verify_paired(&msg, &ctx, &sig));
+    }
+    true
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn lean_xmss() -> bool {
+    use cdk_rsx_crypto_lean_xmss as xm;
+    let row =
+        include_bytes!("../../../../../cdk-rsx/crates/crypto/lean-xmss/tests/vectors/known.kat");
+    let (key, tail) = row.split_at(xm::PUBLIC_KEY_BYTES);
+    let (message, sig) = tail.split_at(xm::MESSAGE_BYTES);
+    let mut bad = sig.to_vec();
+    bad[xm::SIGNATURE_BYTES - 1] ^= 1;
+    assert!(xm::verify_bytes(key, message, sig));
+    assert!(xm::verify_bytes_paired(key, message, sig));
+    assert_eq!(
+        xm::verify_bytes_x2([key, key], [message, message], [sig, &bad]),
+        [true, false]
+    );
+    xm::verify_bytes_x2([key, key], [message, message], [&bad[..10], sig]) == [false, true]
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn xwing() -> bool {
+    use cdk_rsx_crypto_xwing as x;
+    let rows: &[u8; 3 * 2464] =
+        include_bytes!("../../../../../cdk-rsx/crates/crypto/xwing/tests/vectors/draft11.kat");
+    for r in rows.as_chunks::<2464>().0 {
+        let keys = x::keygen_from_seed(r[..32].try_into().unwrap());
+        assert_eq!(keys.public.to_bytes(), r[32..1248]);
+        let pk = x::EncapsulationKey::from_bytes(&r[32..1248]).unwrap();
+        let (ct, ss) = pk.encapsulate_from_seed(r[1248..1312].try_into().unwrap());
+        assert_eq!(ct.to_bytes(), r[1312..2432]);
+        assert_eq!(ss.as_bytes(), &r[2432..]);
+        let ct = x::Ciphertext::from_bytes(&r[1312..2432]).unwrap();
+        assert_eq!(
+            keys.secret.decapsulate(&ct).unwrap().as_bytes(),
+            ss.as_bytes()
+        );
+        assert_eq!(
+            keys.secret.prepare().decapsulate(&ct).unwrap().as_bytes(),
+            ss.as_bytes()
+        );
+    }
+    true
+}

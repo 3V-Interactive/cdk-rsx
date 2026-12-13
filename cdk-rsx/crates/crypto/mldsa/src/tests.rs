@@ -46,9 +46,13 @@ fn acvp_external_pure_sign_and_verify() {
 #[test]
 fn bidirectional_rustcrypto() {
     let message: [u8; 8192] = core::array::from_fn(|i| (i ^ (i >> 8)) as u8);
-    for (i, len) in [0, 1, 32, 63, 135, 136, 137, 167, 168, 169, 2048, 8192]
-        .into_iter()
-        .enumerate()
+    for (i, len) in [
+        0, 1, 32, 63, 135, 136, 137, 167, 168, 169, 2048, 8192,
+        // With the corresponding contexts these fill 135 and 136 bytes of SHAKE256.
+        69, 69,
+    ]
+    .into_iter()
+    .enumerate()
     {
         let seed = [i as u8; SEED_BYTES];
         let msg = &message[..len];

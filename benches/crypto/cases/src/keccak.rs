@@ -195,6 +195,10 @@ macro_rules! fixed_size {
                 const $n: usize = 36;
                 $fixed
             }
+            58 => {
+                const $n: usize = 58;
+                $fixed
+            }
             64 => {
                 const $n: usize = 64;
                 $fixed
@@ -205,6 +209,14 @@ macro_rules! fixed_size {
             }
             72 => {
                 const $n: usize = 72;
+                $fixed
+            }
+            76 => {
+                const $n: usize = 76;
+                $fixed
+            }
+            80 => {
+                const $n: usize = 80;
                 $fixed
             }
             _ => $general,
@@ -293,13 +305,13 @@ pub fn cases() -> Vec<Case> {
             case!(
                 Fixed,
                 "fixed",
-                "scalar fixed at 32/34/36/64/66/72 B, generic elsewhere"
+                "scalar fixed at 32/34/36/58/64/66/72/76/80 B, generic elsewhere"
             );
             case!(Simd2, "simd2", "paired SIMD128 with scalar tail");
             case!(
                 Simd2Fixed,
                 "simd2-fixed",
-                "paired SIMD128 with scalar tail, fixed at 32/34/36/64/66/72 B, generic elsewhere"
+                "paired SIMD128 with scalar tail, fixed at 32/34/36/58/64/66/72/76/80 B, generic elsewhere"
             );
         }};
     }
@@ -343,9 +355,12 @@ mod tests {
                 (32, 8, false),
                 (34, 3, true),
                 (36, 3, true),
+                (58, 3, true),
                 (64, 100, true),
                 (66, 3, true),
                 (72, 3, true),
+                (76, 3, true),
+                (80, 3, true),
                 (136, 3, true),
                 (168, 3, true),
                 (257, 3, true),

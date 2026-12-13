@@ -152,8 +152,38 @@ impl SecretKey {
 
     fn wots_leaf(&self, seed: &Node, key: Key) -> Node {
         let mut ends = Zeroizing::new([[0; N]; CHAINS]);
+        #[cfg(all(feature = "wasm-simd", target_feature = "simd128"))]
+        self.paired_endpoints(seed, key, &mut ends);
+        #[cfg(not(all(feature = "wasm-simd", target_feature = "simd128")))]
         self.chains(seed, key, &[15; CHAINS], ends.as_flattened_mut());
         th::<false>(seed, &key.address(WOTS_PK, 0, 0), ends.as_flattened())
+    }
+
+    // Tree generation always needs all 15 steps, so two adjacent chain
+    // starts from the same SHAKE stream can advance together. The address
+    // uses big-endian u32 fields. Only the last byte of the step changes.
+    #[cfg(any(test, all(feature = "wasm-simd", target_feature = "simd128")))]
+    fn paired_endpoints(&self, seed: &Node, key: Key, ends: &mut [Node; CHAINS]) {
+        use cdk_rsx_crypto_hash::keccak::keccak256x2_fixed;
+        const { assert!(CHAINS.is_multiple_of(2)) };
+        let mut stream = self.secrets(seed, &key.address(WOTS_PRF, 0, 0));
+        let mut blocks = Zeroizing::new([[0; 58]; 2]);
+        for (pair, dest) in ends.as_chunks_mut::<2>().0.iter_mut().enumerate() {
+            for (lane, block) in blocks.iter_mut().enumerate() {
+                block[..N].copy_from_slice(seed);
+                block[N..40].copy_from_slice(&key.address(CHAIN, (2 * pair + lane) as u32, 0));
+                stream.read(&mut block[40..]);
+            }
+            for step in 0..15 {
+                blocks[0][39] = step;
+                blocks[1][39] = step;
+                let hashes = Zeroizing::new(keccak256x2_fixed(blocks.each_ref()));
+                blocks[0][40..].copy_from_slice(&hashes[0][..N]);
+                blocks[1][40..].copy_from_slice(&hashes[1][..N]);
+            }
+            dest[0].copy_from_slice(&blocks[0][40..]);
+            dest[1].copy_from_slice(&blocks[1][40..]);
+        }
     }
 
     // Only the requested positions leave this function, never all chain starts.
@@ -377,6 +407,22 @@ impl Sponge {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn paired_endpoints_match_all_streamed_chains() {
+        let seed = [0x9b; N];
+        let secret = SecretKey::from_seed(&[0x5c; SECRET_KEY_SIZE]);
+        for layer in 0..HEIGHTS.len() {
+            for index in [0, 0x412_3579, 0xfff_ffff] {
+                let key = Key::at(index, layer);
+                let mut expected = Zeroizing::new([[0; N]; CHAINS]);
+                let mut actual = Zeroizing::new([[0; N]; CHAINS]);
+                secret.chains(&seed, key, &[15; CHAINS], expected.as_flattened_mut());
+                secret.paired_endpoints(&seed, key, &mut actual);
+                assert!(expected == actual);
+            }
+        }
+    }
 
     #[test]
     fn fixed_secret_step_matches_streamed_and_public_hash() {

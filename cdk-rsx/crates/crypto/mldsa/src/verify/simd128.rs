@@ -1,5 +1,10 @@
 //! Four simultaneous public butterflies, with ordinary (non-Montgomery) roots.
-use super::{N, Poly, Q};
+use super::{L, N, Poly, Q};
+
+mod packed;
+pub(super) use packed::{decode_z, encode_high_bits, sample_prefix, unpack_t1};
+#[cfg(test)]
+mod tests;
 #[cfg(target_arch = "wasm32")]
 use core::arch::wasm32::*;
 #[cfg(target_arch = "wasm64")]
@@ -59,6 +64,20 @@ impl Twiddle {
     }
 }
 
+// Combine the last inverse root with S = R/256 mod q. Each operand
+// is below 128q, so both inputs to Shoup multiplication are below 256q.
+// This cancels the pointwise Montgomery factor and the transform length.
+#[inline(always)]
+fn inverse_scaled(a: v128, b: v128) -> (v128, v128) {
+    const S: u32 = ((1u64 << 32) / N as u64 % Q as u64) as u32;
+    const W: u32 = (ROOTS[1] as u64 * S as u64 % Q as u64) as u32;
+    let (sum, diff) = Twiddle::new(W, W, W, W).inverse(a, b, N as u32 / 2);
+    (
+        canonical(Twiddle::new(S, S, S, S).mul(sum)),
+        canonical(diff),
+    )
+}
+
 // Packing two adjacent pairs lets LLVM form one unaligned v128.load.
 #[inline(always)]
 fn load(&[a, b, c, d]: &[u32; 4]) -> v128 {
@@ -75,47 +94,64 @@ fn store(out: &mut [u32; 4], x: v128) {
     ];
 }
 
-// Long stages have one root per block. Keep only the two scalar words
-// for each root and broadcast them once for the whole block.
-static LONG: [(u32, u32); N / 4] = {
-    let mut table = [(0, 0); N / 4];
+// Two long stages share four vectors. The wider block has root i,
+// its two halves have roots 2i and 2i+1, in reverse order for inverse.
+static LONG: [Twiddle; N / 4] = {
+    let mut table = [Twiddle::new(0, 0, 0, 0); N / 4];
     let mut i = 1;
     while i < table.len() {
-        table[i] = (ROOTS[i], quotient(ROOTS[i]));
+        let w = ROOTS[i];
+        table[i] = Twiddle::new(w, w, w, w);
         i += 1;
     }
     table
 };
 
 #[inline(always)]
-fn stage<const HALF: usize, const INVERSE: bool>(poly: &mut Poly) {
-    const { assert!(HALF >= 4 && HALF <= N / 2 && HALF.is_power_of_two()) };
-    let blocks = N / (2 * HALF);
-    for (i, block) in poly.chunks_exact_mut(2 * HALF).enumerate() {
+fn stage_pair<const D: usize, const INVERSE: bool>(poly: &mut Poly) {
+    const { assert!(D >= 4 && D <= N / 4 && D.is_power_of_two()) };
+    let blocks = N / (4 * D);
+    for (i, block) in poly.chunks_exact_mut(4 * D).enumerate() {
         let index = if INVERSE {
             2 * blocks - 1 - i
         } else {
             blocks + i
         };
-        let (w, quotient) = LONG[index];
-        let root = Twiddle {
-            w: u32x4_splat(w),
-            quotient: u32x4_splat(quotient),
-        };
-        let (lo, hi) = block.split_at_mut(HALF);
-        for (a, b) in lo
-            .as_chunks_mut::<4>()
-            .0
-            .iter_mut()
-            .zip(hi.as_chunks_mut::<4>().0)
-        {
-            let (x, y) = if INVERSE {
-                root.inverse(load(a), load(b), HALF as u32)
+        let root = LONG[index];
+        let even = LONG[2 * index];
+        let odd = LONG[2 * index + 1];
+        let (a, rest) = block.split_at_mut(D);
+        let (b, rest) = rest.split_at_mut(D);
+        let (c, d) = rest.split_at_mut(D);
+        fn chunks(x: &mut [u32]) -> core::slice::IterMut<'_, [u32; 4]> {
+            x.as_chunks_mut::<4>().0.iter_mut()
+        }
+        for (((a, b), c), d) in chunks(a).zip(chunks(b)).zip(chunks(c)).zip(chunks(d)) {
+            let (x, y, z, w) = (load(a), load(b), load(c), load(d));
+            let (x, y, z, w) = if INVERSE {
+                let (x, y) = odd.inverse(x, y, D as u32);
+                let (z, w) = even.inverse(z, w, D as u32);
+                let wide = |a, b| {
+                    if D == N / 4 {
+                        inverse_scaled(a, b)
+                    } else {
+                        root.inverse(a, b, 2 * D as u32)
+                    }
+                };
+                let (x, z) = wide(x, z);
+                let (y, w) = wide(y, w);
+                (x, y, z, w)
             } else {
-                root.forward(load(a), load(b))
+                let (x, z) = root.forward(x, z);
+                let (y, w) = root.forward(y, w);
+                let (x, y) = even.forward(x, y);
+                let (z, w) = odd.forward(z, w);
+                (x, y, z, w)
             };
             store(a, x);
             store(b, y);
+            store(c, z);
+            store(d, w);
         }
     }
 }
@@ -151,12 +187,9 @@ fn finish(x: v128) -> v128 {
 }
 
 pub(super) fn ntt(poly: &mut Poly) {
-    stage::<128, false>(poly);
-    stage::<64, false>(poly);
-    stage::<32, false>(poly);
-    stage::<16, false>(poly);
-    stage::<8, false>(poly);
-    stage::<4, false>(poly);
+    stage_pair::<64, false>(poly);
+    stage_pair::<16, false>(poly);
+    stage_pair::<4, false>(poly);
     let groups = poly.as_chunks_mut::<4>().0.as_chunks_mut::<2>().0;
     for ([lo, hi], &[two, one]) in groups.iter_mut().zip(&SHORT) {
         let (x, y) = (load(lo), load(hi));
@@ -191,62 +224,37 @@ pub(super) fn inverse_product(poly: &mut Poly) {
         store(lo, u32x4_shuffle::<2, 3, 6, 7>(a, b));
         store(hi, u32x4_shuffle::<0, 1, 4, 5>(a, b));
     }
-    stage::<4, true>(poly);
-    stage::<8, true>(poly);
-    stage::<16, true>(poly);
-    stage::<32, true>(poly);
-    stage::<64, true>(poly);
-    stage::<128, true>(poly);
-
-    // Input < 256q < 2^32. Undo the transform length and the factor R^-1
-    // from pointwise Montgomery reduction in one ordinary multiplication.
-    const S: u32 = ((1u64 << 32) / N as u64 % Q as u64) as u32;
-    const SCALE: Twiddle = Twiddle::new(S, S, S, S);
-    for chunk in poly.as_chunks_mut::<4>().0 {
-        store(chunk, canonical(SCALE.mul(load(chunk))));
-    }
+    stage_pair::<4, true>(poly);
+    stage_pair::<16, true>(poly);
+    stage_pair::<64, true>(poly);
 }
 
-#[test]
-fn shoup_bounds_and_residues() {
-    let inputs = [0, 17 * Q - 1, 256 * Q - 1, u32::MAX];
-    for w in ROOTS {
-        let mut products = [0; 4];
-        let root = Twiddle::new(w, w, w, w);
-        store(&mut products, root.mul(load(&inputs)));
-        for (x, t) in inputs.into_iter().zip(products) {
-            assert!(t < 2 * Q);
-            assert_eq!(u64::from(t % Q), u64::from(x) * u64::from(w) % u64::from(Q));
+// Compute one prepared row of A z - c t1 · 2^13. Carry two pairs of
+// u64 lanes through all five products, then reduce once before storing.
+pub(super) fn row_product(row: &[Poly; L], t1: &Poly, z: &[Poly; L], c: &Poly, out: &mut Poly) {
+    const Q2: u64 = Q as u64 * Q as u64;
+    const {
+        assert!(L == 4 && 5 * Q2 < (Q as u64) << 32);
+    }
+    for (i, dst) in out.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+        let lanes = |poly: &Poly| load(&poly.as_chunks::<4>().0[i]);
+        let (x, y) = (lanes(c), lanes(t1));
+        let mut lo = u64x2_sub(u64x2_splat(Q2), u64x2_extmul_low_u32x4(x, y));
+        let mut hi = u64x2_sub(u64x2_splat(Q2), u64x2_extmul_high_u32x4(x, y));
+        for (a, b) in row.iter().zip(z) {
+            let (x, y) = (lanes(a), lanes(b));
+            lo = u64x2_add(lo, u64x2_extmul_low_u32x4(x, y));
+            hi = u64x2_add(hi, u64x2_extmul_high_u32x4(x, y));
         }
-    }
-}
-
-#[test]
-fn forward_and_inverse_match_scalar_independently() {
-    fn check(input: Poly) {
-        let (mut expected, mut actual) = (input, input);
-        super::scalar::ntt(&mut expected);
-        ntt(&mut actual);
-        assert_eq!(actual, expected);
-
-        let (mut expected, mut actual) = (input, input);
-        super::scalar::inverse_product(&mut expected);
-        inverse_product(&mut actual);
-        assert_eq!(actual, expected);
-    }
-    check([0; N]);
-    check([Q - 1; N]);
-    check(core::array::from_fn(|i| [1, Q - 1, Q / 2, 0][i % 4]));
-    for i in 0..N {
-        let mut basis = [0; N];
-        basis[i] = 1;
-        check(basis);
-    }
-    let mut seed = 0x20444u32;
-    for _ in 0..128 {
-        check(core::array::from_fn(|_| {
-            seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
-            seed % Q
-        }));
+        // Same Montgomery cancellation as super::montgomery. Before
+        // cancellation each sum is in [0,5q²), afterwards in [0,2Rq).
+        let m = u32x4_mul(
+            u32x4_shuffle::<0, 2, 4, 6>(lo, hi),
+            u32x4_splat(4_236_238_847),
+        );
+        let q = u32x4_splat(Q);
+        lo = u64x2_add(lo, u64x2_extmul_low_u32x4(m, q));
+        hi = u64x2_add(hi, u64x2_extmul_high_u32x4(m, q));
+        store(dst, canonical(u32x4_shuffle::<1, 3, 5, 7>(lo, hi)));
     }
 }

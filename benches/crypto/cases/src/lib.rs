@@ -20,6 +20,7 @@ mod sha256_simd4;
 mod symmetric;
 mod user_kdf_blake3;
 mod user_kdf_blake3_simd;
+mod xwing;
 
 pub fn cases() -> Vec<cdk_rsx_crypto_bench_api::Case> {
     let mut out = Vec::new();
@@ -44,6 +45,7 @@ pub fn cases() -> Vec<cdk_rsx_crypto_bench_api::Case> {
     out.extend(lean_sphincs::cases());
     out.extend(mldsa::cases());
     out.extend(mlkem::cases());
+    out.extend(xwing::cases());
     #[cfg(feature = "mlkem-simd128")]
     out.extend(mlkem_simd::cases());
     out.extend(saber::cases());
