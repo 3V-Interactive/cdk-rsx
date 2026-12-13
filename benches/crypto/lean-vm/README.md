@@ -44,9 +44,9 @@ enforce the policy separately.
   WHIR has at most six query levels, 112 positions per level, 64 lanes per
   leaf and 32 residual coefficients at this rate. Program evaluation splits
   the equality tables into 2¹⁵ and 2⁸ entries. Verification still allocates
-  internally. The optional caller-owned table covers only the low-coordinate
-  weights. There is no proven whole-heap bound. Wire decoding precedes these
-  checks under the SDK's large payload limits.
+  internally. The optional caller-owned opening table covers only the
+  low-coordinate weights. There is no proven whole-heap bound. Wire decoding
+  precedes these checks under the SDK's large payload limits.
 
 The leanXMSS guest proves that a key signed a message at some leaf index.
 It does not publish that index or enforce safe leaf reservation or reuse.
@@ -65,12 +65,14 @@ build dependency is unused because the script consumes its source via metadata.
 * Inflate directly into aligned words. Stream the tag and all little-endian
   words into the IV hash. Retain the upstream program validator and check
   the IV against the original pin.
-* The [prepared program](execution/src/prepared.rs) records every nonzero
-  word's positions in contiguous groups within a block. It uses the original
-  carry-less low product (made crate-visible) and field reduction. XOR and
-  bit reversal are linear, so high halves can be reversed back and both limbs
-  reduced once after summing each block's products. The check still evaluates
-  every group at each requested opening. No proofs or verdicts are cached.
+* The [prepared program](execution/src/prepared.rs) groups positions by
+  nonzero word within each block. In a block with no zero words it recovers
+  the most frequent group's weight from the others because all weights sum
+  to one. Short runs of words related by powers of the field generator use
+  Horner's rule and a single full product per run. XOR and bit reversal are
+  linear, so high halves can be reversed back and both limbs reduced once
+  after summing each block's products. Every requested opening is evaluated
+  independently. No proofs or verdicts are cached.
 * The optional opening table takes exactly 524,288 initialized bytes aligned
   for u64. It expands one field element into twice as many weights per round,
   overwriting every new entry before reading it. Each private position is a
@@ -191,7 +193,10 @@ and traces out of Git.
 ## Changing proofs and committed delta
 
 The host calls `configure` once after preparation. Every mode uses the same
-Wasm and the same two-buffer `verify` request.
+Wasm and the same two-buffer `verify` request. Claims and the full-width
+proof header pass [structural checks](verifier/src/lib.rs) before any
+opening loan. A structurally valid request can still fail during execution
+before the first opening. Acceptance requires the independent deferred check.
 
 | `--mode` | Low-coordinate opening |
 | --- | --- |
@@ -264,6 +269,47 @@ charges are already part of whole instructions. Runtime pages are sampled
 after verification while the Wire arguments are still live. See the
 [scratch experiment](../../../research/crypto/experiments/2026-12-13-scratch-proof/README.md)
 for overheads, rejected proofs and first-use effects.
+
+## Borrow the Wire input
+
+Add `--scoped` to route verification updates to
+[`scoped_verify`](canister/src/scoped.rs). The host uses the generated
+`verify` codec in both directions. The canister takes the bounded synchronous
+argument source from Tripwire, copies the complete Wire packet once, borrows
+its two byte strings during verification and restores the packet before
+encoding the owned report. The opening mode is independent of this flag.
+The input workspace lazily reserves seven 64 KiB pages. Oversized packets
+up to the same 2 MiB Wire limit use temporary storage and pass through the
+same checks. The final history query checks the entire previously lent
+prefix of the reusable input workspace.
+
+The report includes the packet length in borrowed and cleared bytes and
+adds its exit interval. The body counter still brackets the verifier only,
+including history and opening cleanup. Whole-update instructions also
+include Wire input, packet cleanup and reply. To compare changing inputs
+on the same Wasm, use the five fixture directories above.
+
+```bash
+for width in 64 32; do
+  for route in typed scoped; do
+    flags=()
+    if [[ $route == scoped ]]; then flags+=(--scoped); fi
+    env -u LD_LIBRARY_PATH node "$B/run.mjs" --artifact "$D/artifact-$width" \
+      --fixtures "$S/0" --corpus "$S/0/corpus.bin" --batches 100 --rounds 5 \
+      --variant "$S/1" --variant "$S/2" --variant "$S/3" --variant "$S/4" \
+      --mode clean --delta --pocket-ic "$POCKET_IC_BIN" "${flags[@]}" \
+      --out "$D/$route-$width"
+  done
+  node "$B/compare.mjs" "$D/typed-$width" "$D/scoped-$width"
+done
+```
+
+For a comparison with an older build use that revision's own runner
+for the control, then pass `--across-builds` to the current comparison.
+This requires distinct installed hashes, one Wasm width and one opening
+mode. It checks the ordered Wire request hashes, outcomes, history and
+profiler settings across the two routes. See the
+[installed verification results](../../../research/crypto/experiments/2026-12-13-pq-verify3/README.md).
 
 ## Source attribution
 
