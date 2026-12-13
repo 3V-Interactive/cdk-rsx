@@ -10,6 +10,8 @@ use std::{
 };
 
 mod corpus;
+#[cfg(feature = "phase-report")]
+mod phase;
 mod worker;
 use corpus::{Corpus, Inputs};
 mod false_leaf;
@@ -25,6 +27,8 @@ fn prove<P: Prover>(
     mut log: impl Write,
 ) -> Node {
     let start = Instant::now();
+    #[cfg(feature = "phase-report")]
+    let measurement = phase::Measurement::start();
     let (published, proof, stats) = aggregate::<P>(
         children,
         inputs.xmss,
@@ -35,6 +39,8 @@ fn prove<P: Prover>(
     )
     .unwrap();
     let prove_us = start.elapsed().as_micros();
+    #[cfg(feature = "phase-report")]
+    measurement.finish(claims.num_signature_claims());
     assert!(published == claims, "prover published unexpected claims");
     let bytes = proof.to_bytes();
     let encoded = claims.to_bytes();

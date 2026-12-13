@@ -539,9 +539,12 @@ dependencies = [
  "lean-vm-verifier",
  "lean_sphincs",
  "lean_xmss",
+ "libc",
  "miniz_oxide",
+ "serde_json",
  "sha3",
  "stable_lean_vm_core",
+ "tracing",
  "verifier",
 ]
 
