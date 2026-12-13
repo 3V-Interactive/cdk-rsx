@@ -21,21 +21,30 @@ export function validateCorpus(scheme, bytes, population, disjointWindows = fals
   assert.ok(['distinct', 'one-key', 'mixed', 'identical'].includes(population), 'unknown population');
   const stride = width(scheme), n = bytes.length / stride;
   if (disjointWindows) {
-    // Five independent 500-key windows. Check global uniqueness even though
-    // the canister still receives at most 500 records in any one update.
-    assert.equal(scheme.id, 0);
-    assert.equal(population, 'distinct');
-    assert.equal(n, 2500);
+    // Check across the whole file even though an update receives at most 500 rows.
+    if (scheme.id === 0) {
+      assert.equal(population, 'distinct');
+      assert.equal(n, 2500);
+    } else {
+      assert.ok([1, 3].includes(scheme.id));
+      assert.equal(population, 'mixed');
+      assert.equal(n, 1500);
+    }
   } else {
     assert.ok(Number.isInteger(n) && n >= 1 && n <= 500, 'invalid corpus length');
   }
-  const keys = new Map(), claims = new Set();
+  const keys = new Map(), claims = new Set(), leaves = new Set();
   for (let i = 0; i < n; i++) {
     const row = bytes.subarray(i * stride, (i + 1) * stride);
     const pk = row.subarray(0, scheme.pk);
     const message = row.subarray(scheme.pk, scheme.pk + messageBytes);
     const signature = row.subarray(scheme.pk + messageBytes);
     const fingerprint = digest(pk);
+    if (scheme.id === 3 && population !== 'identical') {
+      const leaf = fingerprint + '/' + signature.readUInt32LE(0);
+      assert.ok(!leaves.has(leaf), 'repeated XMSS leaf');
+      leaves.add(leaf);
+    }
     if (!keys.has(fingerprint)) {
       keys.set(fingerprint, scheme.spki && createPublicKey({type: 'spki', format: 'der',
         key: Buffer.concat([Buffer.from(scheme.spki, 'hex'), pk])}));

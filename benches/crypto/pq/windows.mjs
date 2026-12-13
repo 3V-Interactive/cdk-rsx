@@ -21,16 +21,19 @@ function checked(row, proof) {
 export function matchWindows(corpus, direct, proofs, inputs, name, history, target) {
   assert.ok(['lean-xmss', 'lean-sphincs'].includes(name));
   const scheme = schemes.get(name), stride = width(scheme);
-  assert.equal(validateCorpus(scheme, corpus, 'distinct').claims, 500);
+  const disjoint = corpus.length === 1500 * stride;
+  const population = disjoint ? 'mixed' : 'distinct';
+  const variants = disjoint ? 3 : 5;
+  assert.equal(validateCorpus(scheme, corpus, population, disjoint).claims, disjoint ? 1500 : 500);
   const versions = new Map();
   const doubled = Buffer.concat([corpus, corpus]);
   for (const input of inputs) {
     const {n, variant} = input;
-    assert.ok(Number.isInteger(variant) && variant >= 0 && variant < 5);
+    assert.ok(Number.isInteger(variant) && variant >= 0 && variant < variants);
     const key = n + '/' + variant;
     assert.ok(!versions.has(key), 'duplicate proof input');
-    const start = variant * 100 * stride;
-    matchInput(doubled.subarray(start, start + n * stride), input, 'distinct', name);
+    const start = variant * (disjoint ? 500 : 100) * stride;
+    matchInput(doubled.subarray(start, start + n * stride), input, population, name);
     versions.set(key, input);
   }
   const arms = mode => direct.filter(r => r.trace === 'measure' && r.mode === mode);
@@ -42,7 +45,7 @@ export function matchWindows(corpus, direct, proofs, inputs, name, history, targ
   const pairs = proofs.map((proof, i) => {
     const {n, sample, variant} = proof;
     assert.equal(sample, counts.get(n) ?? 0, 'sample order');
-    assert.equal(variant, sample % 5, 'rotation order');
+    assert.equal(variant, sample % variants, 'rotation order');
     counts.set(n, sample + 1);
     const input = versions.get(n + '/' + variant);
     assert.ok(input, 'missing expected claims');
@@ -70,7 +73,7 @@ export function matchWindows(corpus, direct, proofs, inputs, name, history, targ
       assert.equal(row.history, history);
       assert.equal(row.count, n);
       assert.equal(row.checked, n);
-      assert.equal(row.population, 'distinct');
+      assert.equal(row.population, population);
       assert.equal(row.pattern, 'valid');
       assert.equal(row.sample, sample);
       assert.equal(row.step, i);
@@ -81,13 +84,13 @@ export function matchWindows(corpus, direct, proofs, inputs, name, history, targ
       directRequest: b.requestSha256, proofRequest: proof.requestSha256,
       phase: b.phase, ordinary: checked(a, false), clean: checked(b, false), proof: checked(proof, true)};
   });
-  assert.equal(versions.size, 5 * counts.size);
+  assert.equal(versions.size, variants * counts.size);
   assert.equal(new Set(wireHashes.values()).size, wireHashes.size, 'reused request for different proofs');
   for (const [n, samples] of counts) {
-    assert.equal(samples % 5, 0, 'incomplete rotation');
+    assert.equal(samples % variants, 0, 'incomplete rotation');
     const group = inputs.filter(v => v.n === n);
-    assert.equal(new Set(group.map(v => v.claims)).size, n === 500 ? 1 : 5);
-    assert.equal(new Set(group.map(v => v.proof)).size, n === 500 ? 1 : 5);
+    assert.equal(new Set(group.map(v => v.claims)).size, !disjoint && n === 500 ? 1 : variants);
+    assert.equal(new Set(group.map(v => v.proof)).size, !disjoint && n === 500 ? 1 : variants);
   }
   return pairs;
 }
@@ -104,8 +107,10 @@ export async function compareWindows(directDir, proofDir, file) {
   const binary = async dir => (await load(dir, 'session/receipt.json')).binarySha256;
   assert.equal(await binary(directDir), await binary(proofDir));
   const raw = await readFile(file);
-  assert.equal(corpus, digest(raw));
-  assert.equal((await load(directDir, name + '.json')).distinct.sha256, corpus);
+  const length = width(schemes.get(name)) * 500;
+  assert.equal(corpus, digest(raw.subarray(0, length)));
+  const population = raw.length === 3 * length ? 'mixed' : 'distinct';
+  assert.equal((await load(directDir, name + '.json'))[population].sha256, digest(raw));
   await summarize(directDir);
   const captures = await rows(proofDir);
   // The runner writes this receipt only after an exact query of the retained page.

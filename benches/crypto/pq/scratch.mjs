@@ -44,7 +44,7 @@ export function windows(scheme, batches, rounds, population, pattern) {
   assert.ok(batches.length && new Set(batches).size === batches.length);
   assert.ok(['distinct', 'mixed', 'one-key'].includes(population));
   assert.ok(['valid', 'invalid', 'mixed'].includes(pattern));
-  if (scheme.id === 3) assert.equal(population, 'distinct');
+  if (scheme.id === 3) assert.ok(population !== 'one-key');
   return batches.flatMap((count, i) => {
     assert.ok(Number.isInteger(count) && count >= 1 && count <= 500 && count * width(scheme) + 8 <= 2 ** 21);
     return Array.from({length: rounds + 1}, (_, sample) => ({
@@ -178,8 +178,9 @@ async function main(argv) {
   assert.ok(names.every(n => [0, 1, 3].includes(schemes.get(n)?.id)));
   const population = opt.population ?? 'distinct', pattern = opt.pattern ?? 'valid';
   const disjointWindows = rotateBy === 500;
-  if (disjointWindows) assert.ok(batches && opt.scheme === 'ml-dsa-44' && population === 'distinct',
-    '500-record rotation requires distinct ML-DSA windows and explicit batch sizes');
+  if (disjointWindows) assert.ok(batches && (opt.scheme === 'ml-dsa-44'
+    ? population === 'distinct' : population === 'mixed'),
+  '500-record rotation requires distinct ML-DSA or mixed lean windows and explicit batch sizes');
   if (batches) windows(schemes.get(opt.scheme), batches, rounds, population, pattern);
   assert.ok([undefined, 'on', 'off'].includes(opt.history));
   const historyModes = opt.history ? [opt.history === 'on'] : [false, true];

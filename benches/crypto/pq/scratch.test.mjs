@@ -139,3 +139,23 @@ test('window join checks ordered raw records, canonical claims, verdicts and pre
   proofs.pop();
   assert.throws(check);
 });
+
+test('mixed XMSS windows use new claims and never reuse a leaf of the same key', () => {
+  const scheme = schemes.get('lean-xmss'), stride = width(scheme);
+  const mixed = Buffer.alloc(1500 * stride);
+  for (let i = 0; i < 1500; i++) {
+    mixed.writeUInt32LE(i % 13, i * stride);
+    mixed.writeUInt32LE(i, i * stride + 36);
+    mixed.writeUInt32LE(Math.floor(i / 13), i * stride + 72);
+  }
+  assert.deepEqual(validateCorpus(scheme, mixed, 'mixed', true), {keys: 13, claims: 1500});
+  assert.throws(() => validateCorpus(scheme, mixed, 'distinct', true));
+  const plan = windows(scheme, [256, 500], 5, 'mixed', 'valid');
+  for (const spec of plan) {
+    const start = spec.sample % 3 * 500 * stride;
+    assert.deepEqual(prepare(scheme, {mixed}, spec, spec.sample, 500).bytes,
+      mixed.subarray(start, start + spec.count * stride));
+  }
+  mixed.writeUInt32LE(0, 1300 * stride + 72);
+  assert.throws(() => validateCorpus(scheme, mixed, 'mixed', true), /repeated XMSS leaf/);
+});
