@@ -114,52 +114,76 @@ fn diagnostics<P: Prover>(dir: &Path, rows: &Corpus, verifier: &Verifier) {
     fs::write(dir.join("recursive.bin"), root).unwrap();
 }
 
-fn prepare(path: Option<&Path>, mut log: impl Write) -> (Verifier, Vec<u8>) {
+fn prepare(
+    path: Option<&Path>,
+    workers: usize,
+    mut log: impl Write,
+) -> io::Result<(Verifier, Vec<u8>)> {
+    let compile = || {
+        let start = Instant::now();
+        let guest = unified_guest();
+        assert_eq!(guest.bytecode().fiat_shamir_iv(), GUEST_IV);
+        (guest.stacked_bytecode(), start.elapsed())
+    };
+    let authenticate = |bytes: Vec<u8>| {
+        let start = Instant::now();
+        let verifier = Verifier::prepare(&bytes)
+            .map_err(|_| io::Error::other("guest does not match the pinned program"))?;
+        Ok::<_, io::Error>((verifier, bytes, start.elapsed()))
+    };
+    // Two independent checks. The upstream compiler must still produce the
+    // pinned IV, and the verifier authenticates the exact transport it loads.
     let start = Instant::now();
-    let guest = unified_guest();
-    assert_eq!(guest.bytecode().fiat_shamir_iv(), GUEST_IV);
-    writeln!(
-        log,
-        "guest_us={} words={}",
-        start.elapsed().as_micros(),
-        guest.stacked_bytecode().len()
-    )
-    .unwrap();
-    let t = Instant::now();
-    let compressed = if let Some(path) = path {
-        assert_eq!(
-            fs::metadata(path).unwrap().len(),
-            lean_vm_verifier::GUEST_BYTES as u64
-        );
-        fs::read(path).unwrap()
+    let ((words, guest_time), (verifier, compressed, auth_time)) = if let Some(path) = path {
+        let load = || {
+            use std::io::Read;
+            let mut bytes = Vec::with_capacity(lean_vm_verifier::GUEST_BYTES);
+            fs::File::open(path)?
+                .take(lean_vm_verifier::GUEST_BYTES as u64 + 1)
+                .read_to_end(&mut bytes)?;
+            authenticate(bytes)
+        };
+        if workers > 1 {
+            std::thread::scope(|scope| {
+                let job = scope.spawn(load);
+                Ok::<_, io::Error>((compile(), job.join().unwrap()?))
+            })?
+        } else {
+            (compile(), load()?)
+        }
     } else {
-        let source: Vec<u8> = guest
-            .stacked_bytecode()
-            .iter()
-            .flat_map(|x| x.to_le_bytes())
-            .collect();
+        let guest = compile();
+        let source: Vec<u8> = guest.0.iter().flat_map(|x| x.to_le_bytes()).collect();
         let compressed = miniz_oxide::deflate::compress_to_vec(&source, 9);
         assert_eq!(
             source,
             miniz_oxide::inflate::decompress_to_vec_with_limit(&compressed, source.len()).unwrap()
         );
-        compressed
+        drop(source);
+        (guest, authenticate(compressed)?)
     };
-    let transport_us = t.elapsed().as_micros();
-    let t = Instant::now();
-    // Even a previously generated transport must pass the exact hash and program IV checks.
-    let verifier = Verifier::prepare(&compressed).expect("invalid guest");
     writeln!(
         log,
-        "guest_bytes={} transport_us={transport_us} prepare_us={}",
+        "guest_us={} words={}",
+        guest_time.as_micros(),
+        words.len()
+    )?;
+    writeln!(
+        log,
+        "guest_bytes={} prepare_us={} setup_us={}",
         compressed.len(),
-        t.elapsed().as_micros()
-    )
-    .unwrap();
-    (verifier, compressed)
+        auth_time.as_micros(),
+        start.elapsed().as_micros()
+    )?;
+    Ok((verifier, compressed))
 }
 
-fn run<P: Prover>(args: &[String], scheme: &str, guest: Option<&Path>, low_memory: bool) {
+fn run<P: Prover>(
+    args: &[String],
+    scheme: &str,
+    guest: Option<&Path>,
+    low_memory: bool,
+) -> io::Result<()> {
     let (workers, service) = match args {
         [flag, workers] if flag == "--worker" => (workers, true),
         [_, _, workers, _, ..] => (workers, false),
@@ -176,9 +200,8 @@ fn run<P: Prover>(args: &[String], scheme: &str, guest: Option<&Path>, low_memor
             "prover={} workers={workers} low_memory={low_memory}",
             P::NAME
         );
-        let (verifier, _) = prepare(guest, io::stderr());
-        worker::serve::<P>(&verifier).expect("invalid worker stream");
-        return;
+        let (verifier, _) = prepare(guest, workers, io::stderr())?;
+        return worker::serve::<P>(&verifier);
     }
     let [corpus, output, _, batches @ ..] = args else {
         unreachable!()
@@ -199,7 +222,7 @@ fn run<P: Prover>(args: &[String], scheme: &str, guest: Option<&Path>, low_memor
         rows.len(),
         t.elapsed().as_micros()
     );
-    let (verifier, compressed) = prepare(guest, io::stdout());
+    let (verifier, compressed) = prepare(guest, workers, io::stdout())?;
     fs::write(dir.join("guest.deflate"), compressed).unwrap();
     for n in batches {
         let n: usize = n.parse().unwrap();
@@ -214,9 +237,10 @@ fn run<P: Prover>(args: &[String], scheme: &str, guest: Option<&Path>, low_memor
         assert!(rows.len() >= 2 && batches.iter().any(|b| b == "1"));
         diagnostics::<P>(dir, &rows, &verifier);
     }
+    Ok(())
 }
 
-fn main() {
+fn main() -> io::Result<()> {
     const { assert!(aggregation::PROTOCOL_VERSION == 7) };
     let argv: Vec<_> = env::args().skip(1).collect();
     let mut args = argv.as_slice();

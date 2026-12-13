@@ -49,3 +49,66 @@ pub fn serve<P: Prover>(verifier: &Verifier) -> io::Result<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use stable_lean_vm_core::StableProver;
+
+    #[test]
+    fn exact_boundaries_and_clean_eof() {
+        let mut bytes = Vec::new();
+        for (tag, count, stride) in [(1, 1, 5718), (2, 500, 1966)] {
+            bytes.push(tag);
+            bytes.extend_from_slice(&(count as u16).to_le_bytes());
+            bytes.resize(bytes.len() + count * stride, tag);
+        }
+        let mut input = &bytes[..];
+        assert_eq!(frame(&mut input).unwrap(), Some(("sphincs", vec![1; 5718])));
+        assert_eq!(
+            frame(&mut input).unwrap(),
+            Some(("xmss", vec![2; 500 * 1966]))
+        );
+        assert!(frame(&mut input).unwrap().is_none());
+    }
+
+    #[test]
+    fn reject_unknown_oversized_empty_or_truncated_frames() {
+        for mut bytes in [
+            &[0][..],
+            &[1],
+            &[2, 1],
+            &[1, 0, 0],
+            &[2, 245, 1],
+            &[1, 1, 0, 7],
+        ] {
+            assert!(frame(&mut bytes).is_err());
+        }
+    }
+
+    #[test]
+    fn checked_input_rejects_bad_signatures_and_duplicate_claims() {
+        let first = &include_bytes!("../../../cases/src/lean_sphincs/distinct.bin")[..5718];
+        StableProver::set_num_threads(2);
+        StableProver::init();
+        let checked = Corpus::checked::<StableProver>;
+        let mut bad = first.to_vec();
+        bad[5717] ^= 1;
+        assert!(checked(&bad, "sphincs").is_none());
+        assert!(checked(&first[..5717], "sphincs").is_none());
+        assert!(
+            checked(&first.repeat(2), "sphincs")
+                .unwrap()
+                .into_inputs()
+                .expected()
+                .is_none()
+        );
+        assert!(
+            checked(first, "sphincs")
+                .unwrap()
+                .into_inputs()
+                .expected()
+                .is_some()
+        );
+    }
+}
