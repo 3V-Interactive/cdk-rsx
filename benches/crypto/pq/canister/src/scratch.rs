@@ -37,9 +37,12 @@ thread_local! {
 
 /// Fresh installation per setting. The mode cannot be changed under a live buffer.
 /// 0 ordinary, 1 verifier cleanup, 2 combined reuse, 3 combined cleanup, 4 input cleanup.
-#[cdk_rsx::update]
+#[cfg_attr(not(test), cdk_rsx::update)]
 fn configure_scratch(mode: u8, scheme: u8, history: bool) {
-    assert!(mode <= 4 && scheme <= 1 && CONFIG.get().is_none());
+    // XMSS x2 already verifies from borrowed records using only the stack.
+    // Its only scratch grant is the Wire packet itself.
+    assert!(matches!((scheme, mode), (0 | 1, 0..=4) | (3, 0 | 2 | 3)));
+    assert!(CONFIG.get().is_none());
     CONFIG.set(Some(Config {
         mode,
         scheme,
@@ -120,7 +123,7 @@ fn lend(len: usize, clear: bool, f: impl FnOnce(&mut [u8]) -> Report) -> Report 
 
 fn size(config: Config) -> usize {
     match (config.mode, config.scheme) {
-        (4, _) => 0,
+        (4, _) | (_, 3) => 0,
         (_, 0) => ml::WORKSPACE_BYTES,
         _ => lean::WORKSPACE_BYTES,
     }
@@ -175,6 +178,9 @@ fn scoped_verify_pq(request: WireRequest<'_>) -> Vec<u8> {
 }
 
 fn verify(scheme: u8, backend: u8, records: &[u8], work: &mut [u8]) -> Report {
+    if (scheme, backend) == (3, 2) {
+        return check(scheme, backend, records);
+    }
     let stride = match (scheme, backend) {
         (0, 3) => ML,
         (1, 2) => LEAN,
@@ -232,6 +238,39 @@ fn verify(scheme: u8, backend: u8, records: &[u8], work: &mut [u8]) -> Report {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn xmss_scoped_pairs_and_tail_keep_independent_verdicts() {
+        let kat = include_bytes!(
+            "../../../../../cdk-rsx/crates/crypto/lean-xmss/tests/vectors/known.kat"
+        );
+        for mode in [0, 2, 3] {
+            CONFIG.set(None);
+            configure_scratch(mode, 3, false);
+            for bad in [Some(0), Some(1), Some(2), None] {
+                let mut records = kat.repeat(3);
+                let mut expected = [1; 3];
+                if let Some(i) = bad {
+                    records[(i + 1) * XMSS - 1] ^= 1;
+                    expected[i] = 0;
+                }
+                let report = if mode == 0 {
+                    typed(3, 2, &records).unwrap()
+                } else {
+                    let packet =
+                        wire::encode(&(3u8, 2u8, ByteBuf::from(records)), REQUEST).unwrap();
+                    let source = tripwire::SliceSource::new(&packet);
+                    let reply = scoped_verify_pq(WireRequest(&source));
+                    let len = packet.len() as u64;
+                    assert_eq!(STATS.get(), (len, if mode == 3 { len } else { 0 }, 0));
+                    wire::decode(&reply, RESPONSE).unwrap()
+                };
+                assert!(report.admitted);
+                assert_eq!(report.checked, 3);
+                assert_eq!(&report.verdicts[..], &expected);
+            }
+        }
+    }
     #[test]
     fn wire_borrows_and_replies_survive_cleanup() {
         let corpus = include_bytes!("../../../cases/src/lean_sphincs/distinct.bin");
