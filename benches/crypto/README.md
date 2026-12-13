@@ -7,6 +7,11 @@ benchmark dependency. Synthetic fixtures and algorithm contexts are transient:
 clear them between scenarios; restoration does not preserve them. This fixture
 does not claim an application upgrade or secret-storage contract.
 
+For signatures, the [post-quantum benchmarks](pq/README.md) separate staged
+hash and signature work from complete wasm32 and wasm64 requests. The
+[experimental leanVM benchmark](lean-vm/README.md) keeps guest preparation
+and native proving separate from verifying each fresh claim set.
+
 Dedicated private-computation fixtures have separate matrices and timing scopes:
 
 | Fixture | Current guide | Evidence and report tools |

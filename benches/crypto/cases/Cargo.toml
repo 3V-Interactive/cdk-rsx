@@ -24,6 +24,7 @@ cdk-rsx-crypto-fourq = { path = "../../../cdk-rsx/crates/crypto/fourq" }
 cdk-rsx-crypto-batch = { path = "../../../cdk-rsx/crates/crypto/batch" }
 
 [features]
+mldsa-simd128-ntt = ["cdk-rsx-crypto-mldsa/simd128-ntt"]
 mlkem-simd128 = ["cdk-rsx-crypto-mlkem/simd128"]
 mlkem-simd128-q15 = ["mlkem-simd128", "cdk-rsx-crypto-mlkem/simd128-q15"]
 x25519-simd128 = ["cdk-rsx-crypto-curves/x25519-simd128", "cdk-rsx-crypto-hpke/x25519-simd128", "experimental-batch-inversion"]

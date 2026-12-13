@@ -2,6 +2,14 @@
 //! No HashML-DSA, precomputed message representatives or ambient randomness.
 #![no_std]
 #![forbid(unsafe_code)]
+#![cfg_attr(
+    all(
+        feature = "simd128-ntt",
+        target_arch = "wasm64",
+        target_feature = "simd128"
+    ),
+    feature(simd_wasm64)
+)]
 
 use fips204::{
     ml_dsa_44 as backend,

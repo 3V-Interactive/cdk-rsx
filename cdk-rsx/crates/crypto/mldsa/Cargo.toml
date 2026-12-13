@@ -8,6 +8,9 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 description = "Pure ML-DSA-44 with explicit entropy and bounded public-key preparation"
 
+[features]
+simd128-ntt = []
+
 [dependencies]
 cdk-rsx-crypto-hash = { version = "=0.1.0", path = "../hash" }
 fips204 = { version = "=0.5.0", default-features = false, features = ["ml-dsa-44"] }

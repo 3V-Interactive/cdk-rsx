@@ -69,6 +69,37 @@ norm and the recomputed challenge. Their shared arithmetic has separate
 schoolbook and rounding tests. Keep upstream verification as a control
 pending independent review and matched installed measurements.
 
+### Optional SIMD128 transforms
+
+The `simd128-ntt` feature selects [four-lane transforms](src/verify/simd128.rs)
+only on wasm32 or wasm64 built with `-Ctarget-feature=+simd128`. All other
+builds use the [scalar butterflies](src/verify/scalar.rs). The feature
+affects public polynomials in streaming verification, both preparation
+methods and prepared verification. Key generation, signing, upstream
+verification and workspace sizes stay unchanged.
+
+Both transforms take and return canonical residues modulo q = 8,380,417.
+The SIMD implementation uses ordinary bit-reversed powers of 1753. For each
+root w it precomputes the Shoup quotient s = floor(wR/q), with R = 2³².
+Widening products give h = floor(xs/R). For 0 ≤ x < R, the two roundings
+give 0 ≤ xw/q − h < 1 + x/R < 2. Thus xw − hq lies in [0, 2q), and its
+low 32 bits give the exact result even when the products wrap.
+
+- Forward butterflies output a + t and a + 2q − t for a reduced product
+  t < 2q. Eight stages give x < 17q. Subtracting floor(x/2²³)q leaves
+  less than 2²³ + 16(2²³ − q) < 2q. One conditional subtraction suffices.
+- An inverse stage with half-width m starts with a, b < mq. Both a + b
+  and b + mq − a are below 2mq. The latter uses the roots in reverse
+  order, with the reversed difference supplying the sign. Multiplication
+  reduces it below 2q. The final bound is 256q < R. Scaling by R/256
+  modulo q cancels the pointwise Montgomery factor and the transform
+  length, followed by one conditional subtraction.
+
+The two shortest stages shuffle adjacent groups of eight coefficients.
+The SIMD unit suite compares each direction independently with scalar
+outputs on every basis vector, boundary values and seeded inputs. It also
+runs the shared negacyclic schoolbook, vector, rejection and recovery tests.
+
 ## Sources and tests
 
 The production backend is unmodified [IntegrityChain fips204 0.5.0](https://github.com/integritychain/fips204/tree/66129c49273f3daa1338f9634acdf84ee8d1faf8)

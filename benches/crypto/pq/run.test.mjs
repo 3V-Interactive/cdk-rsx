@@ -31,3 +31,16 @@ test('leanSPHINCS fixtures preserve distinct claims and change exactly the selec
   }
   assert.throws(() => challenge(schemes.get('slh-dsa-shake-128s'), Buffer.alloc(7924), 'early'));
 });
+
+test('proof join requires the raw signatures and the independent claim commitment', async () => {
+  const {matchInput} = await import('./compare.mjs');
+  const bytes = await readFile(new URL('../cases/src/lean_sphincs/distinct.bin', import.meta.url));
+  const first = bytes.subarray(0, 5718);
+  const input = {n: 1, rawBytes: 5718, claimBytes: 89,
+    rawSha256: 'f338b9e7644f071b77a1814109ae223a46fc783b0770675128e24a59f923ca24',
+    claims: 'fae229514be07f4fe1a4c163e0d204bf0872ba69acc573e288a7828055430ab4'};
+  matchInput(first, input, 'distinct');
+  assert.throws(() => matchInput(first, {...input, claims: 'wrong'}, 'distinct'), /claim set/);
+  first[5717] ^= 1;
+  assert.throws(() => matchInput(first, input, 'distinct'), /records differ/);
+});

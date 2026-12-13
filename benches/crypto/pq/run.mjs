@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {appendFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
+import {runtimeSourceUrls} from '../../../tests/pocketic/wire-runtime.mjs';
 import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 import {gzipSync} from 'node:zlib';
@@ -84,9 +85,15 @@ export async function main(argv = process.argv.slice(2)) {
   try {
     const sources = {};
     for (const file of ['run.mjs', 'corpus.mjs', '../artifacts.mjs', '../profile.mjs',
-      '../../minima-graph/measurement.mjs', '../../../tests/pocketic/wire-client.mjs']) {
+      '../../minima-graph/measurement.mjs', '../../minima/measurement.mjs', '../../minima/pic-http.mjs',
+      '../../minima-graph/artifacts.mjs', '../../minima-papers/profile.mjs', '../../../tests/pocketic/wire-client.mjs',
+      '../../../tests/pocketic/wire-runtime.mjs', '../../../tests/pocketic/package-lock.json']) {
       sources[file] = sha(await readFile(new URL(file, import.meta.url)));
     }
+    const runtime = new URL(runtimeSourceUrls[0]);
+    const codec = runtime.href.endsWith('.wire.runtime.mjs')
+      ? new URL(runtime.href.replace(/runtime\.mjs$/, 'codec.mjs')) : new URL(runtimeSourceUrls[1]);
+    for (const url of [runtime, codec]) sources[url.href] = sha(await readFile(url));
     await save(join(output, 'host.json'), {argv, node: process.version, openssl: process.versions.openssl, sources});
     const artifact = await loadPqArtifact(opt.artifact, bits);
     const transport = gzipSync(artifact.wasm);
@@ -131,7 +138,8 @@ export async function main(argv = process.argv.slice(2)) {
       }
       rows.push(row);
       await appendFile(join(output, 'rows.jsonl'), JSON.stringify(row, json) + '\n');
-      console.log(label, data.name ?? method, data.population, data.count, data.pattern, data.backend, row.instructions);
+      console.log([label, data.name ?? method, data.population, data.count, data.pattern, data.backend,
+        row.instructions].filter(value => value !== undefined).join(' '));
     }
     await call('noop', [], {}, () => {});
     const method = 'fresh_verify_pq';

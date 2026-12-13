@@ -20,6 +20,23 @@ const SHAKE128_RATE: usize = 168;
 const ENTRY_PREFIX: usize = 5 * SHAKE128_RATE;
 type Poly = [u32; N];
 
+core::cfg_select! {
+    all(
+        feature = "simd128-ntt",
+        target_family = "wasm",
+        target_feature = "simd128"
+    ) => {
+        mod simd128;
+        use simd128::{inverse_product, ntt};
+        #[cfg(test)]
+        mod scalar;
+    }
+    _ => {
+        mod scalar;
+        use scalar::{inverse_product, ntt};
+    }
+}
+
 /// Caller-owned verification workspace. Public data only. Reusable immediately
 /// after either acceptance or rejection. No input references are retained.
 pub struct VerificationScratch {
@@ -406,11 +423,9 @@ fn montgomery(product: u64) -> u32 {
     canonical(((product + u64::from(m) * u64::from(Q)) >> 32) as u32)
 }
 
-// Algorithms 41 and 42 use bit-reversed powers of 1753. Store ζᶦ R mod q
-// so each butterfly operates on canonical, ordinary residues.
-const ROOTS: Poly = {
+// Bit-reversed powers of 1753, with the backend's choice of initial scale.
+const fn roots(mut power: u64) -> Poly {
     let mut table = [0; N];
-    let mut power = (1u64 << 32) % (Q as u64);
     let mut i = 0;
     while i < N {
         table[(i as u8).reverse_bits() as usize] = power as u32;
@@ -418,44 +433,6 @@ const ROOTS: Poly = {
         i += 1;
     }
     table
-};
-
-fn ntt(poly: &mut Poly) {
-    let mut root = 1;
-    for stage in (0..8).rev() {
-        let half = 1 << stage;
-        for block in poly.chunks_exact_mut(2 * half) {
-            let zeta = u64::from(ROOTS[root]);
-            root += 1;
-            let (lo, hi) = block.split_at_mut(half);
-            for (a, b) in lo.iter_mut().zip(hi) {
-                let t = montgomery(zeta * u64::from(*b));
-                *b = canonical(*a + Q - t);
-                *a = canonical(*a + t);
-            }
-        }
-    }
-}
-
-fn inverse_product(poly: &mut Poly) {
-    let mut root = N;
-    for stage in 0..8 {
-        let half = 1 << stage;
-        for block in poly.chunks_exact_mut(2 * half) {
-            root -= 1;
-            let zeta = u64::from(Q - ROOTS[root]);
-            let (lo, hi) = block.split_at_mut(half);
-            for (a, b) in lo.iter_mut().zip(hi) {
-                let t = canonical(*a + Q - *b);
-                *a = canonical(*a + *b);
-                *b = montgomery(zeta * u64::from(t));
-            }
-        }
-    }
-    // R² / 256 mod q. Restore the factor R lost in pointwise reduction.
-    for x in poly {
-        *x = montgomery(41_978 * u64::from(*x));
-    }
 }
 
 #[cfg(test)]

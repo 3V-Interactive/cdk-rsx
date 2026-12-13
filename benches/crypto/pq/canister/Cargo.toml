@@ -8,6 +8,9 @@ publish = false
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+simd128-ntt = ["cdk-rsx-crypto-mldsa/simd128-ntt"]
+
 [dependencies]
 cdk-rsx = { path = "../../../../cdk-rsx/crates/cdk-rsx" }
 cdk-rsx-store = { path = "../../../../cdk-rsx/crates/cdk-rsx-store" }

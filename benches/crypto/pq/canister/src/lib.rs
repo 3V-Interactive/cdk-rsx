@@ -50,7 +50,8 @@ fn instructions() -> u64 {
     }
 }
 
-fn check(scheme: u8, backend: u8, records: &[u8]) -> Report {
+/// The native allocation probe exercises the same body as the update.
+pub fn check(scheme: u8, backend: u8, records: &[u8]) -> Report {
     let mut report = Report {
         admitted: false,
         checked: 0,

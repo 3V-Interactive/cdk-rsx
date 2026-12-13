@@ -1,0 +1,153 @@
+# Post-quantum signature benchmark
+
+Use the [shared harness](../README.md) for staged primitives and this
+[small canister](canister/src/lib.rs) for fresh requests. The latter builds
+for both IC pointer widths without the full benchmark's native C dependencies.
+The [leanVM workspace](../lean-vm/README.md) measures the proof path separately.
+All three use local PocketIC. The [Chromium test](browser/README.md) exercises
+the portable primitives independently of IC imports.
+
+## What counts
+
+Every direct update contains two one-byte selectors and a bounded Wire byte
+buffer of consecutive public key, 36-byte message and signature records.
+The reply contains the admission decision, count, number of prepared keys,
+body counter and one verdict per record in input order. The harness requires
+every decision, including every negative, to match the expected value. Each
+installation starts with a no-op and sends a truncated record before the valid
+cohorts. Neither keys nor results survive an update.
+
+| Scheme | Record bytes | Backend names in selector order |
+| --- | ---: | --- |
+| ML-DSA-44 | 3,768 | reference, streaming, prepared, paired |
+| leanSPHINCS | 5,718 | reference, fixed, paired |
+| SLH-DSA-SHAKE-128s | 7,924 | reference, fixed, paired |
+
+The standard controls use fips204 and fips205 with the empty context.
+The leanSPHINCS control uses the pinned parameters and ordinary Keccak.
+`prepared` and `paired` in ML-DSA sort up to 500 indices by the full public
+key. Both charge sorting and preparing one matrix for each distinct key.
+A single active matrix and scratch area serve the entire update. The other
+schemes verify each record independently, including identical repetitions.
+
+The body counter surrounds verification, output allocation and scatter.
+Whole instructions come from the committed execution including Wire and page
+charges. Also retain all-attempt round instructions, discarded attempts,
+memory completeness, stable pages and local elapsed time. The 2 MiB limit
+applies to the complete Wire argument. Signed ingress adds its own overhead.
+At 500 signatures only ML-DSA fits directly. The runner explicitly records
+cohorts whose records alone exceed the limit. It never substitutes a smaller
+batch or counts two updates as one.
+
+## Build and create inputs
+
+Run in Bash at the repository root with Node 24 and OpenSSL 3.6 supporting
+both signature schemes. Set `POCKET_IC_BIN` to the absolute path of the
+[benchmark binary](../README.md) and `LEANVM` to the clean pinned checkout
+described in the [proof guide](../lean-vm/README.md). Each build and result
+directory must be fresh. Keep the Cargo target exclusive until both builds
+finish. The host can load the generated Wire runtime from the first artifact.
+
+```bash
+set -euo pipefail
+mkdir -p tmp
+P=$(mktemp -d "$PWD/tmp/pq.XXXXXXXX")
+export TMPDIR="$P/temp" CARGO_TARGET_DIR="$P/target"
+source tools/env.sh
+npm ci --ignore-scripts --prefix tests/pocketic
+cargo fetch --manifest-path cdk-rsx/Cargo.toml --locked
+cargo fetch --manifest-path benches/crypto/Cargo.toml --locked
+B=benches/crypto/pq
+for bits in 64 32; do
+  python3 cdk-rsx/tools/build-app.py --manifest-path benches/crypto/Cargo.toml \
+    --package cdk-rsx-crypto-pq-bench --name pq --out-dir "$P/direct$bits" \
+    --wasm-target "wasm$bits-unknown-unknown" --debug-artifacts \
+    --archive-sources --offline --locked
+done
+export CDK_RSX_WIRE_RUNTIME="$P/direct64/pq.wire.runtime.mjs"
+export CDK_RSX_CLI="$(command -v cdk-rsx)"
+node --test benches/crypto/artifacts.test.mjs "$B/run.test.mjs"
+mkdir "$P/inputs"
+for pop in distinct one-key mixed; do
+  ml=100 slh=100 lean=100
+  if [[ $pop == distinct ]]; then ml=500 slh=256 lean=500; fi
+  node "$B/corpus.mjs" ml-dsa-44 "$ml" "$pop" "$P/inputs/ml-$pop"
+  node "$B/corpus.mjs" slh-dsa-shake-128s "$slh" "$pop" "$P/inputs/slh-$pop"
+  bash benches/crypto/cases/src/lean_sphincs/generate.sh \
+    "$LEANVM" "$pop" "$lean" > "$P/inputs/lean-$pop"
+done
+```
+
+OpenSSL creates new keys and signatures each time. Persist only the public
+corpora and timing receipts in ignored storage. Reuse those exact files when
+comparing artifacts. The runner rechecks every standard signature in OpenSSL.
+The pinned upstream generator independently verifies the leanSPHINCS corpus
+and checks its negative mutations for the first 100 distinct rows. For short
+distinct runs the [checked fixture](../cases/src/lean_sphincs/distinct.bin)
+already supplies those 100 rows. `one-key` varies the message, `mixed` rotates
+ten keys at N100 and `identical` repeats the entire first row as a control.
+
+## Measure
+
+```bash
+for bits in 64 32; do
+  opts=(--artifact "$P/direct$bits" --bits "$bits" --corpora "$P/inputs"
+        --pocket-ic "$POCKET_IC_BIN")
+  node "$B/run.mjs" "${opts[@]}" --out "$P/sweep$bits" \
+    --batches 1,8,16,32,64,85,100,128,256,500
+  node "$B/run.mjs" "${opts[@]}" --out "$P/matrix$bits" --samples 3 \
+    --populations distinct,one-key,mixed,identical --patterns valid,invalid,mixed,early
+  node "$B/run.mjs" "${opts[@]}" --out "$P/paired$bits" --schemes lean-sphincs \
+    --backends paired --samples 2 --batches 1,8,16,32,33,36,64,85,91,92,93,100,128,256,320,360,500
+done
+node "$B/run.mjs" --artifact "$P/direct64" --out "$P/profile" --bits 64 \
+  --corpora "$P/inputs" --pocket-ic "$POCKET_IC_BIN" --batches 1 --profiles
+```
+
+`invalid` changes the ML-DSA commitment or last authentication node.
+`mixed` changes every other record. `early` uses an invalid hint endpoint
+or first WOTS+C counter only on qualified fixtures. See the exclusions in
+`results.json`. Every profile has an unprofiled twin. Inspect the ledger,
+coverage and observer delta separately from primary rows. Keep the canonical
+build, source bundle, public corpus and traces together when analyzing.
+
+To compare proofs, pass the matching proof-run directories after the direct
+directory, population and backend. Generate the additional proof prefixes
+33, 36, 91, 92, 93, 320 and 360 with the same fixture tool, guest and
+distinct corpus. The comparison checks the target, guest, proof module, raw
+prefix hash, independently reconstructed sorted claim bytes, work counts
+and complete memory accounting. It reports the first strict saving at a
+measured size for each metric. Guest preparation is returned separately.
+The 500-claim proof remains unmatched.
+
+```bash
+node "$B/compare.mjs" "$P/paired64" distinct paired \
+  "$D/rows64-sweep" "$D/rows64-large" "$D/rows64-breakpoints"
+node "$B/compare.mjs" "$P/matrix64" one-key paired "$D/rows64-prove-one-key"
+```
+
+## Staged registry
+
+Use the shared artifact for `keccak256`, `shake128-840`, `shake256-64` and
+`shake256-16` with suffixes `-baseline`, `-scalar`, `-fixed`, `-simd2` and
+`-simd2-fixed`. Fixed dispatch uses 32, 34, 36, 64, 66 or 72 input bytes.
+Use size 36 for `lean-sphincs.verify` and its `.fixed`, `.paired` and
+`.early` variants. Distinct staged records stop at 100. ML-DSA key generation
+and signing require valid inputs. Verification uses `mldsa44.verify.` followed
+by `fresh`, `one-key`, `mixed-keys` or `early` and the suffix `.upstream`,
+`.stream`, `.prepared` or `.paired`. Staging uses a nonempty ML-DSA context and
+adjacent groups for partial reuse. Report setup, run and control separately.
+
+Use `--features simd128-ntt` with the direct canister or browser build for
+the opt-in ML-DSA public transforms. The shared benchmark forwards the same
+option as `--features mldsa-simd128-ntt`. A separate artifact with unchanged
+corpora keeps the transform comparison independent of the upstream control.
+To count requested native heap allocations for the same body, run
+
+```bash
+cargo run --manifest-path benches/crypto/Cargo.toml --offline --locked \
+  --profile test -p cdk-rsx-crypto-pq-bench --example allocations -- "$P/inputs"
+```
+
+This checks all ten backends with the first 100 distinct records. It excludes
+Wire decoding, stack frames, host reads and allocator metadata.

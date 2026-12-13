@@ -37,7 +37,7 @@ impl PublicKey {
         self.check::<false>(message, context, signature)
     }
 
-    /// Pair independent WOTS+ chains, retaining one exact verdict per signature.
+    /// Pair independent FORS paths and WOTS+ chains within each signature.
     pub fn verify_paired(&self, message: &[u8], context: &[u8], signature: &[u8]) -> bool {
         self.check::<true>(message, context, signature)
     }
@@ -59,9 +59,11 @@ impl PublicKey {
         let mut tree = u64::from_be_bytes(digest[20..28].try_into().unwrap()) & ((1 << 54) - 1);
         let mut leaf = u16::from_be_bytes([digest[28], digest[29]]) as u32 & 511;
         let seed = &self.0[..N];
-        let mut node = fors(seed, tree, leaf, &digest[..21], &sig[1..1 + FORS_BLOCKS]);
+        let mut node = fors::<PAIRED>(seed, tree, leaf, &digest[..21], &sig[1..1 + FORS_BLOCKS]);
         for (layer, blocks) in sig[1 + FORS_BLOCKS..]
-            .chunks_exact(LAYER_BLOCKS)
+            .as_chunks::<LAYER_BLOCKS>()
+            .0
+            .iter()
             .enumerate()
         {
             let hash = Prefix::new(seed, layer as u32, tree, WOTS_HASH, leaf);
@@ -113,6 +115,13 @@ impl Prefix {
         block
     }
 
+    fn parent(&self, height: u32, index: u32, left: &Node, right: &Node) -> [u8; 80] {
+        let mut input = [0; 80];
+        input[..64].copy_from_slice(&self.block(height, index, left));
+        input[64..].copy_from_slice(right);
+        input
+    }
+
     fn ascend(&self, mut node: Node, mut index: u32, siblings: &[Node]) -> Node {
         for (i, sibling) in siblings.iter().enumerate() {
             let (left, right) = if index & 1 == 0 {
@@ -121,10 +130,7 @@ impl Prefix {
                 (sibling, &node)
             };
             index >>= 1;
-            let mut input = [0; 80];
-            input[..64].copy_from_slice(&self.block(i as u32 + 1, index, left));
-            input[64..].copy_from_slice(right);
-            shake256_fixed(&input, &mut node);
+            shake256_fixed(&self.parent(i as u32 + 1, index, left, right), &mut node);
         }
         node
     }
@@ -137,18 +143,46 @@ impl Prefix {
     }
 }
 
-fn fors(seed: &[u8], tree: u64, leaf: u32, md: &[u8], sig: &[Node]) -> Node {
+fn fors<const PAIRED: bool>(seed: &[u8], tree: u64, leaf: u32, md: &[u8], sig: &[Node]) -> Node {
     let hash = Prefix::new(seed, 0, tree, FORS_TREE, leaf);
     let mut roots = [[0; N]; FORS_TREES];
-    for (i, blocks) in sig.chunks_exact(FORS_HEIGHT + 1).enumerate() {
-        // base_2b(md, 12, 14), most significant bits first, two digits per three bytes.
+    let (trees, _) = sig.as_chunks::<{ FORS_HEIGHT + 1 }>();
+    // base_2b(md, 12, 14), most significant bits first, two digits per three bytes.
+    let index = |i: usize| {
         let offset = i * 3 / 2;
         let pair = u16::from_be_bytes([md[offset], md[offset + 1]]);
         let digit = if i % 2 == 0 { pair >> 4 } else { pair & 0x0fff };
-        let index = ((i as u32) << FORS_HEIGHT) | u32::from(digit);
-        let mut node = [0; N];
-        shake256_fixed(&hash.block(0, index, &blocks[0]), &mut node);
-        roots[i] = hash.ascend(node, index, &blocks[1..]);
+        ((i as u32) << FORS_HEIGHT) | u32::from(digit)
+    };
+    if PAIRED {
+        const { assert!(FORS_TREES.is_multiple_of(2)) };
+        for i in (0..FORS_TREES).step_by(2) {
+            let mut at = [index(i), index(i + 1)];
+            let blocks = [0, 1].map(|j| hash.block(0, at[j], &trees[i + j][0]));
+            let mut nodes = [[0; N]; 2];
+            shake256x2_fixed(blocks.each_ref(), &mut nodes);
+            for h in 1..=FORS_HEIGHT {
+                let parents = [0, 1].map(|j| {
+                    let sibling = &trees[i + j][h];
+                    let (l, r) = if at[j] & 1 == 0 {
+                        (&nodes[j], sibling)
+                    } else {
+                        (sibling, &nodes[j])
+                    };
+                    at[j] >>= 1;
+                    hash.parent(h as u32, at[j], l, r)
+                });
+                shake256x2_fixed(parents.each_ref(), &mut nodes);
+            }
+            roots[i..i + 2].copy_from_slice(&nodes);
+        }
+    } else {
+        for (i, blocks) in trees.iter().enumerate() {
+            let at = index(i);
+            let mut node = [0; N];
+            shake256_fixed(&hash.block(0, at, &blocks[0]), &mut node);
+            roots[i] = hash.ascend(node, at, &blocks[1..]);
+        }
     }
     hash.compress(FORS_ROOTS, &roots)
 }
@@ -156,7 +190,7 @@ fn fors(seed: &[u8], tree: u64, leaf: u32, md: &[u8], sig: &[Node]) -> Node {
 fn digits(message: &Node) -> [u8; WOTS_LEN] {
     let mut out = [0; WOTS_LEN];
     let mut checksum = 0u16;
-    for (pair, byte) in out.chunks_exact_mut(2).zip(message) {
+    for (pair, byte) in out.as_chunks_mut::<2>().0.iter_mut().zip(message) {
         pair[0] = byte >> 4;
         pair[1] = byte & 15;
         checksum += u16::from(30 - pair[0] - pair[1]);
@@ -168,47 +202,70 @@ fn digits(message: &Node) -> [u8; WOTS_LEN] {
 }
 
 fn wots<const PAIRED: bool>(hash: Prefix, msg: &Node, sig: &[Node]) -> Node {
-    let digits = digits(msg);
+    let mut steps = digits(msg);
     let mut nodes = [[0; N]; WOTS_LEN];
     nodes.copy_from_slice(sig);
-    // Each public digit is in 0..=15. Pair chains of equal remaining
-    // length first. Unpaired chains finish with the scalar permutation.
-    let mut pending = [None; 16];
-    for (i, &start) in digits.iter().enumerate() {
-        if start == 15 {
-            continue;
-        }
-        if PAIRED {
-            let slot = &mut pending[start as usize];
-            if let Some(j) = slot.take() {
-                let mut a = hash.block(i as u32, 0, &nodes[i]);
-                let mut b = hash.block(j as u32, 0, &nodes[j]);
-                let mut out = [[0; N]; 2];
-                for step in start..15 {
-                    a[47] = step;
-                    b[47] = step;
-                    shake256x2_fixed([&a, &b], &mut out);
-                    a[48..].copy_from_slice(&out[0]);
-                    b[48..].copy_from_slice(&out[1]);
-                }
-                [nodes[i], nodes[j]] = out;
-            } else {
-                *slot = Some(i);
-            }
-        } else {
-            chain(&hash, i, start, &mut nodes[i]);
-        }
-    }
     if PAIRED {
-        for i in pending.into_iter().flatten() {
-            chain(&hash, i, digits[i], &mut nodes[i]);
+        // For checksum c the total remaining work is c + 45 - sum_hex_digits(c),
+        // at least 45 hashes. No chain occupies more than 15 contiguous slots.
+        // Entries half a schedule apart therefore always name different chains.
+        // Each chain advances its own step counter, even across the midpoint.
+        let mut schedule = [0u8; 15 * WOTS_LEN];
+        let mut len = 0;
+        for (i, &start) in steps.iter().enumerate() {
+            let end = len + usize::from(15 - start);
+            schedule[len..end].fill(i as u8);
+            len = end;
+        }
+        let (left, right) = schedule[..len].split_at(len / 2);
+        for (&a, &b) in left.iter().zip(right) {
+            let ids = [usize::from(a), usize::from(b)];
+            let blocks = ids.map(|i| {
+                let step = steps[i];
+                steps[i] += 1;
+                hash.block(i as u32, u32::from(step), &nodes[i])
+            });
+            let mut output = [[0; N]; 2];
+            shake256x2_fixed(blocks.each_ref(), &mut output);
+            [nodes[ids[0]], nodes[ids[1]]] = output;
+        }
+        if len % 2 == 1 {
+            let i = usize::from(schedule[len - 1]);
+            debug_assert_eq!(steps[i], 14);
+            shake256_fixed(&hash.block(i as u32, 14, &nodes[i]), &mut nodes[i]);
+        }
+    } else {
+        for (i, node) in nodes.iter_mut().enumerate() {
+            for step in steps[i]..15 {
+                shake256_fixed(&hash.block(i as u32, u32::from(step), node), node);
+            }
         }
     }
     hash.compress(WOTS_PK, &nodes)
 }
 
-fn chain(hash: &Prefix, index: usize, start: u8, node: &mut Node) {
-    for step in start..15 {
-        shake256_fixed(&hash.block(index as u32, u32::from(step), node), node);
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn paired_chains_match_scalar_for_every_checksum_and_midpoint() {
+        let seed = [3; N];
+        let sig: [Node; WOTS_LEN] =
+            core::array::from_fn(|i| core::array::from_fn(|j| (i * N + j) as u8));
+        // Cover every possible checksum including all-zero and all-15 digits.
+        for checksum in 0..=480usize {
+            let mut msg = [0; N];
+            for i in 0..32 {
+                let left = checksum.saturating_sub(i * 15).min(15) as u8;
+                msg[i / 2] |= (15 - left) << (4 - (i % 2) * 4);
+            }
+            let prefix = || Prefix::new(&seed, 2, 0x12131415, WOTS_HASH, 42);
+            assert_eq!(
+                wots::<true>(prefix(), &msg, &sig),
+                wots::<false>(prefix(), &msg, &sig),
+                "checksum {checksum}"
+            );
+        }
     }
 }

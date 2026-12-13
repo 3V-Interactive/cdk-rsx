@@ -13,10 +13,14 @@ The result does not establish key ownership, authorization or freshness.
 
 The fixed-size path borrows signature nodes directly and hashes 64-byte chain
 and 80-byte tree inputs using the SDK hash family. `verify_paired` pairs
-independent WOTS+ chains with the same starting digit, scatters their final
-nodes back into chain order and finishes unpaired chains with the scalar
-permutation. Lengths and selection depend only on public inputs. Both
-implementations reconstruct all 14 FORS roots and seven XMSS layers and
+adjacent FORS trees and schedules independent WOTS+ steps half a schedule
+apart. A chain occupies at most 15 positions. The 32 message digits leave a
+checksum c in 0 through 480. Including the three checksum digits, there are
+c + 45 − sum_hex_digits(c) remaining steps, at least 45. The two lanes always
+work on different chains. Each chain keeps its own step counter and node,
+even across the midpoint. An odd total needs one scalar tail. The schedule
+occupies 525 bytes. Lengths and selection depend only on public inputs.
+Both implementations reconstruct all 14 FORS roots and seven XMSS layers and
 compare the complete 16-byte root. The largest explicit array of nodes is
 35 × 16 bytes. That excludes the hash state, stack frames and compiler spills.
 
