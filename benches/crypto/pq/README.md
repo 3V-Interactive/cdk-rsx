@@ -324,3 +324,11 @@ Wire interface, record order, history, scratch grants and decisions. The
 reply includes the measured body counter, so its digest may differ between
 builds. Comparisons within one build still check identical replies when
 replaying a mode.
+
+At 500 signatures a circular shift of 500 records keeps the same keys.
+To replace every key on each successive call, generate five distinct
+500-record files, concatenate them in order as `ml-distinct` under a
+fresh corpus directory and use `--scheme ml-dsa-44 --population distinct
+--batches 32,100,500 --rotate-by 500`. The runner verifies all 2,500
+signatures with OpenSSL and checks uniqueness across files. The first
+window recurs on call six. The limit stays at 500 signatures per update.

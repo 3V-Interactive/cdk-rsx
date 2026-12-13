@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {generate, schemes, width} from './corpus.mjs';
+import {generate, schemes, validateCorpus, width} from './corpus.mjs';
 import {prepare, schedule, windows} from './scratch.mjs';
 
 test('rotations preserve complete records, reuse counts and mixed ordering', () => {
@@ -30,6 +30,22 @@ test('each schedule changes the workload after the largest admitted request and 
     assert.ok(plan.slice(small, small + 12).every(s => s.count === 1));
     assert.deepEqual(plan.slice(-2).map(s => s.count), [0, 100]);
     if (id === 3) assert.ok(plan.every(s => s.population === 'distinct' && s.pattern !== 'early'));
+  }
+});
+
+test('full ML-DSA turnover checks five disjoint windows and preserves the 500-row admission bound', () => {
+  const ml = schemes.get('ml-dsa-44');
+  const {bytes} = generate('ml-dsa-44', 1, 'distinct');
+  const repeated = Buffer.alloc(2500 * width(ml), bytes);
+  assert.throws(() => validateCorpus(ml, repeated, 'distinct'), /invalid corpus length/);
+  assert.throws(() => validateCorpus(ml, repeated, 'distinct', true), /claim count/);
+  assert.throws(() => validateCorpus(ml, bytes, 'distinct', true));
+  assert.throws(() => windows(ml, [501], 1, 'distinct', 'valid'));
+  for (let i = 0; i < 5; i++) repeated.fill(i, i * 500 * width(ml), (i + 1) * 500 * width(ml));
+  const spec = {count: 500, population: 'distinct', pattern: 'valid'};
+  for (let i = 0; i < 6; i++) {
+    const row = prepare(ml, {distinct: repeated}, spec, i, 500);
+    assert.deepEqual(row.bytes, Buffer.alloc(500 * width(ml), i % 5));
   }
 });
 

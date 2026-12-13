@@ -17,10 +17,18 @@ export const messageBytes = 36;
 export const width = scheme => scheme.pk + messageBytes + scheme.sig;
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
-export function validateCorpus(scheme, bytes, population) {
+export function validateCorpus(scheme, bytes, population, disjointWindows = false) {
   assert.ok(['distinct', 'one-key', 'mixed', 'identical'].includes(population), 'unknown population');
   const stride = width(scheme), n = bytes.length / stride;
-  assert.ok(Number.isInteger(n) && n >= 1 && n <= 500, 'invalid corpus length');
+  if (disjointWindows) {
+    // Five independent 500-key windows. Check global uniqueness even though
+    // the canister still receives at most 500 records in any one update.
+    assert.equal(scheme.id, 0);
+    assert.equal(population, 'distinct');
+    assert.equal(n, 2500);
+  } else {
+    assert.ok(Number.isInteger(n) && n >= 1 && n <= 500, 'invalid corpus length');
+  }
   const keys = new Map(), claims = new Set();
   for (let i = 0; i < n; i++) {
     const row = bytes.subarray(i * stride, (i + 1) * stride);

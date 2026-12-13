@@ -166,7 +166,7 @@ async function main(argv) {
   const out = resolve(opt.out), bits = Number(opt.bits), rounds = Number(opt.rounds ?? 32);
   assert.ok(Number.isSafeInteger(rounds) && rounds >= 1);
   const rotateBy = Number(opt['rotate-by'] ?? 17);
-  assert.ok(Number.isInteger(rotateBy) && rotateBy > 0 && rotateBy < 500);
+  assert.ok(Number.isInteger(rotateBy) && rotateBy > 0 && rotateBy <= 500);
   const batches = opt.batches?.split(',').map(Number);
   assert.ok(!opt['rotate-by'] || opt.compact || batches, 'custom rotation requires --compact or --batches');
   assert.ok(batches || !(opt.population || opt.pattern), 'population and pattern require --batches');
@@ -177,6 +177,9 @@ async function main(argv) {
   const names = opt.scheme ? [opt.scheme] : ['ml-dsa-44', 'lean-sphincs'];
   assert.ok(names.every(n => [0, 1, 3].includes(schemes.get(n)?.id)));
   const population = opt.population ?? 'distinct', pattern = opt.pattern ?? 'valid';
+  const disjointWindows = rotateBy === 500;
+  if (disjointWindows) assert.ok(batches && opt.scheme === 'ml-dsa-44' && population === 'distinct',
+    '500-record rotation requires distinct ML-DSA windows and explicit batch sizes');
   if (batches) windows(schemes.get(opt.scheme), batches, rounds, population, pattern);
   assert.ok([undefined, 'on', 'off'].includes(opt.history));
   const historyModes = opt.history ? [opt.history === 'on'] : [false, true];
@@ -201,7 +204,7 @@ async function main(argv) {
       for (const population of populations) {
         const path = join(opt.corpora, ['ml-', 'lean-', null, 'xmss-'][scheme.id] + population);
         const records = await readFile(path);
-        hashes[population] = {...validateCorpus(scheme, records, population), sha256: sha(records)};
+        hashes[population] = {...validateCorpus(scheme, records, population, disjointWindows), sha256: sha(records)};
         ctx.corpora[population] = records;
       }
       await write(join(out, name + '.json'), hashes);
