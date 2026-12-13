@@ -20,8 +20,8 @@ enforce the policy separately.
 * `prepare` accepts one exact raw DEFLATE stream per fresh instance. Check
   length and SHA3-256 before inflating to 64 MiB. Check consumed and produced
   lengths, validate the little-endian program encoding, then check the
-  Fiat–Shamir IV against the protocol 7 pin. The authenticated program is the
-  only retained benchmark object. A restart via upgrade needs preparation again.
+  Fiat–Shamir IV against the protocol 7 pin. The authenticated program is
+  independent of any workspace. A restart via upgrade needs preparation again.
 * `verify` receives two Wire byte buffers. The first is canonical
   `AggregateClaims`. The leanXMSS list precedes leanSPHINCS. Each has a
   little-endian u64 count immediately followed by that many strictly increasing
@@ -44,8 +44,8 @@ enforce the policy separately.
   WHIR has at most six query levels, 112 positions per level, 64 lanes per
   leaf and 32 residual coefficients at this rate. Program evaluation splits
   the equality tables into 2¹⁵ and 2⁸ entries. Verification still allocates
-  internally. These limits constrain proof shapes. Neither a
-  caller-owned arena nor a proven whole-heap bound is available. Wire decoding precedes these
+  internally. The optional caller-owned table covers only the low-coordinate
+  weights. There is no proven whole-heap bound. Wire decoding precedes these
   checks under the SDK's large payload limits.
 
 The leanXMSS guest proves that a key signed a message at some leaf index.
@@ -71,6 +71,13 @@ build dependency is unused because the script consumes its source via metadata.
   bit reversal are linear, so high halves can be reversed back and both limbs
   reduced once after summing each block's products. The check still evaluates
   every group at each requested opening. No proofs or verdicts are cached.
+* The optional opening table takes exactly 524,288 initialized bytes aligned
+  for u64. It expands one field element into twice as many weights per round,
+  overwriting every new entry before reading it. Each private position is a
+  15-bit block offset. Four independent lookups at a time contribute to the
+  same XOR sum, with a scalar tail. The checked execution walk accepts an
+  optional loan at its existing bytecode check. A nonzero deferred point then
+  rebuilds the table in the same space. The guest and proof stay separate.
 
 ## Reproduce from the repository root
 
@@ -180,6 +187,85 @@ many minutes. Run it in a separate invocation from ordinary timings.
 The regular rows already include page charges. Use an owned short
 temporary path for PocketIC. Keep generated proofs, guest, archives, binaries
 and traces out of Git.
+
+## Changing proofs and committed delta
+
+The host calls `configure` once after preparation. Every mode uses the same
+Wasm and the same two-buffer `verify` request.
+
+| `--mode` | Low-coordinate opening |
+| --- | --- |
+| `baseline` (default) | Original allocating equality kernel and position sum. |
+| `allocate` | New table and grouped sum with fresh storage for each verification. |
+| `reuse` | Same calculation on a lazily allocated vector retained without cleanup. Lab control only. |
+| `clean` | Same calculation in a lazy [platform workspace](../../../cdk-rsx/crates/cdk-rsx-platform/src/scratch.rs), cleared once at scope exit. |
+
+`--history` reserves an independent 4 KiB aligned heap object. Each
+verification after preparation, including rejection, overwrites it with
+the low byte of a counter starting at one, then writes the little-endian
+u64 counter and up to 32 leading claim bytes at offsets 0 and 8. The final
+query checks the page against a host reconstruction. It also checks the
+next loan in clean mode sees zeros. This state lasts between updates on
+the same installation and has no KEEP contract.
+
+Use the compiler setup, native fixture executable and clean upstream checkout
+above. Build both width artifacts as above. The
+[fixture script](scratch-fixtures.sh) generates five disjoint groups of 100
+distinct keys, including three full sweeps, plus three sets of 100 messages
+under one key. Wrapped N500 inputs change the message for key zero, so
+canonical sorting cannot produce the same statement. Proving takes several
+minutes. Set `POCKET_IC_BIN` to the [delta profiler pin](../../minima-graph/measurement.mjs).
+
+```bash
+S="$D/changing"
+bash "$B/scratch-fixtures.sh" "$F" "$D/upstream" "$S"
+for width in 64 32; do
+  for group in sustained record ordinary sweep history repeated; do
+    dirs=(0 1 2 3 4)
+    flags=(--batches 100 --rounds 5)
+    case "$group" in
+      record) flags+=(--history) ;;
+      ordinary) flags+=(--ordinary) ;;
+      sweep|history)
+        dirs=(0 1 2)
+        flags=(--batches 1,32,33,100,256,500 --rounds 3 --diagnostics)
+        if [[ "$group" == history ]]; then flags+=(--history); fi ;;
+      repeated) dirs=(same-0 same-1 same-2); flags=(--batches 100 --rounds 3) ;;
+    esac
+    for variant in "${dirs[@]:1}"; do flags+=(--variant "$S/$variant"); done
+    results=()
+    for mode in baseline allocate reuse clean; do
+      out="$D/$group-$width-$mode"
+      results+=("$out")
+      env -u LD_LIBRARY_PATH node "$B/run.mjs" --artifact "$D/artifact-$width" \
+        --fixtures "$S/${dirs[0]}" --corpus "$S/${dirs[0]}/corpus.bin" \
+        --out "$out" --pocket-ic "$POCKET_IC_BIN" --delta --mode "$mode" "${flags[@]}"
+    done
+    node "$B/compare.mjs" "${results[@]}"
+  done
+done
+```
+
+Each `--variant` directory supplies its own `corpus.bin`, identical
+`guest.deflate` and per-size claim and proof files. The host checks both
+claims and proofs change. It cycles through the variants in order for
+each size. Use a fresh result directory per invocation. `--delta` selects
+the profiler with scheduler and OS-page counters. Without it the original
+binary still measures instructions and 64 KiB regions, and reports committed
+delta as unavailable. `--ordinary` omits both trace and system captures.
+The [comparison](compare.mjs) takes two or more matched modes from the same
+artifact with either delta captures or ordinary timings. It checks ordered
+requests, verdicts and history, replays the delta accounting and reports the
+first call of each size separately from warm medians and nearest-rank p95.
+Only the first size begins with an unused workspace.
+
+The exit counter covers closure return, cleanup and metering overhead. Page
+charges are already part of whole instructions. Runtime pages are sampled
+after verification while the Wire arguments are still live. See the
+[scratch experiment](../../../research/crypto/experiments/2026-12-13-scratch-proof/README.md)
+for overheads, rejected proofs and first-use effects.
+
+## Source attribution
 
 For [source attribution](../../../docs/profiling.md#rank-charges-and-resolve-source),
 add `--debug-artifacts` to the canonical builder and keep `--archive-sources`.
