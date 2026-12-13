@@ -1,4 +1,4 @@
-// The page sends exactly one request at a time to a dedicated test worker.
+// Only synchronous signing or echo requests can be queued in bursts.
 let api;
 let held = false;
 const now = () => performance.now();
@@ -46,6 +46,7 @@ function setMessage(input) {
     check(input.length === 264, "request length");
     bytes(api.message, 256).set(input.subarray(0, 256));
     bytes(api.context, 256).set(input.subarray(256));
+    return input.byteLength;
 }
 
 // The caller supplies rnd directly into linear memory, including on first use.
@@ -136,7 +137,7 @@ async function dispatch(op, input) {
         }
         case 'sign':
         case 'hold': {
-            setMessage(input);
+            const staged = setMessage(input);
             const start = now();
             check(sign(), "signing failed");
             const elapsed = now() - start;
@@ -145,7 +146,8 @@ async function dispatch(op, input) {
                 held = true;
                 return {};
             }
-            return { sign: elapsed, out: signature().slice() };
+            const out = signature().slice();
+            return { sign: elapsed, out, copied: staged + out.byteLength };
         }
         case 'cancel':
             check(held, "no pending result");
@@ -157,6 +159,12 @@ async function dispatch(op, input) {
             held = false;
             return { out: signature().slice() };
         case 'verify': return verify(input);
+        case 'batch': {
+            const count = input.length / 3996;
+            check(Number.isInteger(count) && count >= 1 && count <= 10, "batch size");
+            bytes(api.records, input.length).set(input);
+            return { mask: api.verify_batch(count) };
+        }
         case 'close': {
             clear();
             const memory = new Uint8Array(api.memory.buffer);
@@ -169,11 +177,15 @@ async function dispatch(op, input) {
     }
 }
 
-onmessage = async ({ data: { op, input } }) => {
+onmessage = async ({ data: { op, input, index } }) => {
+    const received = now();
     try {
         const reply = await dispatch(op, input);
+        reply.index = index;
         if (api) reply.memory = api.memory.buffer.byteLength;
+        if (index !== undefined) reply.service = now() - received;
         postMessage(reply, reply.out ? [reply.out.buffer] : []);
+        if (reply.out) check(reply.out.byteLength === 0, "missing reply transfer");
     } catch (error) {
         postMessage({ error: op + ' ' + error });
     }

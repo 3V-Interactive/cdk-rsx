@@ -185,7 +185,8 @@ async function run() {
     if (!sessionStorage.getItem('reload')) return beforeReload();
     await preflight();
     const params = new URLSearchParams(location.search);
-    await report(await compare(Number(params.get('workers')), Number(params.get('repeat'))));
+    const benchmark = params.has('qualify') ? qualify : compare;
+    await report(await benchmark(Number(params.get('workers')), Number(params.get('repeat'))));
 }
 
 run().catch(error => report({ error: String(error), stack: error.stack }));

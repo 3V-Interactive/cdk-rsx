@@ -1,4 +1,5 @@
 //! Import-free Chromium fixture. All inputs and keys are disposable test data.
+mod batch;
 mod worker;
 use cdk_rsx_crypto_hash::{baseline, keccak as k};
 use cdk_rsx_crypto_mldsa as ml;

@@ -114,3 +114,20 @@ pub extern "C" fn clear_key() {
         s.signature.fill(0);
     });
 }
+
+// Verifier workers have no signing key. JS stages only public records here.
+use super::batch;
+thread_local! {
+    static ROWS: RefCell<[batch::Row; batch::MAX_ROWS]> =
+        const { RefCell::new([[0; size_of::<batch::Row>()]; batch::MAX_ROWS]) };
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn records() -> *mut u8 {
+    ROWS.with_borrow_mut(|rows| rows.as_flattened_mut().as_mut_ptr())
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn verify_batch(count: usize) -> u16 {
+    ROWS.with_borrow(|rows| batch::verify(&rows[..count]))
+}
