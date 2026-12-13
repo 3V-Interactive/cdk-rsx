@@ -68,7 +68,7 @@ async function replay(ctx, name, history, mode, trace) {
   await call('updateCall', 'configure_scratch', [index, scheme.id, history]);
   const retained = Buffer.alloc(4096);
   let count = 0, prior;
-  const steps = schedule(scheme.id, trace === 'measure' ? rounds : trace === 'plain' ? 5 : 1,
+  const steps = schedule(scheme.id, trace === 'measure' ? rounds : trace === 'plain' ? Math.min(5, rounds) : 1,
     trace !== 'measure' || ctx.compact);
   for (const [step, spec] of steps.entries()) {
     const {bytes, verdicts, keys} = prepare(scheme, corpora, spec, step);

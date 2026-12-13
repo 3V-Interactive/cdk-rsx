@@ -79,14 +79,24 @@ assert_eq!(reply, b"data");
 `capacity()` reports the logical byte cap. The first nonempty call reserves
 the whole cap rounded up to 64 KiB, even for a short request. The runtime
 allocator gives it a direct page run separate from metadata and other live
-objects. Only the newly exposed prefix needs initialization. Recycled bytes
-can be nonzero, so first use or extending the prefix can incur heap delta.
+objects. Recycled bytes can be nonzero, so first use or extending the
+initialized prefix can incur heap delta.
 Empty scopes allocate nothing. Dropping the owner releases the run for reuse.
 
-Each call lends exactly the requested number of zero bytes starting at a
-64 KiB boundary. A private guard clears that entire slice once on return,
-including business errors and native unwinding. Reuse it within one callback
-to amortize clearing across a batch. A trap relies on IC rollback. Preserve
+`with_bytes(len, f)` lends a zeroed prefix starting at a 64 KiB boundary.
+Only growth beyond the known zero prefix needs initialization.
+`with_range(start..end, f)` lends exactly one zeroed range. For nonempty
+ranges the address is the aligned base **plus the start offset**. Choose
+the offset to meet any typed alignment requirement. Reversed ranges and
+endpoints beyond the cap return `Error::CapacityExceeded`. A range beyond a
+gap needs initialization on every visit. No intervening bytes are touched.
+
+For sparse work, request each small range in its own scope. A caller that
+requests the full buffer can write anywhere in it and pays for clearing it
+all. A private guard clears the entire grant once on return, including
+business errors and native unwinding. Wasm builds with SIMD128 use vector
+stores for grants of at least 128 bytes and bulk fill for the edges.
+Reuse the grant within one callback to amortize clearing across a batch. A trap relies on IC rollback. Preserve
 cryptographic wipes separately. Cleanup here targets committed heap changes
 and provides no secret-erasure guarantee.
 

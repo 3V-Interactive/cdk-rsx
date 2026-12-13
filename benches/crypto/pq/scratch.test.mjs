@@ -28,3 +28,15 @@ test('each schedule changes the workload after the largest admitted request and 
     assert.deepEqual(plan.slice(-2).map(s => s.count), [0, 100]);
   }
 });
+
+test('paired costs require the same request, decisions, prepared work and retained state', async () => {
+  const {distribution, paired} = await import('./scratch-summary.mjs');
+  const control = {bits: 64, mode: 'reuse', step: 1, requestSha256: 'same', preparedKeys: 42, checked: 100,
+    historySha256: 'state', verdicts: [1, 0], delta: {bytes: 12288}, instructions: 10000};
+  const clean = {...control, mode: 'clean', delta: {bytes: 4096}, instructions: 10800};
+  assert.deepEqual(paired(clean, control), {saved: 8192, added: 800, perKiB: 100});
+  assert.equal(paired(control, clean).perKiB, null);
+  for (const mismatch of [{requestSha256: 'other'}, {preparedKeys: 1}, {checked: 1}, {historySha256: 'other'},
+    {verdicts: [0, 1]}, {bits: 32}, {step: 0}]) assert.throws(() => paired({...clean, ...mismatch}, control));
+  assert.deepEqual(distribution([6, 0, 2, 1]), {median: 1.5, max: 6, p95: 6, total: 9});
+});
