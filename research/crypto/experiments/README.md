@@ -31,22 +31,27 @@ own notes rather than this table. Run output remains untracked.
 | [2026-12-13-pq-tuning3](2026-12-13-pq-tuning3/README.md) | Allocator choices for an off-chain leanVM proof worker |
 | [2026-12-13-pq-sphincs3](2026-12-13-pq-sphincs3/README.md) | Short Keccak rounds in leanSPHINCS verification |
 | [2026-12-13-pq-sphincs](2026-12-13-pq-sphincs/README.md) | Pinned leanSPHINCS client and direct verification screen |
+| [2026-12-13-pq-round5](2026-12-13-pq-round5/README.md) | Round 5 · Native leanVM throughput at fixed arrivals |
 | [2026-12-13-pq-prover3](2026-12-13-pq-prover3/README.md) | Faster off-chain aggregate proofs |
 | [2026-12-13-pq-proof4](2026-12-13-pq-proof4/README.md) | Reusing the leanVM verifier's opening table |
 | [2026-12-13-pq-proof2](2026-12-13-pq-proof2/README.md) | Faster leanVM verification and leanXMSS proofs on PocketIC |
+| [2026-12-13-pq-pcs5](2026-12-13-pq-pcs5/README.md) | Native leanVM commitment and opening costs |
 | [2026-12-13-pq-packages4](2026-12-13-pq-packages4/README.md) | Installing post-quantum crates from staged SDK archives |
 | [2026-12-13-pq-mldsa4](2026-12-13-pq-mldsa4/README.md) | ML-DSA-44 verification across two fresh keys |
 | [2026-12-13-pq-mldsa3](2026-12-13-pq-mldsa3/README.md) | ML-DSA-44 verification with signed SIMD128 butterflies |
 | [2026-12-13-pq-mldsa2](2026-12-13-pq-mldsa2/README.md) | ML-DSA-44 public verification after the first SIMD128 transforms |
 | [2026-12-13-pq-mldsa](2026-12-13-pq-mldsa/README.md) | ML-DSA-44 verification and signing screen |
 | [2026-12-13-pq-leanvm](2026-12-13-pq-leanvm/README.md) | Complete leanVM verification on PocketIC · 2026-12-13 |
+| [2026-12-13-pq-layout5](2026-12-13-pq-layout5/README.md) | What one extra leanXMSS signature costs in leanVM |
 | [2026-12-13-pq-keccak2](2026-12-13-pq-keccak2/README.md) | Paired SIMD128 Keccak rounds and SHAKE output blocks |
+| [2026-12-13-pq-inputs5](2026-12-13-pq-inputs5/README.md) | Repeating-key inputs for native leanVM workers |
 | [2026-12-13-pq-ic4](2026-12-13-pq-ic4/README.md) | Direct signature verification and aggregate costs on the IC |
 | [2026-12-13-pq-ic3](2026-12-13-pq-ic3/README.md) | IC signature verification and the cost of aggregation |
 | [2026-12-13-pq-ic2](2026-12-13-pq-ic2/README.md) | Second IC qualification of the post-quantum primitives |
 | [2026-12-13-pq-ic](2026-12-13-pq-ic/README.md) | Post-quantum IC builds and profiles |
 | [2026-12-13-pq-hashsign2](2026-12-13-pq-hashsign2/README.md) | SLH-DSA signing and paired hash-chain work |
 | [2026-12-13-pq-hash](2026-12-13-pq-hash/README.md) | Keccak-256 and streaming SHAKE on two Wasm lanes |
+| [2026-12-13-pq-gkr5](2026-12-13-pq-gkr5/README.md) | Keccak reduction in the native leanVM prover |
 | [2026-12-13-pq-execution3](2026-12-13-pq-execution3/README.md) | Short field-power runs for protocol 7 guest openings |
 | [2026-12-13-pq-browser4](2026-12-13-pq-browser4/README.md) | ML-DSA-44 in desktop Chromium workers and a separate X-Wing protocol review |
 | [2026-10-31-private-proximity](2026-10-31-private-proximity/README.md) | Private 2D proximity evidence — 31 October 2026 |

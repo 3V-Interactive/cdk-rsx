@@ -6,6 +6,13 @@ an independently chosen claim set and the proof. Neither the compiler nor
 either prover belongs in its runtime dependency tree. This experiment uses
 the pinned upstream revision, inverse-rate log 2, all claims and no DA.
 
+For fixed arrivals and independent input windows, use the
+[rate and memory guide](../tuning/pool5.md). The
+[native experiments](../../../../research/crypto/experiments/2026-12-13-pq-round5/reproduce.md)
+stage pinned prover patches in a separate workspace and cross-check
+phase reports against the ordinary executable. Neither diagnostic feature
+is enabled by the release command below.
+
 ## Start with one proof
 
 From the repository root, build on the CPU that will run the worker. A

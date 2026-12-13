@@ -310,6 +310,16 @@ claim bytes, checks raw record hashes and reports setup separately. With
 history enabled both routes overwrite a dedicated 4 KiB page. The stored
 prefix comes from raw records on direct calls and sorted claims on proof calls.
 
+For three independent windows including N500, supply 1,500 ordered records
+as `xmss-mixed` or `lean-mixed`. Use `--population mixed --rotate-by 500
+--rounds 8` with the same three 500-record blocks passed to the proof
+runner in order, two as variants, over three cycles. A small prefix may
+contain distinct keys even when the complete file repeats keys. The
+[join](windows.mjs) validates the full population, both trace sets, profiler
+settings and shutdown receipts. It requires different canonical statements
+across disjoint windows. The [worked example](../../../research/crypto/experiments/2026-12-13-pq-round5/reproduce.md)
+also compares native worker outputs before installation.
+
 `--batches` also accepts ML-DSA and leanSPHINCS with `--population`
 (`distinct`, `mixed` or `one-key`) and `--pattern` (`valid`, `invalid`
 or `mixed`). Use `--plain` to repeat the complete explicit size list without
