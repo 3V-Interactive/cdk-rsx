@@ -19,6 +19,8 @@ const {Principal} = require('@icp-sdk/core/principal');
 export {IDL, Principal};
 export {PicHttp, exactCycles, traceCanister} from '../minima/pic-http.mjs';
 export const PINNED_POCKET_IC_SHA256 = '6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6';
+// Explicit opt-in for runs requiring the scheduler ledger and OS-page counters.
+export const DELTA_POCKET_IC_SHA256 = '1569d807f0b34915d9cc881d3b73fe67e86738da858deb02328b58512d8036a5';
 export const INSTRUCTION_PROFILE_LIMITS = Object.freeze({originRanges: 2_097_152, retainedTraceMiB: 512});
 export const json = (_, value) => typeof value === 'bigint' ? value.toString() : value;
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -26,7 +28,9 @@ const saveJson = (path, value) => writeFile(path, JSON.stringify(value, json, 2)
 
 /** Owns exactly one new auto-port server and one instance. Never uses a viewer. */
 export async function createSession({outputDir, binaryPath = '/home/devbox/.local/bin/pocket-ic',
-  processingTimeoutMs = 900_000} = {}) {
+  processingTimeoutMs = 900_000, deltaProfiler = false} = {}) {
+  assert.equal(typeof deltaProfiler, 'boolean');
+  const binarySha256 = deltaProfiler ? DELTA_POCKET_IC_SHA256 : PINNED_POCKET_IC_SHA256;
   assert.equal(typeof outputDir, 'string');
   const output = resolve(outputDir);
   await mkdir(output, {recursive: true});
@@ -34,7 +38,7 @@ export async function createSession({outputDir, binaryPath = '/home/devbox/.loca
   await mkdir(owned); // Refuse accidental reuse, preserving every prior receipt.
   const binary = join(owned, 'pocket-ic');
   const binaryStorage = await installPinnedBinary({source: binaryPath, target: binary,
-    expectedHash: PINNED_POCKET_IC_SHA256});
+    expectedHash: binarySha256});
   const version = spawnSync(binary, ['--version'], {encoding: 'utf8'});
   assert.equal(version.status, 0, version.stderr);
   const catalog = spawnSync(binary, ['explain', '--compact'], {encoding: 'utf8', maxBuffer: 16 * 1024 * 1024});
@@ -121,7 +125,7 @@ export async function createSession({outputDir, binaryPath = '/home/devbox/.loca
     assert.equal(packageInfo.version, '0.16.1');
     const receipt = {started: new Date().toISOString(), serverUrl, instanceId, serverPid: child.pid,
       binaryPath: binary, originalBinaryPath: resolve(binaryPath), binaryStorage,
-      binarySha256: PINNED_POCKET_IC_SHA256, binaryVersion: version.stdout.trim(),
+      binarySha256, binaryVersion: version.stdout.trim(),
       catalogSha256: sha(catalog.stdout), temporaryDirectory, requestedTemporaryRoot, temporaryRoot, settings, node: process.version,
       serverArguments: args, instructionProfileLimits: INSTRUCTION_PROFILE_LIMITS,
       picPackage: {path: packagePath, version: packageInfo.version, sha256: sha(await readFile(packagePath))},
