@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "lean-xmss-state"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+cdk-rsx-crypto-hash = { path = "../../../cdk-rsx/crates/crypto/hash", default-features = false }
+cdk-rsx-crypto-lean-xmss = { path = "../../../cdk-rsx/crates/crypto/lean-xmss" }
+lean_xmss = { git = "https://github.com/leanEthereum/leanVM.git", rev = "05d8a464e96ee79132fdfc3ca9323ea6b427f76f" }
+zeroize = "=1.9.1"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tempfile = "=3.27.0"
+
+[profile.test]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
