@@ -8,6 +8,7 @@ own notes rather than this table. Run output remains untracked.
 
 | Record | Recorded subject |
 | --- | --- |
+| [2026-12-13-pq-round2.md](2026-12-13-pq-round2.md) | Post-quantum verification, signing and hybrid key establishment on the IC |
 | [2026-12-13-post-quantum.md](2026-12-13-post-quantum.md) | Post-quantum signatures and proof crossover on the IC |
 | [2026-10-31-private-proximity.md](2026-10-31-private-proximity.md) | Private 2D proximity circuit stages — 31 October 2026 |
 | [2026-10-31-private-los.md](2026-10-31-private-los.md) | Private two-dimensional LOS — static circuit costs |

@@ -18,10 +18,16 @@ own notes rather than this table. Run output remains untracked.
 | [hkdf-four-lane](hkdf-four-lane/README.md) | Four-lane HKDF prototype |
 | [curve-simd128-review](curve-simd128-review/README.md) | Independent secp256k1 SIMD128 reviews |
 | [blake3-direct-scalar](blake3-direct-scalar/README.md) | Rejected direct scalar BLAKE3 user derivation, 2026-10-25 |
+| [2026-12-13-pq-xmss](2026-12-13-pq-xmss/README.md) | leanXMSS verification with scalar and paired Keccak |
 | [2026-12-13-pq-sphincs](2026-12-13-pq-sphincs/README.md) | Pinned leanSPHINCS client and direct verification screen |
+| [2026-12-13-pq-proof2](2026-12-13-pq-proof2/README.md) | Faster leanVM verification and leanXMSS proofs on PocketIC |
+| [2026-12-13-pq-mldsa2](2026-12-13-pq-mldsa2/README.md) | ML-DSA-44 public verification after the first SIMD128 transforms |
 | [2026-12-13-pq-mldsa](2026-12-13-pq-mldsa/README.md) | ML-DSA-44 verification and signing screen |
 | [2026-12-13-pq-leanvm](2026-12-13-pq-leanvm/README.md) | Complete leanVM verification on PocketIC · 2026-12-13 |
+| [2026-12-13-pq-keccak2](2026-12-13-pq-keccak2/README.md) | Paired SIMD128 Keccak rounds and SHAKE output blocks |
+| [2026-12-13-pq-ic2](2026-12-13-pq-ic2/README.md) | Second IC qualification of the post-quantum primitives |
 | [2026-12-13-pq-ic](2026-12-13-pq-ic/README.md) | Post-quantum IC builds and profiles |
+| [2026-12-13-pq-hashsign2](2026-12-13-pq-hashsign2/README.md) | SLH-DSA signing and paired hash-chain work |
 | [2026-12-13-pq-hash](2026-12-13-pq-hash/README.md) | Keccak-256 and streaming SHAKE on two Wasm lanes |
 | [2026-10-31-private-proximity](2026-10-31-private-proximity/README.md) | Private 2D proximity evidence — 31 October 2026 |
 | [2026-10-31-private-los](2026-10-31-private-los/README.md) | Private LOS evidence index |

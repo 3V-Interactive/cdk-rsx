@@ -119,6 +119,39 @@ The larger equality table increases scaling work, offsetting part of the
 savings. The next largest measured target after evaluation is the remaining
 carry-less multiplication work.
 
+### Preparing the guest
+
+Separate wasm64 profiles reproduced the ordinary preparation totals
+exactly. Use the runner with `--profile-prepare --batches 1,100` on both
+artifacts without diagnostics. The control run used the original host
+with profiling enabled for the preparation call. Both sent the same
+1,506,121-byte Wire request with SHA-256
+`653023e24fbb98f554f317e22a2564142a95d46409d8596c6a6eec21223ff085`.
+Each finished in a single committed attempt, followed by successful N1
+and N100 updates with the ordinary row totals.
+
+| Preparation profile | Control | Candidate |
+| --- | ---: | ---: |
+| Execution slices | 12 | 4 |
+| Whole update | 23045803926 | 7025119080 |
+| Static instructions | 19777188286 | 6682323227 |
+| Dynamic instructions | 2739506069 | 147606282 |
+| API | 1509571 | 1509571 |
+| Heap regions | 527600000 | 193680000 |
+| Permutations, combined | 20143852843 | 5207181883 |
+| Bytecode::new | 1259752269 | 801502081 |
+| DEFLATE transfer | 474677442 | 474677442 |
+| DEFLATE decompress_fast | 196513925 | 196513925 |
+
+The control's `keccak_f` used 20,029,547,768 instructions and its
+`keccak_p` used 114,305,075. Combined permutation charges fell by
+14,936,670,960 instructions, accounting for 93.23% of the whole reduction.
+Keccak still consumes 74.12% of candidate preparation. As above, physical
+function totals overlap the ledger. Neither trace dropped work or needed
+an adjustment. Slice, page and module origin details were complete.
+Physical stacks truncated on both. The top 200 blocks yielded archived
+lines at 404 of 450 control boundaries and 378 of 429 candidate boundaries.
+
 ## Distinct claims and additional populations
 
 Each row sends all expected pairs, both counts, the zero DA flag and a

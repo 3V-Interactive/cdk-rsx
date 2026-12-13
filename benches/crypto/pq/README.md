@@ -148,6 +148,21 @@ node "$B/compare.mjs" "$P/matrix64" one-key paired "$D/rows64-prove-one-key"
 node "$B/compare.mjs" --xmss "$P/xmss64" distinct x2 "$D/rows64-xmss"
 ```
 
+To resolve adjacent counts, also generate the three
+[extra proof populations](../../../research/crypto/experiments/2026-12-13-pq-proof2/README.md#additional-distinct-key-trials).
+With the same artifacts and public inputs, run these direct measurements
+per width inside the measurement loop. Use the proof directories for the
+corresponding width and range as the last arguments to `compare.mjs`.
+
+```bash
+node "$B/run.mjs" "${opts[@]}" --out "$P/sp-edge$bits" --schemes lean-sphincs \
+  --backends paired --samples 2 --batches 65,67,69
+node "$B/run.mjs" "${opts[@]}" --out "$P/x-edge$bits" --schemes lean-xmss \
+  --backends x2 --samples 2 --batches 86,87,88,89,90
+node "$B/run.mjs" "${opts[@]}" --out "$P/x-near$bits" --schemes lean-xmss \
+  --backends x2 --samples 2 --batches 91,92,93,94,95,96,97,98,99
+```
+
 ## Staged registry
 
 Use the shared artifact for `keccak256`, `shake128-840`, `shake256-64` and
