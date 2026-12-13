@@ -18,6 +18,7 @@ own notes rather than this table. Run output remains untracked.
 | [hkdf-four-lane](hkdf-four-lane/README.md) | Four-lane HKDF prototype |
 | [curve-simd128-review](curve-simd128-review/README.md) | Independent secp256k1 SIMD128 reviews |
 | [blake3-direct-scalar](blake3-direct-scalar/README.md) | Rejected direct scalar BLAKE3 user derivation, 2026-10-25 |
+| [2026-12-13-scratch-delta](2026-12-13-scratch-delta/README.md) | Committed memory delta, checkpoint retries and skipped rounds |
 | [2026-12-13-pq-xmss](2026-12-13-pq-xmss/README.md) | leanXMSS verification with scalar and paired Keccak |
 | [2026-12-13-pq-sphincs](2026-12-13-pq-sphincs/README.md) | Pinned leanSPHINCS client and direct verification screen |
 | [2026-12-13-pq-proof2](2026-12-13-pq-proof2/README.md) | Faster leanVM verification and leanXMSS proofs on PocketIC |
