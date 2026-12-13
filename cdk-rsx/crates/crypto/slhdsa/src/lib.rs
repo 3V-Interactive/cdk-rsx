@@ -151,7 +151,11 @@ fn fors<const PAIRED: bool>(seed: &[u8], tree: u64, leaf: u32, md: &[u8], sig: &
     let index = |i: usize| {
         let offset = i * 3 / 2;
         let pair = u16::from_be_bytes([md[offset], md[offset + 1]]);
-        let digit = if i % 2 == 0 { pair >> 4 } else { pair & 0x0fff };
+        let digit = if i.is_multiple_of(2) {
+            pair >> 4
+        } else {
+            pair & 0x0fff
+        };
         ((i as u32) << FORS_HEIGHT) | u32::from(digit)
     };
     if PAIRED {
@@ -161,6 +165,10 @@ fn fors<const PAIRED: bool>(seed: &[u8], tree: u64, leaf: u32, md: &[u8], sig: &
             let blocks = [0, 1].map(|j| hash.block(0, at[j], &trees[i + j][0]));
             let mut nodes = [[0; N]; 2];
             shake256x2_fixed(blocks.each_ref(), &mut nodes);
+            #[expect(
+                clippy::needless_range_loop,
+                reason = "FORS height is both an address word and a shared index into two paths"
+            )]
             for h in 1..=FORS_HEIGHT {
                 let parents = [0, 1].map(|j| {
                     let sibling = &trees[i + j][h];
