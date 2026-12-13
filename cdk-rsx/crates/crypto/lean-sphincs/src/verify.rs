@@ -2,6 +2,29 @@ use super::*;
 
 mod paired;
 
+/// Bytes used for the FORS roots or one layer of WOTS+C endpoints.
+pub const WORKSPACE_BYTES: usize = CHAINS * N;
+/// Every byte address is a valid start.
+pub const WORKSPACE_ALIGN: usize = 1;
+
+/// Exclusive access to intermediate public nodes for the current batch.
+pub struct Workspace<'a> {
+    nodes: &'a mut [Node; CHAINS],
+}
+
+/// Borrow the first [WORKSPACE_BYTES] initialized bytes, returning `None`
+/// without writing or invoking `f` if short. The caller owns cleanup.
+///
+/// ```compile_fail
+/// use cdk_rsx_crypto_lean_sphincs::{WORKSPACE_BYTES, with_workspace};
+/// let mut bytes = [0; WORKSPACE_BYTES];
+/// let escaped = with_workspace(&mut bytes, |work| work);
+/// ```
+pub fn with_workspace<R>(bytes: &mut [u8], f: impl FnOnce(&mut Workspace<'_>) -> R) -> Option<R> {
+    let nodes = bytes.as_chunks_mut::<N>().0.first_chunk_mut::<CHAINS>()?;
+    Some(f(&mut Workspace { nodes }))
+}
+
 /// Public intermediate values. The sixteen FORS roots and thirty-six WOTS+C
 /// endpoints never overlap in time. Reuse after any verdict is safe.
 pub struct VerifyScratch {
@@ -17,17 +40,48 @@ impl VerifyScratch {
 
     /// Check a signature with caller-provided scratch.
     pub fn verify(&mut self, pk: &PublicKey, message: &Message, sig: Signature<'_>) -> bool {
-        self.check::<false, false>(pk, message, sig)
+        self.workspace().check::<false, false>(pk, message, sig)
     }
 
     /// Experimental fixed-block Keccak path for short public inputs.
     pub fn verify_fixed(&mut self, pk: &PublicKey, message: &Message, sig: Signature<'_>) -> bool {
-        self.check::<true, false>(pk, message, sig)
+        self.workspace().check::<true, false>(pk, message, sig)
     }
 
     /// Pair independent FORS and WOTS+C hashes within this signature.
     pub fn verify_paired(&mut self, pk: &PublicKey, message: &Message, sig: Signature<'_>) -> bool {
-        self.check::<true, true>(pk, message, sig)
+        self.workspace().check::<true, true>(pk, message, sig)
+    }
+
+    fn workspace(&mut self) -> Workspace<'_> {
+        Workspace {
+            nodes: &mut self.nodes,
+        }
+    }
+}
+
+impl Workspace<'_> {
+    /// Check exact public key, message and signature lengths. Reuse after
+    /// either verdict, including early rejection, is safe.
+    #[must_use]
+    pub fn verify_bytes_paired(&mut self, pk: &[u8], message: &[u8], signature: &[u8]) -> bool {
+        self.checked::<true, true>(pk, message, signature)
+    }
+
+    fn checked<const FIXED: bool, const PAIRED: bool>(
+        &mut self,
+        pk: &[u8],
+        message: &[u8],
+        signature: &[u8],
+    ) -> bool {
+        let (Ok(pk), Ok(message), Ok(signature)) = (
+            PublicKey::from_bytes(pk),
+            message.try_into(),
+            Signature::from_bytes(signature),
+        ) else {
+            return false;
+        };
+        self.check::<FIXED, PAIRED>(&pk, message, signature)
     }
 
     fn check<const FIXED: bool, const PAIRED: bool>(
@@ -69,7 +123,7 @@ impl VerifyScratch {
             let values = values.as_chunks::<N>().0;
             if PAIRED {
                 self.nodes.copy_from_slice(values);
-                paired::chains(seed, key, digits, &mut self.nodes);
+                paired::chains(seed, key, digits, self.nodes);
             } else {
                 for (i, start) in digits.into_iter().enumerate() {
                     let mut value = values[i];
@@ -143,33 +197,24 @@ pub fn verify(pk: &PublicKey, message: &Message, signature: Signature<'_>) -> bo
     VerifyScratch::new().verify(pk, message, signature)
 }
 
-fn checked<const FIXED: bool, const PAIRED: bool>(
-    pk: &[u8],
-    message: &[u8],
-    signature: &[u8],
-) -> bool {
-    let (Ok(pk), Ok(message), Ok(signature)) = (
-        PublicKey::from_bytes(pk),
-        message.try_into(),
-        Signature::from_bytes(signature),
-    ) else {
-        return false;
-    };
-    VerifyScratch::new().check::<FIXED, PAIRED>(&pk, message, signature)
-}
-
 /// Verify an exact-length public key, message and signature, rejecting trailing bytes.
 pub fn verify_bytes(pk: &[u8], message: &[u8], signature: &[u8]) -> bool {
-    checked::<false, false>(pk, message, signature)
+    VerifyScratch::new()
+        .workspace()
+        .checked::<false, false>(pk, message, signature)
 }
 
 /// Same byte contract and full checks with the fixed-block optimization candidate.
 pub fn verify_bytes_fixed(pk: &[u8], message: &[u8], signature: &[u8]) -> bool {
-    checked::<true, false>(pk, message, signature)
+    VerifyScratch::new()
+        .workspace()
+        .checked::<true, false>(pk, message, signature)
 }
 
 /// Verify one signature using paired Keccak for independent public hashes.
 /// Enable `wasm-simd` and target `+simd128` for Wasm SIMD128 execution.
 pub fn verify_bytes_paired(pk: &[u8], message: &[u8], signature: &[u8]) -> bool {
-    checked::<true, true>(pk, message, signature)
+    VerifyScratch::new()
+        .workspace()
+        .checked::<true, true>(pk, message, signature)
 }

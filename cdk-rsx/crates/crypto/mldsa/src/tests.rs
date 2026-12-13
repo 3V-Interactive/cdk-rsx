@@ -40,6 +40,14 @@ fn acvp_external_pure_sign_and_verify() {
         assert!(pk.verify_streaming(&msg, &ctx, &sig));
         assert!(pk.prepare().verify(&msg, &ctx, &sig));
         assert!(pk.prepare_paired().verify(&msg, &ctx, &sig));
+        let mut bytes = Aligned([0xff; WORKSPACE_BYTES + 16]);
+        assert_eq!(
+            with_workspace(&mut bytes.0, |w| {
+                w.prepare_paired(&pk);
+                w.verify(&msg, &ctx, &sig)
+            }),
+            Some(true)
+        );
     }
 }
 
@@ -208,4 +216,67 @@ fn negative_encodings_binding_and_recovery() {
 fn workspace_bounds() {
     assert_eq!(core::mem::size_of::<PreparedPublicKey>(), 20_544);
     assert_eq!(core::mem::size_of::<VerificationScratch>(), 8_192);
+}
+
+#[repr(align(8))]
+struct Aligned([u8; WORKSPACE_BYTES + 16]);
+
+#[test]
+fn byte_workspace_admission_and_key_replacement() {
+    assert_eq!(WORKSPACE_BYTES, 28_736);
+    assert_eq!(WORKSPACE_ALIGN, core::mem::align_of::<u64>());
+    let mut buffer = Aligned([0xa5; WORKSPACE_BYTES + 16]);
+    for len in [0, 1, WORKSPACE_BYTES - 1] {
+        assert!(with_workspace(&mut buffer.0[..len], |_| panic!("short")).is_none());
+    }
+    for offset in 1..WORKSPACE_ALIGN {
+        assert!(with_workspace(&mut buffer.0[offset..], |_| panic!("misaligned")).is_none());
+    }
+    assert!(buffer.0.iter().all(|&b| b == 0xa5));
+
+    let a = keygen_from_seed(&[21; 32]);
+    let b = keygen_from_seed(&[22; 32]);
+    let msg = b"reuse after any result";
+    let ctx = &[7; MAX_CONTEXT_BYTES];
+    let sig_a = a.secret.sign_deterministic(msg, ctx).unwrap();
+    let sig_b = b.secret.sign_deterministic(msg, ctx).unwrap();
+    let mut extended = [0; SIGNATURE_BYTES + 1];
+    extended[..SIGNATURE_BYTES].copy_from_slice(&sig_a);
+    let mut bad_hint = sig_a;
+    bad_hint[SIGNATURE_BYTES - 1] = 81;
+    let mut bad_norm = sig_a;
+    bad_norm[32..35].fill(0);
+
+    // Reborrow the same dirty bytes, first at exact length then with a tail.
+    for len in [WORKSPACE_BYTES, WORKSPACE_BYTES + 8] {
+        let result = with_workspace(&mut buffer.0[8..8 + len], |w| {
+            assert!(!w.verify(msg, ctx, &sig_a));
+            for (key, valid, wrong) in [
+                (&a.public, &sig_a, &sig_b),
+                (&b.public, &sig_b, &sig_a),
+                (&a.public, &sig_a, &sig_b),
+            ] {
+                w.prepare_paired(key);
+                let control = key.prepare_paired();
+                for (m, c, s) in [
+                    (msg.as_slice(), ctx.as_slice(), valid.as_slice()),
+                    (msg, ctx, wrong),
+                    (msg, ctx, &valid[..SIGNATURE_BYTES - 1]),
+                    (msg, ctx, &extended),
+                    (msg, &[0; MAX_CONTEXT_BYTES + 1], valid),
+                    (msg, ctx, &bad_hint),
+                    (msg, ctx, &bad_norm),
+                    (b"other", ctx, valid),
+                    (msg, b"", valid),
+                ] {
+                    assert_eq!(w.verify(m, c, s), control.verify(m, c, s));
+                    assert!(w.verify(msg, ctx, valid));
+                }
+            }
+            3
+        });
+        assert_eq!(result, Some(3));
+        assert_eq!(&buffer.0[..8], &[0xa5; 8]);
+        assert_eq!(&buffer.0[8 + WORKSPACE_BYTES..], &[0xa5; 8]);
+    }
 }

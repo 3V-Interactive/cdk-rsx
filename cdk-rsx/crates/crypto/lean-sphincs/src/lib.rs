@@ -10,7 +10,10 @@ use core::array::TryFromSliceError;
 mod sign;
 pub use sign::{PreparedKey, SecretKey, SignError, SigningScratch};
 mod verify;
-pub use verify::{VerifyScratch, verify, verify_bytes, verify_bytes_fixed, verify_bytes_paired};
+pub use verify::{
+    VerifyScratch, WORKSPACE_ALIGN, WORKSPACE_BYTES, Workspace, verify, verify_bytes,
+    verify_bytes_fixed, verify_bytes_paired, with_workspace,
+};
 
 pub const PUBLIC_KEY_SIZE: usize = 36;
 pub const SIGNATURE_SIZE: usize = 5646;

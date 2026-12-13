@@ -21,6 +21,8 @@ const SHAKE256_RATE: usize = 136;
 const ENTRY_PREFIX: usize = 5 * SHAKE128_RATE;
 type Poly = [u32; N];
 
+pub(crate) mod workspace;
+
 core::cfg_select! {
     all(
         feature = "simd128-ntt",
@@ -50,6 +52,7 @@ core::cfg_select! {
 
 /// Caller-owned verification workspace. Public data only. Reusable immediately
 /// after either acceptance or rejection. No input references are retained.
+#[repr(C)]
 pub struct VerificationScratch {
     z: [Poly; L],
     c: Poly,
@@ -70,6 +73,7 @@ impl Default for VerificationScratch {
 
 /// Public matrix, transformed t1 · 2^13 and H(pk). No signature or verdict
 /// state. Construct once per key in a call, then drop when the call finishes.
+#[repr(C)]
 pub struct PreparedPublicKey {
     matrix: [[Poly; L]; K],
     t1: [Poly; K],
@@ -80,47 +84,57 @@ impl PublicKey {
     /// Expand all 16 matrix entries and transform the four public polynomials.
     #[must_use]
     pub fn prepare(&self) -> PreparedPublicKey {
-        self.prepare_with(|i, row| {
+        let mut prepared = PreparedPublicKey::empty();
+        self.prepare_into(&mut prepared, |i, row| {
             for (j, poly) in row.iter_mut().enumerate() {
                 expand_entry(self, i, j, poly);
             }
-        })
+        });
+        prepared
     }
 
     /// Prepare the same public key using paired SHAKE128 for adjacent columns.
     /// Each lane uses five rate blocks, with scalar expansion for a short lane.
     #[must_use]
     pub fn prepare_paired(&self) -> PreparedPublicKey {
+        let mut prepared = PreparedPublicKey::empty();
+        self.prepare_paired_into(&mut prepared, &mut [[0; ENTRY_PREFIX]; 2]);
+        prepared
+    }
+
+    fn prepare_paired_into(
+        &self,
+        prepared: &mut PreparedPublicKey,
+        streams: &mut [[u8; ENTRY_PREFIX]; 2],
+    ) {
         const { assert!(L.is_multiple_of(2)) };
         let mut inputs = [[0; 34]; 2];
         for input in &mut inputs {
             input[..32].copy_from_slice(&self.as_bytes()[..32]);
         }
-        let mut streams = [[0; ENTRY_PREFIX]; 2];
-        self.prepare_with(|i, row| {
+        self.prepare_into(prepared, |i, row| {
             for (j, pair) in row.as_chunks_mut::<2>().0.iter_mut().enumerate() {
                 let col = 2 * j;
                 for (lane, input) in inputs.iter_mut().enumerate() {
                     input[32] = (col + lane) as u8;
                     input[33] = i as u8;
                 }
-                shake128x2_fixed(inputs.each_ref(), &mut streams);
-                sample_pair(self, i, col, &streams, pair);
+                shake128x2_fixed(inputs.each_ref(), streams);
+                sample_pair(self, i, col, streams, pair);
             }
         })
     }
 
-    fn prepare_with(&self, mut expand_row: impl FnMut(usize, &mut [Poly; L])) -> PreparedPublicKey {
-        let mut prepared = PreparedPublicKey {
-            matrix: [[[0; N]; L]; K],
-            t1: [[0; N]; K],
-            tr: hash_key(self),
-        };
+    fn prepare_into(
+        &self,
+        prepared: &mut PreparedPublicKey,
+        mut expand_row: impl FnMut(usize, &mut [Poly; L]),
+    ) {
+        prepared.tr = hash_key(self);
         for (i, row) in prepared.matrix.iter_mut().enumerate() {
             public_poly(self, i, &mut prepared.t1[i]);
             expand_row(i, row);
         }
-        prepared
     }
 
     /// Verify with at most one expanded matrix entry live at a time.
@@ -148,6 +162,14 @@ impl PublicKey {
 }
 
 impl PreparedPublicKey {
+    fn empty() -> Self {
+        Self {
+            matrix: [[[0; N]; L]; K],
+            t1: [[0; N]; K],
+            tr: [0; 64],
+        }
+    }
+
     /// Verify an independent signature, including decoding and norm checks.
     #[must_use]
     pub fn verify(&self, message: &[u8], context: &[u8], signature: &[u8]) -> bool {

@@ -11,6 +11,11 @@ fn check(bytes: &[u8], expected: bool) {
     assert_eq!(verify_bytes(pk, msg, sig), expected);
     assert_eq!(verify_bytes_fixed(pk, msg, sig), expected);
     assert_eq!(verify_bytes_paired(pk, msg, sig), expected);
+    assert_eq!(
+        with_workspace(&mut [0xff; WORKSPACE_BYTES], |w| w
+            .verify_bytes_paired(pk, msg, sig)),
+        Some(expected)
+    );
 }
 
 #[test]
@@ -80,5 +85,42 @@ fn reuse_scratch_after_early_and_late_failure() {
         assert!(scratch.verify_paired(&pk, msg, sig));
         assert!(!scratch.verify_paired(&pk, msg, wrong));
         assert!(scratch.verify(&pk, msg, sig));
+    }
+}
+
+#[test]
+fn byte_workspace_bounds_and_reuse() {
+    assert_eq!(WORKSPACE_BYTES, 648);
+    assert_eq!(WORKSPACE_ALIGN, 1);
+    let mut bytes = [0xa5; WORKSPACE_BYTES + 2];
+    for len in [0, 1, WORKSPACE_BYTES - 1] {
+        assert!(with_workspace(&mut bytes[1..1 + len], |_| panic!("short")).is_none());
+    }
+    assert!(bytes.iter().all(|&b| b == 0xa5));
+
+    let (pk, msg, sig) = (&KAT[..36], &KAT[36..72], &KAT[72..]);
+    for len in [WORKSPACE_BYTES, WORKSPACE_BYTES + 1] {
+        let result = with_workspace(&mut bytes[1..1 + len], |w| {
+            for (p, m, s) in [
+                (&pk[..35], msg, sig),
+                (&KAT[..37], msg, sig),
+                (pk, &msg[..35], sig),
+                (pk, &KAT[36..73], sig),
+                (pk, msg, &sig[..SIGNATURE_SIZE - 1]),
+                (pk, msg, &KAT[71..]),
+            ] {
+                assert!(!w.verify_bytes_paired(p, m, s));
+            }
+            for offset in [FIRST + 3, SIGNATURE_SIZE - 1] {
+                let mut bad = *sig.first_chunk::<SIGNATURE_SIZE>().unwrap();
+                bad[offset] ^= 1;
+                assert!(!w.verify_bytes_paired(pk, msg, &bad));
+                assert!(w.verify_bytes_paired(pk, msg, sig));
+            }
+            true
+        });
+        assert_eq!(result, Some(true));
+        assert_eq!(bytes[0], 0xa5);
+        assert_eq!(bytes[WORKSPACE_BYTES + 1], 0xa5);
     }
 }

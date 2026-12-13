@@ -1,7 +1,7 @@
 //! Pure ML-DSA-44 (FIPS 204). All entropy comes from the caller.
 //! No HashML-DSA, precomputed message representatives or ambient randomness.
 #![no_std]
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 #![cfg_attr(
     all(
         feature = "simd128-ntt",
@@ -18,6 +18,7 @@ use fips204::{
 use zeroize::Zeroizing;
 
 mod verify;
+pub use verify::workspace::{WORKSPACE_ALIGN, WORKSPACE_BYTES, Workspace, with_workspace};
 pub use verify::{PreparedPublicKey, VerificationScratch};
 
 pub const SEED_BYTES: usize = 32;
