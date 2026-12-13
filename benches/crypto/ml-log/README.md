@@ -107,7 +107,14 @@ requested bytes, using reported lengths and first-use page-rounded workspace
 reservations. Field copies are additional owned byte strings after the IC
 copy. Wire writes, LZ4 output, stable copies and workspace clears are distinct.
 The ledger excludes small runtime and reply allocations, allocator metadata,
-compiler moves and algorithm-internal traffic. It is not a global allocator
+compiler moves and algorithm-internal traffic. It is not a Wasm global allocator
 trace. The summary rechecks trace hashes, instruction totals, split deltas,
 completed work and ordered population before aggregation. Keep `rows.jsonl`
 for per-call addresses, page IDs, byte counts, request hashes and outcomes.
+
+The separate [native allocation test](canister/src/allocations.rs) counts
+allocation requests and layout bytes on its own thread for the 85-key case.
+It checks each Wire decoder, first and repeated input grants, row materialization,
+verification, encoding and compression. A Vec clone stands in for the raw
+argument copy. The native test excludes IC calls and does not instrument the
+Wasm allocator. It cannot establish address placement or page charges.
