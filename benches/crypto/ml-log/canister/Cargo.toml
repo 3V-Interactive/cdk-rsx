@@ -1,0 +1,18 @@
+[package]
+name = "ml-log"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cdk-rsx = { path = "../../../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../../cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-platform = { path = "../../../../cdk-rsx/crates/cdk-rsx-platform" }
+cdk-rsx-crypto-hash = { path = "../../../../cdk-rsx/crates/crypto/hash" }
+ml = { package = "cdk-rsx-crypto-mldsa", path = "../../../../cdk-rsx/crates/crypto/mldsa", features = ["simd128-ntt"] }
+lz4 = { package = "cdk-rsx-compression-lz4", path = "../../../../cdk-rsx/crates/compression/lz4" }
+serde = { version = "1", features = ["derive"] }
