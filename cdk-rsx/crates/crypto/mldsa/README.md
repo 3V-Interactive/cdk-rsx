@@ -114,41 +114,44 @@ for public data. It affects streaming verification, both preparation methods
 and prepared verification. Key generation, signing, upstream verification
 and workspace sizes stay unchanged.
 
-The regular transforms take and return canonical residues modulo q = 8,380,417.
-The SIMD implementation uses ordinary bit-reversed powers of 1753. For each
-root w it precomputes the Shoup quotient s = floor(wR/q), with R = 2³².
-Widening products give h = floor(xs/R). For 0 ≤ x < R, the two roundings
-give 0 ≤ xw/q − h < 1 + x/R < 2. Thus xw − hq lies in [0, 2q), and its
-low 32 bits give the exact result even when the products wrap.
+The SIMD transforms interpret each 32-bit lane as signed. They use
+bit-reversed powers of 1753 centered modulo q = 8,380,417. For each
+centered root w, precompute s = floor(wR/q), where R = 2³². The signed
+high word of xs gives h = floor(xs/R). The Shoup error is
+`xw/q − h = frac(xs/R) + (x/R) frac(wR/q)`. Since |x| < R/2, the product
+t = xw − hq lies strictly between −q/2 and 3q/2. Its low 32 bits give
+the exact signed result, including when either multiplication wraps.
 
-- Forward butterflies output a + t and a + 2q − t for a reduced product
-  t < 2q. Eight stages give x < 17q. Subtracting floor(x/2²³)q leaves
-  less than 2²³ + 16(2²³ − q) < 2q. One conditional subtraction suffices.
-- An inverse stage with half-width m starts with a, b < mq. Both a + b
-  and b + mq − a are below 2mq. The latter uses the roots in reverse
-  order, with the reversed difference supplying the sign. Multiplication
-  reduces it below 2q. The final bound is 256q < R. Scaling by R/256
-  modulo q cancels the pointwise Montgomery factor and the transform
-  length, followed by one conditional subtraction.
+- Forward butterflies compute a + t and a − t. Starting with magnitude
+  below q, eight stages give magnitude below 13q. To canonicalize, first
+  add 13q. For 0 ≤ y < 26q, subtracting floor(y/2²³)q leaves less than
+  2²³ + 25(2²³ − q) < 2q. One conditional subtraction suffices.
+- For an inverse stage with half-width m, the inputs have magnitude below
+  mq. Both a + b and b − a have magnitude below 2mq ≤ 256q < R/2. The
+  difference uses the roots in reverse order, with the reversed subtraction
+  supplying the sign. Multiplying both final branches by R/256 modulo q
+  cancels the pointwise Montgomery factor and the transform length.
+  The difference branch folds this scale into its root. Each output needs
+  at most one addition or subtraction of q to become canonical.
 
-The six longer stages run in pairs over four vectors. The last inverse
-butterfly folds the scale into the root on its difference branch. The two
-shortest stages shuffle adjacent groups of eight coefficients.
+The four longest stages work on sixteen vectors at a time, first across
+four groups of four and then within each group. The four shortest stages
+use four adjacent vectors, shuffling pairs for the last two stages.
+The inverse transform reverses this schedule.
 
 Paired preparation checks 16 consecutive 23-bit candidates at once.
 Any group with a rejection goes through the ordered scalar sampler.
-Prepared verification accumulates each row in two pairs of unsigned
-64-bit lanes. With canonical inputs, adding q² before subtracting the
-challenge term and adding the four matrix terms keeps each sum in
-[0, 5q²). One Montgomery reduction suffices since 5q² < Rq.
-Streaming verification retains its one-entry accumulator.
+The matrix and transformed public key always use canonical residues.
+The byte workspace keeps the four transformed responses and challenge
+at magnitude below 13q until the row product. Other verification paths
+canonicalize those transforms first.
 
-The byte workspace keeps the forward transforms of the four response
-polynomials and challenge below 17q until the row product. The matrix and
-transformed public key still use canonical residues. Adding 17q² before the
-subtraction keeps the five-term sum in [0, 85q²). Since 85q² < Rq, one
-Montgomery reduction returns the same canonical residue. The scalar path
-and other SIMD verification methods keep the original bounds.
+Prepared verification accumulates each row in signed 64-bit lanes.
+The five-term sum has magnitude below 65q² < Rq/2 even with the workspace
+bounds. The signed Montgomery multiplier has magnitude at most R/2, so
+adding its product with q cancels the low word and leaves a signed high
+word of magnitude below q. The inverse accepts that word directly.
+Streaming verification retains its one-entry accumulator.
 
 The [SIMD tests](src/verify/simd128/tests.rs) compare each transform
 independently with scalar outputs on every basis vector, boundary values

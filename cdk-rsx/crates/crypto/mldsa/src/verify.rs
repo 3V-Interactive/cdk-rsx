@@ -212,7 +212,7 @@ fn hash_key(key: &EncodedPublicKey) -> [u8; 64] {
     tr
 }
 
-// Only the SIMD workspace row product accepts unreduced response and
+// Only the SIMD workspace path defers reducing the response and
 // challenge polynomials. Matrix entries and public polynomials stay canonical.
 fn verification_transform(out: &mut Poly, _key: &Material) {
     #[cfg(all(
@@ -308,14 +308,7 @@ fn row_product(
         target_feature = "simd128"
     ))]
     if let Material::Prepared(pk) | Material::Workspace(pk) = key {
-        simd128::row_product(
-            &pk.matrix[i],
-            &pk.t1[i],
-            z,
-            c,
-            poly,
-            matches!(key, Material::Workspace(_)),
-        );
+        simd128::row_product(&pk.matrix[i], &pk.t1[i], z, c, poly);
         return;
     }
     // Compute one row of A z - c t1 · 2^13. Add q² so the accumulator

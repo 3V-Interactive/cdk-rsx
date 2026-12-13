@@ -10,25 +10,10 @@ fn read(bytes: &[u8]) -> v128 {
     )
 }
 
-// Both encodings start consecutive fields at bit offsets 0, 2, 4 and 6
-// in the first byte. Wasm SIMD shifts take one common count. Select the
-// lanes in two stages to avoid scalarizing a variable shift per lane.
-// For 16-bit lanes the top 6 bits may contain the next field, masked off
-// below. For 32-bit lanes all 18 payload bits remain in their lane.
-#[inline(always)]
-fn align_fields<const WIDE: bool>(x: v128) -> v128 {
-    let (odd, upper) = if WIDE {
-        (u32x4(0, !0, 0, !0), u32x4(0, 0, !0, !0))
-    } else {
-        (
-            u16x8(0, !0, 0, !0, 0, !0, 0, !0),
-            u16x8(0, 0, !0, !0, 0, 0, !0, !0),
-        )
-    };
-    let x = v128_bitselect(u32x4_shr(x, 2), x, odd);
-    v128_bitselect(u32x4_shr(x, 4), x, upper)
-}
-
+// Ten-bit fields start at offsets 0, 2, 4 and 6. Mask off adjacent
+// fields before scaling by 1, 1/4, 1/16 and 1/64. For x <= 1023 the
+// nearest Q15 multiplier to 1 rounds exactly to x. Sign extension at
+// offset 6 affects only the bits above the low ten after scaling.
 pub(in super::super) fn unpack_t1(bytes: &[u8; 320], out: &mut Poly) {
     for (src, dst) in bytes
         .as_chunks::<20>()
@@ -40,8 +25,14 @@ pub(in super::super) fn unpack_t1(bytes: &[u8; 320], out: &mut Poly) {
         let first = i8x16_shuffle::<0, 1, 1, 2, 2, 3, 3, 4, 5, 6, 6, 7, 7, 8, 8, 9>(a, a);
         let last = i8x16_shuffle::<6, 7, 7, 8, 8, 9, 9, 10, 11, 12, 12, 13, 13, 14, 14, 15>(b, b);
         for (x, group) in [first, last].into_iter().zip(dst.as_chunks_mut::<8>().0) {
-            let x = align_fields::<false>(x);
-            let x = v128_and(x, u16x8_splat(0x03ff));
+            let x = v128_and(
+                x,
+                u16x8(
+                    0x03ff, 0x0ffc, 0x3ff0, 0xffc0, 0x03ff, 0x0ffc, 0x3ff0, 0xffc0,
+                ),
+            );
+            let scale = i16x8(32767, 8192, 2048, 512, 32767, 8192, 2048, 512);
+            let x = v128_and(i16x8_q15mulr_sat(x, scale), u16x8_splat(1023));
             let (lo, hi) = group.split_at_mut(4);
             store(
                 lo.try_into().unwrap(),
@@ -56,14 +47,16 @@ pub(in super::super) fn unpack_t1(bytes: &[u8; 320], out: &mut Poly) {
 }
 
 // Two overlapping loads stay inside each 18-byte group, including the
-// last one. Negative responses wrap in u32, so the smaller unsigned value
-// of x and x+q is their canonical residue.
+// last one. The signed transform accepts each checked response directly.
 pub(in super::super) fn decode_z(bytes: &[u8; 576], out: &mut Poly) -> bool {
     let decode = |raw| {
-        let packed = v128_and(align_fields::<true>(raw), u32x4_splat(0x3_ffff));
+        // Combine a low byte and the next two bytes, shifting lanes left
+        // by 6, 4, 2, 0 so every field starts at bit 6. Signed extension
+        // of the second word affects only bits above the 18-bit field.
+        let aligned = i32x4_dot_i16x8(raw, i16x8(64, 16384, 16, 4096, 4, 1024, 1, 256));
+        let packed = v128_and(u32x4_shr(aligned, 6), u32x4_splat(0x3_ffff));
         u32x4_sub(u32x4_splat(GAMMA1), packed)
     };
-    let residue = |x| u32x4_min(x, u32x4_add(x, u32x4_splat(Q)));
     for (src, dst) in bytes
         .as_chunks::<18>()
         .0
@@ -71,18 +64,29 @@ pub(in super::super) fn decode_z(bytes: &[u8; 576], out: &mut Poly) -> bool {
         .zip(out.as_chunks_mut::<8>().0)
     {
         let (a, b) = (read(src), read(&src[2..]));
-        let x = i8x16_shuffle::<0, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 9>(a, a);
-        let y = i8x16_shuffle::<7, 8, 9, 10, 9, 10, 11, 12, 11, 12, 13, 14, 13, 14, 15, 0>(b, b);
+        let x =
+            i8x16_shuffle::<0, 16, 1, 2, 2, 16, 3, 4, 4, 16, 5, 6, 6, 16, 7, 8>(a, u8x16_splat(0));
+        let y = i8x16_shuffle::<7, 16, 8, 9, 9, 16, 10, 11, 11, 16, 12, 13, 13, 16, 14, 15>(
+            b,
+            u8x16_splat(0),
+        );
         let (x, y) = (decode(x), decode(y));
         let norm = u32x4_max(i32x4_abs(x), i32x4_abs(y));
         if v128_any_true(u32x4_ge(norm, u32x4_splat(GAMMA1 - BETA))) {
             return false;
         }
         let (lo, hi) = dst.split_at_mut(4);
-        store(lo.try_into().unwrap(), residue(x));
-        store(hi.try_into().unwrap(), residue(y));
+        store(lo.try_into().unwrap(), x);
+        store(hi.try_into().unwrap(), y);
     }
     true
+}
+
+// Isolate the rare scalar path. Otherwise LLVM reuses individual words
+// from it instead of issuing three vector loads for the common path.
+#[inline(never)]
+fn compact(block: &[u8; 48], out: &mut Poly, len: usize) -> usize {
+    sample_coefficients(block, out, len)
 }
 
 // Read the first 256 triples in groups of 16. A group containing any
@@ -112,7 +116,7 @@ pub(in super::super) fn sample_prefix(bytes: &[u8; ENTRY_PREFIX], out: &mut Poly
         );
         let max = u32x4_max(u32x4_max(x, y), u32x4_max(z, w));
         if v128_any_true(u32x4_ge(max, u32x4_splat(Q))) {
-            len = sample_coefficients(block, out, len);
+            len = compact(block, out, len);
         } else {
             for (dst, v) in out[len..len + 16]
                 .as_chunks_mut::<4>()
@@ -132,20 +136,23 @@ pub(in super::super) fn sample_prefix(bytes: &[u8; ENTRY_PREFIX], out: &mut Poly
     }
 }
 
-// floor((x + gamma2 - 1) / (2*gamma2)) with 2*gamma2 = 2048*93.
-// For y <= 4138, y*5638/2^19 exceeds y/93 by strictly less than 1/93.
-// The floor is therefore exact. The only possible wrap is 44 -> 0.
+// For y = floor((x + gamma2 - 1)/2048), compute floor(y/93) with
+// a rounded Q15 product and six more shifts. K*93 = 2^21 - 2, so the
+// rounding bias 2^14 more than covers the shortfall for y <= 4138,
+// while adding less than 1/93. Map the only possible wrap (44) to 0.
 #[inline(always)]
-fn high_bits(x: v128) -> v128 {
+fn high_bits(a: v128, b: v128) -> v128 {
     const MAX_Y: u32 = (Q - 1 + GAMMA2 - 1) >> 11;
-    const RECIPROCAL: u32 = (1u32 << 19).div_ceil(93);
+    const K: u32 = (1u32 << 21) / 93;
     const {
-        assert!(2 * GAMMA2 == 2048 * 93);
-        assert!(MAX_Y * (RECIPROCAL * 93 - (1 << 19)) < 1 << 19);
+        assert!(2 * GAMMA2 == 2048 * 93 && MAX_Y < 1 << 15);
+        assert!(MAX_Y * ((1 << 21) - K * 93) <= 93 * (1 << 14));
+        assert!(93 * (1 << 14) < 1 << 21);
     }
-    let y = u32x4_shr(u32x4_add(x, u32x4_splat(GAMMA2 - 1)), 11);
-    let high = u32x4_shr(u32x4_mul(y, u32x4_splat(RECIPROCAL)), 19);
-    v128_and(high, u32x4_lt(high, u32x4_splat(44)))
+    let y = |x| u32x4_shr(u32x4_add(x, u32x4_splat(GAMMA2 - 1)), 11);
+    let scaled = i16x8_q15mulr_sat(u16x8_narrow_i32x4(y(a), y(b)), i16x8_splat(K as i16));
+    let high = u16x8_shr(scaled, 6);
+    v128_and(high, u16x8_lt(high, u16x8_splat(44)))
 }
 
 pub(in super::super) fn encode_high_bits(row: &mut Poly, indices: &[u8]) -> [u8; 192] {
@@ -166,7 +173,7 @@ pub(in super::super) fn encode_high_bits(row: &mut Poly, indices: &[u8]) -> [u8;
         // first into 12-bit pairs, then into four little-endian triples.
         let group = src.as_chunks::<4>().0;
         let pairs = |a, b| {
-            let values = i16x8_narrow_i32x4(high_bits(load(a)), high_bits(load(b)));
+            let values = high_bits(load(a), load(b));
             i32x4_dot_i16x8(values, i16x8(1, 64, 1, 64, 1, 64, 1, 64))
         };
         let values = i16x8_narrow_i32x4(pairs(&group[0], &group[1]), pairs(&group[2], &group[3]));

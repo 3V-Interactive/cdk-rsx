@@ -3,14 +3,23 @@ use super::*;
 
 #[test]
 fn shoup_bounds_and_residues() {
-    let inputs = [0, 17 * Q - 1, 256 * Q - 1, u32::MAX];
+    let q = i32::try_from(Q).unwrap();
     for w in ROOTS {
-        let mut products = [0; 4];
         let root = Twiddle::new(w, w, w, w);
-        store(&mut products, root.mul(load(&inputs)));
-        for (x, t) in inputs.into_iter().zip(products) {
-            assert!(t < 2 * Q);
-            assert_eq!(u64::from(t % Q), u64::from(x) * u64::from(w) % u64::from(Q));
+        for inputs in [
+            [i32::MIN + 1, -256 * q + 1, 256 * q - 1, i32::MAX],
+            [-13 * q + 1, -1, 0, 13 * q - 1],
+        ] {
+            let mut products = [0; 4];
+            store(&mut products, root.mul(load(&inputs.map(|x| x as u32))));
+            for (x, t) in inputs.into_iter().zip(products) {
+                let t = t as i32;
+                assert!(-q < 2 * t && 2 * t < 3 * q);
+                assert_eq!(
+                    i64::from(t).rem_euclid(i64::from(q)),
+                    (i64::from(x) * i64::from(w)).rem_euclid(i64::from(q))
+                );
+            }
         }
     }
 }
@@ -18,22 +27,29 @@ fn shoup_bounds_and_residues() {
 #[test]
 fn forward_and_inverse_match_scalar_independently() {
     fn check(input: Poly) {
-        let (mut expected, mut actual) = (input, input);
-        scalar::ntt(&mut expected);
-        ntt(&mut actual);
-        assert_eq!(actual, expected);
-        let mut lazy = input;
-        forward::<true>(&mut lazy);
-        for (x, y) in lazy.into_iter().zip(expected) {
-            assert!(x < 17 * Q);
-            assert_eq!(x % Q, y);
+        let mut forward_expected = input;
+        scalar::ntt(&mut forward_expected);
+        let mut inverse_expected = input;
+        scalar::inverse_product(&mut inverse_expected);
+        // Negative response and Montgomery representatives use the same
+        // u32 storage as canonical coefficients, interpreted as i32 lanes.
+        let negative = input.map(|x| if x == 0 { 0 } else { x.wrapping_sub(Q) });
+        for values in [input, negative] {
+            let mut actual = values;
+            ntt(&mut actual);
+            assert_eq!(actual, forward_expected);
+            let mut lazy = values;
+            forward::<true>(&mut lazy);
+            for (x, y) in lazy.into_iter().zip(forward_expected) {
+                assert!((x as i32).unsigned_abs() < 13 * Q);
+                assert_eq!((x as i32).rem_euclid(Q as i32) as u32, y);
+            }
+            let mut actual = values;
+            inverse_product(&mut actual);
+            assert_eq!(actual, inverse_expected);
         }
-
-        let (mut expected, mut actual) = (input, input);
-        scalar::inverse_product(&mut expected);
-        inverse_product(&mut actual);
-        assert_eq!(actual, expected);
     }
+    check([1; N]);
     check([0; N]);
     check([Q - 1; N]);
     check(core::array::from_fn(|i| [1, Q - 1, Q / 2, 0][i % 4]));
@@ -60,6 +76,13 @@ fn packed_coefficients_match_scalar_in_every_lane() {
         (seed >> 24) as u8
     };
     let (mut expected, mut actual) = ([0; N], [0; N]);
+    // Every ten-bit value in each of the four possible bit alignments.
+    for value in 0..1024_u64 {
+        let packed = (value | value << 10 | value << 20 | value << 30).to_le_bytes();
+        let bytes = core::array::from_fn(|i| packed[i % 5]);
+        unpack_t1(&bytes, &mut actual);
+        assert_eq!(actual, [(value as u32) << 13; N]);
+    }
     for trial in 0..64 {
         let bytes = match trial {
             0 => [0; 320],
@@ -96,7 +119,10 @@ fn packed_coefficients_match_scalar_in_every_lane() {
             let valid = scalar::decode_z(&bytes, &mut expected);
             assert_eq!(decode_z(&bytes, &mut actual), valid);
             if valid {
-                assert_eq!(actual, expected);
+                for (x, y) in actual.into_iter().zip(expected) {
+                    assert!((x as i32).unsigned_abs() < GAMMA1 - BETA);
+                    assert_eq!((x as i32).rem_euclid(Q as i32) as u32, y);
+                }
             }
         }
     }
@@ -128,39 +154,47 @@ fn prefix_rejections_preserve_order_and_refill_length() {
 fn prepared_row_matches_signed_equation() {
     let mut seed = 17u32;
     for trial in 0..32 {
-        let mut polynomial = |max_at: usize| {
+        let mut polynomial = |max: u32| {
             core::array::from_fn(|_| {
                 seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
-                if trial > 1 {
-                    seed % Q
-                } else if trial == max_at {
-                    Q - 1
-                } else {
-                    0
-                }
+                if trial < 2 { max - 1 } else { seed % max }
             })
         };
-        let row = core::array::from_fn(|_| polynomial(0));
-        let z = core::array::from_fn(|_| polynomial(0));
-        let (t1, c) = (polynomial(1), polynomial(1));
-        let mut actual = [Q; N];
-        row_product(&row, &t1, &z, &c, &mut actual, false);
-        // Keep the residues identical but exercise the worst possible
-        // positive and negative terms of the lazy accumulator.
-        let lift = |poly: Poly| poly.map(|x| x + 16 * Q);
-        let mut lazy = [Q; N];
-        row_product(&row, &t1, &z.map(lift), &lift(c), &mut lazy, true);
-        assert_eq!(lazy, actual);
-        for n in 0..N {
-            let mut sum = -i64::from(t1[n]) * i64::from(c[n]);
-            for k in 0..L {
-                sum += i64::from(row[k][n]) * i64::from(z[k][n]);
+        let row = core::array::from_fn(|_| polynomial(Q));
+        let t1 = polynomial(Q);
+        // Use opposite signs for the matrix and challenge terms to
+        // exercise both extremes of the signed five-product sum.
+        for bound in [Q, 13 * Q] {
+            let mut signed = |challenge: bool| {
+                let mut p: Poly = polynomial(bound);
+                for x in &mut p {
+                    let negative = if trial < 2 {
+                        (trial == 1) != challenge
+                    } else {
+                        bound != Q && *x & 1 != 0
+                    };
+                    if negative {
+                        *x = x.wrapping_neg();
+                    }
+                }
+                p
+            };
+            let z = core::array::from_fn(|_| signed(false));
+            let c = signed(true);
+            let mut actual = [Q; N];
+            row_product(&row, &t1, &z, &c, &mut actual);
+            for n in 0..N {
+                let mut sum = -i64::from(t1[n]) * i64::from(c[n] as i32);
+                for k in 0..L {
+                    sum += i64::from(row[k][n]) * i64::from(z[k][n] as i32);
+                }
+                let x = actual[n] as i32;
+                assert!(x.unsigned_abs() < Q);
+                assert_eq!(
+                    (i64::from(x) << 32).rem_euclid(i64::from(Q)),
+                    sum.rem_euclid(i64::from(Q))
+                );
             }
-            assert!(actual[n] < Q);
-            assert_eq!(
-                (i64::from(actual[n]) << 32) % i64::from(Q),
-                sum.rem_euclid(i64::from(Q))
-            );
         }
     }
 }
