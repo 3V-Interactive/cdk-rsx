@@ -78,7 +78,7 @@ def matched(directories):
 
 IDENTITY = (
     "scheme", "size", "policy", "rate", "groups", "seconds", "period_ms", "window_us",
-    "processes", "threads", "cpus", "budget_mib", "swap_max_bytes", "guest_sha256",
+    "processes", "threads", "cpus", "budget_mib", "swap_max_bytes", "guest_sha256", "bursts",
     "corpus_sha256", "corpus_records", "offset", "next_offset", "warmup",
 )
 OUTPUT = ("raw_sha256", "claims_sha256", "proof_sha256", "claim_bytes", "proof_bytes",
@@ -135,8 +135,17 @@ def check_rate(r, worker, proofs):
             and cpus == sorted(set(cpus)), "invalid CPU placement")
     require(unsigned(r["offset"]) and len(warm) == r["warmup"] and (not warm or len(warm) >= p),
             "invalid offset or warmup")
-    plan, window = pool_rate.schedule(r["size"], r["rate"], p, r["groups"], r["seconds"])
+    bursts = r.get("bursts", 1)
+    plan, window = pool_rate.schedule(r["size"], r["rate"], p, r["groups"], r["seconds"], bursts)
     require(window == r["window_us"] and len(plan) == len(rows), "wrong schedule length")
+    if bursts > 1:
+        width = len(plan) // bursts
+        require(len(r["burst_samples"]) == bursts, "missing burst observations")
+        for i, sample in enumerate(r["burst_samples"], 1):
+            require(sample["delivered_us"] == rows[i * width - 1]["delivered_us"]
+                    and unsigned(sample["outstanding"]) and sample["outstanding"] <= len(rows) - i * width
+                    and unsigned(sample["rss_kib"]) and unsigned(sample["charged_bytes"]),
+                    "invalid burst boundary")
     offset, seen = r["offset"], set()
     for i, row in enumerate(warm):
         n = plan[0][1]
@@ -201,6 +210,7 @@ def paired(arms, disjoint=False):
         for name, path in sorted(files.items()):
             try:
                 r = json.loads(path.read_text())
+                r.setdefault("bursts", 1)
                 seen = check_rate(r, worker, proofs)
                 if guest is None:
                     guest = r["guest_sha256"]
@@ -252,7 +262,13 @@ def summary(directory, report):
                       "worker_cpu_ms_per_sig", "arrived_in_window", "scheduled_in_window",
                       "formed_in_window", "delivered_sig_in_window"):
             result[field] = report[field]
+        samples = report.get("burst_samples", [])
+        clear = [sample for sample in samples if sample["outstanding"] == 0]
         result.update(
+            bursts=report.get("bursts", 1) if report["size"] == "burst" else 0,
+            clear_burst_boundaries=len(clear),
+            burst_rss_change_mib=((clear[-1]["rss_kib"] - clear[0]["rss_kib"]) / 1024
+                                  if len(clear) >= 2 else ""),
             offered_sig_s=report["rate"], signatures=total, warmup_ms=report["warmup_us"] / 1000,
             window_ms=window / 1000, cutoff_sig_s=report["delivered_sig_in_window"] * 1e6 / window,
             proof_bytes=sum(row["proof_bytes"] for row in rows),

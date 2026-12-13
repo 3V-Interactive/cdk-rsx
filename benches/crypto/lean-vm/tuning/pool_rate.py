@@ -6,14 +6,16 @@ import os
 from statistics import mean
 
 
-def schedule(size, rate, processes, groups, seconds):
+def schedule(size, rate, processes, groups, seconds, bursts=1):
     """Integer microseconds from the first signature, without accumulated rounding."""
     if not 1 <= rate <= 1_000_000 or (seconds is None) == (groups is None):
         raise ValueError("use a positive rate up to 1M/s and either --groups or --seconds")
+    if bursts < 1 or (bursts != 1 and size != "burst"):
+        raise ValueError("use a positive --bursts count with --size burst")
     if size == "burst":
         if groups is None or groups <= 0:
             raise ValueError("burst requires --groups per small segment")
-        sizes = [32] * groups + [500] * processes + [32] * groups
+        sizes = ([32] * groups + [500] * processes + [32] * groups) * bursts
     else:
         n = int(size)
         if not 1 <= n <= 500:

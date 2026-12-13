@@ -163,7 +163,7 @@ def warmup(workers, arrivals, report, executor):
     report["warmup_us"] = now() - start_us
 
 
-def drive(workers, plan, batches, report, executor):
+def drive(workers, plan, batches, report, executor, group=None):
     # No producer backpressure. A bounded list represents all offers, even
     # when no process is free. Only real, independently checked replies can
     # enter the ordered sink, which consumes and hashes the complete bytes.
@@ -173,6 +173,7 @@ def drive(workers, plan, batches, report, executor):
     rows = report["rows"]
     metered = isinstance(batches, pool_rate.Arrivals)
     deadline = 600_000_000 + (max(report["window_us"], plan[-1][0]) if metered else 0)
+    burst_width = len(plan) // report["bursts"] if report.get("bursts", 1) > 1 else 0
     epoch = now()
     sample_at = epoch
     while len(rows) < len(plan):
@@ -235,6 +236,14 @@ def drive(workers, plan, batches, report, executor):
             rows.append(dict(index=index, size=size, slot=slot, arrival_us=arrival,
                              queue_us=begin - arrival, service_us=end - begin, hold_us=delivery - end,
                              delivered_us=delivery, latency_us=delivery - arrival, **phases, **hashes))
+            if burst_width and len(rows) % burst_width == 0:
+                # A continuous schedule can put the next pulse in service before
+                # this one drains. Only a clear boundary is an idle observation.
+                rss = stats(workers)[0]
+                report["peak_rss_kib"] = max(report["peak_rss_kib"], rss)
+                report["burst_samples"].append(dict(delivered_us=delivery, rss_kib=rss,
+                                                    charged_bytes=int((group / "memory.current").read_text()),
+                                                    outstanding=dispatch - len(rows)))
 
 
 def run(args, groups, plan, batches, report, group):
@@ -255,7 +264,7 @@ def run(args, groups, plan, batches, report, group):
                 report.update(warmup_rss_kib=rss, warmup_cpu_s=cpu - report["setup_cpu_s"],
                               peak_rss_kib=max(rss, report["peak_rss_kib"]))
                 cpu_before = group_cpu(group)
-            drive(workers, plan, batches, report, executor)
+            drive(workers, plan, batches, report, executor, group)
             if args.rate is not None:
                 report["group_cpu_s"] = (group_cpu(group) - cpu_before) / 1e6
                 report["drain_bytes"] = int((group / "memory.current").read_text())
@@ -298,6 +307,7 @@ def main():
     duration = parser.add_mutually_exclusive_group()
     duration.add_argument("--seconds", type=int, help="fixed cutoff, finish the last group in full")
     duration.add_argument("--groups", type=int, help="total jobs, or jobs per small segment for burst")
+    parser.add_argument("--bursts", type=int, help="repeat the complete burst sequence on the same workers")
     parser.add_argument("--processes", type=int)
     parser.add_argument("--threads", type=int, help="physical cores per process")
     parser.add_argument("--warmup", type=int, help="total pre-trial groups, default one per process")
@@ -315,7 +325,7 @@ def main():
             if (args.size not in ("32", "100", "burst") or not args.jobs or not 1 <= args.jobs <= 128
                     or not 1 <= args.period_ms <= 2000 or args.offset
                     or any(v is not None for v in (args.groups, args.seconds, args.processes,
-                                                   args.threads, args.warmup))):
+                                                   args.threads, args.warmup, args.bursts))):
                 parser.error("legacy mode needs size 32, 100 or burst, 1–128 jobs and a 1–2000 ms period")
             groups = placement()
             plan, window = schedule(args.size, args.jobs, len(groups), args.period_ms)
@@ -329,7 +339,10 @@ def main():
             warm = args.processes if args.warmup is None else args.warmup
             if warm != 0 and warm < args.processes:
                 parser.error("warm all processes or explicitly set --warmup 0")
-            plan, window = pool_rate.schedule(args.size, args.rate, args.processes, args.groups, args.seconds)
+            bursts = 1 if args.bursts is None else args.bursts
+            plan, window = pool_rate.schedule(args.size, args.rate, args.processes, args.groups, args.seconds, bursts)
+            if bursts > 1:
+                report.update(bursts=bursts, burst_samples=[])
             report.update(rate=args.rate, processes=args.processes, threads=args.threads, groups=args.groups,
                           seconds=args.seconds, warmup=warm, offset=args.offset, swap_max_bytes=0)
             source = stack.enter_context(args.corpus.open("rb"))

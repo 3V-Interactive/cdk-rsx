@@ -1,15 +1,17 @@
 """Small deterministic tests for scheduling, ordered delivery and trial checks."""
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, redirect_stdout
 from copy import deepcopy
+import io
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory, TemporaryFile
 from threading import Event
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from compare_pool import IDENTITY, OUTPUT, check, paired, quantile
+from compare_pool import IDENTITY, OUTPUT, check, check_rate, paired, quantile, summary
 import pool
 import pool_rate
 
@@ -86,6 +88,44 @@ class RateTests(unittest.TestCase):
         self.assertEqual([n for _, n in plan], [32, 32, 500, 500, 500, 32, 32])
         self.assertEqual(plan[3][0], (64 + 1000 - 1) * 1_000_000 // 875)
         self.assertEqual(window, (1628 * 1_000_000 + 874) // 875)
+
+    def test_two_bursts_on_one_live_worker(self):
+        def execute(worker, scheme, records, epoch):
+            n = len(records) // 1966
+            begin = pool.now() - epoch
+            phases = dict(source_us=0, prove_us=0, upstream_verify_us=0, verify_us=0,
+                          claim_bytes=17 + 72 * n, proof_bytes=512, cycles=10, memory=10, heights=[1] * 6)
+            reply = bytes(phases["claim_bytes"]), bytes(512)
+            return begin, pool.now() - epoch, phases, reply
+
+        with TemporaryDirectory() as tmp, ExitStack() as stack:
+            group = Path(tmp)
+            for key, value in (("memory.current", "100"), ("memory.peak", "200"), ("cpu.stat", "usage_usec 10")):
+                (group / key).write_text(value)
+            corpus = group / "signed"
+            with corpus.open("wb") as out:
+                for i in range(1128):
+                    out.write(i.to_bytes(4, "little") + bytes(1962))
+            worker = Mock(stdin=io.BytesIO(), stdout=io.BytesIO(), stderr=io.BytesIO())
+            worker.wait.return_value = worker.poll.return_value = 0
+            argv = ["pool.py", __file__, __file__, str(corpus), "--size", "burst", "--groups", "1",
+                    "--bursts", "2", "--processes", "1", "--threads", "1", "--rate", "50000",
+                    "--warmup", "0", "--budget-mib", "10240", "--policy", "compact"]
+            stack.enter_context(patch.object(pool.sys, "argv", argv))
+            for name, result in (("placement", [[0]]), ("memory_group", group), ("ready", {}),
+                                 ("stats", (20, 1, 0)), ("start", worker)):
+                stack.enter_context(patch.object(pool, name, return_value=result))
+            stack.enter_context(patch.object(pool, "execute", execute))
+            with redirect_stdout(io.StringIO()) as out:
+                pool.main()
+            pool.start.assert_called_once()
+            r = json.loads(out.getvalue())
+        check_rate(r, r["worker_sha256"], {})
+        self.assertEqual([row["size"] for row in r["rows"]], [32, 500, 32] * 2)
+        self.assertEqual(summary("test", r)["burst_rss_change_mib"], 0)
+        r["burst_samples"].pop()
+        with self.assertRaises(ValueError):
+            check_rate(r, r["worker_sha256"], {})
 
     def test_core_partition_and_limits(self):
         with patch.object(pool.os, "sched_getaffinity", return_value=set(range(12))), \
@@ -231,7 +271,7 @@ class PairTests(unittest.TestCase):
 
     def test_every_identity_and_accounting_field(self):
         changes = dict(scheme="sphincs", size="3", policy="default", rate=12, groups=2, seconds=1,
-                       period_ms=200, window_us=400_000, processes=2, threads=3, cpus=[[2, 3]],
+                       period_ms=200, window_us=400_000, processes=2, threads=3, cpus=[[2, 3]], bursts=2,
                        budget_mib=20480, swap_max_bytes=100, guest_sha256="1" * 64,
                        corpus_sha256="2" * 64, corpus_records=101, offset=1, next_offset=14, warmup=0)
         self.assertEqual(set(changes), set(IDENTITY))
