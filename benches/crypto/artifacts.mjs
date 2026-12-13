@@ -45,7 +45,7 @@ export async function loadPqArtifact(path, bits) {
   });
 }
 
-async function loadVerified(path, bits, validate) {
+export async function loadVerified(path, bits, validate) {
   path = resolve(path);
   if ((await stat(path)).isDirectory()) {
     const names = (await readdir(path)).filter(name => name.endsWith('.manifest.json'));
