@@ -183,7 +183,7 @@ pub fn cases() -> Vec<Case> {
     vec![
         Case {
             id: "xwing.keygen",
-            description: "Expand seeds, export keys and erase secret state",
+            description: "Expand seeds, export public keys and drop secret keys",
             prepare: |p| prepare(p, Mode::Keygen),
         },
         Case {
@@ -208,7 +208,7 @@ pub fn cases() -> Vec<Case> {
         },
         Case {
             id: "xwing.decapsulate.prepared",
-            description: "One recipient, expand seed and matrix once in the call",
+            description: "One recipient, expand seed then cache the decapsulation matrix",
             prepare: |p| prepare(p, Mode::Prepared),
         },
     ]

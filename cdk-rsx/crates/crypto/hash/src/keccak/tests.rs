@@ -59,7 +59,7 @@ fn inputs(n: usize) -> [Vec<u8>; 2] {
 #[test]
 fn keccak_candidates_preserve_domain_lanes_and_stream_continuation() {
     for size in [
-        0, 1, 7, 8, 9, 32, 36, 64, 72, 135, 136, 137, 271, 272, 273, 4096,
+        0, 1, 7, 8, 9, 32, 36, 58, 64, 72, 76, 80, 135, 136, 137, 271, 272, 273, 4096,
     ] {
         let [a, b] = inputs(size);
         let expected = [keccak256(&a), keccak256(&b)];
@@ -134,8 +134,11 @@ macro_rules! shake_tests {
                 9,
                 32,
                 34,
+                58,
                 64,
                 66,
+                76,
+                80,
                 R - 1,
                 R,
                 R + 1,
@@ -146,7 +149,7 @@ macro_rules! shake_tests {
             ] {
                 let [a, b] = inputs(n);
                 let expected = [&a, &b].map(|input| {
-                    let mut out = vec![0; 3 * R + 7];
+                    let mut out = vec![0; 5 * R + 7];
                     baseline::$single(input, &mut out);
                     out
                 });
@@ -156,6 +159,7 @@ macro_rules! shake_tests {
                     (8, 8),
                     (R - 1, R + 1),
                     (R, R),
+                    (13, 2 * R),
                     (R + 1, R - 1),
                     (4096, 4096),
                 ] {
@@ -170,7 +174,7 @@ macro_rules! shake_tests {
                     assert_eq!(two.update([b"", b"x"]), Err(UnequalLengths));
                     let mut one = one.finalize();
                     let mut two = two.finalize();
-                    let mut single = vec![0; 3 * R + 7];
+                    let mut single = vec![0; 5 * R + 7];
                     let [mut left, mut right] = [(); 2].map(|_| vec![0x5a; single.len() + 2]);
                     for ((x, y), z) in left[1..single.len() + 1]
                         .chunks_mut(out_chunk)
@@ -247,12 +251,18 @@ fn fixed<const N: usize, const M: usize>() {
 fn fixed_one_block_and_general_fallback() {
     fixed::<0, 0>();
     fixed::<0, 32>();
+    fixed::<7, 16>();
     fixed::<32, 64>();
     fixed::<34, 840>();
     fixed::<36, 16>();
+    fixed::<58, 32>();
     fixed::<64, 16>();
     fixed::<66, 64>();
     fixed::<72, 32>();
+    fixed::<76, 32>();
+    fixed::<79, 32>();
+    fixed::<80, 16>();
+    fixed::<81, 16>();
     fixed::<135, 136>();
     fixed::<136, 137>();
     fixed::<137, 1>();
@@ -260,4 +270,46 @@ fn fixed_one_block_and_general_fallback() {
     fixed::<168, 169>();
     fixed::<169, 512>();
     fixed::<273, 409>();
+}
+
+// Exercise the SIMD schedule even on hosts where Pair emulates two words.
+// Construct the padded lanes independently of the fixed-array packer.
+#[test]
+fn short_prefix_schedule_matches_both_domains() {
+    use super::permutation::{Word, permute_prefix};
+
+    for n in 0..=80 {
+        let messages = inputs(n);
+        for suffix in [ETHEREUM, SHAKE] {
+            let padded = messages.each_ref().map(|message| {
+                let mut bytes = [0; 88];
+                bytes[..n].copy_from_slice(message);
+                bytes[n] = suffix;
+                bytes
+            });
+            let mut prefix = core::array::from_fn(|i| {
+                Pair::pack(
+                    padded
+                        .each_ref()
+                        .map(|s| u64::from_le_bytes(s.as_chunks::<8>().0[i])),
+                )
+            });
+            permute_prefix(&mut prefix);
+            for (lane, message) in messages.iter().enumerate() {
+                let mut expected = [0; 32];
+                if suffix == ETHEREUM {
+                    expected = baseline::keccak256(message);
+                } else {
+                    baseline::shake256(message, &mut expected);
+                }
+                for (word, bytes) in prefix.iter().zip(expected.as_chunks::<8>().0) {
+                    assert_eq!(
+                        &word.unpack()[lane].to_le_bytes(),
+                        bytes,
+                        "n={n}, lane={lane}"
+                    );
+                }
+            }
+        }
+    }
 }

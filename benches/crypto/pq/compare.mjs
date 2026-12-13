@@ -6,20 +6,25 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {digest, schemes, validateCorpus, width} from './corpus.mjs';
 
-const lean = schemes.get('lean-sphincs');
 const load = async (dir, path) => JSON.parse(await readFile(join(dir, path), 'utf8'));
 const rows = async dir => (await readFile(join(dir, 'rows.jsonl'), 'utf8')).trimEnd().split('\n').map(JSON.parse);
 
-export function matchInput(bytes, input, population) {
+export function matchInput(bytes, input, population, name = 'lean-sphincs') {
+  assert.ok(['lean-sphincs', 'lean-xmss'].includes(name));
+  const lean = schemes.get(name);
   const {n, rawSha256, rawBytes, claimBytes, claims} = input;
   assert.equal(bytes.length, n * width(lean));
   assert.equal(bytes.length, rawBytes);
   assert.equal(digest(bytes), rawSha256, 'direct and aggregate records differ');
   assert.equal(validateCorpus(lean, bytes, population).claims, n);
   const pairs = Array.from({length: n}, (_, i) => bytes.subarray(i * width(lean), i * width(lean) + 72));
-  const header = Buffer.alloc(16);
-  header.writeBigUInt64LE(BigInt(n), 8);
-  const expected = Buffer.concat([header, ...pairs.sort(Buffer.compare), Buffer.alloc(1)]);
+  // Protocol 7 encodes two vectors (XMSS first), followed by an absent DA flag.
+  const count = Buffer.alloc(8);
+  count.writeBigUInt64LE(BigInt(n));
+  const keys = [count, ...pairs.sort(Buffer.compare)];
+  const empty = Buffer.alloc(8);
+  const lists = name === 'lean-xmss' ? [...keys, empty] : [empty, ...keys];
+  const expected = Buffer.concat([...lists, Buffer.alloc(1)]);
   assert.equal(expected.length, claimBytes);
   assert.equal(digest(expected), claims, 'claim set differs');
 }
@@ -34,20 +39,23 @@ function cost(row, aggregate) {
     heapDirty: Number(heapDirty), pageInstructions: Number(row.pageInstructions), hostMillis: row.hostMillis};
 }
 
-export async function compare(direct, population, backend, dirs) {
+export async function compare(direct, population, backend, dirs, name = 'lean-sphincs') {
+  assert.ok(['lean-sphincs', 'lean-xmss'].includes(name));
+  const lean = schemes.get(name);
   assert.ok(['distinct', 'one-key', 'mixed'].includes(population) && lean.backends.includes(backend));
   const artifact = await load(direct, 'artifact.json');
   const results = await load(direct, 'results.json');
   assert.equal(results.status, 'PASS');
   const directRows = await rows(direct);
   assert.equal(results.count, directRows.length);
-  const selected = directRows.filter(r => r.name === 'lean-sphincs' && r.pattern === 'valid' &&
+  const selected = directRows.filter(r => r.name === name && r.pattern === 'valid' &&
     r.population === population && r.backend === backend && r.sample === 0 && !r.diagnostic);
   assert.ok(selected.length > 0 && dirs.length > 0);
   const proofs = new Map();
   let program, setup, guest;
   for (const dir of dirs) {
-    const {inputs, artifact: proofArtifact, target, guest: guestHash} = await load(dir, 'inputs.json');
+    const {inputs, artifact: proofArtifact, target, guest: guestHash, options} = await load(dir, 'inputs.json');
+    assert.equal(options?.scheme ?? 'sphincs', name === 'lean-xmss' ? 'xmss' : 'sphincs');
     assert.equal(target, artifact.canonicalBuild.target);
     program ??= proofArtifact.wasmSha256;
     guest ??= guestHash;
@@ -77,7 +85,7 @@ export async function compare(direct, population, backend, dirs) {
     assert.ok(proofs.has(n), 'missing proof for N=' + n);
     const {row: other, input} = proofs.get(n);
     assert.equal(row.recordsSha256, input.rawSha256);
-    matchInput(await readFile(join(direct, row.file)), input, population);
+    matchInput(await readFile(join(direct, row.file)), input, population, name);
     pairs.push({n, keys: row.keys, records: input.rawSha256, proofBytes: input.proofBytes,
       claimBytes: input.claimBytes, direct: cost(row, false), aggregate: cost(other, true)});
     proofs.delete(n);
@@ -86,11 +94,13 @@ export async function compare(direct, population, backend, dirs) {
   for (const field of ['instructions', 'requestBytes', 'heapDirty']) {
     firstSaving[field] = pairs.find(p => p.aggregate[field] < p.direct[field])?.n ?? null;
   }
-  return {population, backend, directModule: artifact.wasmSha256, proofModule: program, guest,
+  return {name, population, backend, directModule: artifact.wasmSha256, proofModule: program, guest,
     setup, firstSaving, pairs, unmatchedProofCounts: [...proofs.keys()]};
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  const [direct, population, backend, ...dirs] = process.argv.slice(2);
-  console.log(JSON.stringify(await compare(direct, population, backend, dirs), null, 2));
+  const xmss = process.argv[2] === '--xmss';
+  const [direct, population, backend, ...dirs] = process.argv.slice(xmss ? 3 : 2);
+  console.log(JSON.stringify(await compare(direct, population, backend, dirs,
+    xmss ? 'lean-xmss' : 'lean-sphincs'), null, 2));
 }

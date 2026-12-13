@@ -1,6 +1,6 @@
 //! Byte-aligned sponge. The private callers supply one or two equal-length
 //! streams. Positions, indexing and rotation counts depend only on public data.
-use super::permutation::{Word, permute};
+use super::permutation::{Word, permute, permute_prefix};
 use zeroize::Zeroize;
 
 #[derive(Clone)]
@@ -70,6 +70,16 @@ impl<W: Word<L>, const L: usize, const RATE: usize> Sponge<W, L, RATE> {
                 permute(&mut self.state);
                 self.pos = 0;
             }
+            if W::SIMD && self.pos == 0 && outputs[0].len() - i >= RATE {
+                self.write_block(
+                    outputs
+                        .each_mut()
+                        .map(|s| (&mut s[i..i + RATE]).try_into().unwrap()),
+                );
+                self.pos = RATE;
+                i += RATE;
+                continue;
+            }
             let words = self.state[self.pos / 8].unpack();
             if self.pos.is_multiple_of(8) && outputs[0].len() - i >= 8 {
                 for (out, word) in outputs.iter_mut().zip(words) {
@@ -87,6 +97,38 @@ impl<W: Word<L>, const L: usize, const RATE: usize> Sponge<W, L, RATE> {
         }
     }
 
+    // Use one fixed-offset store sequence per rate across all input lengths.
+    #[inline(never)]
+    fn write_block(&self, outputs: [&mut [u8; RATE]; L]) {
+        Self::write_words(&self.state[..RATE / 8], outputs);
+    }
+
+    // Pack the final partial word and suffix together. Even when N is a
+    // multiple of eight there is a separate slot for the suffix.
+    #[inline(always)]
+    fn pack_padded<const N: usize>(words: &mut [W], inputs: [&[u8; N]; L], suffix: u8) {
+        for i in 0..N / 8 {
+            words[i] = W::pack(
+                inputs.map(|s| u64::from_le_bytes(s[8 * i..8 * i + 8].try_into().unwrap())),
+            );
+        }
+        words[N / 8] = W::pack(inputs.map(|s| {
+            let mut tail = [0; 8];
+            tail[..N % 8].copy_from_slice(&s[N / 8 * 8..]);
+            tail[N % 8] = suffix;
+            u64::from_le_bytes(tail)
+        }));
+    }
+
+    #[inline(always)]
+    fn write_words<const M: usize>(words: &[W], mut outputs: [&mut [u8; M]; L]) {
+        for (i, word) in words.iter().enumerate() {
+            for (out, x) in outputs.iter_mut().zip(word.unpack()) {
+                out[8 * i..8 * i + 8].copy_from_slice(&x.to_le_bytes());
+            }
+        }
+    }
+
     // One-block inputs have known lane indices, padding and no previous state.
     // Keep the generic path available for any larger fixed array too.
     #[inline]
@@ -95,28 +137,28 @@ impl<W: Word<L>, const L: usize, const RATE: usize> Sponge<W, L, RATE> {
         outputs: &mut [[u8; M]; L],
         suffix: u8,
     ) {
+        // SLH-DSA and leanSPHINCS only need the first two or four words.
+        // Leave the remaining rate and capacity implicit until permutation.
+        if W::SIMD && RATE == 136 && N <= 80 && (M == 16 || M == 32) {
+            let mut prefix = [W::default(); 11];
+            Self::pack_padded(&mut prefix, inputs, suffix);
+            permute_prefix(&mut prefix);
+            Self::write_words(&prefix[..M / 8], outputs.each_mut());
+            prefix.zeroize();
+            return;
+        }
         let mut sponge = Self::default();
         if N < RATE {
-            for i in 0..N / 8 {
-                sponge.state[i] = W::pack(
-                    inputs.map(|s| u64::from_le_bytes(s[8 * i..8 * i + 8].try_into().unwrap())),
-                );
-            }
-            for i in N / 8 * 8..N {
-                let word = W::pack(inputs.map(|s| (s[i] as u64) << (8 * (i % 8))));
-                sponge.state[N / 8] = sponge.state[N / 8] ^ word;
-            }
-            sponge.pos = N;
+            Self::pack_padded(&mut sponge.state, inputs, suffix);
+            let last = &mut sponge.state[RATE / 8 - 1];
+            *last = *last ^ W::pack([1 << 63; L]);
+            permute(&mut sponge.state);
         } else {
             sponge.absorb(inputs.map(|s| s.as_slice()));
+            sponge.finalize(suffix);
         }
-        sponge.finalize(suffix);
         if M <= RATE && M.is_multiple_of(8) {
-            for i in 0..M / 8 {
-                for (out, word) in outputs.iter_mut().zip(sponge.state[i].unpack()) {
-                    out[8 * i..8 * i + 8].copy_from_slice(&word.to_le_bytes());
-                }
-            }
+            Self::write_words(&sponge.state[..M / 8], outputs.each_mut());
         } else {
             sponge.squeeze(outputs.each_mut().map(|s| s.as_mut_slice()));
         }
