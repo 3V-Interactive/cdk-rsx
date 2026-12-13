@@ -21,14 +21,14 @@ are comparison paths with specialized single-block Keccak padding for
 `verify_bytes_paired` and `VerifyScratch::verify_paired` check one signature
 at a time. They pair the 16 independent FORS openings and use two Keccak
 lanes for WOTS+C. A valid digit sum leaves exactly 200 hash steps per layer.
-The verifier lists each chain ID once per remaining step, then pairs IDs
-100 positions apart. Each run of equal IDs has length at most 15, so the two
-lanes always advance different chains. Each chain keeps its own current
-step and node, even when it crosses the midpoint.
+Two cursors pair positions 100 steps apart, advancing both chains until
+one reaches the end of its run. A run has length at most 15, so the lanes
+always advance different chains. When a chain crosses the midpoint, the
+second lane starts it and the first lane later completes it.
 
 The paired path reuses the same 648-byte scratch. Its additional local
-storage includes a 200-byte public schedule and two hash inputs of 58 or
-76 bytes, plus hash state and compiler temporaries. Enable the `wasm-simd`
+storage includes 36 step counters and two hash inputs of 58 or 76 bytes,
+plus hash state, output and compiler temporaries. Enable the `wasm-simd`
 feature and target `+simd128` to use Wasm SIMD128. Native builds emulate
 the two lanes. The scalar entry points keep their original backends.
 
@@ -91,6 +91,6 @@ retained by the caller.
 Signing has variable-time searches, including the search from the PRF-derived
 randomizer. Rejected-candidate counts may leak via timing. The fixed block
 operations use RustCrypto Keccak-f or the SDK paired permutation and have
-no secret-indexed lookups. This
-implementation has not undergone independent side-channel review and must
+no secret-indexed lookups. This implementation has not undergone
+independent side-channel review and must
 remain experimental.

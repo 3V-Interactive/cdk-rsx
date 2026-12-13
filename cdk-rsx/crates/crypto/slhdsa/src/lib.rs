@@ -230,29 +230,43 @@ fn wots<const PAIRED: bool>(hash: Prefix, msg: &Node, sig: &[Node]) -> Node {
         // at least 45 hashes. No chain occupies more than 15 contiguous slots.
         // Entries half a schedule apart therefore always name different chains.
         // Each chain advances its own step counter, even across the midpoint.
-        let mut schedule = [0u8; 15 * WOTS_LEN];
-        let mut len = 0;
-        for (i, &start) in steps.iter().enumerate() {
-            let end = len + usize::from(15 - start);
-            schedule[len..end].fill(i as u8);
-            len = end;
+        let total: usize = steps.iter().map(|&s| usize::from(15 - s)).sum();
+        let mut skip = total.div_ceil(2);
+        let mut a = 0;
+        for b in 0..WOTS_LEN {
+            // Reserve the first half for lane a. If b straddles the split,
+            // it starts at the original step and leaves that many steps for a.
+            let reserved = skip.min(usize::from(15 - steps[b]));
+            skip -= reserved;
+            let end = 15 - reserved as u8;
+            while steps[b] < end {
+                while steps[a] == 15 {
+                    a += 1;
+                }
+                debug_assert!(a < b);
+                let rounds = (15 - steps[a]).min(end - steps[b]);
+                let mut blocks = [a, b].map(|i| hash.block(i as u32, 0, &nodes[i]));
+                for j in 0..rounds {
+                    // Only the low byte of each big-endian step word changes.
+                    blocks[0][47] = steps[a] + j;
+                    blocks[1][47] = steps[b] + j;
+                    let mut output = [[0; N]; 2];
+                    shake256x2_fixed(blocks.each_ref(), &mut output);
+                    blocks[0][48..].copy_from_slice(&output[0]);
+                    blocks[1][48..].copy_from_slice(&output[1]);
+                }
+                nodes[a].copy_from_slice(&blocks[0][48..]);
+                nodes[b].copy_from_slice(&blocks[1][48..]);
+                steps[a] += rounds;
+                steps[b] += rounds;
+            }
         }
-        let (left, right) = schedule[..len].split_at(len / 2);
-        for (&a, &b) in left.iter().zip(right) {
-            let ids = [usize::from(a), usize::from(b)];
-            let blocks = ids.map(|i| {
-                let step = steps[i];
-                steps[i] += 1;
-                hash.block(i as u32, u32::from(step), &nodes[i])
-            });
-            let mut output = [[0; N]; 2];
-            shake256x2_fixed(blocks.each_ref(), &mut output);
-            [nodes[ids[0]], nodes[ids[1]]] = output;
-        }
-        if len % 2 == 1 {
-            let i = usize::from(schedule[len - 1]);
-            debug_assert_eq!(steps[i], 14);
-            shake256_fixed(&hash.block(i as u32, 14, &nodes[i]), &mut nodes[i]);
+        if total % 2 == 1 {
+            while steps[a] == 15 {
+                a += 1;
+            }
+            debug_assert_eq!(steps[a], 14);
+            shake256_fixed(&hash.block(a as u32, 14, &nodes[a]), &mut nodes[a]);
         }
     } else {
         for (i, node) in nodes.iter_mut().enumerate() {
@@ -280,12 +294,17 @@ mod tests {
                 let left = checksum.saturating_sub(i * 15).min(15) as u8;
                 msg[i / 2] |= (15 - left) << (4 - (i % 2) * 4);
             }
-            let prefix = || Prefix::new(&seed, 2, 0x12131415, WOTS_HASH, 42);
-            assert_eq!(
-                wots::<true>(prefix(), &msg, &sig),
-                wots::<false>(prefix(), &msg, &sig),
-                "checksum {checksum}"
-            );
+            // Also interleave zero-step runs and unfinished chains. Multiplying
+            // by 7 permutes the 16 bytes without changing the checksum.
+            let scattered = core::array::from_fn(|i| msg[(7 * i + checksum) % N]);
+            for input in [msg, scattered] {
+                let prefix = || Prefix::new(&seed, 2, 0x12131415, WOTS_HASH, 42);
+                assert_eq!(
+                    wots::<true>(prefix(), &input, &sig),
+                    wots::<false>(prefix(), &input, &sig),
+                    "checksum {checksum}"
+                );
+            }
         }
     }
 }

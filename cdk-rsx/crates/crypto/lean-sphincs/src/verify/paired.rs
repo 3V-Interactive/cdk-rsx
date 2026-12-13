@@ -51,30 +51,39 @@ pub(super) fn chains(seed: &Node, key: Key, mut digits: [u8; CHAINS], nodes: &mu
     // The checked digit sum fixes the total at 200 steps. Each chain occupies
     // at most 15 consecutive slots, so slots 100 apart are always independent.
     const STEPS: usize = 15 * CHAINS - TARGET_SUM as usize;
-    const { assert!(STEPS.is_multiple_of(2) && STEPS / 2 >= 15 && CHAINS <= 256) };
-    let mut schedule = [0u8; STEPS];
-    let mut next = 0;
-    for (i, &start) in digits.iter().enumerate() {
-        let end = next + usize::from(15 - start);
-        schedule[next..end].fill(i as u8);
-        next = end;
+    const { assert!(STEPS.is_multiple_of(2) && STEPS / 2 >= 15) };
+    // Visit runs of adjacent steps without expanding their chain IDs. The
+    // second lane starts at the midpoint. For a chain crossing it, b runs
+    // first from the original step, leaving its reserved suffix for a.
+    let mut skip = STEPS / 2;
+    let mut a = 0;
+    for b in 0..CHAINS {
+        let reserved = skip.min(usize::from(15 - digits[b]));
+        skip -= reserved;
+        let end = 15 - reserved as u8;
+        while digits[b] < end {
+            while digits[a] == 15 {
+                a += 1;
+            }
+            debug_assert!(a < b);
+            let rounds = (15 - digits[a]).min(end - digits[b]);
+            let mut blocks =
+                [a, b].map(|i| input::<58>(seed, key.address(CHAIN, i as u32, 0), &nodes[i]));
+            for j in 0..rounds {
+                // Only the low byte of each big-endian step word changes.
+                blocks[0][39] = digits[a] + j;
+                blocks[1][39] = digits[b] + j;
+                let [x, y] = keccak256x2_fixed(blocks.each_ref());
+                blocks[0][40..].copy_from_slice(&x[..N]);
+                blocks[1][40..].copy_from_slice(&y[..N]);
+            }
+            nodes[a].copy_from_slice(&blocks[0][40..]);
+            nodes[b].copy_from_slice(&blocks[1][40..]);
+            digits[a] += rounds;
+            digits[b] += rounds;
+        }
     }
-    debug_assert_eq!(next, STEPS);
-
-    // Schedule only chain IDs. A chain straddling the midpoint runs in both
-    // lanes at different times, always advancing its own current step and node.
-    let (left, right) = schedule.split_at(STEPS / 2);
-    for (&a, &b) in left.iter().zip(right) {
-        let ids = [usize::from(a), usize::from(b)];
-        let blocks = ids.map(|i| {
-            let address = key.address(CHAIN, i as u32, u32::from(digits[i]));
-            digits[i] += 1;
-            input::<58>(seed, address, &nodes[i])
-        });
-        let [x, y] = hash(blocks);
-        nodes[ids[0]] = x;
-        nodes[ids[1]] = y;
-    }
+    debug_assert_eq!(digits, [15; CHAINS]);
 }
 
 #[cfg(test)]
