@@ -19,6 +19,20 @@ STAGER = runpy.run_path(str(Path(__file__).with_name("rehearse-packaged-sdk.py")
 
 
 class ReleaseCrates(unittest.TestCase):
+    def test_pq_archive_inventory_and_keccak_dependency(self):
+        sdk = STAGER["ROOT"] / "cdk-rsx"
+        workspace = tomllib.loads((sdk / "Cargo.toml").read_text())["workspace"]
+        roster = tomllib.loads((sdk / "crates/cdk-rsx-cli/compat/packages.toml").read_text())
+        versions = STAGER["release_versions"](sdk, workspace)
+        self.assertEqual(versions.keys(), roster.keys())
+        hash_name = "cdk-rsx-crypto-hash"
+        # The immutable 0.1.0 release lacks the public Keccak entry points.
+        self.assertNotEqual(versions[hash_name], "0.1.0")
+        for family in ("lean-sphincs", "lean-xmss", "mldsa", "slhdsa"):
+            manifest = sdk / roster["cdk-rsx-crypto-" + family] / "Cargo.toml"
+            dep = tomllib.loads(manifest.read_text())["dependencies"][hash_name]
+            self.assertEqual(dep["version"], "=" + versions[hash_name])
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

@@ -364,3 +364,28 @@ python3 tests/tools/rehearse-packaged-sdk.py \
 ```
 
 [Installed crypto probe](../tests/canisters/crypto-release-probe/README.md)
+
+### Rehearse the post-quantum packages
+
+The [downstream fixture](../tests/tools/pq-consumer/Cargo.toml) uses registry
+dependencies only. Stage it outside the checkout, then execute the offline
+consumer on native Rust and import-free wasm32 and wasm64 under Node 24.
+The [check](../tests/tools/pq-consumer/check.sh) exercises default and explicit
+SIMD features, valid and modified ML-DSA signatures, scratch reuse, X-Wing
+encapsulation and rejection of malformed hash-based signatures.
+
+```bash
+source tools/env.sh
+stage=$(mktemp -d /tmp/rsx-pq.XXXXXXXX)/stage
+python3 tests/tools/rehearse-packaged-sdk.py --output "$stage" \
+  --stage-consumers tests/tools/pq-consumer
+bash tests/tools/pq-consumer/check.sh "$stage"
+```
+
+Inspect `release-inputs.json` for the selected versions and archive hashes.
+Use hash 0.1.1 or its successor before packaging the signature crates.
+The rehearsal stages the checkout's platform crate. Public platform 0.1.3
+predates scratch. Ship scratch with the next coordinated SDK version after
+the [release qualification](release-keep.md). A local stage cannot replace a
+published archive with different bytes. The standalone leanVM experiment
+stays outside the SDK package graph.
