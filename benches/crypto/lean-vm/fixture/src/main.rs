@@ -15,6 +15,8 @@ mod phase;
 mod worker;
 use corpus::{Corpus, Inputs};
 mod false_leaf;
+#[cfg(feature = "layout-report")]
+mod layout;
 use lean_vm_verifier::{DEFERRED_BYTES, Error, GUEST_IV, LOG_INV_RATE, MAX_PROOF_BYTES, Verifier};
 
 type Node = (AggregateClaims, AggregateProof);
@@ -26,6 +28,8 @@ fn prove<P: Prover>(
     claims: AggregateClaims,
     mut log: impl Write,
 ) -> Node {
+    #[cfg(feature = "layout-report")]
+    let before = layout::begin();
     let start = Instant::now();
     #[cfg(feature = "phase-report")]
     let measurement = phase::Measurement::start();
@@ -38,6 +42,8 @@ fn prove<P: Prover>(
         LOG_INV_RATE,
     )
     .unwrap();
+    #[cfg(feature = "layout-report")]
+    let peak = layout::peak();
     let prove_us = start.elapsed().as_micros();
     #[cfg(feature = "phase-report")]
     measurement.finish(claims.num_signature_claims());
@@ -50,6 +56,8 @@ fn prove<P: Prover>(
     let t = Instant::now();
     verifier.verify(&encoded, &bytes).unwrap();
     let verify_us = t.elapsed().as_micros();
+    #[cfg(feature = "layout-report")]
+    layout::report(&stats, &bytes, before, peak);
     writeln!(log,
         "n={} children={} prove_us={prove_us} upstream_verify_us={upstream_us} verify_us={verify_us} proof_bytes={} claim_bytes={} cycles={} memory={} heights={:?}",
         claims.num_signature_claims(),

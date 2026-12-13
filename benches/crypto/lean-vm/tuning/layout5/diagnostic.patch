@@ -1,0 +1,121 @@
+diff --git a/crates/experimental_prover/lean_vm_core/src/cpu/mod.rs b/crates/experimental_prover/lean_vm_core/src/cpu/mod.rs
+index ac8a99879..60ce4a260 100644
+--- a/crates/experimental_prover/lean_vm_core/src/cpu/mod.rs
++++ b/crates/experimental_prover/lean_vm_core/src/cpu/mod.rs
+@@ -218,6 +218,21 @@ pub fn prove(
+     let memory_used = exec.mem_used;
+     drop(exec);
+     let committed_size = w.committed_size();
++    {
++        let cols = w.columns();
++        let padded: Vec<_> = table_spans()
++            .into_iter()
++            .map(|(base, count)| {
++                let len = cols[base].len();
++                assert!(cols[base..base + count].iter().all(|c| c.len() == len));
++                len
++            })
++            .collect();
++        eprintln!(
++            r#"layout5-witness {{"padded":{padded:?},"memory_log":{},"stack_log":{},"lanes":{},"words":{}}}"#,
++            w.log_mem, w.layout.shape.mu, w.layout.shape.n_lanes, w.q.len(),
++        );
++    }
+     // The public statement (program digest + input) seeds the transcript, so
+     // every challenge depends on the exact program and public input.
+     let mut ps = ProverState::new(
+diff --git a/crates/experimental_prover/pcs/src/ntt/layers.rs b/crates/experimental_prover/pcs/src/ntt/layers.rs
+index e517e708c..893e40991 100644
+--- a/crates/experimental_prover/pcs/src/ntt/layers.rs
++++ b/crates/experimental_prover/pcs/src/ntt/layers.rs
+@@ -7,6 +7,10 @@ use super::kernels::{
+ };
+ use super::twiddles::AdditiveNttF64;
+
++// One fixture proof at a time. Only openings supply a live set. Count the words the
++// fused kernels actually rewrite, including the other rows in each visited block.
++pub(super) static RECOMPUTED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
++
+ impl AdditiveNttF64 {
+     /// Run layers `first_layer..log_d` over one sub-block of the domain.
+     ///
+@@ -36,6 +40,7 @@ impl AdditiveNttF64 {
+         if let Some(src) = src.filter(|_| first_layer >= log_d) {
+             buf.copy_from_slice(src);
+         }
++        let mut rewritten = 0;
+         let mut layer = first_layer;
+         while layer < log_d {
+             // This layer's blocks inside the buffer: how many, and their size in rows and words.
+@@ -50,6 +55,7 @@ impl AdditiveNttF64 {
+                 // One radix-8 sweep.
+                 let eighth = block_size >> 3;
+                 for_each_block(num_blocks_in_buf, log_d - layer, live, |block_in_buf| {
++                    rewritten += block_elems;
+                     let t = self.radix8(layer, global(block_in_buf));
+                     let start = block_in_buf * block_elems;
+                     butterfly_interleaved_fused_3layer(
+@@ -65,6 +71,7 @@ impl AdditiveNttF64 {
+                 // One radix-4 sweep.
+                 let quarter = block_size >> 2;
+                 for_each_block(num_blocks_in_buf, log_d - layer, live, |block_in_buf| {
++                    rewritten += block_elems;
+                     let global_block = global(block_in_buf);
+                     let t = [
+                         self.twiddle(layer, global_block),
+@@ -85,6 +92,7 @@ impl AdditiveNttF64 {
+                 // One layer: a plain butterfly sweep.
+                 let block_size_half = block_size >> 1;
+                 for_each_block(num_blocks_in_buf, log_d - layer, live, |block_in_buf| {
++                    rewritten += block_elems;
+                     let twiddle = self.twiddle(layer, global(block_in_buf));
+                     let start = block_in_buf * block_elems;
+                     // A lone layer is rare: its block is copied before it runs, not fused with it.
+@@ -102,6 +110,9 @@ impl AdditiveNttF64 {
+             }
+             src = None;
+         }
++        if live.is_some() {
++            RECOMPUTED.fetch_add(rewritten * size_of::<F64>(), std::sync::atomic::Ordering::Relaxed);
++        }
+     }
+ }
+
+diff --git a/crates/experimental_prover/pcs/src/ntt/openings.rs b/crates/experimental_prover/pcs/src/ntt/openings.rs
+index 3788a94c6..e34e1a1a4 100644
+--- a/crates/experimental_prover/pcs/src/ntt/openings.rs
++++ b/crates/experimental_prover/pcs/src/ntt/openings.rs
+@@ -66,7 +66,7 @@ impl AdditiveNttF64 {
+     pub(crate) fn rows(&self, codeword: &Codeword, msg: &[F64], positions: &[usize]) -> Vec<F64> {
+         // A table transforms exactly its own domain: a smaller one has other twiddles.
+         assert_eq!(codeword.plan().log_d, self.log_domain_size());
+-        match *codeword {
++        let rows = match *codeword {
+             Codeword::Whole(ref words, plan) => gather_rows(words, plan.num_ntts, positions),
+             Codeword::BeforeDeep(ref words, plan) => {
+                 let sub_len = plan.sub_len();
+@@ -83,7 +83,23 @@ impl AdditiveNttF64 {
+                 let sub_len = plan.sub_len();
+                 self.finished_rows(&plan, positions, |i, _| &built[i * sub_len..][..sub_len])
+             }
+-        }
++        };
++        let plan = codeword.plan();
++        let (keep, retained) = match codeword {
++            Codeword::Whole(data, _) => ("whole", data.len()),
++            Codeword::BeforeDeep(data, _) => ("before-deep", data.len()),
++            Codeword::Nothing(..) => ("nothing", 0),
++        };
++        let rewritten = super::layers::RECOMPUTED.swap(0, std::sync::atomic::Ordering::Relaxed);
++        eprintln!(
++            r#"layout5-ntt {{"keep":"{keep}","row_words":{},"positions":{},"encoded":{},"retained":{},"opened":{},"recomputed":{rewritten}}}"#,
++            plan.num_ntts,
++            1usize << plan.log_d,
++            plan.words() * size_of::<F64>(),
++            retained * size_of::<F64>(),
++            rows.len() * size_of::<F64>(),
++        );
++        rows
+     }
+
+     /// The rows at `positions` (sorted), back to back, from the sub-blocks before their deep layers.
