@@ -148,7 +148,7 @@ impl WireRequest<'_> {
     }
 }
 
-#[cdk_rsx::update(tripwire, max_arg_bytes = REQUEST.bytes)]
+#[cfg_attr(not(test), cdk_rsx::update(tripwire, max_arg_bytes = REQUEST.bytes))]
 fn scoped_verify_pq(request: WireRequest<'_>) -> Vec<u8> {
     let config = CONFIG.get().expect("configure first");
     assert!(config.mode >= 2);
@@ -246,7 +246,7 @@ mod tests {
                 let (_, _, borrowed): (u8, u8, &[u8]) = wire::decode(&packet, REQUEST).unwrap();
                 assert!(packet.as_ptr_range().contains(&borrowed.as_ptr()));
                 let result = if mode < 2 {
-                    fresh_verify_pq(1, 2, records[..len].to_vec().into())
+                    typed(1, 2, &records[..len]).unwrap()
                 } else {
                     let source = tripwire::SliceSource::new(&packet);
                     wire::decode(&scoped_verify_pq(WireRequest(&source)), RESPONSE).unwrap()
@@ -255,6 +255,6 @@ mod tests {
                 assert_eq!(&result.verdicts[..], &[1, 0, 1][..len / LEAN]);
             }
         }
-        assert_eq!(scratch_stats().history[0], 10);
+        HISTORY.with_borrow(|page| assert_eq!(page.0[0], 10));
     }
 }
