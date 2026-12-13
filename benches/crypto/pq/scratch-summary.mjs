@@ -21,11 +21,15 @@ export function distribution(values) {
     total: sorted.reduce((sum, value) => sum + value, 0)};
 }
 
-export function paired(row, prior) {
+function sameWork(row, prior) {
   for (const field of ['bits', 'name', 'history', 'step', 'phase', 'pattern', 'count', 'population',
     'requestSha256', 'checked', 'preparedKeys', 'verdicts', 'historySha256']) {
     assert.deepEqual(row[field], prior[field], field);
   }
+}
+
+export function paired(row, prior) {
+  sameWork(row, prior);
   if (row.mode === prior.mode) {
     for (const field of ['replySha256', 'body', 'granted', 'cleared', 'exitInstructions']) {
       assert.deepEqual(row[field], prior[field], field);
@@ -35,6 +39,46 @@ export function paired(row, prior) {
   const saved = prior.delta.bytes - row.delta.bytes;
   const added = row.instructions - prior.instructions;
   return {saved, added, perKiB: saved > 0 ? 1024 * added / saved : null};
+}
+
+// Report.body_instructions is part of the encoded reply. A compiler or
+// implementation change may change that counter even on an identical request.
+export function matchBuilds(control, candidate) {
+  assert.ok(control.length > 0);
+  assert.equal(candidate.length, control.length, 'incomplete replay');
+  for (const [i, row] of candidate.entries()) {
+    const prior = control[i];
+    sameWork(row, prior);
+    for (const field of ['trace', 'mode', 'sample', 'method', 'backend', 'requestBytes',
+      'rawSha256', 'granted', 'cleared']) {
+      assert.deepEqual(row[field], prior[field], field);
+    }
+    for (const field of ['requestSha256', 'rawSha256', 'historySha256']) {
+      assert.match(row[field], /^[0-9a-f]{64}$/);
+    }
+    assert.equal(row.verdicts.length, row.checked);
+    if (row.trace === 'plain') continue;
+    for (const capture of [prior, row]) {
+      assert.equal(capture.accounting.physicalAttempts, 1, 'compare retried calls separately');
+      assert.equal(capture.accounting.allAttemptMemoryDetailsAvailable, true);
+      assert.equal(capture.delta.crossChecked, true);
+    }
+  }
+}
+
+export async function compareBuilds(control, candidate) {
+  const load = (dir, path) => read(join(dir, path));
+  const a = await load(control, 'inputs.json'), b = await load(candidate, 'inputs.json');
+  assert.equal(a.artifact.canonicalBuild.target, b.artifact.canonicalBuild.target);
+  assert.equal(a.artifact.interfaceSha256, b.artifact.interfaceSha256);
+  assert.deepEqual(a.sources, b.sources);
+  assert.equal((await load(control, 'session/receipt.json')).binarySha256,
+    (await load(candidate, 'session/receipt.json')).binarySha256);
+  const rows = async dir => (await readFile(join(dir, 'rows.jsonl'), 'utf8')).trimEnd().split('\n').map(JSON.parse);
+  matchBuilds(await rows(control), await rows(candidate));
+  const before = await summarize(control), after = await summarize(candidate);
+  assert.equal(before.length, after.length);
+  return before.map((group, i) => ({control: group, candidate: after[i]}));
 }
 
 async function audit(dir, row, inputs, session) {
@@ -119,5 +163,11 @@ export async function summarize(dir) {
   });
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  for (const dir of process.argv.slice(2)) for (const group of await summarize(dir)) console.log(JSON.stringify(group));
+  const args = process.argv.slice(2);
+  if (args[0] === '--compare-builds') {
+    assert.equal(args.length, 3, 'expected a control directory and a candidate directory');
+    for (const pair of await compareBuilds(args[1], args[2])) console.log(JSON.stringify(pair));
+  } else {
+    for (const dir of args) for (const group of await summarize(dir)) console.log(JSON.stringify(group));
+  }
 }

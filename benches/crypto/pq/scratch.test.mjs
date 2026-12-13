@@ -68,6 +68,24 @@ test('paired costs require the same request, decisions, prepared work and retain
   assert.deepEqual(distribution([6, 0, 2, 1]), {median: 1.5, max: 6, p95: 6, total: 9});
 });
 
+test('build comparisons permit new counters but reject altered work and missing captures', async () => {
+  const {matchBuilds, paired} = await import('./scratch-summary.mjs');
+  const a = {name: 'ml-dsa-44', mode: 'clean', method: 'scoped_verify_pq', trace: 'measure',
+    requestSha256: 'a'.repeat(64), rawSha256: 'b'.repeat(64), historySha256: 'c'.repeat(64),
+    preparedKeys: 2, checked: 2, verdicts: [1, 0], sample: 0, step: 0, granted: 100, cleared: 100,
+    body: 4000, replySha256: 'old', delta: {crossChecked: true},
+    accounting: {physicalAttempts: 1, allAttemptMemoryDetailsAvailable: true}};
+  const b = {...a, body: 3000, replySha256: 'new'};
+  matchBuilds([a], [b]);
+  assert.throws(() => paired(a, b));
+  assert.throws(() => matchBuilds([a], []));
+  for (const mismatch of [{step: 1}, {sample: 1}, {method: 'other'}, {mode: 'reuse'},
+    {rawSha256: 'd'.repeat(64)}, {cleared: 0}, {preparedKeys: 1}, {verdicts: [0, 1]},
+    {delta: {crossChecked: false}}, {accounting: {...a.accounting, physicalAttempts: 2}}]) {
+    assert.throws(() => matchBuilds([a], [{...b, ...mismatch}]));
+  }
+});
+
 test('window join checks ordered raw records, canonical claims, verdicts and precise costs', async () => {
   const {matchWindows} = await import('./windows.mjs');
   const {digest} = await import('./corpus.mjs');

@@ -11,7 +11,7 @@ the portable primitives independently of IC imports.
 
 Every direct update contains two one-byte selectors and a bounded Wire byte
 buffer of consecutive public key, 36-byte message and signature records.
-The reply contains the admission decision, count, number of prepared keys,
+The reply contains the admission decision, count, number of key groups,
 body counter and one verdict per record in input order. The harness requires
 every decision, including every negative, to match the expected value. Each
 installation starts with a no-op and sends a truncated record before the valid
@@ -32,8 +32,13 @@ two independent decisions and checks an odd tail with the paired path.
 Only distinct and identical populations are available for this fixture.
 There is no SDK leanXMSS signer or persistent leaf counter.
 `prepared` and `paired` in ML-DSA sort up to 500 indices by the full public
-key. Both charge sorting and preparing one matrix for each distinct key.
-A single active matrix and scratch area serve the entire update. The other
+key. Both charge sorting and key preparation. In the scratch benchmark the
+workspace path pairs adjacent groups of one signature each. It processes
+repeated groups and an odd tail with one prepared matrix at a time. Every
+decision goes back to its original position. A malformed lane may skip
+expansion while its sibling is checked independently. The `prepared_keys`
+field counts distinct input keys for these grouped methods, even in this
+case. The other
 schemes verify each record independently, including identical repetitions.
 
 The body counter surrounds verification, output allocation and scatter.
@@ -310,3 +315,12 @@ prefix comes from raw records on direct calls and sorted claims on proof calls.
 or `mixed`). Use `--plain` to repeat the complete explicit size list without
 observers. Use the separate default schedule for malformed inputs, recovery
 and detailed profiles.
+
+To compare two builds, rerun the identical scratch command in a fresh
+directory for each artifact, then run
+`node "$B/scratch-summary.mjs" --compare-builds "$control" "$candidate"`.
+This rechecks both trace sets, matching their profiler, runner sources,
+Wire interface, record order, history, scratch grants and decisions. The
+reply includes the measured body counter, so its digest may differ between
+builds. Comparisons within one build still check identical replies when
+replaying a mode.
