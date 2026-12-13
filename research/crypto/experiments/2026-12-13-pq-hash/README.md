@@ -5,7 +5,8 @@ a paired SIMD128 implementation and short fixed-array paths to the
 [hash crate](../../../../cdk-rsx/crates/crypto/hash/README.md). All tested
 outputs matched on native Rust and standalone wasm32 and wasm64 in Node.
 The Ethereum API still uses RustCrypto. ML-KEM keeps its existing backend.
-The shared build and installed IC measurements belong to integration.
+See the [installed hash results](../2026-12-13-pq-ic/README.md) and
+[complete signature updates](../../benchmarks/2026-12-13-post-quantum.md).
 
 ## Scope and identities
 

@@ -2,6 +2,7 @@
 // Run one complete proof per update. Each request carries the caller's expected
 // list and the aggregate only. The host checks the list against the raw corpus.
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {appendFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
@@ -13,7 +14,7 @@ import {createSession, inspectCanister, json, Principal, traceCall} from '../../
 const {values: opts} = parseArgs({options: {
   artifact: {type: 'string'}, fixtures: {type: 'string'}, corpus: {type: 'string'},
   out: {type: 'string'}, 'pocket-ic': {type: 'string'}, batches: {type: 'string', default: '1,8,16,32,64,85,100'},
-  diagnostics: {type: 'boolean'}, profile: {type: 'boolean'},
+  diagnostics: {type: 'boolean'}, profile: {type: 'boolean'}, 'cold-prover': {type: 'string'},
 }});
 for (const name of ['artifact', 'fixtures', 'corpus', 'out', 'pocket-ic']) assert.ok(opts[name], 'Missing --' + name);
 const batches = opts.batches.split(',').map(Number);
@@ -95,6 +96,28 @@ try {
   await capture('prepare', 'prepare', [guest], 'ok');
   for (const {n, claims, proof} of inputs) {
     await capture('valid-' + n, 'verify', [claims, proof], 'ok');
+  }
+  if (opts['cold-prover']) {
+    // Measure a real, independent process through successful IC verification.
+    // The guest is already installed. No previously produced proof is submitted.
+    assert.equal(inputs.length, 1, 'select one cohort for cold proving');
+    const [{n, claims, proof}] = inputs;
+    const prover = resolve(opts['cold-prover']);
+    const proverSha256 = sha(await readFile(prover));
+    const prefix = join(out, 'signed.bin');
+    await writeFile(prefix, corpus.subarray(0, 5718 * n), {flag: 'wx'});
+    const fresh = join(out, 'fresh');
+    const start = performance.now();
+    const log = execFileSync(prover, [prefix, fresh, '2', String(n)], {encoding: 'utf8'});
+    const nativeMillis = performance.now() - start;
+    const dir = join(fresh, String(n));
+    const computed = await readFile(join(dir, 'proof.bin'));
+    assert.deepEqual(await readFile(join(dir, 'expected.bin')), claims);
+    assert.deepEqual(computed, proof, 'stable proof bytes differ from the qualified prefix');
+    await capture('cold-' + n, 'verify', [claims, computed], 'ok');
+    const totalMillis = performance.now() - start;
+    await writeFile(join(out, 'cold.json'), JSON.stringify({proverSha256, workers: 2, n, log,
+      rawBytes: 5718 * n, nativeMillis, totalMillis}, null, 2), {flag: 'wx'});
   }
   if (opts.profile) {
     const {n, claims, proof} = inputs.at(-1);

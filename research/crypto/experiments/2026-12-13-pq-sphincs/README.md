@@ -4,7 +4,9 @@
 from [leanVM 05d8a464e96ee79132fdfc3ca9323ea6b427f76f](https://github.com/leanEthereum/leanVM/tree/05d8a464e96ee79132fdfc3ca9323ea6b427f76f/crates/lean_sphincs).
 Keep this experimental scheme separate from SLH-DSA. A caller must rotate the
 key before exceeding **340,000 distinct messages** across all copies and
-devices. No counter is persisted by this stateless primitive.
+devices. No counter is persisted by this stateless primitive. The
+[installed comparison](../../benchmarks/2026-12-13-post-quantum.md)
+covers paired verification, SLH-DSA and proof aggregation.
 
 **Client result.** For 21 distinct 36-byte messages signed by one key,
 preparing the top tree once reduced the median per-signature time from

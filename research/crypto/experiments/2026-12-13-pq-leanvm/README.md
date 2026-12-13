@@ -7,7 +7,9 @@ distinct leanSPHINCS claims the wasm64 check cost 592,771,365 instructions,
 23,045,799,226 instructions, 1,506,121 request bytes and 3,297 dirty heap
 pages. Charging both operations once gives 23,638,570,591 instructions,
 1,709,976 ingress bytes and 3,356 dirty page events across two updates.
-Installation and proving are separate costs.
+Installation and proving are separate costs. The
+[matched direct comparison](../../benchmarks/2026-12-13-post-quantum.md)
+includes the additional proof sizes and an end-to-end local proving trial.
 
 Keep this as an opt-in research candidate. For applications with little reuse,
 budget preparation explicitly. For repeated use, budget the prover and the

@@ -86,6 +86,7 @@ bash "$G" "$D/upstream" mixed 100 >"$D/mixed"
   ulimit -v 16777216
   "$(which time)" -v "$F" "$D/distinct" "$D/sweep" 2 1 8 16 32 64 85 100 --diagnostics
   "$(which time)" -v "$F" "$D/distinct" "$D/large" 2 128 256 500
+  "$F" "$D/distinct" "$D/breakpoints" 2 33 36 91 92 93 320 360
   for population in one-key mixed; do
     "$F" "$D/$population" "$D/prove-$population" 2 100
   done
@@ -123,6 +124,7 @@ for width in 64 32; do
       --pocket-ic "$POCKET_IC" "$@"
   }
   run_leanvm_population large distinct --batches 128,256,500
+  run_leanvm_population breakpoints distinct --batches 33,36,91,92,93,320,360
   run_leanvm_population prove-one-key one-key --batches 100
   run_leanvm_population prove-mixed mixed --batches 100
   extra=()
@@ -148,3 +150,14 @@ The local parser, digest adapter, negative controls, fixture tools and
 [canister](canister/src/lib.rs) are experimental. See the
 [measurement notes](../../../research/crypto/experiments/2026-12-13-pq-leanvm/README.md)
 for security assumptions, timing scope and remaining limits.
+
+For a local end-to-end check add `--cold-prover "$F" --batches 100` to a
+single-size invocation of the host runner with the matching sweep fixtures.
+After guest preparation and a reference update, it launches the specified
+native fixture executable with two workers on exactly the first 100 signed
+records. It checks both the fresh statement and stable proof bytes against
+the controls and submits the new proof. The elapsed time in `cold.json`
+includes process startup, signature checking, guest compilation, compression,
+native verification, file I/O, host checks, the traced update and recording
+its result. It excludes installation, IC guest preparation, public network
+latency and finality. Use a fresh output directory for each observation.

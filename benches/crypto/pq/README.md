@@ -62,15 +62,15 @@ for bits in 64 32; do
   python3 cdk-rsx/tools/build-app.py --manifest-path benches/crypto/Cargo.toml \
     --package cdk-rsx-crypto-pq-bench --name pq --out-dir "$P/direct$bits" \
     --wasm-target "wasm$bits-unknown-unknown" --debug-artifacts \
-    --archive-sources --offline --locked
+    --features simd128-ntt --archive-sources --offline --locked
 done
 export CDK_RSX_WIRE_RUNTIME="$P/direct64/pq.wire.runtime.mjs"
 export CDK_RSX_CLI="$(command -v cdk-rsx)"
 node --test benches/crypto/artifacts.test.mjs "$B/run.test.mjs"
 mkdir "$P/inputs"
 for pop in distinct one-key mixed; do
-  ml=100 slh=100 lean=100
-  if [[ $pop == distinct ]]; then ml=500 slh=256 lean=500; fi
+  ml=500 slh=100 lean=100
+  if [[ $pop == distinct ]]; then slh=256 lean=500; fi
   node "$B/corpus.mjs" ml-dsa-44 "$ml" "$pop" "$P/inputs/ml-$pop"
   node "$B/corpus.mjs" slh-dsa-shake-128s "$slh" "$pop" "$P/inputs/slh-$pop"
   bash benches/crypto/cases/src/lean_sphincs/generate.sh \
@@ -93,9 +93,11 @@ ten keys at N100 and `identical` repeats the entire first row as a control.
 for bits in 64 32; do
   opts=(--artifact "$P/direct$bits" --bits "$bits" --corpora "$P/inputs"
         --pocket-ic "$POCKET_IC_BIN")
+  samples=1
+  if [[ $bits == 64 ]]; then samples=3; fi
   node "$B/run.mjs" "${opts[@]}" --out "$P/sweep$bits" \
     --batches 1,8,16,32,64,85,100,128,256,500
-  node "$B/run.mjs" "${opts[@]}" --out "$P/matrix$bits" --samples 3 \
+  node "$B/run.mjs" "${opts[@]}" --out "$P/matrix$bits" --samples "$samples" \
     --populations distinct,one-key,mixed,identical --patterns valid,invalid,mixed,early
   node "$B/run.mjs" "${opts[@]}" --out "$P/paired$bits" --schemes lean-sphincs \
     --backends paired --samples 2 --batches 1,8,16,32,33,36,64,85,91,92,93,100,128,256,320,360,500
@@ -138,8 +140,9 @@ by `fresh`, `one-key`, `mixed-keys` or `early` and the suffix `.upstream`,
 `.stream`, `.prepared` or `.paired`. Staging uses a nonempty ML-DSA context and
 adjacent groups for partial reuse. Report setup, run and control separately.
 
-Use `--features simd128-ntt` with the direct canister or browser build for
-the opt-in ML-DSA public transforms. The shared benchmark forwards the same
+The direct build above opts into the ML-DSA public transforms. Omit
+`--features simd128-ntt` to build the scalar transform control. The browser
+build accepts the same feature. The shared benchmark forwards the same
 option as `--features mldsa-simd128-ntt`. A separate artifact with unchanged
 corpora keeps the transform comparison independent of the upstream control.
 To count requested native heap allocations for the same body, run

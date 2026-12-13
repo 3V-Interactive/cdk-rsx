@@ -16,11 +16,12 @@ export CARGO_TARGET_DIR="$run/target" TMPDIR="$run/temp"
 source tools/env.sh
 RUSTFLAGS="-Ctarget-feature=+simd128" cargo build \
   --manifest-path benches/crypto/Cargo.toml -p cdk-rsx-crypto-pq-browser \
-  --release --target wasm32-unknown-unknown --offline --locked
+  --release --features simd128-ntt --target wasm32-unknown-unknown --offline --locked
 python3 benches/crypto/pq/browser/run.py \
   "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/cdk_rsx_crypto_pq_browser.wasm"
 ```
 
+Omit `--features simd128-ntt` for scalar ML-DSA public transforms.
 The runner prints the Chromium version, module size, SHA-256 and completed
 checks. It opens a temporary local page with a fresh profile and fails on
 imports, traps, missing exports, false results or an incomplete run.

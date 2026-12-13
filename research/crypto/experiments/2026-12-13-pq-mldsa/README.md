@@ -6,7 +6,8 @@ for 100 distinct messages from 8.60 ms streaming to 3.11 ms prepared. For
 Screen streaming for fresh keys and preparation for repeated keys on the
 installed target. Keep the upstream verifier available for both comparisons.
 These are native diagnostics. They establish no IC crossover or deployment
-qualification.
+qualification. The [installed comparison](../../benchmarks/2026-12-13-post-quantum.md)
+adds paired matrix expansion and opt-in SIMD128 transforms.
 
 ## Scope and identities
 
