@@ -93,6 +93,56 @@ impl Workspace<'_> {
                 &mut self.storage.scratch,
             )
     }
+
+    /// Verify two independent signatures with fresh public keys, in input order.
+    /// This consumes the current preparation. Call a preparation method again
+    /// before using [Self::verify], even if one of these signatures was invalid.
+    #[must_use]
+    pub fn verify_pair_bytes(
+        &mut self,
+        keys: [&[u8; crate::PUBLIC_KEY_BYTES]; 2],
+        messages: [&[u8]; 2],
+        contexts: [&[u8]; 2],
+        signatures: [&[u8]; 2],
+    ) -> [bool; 2] {
+        self.prepared = false;
+        core::cfg_select! {
+            all(
+                feature = "simd128-ntt",
+                target_family = "wasm",
+                target_feature = "simd128"
+            ) => {
+                use super::pair::Pair;
+                const {
+                    assert!(align_of::<Pair>() <= WORKSPACE_ALIGN);
+                    assert!(size_of::<Pair>() <= WORKSPACE_BYTES);
+                    assert!(!needs_drop::<Pair>());
+                }
+                // SAFETY: Pair exclusively reuses initialized Storage. Both layouts
+                // contain only integer arrays with no padding or invalid bit patterns.
+                #[allow(unsafe_code)]
+                let pair = unsafe { &mut *core::ptr::from_mut(self.storage).cast::<Pair>() };
+                let rejected = match pair.verify(keys, messages, contexts, signatures) {
+                    Ok(results) => return results,
+                    Err(malformed) => Some(malformed),
+                };
+            }
+            _ => {
+                let rejected = None;
+            }
+        };
+        // Scalar controls check both lanes. A malformed response in the
+        // paired decoder leaves the other lane to check independently.
+        let results = core::array::from_fn(|lane| {
+            if rejected == Some(lane) {
+                return false;
+            }
+            self.prepare_paired_bytes(keys[lane]);
+            self.verify(messages[lane], contexts[lane], signatures[lane])
+        });
+        self.prepared = false;
+        results
+    }
 }
 
 #[test]

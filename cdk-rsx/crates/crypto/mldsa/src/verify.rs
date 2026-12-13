@@ -31,6 +31,7 @@ core::cfg_select! {
         target_feature = "simd128"
     ) => {
         mod simd128;
+        mod pair;
         use cdk_rsx_crypto_hash::keccak::Shake256;
         fn squeeze(hash: Shake256) -> impl FnMut(&mut [u8]) {
             let mut reader = hash.finalize();
@@ -98,7 +99,9 @@ fn paired_expansion<'a>(
                 input[33] = i as u8;
             }
             shake128x2_fixed(inputs.each_ref(), streams);
-            sample_pair(public, i, col, streams, pair);
+            for (lane, poly) in pair.iter_mut().enumerate() {
+                sample_entry(public, i, col + lane, &streams[lane], poly);
+            }
         }
     }
 }
@@ -226,6 +229,61 @@ fn verification_transform(out: &mut Poly, _key: &Material) {
     ntt(out);
 }
 
+// Each path checks the complete encoding and the strict response bound
+// before using the response in an equation.
+fn decode_response<'a>(
+    signature: &'a [u8],
+    context: &[u8],
+    z: &mut [Poly; L],
+    mut transform: impl FnMut(&mut Poly),
+) -> Option<(&'a [u8], &'a [u8])> {
+    let sig: &Signature = signature.try_into().ok()?;
+    let (commitment, body) = sig.split_at(32);
+    let (encoded_z, hints) = body.split_at(576 * L);
+    if context.len() > MAX_CONTEXT_BYTES || !canonical_hints(hints) {
+        return None;
+    }
+    for (out, bytes) in z.iter_mut().zip(encoded_z.as_chunks::<576>().0) {
+        if !decode_z(bytes, out) {
+            return None;
+        }
+        transform(out);
+    }
+    Some((commitment, hints))
+}
+
+// Keep the streaming and single-block hash states out of the caller's
+// row-product frame, including when two messages have different lengths.
+#[inline(never)]
+fn short_representative(tr: &[u8; 64], context: &[u8], message: &[u8], mu: &mut [u8; 64]) {
+    let mut hash = Shake256::default();
+    hash.update(tr);
+    hash.update(&[0, context.len() as u8]);
+    hash.update(context);
+    hash.update(message);
+    squeeze(hash)(mu);
+}
+
+#[inline(never)]
+fn long_representative(tr: &[u8; 64], context: &[u8], message: &[u8], mu: &mut [u8; 64]) {
+    sha3::Shake256::default()
+        .chain(tr)
+        .chain([0, context.len() as u8])
+        .chain(context)
+        .chain(message)
+        .finalize_xof_into(mu);
+}
+
+fn representative(tr: &[u8; 64], context: &[u8], message: &[u8]) -> [u8; 64] {
+    let mut mu = [0; 64];
+    if context.len() + message.len() < SHAKE256_RATE - tr.len() - 2 {
+        short_representative(tr, context, message, &mut mu);
+    } else {
+        long_representative(tr, context, message, &mut mu);
+    }
+    mu
+}
+
 fn verify(
     key: Material<'_>,
     message: &[u8],
@@ -233,54 +291,38 @@ fn verify(
     signature: &[u8],
     scratch: &mut VerificationScratch,
 ) -> bool {
-    let Ok(sig): Result<&Signature, _> = signature.try_into() else {
+    let VerificationScratch { z, c, .. } = scratch;
+    let Some((commitment, hints)) = decode_response(signature, context, z, |out| {
+        verification_transform(out, &key)
+    }) else {
         return false;
     };
-    let (commitment, body) = sig.split_at(32);
-    let (encoded_z, hints) = body.split_at(576 * L);
-    if context.len() > MAX_CONTEXT_BYTES || !canonical_hints(hints) {
-        return false;
-    }
+    let tr = match key {
+        Material::Stream(pk) => hash_key(pk.as_bytes()),
+        Material::Prepared(pk) | Material::Workspace(pk) => pk.tr,
+    };
+    let mu = representative(&tr, context, message);
+    sample_challenge(commitment, c);
+    verification_transform(c, &key);
+    check_equation(key, &mu, commitment, hints, scratch)
+}
+
+#[inline(never)]
+fn check_equation(
+    key: Material<'_>,
+    mu: &[u8; 64],
+    commitment: &[u8],
+    hints: &[u8],
+    scratch: &mut VerificationScratch,
+) -> bool {
     let VerificationScratch {
         z,
         c,
         poly,
         products,
     } = scratch;
-    for (out, bytes) in z.iter_mut().zip(encoded_z.as_chunks::<576>().0) {
-        if !decode_z(bytes, out) {
-            return false;
-        }
-        verification_transform(out, &key);
-    }
-    let tr = match key {
-        Material::Stream(pk) => hash_key(pk.as_bytes()),
-        Material::Prepared(pk) | Material::Workspace(pk) => pk.tr,
-    };
-    let mut mu = [0; 64];
-    let header = [0, context.len() as u8];
-    // Single-block inputs can use the SDK's lazy reader in SIMD builds.
-    // Keep RustCrypto's bulk absorb for longer messages on all targets.
-    if context.len() + message.len() < SHAKE256_RATE - tr.len() - header.len() {
-        let mut hash = Shake256::default();
-        hash.update(&tr);
-        hash.update(&header);
-        hash.update(context);
-        hash.update(message);
-        squeeze(hash)(&mut mu);
-    } else {
-        sha3::Shake256::default()
-            .chain(tr)
-            .chain(header)
-            .chain(context)
-            .chain(message)
-            .finalize_xof_into(&mut mu);
-    }
     let mut challenge = Shake256::default();
-    challenge.update(&mu);
-    sample_challenge(commitment, c);
-    verification_transform(c, &key);
-
+    challenge.update(mu);
     let mut first = 0;
     for i in 0..K {
         row_product(&key, i, z, c, products, poly);
@@ -388,23 +430,22 @@ fn expand_entry(key: &EncodedPublicKey, row: usize, col: usize, out: &mut Poly) 
     }
 }
 
-fn sample_pair(
+fn sample_entry(
     key: &EncodedPublicKey,
     row: usize,
     col: usize,
-    streams: &[[u8; ENTRY_PREFIX]; 2],
-    pair: &mut [Poly; 2],
+    stream: &[u8; ENTRY_PREFIX],
+    poly: &mut Poly,
 ) {
-    for (lane, poly) in pair.iter_mut().enumerate() {
-        if sample_prefix(&streams[lane], poly) < N {
-            // The fixed XOF returned only a prefix. Replay this entry from
-            // byte zero, overwriting the partial polynomial in full.
-            expand_entry(key, row, col + lane, poly);
-        }
+    if sample_prefix(stream, poly) < N {
+        // The fixed XOF returned only a prefix. Replay this entry from
+        // byte zero, overwriting the partial polynomial in full.
+        expand_entry(key, row, col, poly);
     }
 }
 
 // Algorithm 29. Draw signs and positions from a single SHAKE256 stream.
+#[inline(never)]
 fn sample_challenge(commitment: &[u8], out: &mut Poly) {
     let mut hash = Shake256::default();
     hash.update(commitment);
@@ -535,7 +576,9 @@ mod tests {
                 }
             }
             let mut pair = [[Q; N]; 2];
-            sample_pair(key.as_bytes(), 1, 2, &streams, &mut pair);
+            for (lane, poly) in pair.iter_mut().enumerate() {
+                sample_entry(key.as_bytes(), 1, 2 + lane, &streams[lane], poly);
+            }
             for lane in 0..2 {
                 let expected = if short[lane] {
                     scalar.matrix[1][2 + lane]

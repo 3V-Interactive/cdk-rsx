@@ -104,6 +104,26 @@ SHAKE streams during expansion. Each new scope rejects verification until
 the first preparation completes. Every subsequent call checks the complete
 signature independently, even after rejection or a key change.
 
+### Verify two fresh keys
+
+Use `Workspace::verify_pair_bytes(keys, messages, contexts, signatures)`
+for two independently signed messages. The four arguments each contain
+two borrows in the same order. Keys are exact 1,312-byte arrays. Messages,
+contexts and signatures are byte slices. The result is a separate Boolean
+for each input, even when the other input is malformed. Pairing overwrites
+the current preparation. Call `prepare_paired_bytes` before the next
+single-key `verify`.
+
+With the SIMD option below, the [paired verifier](src/verify/pair.rs)
+expands one matrix row per key. The two SHAKE128 lanes use different key
+seeds at the same row and column. Each short prefix replays its own entry.
+SHAKE256 hashes the two keys together and later hashes the two independent
+challenge transcripts together. The equations, message framing, challenge
+sampling and comparisons remain independent. A decoding error rejects that
+lane and checks its sibling through the single-key path. Other builds use
+the single-key path twice. Both modes reuse one workspace. For repeated
+keys, prepare once per group. Use the same single-key path for an odd tail.
+
 ### Optional SIMD128 transforms
 
 The `simd128-ntt` feature selects [four-lane transforms](src/verify/simd128.rs)

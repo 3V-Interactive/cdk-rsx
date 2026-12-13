@@ -280,3 +280,89 @@ fn byte_workspace_admission_and_key_replacement() {
         assert_eq!(&buffer.0[8 + WORKSPACE_BYTES..], &[0xa5; 8]);
     }
 }
+
+#[test]
+fn fresh_pairs_preserve_order_and_expire_preparation() {
+    // Independent RustCrypto signatures, different message and context lengths.
+    let a = ml_dsa::SigningKey::<MlDsa44>::from_seed(&[81; 32].into());
+    let b = ml_dsa::SigningKey::<MlDsa44>::from_seed(&[82; 32].into());
+    let keys = [a.verifying_key().encode(), b.verifying_key().encode()];
+    let keys = keys
+        .each_ref()
+        .map(|key| key.as_slice().try_into().unwrap());
+    let messages: [&[u8]; 2] = [b"", &[4; 8192]];
+    let contexts: [&[u8]; 2] = [b"ctx", &[5; MAX_CONTEXT_BYTES]];
+    let signatures = [a.expanded_key(), b.expanded_key()];
+    let sig = [0, 1].map(|i| {
+        signatures[i]
+            .sign_deterministic(messages[i], contexts[i])
+            .unwrap()
+            .encode()
+    });
+    let valid = sig.each_ref().map(|s| s.as_slice());
+    let mut buffer = Aligned([0xa5; WORKSPACE_BYTES + 16]);
+    with_workspace(&mut buffer.0[8..], |work| {
+        for lane in 0..2 {
+            let mut wrong = sig[lane];
+            wrong[0] ^= 1;
+            let mut hint = sig[lane];
+            hint[SIGNATURE_BYTES - 1] = 81;
+            let mut norm = sig[lane];
+            norm[32..35].fill(0);
+            let mut expected = [true; 2];
+            expected[lane] = false;
+            for invalid in [
+                wrong.as_slice(),
+                hint.as_slice(),
+                norm.as_slice(),
+                &valid[lane][..SIGNATURE_BYTES - 1],
+                &[0; SIGNATURE_BYTES + 1],
+                valid[1 - lane],
+            ] {
+                let mut inputs = valid;
+                inputs[lane] = invalid;
+                work.prepare_paired_bytes(keys[0]);
+                assert!(work.verify(messages[0], contexts[0], valid[0]));
+                assert_eq!(
+                    work.verify_pair_bytes(keys, messages, contexts, inputs),
+                    expected
+                );
+                assert!(!work.verify(messages[0], contexts[0], valid[0]));
+                assert_eq!(
+                    work.verify_pair_bytes(keys, messages, contexts, valid),
+                    [true; 2]
+                );
+                assert!(!work.verify(messages[1], contexts[1], valid[1]));
+            }
+            let mut bad_ctx = contexts;
+            bad_ctx[lane] = &[0; MAX_CONTEXT_BYTES + 1];
+            assert_eq!(
+                work.verify_pair_bytes(keys, messages, bad_ctx, valid),
+                expected
+            );
+            let mut bad_msg = messages;
+            bad_msg[lane] = b"wrong";
+            assert_eq!(
+                work.verify_pair_bytes(keys, bad_msg, contexts, valid),
+                expected
+            );
+            let mut bad_keys = keys;
+            bad_keys[lane] = keys[1 - lane];
+            assert_eq!(
+                work.verify_pair_bytes(bad_keys, messages, contexts, valid),
+                expected
+            );
+        }
+        assert_eq!(
+            work.verify_pair_bytes(keys, messages, contexts, [b""; 2]),
+            [false; 2]
+        );
+        assert_eq!(
+            work.verify_pair_bytes(keys, messages, contexts, valid),
+            [true; 2]
+        );
+    })
+    .unwrap();
+    assert_eq!(&buffer.0[..8], &[0xa5; 8]);
+    assert_eq!(&buffer.0[8 + WORKSPACE_BYTES..], &[0xa5; 8]);
+}

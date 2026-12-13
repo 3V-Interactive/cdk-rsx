@@ -37,3 +37,15 @@ pub extern "C" fn borrowed(record: &Record, bytes: &mut [u8; WORKSPACE_BYTES]) -
     })
     .unwrap_or(false)
 }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn pair(a: &Record, b: &Record, bytes: &mut [u8; WORKSPACE_BYTES]) -> u32 {
+    let keys = [a, b].map(|r| r.first_chunk::<PUBLIC_KEY_BYTES>().unwrap());
+    let msgs = [a, b].map(|r| &r[PUBLIC_KEY_BYTES..PUBLIC_KEY_BYTES + 36]);
+    let sigs = [a, b].map(|r| &r[PUBLIC_KEY_BYTES + 36..]);
+    with_workspace(bytes, |w| {
+        let [x, y] = w.verify_pair_bytes(keys, msgs, [b""; 2], sigs);
+        u32::from(x) | (u32::from(y) << 1)
+    })
+    .unwrap_or(0)
+}
