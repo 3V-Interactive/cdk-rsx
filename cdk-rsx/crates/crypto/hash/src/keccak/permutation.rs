@@ -195,38 +195,35 @@ pub(super) fn permute_prefix<const L: usize, W: Word<L>>(a: &mut [W; 11]) {
         z, W::pack([1 << 63; L]), z, z, z,
         z, z, z, z, z,
     ];
-    if L == 2 {
-        // Rotate every word by an extra 44 bits in the first ρ of a pair
-        // of rounds and undo that in the second ρ. A common rotation
-        // commutes with θ, π and χ. Only ι needs a rotated constant.
-        // Adding 44 or 20 to the offsets 20, 28, 36 and 44 gives one
-        // identity and three byte shuffles in each round. Expanding the
-        // pairs also folds the constants and avoids loop-carried copies.
-        macro_rules! rounds {
-            ($($i:literal),*) => {$(
-                round(&mut state, RC[$i].rotate_left(44), 44);
-                round(&mut state, RC[$i + 1], 64 - 44);
-            )*};
-        }
-        rounds!(0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22);
-    } else {
-        // Scalar Wasm has a native rotate. Keep the smaller loop with
-        // the first and last rounds visible for constant folding.
-        round(&mut state, RC[0], 0);
-        for group in RC[1..22].as_chunks::<7>().0 {
-            round(&mut state, group[0], 0);
-            round(&mut state, group[1], 0);
-            round(&mut state, group[2], 0);
-            round(&mut state, group[3], 0);
-            round(&mut state, group[4], 0);
-            round(&mut state, group[5], 0);
-            round(&mut state, group[6], 0);
-        }
-        round(&mut state, RC[22], 0);
-        round(&mut state, RC[23], 0);
+    // Keep only the first and last rounds outside the grouped loop. In a
+    // fully unrolled permutation LLVM spills many intermediate words to
+    // the stack before the final wipe. Seven rounds per group keeps the
+    // loop-carried state in Wasm locals and leaves the padding visible.
+    round(&mut state, RC[0], 0);
+    for group in RC[1..22].as_chunks::<7>().0 {
+        round_pair(&mut state, group[0], group[1]);
+        round_pair(&mut state, group[2], group[3]);
+        round_pair(&mut state, group[4], group[5]);
+        round(&mut state, group[6], 0);
     }
+    round_pair(&mut state, RC[22], RC[23]);
     a[..4].copy_from_slice(&state[..4]);
     zeroize::Zeroize::zeroize(&mut state);
+}
+
+// A common rotation commutes with θ, π and χ. Add 44 bits to the first
+// ρ and undo it in the second, rotating only the first ι constant. Each
+// round then has one identity and three byte shuffles among offsets 20,
+// 28, 36 and 44. Scalar Wasm already has a single-instruction rotate.
+#[inline(always)]
+fn round_pair<const L: usize, W: Word<L>>(a: &mut [W; 25], first: u64, second: u64) {
+    if L == 2 {
+        round(a, first.rotate_left(44), 44);
+        round(a, second, 20);
+    } else {
+        round(a, first, 0);
+        round(a, second, 0);
+    }
 }
 
 #[inline(always)]
