@@ -322,4 +322,58 @@ mod tests {
             .with_bytes(4097, |bytes| assert!(bytes.iter().all(|&b| b == 0)))
             .unwrap();
     }
+
+    #[test]
+    fn disjoint_ranges_skip_dirty_holes_and_cannot_poison_later_prefixes() {
+        let cap = WASM_PAGE * 3;
+        let mut workspace = Workspace::new(cap);
+        let invalid = core::ops::Range { start: 17, end: 9 };
+        for range in [invalid, cap..cap + 1, 0..usize::MAX] {
+            assert_eq!(
+                workspace.with_range(range, |_| panic!()),
+                Err(Error::CapacityExceeded)
+            );
+        }
+        workspace
+            .with_range(cap..cap, |b| assert!(b.is_empty()))
+            .unwrap();
+        let storage = workspace.storage.get_mut();
+        assert_eq!(storage.pages.capacity(), 0);
+        storage.pages.try_reserve_exact(3).unwrap();
+        // SAFETY: the test owns all three allocated pages and seeds every byte.
+        unsafe {
+            storage
+                .pages
+                .as_mut_ptr()
+                .cast::<u8>()
+                .write_bytes(0xbc, cap)
+        };
+        let mut expected = vec![0xbc; cap];
+        let start = 2 * WASM_PAGE + 257;
+        for range in [
+            start..start + 513,
+            start..start + 64,
+            cap - 129..cap,
+            0..127,
+            43..128,
+            128..255,
+            0..cap,
+        ] {
+            workspace
+                .with_range(range.clone(), |bytes| {
+                    assert_eq!(bytes.as_ptr().addr() % WASM_PAGE, range.start % WASM_PAGE);
+                    assert!(bytes.iter().all(|b| *b == 0));
+                    assert_eq!(workspace.with_bytes(1, |_| ()), Err(Error::Busy));
+                    bytes.fill(0x71);
+                })
+                .unwrap();
+            expected[range].fill(0);
+            let storage = workspace.storage.borrow();
+            // SAFETY: the seed above initialized the complete reservation. The
+            // shared borrow prevents mutation while we verify all neighbors.
+            let bytes = unsafe { slice::from_raw_parts(storage.pages.as_ptr().cast::<u8>(), cap) };
+            assert_eq!(bytes, expected);
+        }
+        assert_restored(&workspace, cap);
+    }
 }
