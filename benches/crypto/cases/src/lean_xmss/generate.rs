@@ -1,14 +1,23 @@
 //! Independent host-only leanVM oracle. Public test seeds and pruned keys only.
 use lean_xmss::{LeanXmssExpandedSecretKey, LeanXmssPublicKey, LeanXmssSignature, sign, verify};
 use std::io::{BufRead, BufWriter, Read, Write};
+mod repeating;
 
 fn main() -> std::io::Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let (count, invalid) = match &args[..] {
+        [kind, n, domain] if kind == "repeating" => {
+            return repeating::generate(n.parse().unwrap(), domain.parse().unwrap());
+        }
+        [kind, n, domain] if kind == "check" => {
+            return repeating::check(n.parse().unwrap(), domain.parse().unwrap());
+        }
         [kind] if kind == "trace" => return trace(),
         [kind, n] if kind == "distinct" => (n, false),
         [kind, n, flag] if kind == "distinct" && flag == "--invalid" => (n, true),
-        _ => panic!("expected distinct COUNT [--invalid] or trace"),
+        _ => panic!(
+            "expected distinct COUNT [--invalid], repeating COUNT DOMAIN, check COUNT DOMAIN, or trace"
+        ),
     };
     let count: u32 = count.parse().expect("expected a count");
     assert!((1..=500).contains(&count));
