@@ -475,6 +475,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdk-rsx-crypto-scratch-bench"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx",
+ "cdk-rsx-platform",
+ "cdk-rsx-store",
+]
+
+[[package]]
 name = "cdk-rsx-crypto-secp256k1"
 version = "0.1.0"
 dependencies = [
