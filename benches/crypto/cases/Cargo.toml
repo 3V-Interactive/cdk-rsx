@@ -15,6 +15,8 @@ cdk-rsx-crypto-curves = { path = "../../../cdk-rsx/crates/crypto/curves" }
 cdk-rsx-crypto-hpke = { path = "../../../cdk-rsx/crates/crypto/hpke" }
 cdk-rsx-crypto-rsa = { path = "../../../cdk-rsx/crates/crypto/rsa" }
 cdk-rsx-crypto-lean-sphincs = { path = "../../../cdk-rsx/crates/crypto/lean-sphincs" }
+cdk-rsx-crypto-lean-xmss = { path = "../../../cdk-rsx/crates/crypto/lean-xmss", features = ["wasm-simd"] }
+cdk-rsx-crypto-slhdsa = { path = "../../../cdk-rsx/crates/crypto/slhdsa" }
 cdk-rsx-crypto-mldsa = { path = "../../../cdk-rsx/crates/crypto/mldsa" }
 cdk-rsx-crypto-mlkem = { path = "../../../cdk-rsx/crates/crypto/mlkem" }
 cdk-rsx-crypto-xwing = { path = "../../../cdk-rsx/crates/crypto/xwing" }

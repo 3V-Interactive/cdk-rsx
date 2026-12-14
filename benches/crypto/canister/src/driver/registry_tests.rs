@@ -38,6 +38,8 @@ const COHORT_CASES: &[&str] = &[
     "lean-sphincs.verify.fixed",
     "lean-sphincs.verify.paired",
     "lean-sphincs.verify.early",
+    "lean-xmss.verify.paired",
+    "slhdsa-shake-128s.verify.paired",
     "mldsa44.keygen",
     "mldsa44.sign.hedged",
     "mldsa44.sign.deterministic",
@@ -654,9 +656,18 @@ fn complete_registry_declares_and_executes_logical_batches_once_per_phase() {
                 || (case.id.starts_with("rsa3072.") && case.id.contains(".within-call-key."))
                 || (case.id.starts_with("chachapoly-open-cohort-")
                     && case.id.ends_with("-one-key"));
+            // These controls each have one public known answer. Repeat it for
+            // both registry batches, checking every signature in the cohort.
+            let kat_size = match case.id {
+                "lean-xmss.verify.paired" => Some(36),
+                "slhdsa-shake-128s.verify.paired" => Some(6408),
+                _ => None,
+            };
             let inputs = Params {
-                distinct: !shared_key,
-                message_len: if case.id.starts_with("keccak256-") || case.id.starts_with("shake") {
+                distinct: !shared_key && kat_size.is_none(),
+                message_len: if let Some(size) = kat_size {
+                    size
+                } else if case.id.starts_with("keccak256-") || case.id.starts_with("shake") {
                     64
                 } else if case.id.starts_with("lean-sphincs.") {
                     36

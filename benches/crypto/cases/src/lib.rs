@@ -13,6 +13,7 @@ mod lean_sphincs;
 mod mldsa;
 mod mlkem;
 mod mlkem_simd;
+mod pq_verify;
 mod rsa;
 mod saber;
 mod secp256k1;
@@ -51,5 +52,6 @@ pub fn cases() -> Vec<cdk_rsx_crypto_bench_api::Case> {
     out.extend(saber::cases());
     out.extend(fourq::cases());
     out.extend(batch::cases());
+    out.extend(pq_verify::cases());
     out
 }
