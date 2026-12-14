@@ -26,12 +26,15 @@ protocol. Each group starts on a separate installation.
 | 36 | 1 | Paired leanSPHINCS and leanXMSS verification |
 | 6,408 | 1 | Paired SLH-DSA-SHAKE-128s verification of ACVP case 337 with its 141-byte context |
 
-These are default-feature algorithm screens. ML-DSA charges paired matrix
-preparation. The [direct verification benchmark](../benches/crypto/pq/README.md)
+The benchmark canister uses its default features. Its leanXMSS dependency
+enables `wasm-simd` for single-signature pairing. X-Wing uses ordinary
+decapsulation. ML-DSA charges paired matrix preparation.
+The [direct verification benchmark](../benches/crypto/pq/README.md)
 separately measures SIMD public-key pairs and scoped scratch. Signing and
 off-chain proving have separate qualification.
 
-The crypto screen does not cover every algorithm in its canister. A product edit
+Coverage admission checks files. For files shared by several implementations,
+the performance result applies only to the listed cases. A product edit
 outside its admitted implementation inputs reports uncovered/blocked rather than
 using unrelated timings as coverage. Broader cases remain available through the
 crypto runner. The other 13 maintained benchmark suites have native checks and

@@ -201,7 +201,7 @@ def crypto_uncovered(paths, options=None, *, new_crates=()):
                 continue
             if relative in {"lean-sphincs/src/verify.rs", "lean-sphincs/src/verify/paired.rs",
                             "lean-xmss/src/lib.rs", "mldsa/src/verify.rs", "mldsa/src/verify/scalar.rs",
-                            "xwing/src/lib.rs"} and PQ_CASES[parts[0]] <= cases:
+                            "slhdsa/src/lib.rs", "xwing/src/lib.rs"} and PQ_CASES[parts[0]] <= cases:
                 continue
         if relative in {"hash/src/keccak.rs", "hash/provenance/keccak-shake.json",
                         "hash/src/keccak/permutation.rs", "hash/src/keccak/sponge.rs",
@@ -247,7 +247,8 @@ def require_crypto_coverage(source, base):
     missing = []
     for path in crypto_uncovered(changed, {"cases": cases}, new_crates=new_crates):
         relative = path.removeprefix(CRYPTO_ROOT)
-        if relative in {f"{crate}/Cargo.toml" for crate in ("hash", "hpke", "batch", "ethereum")}:
+        if relative in {f"{crate}/Cargo.toml" for crate in (
+                "hash", "hpke", "batch", "ethereum", "lean-sphincs", "lean-xmss", "mldsa", "slhdsa")}:
             project = hash_manifest
         elif relative == "hash/src/lib.rs" and KECCAK_CASES <= cases:
             project = outside_keccak

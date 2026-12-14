@@ -232,6 +232,29 @@ class CryptoCoverage(unittest.TestCase):
                      "lean-sphincs/src/sign.rs", "xwing/Cargo.toml"):
             full = runner.CRYPTO_ROOT + path
             self.assertEqual(runner.crypto_uncovered([full], {"cases": cases}), [full])
+        verifier = runner.CRYPTO_ROOT + "slhdsa/src/lib.rs"
+        self.assertEqual(runner.crypto_uncovered([verifier], {"cases": cases}), [])
+        self.assertEqual(runner.crypto_uncovered([verifier], {"cases": cases - runner.PQ_CASES["slhdsa"]}),
+                         [verifier])
+
+    def test_existing_pq_consumers_can_follow_an_exact_hash_version_bump(self):
+        before = '[package]\nversion="0.1.0"\n[dependencies.cdk-rsx-crypto-hash]\nversion="=0.1.0"\npath="../hash"'
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            crates = ("lean-sphincs", "lean-xmss", "mldsa", "slhdsa")
+            paths = [runner.CRYPTO_ROOT + crate + "/Cargo.toml" for crate in crates]
+            for path in paths:
+                (root / path).parent.mkdir(parents=True)
+                (root / path).write_text(before.replace("0.1.0", "0.1.1"))
+            existing = "\n".join(runner.CRYPTO_ROOT + crate for crate in crates)
+            with patch.object(runner, "changed_files", return_value=paths), \
+                    patch.object(subprocess, "check_output", side_effect=[existing] + [before] * len(paths)):
+                runner.require_crypto_coverage(root, "base")
+            (root / paths[0]).write_text(before + '\nfeatures=["extra"]')
+            with patch.object(runner, "changed_files", return_value=paths[:1]), \
+                    patch.object(subprocess, "check_output", side_effect=[existing, before]):
+                with self.assertRaisesRegex(ValueError, "lean-sphincs/Cargo.toml"):
+                    runner.require_crypto_coverage(root, "base")
 
     def test_version_bumps_do_not_hide_dependency_or_feature_changes(self):
         before = '[package]\nversion="0.1.0"\n[dependencies.cdk-rsx-crypto-hash]\nversion="=0.1.0"\npath="../hash"'
