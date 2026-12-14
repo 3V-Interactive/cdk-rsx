@@ -383,9 +383,8 @@ bash tests/tools/pq-consumer/check.sh "$stage"
 ```
 
 Inspect `release-inputs.json` for the selected versions and archive hashes.
-Use hash 0.1.1 or its successor before packaging the signature crates.
-The rehearsal stages the checkout's platform crate. Public platform 0.1.3
-predates scratch. Ship scratch with the next coordinated SDK version after
-the [release qualification](release-keep.md). A local stage cannot replace a
+The signature crates use hash 0.1.1. The consumer pins platform 0.1.4
+for scratch. Rehearse the [release qualification](release-keep.md)
+with the exact staged archives. A local stage cannot replace a
 published archive with different bytes. The standalone leanVM experiment
 stays outside the SDK package graph.

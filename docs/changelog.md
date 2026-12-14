@@ -1,6 +1,24 @@
 # CDK RSX changelog
 
-## 0.1.3 (unreleased)
+## 0.1.4 (unreleased)
+
+- Added ML-DSA-44, SLH-DSA-SHAKE-128s with optional signing, X-Wing,
+  experimental leanSPHINCS and verification-only leanXMSS. See the
+  [crypto guide](../cdk-rsx/crates/crypto/README.md) for the status and
+  limits of each implementation.
+- Added incremental SHAKE and paired SIMD128 hashing and verification.
+  The existing Ethereum Keccak-256 entry point keeps its original backend.
+- Added an opt-in [scratch workspace](../cdk-rsx/crates/cdk-rsx-platform/README.md)
+  for temporary Wasm heap bytes. Returning the bytes to zero in the same
+  update can reduce committed heap changes. Clearing sparse or short
+  requests may cost additional instructions.
+
+The platform source fingerprint changes in this release. Keep the original
+build receipts and clients, and [qualify a populated KEEP upgrade](compatibility.md)
+before switching a deployed app. No app storage schema change is required
+to use the new libraries.
+
+## 0.1.3
 
 This release keeps IC Wire at `0.34.0`. It includes runtime, tooling and codec
 fixes. The separate IC Wire 0.37 upgrade is not part of this release.
