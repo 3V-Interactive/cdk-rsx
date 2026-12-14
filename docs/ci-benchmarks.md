@@ -13,9 +13,23 @@ qualification appropriate to its semantics. Suite options live in
 | Screen | Scope |
 | --- | --- |
 | [RRT Heavy16](../benches/rrt/README.md) | 16 Nyxus canisters, 18,000 root workflows, 594,000 steps, exact-work verifier and complete maintenance tail |
-| [Crypto](../benches/crypto/README.md) | SHA-256, BLAKE3, ChaCha20-Poly1305 fresh-key seal and Ed25519 verification; distinct valid 256-byte messages, 100 operations per update, two measured updates per case |
+| [Crypto](../benches/crypto/README.md) | SHA-256, BLAKE3, ChaCha20-Poly1305 fresh-key seal and Ed25519 verification on 100 distinct 256-byte messages per update, plus the PQ groups below. Each case runs two measured updates. |
 | [Compression](../benches/compression/README.md) | LZ4 encode/decode for repeat/random 128/2,048/65,536-byte bodies and five packed Reactor corpora; 32 operations per update, two samples, interoperability/canary gate |
 | [Collections](../benches/minima-graph/README.md) | Sparse 128-vertex Minima graphs with frozen, packed, paged and delta layouts; two samples and exact query/mutation oracles |
+
+The additional crypto groups use the same installed build and fresh-message
+protocol. Each group starts on a separate installation.
+
+| Input bytes | Operations per update | Cases |
+| ---: | ---: | --- |
+| 32 | 4 | Paired Keccak-256, SHAKE128 and SHAKE256, ML-DSA-44 verification with fresh or shared keys, X-Wing encapsulation and decapsulation |
+| 36 | 1 | Paired leanSPHINCS and leanXMSS verification |
+| 6,408 | 1 | Paired SLH-DSA-SHAKE-128s verification of ACVP case 337 with its 141-byte context |
+
+These are default-feature algorithm screens. ML-DSA charges paired matrix
+preparation. The [direct verification benchmark](../benches/crypto/pq/README.md)
+separately measures SIMD public-key pairs and scoped scratch. Signing and
+off-chain proving have separate qualification.
 
 The crypto screen does not cover every algorithm in its canister. A product edit
 outside its admitted implementation inputs reports uncovered/blocked rather than
@@ -50,6 +64,14 @@ and artifact provenance. Unequal logical results, work, samples or measurement
 context block comparison. Benchmark-only definition changes can establish a new
 baseline with **no comparable delta**; simultaneous product/workload changes
 need a common valid harness.
+
+When the base predates the PQ groups, the crypto report records their measurements
+as `newBaselineRows` without deltas. For the original four cases the runner checks
+the shared fixture hash after removing the additive PQ modules, registration
+lines, vectors and test-only registry checks. Their logical results and sample
+counts must still match. The full fixture hash and every sample remain in the
+report. Once both revisions have PQ groups, the entire fixture and all rows
+participate in comparison.
 
 **Required checks** and the PR comment print the worst individual instruction
 change, Wasm sizes and warnings. They do not average different workloads into one
