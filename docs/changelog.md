@@ -12,6 +12,14 @@
   for temporary Wasm heap bytes. Returning the bytes to zero in the same
   update can reduce committed heap changes. Clearing sparse or short
   requests may cost additional instructions.
+- [Predecessor-bound builds](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#build-a-supported-keep-candidate)
+  now report mismatched Cargo features before compilation. The CLI compares
+  the features Cargo resolves for the selected app library.
+- Added worked examples for [Wire refusals](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#test-a-rejected-wire-request),
+  [transient fields](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md#bind-transient-service-fields),
+  [Takt routes](../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md#branch-with-ordered-choice-selectors),
+  [Rechain certificates](../cdk-rsx/crates/cdk-rsx-rechain/docs/verify-history.md)
+  and [two-canister tests](../cdk-rsx/crates/cdk-rsx/docs/peer-testing.md).
 
 The platform source fingerprint changes in this release. Keep the original
 build receipts and clients, and [qualify a populated KEEP upgrade](compatibility.md)

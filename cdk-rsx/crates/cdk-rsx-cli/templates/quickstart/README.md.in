@@ -20,7 +20,8 @@ cdk-rsx test --artifact artifacts/@APP_NAME@.manifest.json \
 
 The scenario installs the prepared Wasm with an initial count of 7 through
 the generated IC Wire constructor. It applies 16 increments, checks caller
-and increment refusals, and reads back the count of 143. Use a fresh
+and increment refusals, sends truncated and oversized requests directly to
+the canister, and reads back the count of 143. Use a fresh
 `--output` path for each run.
 
 ## Rehearse a KEEP upgrade
@@ -40,9 +41,15 @@ cdk-rsx upgrade rehearse \
 
 ```sh
 cdk-rsx docs cdk-rsx docs/consumer.md
+cdk-rsx docs cdk-rsx docs/peer-testing.md
+cdk-rsx docs cdk-rsx-wire docs/guide.md
 cdk-rsx docs cdk-rsx-store docs/authoring.md
 cdk-rsx skills sync --agent codex
 ```
+
+See **Test a rejected Wire request** in the Wire guide for the decoder
+checks in `test/rehearse.mjs`. The peer testing guide extends two counters
+with a cross-canister call and a replay.
 
 Start in prototype mode and reinstall disposable canisters when changing their
 contracts. Freeze a populated baseline and keep its receipts and generated

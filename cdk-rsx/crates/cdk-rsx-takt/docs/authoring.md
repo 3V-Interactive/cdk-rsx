@@ -30,6 +30,135 @@ workflow's `DefinitionFactory`. Rebind it on restore before arming the
 scheduler. [Local-wait runtime](../../../../tests/canisters/rrt-pending-local-probe/src/runtime.rs) ·
 [Pending-work KEEP](evolution.md#choose-the-supported-keep-boundary)
 
+## Branch with ordered Choice selectors
+
+In a fresh `venue-desk` prototype, give events with at most 50 guests and a
+duration of up to two hours an express permit. Send other events with up to
+500 guests through the starter's `ops.review` handler. Refuse larger events
+that pass the endpoint's input checks.
+
+Replace `src/workflows/permit/permit.takt.json` with this graph.
+
+```json
+{
+  "FormatVersion": 1,
+  "Workflow": {"Id": "venue.permit", "Version": 1},
+  "Modules": {"M": "./memory/v1", "R": "./Rules", "O": "./Operations"},
+  "Types": {"Memory": "M.Memory", "Data": "M.Progress", "Error": "M.Error", "Operations": "O.Operations"},
+  "Progress": ["Application", "Decision"],
+  "StartAt": "Route",
+  "States": {
+    "Route": {
+      "Type": "Choice", "Input": "Application",
+      "Routes": [
+        {"Select": "R.express", "Next": "Record"},
+        {"Select": "R.standard", "Next": "Review"},
+        {"Select": "R.otherwise", "Next": "Refuse"}
+      ]
+    },
+    "Review": {
+      "Type": "Local", "Handler": "ops.review", "Capabilities": ["Read"],
+      "Input": "Application", "Output": "Decision", "Next": "Record"
+    },
+    "Record": {"Type": "Succeed", "Input": "Decision"},
+    "Refuse": {"Type": "Fail", "Input": "Application", "Error": "R.reason"}
+  }
+}
+```
+
+In `src/workflows/permit/`, add `mod rules;` to `mod.rs` and
+`pub const OVER_CAPACITY: Error = 1;` beside the `Error` alias in
+`memory/v1.rs`. Create `rules.rs` alongside `operations.rs`.
+
+```rust
+use super::memory::current::{Application, Decision, Error, OVER_CAPACITY};
+
+pub fn express(input: &Application) -> Option<Decision> {
+    (input.expected_guests <= 50 && input.hours <= 2).then_some(Decision {
+        requires_staffing: false,
+        requires_plan: false,
+    })
+}
+
+pub fn standard(input: &Application) -> Option<Application> {
+    (input.expected_guests <= 500).then_some(*input)
+}
+
+pub fn otherwise(input: &Application) -> Option<Application> {
+    Some(*input)
+}
+
+pub fn reason(_: &Application) -> Error {
+    OVER_CAPACITY
+}
+```
+
+Each selector takes `&Input` and returns `Option<NextPayload>`. The target
+state's `Input` determines the payload type. Takt tries `Routes` in order,
+skips `None` and takes the first `Some`. Express permits reach `Succeed`
+with a `Decision` even though `standard` would also match.
+
+Keep the unconditional `otherwise` last. If every selector returns `None`,
+the generated code panics. Here `Fail` calls `reason` with the remaining
+application and records the error as `Failure::App`.
+
+In `src/lib.rs`, add `OverCapacity` to `SubmitError`. In `submit`, raise the
+last argument of `engine.send` from `2` to `3` so `Route → Review → Record`
+can finish inline. Replace the snapshot check and trailing `Ok(Ok(id))`
+inside `root::with` with this match. The inner error returns a normal refusal
+to the client and commits the failed execution.
+
+```rust
+match engine.snapshot(id)?.map(|saved| saved.status) {
+    Some(Status::Succeeded(Permit::Progress::Decision(_))) => Ok(Ok(id)),
+    Some(Status::Failed(cdk_rsx_takt::Failure::App(Permit::OVER_CAPACITY))) => {
+        Ok(Err(SubmitError::OverCapacity))
+    }
+    _ => Err(Error::InvalidInput("unexpected permit outcome")),
+}
+```
+
+From `venue-desk/`, validate the graph with `check`. The starter's `build.rs`
+regenerates bindings during `check-project` so Rust can check the selectors
+and handler. Build the canister and updated Wire client together.
+
+```sh
+cdk-rsx takt check src/workflows/permit/permit.takt.json
+cdk-rsx takt check-project
+cdk-rsx build
+```
+
+Save this as `test/routes.mjs`. For two-hour events without a plan, the
+50th guest still qualifies for the express route. Guest 51 triggers review.
+The last two requests distinguish a workflow refusal from an invalid input
+that never entered Takt.
+
+```js
+import assert from 'node:assert/strict';
+
+export async function seed({baseline, call}) {
+  const submit = expected_guests => call(baseline, 'submit', {
+    expected_guests, hours: 2, plan_submitted: false,
+  });
+  for (const [guests, needsPlan] of [[50, false], [51, true], [500, true]]) {
+    const {ok: id} = await submit(guests);
+    assert.equal(typeof id, 'bigint');
+    const decision = await call(baseline, 'decision', id);
+    assert.equal(decision.some.requires_plan, needsPlan);
+  }
+  assert.equal((await submit(501)).err.tag, 'OverCapacity');
+  assert.equal((await submit(1001)).err.tag, 'InvalidApplication');
+}
+```
+
+With `POCKET_IC_BIN` set as in the generated README, run a fresh install.
+
+```sh
+npm ci --ignore-scripts --prefix test
+cdk-rsx test --artifact artifacts/venue-desk.manifest.json \
+  --scenario test/routes.mjs --output artifacts/routes.json
+```
+
 ## Keep the inputs together
 
 ```text

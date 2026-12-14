@@ -9,6 +9,8 @@ Use `cdk-rsx docs cdk-rsx-rechain docs/history-evolution.md` to find the
 resolved guide. For a standalone tagged-payload rehearsal, generate the
 road closure register in the guide. For mixed archive history, follow
 the Rechain archive reader fixture linked from the same guide.
+For a complete local certificate, witness and block verification example,
+see `cdk-rsx docs cdk-rsx-rechain docs/verify-history.md`.
 
 Confirm the app phase using the app evolution workflow. Identify the public
 record format, archive/read policy, supported projections and authoritative

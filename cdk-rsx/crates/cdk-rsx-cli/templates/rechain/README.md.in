@@ -52,8 +52,10 @@ The host test compares original bytes with the matching generated codecs.
 
 ```sh
 cdk-rsx docs cdk-rsx-rechain docs/history-evolution.md
+cdk-rsx docs cdk-rsx-rechain docs/verify-history.md
 cdk-rsx docs cdk-rsx-wire docs/guide.md
 ```
 
-Follow the history guide for archives, unknown record kinds, supported
-projections, and independent verification of certified history.
+Use the history evolution guide for archives, unknown record kinds and
+supported projections. The verification guide adds a host test that checks
+the certificate, witness and original blocks and rejects an altered tip.

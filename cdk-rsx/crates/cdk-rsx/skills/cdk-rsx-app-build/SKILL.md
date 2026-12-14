@@ -12,6 +12,8 @@ in root `docs/building.md`.
 
 1. Use the CLI for the app's SDK release. Select the manifest, package,
    features, and target that match the app. Keep wasm64 as the default.
+   With `--upgrade-from`, compare the predecessor's `canonicalBuild.features`
+   and `canonicalBuild.feature_options` with the app's current defaults and flags.
 2. Run `cdk-rsx build`. After editing dependencies, run `cdk-rsx lock`
    and review the lockfile diff. Once dependencies are cached, use
    `cdk-rsx build --offline --locked`. Use a fresh output directory for

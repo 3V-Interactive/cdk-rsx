@@ -149,6 +149,40 @@ Generated arguments require `DeserializeOwned`. Their input buffer can be
 released while the decoded value remains owned across `await`. Decoding checks
 full consumption and traversal bounds without a canonicalizing re-encode.
 
+### Test a rejected Wire request
+
+Start with a successful call, then change one thing. A generated client may
+refuse a value before sending it. To test the installed decoder, encode a
+valid request, damage the bytes, and send them through PocketIC as an
+authorized caller. In Quickstart's `test/rehearse.mjs`, `seed` receives
+`{baseline, call, pic, canisterId, sender}` from the local runner.
+
+```js
+const before = await call(baseline, 'count');
+const increment = baseline.wire.increment;
+const sendRaw = arg => pic.updateCall({canisterId, sender, method: increment.methodName, arg});
+const truncated = increment.encodeRequest([1]).slice(0, -1);
+await assert.rejects(sendRaw(truncated), /invalid or excessive evolving Wire arguments/);
+await assert.rejects(sendRaw(new Uint8Array(400 * 1024 + 1)), /raw request exceeds endpoint byte allowance/);
+assert.equal(await call(baseline, 'count'), before);
+assert.equal(await call(baseline, 'increment', 0), false);
+```
+
+Match the relevant trap substring. PocketIC can add replica details around
+it. These diagnostics describe the current SDK. Give clients a typed return
+value for expected application refusals, as `increment(0)` does here.
+
+| What the test exercises | Expected diagnostic |
+| --- | --- |
+| Malformed frame at a generated typed query or update, even with fixed arguments | `invalid or excessive evolving Wire arguments` |
+| Malformed frame decoded directly by `argument_with_limits` | `invalid or excessive Wire arguments` |
+| Frame larger than the endpoint byte allowance, checked before decoding | `raw request exceeds endpoint byte allowance` |
+| Rust decoding budget exhausted | `Wire request rejected: wire allocation limit`, `Wire request rejected: wire nodes limit`, or `Wire request rejected: wire depth limit` |
+
+Quickstart uses the default 400 KiB request allowance. For another endpoint
+use its generated request byte limit plus one. Test the caller guard
+separately with a valid frame from an unauthorized caller.
+
 ### Rehearse a maximum-size reply
 
 The [full-page reply test](../tests/reply_budget.rs) uses the one-slot

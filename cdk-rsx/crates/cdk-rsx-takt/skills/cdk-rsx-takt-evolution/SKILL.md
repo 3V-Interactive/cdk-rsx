@@ -8,6 +8,8 @@ description: Evolve a Takt workflow definition or rehearse KEEP with admitted wo
 Use `cdk-rsx docs cdk-rsx-takt docs/evolution.md` to find the app's resolved
 guide. To see the root binding and a populated same-image KEEP, generate the
 venue desk with `cdk-rsx new venue-desk --example takt` and use its README.
+For a prototype with multiple routes and a typed refusal, see **Branch with
+ordered Choice selectors** in `cdk-rsx docs cdk-rsx-takt docs/authoring.md`.
 For pending work, choose a supported checkpoint from the evolution guide.
 For addressed Reactor calls, follow **Keep a queued Reactor reply**.
 

@@ -253,26 +253,19 @@ pub(crate) fn sync(
     );
     let name = app["name"].as_str().context("missing app package name")?;
     let metadata = compiler.metadata(manifest, features, None, offline)?;
-    let graph: Value = serde_json::from_slice(
-        &cargo::checked(
-            compiler
-                .for_manifest(manifest, "build")
-                .args([
-                    "--package",
-                    name,
-                    "--lib",
-                    "--target",
-                    target,
-                    "--locked",
-                    "--offline",
-                    "-Z",
-                    "unstable-options",
-                    "--unit-graph",
-                ])
-                .args(features),
-            &[],
-        )
-        .context("resolve the canister's active build graph")?,
+    let graph = cargo::unit_graph(
+        compiler
+            .for_manifest(manifest, "build")
+            .args([
+                "--package",
+                name,
+                "--lib",
+                "--target",
+                target,
+                "--locked",
+                "--offline",
+            ])
+            .args(features),
     )?;
     let active = graph["units"]
         .as_array()

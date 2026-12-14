@@ -83,6 +83,16 @@ and assertions in `seed`, and export `args(context)` if your constructor takes
 a non-unit value. Choose a fresh report path for each run. To exercise retained
 state after an upgrade, use the [KEEP rehearsal](#rehearse-locally-with-an-app-scenario).
 
+Quickstart's `increment(0)` returns `false`. A malformed frame traps before
+the handler runs. The test sends raw bytes through PocketIC as the controller
+to reach the decoder and checks that the count stays unchanged. See
+**Test a rejected Wire request** in `cdk-rsx docs cdk-rsx-wire docs/guide.md`
+for the exact rejection messages and how to distinguish a client-side error.
+
+For two canisters, [install a peer and test a cross-canister call](peer-testing.md).
+The example uses a separate Wire client for each image, explicit callers,
+an unavailable peer, a successful update and a replay.
+
 When writing your own test, use the generated constructor codec even for a
 unit constructor. A constructor taking a Rust `(u64, u32)` tuple has one
 argument slot, so a client can encode it with `constructor.encode([[1n, 23]])`.
@@ -131,6 +141,25 @@ receipt.
 cdk-rsx build --locked --upgrade-from /build/v1/app.manifest.json \
   --compatibility-registry /build/reviewed/approved.json --out-dir artifacts-v2
 ```
+
+Before compilation, `--upgrade-from` checks the same Wasm target, app package,
+library and **resolved app features**. To see the predecessor's flags and
+the feature names Cargo enabled, inspect the saved manifest.
+
+```sh
+node -p "const b = require('/build/v1/app.manifest.json').canonicalBuild; [b.feature_options, b.features]"
+```
+
+Start with the same `--features`, `--all-features` or `--no-default-features`
+options. Check the app's `[features]` table if the sets still differ. A
+changed default can enable a new feature even with the same command line.
+The CLI accepts equivalent selections in any order and checks the compiled
+features again before publishing the artifacts.
+
+For a local rollback test that deliberately enables an incompatible feature,
+build that test image separately without `--upgrade-from`. Use a fresh output
+directory and [rehearse the expected rejection](#rehearse-locally-with-an-app-scenario).
+Keep that image out of the supported upgrade path.
 
 If the exact build still needs qualification, use the compatibility guide
 above. The CLI does not treat an unreviewed alias as an approval. A passing
@@ -225,7 +254,8 @@ cdk-rsx docs cdk-rsx-store docs/authoring.md
 | Task | Package | File |
 | --- | --- | --- |
 | Start and build | `cdk-rsx` | `docs/consumer.md` |
-| Declare roots, memory owners, and scoped services | `cdk-rsx-store` | `docs/authoring.md` |
+| Declare roots, memory owners, scoped services and transient fields | `cdk-rsx-store` | `docs/authoring.md` |
+| Test a pair of canisters in one PocketIC instance | `cdk-rsx` | `docs/peer-testing.md` |
 | Open or convert an installed memory contract | `cdk-rsx-store` | `docs/upgrades.md` |
 | Restore timed work | `cdk-rsx-timers` | `README.md` |
 | Bound public and peer calls | `cdk-rsx-wire` | `docs/guide.md` |
@@ -234,8 +264,9 @@ cdk-rsx docs cdk-rsx-store docs/authoring.md
 | Select retained heap, encoded stable records, or fixed-width stable collections | `cdk-rsx-engine-nyxus`, `cdk-rsx-engine-hylix`, `cdk-rsx-engine-minima` | `README.md` |
 | Author exact graph operations | `cdk-rsx-graph` | `docs/guide.md` |
 | Start Reactor and send a typed request | `cdk-rsx-reactor` | `README.md` |
-| Author or evolve a workflow | `cdk-rsx-takt` | `docs/authoring.md`, `docs/evolution.md` |
+| Branch with ordered Choice selectors or evolve a workflow | `cdk-rsx-takt` | `docs/authoring.md`, `docs/evolution.md` |
 | Record and evolve history | `cdk-rsx-rechain` | `README.md`, `docs/history-evolution.md` |
+| Verify a Rechain certificate, tip and block chain | `cdk-rsx-rechain` | `docs/verify-history.md` |
 | Serve certified HTTP and Rechain history | `cdk-rsx-rechain` | `docs/composed-http-certification.md` |
 
 ## Runnable examples
