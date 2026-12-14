@@ -9,8 +9,9 @@ const XMSS_LEN: usize = xmss::PUBLIC_KEY_BYTES + xmss::MESSAGE_BYTES + xmss::SIG
 const XMSS: &[u8; XMSS_LEN] =
     include_bytes!("../../../../cdk-rsx/crates/crypto/lean-xmss/tests/vectors/known.kat");
 
-// NIST ACVP SLH-DSA sigVer group 25, tcId 337. Concatenate the decoded
-// pk, message, context and signature from the SDK's public projection.
+// NIST ACVP SLH-DSA sigVer group 25, tcId 337. The 2026-12-14 fixture
+// concatenates the decoded pk, message, context and signature from the
+// SDK projection. See cdk-rsx/crates/crypto/slhdsa/tests/vectors/LICENSE-NIST.
 const SLH_MESSAGE: usize = 6408;
 const SLH_CONTEXT: usize = 141;
 const SLH_LEN: usize = slh::PUBLIC_KEY_BYTES + SLH_MESSAGE + SLH_CONTEXT + slh::SIGNATURE_BYTES;

@@ -72,6 +72,10 @@ for short inputs. The signing backend and independent verification control is
 `4a5a5dcc490a93ad15deabf0534af8b2b6e9d20e01e8066f6fcba4da7e316100`.
 No upstream implementation files are copied.
 
+The National Institute of Standards and Technology supplied the ACVP test
+data. The 2026-12-13 extraction selected the groups and fields below and
+reformatted the JSON. See the [NIST notice](tests/vectors/LICENSE-NIST).
+
 [Verification vectors](tests/vectors/sigver.json) contain the public fields
 of all 14 cases in group 25 of the [NIST ACVP sample](https://github.com/usnistgov/ACVP-Server/blob/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/SLH-DSA-sigVer-FIPS205/internalProjection.json).
 The source SHA-256 is `fc63f0985992bad1e68d24a74b3eec2b82199b4a94b06ba7195b61c44ec092d0`.
