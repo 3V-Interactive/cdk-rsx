@@ -64,7 +64,8 @@ class QualificationTests(unittest.TestCase):
         save(self.suite_path, self.suite)
 
     def manifest(self, name, compiler, *, aliases=None, status="approved", sources=None,
-                 context="a" * 64, directory=None, mutate=None, target="wasm64-unknown-unknown"):
+                 context="a" * 64, directory=None, mutate=None, target="wasm64-unknown-unknown",
+                 extra_policies=()):
         directory = directory or self.root / name
         directory.mkdir(parents=True)
         aliases = aliases or copy.deepcopy(CLI.EMPTY_ALIASES)
@@ -74,6 +75,7 @@ class QualificationTests(unittest.TestCase):
                  "identity": "3" * 64, "context": context},
                 {"scope": "sdk/crates/cdk-rsx-store/src/lib.rs:lib.rs,backend.rs", "raw": "4" * 64,
                  "identity": "4" * 64, "context": context}]
+        rows.extend(dict(row) for row in extra_policies)
         mapping = {(row["scope"], row["context"], row["raw"]): row["identity"] for row in aliases["entries"]}
         for row in rows:
             row["identity"] = mapping.get((row["scope"], row["context"], row["raw"]), row["raw"])
@@ -171,19 +173,26 @@ class QualificationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "changed"):
             CLI.artifact_manifest(self.raw)
 
-    def test_unknown_scope_and_geometry_cannot_be_aliased(self):
+    def test_candidate_only_scope_stays_raw_and_cannot_be_aliased(self):
+        extra = {"scope": "sdk/crates/cdk-rsx-store/src/scope.rs:scope.rs",
+                 "raw": "8" * 64, "identity": "8" * 64, "context": "a" * 64}
+        successor = self.manifest("extra", "2" * 64, extra_policies=[extra])
+        record = CLI.plan(self.old, successor, self.root / "extra-plan")
+        planned = CLI.load_plan(record["path"])
+        self.assertIn(extra, planned["candidate"]["policies"]["entries"])
+        self.assertEqual(planned["changes"], self.planned["changes"])
+        self.assertEqual(CLI.load_document(planned["aliases"]["path"]),
+                         CLI.load_document(self.planned["aliases"]["path"]))
+        with self.assertRaisesRegex(ValueError, "missing a predecessor policy scope"):
+            CLI.plan(successor, self.old, self.root / "missing-plan")
+
+        aliases = dict(CLI.EMPTY_ALIASES, entries=[dict(extra, identity="9" * 64)])
+        aliased = self.manifest("aliased", "2" * 64, extra_policies=[extra], aliases=aliases)
+        with self.assertRaisesRegex(ValueError, "candidate-only policy scopes cannot be aliased"):
+            CLI.plan(self.old, aliased, self.root / "aliased-plan")
+
+    def test_changed_geometry_cannot_be_aliased(self):
         value = CLI.load_document(self.raw)
-        inv = self.raw.with_name("app.raw.policies.json")
-        payload = CLI.load_document(inv)
-        payload["entries"].append({"scope": "sdk/crates/cdk-rsx-store/src/scope.rs:scope.rs",
-                                   "raw": "8" * 64, "identity": "8" * 64, "context": "a" * 64})
-        for suffix in ("raw.policies.json", "policies.json"):
-            save(self.raw.with_name("app." + suffix), payload)
-        value["outputs"] = [CLI.record(row["path"]) for row in value["outputs"]]
-        save(self.raw, value)
-        self.recomplete(self.raw)
-        with self.assertRaisesRegex(ValueError, "scopes changed"):
-            CLI.plan(self.old, self.raw, self.root / "unknown-plan")
         memory_path = self.raw.with_name("app.memory.json")
         memory = CLI.load_document(memory_path)
         memory["platform_format"] += 1

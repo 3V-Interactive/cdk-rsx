@@ -1,0 +1,99 @@
+# Verify a certified Rechain history
+
+The road closure starter checks the notices it wrote and the index reported
+by `certified_tip`. The [worked verifier](verify-history.mjs) also authenticates
+the published tip and checks every original record leading to it. It uses
+the starter's generated IC Wire client and the local PocketIC instance
+created by `cdk-rsx upgrade rehearse`.
+
+## Run the example
+
+Use Node.js 24 and set `POCKET_IC_BIN` to the absolute path of PocketIC
+16.1.0. The starter pins `@dfinity/pic` 0.16.1 and `@icp-sdk/core` 6.1.0.
+Add BLAKE3 to the host test dependencies and copy the module from the
+resolved Rechain package.
+
+```sh
+cdk-rsx new road-closures --example rechain
+cd road-closures
+cdk-rsx build
+npm install --prefix test --ignore-scripts --save-exact @noble/hashes@1.8.0
+guide=$(cdk-rsx docs cdk-rsx-rechain docs/verify-history.md)
+cp "$(dirname "$guide")/verify-history.mjs" test/
+```
+
+In `test/rehearse.mjs`, replace the `assertTip` function with the following
+code. After checking the real reply, it flips one bit in a copy of the
+reported hash and checks that the verifier rejects it.
+
+```js
+import { verifyHistory } from './verify-history.mjs';
+
+async function assertTip(ctx, image, blocks) {
+  const { callAs, pic } = ctx;
+  await pic.advanceTime(1001);
+  for (let round = 0; round < 6; round++) await pic.tick();
+  const proof = (await callAs(visitor, image, 'certified_tip')).ok?.some;
+  await verifyHistory(ctx, image, blocks, proof);
+
+  const changed = structuredClone(proof);
+  changed.tips[0].tip.value.hash[0] ^= 1;
+  await assert.rejects(verifyHistory(ctx, image, blocks, changed), /reported hash mismatch/);
+}
+```
+
+Pass the complete `blocks` array from `readHistory` in both calls. Use
+`await assertTip(ctx, baseline, blocks)` in `seed` and
+`await assertTip(ctx, current, blocks)` in `verify`. Run the same-image KEEP
+with a fresh report path.
+
+```sh
+manifest=artifacts/road-closures.manifest.json
+cdk-rsx upgrade rehearse --baseline "$manifest" --candidate "$manifest" \
+  --scenario test/rehearse.mjs --output artifacts/verified-history.json
+```
+
+The scenario verifies nine notices before KEEP and 64 after the remaining
+writes. Advancing the local clock and ticking lets Reactor publish deferred
+tips. A fresh certificate can cover a tip that still lags a recent write.
+If the expected index has not appeared, wait for publication and retry.
+Keep the index check.
+
+## What the verifier checks
+
+1. **Verify the certificate** against the CLI's single local subnet using
+   its public key and simulated time.
+   `Certificate.create` checks the signature, delegation if present and time
+   for the expected canister. The time offset keeps the agent's five-minute
+   freshness window active. On ICP use the trusted network root key, the
+   expected canister ID and a reliable client clock. Never take the key or
+   clock from the response being verified.
+   [IC certified variables](https://docs.internetcomputer.org/guides/backends/certified-variables/)
+2. **Authenticate the witness** by decoding the CBOR `hash_tree` and
+   reconstructing its SHA-256 root. Require equality with the certificate's
+   `canister/<raw canister ID>/certified_data` leaf. The witness may include
+   a pruned sibling when the canister also certifies an application subtree.
+3. **Rebuild the V3 chain** using the deployment's expected source, genesis,
+   chain and record contract. Check consecutive indices from zero and
+   each parent hash. Recompute the [BLAKE3 commitments](../README.md#v3-commitments-and-replay)
+   using the exact payload and opening. Take the header schema from the
+   trusted `history_page` descriptor. Encode `[header]` as a sparse tuple
+   and remove the final empty extension byte only from that frame.
+4. **Compare the authenticated leaves** under `rechain/chains/<chain byte>`.
+   The starter uses the single byte `00` for chain zero. Require a `state` byte
+   of `02` for a populated tip. Match `last_block_index` to the unsigned
+   LEB128 encoding of the final zero-based index and `last_block_hash` to
+   the final 32-byte digest. Check the separate `proof.tips` summary against
+   the same values. Missing or pruned required leaves fail verification.
+
+This example accepts one nonempty public chain of `Original` records.
+For another such app, pass its pinned identifiers as the fifth argument to
+`verifyHistory` and adapt the descriptor lookup to its page method.
+Empty and unrecorded chains have state bytes `00` and `01` respectively
+and lack both tip leaves.
+
+The proof authenticates the bytes up to that published tip. It gives no
+guarantee that a road actually closed or that a separate `last_notice`
+query is correct. Replay verified records to check a projection. A redacted
+body cannot stand in for the original, even when its header and original
+commitment link to the tip.

@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+import tomllib
 
 HERE = Path(__file__).resolve().parent
 CONFIG = json.loads((HERE / "config.json").read_text())
@@ -116,7 +117,11 @@ def workload_inputs(source, suite, measurement_root=None):
                  "crypto": ["benches/crypto"], "compression": ["benches/compression"],
                  "collections": ["benches/minima-graph"]}[suite]
     fixtures = {path.relative_to(source).as_posix(): path for name in roots for path in (source / name).rglob("*")
-                if path.is_file() and path.suffix in {".rs", ".c", ".h", ".bin", ".hex", ".json"}}
+                if path.is_file() and path.suffix in {".rs", ".c", ".h", ".bin", ".hex", ".json", ".kat"}}
+    if suite == "crypto":
+        vector = "cdk-rsx/crates/crypto/lean-xmss/tests/vectors/known.kat"
+        if (source / vector).is_file():
+            fixtures[vector] = source / vector
     files = set()
     for name in [*harnesses, "tests/pocketic"]:
         files.update(path for path in (host / name).glob("*")
@@ -156,7 +161,19 @@ def changed_files(source, base):
     return sorted(set(filter(None, changed)))
 
 
-def crypto_uncovered(paths, options=None):
+CRYPTO_ROOT = "cdk-rsx/crates/crypto/"
+PQ_MODULES = ("keccak", "lean_sphincs", "mldsa", "pq_verify", "xwing")
+KECCAK_CASES = {"keccak256-simd2-fixed", "shake128-840-simd2-fixed", "shake256-64-simd2-fixed"}
+PQ_CASES = {
+    "lean-sphincs": {"lean-sphincs.verify.paired"},
+    "lean-xmss": {"lean-xmss.verify.paired"},
+    "mldsa": {"mldsa44.verify.fresh.paired", "mldsa44.verify.one-key.paired"},
+    "slhdsa": {"slhdsa-shake-128s.verify.paired"},
+    "xwing": {"xwing.encapsulate", "xwing.decapsulate"},
+}
+
+
+def crypto_uncovered(paths, options=None, *, new_crates=()):
     """Admit only implementation inputs with a matching case in the short screen.
 
     A multi-algorithm source or an unrecognized variant needs an explicit bounded
@@ -167,7 +184,7 @@ def crypto_uncovered(paths, options=None):
     exact = {"hash/src/sha256.rs": "sha256-optimized",
              "curves/src/ed25519.rs": "ed25519.verify"}
     missing = []
-    prefix = "cdk-rsx/crates/crypto/"
+    prefix = CRYPTO_ROOT
     for path in paths:
         # Read old flattened paths as well when comparing the initial relocation.
         path = path.replace("cdk-rsx/ver1/crates/crypto/", prefix)
@@ -177,6 +194,19 @@ def crypto_uncovered(paths, options=None):
         parts = Path(relative).parts
         if "tests" in parts or "benches" in parts or "docs" in parts:
             continue
+        if parts[0] in PQ_CASES:
+            # A new algorithm has no comparable base. Establish its own screen,
+            # without granting all subsequent edits coverage by that screen.
+            if parts[0] in new_crates and PQ_CASES[parts[0]] <= cases:
+                continue
+            if relative in {"lean-sphincs/src/verify.rs", "lean-sphincs/src/verify/paired.rs",
+                            "lean-xmss/src/lib.rs", "mldsa/src/verify.rs", "mldsa/src/verify/scalar.rs",
+                            "slhdsa/src/lib.rs", "xwing/src/lib.rs"} and PQ_CASES[parts[0]] <= cases:
+                continue
+        if relative in {"hash/src/keccak.rs", "hash/provenance/keccak-shake.json",
+                        "hash/src/keccak/permutation.rs", "hash/src/keccak/sponge.rs",
+                        "hash/src/keccak/tests.rs"} and KECCAK_CASES <= cases:
+            continue
         case = exact.get(relative)
         if relative.startswith("vendor/blake3/"):
             case = "blake3-selected"
@@ -185,8 +215,49 @@ def crypto_uncovered(paths, options=None):
     return sorted(set(missing))
 
 
+def hash_manifest(text):
+    """Keep every setting except the package version and exact local hash version."""
+    manifest = tomllib.loads(text)
+    if isinstance(manifest["package"].get("version"), str):
+        manifest["package"]["version"] = "<version>"
+    dependency = manifest.get("dependencies", {}).get("cdk-rsx-crypto-hash")
+    if (isinstance(dependency, dict) and dependency.get("path") == "../hash"
+            and re.fullmatch(r"=\d+\.\d+\.\d+", dependency.get("version", ""))):
+        dependency["version"] = "=<local>"
+    return manifest
+
+
+def outside_keccak(text):
+    """A shared crate root requires identical non-Keccak code, including other controls."""
+    return re.sub(
+        r"^(?:pub )?mod keccak;\n|^pub use keccak::\{[\w, \n]+\};\n"
+        r"|^    use sha3::digest::\{ExtendableOutput, XofReader\};\n"
+        r"|^    pub use crate::keccak::keccak256;\n\n"
+        r"|^    pub fn shake(?:128|256)\(input: &\[u8\], out: &mut \[u8\]\) \{\n(?:        [^\n]*\n)+    \}\n\n",
+        "", text, flags=re.MULTILINE)
+
+
 def require_crypto_coverage(source, base):
-    missing = crypto_uncovered(changed_files(source, base))
+    changed = changed_files(source, base)
+    existing = subprocess.check_output(
+        ["git", "ls-tree", "--name-only", base, "--", CRYPTO_ROOT], cwd=source, text=True).splitlines()
+    new_crates = PQ_CASES.keys() - {Path(path).name for path in existing}
+    cases = set(CONFIG["crypto"]["cases"])
+    cases.update(case for group in CONFIG["cryptoPq"] for case in group["cases"])
+    missing = []
+    for path in crypto_uncovered(changed, {"cases": cases}, new_crates=new_crates):
+        relative = path.removeprefix(CRYPTO_ROOT)
+        if relative in {f"{crate}/Cargo.toml" for crate in (
+                "hash", "hpke", "batch", "ethereum", "lean-sphincs", "lean-xmss", "mldsa", "slhdsa")}:
+            project = hash_manifest
+        elif relative == "hash/src/lib.rs" and KECCAK_CASES <= cases:
+            project = outside_keccak
+        else:
+            missing.append(path)
+            continue
+        old = subprocess.check_output(["git", "show", f"{base}:{path}"], cwd=source, text=True)
+        if not (source / path).is_file() or project(old) != project((source / path).read_text()):
+            missing.append(path)
     if missing:
         shown = ", ".join(missing[:8])
         extra = f" (+{len(missing) - 8} more)" if len(missing) > 8 else ""
@@ -197,6 +268,76 @@ def workload_hash(source, suite, measurement_root=None):
     # Preserve the exact first repository relocation, not arbitrary source edits.
     return fingerprint({name: hashlib.sha256(path.read_bytes().replace(b"cdk-rsx/ver1", b"cdk-rsx")).hexdigest()
                         for name, path in workload_inputs(source, suite, measurement_root).items()})
+
+
+def original_crypto_hash(source, host):
+    """Compare the original fixture only for the transition adding the PQ registry."""
+    inputs = workload_inputs(source, "crypto", host)
+    roots = "benches/crypto/cases/src/"
+    excluded = {roots + name + ".rs" for name in PQ_MODULES}
+    excluded.update({roots + "slhdsa-sigver-337.kat", CRYPTO_ROOT + "lean-xmss/tests/vectors/known.kat",
+                     "benches/crypto/canister/src/driver/registry_tests.rs"})  # #[cfg(test)]
+    registrations = {line.encode() for name in PQ_MODULES for line in
+                     (f"mod {name};\n", f"    out.extend({name}::cases());\n")}
+    files = {}
+    for name, path in inputs.items():
+        if name in excluded or name.startswith(tuple(roots + sub + "/" for sub in
+                                                   ("keccak", "lean_sphincs", "lean_xmss"))):
+            continue
+        data = path.read_bytes()
+        if name == roots + "lib.rs":
+            data = b"".join(line for line in data.splitlines(keepends=True) if line not in registrations)
+        files[name] = hashlib.sha256(data).hexdigest()
+    return fingerprint(files)
+
+
+def crypto_groups(source, host):
+    """Only a historical checkout predating all PQ additions can omit them."""
+    cases = source / "benches/crypto/cases/src"
+    modules = [cases / ("lean_sphincs/mod.rs" if name == "lean_sphincs" else name + ".rs")
+               for name in PQ_MODULES]
+    crates = [source / CRYPTO_ROOT / name / "Cargo.toml" for name in PQ_CASES]
+    present = [path.is_file() for path in modules + crates]
+    if source != host and not any(present):
+        return []
+    if not all(present):
+        raise ValueError("Incomplete PQ crypto registry")
+    groups = CONFIG["cryptoPq"]
+    cases = {case for group in groups for case in group["cases"]}
+    if not KECCAK_CASES.union(*PQ_CASES.values()) <= cases:
+        raise ValueError("Missing required PQ crypto case")
+    return groups
+
+
+def crypto_ids(groups):
+    return {f"{case}/{size}B/N{batch}/sample{i + 1}"
+            for group in groups for case in group["cases"] for size in group["sizes"]
+            for batch in group["batches"] for i in range(CONFIG["crypto"]["samples"])}
+
+
+def matrix_command(root, suite, artifact, output, binary, options):
+    command = ["node", root / f"benches/{suite}/run.mjs", "--artifact", artifact,
+               "--out", output, "--pocket-ic", binary, "--profiles", "0", "--symbolize", "none"]
+    for key, value in options.items():
+        command.extend([f"--{key}", ",".join(map(str, value)) if isinstance(value, list) else str(value)])
+    return command
+
+
+def original_crypto_report(report, groups):
+    """Keep the original comparison strict. The full report retains every new measurement."""
+    workload = dict(report["context"]["workload"])
+    sizes = [len(crypto_ids([group])) // CONFIG["crypto"]["samples"] for group in groups]
+    counts = [{"plannedRows": n, "measuredRows": n} for n in sizes]
+    if workload.pop("pq", []) != groups or report["work"].get("pq", []) != counts:
+        raise ValueError("Unexpected crypto group definition or counts")
+    original = crypto_ids([CONFIG["crypto"]])
+    if {r["id"] for r in report["rows"]} != original | crypto_ids(groups):
+        raise ValueError("Unexpected crypto population")
+    workload["definitionSha256"] = report["originalCryptoSha256"]
+    return {**report, "workloadSha256": workload["definitionSha256"],
+            "context": {**report["context"], "workload": workload},
+            "work": {key: v for key, v in report["work"].items() if key != "pq"},
+            "rows": [r for r in report["rows"] if r["id"] in original]}
 
 
 def normalized_flags(flags):
@@ -347,8 +488,18 @@ def complete_comparison(report, args, source, output, binary, env, *, lookup=Non
     allow_dirty = os.environ.get("GITHUB_ACTIONS", "").lower() != "true"
     result_tools.validate_benchmark(report, allow_dirty=allow_dirty)
     def compare(before, *, allow_new=False):
-        value = result_tools.compare_benchmarks(before, report, allow_new=allow_new,
+        candidate = report
+        # A base without PQ implementations cannot produce those rows. Once both
+        # revisions have PQ, compare all rows and the entire fixture as usual.
+        if (before and report["suite"] == "crypto" and "pq" in report["work"]
+                and "pq" not in before["work"] and before.get("originalCryptoSha256")):
+            result_tools.validate_benchmark(before, suite="crypto", commit=args.compare_base)
+            before = original_crypto_report(before, [])
+            candidate = original_crypto_report(report, CONFIG["cryptoPq"])
+        value = result_tools.compare_benchmarks(before, candidate, allow_new=allow_new,
                                                allow_dirty_candidate=allow_dirty)
+        if candidate is not report:
+            value["newBaselineRows"] = sorted(crypto_ids(CONFIG["cryptoPq"]))
         if report["sourceClean"] is not True:
             value.update(sourceScope="local-working-tree", qualifiesSource=False)
         return value
@@ -549,10 +700,7 @@ def main(argv=None):
                      "--out", results, "--pocket-ic", binary, "--samples", options["samples"], "--vertices", options["vertices"],
                      "--kinds", ",".join(map(str, options["kinds"])), "--shapes", ",".join(options["shapes"]), "--screen-only", "--skip-profiles"])
             else:
-                command = ["node", measurement_root / f"benches/{args.suite}/run.mjs", "--artifact", artifact,
-                           "--out", results, "--pocket-ic", binary, "--profiles", "0", "--symbolize", "none"]
-                for key, value in CONFIG[args.suite].items():
-                    command.extend([f"--{key}", ",".join(map(str, value)) if isinstance(value, list) else str(value)])
+                command = matrix_command(measurement_root, args.suite, artifact, results, binary, CONFIG[args.suite])
                 if args.suite == "compression":
                     run(["cargo", "build", "--manifest-path", manifests[-1], "--package", "cdk-rsx-compression-oracle", "--locked", "--offline"])
                     # Cargo's host comes from the pinned compiler, not platform guesses.
@@ -567,6 +715,20 @@ def main(argv=None):
         canonical = json.loads((artifact / f"{stem}.manifest.json").read_text())
         report["sourceClosureSha256"] = fingerprint(canonical["sources"])
         report["context"] = measurement_context(canonical, args.suite, artifact, report["serverSha256"], report["workloadSha256"])
+        if args.suite == "crypto":
+            report["originalCryptoSha256"] = original_crypto_hash(source, measurement_root)
+            groups = crypto_groups(source, measurement_root)
+            if groups:
+                report["context"]["workload"]["pq"] = groups
+                report["work"]["pq"] = []
+            for index, group in enumerate(groups):
+                destination = output / f"pq-{index}"
+                run(matrix_command(measurement_root, "crypto", artifact, destination, binary, CONFIG["crypto"] | group))
+                rows, work = normalized("crypto", destination)
+                report["rows"].extend(rows)
+                report["work"]["pq"].append(work)
+            if {r["id"] for r in report["rows"]} != crypto_ids([CONFIG["crypto"], *groups]):
+                raise ValueError("Incomplete crypto measurements")
         if not report["rows"] or len({row["id"] for row in report["rows"]}) != len(report["rows"]):
             raise ValueError("No measurements or duplicate measurement identities")
         report["status"] = "passed"

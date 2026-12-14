@@ -7,7 +7,47 @@ import {verifyArchivedSources} from '../minima-graph/artifacts.mjs';
 import {encodeWireInit} from '../../tests/pocketic/wire-client.mjs';
 
 export const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+// The SDK's compact source archive can exceed V8's single-string limit.
+// Each file is a flat JSON object starting with "path". Quotes inside a
+// path are escaped and base64 cannot contain a record delimiter. Parse
+// each record separately, then apply the usual complete source verification.
+export function parseSourceArchive(bytes) {
+  const marker = Buffer.from('"files":[');
+  const offset = bytes.indexOf(marker);
+  const end = bytes.lastIndexOf(']');
+  assert.ok(offset >= 0 && end >= offset + marker.length, 'Missing canonical source array');
+  let start = offset + marker.length;
+  const archive = JSON.parse(bytes.toString('utf8', 0, start) + bytes.toString('utf8', end));
+  assert.deepEqual(archive.files, []);
+  const delimiter = Buffer.from('},{"path":');
+  while (start < end) {
+    const split = bytes.indexOf(delimiter, start);
+    const stop = split < 0 || split >= end ? end : split + 1;
+    archive.files.push(JSON.parse(bytes.toString('utf8', start, stop)));
+    start = stop + 1;
+  }
+  return archive;
+}
+
 export async function loadArtifact(path) {
+  return loadVerified(path, 64, checkBenchmarkInterface);
+}
+
+export async function loadPqArtifact(path, bits, scratch = false) {
+  assert.ok(bits === 32 || bits === 64);
+  return loadVerified(path, bits, iface => {
+    const methods = iface.methods.filter(m => m.name !== 'set_dispatch_paused');
+    const expected = ['fresh_verify_pq', 'noop'];
+    if (scratch) expected.push('configure_scratch', 'scratch_stats');
+    assert.deepEqual(methods.map(m => m.name).sort(), expected.sort());
+    for (const method of methods) assert.equal(method.mode, method.name === 'scratch_stats' ? 'query' : 'update');
+    const verify = methods.find(m => m.name === 'fresh_verify_pq');
+    assert.equal(verify.requestBytes, 2 * 1024 * 1024);
+    assert.equal(verify.responseBytes, 4096);
+  });
+}
+
+export async function loadVerified(path, bits, validate) {
   path = resolve(path);
   if ((await stat(path)).isDirectory()) {
     const names = (await readdir(path)).filter(name => name.endsWith('.manifest.json'));
@@ -18,7 +58,7 @@ export async function loadArtifact(path) {
   const raw = await readFile(path), manifest = JSON.parse(raw);
   assert.equal(manifest.format, 'cdk-rsx-typed-root-artifacts-v1');
   assert.equal(manifest.sourceUnchangedDuringBuild, true);
-  assert.equal(manifest.canonicalBuild.target, 'wasm64-unknown-unknown');
+  assert.equal(manifest.canonicalBuild.target, `wasm${bits}-unknown-unknown`);
   assert.equal(manifest.canonicalBuild.runtime, 'typed-root');
   assert.deepEqual(manifest.features, manifest.canonicalBuild.features);
   const outputs = new Map();
@@ -42,12 +82,22 @@ export async function loadArtifact(path) {
   const wasm = required('wasm'), iface = JSON.parse(required('wire.json'));
   assert.equal(sha(wasm), manifest.wasmSha256);
   assert.deepEqual(JSON.parse(required('source-before.json')), manifest.sources);
-  const archive = JSON.parse(gunzipSync(required('source-archive.json.gz')));
+  const archive = parseSourceArchive(gunzipSync(required('source-archive.json.gz')));
   assert.equal(archive.commit, manifest.commit);
   const sources = verifyArchivedSources(manifest.sources, archive);
   assert.deepEqual(JSON.parse(required('build.json')), manifest.canonicalBuild);
   const memory = JSON.parse(required('memory.json'));
-  assert.equal(memory.memory64, true); assert.equal(memory.pointer_width, 64);
+  assert.equal(memory.memory64, bits === 64); assert.equal(memory.pointer_width, bits);
+  validate(iface);
+  return {wasm, iface, init: encodeWireInit(iface, []), manifest, manifestPath: path,
+    receipt: {manifestPath: path, manifestSha256: sha(raw), wasmSha256: sha(wasm),
+      interfaceSha256: sha(required('wire.json')), archivedSourceFiles: sources.files.size,
+      canonicalBuild: manifest.canonicalBuild, factoryCommit: manifest.commit,
+      sourceVerification: 'Every canonical output and archived source matched its original hash; no live source reinterpretation.',
+      debugArtifacts: manifest.canonicalBuild.debug_artifacts === true}};
+}
+
+function checkBenchmarkInterface(iface) {
   const applicationMethods = iface.methods.filter(method => method.name !== 'set_dispatch_paused');
   const names = ['cases', 'setup', 'run', 'clear', 'noop', 'footprint', 'live_prepare_ecdsa', 'live_verify_ecdsa', 'live_prepare_ecdsa_keys', 'live_verify_ecdsa_bulk', 'fresh_verify_ecdsa', 'fresh_verify_schnorr', 'fresh_open_symmetric', 'fresh_open_symmetric_packed'];
   const interop = ['interop_signatures', 'interop_x25519'];
@@ -95,10 +145,4 @@ export async function loadArtifact(path) {
       if (method.name.startsWith('live_')) assert.ok(method.requestBytes <= 512 && method.responseBytes <= 4096);
     }
   }
-  return {wasm, iface, init: encodeWireInit(iface, []), manifest, manifestPath: path,
-    receipt: {manifestPath: path, manifestSha256: sha(raw), wasmSha256: sha(wasm),
-      interfaceSha256: sha(required('wire.json')), archivedSourceFiles: sources.files.size,
-      canonicalBuild: manifest.canonicalBuild, factoryCommit: manifest.commit,
-      sourceVerification: 'Every canonical output and archived source matched its original hash; no live source reinterpretation.',
-      debugArtifacts: manifest.canonicalBuild.debug_artifacts === true}};
 }

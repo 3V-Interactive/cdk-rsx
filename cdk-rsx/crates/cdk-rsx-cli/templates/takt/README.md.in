@@ -34,6 +34,10 @@ it for generation. `operations.rs` implements venue policy and `memory/v1.rs`
 owns the persisted stages. Both stages complete in the submitting update. The
 root initializes a shared scheduler and requires drained work at shutdown.
 
+For express approval, ordinary review and an over-capacity refusal, follow
+**Branch with ordered Choice selectors** in the authoring guide. It includes
+a PocketIC test for the route boundaries.
+
 Start in prototype until you choose a production release. Reinstall disposable
 local canisters as the app changes. To rehearse production, freeze the
 original image and its generated client, populate it with representative work

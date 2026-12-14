@@ -1,0 +1,18 @@
+[package]
+name = "cdk-rsx-crypto-xwing"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+description = "Experimental X-Wing hybrid KEM, draft-connolly-cfrg-xwing-kem-11"
+
+[features]
+simd128 = ["cdk-rsx-crypto-mlkem/simd128"]
+
+[dependencies]
+cdk-rsx-crypto-mlkem = { path = "../mlkem", version = "=0.1.0" }
+x25519-dalek = { version = "=2.0.1", package = "cdk-rsx-crypto-x25519-dalek", path = "../vendor/x25519-dalek", default-features = false, features = ["static_secrets", "precomputed-tables", "zeroize"] }
+sha3 = { version = "=0.10.9", default-features = false, features = ["zeroize"] }
+zeroize = { version = "=1.9.1", default-features = false }

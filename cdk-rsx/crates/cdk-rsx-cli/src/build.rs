@@ -47,7 +47,8 @@ pub struct Options {
     /// Use a detached, reviewed compatibility registry in this ordinary build.
     #[arg(long)]
     compatibility_registry: Option<PathBuf>,
-    /// Check the installed predecessor's target and effective SDK policies before publishing.
+    /// Require the predecessor's target, app package, library and resolved Cargo features
+    /// before compilation. Check memory geometry and effective SDK policies before publishing.
     #[arg(long, conflicts_with = "compatibility_candidate")]
     upgrade_from: Option<PathBuf>,
     #[arg(long)]
@@ -283,6 +284,46 @@ pub fn build(options: Options) -> Result<()> {
     } else {
         "debuginfo"
     };
+    let build_command = |triple: &str, target_dir: &Path| {
+        let mut cmd = compiler.for_manifest(&manifest, "build");
+        cmd.args([
+            "--package",
+            package_name,
+            "--lib",
+            "--release",
+            "--offline",
+            "--locked",
+            "--target",
+            triple,
+        ])
+        .args(&features)
+        .env("CARGO_TARGET_DIR", target_dir);
+        cmd
+    };
+    let wasm_command = || {
+        let mut wasm = build_command(&options.wasm_target, &target);
+        release_profile(
+            &mut wasm,
+            "abort",
+            if options.debug_artifacts { "2" } else { "0" },
+            strip,
+        );
+        wasm.arg(cargo::BUILD_STD)
+            .env("CARGO_BUILD_TARGET", &options.wasm_target)
+            .env("CARGO_ENCODED_RUSTFLAGS", flags.join("\x1f"));
+        wasm
+    };
+    if let Some(predecessor) = &predecessor {
+        // Workspace metadata can unify features from unrelated workspace members.
+        // Resolve just this --lib build, then recheck the actual artifact below.
+        let graph = cargo::unit_graph(&mut wasm_command())?;
+        predecessor.check_keep_selection(
+            &options.wasm_target,
+            package_name,
+            library["name"].as_str().context("missing library name")?,
+            cargo::library_features(&graph, package, library)?,
+        )?;
+    }
     let objcopy = options
         .debug_artifacts
         .then(|| objcopy(&compiler, options.offline))
@@ -360,23 +401,6 @@ pub fn build(options: Options) -> Result<()> {
         ),
     )?;
     let native_target = target.join("cdk-rsx-wire-descriptor");
-    let build_command = |triple: &str, target_dir: &Path| {
-        let mut cmd = compiler.for_manifest(&manifest, "build");
-        cmd.args([
-            "--package",
-            package_name,
-            "--lib",
-            "--release",
-            "--offline",
-            "--locked",
-            "--target",
-            triple,
-        ])
-        .args(&features)
-        .env("CARGO_TARGET_DIR", target_dir)
-        .env("CDK_RSX_COMPAT_TOOLING", &admission.tooling);
-        cmd
-    };
     let lib_id = format!("[\"release\", \"library\", {}]", library["name"]);
     let lib_gate = cargo::lock(
         &target,
@@ -384,6 +408,7 @@ pub fn build(options: Options) -> Result<()> {
     )?;
     let locks = [&gate, &lib_gate];
     let mut native = build_command(&compiler.host, &native_target);
+    native.env("CDK_RSX_COMPAT_TOOLING", &admission.tooling);
     release_profile(&mut native, "unwind", "0", strip);
     let format_takt = |messages: &[Value]| {
         crate::takt::render_build_diagnostics(
@@ -401,18 +426,10 @@ pub fn build(options: Options) -> Result<()> {
         &locks,
     )?;
     let (_, native_app) = cargo::artifact(&native, &package["id"], &library["name"], ".rmeta")?;
-    let mut wasm = build_command(&options.wasm_target, &target);
-    release_profile(
-        &mut wasm,
-        "abort",
-        if options.debug_artifacts { "2" } else { "0" },
-        strip,
-    );
+    let mut wasm = wasm_command();
     wasm.arg("--config")
         .arg(&config)
-        .arg(cargo::BUILD_STD)
-        .env("CARGO_BUILD_TARGET", &options.wasm_target)
-        .env("CARGO_ENCODED_RUSTFLAGS", flags.join("\x1f"))
+        .env("CDK_RSX_COMPAT_TOOLING", &admission.tooling)
         .env("CDK_RSX_COMPAT_CONTEXT", &admission.context)
         .env("CDK_RSX_COMPAT_ALIASES", &aliases);
     let wasm = cargo::compile_with(wasm, &locks, format_takt)?;

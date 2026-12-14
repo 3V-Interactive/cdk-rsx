@@ -397,7 +397,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-const-sha256",
  "cdk-rsx-executor",
@@ -422,7 +422,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-ashroot"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-collections",
  "cdk-rsx-collections-minima",
@@ -437,7 +437,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-candid"
-version = "0.10.41"
+version = "0.10.42"
 dependencies = [
  "anyhow",
  "bincode",
@@ -474,7 +474,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-cli"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "anyhow",
  "base64",
@@ -495,7 +495,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-collections"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-collections-derive",
  "cdk-rsx-engine-hylix",
@@ -509,7 +509,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-collections-derive"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -518,7 +518,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-collections-minima"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-engine-minima",
  "cdk-rsx-engine-nyxus",
@@ -531,7 +531,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-compat"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-const-sha256",
  "serde",
@@ -547,7 +547,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-const-sha256"
-version = "0.1.3"
+version = "0.1.4"
 
 [[package]]
 name = "cdk-rsx-crypto-aes"
@@ -560,7 +560,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-crypto-batch"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-crypto-hash",
  "cdk-rsx-crypto-k256",
@@ -649,7 +649,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "sha3",
- "signature",
+ "signature 2.2.0",
  "subtle",
  "toml 0.7.3",
  "x25519-dalek",
@@ -658,7 +658,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-crypto-ethereum"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-crypto-hash",
  "cdk-rsx-crypto-secp256k1",
@@ -685,7 +685,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-crypto-hash"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "blake2",
  "cdk-rsx-crypto-blake3",
@@ -700,7 +700,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-crypto-hpke"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cdk-rsx-crypto-curves",
  "cdk-rsx-crypto-hash",
@@ -729,7 +729,36 @@ dependencies = [
  "serdect",
  "sha2",
  "sha3",
- "signature",
+ "signature 2.2.0",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-lean-sphincs"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-crypto-hash",
+ "keccak 0.1.6",
+ "zeroize",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-lean-xmss"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-crypto-hash",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-mldsa"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-crypto-hash",
+ "fips204",
+ "hex",
+ "ml-dsa",
+ "serde_json",
+ "sha3",
+ "zeroize",
 ]
 
 [[package]]
@@ -792,7 +821,7 @@ name = "cdk-rsx-crypto-saber"
 version = "0.1.0"
 dependencies = [
  "aes",
- "keccak",
+ "keccak 0.1.6",
  "rand_core 0.6.4",
  "sha3",
  "subtle",
@@ -805,6 +834,17 @@ version = "0.1.0"
 dependencies = [
  "cdk-rsx-crypto-k256",
  "crypto-bigint 0.6.1",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-slhdsa"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-crypto-hash",
+ "fips205",
+ "serde_json",
+ "sha3",
+ "zeroize",
 ]
 
 [[package]]
@@ -837,8 +877,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdk-rsx-crypto-xwing"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-crypto-mlkem",
+ "cdk-rsx-crypto-x25519-dalek",
+ "sha3",
+ "zeroize",
+]
+
+[[package]]
 name = "cdk-rsx-dcid"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-wire",
  "ic_principal",
@@ -850,7 +900,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-engine-hylix"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-const-sha256",
  "cdk-rsx-engine-hylix-derive",
@@ -861,7 +911,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-engine-hylix-derive"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-compat",
  "proc-macro2",
@@ -871,7 +921,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-engine-minima"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-const-sha256",
  "cdk-rsx-engine-hylix",
@@ -883,7 +933,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-engine-nyxus"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-const-sha256",
  "cdk-rsx-engine-nyxus-derive",
@@ -894,7 +944,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-engine-nyxus-derive"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-compat",
  "proc-macro2",
@@ -904,7 +954,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-executor"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-platform",
  "cdk-rsx-source-policy",
@@ -915,14 +965,14 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-graph"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-source-policy",
 ]
 
 [[package]]
 name = "cdk-rsx-graph-nyxus"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-graph",
@@ -932,7 +982,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-macros"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -941,7 +991,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-management"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "candid",
  "cdk-rsx",
@@ -955,7 +1005,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-management-types"
-version = "0.11.3"
+version = "0.11.4"
 dependencies = [
  "cdk-rsx-candid",
  "serde",
@@ -964,7 +1014,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-memory-abi"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-collections",
  "cdk-rsx-compat",
@@ -979,7 +1029,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-memory-abi-derive"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -989,11 +1039,11 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-page-profile"
-version = "0.1.3"
+version = "0.1.4"
 
 [[package]]
 name = "cdk-rsx-platform"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-page-profile",
  "cdk-rsx-source-policy",
@@ -1001,7 +1051,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-reactor"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx",
  "cdk-rsx-collections",
@@ -1015,7 +1065,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-rechain"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx",
  "cdk-rsx-collections",
@@ -1033,7 +1083,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-source-policy"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-compat",
  "proc-macro2",
@@ -1045,7 +1095,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-store"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-engine-hylix",
  "cdk-rsx-engine-nyxus",
@@ -1058,7 +1108,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-store-derive"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-compat",
  "proc-macro2",
@@ -1068,11 +1118,11 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-sys"
-version = "0.1.3"
+version = "0.1.4"
 
 [[package]]
 name = "cdk-rsx-takt"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx",
  "cdk-rsx-collections",
@@ -1086,7 +1136,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-takt-derive"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1096,7 +1146,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-takt-generator"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-collections",
  "cdk-rsx-crypto-blake3",
@@ -1113,7 +1163,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-timers"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx",
  "cdk-rsx-executor",
@@ -1124,7 +1174,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-tripwire"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-const-sha256",
  "cdk-rsx-sys",
@@ -1133,7 +1183,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-tripwire-derive"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-const-sha256",
  "proc-macro2",
@@ -1143,7 +1193,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-wasm"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "anyhow",
  "cdk-rsx-compat",
@@ -1159,7 +1209,7 @@ dependencies = [
 
 [[package]]
 name = "cdk-rsx-wire"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "cdk-rsx-compat",
  "cdk-rsx-macros",
@@ -1499,9 +1549,9 @@ dependencies = [
 
 [[package]]
 name = "ctutils"
-version = "0.4.2"
+version = "0.4.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7d5515a3834141de9eafb9717ad39eea8247b5674e6066c404e8c4b365d2a29e"
+checksum = "46e5308b8efe0682b61acf9a49226e64aadfad52dfe9d6e21566550b0bc3ae13"
 dependencies = [
  "cmov",
 ]
@@ -1569,6 +1619,7 @@ dependencies = [
  "block-buffer 0.12.1",
  "crypto-common 0.2.2",
  "ctutils",
+ "zeroize",
 ]
 
 [[package]]
@@ -1582,7 +1633,7 @@ dependencies = [
  "elliptic-curve",
  "rfc6979",
  "serdect",
- "signature",
+ "signature 2.2.0",
  "spki",
 ]
 
@@ -1594,7 +1645,7 @@ checksum = "115531babc129696a58c64a4fef0a8bf9e9698629fb97e9e40767d235cfbcd53"
 dependencies = [
  "pkcs8",
  "serde",
- "signature",
+ "signature 2.2.0",
 ]
 
 [[package]]
@@ -1726,6 +1777,29 @@ dependencies = [
  "rand_core 0.6.4",
  "sha3",
  "subtle",
+ "zeroize",
+]
+
+[[package]]
+name = "fips204"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a823e139c2d539b1b735d31cdce8b0b356671585eac3d54dec79d1d15052093b"
+dependencies = [
+ "rand_core 0.6.4",
+ "sha3",
+ "zeroize",
+]
+
+[[package]]
+name = "fips205"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4a5a5dcc490a93ad15deabf0534af8b2b6e9d20e01e8066f6fcba4da7e316100"
+dependencies = [
+ "rand_core 0.6.4",
+ "sha2",
+ "sha3",
  "zeroize",
 ]
 
@@ -2059,6 +2133,7 @@ version = "0.4.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "27f864f10dfb56725ce5ce5472bc52252c8f93a4ab86327122cebf62c5f59a17"
 dependencies = [
+ "ctutils",
  "typenum",
  "zeroize",
 ]
@@ -2283,6 +2358,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "keccak"
+version = "0.2.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d8f198d1db720e4940b5a493201d199d9f24f568f8f746bd13706243a2f71598"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.3.1",
+]
+
+[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2368,7 +2453,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "58c38e2799fc0978b65dfff8023ec7843e2330bb462f19198840b34b6582397d"
 dependencies = [
  "byteorder",
- "keccak",
+ "keccak 0.1.6",
  "rand_core 0.6.4",
  "zeroize",
 ]
@@ -2386,6 +2471,33 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316"
 dependencies = [
  "adler2",
+]
+
+[[package]]
+name = "ml-dsa"
+version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "38e28827319205698f363692c269e81a627ed8a4817b0e2e94e26a062c39614f"
+dependencies = [
+ "crypto-common 0.2.2",
+ "ctutils",
+ "hybrid-array",
+ "module-lattice",
+ "shake",
+ "signature 3.0.0",
+ "zeroize",
+]
+
+[[package]]
+name = "module-lattice"
+version = "0.2.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c396ab437b035a3a853cb605424c527a62400ce0388cdd6391c2167b3e1e54b4"
+dependencies = [
+ "ctutils",
+ "hybrid-array",
+ "num-traits",
+ "zeroize",
 ]
 
 [[package]]
@@ -3155,8 +3267,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77fd7028345d415a4034cf8777cd4f8ab1851274233b45f84e3d955502d93874"
 dependencies = [
  "digest 0.10.7",
- "keccak",
+ "keccak 0.1.6",
  "zeroize",
+]
+
+[[package]]
+name = "shake"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "09057cb2149ad4cbd2da1e26b351f9a4c354219421229c69c3063e6f61947c4a"
+dependencies = [
+ "digest 0.11.3",
+ "keccak 0.2.2",
+ "sponge-cursor",
 ]
 
 [[package]]
@@ -3173,6 +3296,15 @@ checksum = "77549399552de45a898a580c1b41d445bf730df867cc44e6c0233bbc4b8329de"
 dependencies = [
  "digest 0.10.7",
  "rand_core 0.6.4",
+]
+
+[[package]]
+name = "signature"
+version = "3.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "28d567dcbaf0049cb8ac2608a76cd95ff9e4412e1899d389ee400918ca7537f5"
+dependencies = [
+ "digest 0.11.3",
 ]
 
 [[package]]
@@ -3204,6 +3336,15 @@ checksum = "d91ed6c858b01f942cd56b37a94b3e0a1798290327d1236e4d9cf4eaca44d29d"
 dependencies = [
  "base64ct",
  "der",
+]
+
+[[package]]
+name = "sponge-cursor"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3a0219bd7d979d58245a4f41f695e1ac9f8befdffadd7f61f1bae9e39abc6620"
+dependencies = [
+ "zeroize",
 ]
 
 [[package]]

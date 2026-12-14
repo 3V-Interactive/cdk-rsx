@@ -41,7 +41,7 @@ registry's default set, also available as `--suite pr`.
 | `host` | Node clients, codecs and benchmark oracles; no IC server |
 | `native` | SDK members and cross-crate fixture packages |
 | `doctest` | Crate documentation tests when native tests were not already selected |
-| `benchmark-native` | Native tests in the 17 registered benchmark workspaces |
+| `benchmark-native` | Native tests in the registered benchmark workspaces |
 | `authoring` | Positive/negative client compilation, source-policy and freshness checks |
 | `verification` | Verification-tool unit tests, including clean-source admission controls |
 | `proof-audit` | Source/premise admission for 72 proof areas; no solver execution |

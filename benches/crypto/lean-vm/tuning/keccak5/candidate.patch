@@ -1,0 +1,141 @@
+diff --git a/crates/experimental_prover/keccak_gkr/src/prover.rs b/crates/experimental_prover/keccak_gkr/src/prover.rs
+index 54abda0..18d2b2b 100644
+--- a/crates/experimental_prover/keccak_gkr/src/prover.rs
++++ b/crates/experimental_prover/keccak_gkr/src/prover.rs
+@@ -57,23 +57,40 @@ const _: () = assert!(PART_WORDS.is_multiple_of(2));
+ /// The products of a part of a block position's packs, 48 bits each, grouped while every digit
+ /// of the weights groups the block's positions.
+ #[derive(Clone, Copy)]
+-#[cfg_attr(all(target_arch = "x86_64", target_feature = "avx512f"), repr(C, align(64)))]
+-#[cfg_attr(not(all(target_arch = "x86_64", target_feature = "avx512f")), repr(C, align(16)))]
++// A full payload occupies three cache lines. Keep them disjoint when visiting buckets in digit order.
++#[cfg_attr(all(target_arch = "x86_64", target_feature = "avx2"), repr(C, align(64)))]
++#[cfg_attr(not(all(target_arch = "x86_64", target_feature = "avx2")), repr(C, align(16)))]
+ struct Part([u64; PART_WORDS]);
+
+ impl Part {
+     const ZERO: Self = Self([0; PART_WORDS]);
+
+-    /// Product `q` at bits `48 * q ..`: four products to three words.
++    /// Store the first three quarters of the packs in the low 48 bits of
++    /// separate words. Split each remaining pack across their high 16 bits.
+     #[inline(always)]
+     fn pack(products: &[u64; PART]) -> Self {
+         let mut out = [0u64; PART_WORDS];
+-        for (out, p) in out.as_chunks_mut::<3>().0.iter_mut().zip(products.as_chunks::<4>().0) {
+-            *out = [p[0] | p[1] << 48, p[1] >> 16 | p[2] << 32, p[2] >> 32 | p[3] << 16];
++        for i in 0..PART / 4 {
++            let tail = products[PART_WORDS + i];
++            for group in 0..3 {
++                let w = group * (PART / 4) + i;
++                out[w] = products[w] | ((tail >> (16 * group)) << 48);
++            }
+         }
+         Self(out)
+     }
+
++    /// Inverse of the packing order, applied only once after the block sums have been combined.
++    fn bit(pack: usize, c: usize) -> usize {
++        let q = pack % PART;
++        let base = (pack / PART) * PART_WORDS;
++        if q < PART_WORDS {
++            64 * (base + q) + c
++        } else {
++            64 * (base + q - PART_WORDS + c / 16 * (PART / 4)) + 48 + c % 16
++        }
++    }
++
+     #[inline(always)]
+     fn add(&mut self, other: &Self) {
+         #[cfg(all(target_arch = "x86_64", target_feature = "avx512f"))]
+@@ -347,7 +364,7 @@ impl Layer<'_> {
+             },
+         );
+         (0..PACKS)
+-            .map(|q| std::array::from_fn(|c| sums[48 * q + c].reduce()))
++            .map(|q| std::array::from_fn(|c| sums[Part::bit(q, c)].reduce()))
+             .collect()
+     }
+
+@@ -911,6 +928,27 @@ mod tests {
+
+     use super::*;
+
++    #[test]
++    fn packed_coefficients_round_trip() {
++        let mut rng = StdRng::seed_from_u64(42);
++        let products: [u64; PACKS] = std::array::from_fn(|_| rng.random::<u64>() >> 16);
++        let parts = products
++            .as_chunks::<PART>()
++            .0
++            .iter()
++            .map(Part::pack)
++            .collect::<Vec<_>>();
++        let mut seen = [false; PAYLOAD_BITS];
++        for (q, product) in products.into_iter().enumerate() {
++            for c in 0..48 {
++                let b = Part::bit(q, c);
++                assert!(!std::mem::replace(&mut seen[b], true));
++                let word = parts[b / (64 * PART_WORDS)].0[b / 64 % PART_WORDS];
++                assert_eq!(word >> (b % 64) & 1, product >> c & 1);
++            }
++        }
++    }
++
+     /// The digit buckets' rows against summing the payloads bit by bit, on random weights and the
+     /// nibble edges.
+     #[test]
+diff --git a/crates/experimental_prover/keccak_gkr/src/skip_clmul.rs b/crates/experimental_prover/keccak_gkr/src/skip_clmul.rs
+index 3cddcd0..0d1cb9b 100644
+--- a/crates/experimental_prover/keccak_gkr/src/skip_clmul.rs
++++ b/crates/experimental_prover/keccak_gkr/src/skip_clmul.rs
+@@ -88,7 +88,7 @@ pub struct SkipBlock {
+     /// Per slot and word offset, the sum of the products there.
+     acc: [[V; WORDS]; 2 * MIXED],
+     /// Per position of a row, its packs on `L` slices.
+-    packs: [[[u64; L]; PACKS]; 5],
++    packs: [[[V; GROUP]; PACKS / GROUP]; 5],
+     /// Per cofactor and word, its values on the group's packs.
+     cofactors: [[[V; GROUP]; WORDS]; 2],
+     /// Per output of the extension, the cofactors' factors `e[2]` and `e[4]`.
+@@ -102,7 +102,7 @@ impl SkipBlock {
+     pub fn new(weights: &[[u64; 2]]) -> Box<Self> {
+         Box::new(Self {
+             acc: [[V::zero(); WORDS]; 2 * MIXED],
+-            packs: [[[0; L]; PACKS]; 5],
++            packs: [[[V::zero(); GROUP]; PACKS / GROUP]; 5],
+             cofactors: [[[V::zero(); GROUP]; WORDS]; 2],
+             factors: [[V::zero(); 2]; MIXED],
+             weights: [0, 1].map(|k| weights[..BITS].iter().map(|w| w[k]).collect()),
+@@ -117,10 +117,9 @@ impl SkipBlock {
+                 let js = row_positions(r, z);
+                 // `L` positions from each `j`, transposed: a pack's slices side by side.
+                 for (packs, j) in self.packs.iter_mut().zip(js) {
+-                    for s in 0..L {
+-                        for (pack, e) in packs.iter_mut().zip(embed(words(block, j + s))) {
+-                            pack[s] = e.into();
+-                        }
++                    let e: [_; L] = std::array::from_fn(|s| embed(words(block, j + s)));
++                    for (q, pack) in packs.as_flattened_mut().iter_mut().enumerate() {
++                        *pack = load(&std::array::from_fn(|s| u64::from(e[s][q])));
+                     }
+                 }
+                 let w = js.map(|j| [0, 1].map(|k| load(self.weights[k][j..].first_chunk().unwrap())));
+@@ -141,7 +140,7 @@ impl SkipBlock {
+             factors,
+             ..
+         } = self;
+-        let e: [[V; GROUP]; 5] = std::array::from_fn(|x| std::array::from_fn(|q| load(&packs[x][GROUP * half + q])));
++        let e = packs.each_ref().map(|p| &p[half]);
+         for q in 0..GROUP {
+             let values = [
+                 cofactor(e[1][q], &w[0], e[3][q], &w[1]),
+@@ -154,7 +153,7 @@ impl SkipBlock {
+             }
+         }
+         // The values' walk keeps the cofactors' factors and sums the last term, of two words.
+-        extend_group([&e[0], &e[1], &e[2], &e[4]], |i, [e0, e1, e2, e4]| {
++        extend_group([e[0], e[1], e[2], e[4]], |i, [e0, e1, e2, e4]| {
+             factors[i] = [e2, e4];
+             let products = e0.clmul::<0x00>(e1).unpacklo(e0.clmul::<0x11>(e1));
+             for (acc, &w) in acc[slot(half, i)].iter_mut().zip(&w[4]) {

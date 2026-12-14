@@ -1,0 +1,17 @@
+{
+  "implementation": "Original RSX implementation of Keccak-f[1600], Ethereum Keccak-256 and byte-oriented SHAKE128 and SHAKE256. No upstream source copied.",
+  "specification": "https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.202.pdf",
+  "reference": "RustCrypto sha3 0.10.9 (see ethereum-keccak.json), with unmodified keccak 0.1.6",
+  "keccak": {
+    "license": "Apache-2.0 OR MIT",
+    "upstream_commit": "a8936d9662ca92fd177d289580066ceabb937b0c",
+    "registry_checksum": "cb26cec98cce3a3d96cbb7bced3c4b16e3d13f27ec56dbd62cbc8f39cfb9d653"
+  },
+  "vectors": "NIST example outputs, 512 bytes each. Extract the final Output val is field with pdftotext -layout, remove whitespace and convert hex to lowercase. Cross-checked with Python hashlib. No implementation code from NIST.",
+  "pdf_sha256": {
+    "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/SHAKE128_Msg0.pdf": "3013d904e0f6cebc8dad6393cbf3eed4d1a537b3b3dc5e7b48552ff597942974",
+    "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/SHAKE128_Msg1600.pdf": "437f905d9790ce7a18625b396ba57c6118bb46d1542ec3cf1d46faac23c261ef",
+    "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/SHAKE256_Msg0.pdf": "d736c1a93eb6440e1e6b640402e31ea5258281b2b9237f84ea0ba4186518fc59",
+    "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/SHAKE256_Msg1600.pdf": "f4226f5c72914e5d2b331812c5973d8d685c8af1ccb97c2a3a2fd1c02fd173d1"
+  }
+}

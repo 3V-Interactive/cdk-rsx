@@ -8,6 +8,57 @@ use std::{collections::BTreeSet, hint::black_box};
 // Adding or removing a case requires reviewing its semantic work shape here;
 // there is no fixed registry length and no unknown-ID fallback.
 const COHORT_CASES: &[&str] = &[
+    "xwing.keygen",
+    "xwing.encapsulate",
+    "xwing.decapsulate",
+    "xwing.decapsulate.one-seed",
+    "xwing.decapsulate.one-key",
+    "xwing.decapsulate.prepared",
+    "keccak256-baseline",
+    "keccak256-scalar",
+    "keccak256-fixed",
+    "keccak256-simd2",
+    "keccak256-simd2-fixed",
+    "shake128-840-baseline",
+    "shake128-840-scalar",
+    "shake128-840-fixed",
+    "shake128-840-simd2",
+    "shake128-840-simd2-fixed",
+    "shake256-64-baseline",
+    "shake256-64-scalar",
+    "shake256-64-fixed",
+    "shake256-64-simd2",
+    "shake256-64-simd2-fixed",
+    "shake256-16-baseline",
+    "shake256-16-scalar",
+    "shake256-16-fixed",
+    "shake256-16-simd2",
+    "shake256-16-simd2-fixed",
+    "lean-sphincs.verify",
+    "lean-sphincs.verify.fixed",
+    "lean-sphincs.verify.paired",
+    "lean-sphincs.verify.early",
+    "lean-xmss.verify.paired",
+    "slhdsa-shake-128s.verify.paired",
+    "mldsa44.keygen",
+    "mldsa44.sign.hedged",
+    "mldsa44.sign.deterministic",
+    "mldsa44.verify.fresh.upstream",
+    "mldsa44.verify.fresh.stream",
+    "mldsa44.verify.fresh.prepared",
+    "mldsa44.verify.fresh.paired",
+    "mldsa44.verify.one-key.upstream",
+    "mldsa44.verify.one-key.stream",
+    "mldsa44.verify.one-key.prepared",
+    "mldsa44.verify.one-key.paired",
+    "mldsa44.verify.mixed-keys.upstream",
+    "mldsa44.verify.mixed-keys.stream",
+    "mldsa44.verify.mixed-keys.prepared",
+    "mldsa44.verify.mixed-keys.paired",
+    "mldsa44.verify.early.upstream",
+    "mldsa44.verify.early.stream",
+    "mldsa44.verify.early.prepared",
+    "mldsa44.verify.early.paired",
     "sha256-stream-cohort",
     "sha256-sms4-stream-cohort",
     "sha256-cert-empty-stream-cohort",
@@ -605,11 +656,25 @@ fn complete_registry_declares_and_executes_logical_batches_once_per_phase() {
                 || (case.id.starts_with("rsa3072.") && case.id.contains(".within-call-key."))
                 || (case.id.starts_with("chachapoly-open-cohort-")
                     && case.id.ends_with("-one-key"));
+            // These controls each have one public known answer. Repeat it for
+            // both registry batches, checking every signature in the cohort.
+            let kat_size = match case.id {
+                "lean-xmss.verify.paired" => Some(36),
+                "slhdsa-shake-128s.verify.paired" => Some(6408),
+                _ => None,
+            };
             let inputs = Params {
-                distinct: !shared_key,
-                message_len: if case.id.starts_with("saber-polynomial-") {
+                distinct: !shared_key && kat_size.is_none(),
+                message_len: if let Some(size) = kat_size {
+                    size
+                } else if case.id.starts_with("keccak256-") || case.id.starts_with("shake") {
+                    64
+                } else if case.id.starts_with("lean-sphincs.") {
+                    36
+                } else if case.id.starts_with("saber-polynomial-") {
                     512
                 } else if case.id.starts_with("mlkem")
+                    || case.id.starts_with("xwing.")
                     || case.id.starts_with("lightsaber-")
                     || case.id.starts_with("saber-")
                 {

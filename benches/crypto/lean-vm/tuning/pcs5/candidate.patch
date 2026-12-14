@@ -1,0 +1,183 @@
+diff --git a/crates/experimental_prover/pcs/src/ntt/encode.rs b/crates/experimental_prover/pcs/src/ntt/encode.rs
+index fb054e0..d7682ff 100644
+--- a/crates/experimental_prover/pcs/src/ntt/encode.rs
++++ b/crates/experimental_prover/pcs/src/ntt/encode.rs
+@@ -34,7 +34,7 @@ pub(crate) enum Keep {
+ ///
+ /// Each carries the encode's [`Plan`].
+ pub(crate) enum Codeword {
+-    /// All of it.
++    /// All of it. The last plan.words() entries follow any alignment prefix.
+     Whole(Vec<F64>, Plan),
+     /// The buffer as the gathered passes left it: the deep layers run again on each row read.
+     /// After a deep-only encode of a separate message, just the message: every sub-block is a replica of it.
+@@ -103,9 +103,22 @@ impl AdditiveNttF64 {
+         // The cosets one pass holds: half of them when the opening rebuilds the rows.
+         let held = (1usize << log_inv_rate) >> usize::from(by_halves);
+         let mut done = None;
+-        // SAFETY: the fill writes every element before it reads any.
+-        let data = unsafe {
+-            primitives::filled_vec((held * msg_rows) * num_ntts, |data| {
++        // A whole codeword can stream its gathered writes and then finish in place.
++        // Leave up to one partial line before the first row so each octet starts
++        // on a cache line. Keep the allocation and its original alignment intact.
++        let len = (held * msg_rows) * num_ntts;
++        let align = keep == Keep::Whole && num_ntts.is_multiple_of(8) && len >= super::window::STREAM_MIN_WORDS;
++        let spare = if align { 7 } else { 0 };
++        let mut skip = 0;
++        // SAFETY: the fill initializes both margins and the transform writes every row.
++        let mut data = unsafe {
++            primitives::filled_vec(len + spare, |data: &mut [std::mem::MaybeUninit<F64>]| {
++                if align {
++                    skip = data.as_ptr().align_offset(64);
++                    data[..skip].fill(std::mem::MaybeUninit::new(F64::ZERO));
++                    data[skip + len..].fill(std::mem::MaybeUninit::new(F64::ZERO));
++                }
++                let data = &mut data[skip..skip + len];
+                 for first in (0..1usize << log_inv_rate).step_by(held).rev() {
+                     let src = Source::Lanes(Lanes { words: msg, n_lanes });
+                     let mut win = Window::uninit(data, num_ntts, first * msg_rows);
+@@ -113,6 +126,7 @@ impl AdditiveNttF64 {
+                 }
+             })
+         };
++        data.truncate(skip + len);
+         match done.expect("the encode runs") {
+             (plan, true) if by_halves => Codeword::Nothing(plan, n_lanes),
+             (plan, true) => Codeword::BeforeDeep(data, plan),
+diff --git a/crates/experimental_prover/pcs/src/ntt/kernels.rs b/crates/experimental_prover/pcs/src/ntt/kernels.rs
+index ebce4cf..6b0d066 100644
+--- a/crates/experimental_prover/pcs/src/ntt/kernels.rs
++++ b/crates/experimental_prover/pcs/src/ntt/kernels.rs
+@@ -165,7 +165,8 @@ pub(super) fn butterfly_interleaved_fused_3layer(
+             not(target_feature = "avx512f")
+         )
+     )))]
+-    fused_rows::<8>(block, src, eighth, num_ntts, |src, rows| {
++    // The same twiddles apply at every offset within each slab.
++    fused_rows::<8>(block, src, 1, eighth * num_ntts, |src, rows| {
+         radix8_butterflies(src, rows, t)
+     });
+ }
+@@ -313,7 +314,8 @@ pub(super) fn butterfly_interleaved_fused_2layer(
+             not(target_feature = "avx512f")
+         )
+     )))]
+-    fused_rows::<4>(block, src, quarter, num_ntts, |src, rows| {
++    // The same twiddles apply at every offset within each slab.
++    fused_rows::<4>(block, src, 1, quarter * num_ntts, |src, rows| {
+         radix4_butterflies(src, rows, t)
+     });
+ }
+@@ -451,6 +453,17 @@ fn butterfly_lanes_avx2(top: &mut [F64], bot: &mut [F64], twiddle: u64) {
+     use core::arch::x86_64::*;
+     use primitives::{load_at, store_at};
+ 
++    // Independent pairs of vectors share the twiddle and one loop bound.
++    if top.len().is_multiple_of(8) {
++        for (u, v) in top.as_chunks_mut::<8>().0.iter_mut().zip(bot.as_chunks_mut::<8>().0) {
++            for j in [0, 4] {
++                let (new_u, new_v) = butterfly_ymm(load_at(u, j), load_at(v, j), twiddle);
++                store_at(u, j, new_u);
++                store_at(v, j, new_v);
++            }
++        }
++        return;
++    }
+     let vectors = top.len() / 4;
+     for i in 0..vectors {
+         let (new_u, new_v) = butterfly_ymm(load_at(top, 4 * i), load_at(bot, 4 * i), twiddle);
+diff --git a/crates/experimental_prover/pcs/src/ntt/openings.rs b/crates/experimental_prover/pcs/src/ntt/openings.rs
+index 3788a94..c3f9e92 100644
+--- a/crates/experimental_prover/pcs/src/ntt/openings.rs
++++ b/crates/experimental_prover/pcs/src/ntt/openings.rs
+@@ -67,7 +67,10 @@ impl AdditiveNttF64 {
+         // A table transforms exactly its own domain: a smaller one has other twiddles.
+         assert_eq!(codeword.plan().log_d, self.log_domain_size());
+         match *codeword {
+-            Codeword::Whole(ref words, plan) => gather_rows(words, plan.num_ntts, positions),
++            Codeword::Whole(ref words, plan) => {
++                let rows = &words[words.len() - plan.words()..];
++                gather_rows(rows, plan.num_ntts, positions)
++            }
+             Codeword::BeforeDeep(ref words, plan) => {
+                 let sub_len = plan.sub_len();
+                 // A kept message is every sub-block: each is a replica of it.
+diff --git a/crates/experimental_prover/pcs/src/ntt/tests.rs b/crates/experimental_prover/pcs/src/ntt/tests.rs
+index be54185..f9bc291 100644
+--- a/crates/experimental_prover/pcs/src/ntt/tests.rs
++++ b/crates/experimental_prover/pcs/src/ntt/tests.rs
+@@ -258,6 +258,7 @@ fn lane_major_encode_matches_transpose_then_in_place() {
+     let mut rng = StdRng::seed_from_u64(0x7A5E);
+     for (log_rows, log_inv_rate, n_lanes) in [
+         (13usize, 2usize, 47usize),
++        (15, 2, 58), // One streaming buffer, with six zero lanes in every row.
+         (14, 1, 40),
+         (13, 1, 17),
+         (12, 2, 64),
+@@ -288,7 +289,12 @@ fn lane_major_encode_matches_transpose_then_in_place() {
+             let mut positions: Vec<usize> = (0..40).map(|_| rng.random_range(0..1 << log_d)).collect();
+             positions.sort_unstable();
+             if let Codeword::Whole(words, _) = &codeword {
+-                assert_eq!(*words, want, "codeword, {context}");
++                let prefix = words.len() - want.len();
++                assert!(prefix < 8);
++                assert_eq!(words[prefix..], want, "codeword, {context}");
++                if want.len() >= super::window::STREAM_MIN_WORDS {
++                    assert_eq!(words[prefix..].as_ptr().align_offset(64), 0);
++                }
+             }
+             let rows = ntt.rows(&codeword, &msg, &positions);
+             for (&q, row) in positions.iter().zip(rows.chunks_exact(row_words)) {
+diff --git a/crates/experimental_prover/pcs/src/stack_open/basis.rs b/crates/experimental_prover/pcs/src/stack_open/basis.rs
+index a68131a..7a8300a 100644
+--- a/crates/experimental_prover/pcs/src/stack_open/basis.rs
++++ b/crates/experimental_prover/pcs/src/stack_open/basis.rs
+@@ -214,7 +214,8 @@ impl Terms {
+         let n_blocks = 1usize << (self.lane_vars - self.low_vars);
+         // Enough tasks to balance the pool, each at least one sweep of blocks where the lane allows.
+         let want = (8 * parallel::num_threads()).div_ceil(n_lanes.max(1));
+-        let per = (n_blocks / want.next_power_of_two()).max(SWEEP.min(n_blocks));
++        // Keep task grain independent of the smaller per-slot sweep buffers.
++        let per = (n_blocks / want.next_power_of_two()).max(32.min(n_blocks));
+         let n_ranges = n_blocks.div_ceil(per);
+         let parts = parallel::map_collect(n_lanes * n_ranges, |t| {
+             let (lane, k) = (t / n_ranges, t % n_ranges);
+@@ -337,7 +338,8 @@ impl Terms {
+ 
+ /// Blocks a projection sweeps at a time, one pass per table, so a pattern's packed weights or a ring's fold matrices
+ /// stay in L1 across the sweep while its words stay in L2.
+-pub(crate) const SWEEP: usize = 32;
++// Reuse each limb's 64 KiB tile across the task at LOW_VARS = 10.
++pub(crate) const SWEEP: usize = 8;
+ 
+ /// The patterns and rings a projection computes.
+ struct Live<'a> {
+diff --git a/crates/experimental_prover/pcs/src/whir.rs b/crates/experimental_prover/pcs/src/whir.rs
+index 9a8921c..a40a948 100644
+--- a/crates/experimental_prover/pcs/src/whir.rs
++++ b/crates/experimental_prover/pcs/src/whir.rs
+@@ -81,7 +81,7 @@ pub struct ProverData {
+ /// The largest L0 codeword the commit keeps where [`primitives::REBUILD_OVER_STORE`], in bytes, a quarter of it when
+ /// [`set_low_memory`] is on.
+ ///
+-/// - Up to it, the commit keeps the codeword before its deep layers: its size adds to the peak memory, and it saves
++/// - Up to it, the commit keeps the codeword, optionally before its deep layers: its size adds to the peak memory, and it saves
+ ///   the opening a rebuild from the stack and the encode a second stage fill.
+ /// - Above it, the codeword dominates the peak: when one gathered pass covers the layers before the deep pass,
+ ///   the commit keeps none and encodes half of the cosets at a time; otherwise it keeps them as below.
+@@ -148,6 +148,14 @@ fn commit_keeping(message: &[F64], log_n: usize, log_inv_rate: usize, max_keep:
+                 Keep::Whole
+             } else if n_positions * row_words * size_of::<F64>() > max_keep {
+                 Keep::Nothing
++            } else if cfg!(all(
++                target_arch = "x86_64",
++                target_feature = "avx2",
++                not(target_feature = "vpclmulqdq")
++            )) {
++                // Both options retain the same number of rows. Finish in place so openings
++                // can read directly and the deep pass needs no separate output tile.
++                Keep::Whole
+             } else {
+                 Keep::BeforeDeep
+             };

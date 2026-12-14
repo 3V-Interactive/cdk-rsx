@@ -185,6 +185,13 @@ profiling and workflow tooling. [Trial report](wave-13-browser-cli/overview.md)
 Three business briefs each go to one agent starting from a public SDK checkout
 and one starting from the published Cargo quickstart. [Briefs and comparison method](wave-14-checkout-cargo/README.md)
 
+## Wave 15 packaged SDK 0.1.4
+
+Seven new agents each built a different application with the staged release,
+the installed skills and a local PocketIC server. A separate large-upload
+exercise used the Claude skills directory. The [rehearsal report](wave-15-sdk-014/overview.md)
+records first attempts, upgrade checks and where agents had to read package source.
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit
