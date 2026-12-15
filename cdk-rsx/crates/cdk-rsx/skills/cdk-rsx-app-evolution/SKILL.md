@@ -36,8 +36,8 @@ Ashroot migrations, and an SDK package qualification suite.
 3. Before freezing a baseline or shipping a Wire change, test actual DTOs,
    largest legal requests, and populated full replies on the intended Wasm
    target. Leave generous headroom above expected traffic. Test the proposed
-   smaller limits before tightening. Preserve larger published caps when
-   switching to the 400 KiB default. Follow **Rehearse a maximum-size reply**
+   smaller limits before tightening. Preserve published client budgets even
+   when a new server allows larger frames. Follow **Rehearse a maximum-size reply**
    in the Wire guide and run supported original clients on populated candidate
    replies under their published limits.
 4. For KEEP, use `cdk-rsx upgrade preflight` on the original receipts.

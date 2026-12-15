@@ -53,14 +53,11 @@ the actual unique people/messages/signatures. `--corpus PATH` reuses exact
 archived inputs across builds and performs the same independent checks; it
 cannot silently relabel a repeated cohort as different people.
 
-For 100 records, compressed-key ordinary/hinted Wire payloads are
-13,203/16,403 bytes; uncompressed-key payloads are 16,403/19,603 bytes. All key
-bytes arrive on every call, including repeated-key diagnostics. Native Serde
-encoding of the maximum 500 full SEC1-65/hinted records visits 199 values per
-record and four outer values. The 398,016-node allowance is exactly
-`4 * (500 * 199 + 4)`; a regression rejects one fewer node and roundtrips the
-98,004-byte maximum-width packet. Allocation remains 4 MiB, bytes 128 KiB and
-depth 16, with no SDK changes.
+For 100 records, ordinary and hinted Wire requests use 13,204 and 16,404
+bytes with compressed keys, or 16,404 and 19,604 with uncompressed keys.
+Every call carries every key, including repeated keys. The request cap is
+128 KiB. A native test roundtrips 500 hinted records with 65-byte SEC1 keys
+in a 98,005-byte frame and checks that encoding fails with a 98,004-byte cap.
 
 Every record receives a verdict/error; one bad key, invalid inverse or false
 equation does not skip later records. Valid, expensive changed-digest invalid,

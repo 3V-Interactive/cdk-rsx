@@ -140,9 +140,9 @@ Local and archive reads cap each page at `MAX_BLOCKS_PER_REPLY` (400).
 The encoded metadata and disclosed
 body can reduce it further. Continue a contiguous read after the last block
 returned rather than skipping to the end of the requested range.
-The standard `wire_get_blocks` page can exceed the ordinary Wire frame cap.
-Declare `response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS` when exposing
-that page budget, and check the full page through the generated client.
+Keep the 2 MiB response allowance for standard `wire_get_blocks` pages.
+Check full pages through the generated client, including any older client
+with a smaller response cap.
 [Wire limits and rehearsal](../cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
 
 Source reads accept up to 1,000 submitted ranges by default, including empty

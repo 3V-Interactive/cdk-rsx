@@ -84,7 +84,6 @@ async function installPeer(pic, sender, canisterId, stem, args) {
   const { constructor: init, types } = JSON.parse(await readFile(file('wire.json'), 'utf8'))
   const constructor = createPayloadCodec({
     schema: init.request, bytes: init.requestBytes,
-    nodes: init.requestNodes, depth: init.requestDepth,
   }, types)
   const wasm = await readFile(file('wasm'))
   await pic.installCode({ sender, canisterId, wasm, arg: constructor.encode(args) })
@@ -135,7 +134,8 @@ Keep the peer's Wasm, descriptor, bindings, runtime and codec together.
 The helper resolves their common filename stem relative to the scenario.
 The `.wire.ts` file exports method bindings. The constructor schema and
 limits come from `.wire.json`, with `types` as the registry. JavaScript
-checks bytes, nodes and depth. Rust also enforces `requestAllocation`.
+checks the declared byte limit and built-in node and depth ceilings. Rust
+also applies IC Wire’s built-in allocation accounting.
 
 Pass the whole argument tuple to the constructor. For a peer that takes
 the desk principal, replace `[7]` with `[canisterId.toUint8Array()]`.

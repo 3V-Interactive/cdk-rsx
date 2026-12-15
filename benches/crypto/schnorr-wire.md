@@ -43,21 +43,14 @@ allocator metadata and stack usage. Actual endpoint traces include Wire decode,
 lifecycle, body, output encoding and page charges. No control or page costs are
 subtracted. Fresh records do not guarantee cold allocator or heap regions.
 
-The Wire record uses fixed 32-byte fields and a signature byte vector whose
-64-byte requirement is checked inside the body. The request admits at most
-500 rows within 128 KiB, a 4,435,744-byte allocation allowance, depth16 and a native encode
-visitor budget of `4*(500*200+4)=400016` nodes. A full hinted row visits 200
-values; native encoding charges four nodes/value. The native decoder's cumulative
-size admission uses `128KiB +8*(1076 bytes per full row +84 outer bytes)`;
-4 MiB was insufficient at500. This conservative allowance is not a live-heap
-measurement. A focused diagnostic changed allocation, nodes and depth separately
-and found only allocation admitted the packet; binary search found4,435,744.
-The maximum-width N500 test
-uses all255 input bytes and both present hints, checks that one fewer visitor
-node fails, one fewer allocation-allowance byte fails decoding, and the exact
-allowance encodes and decodes the full 97,504-byte request. Oversized
-signatures remain bounded by the complete request byte/allocation limits and
-produce per-row malformed-input verdicts.
+Each Wire record carries fixed 32-byte fields and a variable-length signature.
+The handler checks for a 64-byte signature and reports malformed signatures
+per row. A request can carry up to 500 rows in 128 KiB, subject to IC Wire's
+built-in traversal, depth and allocation limits.
+
+The maximum-width test fills all 500 records with `0xff` bytes and supplies
+both hints. It roundtrips the 97,505-byte request and checks that both
+encoding and decoding fail with a 97,504-byte cap.
 
 The host uses the installed `@noble/curves`1.9.7 signer and verifier under
 `tests/pocketic/node_modules`, with no new dependency. Native and host tests use

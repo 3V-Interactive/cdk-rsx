@@ -49,7 +49,8 @@ exact request/response bytes, source/reference identities, complete execution
 traces and per-call checks. Its instruction totals include the complete
 interoperability fixture and are not isolated algorithm measurements.
 
-Both stateless Wire endpoints admit at most 500 records and 2 MiB. Messages
-are bounded to 2048 bytes, with checked key/signature/seed carrier lengths.
-ByteBuf prevents per-byte visitor nodes; the explicit node/allocation limits
-also cover malformed decoder-admitted requests before application admission.
+Both stateless endpoints cap Wire requests and replies at 2 MiB each.
+IC Wire checks its built-in traversal, depth and allocation limits before the
+handler runs. `ByteBuf` lets the codec visit each buffer as one span. Both
+handlers allow up to 500 records. The signing endpoint also caps messages at
+2,048 bytes and checks the lengths of keys, signatures and seeds.

@@ -9,8 +9,14 @@ See the [Wire guide](docs/guide.md) for the endpoint contract.
 method/direction envelope. Decoding consumes the complete input without a second
 canonicalizing pass. `DEFAULT_LIMITS` is the public endpoint default.
 
+The default frame cap is 2 MiB. Methods can set smaller request and
+response byte limits independently. Use `bytes::ByteBuf` for opaque data and
+consider `Packed<T, N>` for new fixed-width word arrays. A packed array has
+a different wire representation from an ordinary integer list.
+
 Owned encoding measures the admitted size before writing. Generated replies
-first try stack output. Wire manages temporary extension storage within the
+first try stack output. If the owned fallback reaches its node ceiling,
+RSX tries one bounded size measurement and one exact bounded slice write. Wire manages temporary extension storage within the
 encoder's limits. Allocation accounting includes visited input values and the
 encoded-byte allowance. Custom serializers must be deterministic across
 sizing and writing.

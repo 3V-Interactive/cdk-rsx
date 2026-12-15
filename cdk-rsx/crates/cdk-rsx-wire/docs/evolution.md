@@ -187,8 +187,11 @@ including full pages where applicable. Replay each supported client and
 service pairing with the client's original runtime files and published caps.
 A wire-compatible addition still needs the new reply to fit the supported
 V1 client's budget with the field present.
-When adopting the 400 KiB default, preserve any larger supported request or
-reply cap explicitly and rehearse it with the original client.
+The 2 MiB default does not expand the limits of an already generated client.
+Preserve existing request allowances and keep replies within the budgets of
+all supported clients. Test the largest dense lists as well as full byte frames.
+Use each saved descriptor with its original runtime. Earlier releases also
+included per-direction allocation, node and depth settings.
 Use the same checks against each supported baseline for V3 and later.
 [Populated endpoint rehearsal](guide.md#rehearse-a-maximum-size-reply) ·
 [Client and artifact generation](guide.md#calls-clients-and-artifacts) ·
@@ -202,8 +205,8 @@ cdk-rsx wire manifest artifacts/forum.manifest.json > forum.wire-contract.json
 
 The command verifies the completed outputs and checks the descriptor against
 the embedded metadata and deployed Wasm exports. The export preserves SDK
-method modes, the zero-byte framing header, per-direction payload and native
-allocation limits, and the original domain metadata alongside the lowered IC
+method modes, the zero-byte framing header, per-direction byte limits
+and the original domain metadata alongside the lowered IC
 Wire schemas. It also records the constructor and the names and modes of raw
 methods. Compare the snapshots from successive builds to review changes.
 The IC Wire `evolution-upgrade` qualification example takes a different input

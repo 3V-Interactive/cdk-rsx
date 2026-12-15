@@ -29,9 +29,9 @@ SDK's public adjacency API. They do not provide ID-returning intersection,
 traversal, top-K or path APIs. Native `neighbors`
 returns actual sorted edge/vertex IDs. Native tests compare every retained edge
 and reverse list against an independent std model. Wire options use `null` and `{some:value}`;
-the actual paginated endpoint exercises None and Some(0), preserving zero. Its
-explicit validation page maximum is 128 edges, inside the bounded Wire reply
-node/allocation budgets.
+the paginated endpoint exercises both None and Some(0). Each validation page
+contains at most 128 edges. The endpoint caps Wire requests and replies at
+32 KiB each.
 
 The fixture owns the `GraphDiagnostics` extension, `Reduction` and
 `TraversalScratch`, including their native oracle tests. Intersection budgets

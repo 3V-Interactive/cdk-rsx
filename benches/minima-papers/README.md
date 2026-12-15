@@ -7,8 +7,9 @@ only its child attachment and startup/restoration wiring. The lab's complete
 `memory/v1.rs` owns descriptors, immutable configuration, snapshot identities,
 partial Rateless symbols and graph flush state. There are no migrations, journals,
 secondary stable-memory allocators, borrowed values across await, or public
-persistent containers. Public methods use bounded Wire: 128 request bytes,
-8 KiB response bytes and explicit node/allocation/depth limits.
+persistent containers. Public methods cap Wire requests at 128 bytes and replies
+at 8 KiB. IC Wire also checks its built-in traversal, depth and allocation
+limits.
 
 The fixture uses 2,048 exact even-key identities `2*i+2`, admitted in batches of at
 most 32 before static construction. Static Ribbon values are a deterministic

@@ -44,11 +44,12 @@ under the response allowance. The generated reply first tries stack output.
    keep profiling scopes around direct codec calls. Decoded values are owned and
    may allocate independently through the ordinary runtime allocator.
    Raw methods instead copy bounded bytes for the handler's explicit protocol.
-   Typed methods use a 400 KiB frame cap per direction by default. Large
-   directions opt in through their declared limits. With IC Wire 0.37 the
-   byte allowance is the endpoint setting, while Wire fixes its other
-   ceilings. Dense replies can exhaust the encoder's node budget during
-   sizing and writing even when their final bytes would fit.
+   Typed methods default to a 2 MiB frame per direction. Each direction
+   can declare a lower byte cap. IC Wire 0.37 fixes traversal and allocation
+   ceilings. Generated single ordinary byte vectors use a span in Rust.
+   When the owned reply encoder exhausts its shared node budget, RSX makes
+   one separately bounded sizing pass and one exact slice write. A failed
+   check or inconsistent length prevents publication.
    [Wire limits](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
 
    [Tripwire](../cdk-rsx/crates/cdk-rsx-tripwire/docs/guide.md) methods instead lend a scoped IC argument source to a

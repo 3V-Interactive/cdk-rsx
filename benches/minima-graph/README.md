@@ -75,16 +75,17 @@ A focused large screen uses the same artifact and all four layouts, for example
 more than 65,536 edges before admission; dense-ish stays in the smaller screen.
 BFS constructor costs are captured separately from 32 bounded resume updates.
 Progress rows retain terminal statuses and do not imply complete-search cost.
-The frozen build endpoint keeps its 2 MiB encoded-byte limit and 65,536-edge
-business limit. Its 64 MiB allocation and 1,048,576-node allowances cover native
-Wire's conservative decoded-record admission. These are ceilings, with no 64 MiB
-preallocation. A native test decodes all 65,536 records at maximum scalar widths;
-encoded size and decoded admission are separate bounds.
-Small requests allow 512 KiB of conservative decoded admission for their existing
-128-change/lookup and 64-vertex limits. Replies retain a 32 KiB encoded limit,
-with 1 MiB of decoded admission and 32,768 traversal nodes for up to 1,024
-neighbor records. Native roundtrips check every endpoint's hard count, maximum
-integer widths, optional zero/absent values and traversal statuses.
+The `freeze` endpoint accepts at most 65,536 edges in a 2 MiB frame.
+IC Wire shares a node budget across sizing and writing in the Rust encoder.
+The canister decodes the request in one pass. To test that path at maximum
+scalar widths, the native test builds a 65,536-edge frame from canonical
+empty and single-edge encodings. It checks every decoded edge and confirms
+that decoding fails when the cap is one byte below the frame size.
+
+Other requests allow 64 KiB for up to 128 changes, 128 lookups or 64
+vertices. Replies allow 32 KiB and a neighbor page holds up to 1,024 records.
+Native roundtrips cover the count limits, maximum integer widths, optional
+zero and absent values, and traversal statuses.
 
 The status endpoint reports the selected graph layout's compiled `CONTRACT`:
 kind 0 is frozen CSR/CSC, 1 packed, 2 paged and 3 delta. Before selection, kind 255

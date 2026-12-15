@@ -85,35 +85,61 @@ a payload does not renumber their existing reflected type identities.
 
 ## Limits and owned values
 
-The endpoint owner chooses `request_limits` and `response_limits`. CDK RSX
-supplies defaults, validates the chosen limits, and records them in the
-generated `.wire.json`. IC Wire 0.37.3 meters Rust encoding and decoding with
-those limits. Requests and replies can have different budgets.
-[SDK defaults](../src/lib.rs#L415) ·
-[IC Wire meter](https://raw.githubusercontent.com/dragginzgame/ic-wire/1350018e26724fe60f4953664d921f06fbc2d356/crates/ic-wire/src/meter/mod.rs)
+Typed requests, replies and constructors default to a **2 MiB encoded frame**
+in each direction. `wire::LARGE_PAYLOAD_LIMITS` keeps its previous 2 MiB value.
+A method can lower one or both byte caps independently. For example, a small
+lookup can accept 1 KiB of arguments and allow a 64 KiB reply.
 
-`wire::DEFAULT_LIMITS` allows **400 KiB** per encoded frame. IC Wire pairs every
-`Limits::new(bytes)` budget with its built-in 128 MiB conservative Rust
-allocation accounting, 1,048,576 visited nodes, and depth 64 safety ceilings.
-Enforce business bounds for record counts and field lengths. Start with
-the roomy defaults even when initial examples are small. Run proposed
-tighter limits against the app's largest legal requests and replies in a
-populated simulation on its intended Wasm target before adopting them.
+```rust
+#[cdk_rsx::query(
+    request_limits = cdk_rsx::wire::Limits::new(1024),
+    response_limits = cdk_rsx::wire::Limits::new(64 * 1024),
+)]
+fn lookup(id: u64) -> Option<String> {
+    (id == 1).then(|| String::from("first"))
+}
+```
 
-Fitting the byte ceiling does not guarantee that Rust can encode a dense
-reply. The encoder shares its node budget across sizing and writing. For
-example, a 200,000-element `Vec<u8>` fits the default byte ceiling but can no
-longer be encoded within the node budget in 0.37.3. Use `wire::bytes::ByteBuf`
-for new byte-buffer fields so the codec visits one span. For an existing
-supported endpoint, test the largest legal reply and its original generated
-client before changing either the codec version or the field's representation.
+The generated `.wire.json` records `requestBytes` and `responseBytes`.
+IC Wire 0.37.3 sets a ceiling of 1,048,576 visits per codec operation,
+depth 64 and 128 MiB of conservative Rust allocation accounting. These
+ceilings stay the same when you change the byte cap. One element can cost
+several visits, even if it encodes to a single byte. Keep application bounds
+for row counts and field lengths. Test the largest legal values on the intended
+Wasm target before tightening the caps of a supported endpoint.
+[SDK defaults](../src/lib.rs#L413) ·
+[IC Wire limits](https://github.com/dragginzgame/ic-wire/blob/1350018e26724fe60f4953664d921f06fbc2d356/crates/ic-wire/src/limits.rs)
 
-For files and other large payloads, opt in to **2 MiB** on the direction that
-carries the data. Use `request_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS`
-for uploads or `response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS` for
-downloads. A full frame includes Wire framing and DTO metadata. Size file
-chunks with room for both and for the IC message envelope. Verify the
-largest chunk through the matching generated client on the intended target.
+Generated replies first try a short stack buffer. Large replies normally use
+IC Wire's owned encoder, which shares one visit budget across sizing and writing.
+If that encoder exhausts its node allowance, RSX measures once and writes once
+into a buffer of exactly that size. Each call enforces the full limits independently.
+A size mismatch or another error rejects the reply before any bytes are sent.
+The extra work applies only to dense replies that need this recovery.
+Low-level `wire::encode`, peer calls and JavaScript clients have their own
+traversal costs. Exercise both ends of a large exchange.
+
+Choose a representation when you design a new endpoint.
+
+- For opaque data use `wire::bytes::ByteBuf` or a byte field. A generated
+  single ordinary `Vec<u8>` argument or reply also uses a byte span in Rust,
+  preserving Postcard bytes and the original JavaScript number-array contract.
+  JavaScript still traverses this list. Nested vectors, multi-argument tuples
+  and custom evolving fields retain their existing Serde behavior.
+- For large integer arrays, ordinary `Vec<u32>` uses an element count and
+  variable-length integers. Small values often take less space this way.
+  `wire::Packed<u32, 200_000>` instead checks the word count, writes a byte
+  length and stores four little-endian bytes per word. The client receives
+  a `Uint32Array`. `Packed::new(words)` returns an error above the declared
+  element bound. Use `as_slice()` to borrow the words or `into_vec()` to take
+  ownership. Packed data changes the contract. Add a new method or version
+  for clients that already use an ordinary list.
+- Page large collections of records. A byte cap alone cannot bound the number
+  of fields the codec traverses.
+
+A frame includes Wire framing and DTO metadata. Leave room for both and for
+the IC message envelope when sizing file chunks. Verify the largest chunk
+through the matching generated client on the intended target.
 [IC message limits](https://docs.internetcomputer.org/references/resource-limits/#message-limits)
 
 `request_limits` and `response_limits` must be target-independent constant
@@ -144,9 +170,9 @@ For `wire allocation limit` or `wire nodes limit`, identify the rejecting method
 and direction first. `Wire request rejected` occurs during Rust admission,
 before the handler. `Wire reply rejected` occurs during Rust encoding, after the
 handler returns. Read that build's `requestBytes` or `responseBytes` in
-`.wire.json`, reproduce with the same value, and switch large byte buffers or
-scalar vectors to bulk encodings (`cdk_rsx::wire::bytes` or packed arrays) while
-keeping the tested business and frame bounds. Generated TypeScript enforces the
+`.wire.json`, reproduce with the same value, and check the collection sizes.
+Use a separate paged or bulk endpoint when existing clients depend on the
+original representation. Generated TypeScript enforces the
 advertised byte cap alongside IC Wire's built-in node and depth ceilings,
 leaving native allocation accounting to Rust.
 
@@ -188,7 +214,7 @@ value for expected application refusals, as `increment(0)` does here.
 | Frame larger than the endpoint byte allowance, checked before decoding | `raw request exceeds endpoint byte allowance` |
 | Rust decoding budget exhausted | `Wire request rejected: wire allocation limit`, `Wire request rejected: wire nodes limit`, or `Wire request rejected: wire depth limit` |
 
-Quickstart uses the default 400 KiB request allowance. For another endpoint
+Quickstart explicitly gives `increment` a 400 KiB request allowance. For another endpoint
 use its generated request byte limit plus one. Test the caller guard
 separately with a valid frame from an unauthorized caller.
 

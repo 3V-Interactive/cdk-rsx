@@ -247,13 +247,12 @@ node benches/crypto/live-bulk.mjs \
 `live_prepare_ecdsa_keys` validates and prepares a plan of 1..500 public keys in
 a separate update, returning its generation. The next request supplies all
 records with key index, digest, compact signature and optional inverse. A live
-plan cannot be replaced until `clear`; stale generations reject. Requests are
-bounded to 128 KiB, 4 MiB conservative allocation admission, 268,016 visitor
-nodes and depth 16. Native Wire roundtrip tests cover 500 maximum-width records
-and 500 SEC1 keys. The native encoder charges four traversal nodes per visited
-value; 500 fully hinted records need `4 * (500 * 134 + 4)` nodes. Byte, allocation
-and depth allowances are independent. Outputs contain every record's verdict/error and the exact
-logical operation count.
+plan cannot be replaced until `clear`. Stale generations fail. The request cap is
+128 KiB and the reply cap is 64 KiB. IC Wire applies its built-in traversal,
+depth and allocation limits. Native tests roundtrip 500 maximum-width records
+and 500 SEC1 keys. Encoding must fail when the cap is one byte too
+small. The reply contains each verdict and error plus the
+exact logical operation count.
 
 The runner constructs three explicit populations: 100 exact copies of the same
 key/message/signature/hint; one prepared key with 100 distinct messages and
@@ -267,8 +266,8 @@ is used only for these tests.
 
 Every item is parsed and checked on every verification, including exact repeated
 tuples. A bad hint or false equation does not skip later items. Normal and hinted
-100-record requests differ by exactly 3200 bytes (9903 versus 13103 bytes for the
-common one-byte generation/index carrier). Actual whole-message traces include
+100-record requests differ by exactly 3,200 bytes (9,904 versus 13,104 bytes
+with one-byte generation and key indices). Actual whole-message traces include
 the Wire decoding, extra bytes, host copies, memory fees and all record checks.
 The body interval includes the verification loop, result/error writes and probes;
 input decoding and result-vector allocation occur outside that interval but
@@ -350,16 +349,12 @@ counter. Wire argument decoding and reply serialization remain in the complete
 endpoint trace, including all actual payload bytes and page charges. No copy,
 control or page costs are subtracted.
 
-The request node bounds are 10,036 for records and 4,056 for packed 500-record
-cohorts. Native encoding charges four nodes per visited value: the records
-argument tuple visits `9+5*N` values; packed visits `14+2*N`. Byte buffers each
-visit once. The decoder charges eight times every visited value's size and
-byte-buffer length. With a checked 256-byte maximum DTO/value size, the declared
-allocation allowance is `2MiB +8*(2MiB +nodes*256)`, covering even malformed
-node-limited inputs before application admission. Depth is 16. Tests roundtrip
-500 actual 2048-byte ciphertexts, maximal-width keys/nonces and 33-byte AAD;
-one-node-short encoding budgets reject. The allocation allowance is decoder
-admission accounting, not a claim about live or peak process memory.
+IC Wire applies its built-in traversal, depth and allocation limits alongside
+the 2 MiB frame cap. Native tests roundtrip both request layouts with 500
+ciphertexts of 2,048 bytes each and 33 bytes of AAD per record. Each encoder
+must fail when the cap is one byte too small. A separate test
+checks that a 1 MiB `ByteBuf` encodes within these limits while visiting each
+byte of the same `Vec<u8>` exhausts the node budget.
 
 Run an initial actual-ingress comparison using a freshly built artifact:
 
