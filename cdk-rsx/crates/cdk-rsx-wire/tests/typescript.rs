@@ -220,5 +220,21 @@ fn bounded_word_list_generates_a_typed_array_with_the_declared_maximum() {
     )
     .unwrap();
     assert!(output.contains("globalThis.Uint32Array"));
-    assert!(output.contains("\"max\":200000"));
+    let literal = output
+        .lines()
+        .find_map(|line| {
+            line.strip_prefix("const $types = JSON.parse(")?
+                .strip_suffix(");")
+        })
+        .unwrap();
+    let schema: String = serde_json::from_str(literal).unwrap();
+    let types: serde_json::Value = serde_json::from_str(&schema).unwrap();
+    assert_eq!(types, json!(registry.types));
+    assert!(
+        types
+            .as_object()
+            .unwrap()
+            .values()
+            .any(|node| { node == &json!({"k": "packed", "word": "u32", "max": 200_000}) })
+    );
 }
