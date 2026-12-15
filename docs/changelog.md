@@ -5,8 +5,9 @@
 - Updated IC Wire to `0.34.10`. The [default frame limits](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
   rise from 400 KiB to 2 MiB per direction. The traversal budgets allow
   dense integer lists with the existing encoding. Leave space for signed
-  ingress overhead. Older clients retain their original caps. Update direct
-  Wire pins and [rehearse supported client combinations](../cdk-rsx/crates/cdk-rsx-wire/docs/evolution.md#check-both-message-directions-before-upgrading).
+  ingress overhead. Older clients retain their original caps and can reject
+  a reply after an update has committed. Update direct Wire pins and
+  [rehearse supported client combinations](../cdk-rsx/crates/cdk-rsx-wire/docs/evolution.md#check-both-message-directions-before-upgrading).
 
 ## 0.1.4
 

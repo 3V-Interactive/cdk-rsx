@@ -1,5 +1,9 @@
 # Heavy16 evidence
 
+The [IC Wire 0.34.10 comparison](bench-2026-12-15-wire-03410.md) measures
+the default Nyxus workload alongside the [full-frame checks](../bench-2026-12-15-wire-dense.md)
+and [application updates](../bench-2026-12-15-wire3410-apps.md).
+
 The [Rechain merge review](bench-2026-12-15-rechain-review.md) compares main,
 the PR default and direct recording. It also checks a populated main-to-PR upgrade.
 

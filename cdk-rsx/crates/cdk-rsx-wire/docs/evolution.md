@@ -194,6 +194,15 @@ clients still enforce their original limits, often 400 KiB. Keep replies
 within their caps using pagination or an explicit response limit until
 clients have upgraded. Keep requests within the old service's limits while
 calling older deployments.
+
+An update can commit even if the caller cannot decode its reply. For
+example, a 400 KiB create request can produce a larger reply when the
+service returns the new ID alongside the submitted value. Before raising
+a reply cap, update the callers or keep the existing method bounded and
+offer the larger response on a new method. If an old client reports a
+local decode error, check the operation's status or use the application's
+deduplication mechanism before retrying.
+
 Use the same checks against each supported baseline for V3 and later.
 [Populated endpoint rehearsal](guide.md#rehearse-a-maximum-size-reply) ·
 [Client and artifact generation](guide.md#calls-clients-and-artifacts) ·
