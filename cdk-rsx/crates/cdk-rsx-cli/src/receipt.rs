@@ -97,6 +97,57 @@ fn cargo_inputs(directory: &Path) -> impl Iterator<Item = PathBuf> + '_ {
     })
 }
 
+// Cargo metadata expands inherited fields but only identifies the invoking
+// workspace. A local dependency can inherit from a different workspace.
+fn inherited_manifests(manifest: &Path) -> Result<Vec<PathBuf>> {
+    fn inherits(table: &toml::Table) -> bool {
+        table.get("workspace").and_then(toml::Value::as_bool) == Some(true)
+            || table
+                .values()
+                .filter_map(toml::Value::as_table)
+                .any(inherits)
+    }
+
+    let mut inputs = Vec::new();
+    for directory in package_directory(manifest)?.ancestors() {
+        let candidate = directory.join("Cargo.toml");
+        if candidate != manifest && !candidate.is_file() {
+            continue;
+        }
+        let mut document: toml::Table = toml::from_str(&fs::read_to_string(&candidate)?)
+            .with_context(|| format!("read Cargo manifest {}", candidate.display()))?;
+        if document.contains_key("workspace") {
+            if candidate != manifest {
+                inputs.push(candidate.canonicalize()?);
+            }
+            return Ok(inputs);
+        }
+        let key = if document.contains_key("package") {
+            "package"
+        } else {
+            "project"
+        };
+        if let Some(package) = document.get_mut(key).and_then(toml::Value::as_table_mut) {
+            if let Some(owner) = package.get("workspace").and_then(toml::Value::as_str) {
+                // A member outside the root can also direct its nested packages.
+                if candidate != manifest {
+                    inputs.push(candidate.canonicalize()?);
+                }
+                inputs.push(directory.join(owner).join("Cargo.toml").canonicalize()?);
+                return Ok(inputs);
+            }
+            package.remove("metadata");
+        }
+        if candidate == manifest && !inherits(&document) {
+            return Ok(inputs);
+        }
+    }
+    bail!(
+        "cannot locate workspace inherited by {}",
+        manifest.display()
+    )
+}
+
 /// Reject explicit exclusions that would hide the package's Cargo or Rust inputs.
 pub fn validate_generated_dirs(metadata: &Value, directories: &[PathBuf]) -> Result<()> {
     if directories.is_empty() {
@@ -115,6 +166,9 @@ pub fn validate_generated_dirs(metadata: &Value, directories: &[PathBuf]) -> Res
         let root = package_directory(&manifest)?;
         protected_directories.insert(root.join("src"));
         protected_files.extend(cargo_inputs(root));
+        if package["source"].is_null() {
+            protected_files.extend(inherited_manifests(&manifest)?);
+        }
         for target in package["targets"]
             .as_array()
             .context("missing Cargo targets")?
@@ -213,6 +267,7 @@ fn snapshot_inner(
         collect_files(root, excluded, false, &mut files)?;
         if package["source"].is_null() {
             // Never omit the manifest, entry files, or effective Cargo configuration.
+            files.extend(inherited_manifests(&manifest)?);
             files.extend(cargo_inputs(root).filter(|path| path.is_file()));
             for target in package["targets"]
                 .as_array()
@@ -486,4 +541,52 @@ pub fn publish(
     fs::rename(manifest, &published)?;
     fs::rename(stage.join(&marker_name), output.join(&marker_name))?;
     Ok(published)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn snapshot_pins_the_owning_manifest_of_local_dependencies() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let root = temp.path().canonicalize()?;
+        let app = root.join("app");
+        let owner = root.join("external/Cargo.toml");
+        fs::create_dir(&app)?;
+        fs::create_dir(owner.parent().unwrap())?;
+        fs::write(app.join("Cargo.toml"), "[workspace]")?;
+        fs::write(owner.with_file_name("Cargo.lock"), "unused lock")?;
+        let initial = "[workspace.package]\ndescription = 'initial'\n";
+        for (dir, declaration) in [
+            ("external/crates/dep", ""),
+            ("dep", "workspace = '../external'"),
+        ] {
+            let member = root.join(dir);
+            fs::create_dir_all(&member)?;
+            let manifest = member.join("Cargo.toml");
+            fs::write(
+                &manifest,
+                format!("[package]\nname = 'dep'\n{declaration}\ndescription.workspace = true"),
+            )?;
+            fs::write(&owner, initial)?;
+            let metadata = json!({
+                "workspace_root": app,
+                "packages": [{"manifest_path": manifest, "source": null, "targets": []}],
+            });
+            let before = snapshot(&metadata, &[], &[])?;
+            assert!(before.iter().any(|file| file.path == owner));
+            assert!(
+                !before
+                    .iter()
+                    .any(|file| file.path == owner.with_file_name("Cargo.lock"))
+            );
+            let generated = [owner.parent().unwrap().to_owned()];
+            assert!(validate_generated_dirs(&metadata, &generated).is_err());
+            fs::write(&owner, initial.replace("initial", "changed"))?;
+            let error = verify_snapshot(&before, &snapshot(&metadata, &[], &[])?).unwrap_err();
+            assert!(error.to_string().contains(&owner.display().to_string()));
+        }
+        Ok(())
+    }
 }

@@ -22,14 +22,11 @@ pub struct Options {
     package: Option<String>,
     #[arg(long, default_value = WASM64, value_parser = [WASM64, WASM32])]
     wasm_target: String,
-    #[arg(short = 'F', long)]
-    features: Vec<String>,
-    #[arg(long)]
-    all_features: bool,
-    #[arg(long)]
-    no_default_features: bool,
+    #[command(flatten)]
+    features: cargo::Features,
     #[arg(long)]
     out_dir: Option<PathBuf>,
+    /// Artifact filename stem without URL delimiters (#, ?, %) or path separators.
     #[arg(long)]
     name: Option<String>,
     #[arg(long)]
@@ -59,16 +56,6 @@ pub struct Options {
     /// Require an existing unchanged application lockfile.
     #[arg(long)]
     locked: bool,
-}
-
-impl Options {
-    fn feature_flags(&self) -> Vec<String> {
-        cargo::feature_flags(
-            self.features.iter().cloned(),
-            self.all_features,
-            self.no_default_features,
-        )
-    }
 }
 
 fn remappings(
@@ -222,7 +209,7 @@ pub fn build(options: Options) -> Result<()> {
         compiler.fetch(&manifest, None)?;
         compiler.fetch(&manifest, Some(&options.wasm_target))?;
     }
-    let features = options.feature_flags();
+    let features = options.features.flags();
     let metadata = compiler.metadata(&manifest, &features, None, true)?;
     let (package, library) = cargo::app_library(&metadata, &manifest, options.package.as_deref())?;
     let package_name = package["name"].as_str().context("missing package name")?;
@@ -231,6 +218,7 @@ pub fn build(options: Options) -> Result<()> {
         receipt::safe_name(name),
         "--name must be a filename stem without path separators"
     );
+    cdk_rsx_wasm::validate_wire_stem(name).context("invalid --name for generated Wire clients")?;
     fs::create_dir_all(&output)?;
     let output = output.canonicalize()?;
     let predecessor = options

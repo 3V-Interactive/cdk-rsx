@@ -29,12 +29,14 @@ export async function seed({baseline, call, callAs, pic, canisterId, sender}) {
   assert.equal(await call(baseline, 'increment', 0), false);
   assert.equal(await call(baseline, 'increment', 0xffff_ffff), false);
   assert.equal(await callAs(visitor, baseline, 'count'), expected);
-  return expected;
+  return {count: expected};
 }
 
 export async function verify({baseline, current, state, call, callAs}) {
-  assert.equal(await callAs(visitor, baseline, 'count'), state);
+  const retained = state.count;
+  assert.equal(await callAs(visitor, baseline, 'count'), retained);
   assert.equal(await call(current, 'increment', 2), true);
-  assert.equal(await callAs(visitor, current, 'count'), state + 2);
-  return `KEEP retained ${state} after 16 increments and checked refusals. A fresh write stored ${state + 2}.`;
+  state.count += 2;
+  assert.equal(await callAs(visitor, current, 'count'), state.count);
+  return `KEEP retained ${retained}. A fresh write stored ${state.count}.`;
 }

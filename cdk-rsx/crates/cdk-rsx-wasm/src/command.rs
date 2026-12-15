@@ -136,12 +136,23 @@ fn emit_javascript(sources: &[PathBuf], node: &wire_runtime::WireNode) -> Result
     Ok(())
 }
 
+/// Node resolves module specifiers as URLs, while TypeScript resolves literal
+/// filenames. Escaping URL syntax would leave the TypeScript imports unresolved.
+pub fn validate_wire_stem(name: &str) -> Result<()> {
+    anyhow::ensure!(
+        !name.contains(['#', '?', '%', '\\', '/', '\t', '\r', '\n']),
+        "Wire filename stem {name:?} cannot contain #, ?, %, path separators, tabs or line breaks"
+    );
+    Ok(())
+}
+
 pub fn write_wire_bindings(interface: &[u8], output: &Path) -> Result<[PathBuf; 2]> {
     let name = output
         .file_stem()
         .context("bindings file name")?
         .to_str()
         .context("bindings UTF-8 name")?;
+    validate_wire_stem(name)?;
     let source = crate::wire_bindings_with_runtime(interface, &format!("./{name}.runtime.mjs"))?;
     fs::write(output, source)?;
     let parent = output.parent().context("bindings parent directory")?;
@@ -157,6 +168,6 @@ pub fn write_wire_bindings(interface: &[u8], output: &Path) -> Result<[PathBuf; 
             ),
         ),
     )?;
-    fs::write(&codec, cdk_rsx_wire::typescript::UPSTREAM_RUNTIME)?;
+    fs::write(&codec, cdk_rsx_wire::typescript::codec_runtime())?;
     Ok([runtime, codec])
 }

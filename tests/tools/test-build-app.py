@@ -629,6 +629,50 @@ class BuildTests(unittest.TestCase):
         self.assertEqual({package["name"] for package in documents[0]["packages"]},
                          {"hyphenated-app", "optional-envelope", "hpke", "curve"})
 
+    def test_external_workspace_manifest_is_pinned_without_its_other_files(self):
+        paths, run = self.optional_source_fixture()
+        owner = self.root / "vendor/Cargo.toml"
+        owner.write_text('[workspace]\nmembers = ["hpke", "curve"]\n'
+                         '[workspace.package]\ndescription = "initial"\n')
+        unrelated = owner.with_name("Cargo.lock")
+        unrelated.write_text("unused dependency workspace lock")
+        for name in ("hpke", "curve"):
+            manifest = owner.parent / name / "Cargo.toml"
+            manifest.write_text(manifest.read_text() + 'description.workspace = true\n')
+        with patch.object(builder, "run", side_effect=run):
+            builder.build(self.args)
+        self.assert_archive_contains_inputs([*paths, owner])
+        rows = json.loads((self.output / f"{self.args.name}.source-before.json").read_text())
+        recorded = [Path(row["path"]) for row in rows]
+        self.assertEqual(recorded.count(owner), 1)
+        self.assertNotIn(unrelated, recorded)
+
+        def edit_owner(argv, **kwargs):
+            result = run(argv, **kwargs)
+            if "prepare" in list(map(str, argv)):
+                owner.write_text(owner.read_text().replace("initial", "changed"))
+            return result
+
+        with patch.object(builder, "run", side_effect=edit_owner):
+            with self.assertRaisesRegex(ValueError, "source inputs changed during build") as error:
+                builder.build(self.args)
+        self.assertIn(str(owner), str(error.exception))
+
+    def test_external_member_protects_explicit_workspace_outside_its_ancestors(self):
+        _, run = self.optional_source_fixture()
+        owner = self.root / "other/Cargo.toml"
+        owner.parent.mkdir()
+        owner.write_text('[workspace]\nmembers = ["../optional-envelope"]\n'
+                         '[workspace.package]\ndescription = "initial"\n')
+        member = self.root / "optional-envelope/Cargo.toml"
+        member.write_text(member.read_text() + 'workspace = "../other"\ndescription.workspace = true\n')
+        with patch.object(builder, "run", side_effect=run):
+            builder.build(self.args)
+            self.assert_archive_contains_inputs([owner])
+            self.args.generated_dir = [str(owner.parent)]
+            with self.assertRaisesRegex(ValueError, "overlaps a build input"):
+                builder.build(self.args)
+
     def test_featureless_metadata_negative_control_misses_real_optional_inputs(self):
         paths, run = self.optional_source_fixture()
 
@@ -1038,7 +1082,8 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(previous.read_text(), "previous successful build\n")
 
     def test_invalid_output_names_fail_before_compilation(self):
-        for name in (".", "..", "../escaped", "directory/file", "directory\\file"):
+        for name in (".", "..", "../escaped", "directory/file", "directory\\file",
+                     "build#123", "build?123", "build%23", "build\t123"):
             with self.subTest(name=name):
                 self.args.name = name
                 with self.assertRaisesRegex(ValueError, "filename stem"):

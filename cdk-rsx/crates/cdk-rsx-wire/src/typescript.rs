@@ -4,10 +4,41 @@ use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
 pub use ic_wire::typescript::{BulkLintReport, GenerationError};
-/// SDK value projection; all byte serialization/parsing delegates upstream.
+/// SDK value projection. Pair this adapter with [`codec_runtime`].
 pub const RUNTIME: &str = include_str!("runtime.ts");
-/// The exact dependency's codec source, compiled beside the SDK adapter.
+/// The pinned dependency's unmodified codec source.
 pub const UPSTREAM_RUNTIME: &str = ic_wire::typescript::RUNTIME;
+
+/// Emit IC Wire's codec with an explicit opt-in for Rust's plain f32/f64.
+/// IC Wire 0.34.10 uses float for its finite-only wrappers. Keep the existing
+/// scalar encoding and metering (an array of bytes would add nodes and depth).
+/// Check each source anchor so a dependency change requires review.
+pub fn codec_runtime() -> String {
+    const FLOAT: &str = "{ k: 'float'; bits: number;";
+    const FINITE: &str = "!Number.isFinite(value)";
+    for (anchor, count) in [
+        (FLOAT, 1),
+        (FINITE, 2),
+        ("typeof value !== 'number' || !Number.isFinite(value)", 1),
+        ("if (!Number.isFinite(value) || s.min", 1),
+    ] {
+        assert_eq!(
+            UPSTREAM_RUNTIME.matches(anchor).count(),
+            count,
+            "review IC Wire scalar float handling at {anchor:?}"
+        );
+    }
+    let runtime = UPSTREAM_RUNTIME
+        .replace(FLOAT, "{ k: 'float'; bits: number; allowNonFinite?: true;")
+        .replace(
+            FINITE,
+            concat!(
+                "(!Number.isFinite(value) && (!Object.hasOwn(s,'allowNonFinite') || ",
+                "s.allowNonFinite !== true || s.min !== undefined || s.max !== undefined))"
+            ),
+        );
+    format!("// CDK RSX adds allowNonFinite for plain Rust f32/f64.\n{runtime}")
+}
 
 const WORK: usize = 65536;
 
@@ -29,6 +60,16 @@ fn lower(
 ) -> Result<Value, GenerationError> {
     visit(work, depth)?;
     let kind = text(value, "k")?;
+    // Keep the flag on SDK metadata. The upstream registry accepts the
+    // structural float width and has no opt-in for non-finite values.
+    if let Some(flag) = value.get("allowNonFinite")
+        && (kind != "float"
+            || flag != true
+            || value.get("min").is_some()
+            || value.get("max").is_some())
+    {
+        return Err(GenerationError::Schema);
+    }
     let mut result = match kind {
         "principal" => json!({"k":"bytes","max":29}),
         "nat" => json!({"k":"bytes"}),
@@ -320,7 +361,7 @@ fn source(
         return Err(GenerationError::Schema);
     }
     let mut output = format!(
-        "// Generated SDK client declarations; codec implementation is upstream IC Wire.\nimport {{ {factory} as $createCodec }} from {};\n",
+        "// Generated SDK client declarations for IC Wire.\nimport {{ {factory} as $createCodec }} from {};\n",
         json!(runtime_module)
     );
     let mut work = WORK;
@@ -330,9 +371,10 @@ fn source(
             render(node, &mut work, 0)?
         ));
     }
-    // JSON.parse preserves own-property aliases such as __proto__.
+    // JSON.parse preserves own-property aliases such as __proto__. A method
+    // or payload named JSON must not shadow the parser during initialization.
     output.push_str(&format!(
-        "const $types = JSON.parse({});\n",
+        "const $types = globalThis.JSON.parse({});\n",
         json!(serde_json::to_string(types).map_err(|_| GenerationError::Schema)?)
     ));
     Ok((output, work))

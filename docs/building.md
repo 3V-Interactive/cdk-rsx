@@ -146,8 +146,9 @@ logical path reject the build. Build receipts retain the actual prefix mappings;
 debug source sidecars use the same mappings.
 
 For an application named `app`, client outputs include `app.wire.ts`,
-`app.wire.runtime.mts` (the SDK semantic adapter), `app.wire.codec.mts` (the
-official TypeScript codec), and both runtime modules as `.mjs`. The builder
+`app.wire.runtime.mts` (the SDK semantic adapter), `app.wire.codec.mts` (IC
+Wire's TypeScript codec with the [SDK float extension](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#client-numbers-and-byte-buffers)),
+and both runtime modules as `.mjs`. The builder
 uses Node's `node:module.stripTypeScriptTypes` with `mode: 'transform'`; it does
 not maintain a separate handwritten JavaScript codec. Keep the generated
 runtime and codec beside the bindings, since their imports use those filenames.

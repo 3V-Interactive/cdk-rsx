@@ -266,7 +266,8 @@ The root declaration's native `wire_interface()` generates `.wire.json`.
 the enclosing module's name or visibility, embeds it in `icp:public cdk-rsx:wire`,
 validates methods/modes against exports, and publishes `.wire.ts` plus
 application-named runtime files. The `.wire.runtime.mts` file is the SDK semantic
-adapter; `.wire.codec.mts` is the official published TypeScript runtime. Node 24 or newer
+adapter. The SDK generates `.wire.codec.mts` from the pinned IC Wire runtime
+with an [opt-in for non-finite floats](#client-numbers-and-byte-buffers). Node 24 or newer
 transforms both into the corresponding `.mjs` modules, which the generated
 bindings import. No `.did` is generated
 for our canisters. Tools that need the generic Wire codec without an application
@@ -279,8 +280,8 @@ to the matching `.mts` sources for type checking.
 
 The SDK adapter projects Principal, Nat and Int semantic values into upstream
 schemas and composes request/response payload codecs as
-`createMethodCodec(method, types, checks)`. All byte serialization and parsing
-run in the official runtime. `createPayloadCodec({schema, bytes, nodes, depth},
+`createMethodCodec(method, types, checks)`. The codec module handles byte
+serialization and parsing. `createPayloadCodec({schema, bytes, nodes, depth},
 types, checks)` is the separate standalone payload API, with `encode` and
 `decode` methods. Its schema identifies the sparse top-level tuple or record.
 Named payload registration emits a schema entry in the descriptor's `types`
@@ -311,17 +312,38 @@ assert.deepEqual(
 );
 ```
 
-The official JavaScript runtime enforces its encoded-byte, node and depth
+The generated JavaScript runtime enforces its encoded-byte, node and depth
 limits. Those limits do not model native allocation accounting or JavaScript
-heap usage. An unannotated Rust `Vec<u8>` produces a list whose JavaScript
-value is a number array. A byte-buffer schema uses `Uint8Array`. Use
-`cdk_rsx::wire::bytes::ByteBuf` or annotate a field with
-`#[serde(with = "cdk_rsx::wire::bytes")]` for an opaque payload.
+heap usage.
 Codec construction freezes its metadata, top-level registry and reachable
 schema nodes, arrays and field descriptors for the codec's whole lifetime.
 Metadata must use own data properties; accessors reject. Construct a
 new codec with new metadata to change a contract. Payload values are not frozen.
 Custom validators remain trusted consumer code.
+
+### Client numbers and byte buffers
+
+Plain Rust `f32` and `f64` use JavaScript `number`, including signed zero,
+both infinities and NaN. A finite `f32` input must already fit exactly.
+Use `Math.fround` when you intend to round it. JavaScript may change NaN
+payload bits. Retain the original bytes for exact replay.
+
+The SDK marks plain floats with `allowNonFinite: true` in the descriptor.
+The [generator](../src/typescript.rs) extends IC Wire's two scalar checks
+for this flag. The byte order, width and traversal budgets stay the same.
+Float schemas without this flag remain finite-only, including earlier
+clients, IC Wire's `FiniteF32` and `FiniteF64`, and packed finite words.
+Regenerate clients before sending non-finite values.
+
+An unannotated Rust `Vec<u8>` produces a list whose JavaScript value is a
+number array. For an opaque `Uint8Array` payload, use
+`cdk_rsx::wire::bytes::ByteBuf` or annotate the field with
+`#[serde(with = "cdk_rsx::wire::bytes")]` or `#[serde(with = "serde_bytes")]`.
+For a newtype enum variant, place the adapter on the variant or its sole field.
+The Serde adapter writes a length prefix. On `[u8; N]`, both the client
+and Rust require exactly `N` bytes. A plain `[u8; N]` uses a number array
+without a length prefix. The derive rejects `#[wire(bytes)]` on its own
+because that attribute cannot change Serde's encoding.
 
 ## Explicit controlled frames
 

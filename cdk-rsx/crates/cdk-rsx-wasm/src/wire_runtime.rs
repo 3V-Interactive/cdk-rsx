@@ -97,7 +97,7 @@ pub(crate) fn write_typescript(directory: &Path) -> Result<[PathBuf; 2]> {
     let runtime = directory.join("wire-runtime.mts");
     let codec = directory.join("wire-codec.mts");
     fs::write(&runtime, cdk_rsx_wire::typescript::RUNTIME)?;
-    fs::write(&codec, cdk_rsx_wire::typescript::UPSTREAM_RUNTIME)?;
+    fs::write(&codec, cdk_rsx_wire::typescript::codec_runtime())?;
     Ok([runtime, codec])
 }
 

@@ -26,7 +26,9 @@ function graph(schema: Schema, types: Types) {
     if (--remaining < 0 || depth > 64) return fail('value');
     dataObject(value,['k']);
     if (!value || typeof value !== 'object' || Array.isArray(value) || !kinds.has(value.k)) return fail('value');
-    for (const key of ['min','max','check','required','nonzero','fixed']) if (key in value && !own(value,key)) return fail('value');
+    for (const key of ['min','max','check','required','nonzero','fixed','allowNonFinite']) if (key in value && !own(value,key)) return fail('value');
+    if (own(value,'allowNonFinite') && (value.k !== 'float' || value.allowNonFinite !== true ||
+        own(value,'min') || own(value,'max'))) return fail('value');
     const known = found.get(value);
     if (known) return known;
     const node: Node = {schema: value, children: [], parents: new Set(), domain: ['principal','nat','int','packed-i16'].includes(value.k)};
@@ -44,7 +46,11 @@ function graph(schema: Schema, types: Types) {
       }
     };
     switch (value.k) {
-      case 'u': case 'i': case 'float': dataObject(value,['bits']); break;
+      case 'u': case 'i': dataObject(value,['bits']); break;
+      case 'float':
+        dataObject(value,['bits']);
+        if (value.bits !== 32 && value.bits !== 64) return fail('value');
+        break;
       case 'packed': dataObject(value,['word']); break;
       case 'packed-i16': dataObject(value,['max']); break;
       case 'ref':

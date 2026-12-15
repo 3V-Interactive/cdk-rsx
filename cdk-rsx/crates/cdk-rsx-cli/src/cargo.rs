@@ -12,22 +12,30 @@ use std::{
 
 pub const BUILD_STD: &str = "-Zbuild-std=std,panic_abort";
 
-pub fn feature_flags(
-    features: impl IntoIterator<Item = String>,
+#[derive(clap::Args)]
+pub struct Features {
+    #[arg(short = 'F', long, global = true)]
+    features: Vec<String>,
+    #[arg(long, global = true)]
     all_features: bool,
+    #[arg(long, global = true)]
     no_default_features: bool,
-) -> Vec<String> {
-    let mut flags = Vec::new();
-    for features in features {
-        flags.extend(["--features".into(), features]);
+}
+
+impl Features {
+    pub fn flags(self) -> Vec<String> {
+        let mut flags = Vec::new();
+        for features in self.features {
+            flags.extend(["--features".into(), features]);
+        }
+        if self.all_features {
+            flags.push("--all-features".into());
+        }
+        if self.no_default_features {
+            flags.push("--no-default-features".into());
+        }
+        flags
     }
-    if all_features {
-        flags.push("--all-features".into());
-    }
-    if no_default_features {
-        flags.push("--no-default-features".into());
-    }
-    flags
 }
 
 pub fn refresh_lock(manifest: &Path, offline: bool) -> Result<()> {
@@ -249,13 +257,13 @@ impl Compiler {
     }
 }
 
-pub fn project_metadata(path: &Path, offline: bool) -> Result<Value> {
+pub fn project_metadata(path: &Path, features: Features, offline: bool) -> Result<Value> {
     let manifest = path
         .canonicalize()
         .with_context(|| format!("open {}", path.display()))?;
     let compiler = Compiler::select(offline)?;
     compiler.prepare_lock(&manifest, false, offline)?;
-    compiler.metadata(&manifest, &[], None, offline)
+    compiler.metadata(&manifest, &features.flags(), None, offline)
 }
 
 fn execute(command: &mut Command, locks: &[&File]) -> Result<Output> {

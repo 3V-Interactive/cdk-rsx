@@ -388,7 +388,7 @@ class AliasCache(unittest.TestCase):
             root = Path(temporary)
             package = root / "package"
             package.mkdir()
-            (package / "Cargo.toml").write_text("package input")
+            (package / "Cargo.toml").write_text('[package]\nname = "app"\nversion = "0.1.0"\n')
             original = root / "proposal.json"
             original.write_bytes(canonical_bytes(aliases()))
             materialized = builder.materialize_compatibility_aliases(package / "target", original.read_bytes())
