@@ -112,14 +112,6 @@ fn packed_u32_preserves_every_word_and_enforces_the_element_bound() {
         serde_json::json!({"k": "packed", "word": "u32", "max": 200_000})
     );
     let values: Vec<u32> = (1..=200_000).collect();
-    assert_eq!(
-        with_encoded_payload(
-            Message(Endpoint(values.clone())),
-            DEFAULT_LIMITS,
-            <[u8]>::len,
-        ),
-        Err(Error::Limit(LimitKind::Nodes))
-    );
     let frame = with_encoded_payload(
         Message(Endpoint(Words::new(values.clone()).unwrap())),
         DEFAULT_LIMITS,
@@ -135,4 +127,44 @@ fn packed_u32_preserves_every_word_and_enforces_the_element_bound() {
     assert!(Words::new(vec![1; 200_001]).is_err());
     type Fewer = cdk_rsx_wire::Packed<u32, 199_999>;
     assert!(decode_payload::<Message<Endpoint<Fewer>>>(&frame, DEFAULT_LIMITS).is_err());
+}
+
+#[test]
+fn dense_replies_keep_the_list_format_and_a_bound_on_each_pass() {
+    for values in [
+        vec![1u32; 200_000],
+        (1..=200_000).collect(),
+        vec![u32::MAX; 200_000],
+    ] {
+        let reply = Message(Endpoint(values.clone()));
+        let mut reference = vec![0; DEFAULT_LIMITS.bytes];
+        let reference = ic_wire::encode_to_slice(
+            &reply,
+            ic_wire::Encoding::Payload,
+            DEFAULT_LIMITS,
+            &mut reference,
+        )
+        .unwrap();
+        let frame = with_encoded_payload(reply, DEFAULT_LIMITS, <[u8]>::to_vec).unwrap();
+        assert_eq!(frame, reference);
+        let Message(Fixed(decoded)) =
+            decode_payload::<Message<Fixed<Vec<u32>>>>(&frame, DEFAULT_LIMITS).unwrap();
+        assert_eq!(decoded, values);
+        assert_eq!(
+            with_encoded_payload(
+                Message(Endpoint(values)),
+                Limits::new(frame.len() - 1),
+                |_| panic!("unexpected partial frame")
+            ),
+            Err::<(), _>(Error::Limit(LimitKind::Bytes))
+        );
+    }
+    assert_eq!(
+        with_encoded_payload(
+            Message(Endpoint(vec![1u32; 300_000])),
+            DEFAULT_LIMITS,
+            |_| { panic!("excessive traversal emitted bytes") }
+        ),
+        Err::<(), _>(Error::Limit(LimitKind::Nodes))
+    );
 }

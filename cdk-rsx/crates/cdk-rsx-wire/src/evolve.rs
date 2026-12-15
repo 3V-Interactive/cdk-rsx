@@ -71,9 +71,22 @@ pub fn with_encoded_payload<'de, T: inline::InlineMessage<'de>, R>(
             Ok(consume(bytes))
         }
         Err(Error::Limit(LimitKind::Output)) => {
-            let bytes = encode_payload(&value, limits)?;
+            // Size and write are two bounded traversals. Sharing one node
+            // budget across both halves the capacity of dense replies.
+            // Only a short stack buffer reaches here. Admission errors
+            // from either pass are final, and no partial output escapes.
+            let size = ic_wire::encoded_len(&value, Encoding::Payload, limits)?;
+            let mut output = Vec::new();
+            output
+                .try_reserve_exact(size)
+                .map_err(|_| Error::Allocation)?;
+            output.resize(size, 0);
+            let bytes = ic_wire::encode_to_slice(&value, Encoding::Payload, limits, &mut output)?;
+            if bytes.len() != size {
+                return Err(Error::Malformed);
+            }
             drop(value);
-            Ok(consume(&bytes))
+            Ok(consume(bytes))
         }
         Err(error) => Err(error),
     }
