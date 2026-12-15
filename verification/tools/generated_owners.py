@@ -140,11 +140,11 @@ def emitted_items(ticket):
     require(ticket is not None,'emitted suite needs an authenticated native expansion')
     reconsume(Path(ticket['output']),ticket['seal_sha256'])
     text=(Path(ticket['output'])/'expand.stdout').read_text()
-    anchors=('struct Edge {','impl ::cdk_rsx_engine_hylix::Codec for Edge where',
+    anchors=('struct Edge {','impl ::cdk_rsx_engine_hylix::Codec for Edge {',
         'unsafe impl HylixValue for Edge {','fn fresh<','fn byte(',
-        'struct Pair {','impl ::cdk_rsx_engine_hylix::Codec for Pair where',
-        'unsafe impl ::cdk_rsx_engine_hylix::HylixValue for Pair where',
-        'unsafe impl ::cdk_rsx_engine_hylix::FieldwiseValue for Pair where',
+        'struct Pair {','impl ::cdk_rsx_engine_hylix::Codec for Pair {',
+        'unsafe impl ::cdk_rsx_engine_hylix::HylixValue for Pair {',
+        'unsafe impl ::cdk_rsx_engine_hylix::FieldwiseValue for Pair {}',
         "struct PairFields<'__cdk_rsx_owned>",
         'impl Pair where Edge: ::cdk_rsx_engine_hylix::HylixValue,',
         'struct Empty {','impl ::cdk_rsx_engine_hylix::Codec for Empty {',

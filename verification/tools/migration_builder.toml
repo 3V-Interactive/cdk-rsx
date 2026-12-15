@@ -1,7 +1,7 @@
 schema_version = 1
 sdk_revision = "16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3"
 product_sha256 = "a3cab6b8dbc80581a178b05c2b583cef3e9374765490a1bc9de8344c73b81783"
-node_sha256 = "2df5dfee95d8ab406b762f5feeda7ef1ca10a9d0499bb93f056dfe1fc2173d94"
+node_sha256 = "51e319b92ed4f96e6fac2888cd7e773d426dba98a3bcfd621dd289482afa6d45"
 stdlib_sha256 = "1368a9058fa856c5a4cf434a472b44bef55a5b7fe3e7c5d70ee0068543ea5442"
 
 [fragments]
