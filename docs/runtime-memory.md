@@ -95,6 +95,21 @@ committed bytes before exposing them; newly grown Wasm pages already contain
 zero. Ordinary runtime allocation is uninitialized, while alloc_zeroed initializes
 its requested bytes.
 
+## Temporary buffers with explicit restoration
+
+Use a platform [scratch workspace](../cdk-rsx/crates/cdk-rsx-platform/README.md#reusable-scratch)
+when a synchronous decoder or verifier can finish with the same bytes in
+one execution. The caller chooses a cap. Only the reserved allocation belongs
+to that workspace. Borrow a dense prefix once per batch or individual ranges
+for sparse writes. Keep the reply, any prepared state needed later, and
+outbound or saved retry bytes in their own storage. Reacquire after suspension.
+
+The workspace restores all lent bytes before returning. This can reduce
+committed heap delta where their initial values were zero. First use may
+change recycled pages, and restoring a page still incurs write costs.
+Ordinary allocator and stack lifetimes are unchanged. Keep secret handling
+and cryptographic erasure independent of workspace cleanup.
+
 ## Serialization and ordinary lifetimes
 
 Wire endpoints use scoped 128-byte argument/reply scratch for small encodings,

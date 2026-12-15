@@ -234,16 +234,17 @@ impl Compiler {
         offline: bool,
     ) -> Result<Value> {
         let mut command = self.for_manifest(manifest, "metadata");
-        command.args(["--format-version", "1", "--locked"]).args(features);
+        command
+            .args(["--format-version", "1", "--locked"])
+            .args(features);
         if offline {
             command.arg("--offline");
         }
         if let Some(platform) = platform {
             command.args(["--filter-platform", platform]);
         }
-        let output = checked(&mut command, &[]).context(
-            "resolve locked app dependencies (run cdk-rsx lock after dependency edits)",
-        )?;
+        let output = checked(&mut command, &[])
+            .context("resolve locked app dependencies (run cdk-rsx lock after dependency edits)")?;
         serde_json::from_slice(&output).context("parse Cargo metadata")
     }
 }
@@ -289,6 +290,33 @@ pub fn checked(command: &mut Command, locks: &[&File]) -> Result<Vec<u8>> {
         output.status
     );
     Ok(output.stdout)
+}
+
+/// Ask the pinned Cargo to resolve the selected build without running any units.
+pub fn unit_graph(build: &mut Command) -> Result<Value> {
+    let bytes = checked(build.args(["-Z", "unstable-options", "--unit-graph"]), &[])
+        .context("resolve the canister's active build graph")?;
+    serde_json::from_slice(&bytes).context("read Cargo unit graph")
+}
+
+pub fn library_features<'a>(
+    graph: &'a Value,
+    package: &Value,
+    library: &Value,
+) -> Result<&'a Value> {
+    let roots = graph["roots"]
+        .as_array()
+        .context("missing Cargo build roots")?;
+    let [root] = roots.as_slice() else {
+        bail!("expected a single Cargo library root");
+    };
+    let index = root.as_u64().context("missing Cargo root index")?;
+    let unit = &graph["units"][usize::try_from(index)?];
+    ensure!(
+        unit["pkg_id"] == package["id"] && unit["target"]["name"] == library["name"],
+        "Cargo build root differs from selected app library"
+    );
+    Ok(&unit["features"])
 }
 
 pub fn lock(directory: &Path, name: &str) -> Result<File> {

@@ -75,6 +75,15 @@ under the response allowance. The generated reply first tries stack output.
    errors use one shared cold rejection helper in the SDK facade; successful
    calls bypass its formatting and trap path.
 
+   A custom synchronous handler can use the bounded argument source with an
+   explicitly selected codec. The [PQ benchmark](../benches/crypto/pq/canister/src/scratch.rs)
+   copies the complete Wire tuple once into a
+   [platform workspace](runtime-memory.md#temporary-buffers-with-explicit-restoration),
+   borrows its record bytes through verification, then returns owned
+   verdicts. The grant is restored before reply encoding. This path uses
+   raw method metadata and its own checked Wire limits. The ordinary typed
+   path above retains its existing allocation and lifetime rules.
+
    Generated Args can encode an owned `StackEncoded<CAPACITY>` reply through the
    same checked encoder. Its initialized inline array owns the bytes after Args
    and source borrows end; `AsRef<[u8]>` exposes only the completed prefix to the

@@ -6,17 +6,22 @@ default = ["static", "tooling", "host", "native", "authoring", "doctest", "bench
 workspaces = ["cdk-rsx/Cargo.toml", "tests/Cargo.toml", "tests/authoring/fixtures/wire-app/Cargo.toml"]
 
 [benchmark_native]
-workspaces = ["benches/rrt/Cargo.toml", "benches/ashroot-overhead/Cargo.toml", "benches/ashroot-scale/Cargo.toml", "benches/crypto/Cargo.toml", "benches/compression/Cargo.toml", "benches/allocator-affinity/Cargo.toml", "benches/memory-scale/Cargo.toml", "benches/minima/Cargo.toml", "benches/minima-papers/Cargo.toml", "benches/minima-writes/Cargo.toml", "benches/minima-graph/Cargo.toml", "benches/nyxus-graph/Cargo.toml", "benches/protocols/tripwire-20/Cargo.toml", "benches/protocols/tripwire-methods/Cargo.toml", "benches/protocols/tripwire-nested-lists/Cargo.toml", "benches/protocols/tripwire-path/Cargo.toml", "benches/protocols/tripwire-storage/Cargo.toml"]
+workspaces = ["benches/rrt/Cargo.toml", "benches/ashroot-overhead/Cargo.toml", "benches/ashroot-scale/Cargo.toml", "benches/crypto/Cargo.toml", "benches/crypto/ml-log/Cargo.toml", "benches/compression/Cargo.toml", "benches/allocator-affinity/Cargo.toml", "benches/memory-scale/Cargo.toml", "benches/minima/Cargo.toml", "benches/minima-papers/Cargo.toml", "benches/minima-writes/Cargo.toml", "benches/minima-graph/Cargo.toml", "benches/nyxus-graph/Cargo.toml", "benches/protocols/tripwire-20/Cargo.toml", "benches/protocols/tripwire-methods/Cargo.toml", "benches/protocols/tripwire-nested-lists/Cargo.toml", "benches/protocols/tripwire-path/Cargo.toml", "benches/protocols/tripwire-storage/Cargo.toml"]
 
 [impact]
 workspaces = ["tests/fuzz/Cargo.toml"]
 
 [impact.exclusions]
+"benches/crypto/lean-vm/**" = "Opt-in proof workspace with a pinned external guest and native prover. Run its locked suite separately per benches/crypto/lean-vm/README.md to keep the large git dependency out of SDK and benchmark discovery."
+"benches/crypto/lean-xmss-state/**" = "Private signer experiment using the same pinned leanVM checkout. Run its locked native and browser tests separately per benches/crypto/lean-xmss-state/README.md."
+"tests/tools/pq-consumer/**" = "Downstream registry-only package rehearsal in docs/building.md. Its candidate versions come from staged archives outside the repository."
 "benches/app-scenarios/**" = "Frozen historical comparison controls; not a maintained benchmark."
 "benches/four-way/**" = "Frozen historical comparison controls; not a maintained benchmark."
 "cdk-rsx/**/vendor/**" = "Independent upstream reference and audit workspaces; consumed vendor packages are already in Cargo metadata."
 
 [native_features]
+cdk-rsx-crypto-pq-bench = ["scratch-bench", "simd128-ntt"]
+cdk-rsx-crypto-slhdsa = ["signing"]
 cdk-rsx-ashroot = ["hylix", "minima"]
 ashroot-scale-canister = ["tables1", "indexes4"]
 tripwire-path = ["wire"]

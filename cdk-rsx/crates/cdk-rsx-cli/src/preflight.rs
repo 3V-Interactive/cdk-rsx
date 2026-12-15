@@ -134,6 +134,35 @@ impl Artifact {
             )
     }
 
+    pub(crate) fn check_keep_selection(
+        &self,
+        target: &str,
+        package: &str,
+        library: &str,
+        features: &Value,
+    ) -> Result<()> {
+        let baseline = &self.completed.manifest["canonicalBuild"];
+        ensure!(
+            baseline["target"] == target,
+            "KEEP predecessor uses a different target memory profile"
+        );
+        ensure!(
+            baseline["package"] == package && baseline["library"] == library,
+            "--upgrade-from requires the same app package and library"
+        );
+        let mut old_features = strings(&baseline["features"], "predecessor Cargo features")?;
+        let mut new_features = strings(features, "candidate Cargo features")?;
+        old_features.sort_unstable();
+        new_features.sort_unstable();
+        ensure!(
+            old_features == new_features,
+            "--upgrade-from requires the same resolved Cargo features for {package}. \
+             Predecessor {old_features:?}, candidate {new_features:?}. \
+             Check the app's default features and the predecessor manifest's canonicalBuild.feature_options."
+        );
+        Ok(())
+    }
+
     pub(crate) fn check_keep_build(
         &self,
         target: &str,
@@ -143,21 +172,10 @@ impl Artifact {
         memory: &Value,
         inventory: &Value,
     ) -> Result<()> {
-        let baseline = &self.completed.manifest["canonicalBuild"];
+        self.check_keep_selection(target, package, library, features)?;
         ensure!(
-            baseline["target"] == target
-                && GEOMETRY.iter().all(|key| self.memory[key] == memory[key]),
+            GEOMETRY.iter().all(|key| self.memory[key] == memory[key]),
             "KEEP predecessor uses a different target memory profile"
-        );
-        let mut old_features = strings(&baseline["features"], "predecessor Cargo features")?;
-        let mut new_features = strings(features, "candidate Cargo features")?;
-        old_features.sort_unstable();
-        new_features.sort_unstable();
-        ensure!(
-            baseline["package"] == package
-                && baseline["library"] == library
-                && old_features == new_features,
-            "--upgrade-from requires the same app package, library and Cargo features"
         );
         let previous = effective_policies(&self.inventory)?;
         let current = effective_policies(inventory)?;
@@ -485,6 +503,42 @@ mod tests {
             path_remaps: Vec::new(),
             memory: Value::Null,
             inventory: json!({"entries": []}),
+        }
+    }
+
+    #[test]
+    fn keep_checks_resolved_features_of_the_selected_library() {
+        let mut baseline = image("old", &"2".repeat(64));
+        baseline.completed.manifest = json!({"canonicalBuild": {
+            "package": "venue-desk", "library": "venue_desk", "target": "wasm64-unknown-unknown",
+            "feature_options": ["--features", "audit"], "features": ["default", "audit"]
+        }});
+        let package = json!({"id": "desk-id"});
+        let library = json!({"name": "venue_desk"});
+        let mut graph = json!({
+            "roots": [1],
+            "units": [
+                {"pkg_id": "dep-id", "target": {"name": "dep"}, "features": ["unrelated"]},
+                {"pkg_id": "desk-id", "target": {"name": "venue_desk"}, "features": ["audit", "default"]}
+            ]
+        });
+        let check = |graph: &Value| {
+            baseline.check_keep_selection(
+                "wasm64-unknown-unknown",
+                "venue-desk",
+                "venue_desk",
+                crate::cargo::library_features(graph, &package, &library)?,
+            )
+        };
+        check(&graph).unwrap();
+        graph["units"][1]["features"] = json!(["default"]);
+        let message = check(&graph).unwrap_err().to_string();
+        assert!(message.contains(r#"Predecessor ["audit", "default"], candidate ["default"]"#));
+        assert!(message.contains("canonicalBuild.feature_options"));
+
+        for roots in [json!([]), json!([0]), json!([1, 0]), json!([2])] {
+            graph["roots"] = roots;
+            assert!(crate::cargo::library_features(&graph, &package, &library).is_err());
         }
     }
 

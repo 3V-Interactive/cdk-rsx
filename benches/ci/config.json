@@ -12,6 +12,22 @@
     "sizes": [256], "batches": [100], "patterns": ["valid"],
     "inputs": ["distinct"], "contexts": ["fresh-message"], "samples": 2
   },
+  "cryptoPq": [
+    {
+      "cases": ["keccak256-simd2-fixed", "shake128-840-simd2-fixed", "shake256-64-simd2-fixed",
+                "mldsa44.verify.fresh.paired", "mldsa44.verify.one-key.paired",
+                "xwing.encapsulate", "xwing.decapsulate"],
+      "sizes": [32], "batches": [4]
+    },
+    {
+      "cases": ["lean-sphincs.verify.paired", "lean-xmss.verify.paired"],
+      "sizes": [36], "batches": [1]
+    },
+    {
+      "cases": ["slhdsa-shake-128s.verify.paired"],
+      "sizes": [6408], "batches": [1]
+    }
+  ],
   "compression": {
     "sizes": [128, 2048, 65536], "batches": [32], "codecs": ["lz4"],
     "patterns": ["repeat", "random"], "directions": ["compress", "decompress"],

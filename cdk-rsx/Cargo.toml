@@ -12,13 +12,18 @@ members = [
     "crates/crypto/garbled-circuit",
     "crates/crypto/hash",
     "crates/crypto/hpke",
+    "crates/crypto/lean-sphincs",
+    "crates/crypto/lean-xmss",
+    "crates/crypto/mldsa",
     "crates/crypto/mlkem",
     "crates/crypto/prg",
     "crates/crypto/private-los",
     "crates/crypto/rsa",
     "crates/crypto/saber",
     "crates/crypto/secp256k1",
+    "crates/crypto/slhdsa",
     "crates/crypto/symmetric",
+    "crates/crypto/xwing",
     "crates/crypto/vendor/blake3",
     "crates/crypto/vendor/curve25519-dalek",
     "crates/crypto/vendor/ed25519-dalek",
@@ -70,7 +75,7 @@ members = [
 resolver = "3"
 
 [workspace.package]
-version = "0.1.3"
+version = "0.1.4"
 edition = "2024"
 rust-version = "1.100"
 license = "Apache-2.0"
@@ -86,20 +91,20 @@ lto = "thin"
 
 [workspace.dependencies]
 blake3 = { package = "cdk-rsx-crypto-blake3", version = "=1.8.7", path = "crates/crypto/vendor/blake3", default-features = false, features = ["pure", "zeroize", "wasm32_simd"] }
-cdk-rsx-sys = { version = "=0.1.3", path = "crates/cdk-rsx-sys" }
-cdk-rsx-platform = { version = "=0.1.3", path = "crates/cdk-rsx-platform" }
-cdk-rsx-engine-nyxus = { version = "=0.1.3", path = "crates/cdk-rsx-engine-nyxus" }
-cdk-rsx-memory-abi = { version = "=0.1.3", path = "crates/cdk-rsx-memory-abi" }
-cdk-rsx-wire = { version = "=0.1.3", path = "crates/cdk-rsx-wire" }
-cdk-rsx = { version = "=0.1.3", path = "crates/cdk-rsx" }
-cdk-rsx-store = { version = "=0.1.3", path = "crates/cdk-rsx-store" }
-cdk-rsx-collections = { version = "=0.1.3", path = "crates/cdk-rsx-collections" }
-cdk-rsx-timers = { version = "=0.1.3", path = "crates/cdk-rsx-timers" }
-cdk-rsx-reactor = { version = "=0.1.3", path = "crates/cdk-rsx-reactor" }
-cdk-rsx-rechain = { version = "=0.1.3", path = "crates/cdk-rsx-rechain" }
-cdk-rsx-takt = { version = "=0.1.3", path = "crates/cdk-rsx-takt" }
-cdk-rsx-takt-derive = { version = "=0.1.3", path = "crates/cdk-rsx-takt-derive" }
-cdk-rsx-takt-generator = { version = "=0.1.3", path = "crates/cdk-rsx-takt-generator" }
+cdk-rsx-sys = { version = "=0.1.4", path = "crates/cdk-rsx-sys" }
+cdk-rsx-platform = { version = "=0.1.4", path = "crates/cdk-rsx-platform" }
+cdk-rsx-engine-nyxus = { version = "=0.1.4", path = "crates/cdk-rsx-engine-nyxus" }
+cdk-rsx-memory-abi = { version = "=0.1.4", path = "crates/cdk-rsx-memory-abi" }
+cdk-rsx-wire = { version = "=0.1.4", path = "crates/cdk-rsx-wire" }
+cdk-rsx = { version = "=0.1.4", path = "crates/cdk-rsx" }
+cdk-rsx-store = { version = "=0.1.4", path = "crates/cdk-rsx-store" }
+cdk-rsx-collections = { version = "=0.1.4", path = "crates/cdk-rsx-collections" }
+cdk-rsx-timers = { version = "=0.1.4", path = "crates/cdk-rsx-timers" }
+cdk-rsx-reactor = { version = "=0.1.4", path = "crates/cdk-rsx-reactor" }
+cdk-rsx-rechain = { version = "=0.1.4", path = "crates/cdk-rsx-rechain" }
+cdk-rsx-takt = { version = "=0.1.4", path = "crates/cdk-rsx-takt" }
+cdk-rsx-takt-derive = { version = "=0.1.4", path = "crates/cdk-rsx-takt-derive" }
+cdk-rsx-takt-generator = { version = "=0.1.4", path = "crates/cdk-rsx-takt-generator" }
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
 
@@ -152,6 +157,18 @@ debug = 0
 opt-level = 2
 debug = 0
 
+[profile.test.package.cdk-rsx-crypto-lean-sphincs]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-lean-xmss]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-mldsa]
+opt-level = 2
+debug = 0
+
 [profile.test.package.cdk-rsx-crypto-mlkem]
 opt-level = 2
 debug = 0
@@ -176,7 +193,15 @@ debug = 0
 opt-level = 2
 debug = 0
 
+[profile.test.package.cdk-rsx-crypto-slhdsa]
+opt-level = 2
+debug = 0
+
 [profile.test.package.cdk-rsx-crypto-symmetric]
+opt-level = 2
+debug = 0
+
+[profile.test.package.cdk-rsx-crypto-xwing]
 opt-level = 2
 debug = 0
 

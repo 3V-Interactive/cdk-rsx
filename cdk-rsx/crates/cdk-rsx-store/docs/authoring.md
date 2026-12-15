@@ -230,8 +230,9 @@ representations whose supported changes avoid rewriting unchanged payloads.
 
 ## Bind services once, borrow access per call
 
-Declare the service beside its business methods. The service attribute generates
-its private binding, `bind(ModuleRef)`, `view(access)` and borrowed view:
+Declare the service beside its business methods. For this fieldless service,
+the attribute generates a private binding, `bind(ModuleRef)`, `view(access)`
+and a borrowed view.
 
 ```rust
 pub mod memory;
@@ -302,6 +303,91 @@ values stay inside their actor frame and never cross `await`; carry owned DTOs
 and acquire a fresh scope in the continuation. Validate business rejections
 before mutation: returned errors still finalize write scopes, while traps rely
 on IC rollback.
+
+### Bind transient service fields
+
+Keep the score map in `Mem::Data` and reusable scratch on `Scores`. Declare
+transient fields on a concrete service struct. Its generated `bind` takes
+`ModuleRef<Mem::Memory>` first, then the named fields in declaration order.
+The view gets a shared reference `self.service` only when you declare fields.
+Leave off `#[service]` for ordinary fields. The macro reserves `memory` for
+the binding.
+
+For signed high scores, add `cdk-rsx-platform` at your SDK version and
+`cdk-rsx-crypto-mldsa` 0.1.0 as direct dependencies. Save the trusted
+referee's 1,312-byte ML-DSA-44 public key in `src/scores/referee.pk`.
+In `src/scores/mod.rs`, replace the unit `Scores` declaration, keep `create`
+and `get`, and make `put` private.
+
+```rust
+use cdk_rsx_crypto_mldsa as mldsa;
+use cdk_rsx_platform::scratch::Workspace;
+use cdk_rsx_store::ModuleRef;
+
+#[cdk_rsx::service(memory = Mem, view = View)]
+pub struct Scores {
+    scratch: Workspace,
+    referee: &'static [u8; mldsa::PUBLIC_KEY_BYTES],
+}
+
+impl Scores {
+    pub(crate) fn open(reference: ModuleRef<Mem::Memory>) -> Self {
+        Self::bind(
+            reference,
+            Workspace::new(mldsa::WORKSPACE_BYTES),
+            include_bytes!("referee.pk"),
+        )
+    }
+}
+
+impl View<'_, Scope<'_>> {
+    pub fn submit(&self, player: u64, score: u32, signature: &[u8]) -> Result<bool> {
+        if self.get(player)?.is_some_and(|best| score <= best) {
+            return Ok(false);
+        }
+        let mut message = [0; 12];
+        message[..8].copy_from_slice(&player.to_le_bytes());
+        message[8..].copy_from_slice(&score.to_le_bytes());
+        let valid = self.service.scratch
+            .with_bytes(mldsa::WORKSPACE_BYTES, |bytes| {
+                mldsa::with_workspace(bytes, |verifier| {
+                    verifier.prepare_paired_bytes(self.service.referee);
+                    verifier.verify(&message, b"scores-v1", signature)
+                })
+            })
+            .expect("scratch unavailable")
+            .expect("full aligned verifier workspace");
+        if valid {
+            self.put(player, score)?;
+        }
+        Ok(valid)
+    }
+}
+```
+
+In the [root binding](#keep-the-root-declarative) shared by install and
+restore, replace `Scores::bind(scores)` with `Scores::open(scores)`. Each
+binding gets fresh scratch and the key embedded in that build. Accept
+`signature: cdk_rsx::wire::bytes::ByteBuf` in the update and call
+`root::with(|app| app.scores().submit(player, score, &signature))`.
+Only the best verified score per player goes into retained memory.
+
+The [platform workspace](../../cdk-rsx-platform/README.md#reusable-scratch)
+allocates its cap rounded up to a multiple of 64 KiB on first nonempty use.
+It clears the borrowed bytes on return. A nested loan on the same workspace
+returns `Busy`.
+The [experimental ML-DSA verifier](../../crypto/mldsa/README.md#borrow-initialized-bytes-for-a-batch)
+borrows those bytes for one call. This example traps on workspace failure
+and returns `false` for a rejected score. Neither loan may cross `await`.
+
+Other transient fields need their own restore steps. For
+[timers](../../cdk-rsx-timers/README.md), retain deadlines and operation IDs.
+After saving the rebound app, register pending timers again from those
+deadlines and keep the new `TimerId` values on the service. For a
+[Minima provider](../../cdk-rsx-engine-minima/README.md#hylix-composition-and-keep),
+release the old arena during teardown. After admission, reopen the arena with
+`Arena::open(physical_memory, root.clone())` using the retained root descriptor.
+Pass the reopened arena to `bind`. Format only on fresh install.
 
 ## Account for child ownership
 

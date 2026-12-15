@@ -19,6 +19,7 @@ pub mod memory;
 #[cfg(all(feature = "page-profile", target_family = "wasm"))]
 mod page_reservation;
 pub mod profile;
+pub mod scratch;
 pub use memory::{
     Memory, MemoryError, MemoryResult, RetainedBounds, RetainedRegion, RetainedRegionMut, VecMemory,
 };

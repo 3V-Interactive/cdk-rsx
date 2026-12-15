@@ -1,0 +1,287 @@
+diff --git a/crates/experimental_prover/pcs/src/lib.rs b/crates/experimental_prover/pcs/src/lib.rs
+index 3757d49..ee302e5 100644
+--- a/crates/experimental_prover/pcs/src/lib.rs
++++ b/crates/experimental_prover/pcs/src/lib.rs
+@@ -12,6 +12,7 @@ pub mod ring_switch;
+ pub mod stack_open;
+ pub(crate) mod tensor_algebra;
+ pub mod whir;
++mod profile;
+ mod whir_induce;
+ mod whir_lanes;
+ mod whir_ntt_ext;
+diff --git a/crates/experimental_prover/pcs/src/merkle.rs b/crates/experimental_prover/pcs/src/merkle.rs
+index 7ac1441..519adf1 100644
+--- a/crates/experimental_prover/pcs/src/merkle.rs
++++ b/crates/experimental_prover/pcs/src/merkle.rs
+@@ -75,6 +75,7 @@ impl MerkleBuilder {
+     ///
+     /// Panics unless the block is aligned, sized like every other, and new.
+     pub fn absorb(&self, first_leaf: usize, rows: &[F64]) {
++        let _time = crate::profile::thread(&crate::profile::TREE);
+         self.absorb_bytes(first_leaf, cast_slice(rows));
+     }
+ 
+@@ -91,7 +92,10 @@ impl MerkleBuilder {
+         // SAFETY: the claim makes these leaves, and their subtree up to the unit, ours alone.
+         unsafe {
+             if self.cut == 0 {
+-                self.leaves.hash(rows, self.nodes.level_mut(0, first_leaf, n));
++                {
++                    let _time = crate::profile::thread(&crate::profile::LEAVES);
++                    self.leaves.hash(rows, self.nodes.level_mut(0, first_leaf, n));
++                }
+                 return self.complete(0, first_leaf, n);
+             }
+             // The groups climb to the cut in a stack scratch, a chunk of leaves at a time, and only their tops are kept.
+@@ -99,7 +103,10 @@ impl MerkleBuilder {
+             let mut scratch = [MaybeUninit::<Hash>::uninit(); 2 * SCRATCH_LEAVES];
+             for (k, rows) in rows.chunks_exact(chunk * self.leaves.row_bytes()).enumerate() {
+                 let (a, b) = scratch.split_at_mut(SCRATCH_LEAVES);
+-                self.leaves.hash(rows, &mut a[..chunk]);
++                {
++                    let _time = crate::profile::thread(&crate::profile::LEAVES);
++                    self.leaves.hash(rows, &mut a[..chunk]);
++                }
+                 let (mut src, mut dst, mut m) = (a, b, chunk);
+                 for _ in 0..self.cut {
+                     // The leaves, then each level the loop wrote last, are written.
+diff --git a/crates/experimental_prover/pcs/src/ntt/layers.rs b/crates/experimental_prover/pcs/src/ntt/layers.rs
+index e517e70..7b6b3c6 100644
+--- a/crates/experimental_prover/pcs/src/ntt/layers.rs
++++ b/crates/experimental_prover/pcs/src/ntt/layers.rs
+@@ -33,8 +33,13 @@ impl AdditiveNttF64 {
+         sub_idx: usize,
+         live: Option<&[usize]>,
+     ) {
++        let _time = crate::profile::thread(&crate::profile::NTT);
++        // Count input and output separately at each fused sweep boundary.
++        // Each live block consumes and produces exactly block_elems words.
++        let mut swept = 0;
+         if let Some(src) = src.filter(|_| first_layer >= log_d) {
+             buf.copy_from_slice(src);
++            swept += buf.len();
+         }
+         let mut layer = first_layer;
+         while layer < log_d {
+@@ -51,6 +56,7 @@ impl AdditiveNttF64 {
+                 let eighth = block_size >> 3;
+                 for_each_block(num_blocks_in_buf, log_d - layer, live, |block_in_buf| {
+                     let t = self.radix8(layer, global(block_in_buf));
++                    swept += block_elems;
+                     let start = block_in_buf * block_elems;
+                     butterfly_interleaved_fused_3layer(
+                         &mut buf[start..start + block_elems],
+@@ -71,6 +77,7 @@ impl AdditiveNttF64 {
+                         self.twiddle(layer + 1, 2 * global_block),
+                         self.twiddle(layer + 1, 2 * global_block + 1),
+                     ];
++                    swept += block_elems;
+                     let start = block_in_buf * block_elems;
+                     butterfly_interleaved_fused_2layer(
+                         &mut buf[start..start + block_elems],
+@@ -86,6 +93,7 @@ impl AdditiveNttF64 {
+                 let block_size_half = block_size >> 1;
+                 for_each_block(num_blocks_in_buf, log_d - layer, live, |block_in_buf| {
+                     let twiddle = self.twiddle(layer, global(block_in_buf));
++                    swept += block_elems;
+                     let start = block_in_buf * block_elems;
+                     // A lone layer is rare: its block is copied before it runs, not fused with it.
+                     if let Some(src) = src {
+@@ -102,6 +110,7 @@ impl AdditiveNttF64 {
+             }
+             src = None;
+         }
++        crate::profile::SWEEP_BYTES.fetch_add((swept * size_of::<F64>()) as u64, std::sync::atomic::Ordering::Relaxed);
+     }
+ }
+ 
+diff --git a/crates/experimental_prover/pcs/src/ntt/stage.rs b/crates/experimental_prover/pcs/src/ntt/stage.rs
+index 642a69c..8207816 100644
+--- a/crates/experimental_prover/pcs/src/ntt/stage.rs
++++ b/crates/experimental_prover/pcs/src/ntt/stage.rs
+@@ -62,6 +62,7 @@ pub(super) fn transpose_lane_major(
+     let stream = out.len() >= STREAM_MIN_WORDS;
+     let pad = row_words - n_lanes;
+     parallel::chunks_mut(out, tile_rows * row_words, |t, out_tile| {
++        let _time = crate::profile::thread(&crate::profile::LAYOUT);
+         with_scratch(out_tile.len(), |tile| {
+             // First message row this tile covers.
+             let r0 = t * tile_rows;
+@@ -126,6 +127,7 @@ impl<'a> Stage<'a> {
+     /// - One tile is 8 words of 8 lane blocks, so each 64 byte line of a lane block is read once, whole.
+     #[inline]
+     pub(super) fn fill(&self, stage: &mut [F64], t0: usize, octet: usize) {
++        let _time = crate::profile::thread(&crate::profile::LAYOUT);
+         let Self {
+             lanes: Lanes { words: msg, n_lanes },
+             log_step,
+diff --git a/crates/experimental_prover/pcs/src/profile.rs b/crates/experimental_prover/pcs/src/profile.rs
+new file mode 100644
+index 0000000..188b494
+--- /dev/null
++++ b/crates/experimental_prover/pcs/src/profile.rs
+@@ -0,0 +1,93 @@
++//! Private Linux x86-64 counters. Run one request at a time, with the System allocator.
++use std::alloc::{GlobalAlloc, Layout, System};
++use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
++
++unsafe extern "C" {
++    fn clock_gettime(id: i32, time: &mut [i64; 2]) -> i32;
++}
++
++fn ns(id: i32) -> u64 {
++    let mut t = [0; 2];
++    // SAFETY: Linux x86-64 timespec consists of two signed 64-bit words.
++    assert_eq!(unsafe { clock_gettime(id, &mut t) }, 0);
++    (t[0] * 1_000_000_000 + t[1]) as u64
++}
++
++static CALLS: AtomicU64 = AtomicU64::new(0);
++static BYTES: AtomicU64 = AtomicU64::new(0);
++static ALLOC: AtomicU64 = AtomicU64::new(0);
++pub(crate) static NTT: AtomicU64 = AtomicU64::new(0);
++pub(crate) static SWEEP_BYTES: AtomicU64 = AtomicU64::new(0);
++pub(crate) static LAYOUT: AtomicU64 = AtomicU64::new(0);
++pub(crate) static LEAVES: AtomicU64 = AtomicU64::new(0);
++pub(crate) static TREE: AtomicU64 = AtomicU64::new(0);
++
++pub(crate) struct Thread<'a>(&'a AtomicU64, u64);
++pub(crate) fn thread(counter: &AtomicU64) -> Thread<'_> {
++    Thread(counter, ns(3))
++}
++impl Drop for Thread<'_> {
++    fn drop(&mut self) {
++        self.0.fetch_add(ns(3) - self.1, Relaxed);
++    }
++}
++
++struct Count;
++#[global_allocator]
++static COUNT: Count = Count;
++
++fn request(size: usize) -> Option<Thread<'static>> {
++    CALLS.fetch_add(1, Relaxed);
++    BYTES.fetch_add(size as u64, Relaxed);
++    (size >= 65536).then(|| thread(&ALLOC))
++}
++
++// SAFETY: each operation forwards its exact layout and pointer to System.
++// The counters perform no allocations.
++unsafe impl GlobalAlloc for Count {
++    unsafe fn alloc(&self, l: Layout) -> *mut u8 {
++        let _time = request(l.size());
++        unsafe { System.alloc(l) }
++    }
++    unsafe fn alloc_zeroed(&self, l: Layout) -> *mut u8 {
++        let _time = request(l.size());
++        unsafe { System.alloc_zeroed(l) }
++    }
++    unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
++        unsafe { System.dealloc(p, l) }
++    }
++    unsafe fn realloc(&self, p: *mut u8, l: Layout, size: usize) -> *mut u8 {
++        let _time = request(size);
++        unsafe { System.realloc(p, l, size) }
++    }
++}
++
++fn totals() -> [u64; 9] {
++    [
++        ns(2),
++        CALLS.load(Relaxed),
++        BYTES.load(Relaxed),
++        ALLOC.load(Relaxed),
++        LAYOUT.load(Relaxed),
++        LEAVES.load(Relaxed),
++        TREE.load(Relaxed),
++        NTT.load(Relaxed),
++        SWEEP_BYTES.load(Relaxed),
++    ]
++}
++
++pub(crate) struct Sample(&'static str, [u64; 9]);
++pub(crate) fn start(label: &'static str) -> Sample {
++    Sample(label, totals())
++}
++impl Drop for Sample {
++    fn drop(&mut self) {
++        let end = totals();
++        let [cpu, calls, bytes, alloc, layout, leaf, tree, ntt, sweep] = std::array::from_fn(|i| end[i] - self.1[i]);
++        let upper = tree.saturating_sub(leaf);
++        eprintln!(
++            "pcs5 {} cpu={cpu} allocs={calls} bytes={bytes} alloc64k={alloc} layout={layout} leaf={leaf} upper={upper} ntt={ntt} sweep_bytes={sweep}",
++            self.0
++        );
++    }
++}
+diff --git a/crates/experimental_prover/pcs/src/stack_open.rs b/crates/experimental_prover/pcs/src/stack_open.rs
+index 19f234a..64e14e0 100644
+--- a/crates/experimental_prover/pcs/src/stack_open.rs
++++ b/crates/experimental_prover/pcs/src/stack_open.rs
+@@ -145,6 +145,7 @@ pub fn open_batch_mixed_whir_stacked(
+     point_claims: &[StackClaim],
+     ring: &RingSwitchOpen,
+ ) {
++    let _time = crate::profile::start("open");
+     let qkeccak_len = 1usize << ring.qkeccak_vars();
+     assert!(
+         ring.offset.is_multiple_of(qkeccak_len),
+diff --git a/crates/experimental_prover/pcs/src/stack_open/basis.rs b/crates/experimental_prover/pcs/src/stack_open/basis.rs
+index a68131a..fb6d202 100644
+--- a/crates/experimental_prover/pcs/src/stack_open/basis.rs
++++ b/crates/experimental_prover/pcs/src/stack_open/basis.rs
+@@ -210,6 +210,7 @@ impl Terms {
+         live: impl Fn(usize, usize) -> &'m [bool] + Sync,
+         task: impl Fn(usize, std::ops::Range<usize>, &mut dyn FnMut(usize, usize, &[F64], &[bool])) + Sync,
+     ) -> Vec<F128> {
++        let _time = crate::profile::start("project");
+         let n_terms = self.n_terms();
+         let n_blocks = 1usize << (self.lane_vars - self.low_vars);
+         // Enough tasks to balance the pool, each at least one sweep of blocks where the lane allows.
+diff --git a/crates/experimental_prover/pcs/src/whir.rs b/crates/experimental_prover/pcs/src/whir.rs
+index 9a8921c..c3b5cba 100644
+--- a/crates/experimental_prover/pcs/src/whir.rs
++++ b/crates/experimental_prover/pcs/src/whir.rs
+@@ -138,6 +138,7 @@ fn commit_keeping(message: &[F64], log_n: usize, log_inv_rate: usize, max_keep:
+     let n_positions = 1usize << k_code;
+     let row_words = n_lanes.next_multiple_of(8).min(1usize << INITIAL_FOLDING_FACTOR);
+ 
++    let profile = crate::profile::start("base");
+     // Leaves are hashed as the encode finishes each block of rows.
+     let tree = merkle::MerkleBuilder::new(n_positions, row_words, n_lanes, 1usize << INITIAL_FOLDING_FACTOR);
+     let ntt = AdditiveNttF64::standard(k_code);
+@@ -155,6 +156,12 @@ fn commit_keeping(message: &[F64], log_n: usize, log_inv_rate: usize, max_keep:
+         });
+     let merkle_tree = tracing::info_span!("Merkle").in_scope(|| tree.finish());
+     let root = merkle_tree.root();
++    drop(profile);
++    eprintln!(
++        "pcs5 shape rows={n_positions} words={row_words} live={n_lanes} rate={log_inv_rate} root={:02x?} plan={:?}",
++        root,
++        codeword.plan()
++    );
+ 
+     (
+         Commitment { root },
+@@ -217,6 +224,7 @@ pub(crate) fn ligero_commit_ext(
+     log_num_interleaved: usize,
+     log_inv_rate: usize,
+ ) -> LigeroWitness {
++    let profile = crate::profile::start("ext");
+     let ntt = AdditiveNttF64::standard(log_msg_cols + log_inv_rate);
+     let msg_cols = 1usize << log_msg_cols;
+     let num_interleaved = 1usize << log_num_interleaved;
+@@ -239,6 +247,12 @@ pub(crate) fn ligero_commit_ext(
+         ntt.encode_interleaved_with(words(poly), row_words, log_inv_rate, defer_deep, &on_rows)
+     });
+     let tree = tracing::info_span!("Merkle").in_scope(|| builder.finish());
++    drop(profile);
++    eprintln!(
++        "pcs5 shape rows={block_len} words={row_words} live={row_words} rate={log_inv_rate} root={:02x?} plan={:?}",
++        tree.root(),
++        codeword.plan()
++    );
+ 
+     LigeroWitness {
+         ntt,

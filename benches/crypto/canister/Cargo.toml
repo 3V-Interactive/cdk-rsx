@@ -22,6 +22,7 @@ cdk-rsx-crypto-symmetric = { path = "../../../cdk-rsx/crates/crypto/symmetric" }
 zeroize = { version = "=1.9.1", default-features = false }
 
 [features]
+mldsa-simd128-ntt = ["cdk-rsx-crypto-bench-cases/mldsa-simd128-ntt"]
 mlkem-simd128 = ["cdk-rsx-crypto-bench-cases/mlkem-simd128"]
 mlkem-simd128-q15 = ["mlkem-simd128", "cdk-rsx-crypto-bench-cases/mlkem-simd128-q15"]
 x25519-simd128 = ["cdk-rsx-crypto-bench-cases/x25519-simd128"]

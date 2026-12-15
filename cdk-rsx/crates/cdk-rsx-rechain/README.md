@@ -59,8 +59,12 @@ H = BLAKE3("rechain/header-chain/v3\0" || canonical_ICWire_header || C)
 ```
 
 The header commits the source, genesis, chain, index, parent, commit time, contract,
-blinding epoch and read policy. A public chain uses the all-zero opening. A
-`Blinded` chain requires `install_blinding_key` before its first recorded dispatch.
+blinding epoch and read policy. For `blake3-header-body-v3`, encode the header
+as a one-item IC Wire message and remove exactly the final `00` byte for its
+empty extension block. Hash the original payload in full, including its framing.
+
+A public chain uses the all-zero opening. A `Blinded` chain requires
+`install_blinding_key` before its first recorded dispatch.
 This private native key is retained separately from actions and DTOs. Each
 opening is derived with keyed BLAKE3 from that seed, the complete header and a
 payload digest. There is no public or zero-key fallback. Installation accepts
@@ -172,7 +176,9 @@ timers on drained shutdown. [Basic Rechain startup](../../../tests/canisters/rrt
 
 Generated IC Wire clients expose the query's certificate, CBOR witness and tip
 hash as `Uint8Array`. Earlier generated clients can still decode the reply as
-byte lists.
+byte lists. [Verify a certified history](docs/verify-history.md) adds a runnable
+Node.js verifier to the road closure starter. It checks the signature, time,
+canister and witness, then links the original records to the published tip.
 
 To certify an HTTP page alongside history, follow the
 [composed HTTP certification recipe](docs/composed-http-certification.md).
