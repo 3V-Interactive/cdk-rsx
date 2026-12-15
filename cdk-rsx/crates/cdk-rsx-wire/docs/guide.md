@@ -101,6 +101,12 @@ fn lookup(id: u64) -> Option<String> {
 ```
 
 The generated `.wire.json` records `requestBytes` and `responseBytes`.
+When moving from IC Wire 0.34, replace Rust `Limits` struct literals with
+`Limits::new(bytes)`. Preserve any smaller cap that belongs to the method.
+Regenerate the client and runtime together. For a standalone payload, pass
+`{schema, bytes}` to the new JavaScript codec. Keep each supported older
+client with its original runtime and descriptor.
+
 IC Wire 0.37.3 sets a ceiling of 1,048,576 visits per codec operation,
 depth 64 and 128 MiB of conservative Rust allocation accounting. These
 ceilings stay the same when you change the byte cap. One element can cost

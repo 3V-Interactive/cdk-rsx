@@ -67,7 +67,7 @@ and return it as `RecordedPayload`. Register its schema with a native
 `cdk_rsx::interface::PayloadType` if the DTO only appears inside stored bytes.
 `block::encode` frames the fixed DTO as one value in a sparse tuple with an
 empty extension block. Give the generated runtime that tuple schema and the
-same payload limits. For a registered type named `PublicRecord`, the decoded
+same encoded byte cap. For a registered type named `PublicRecord`, the decoded
 tuple contains one record.
 
 ```js
@@ -77,7 +77,7 @@ const codec = createPayloadCodec({
     items: [{k: 'ref', name: 'PublicRecord'}],
     extensions: [],
   },
-  bytes, nodes, depth,
+  bytes,
 }, descriptor.types);
 const [record] = codec.decode(payload);
 ```

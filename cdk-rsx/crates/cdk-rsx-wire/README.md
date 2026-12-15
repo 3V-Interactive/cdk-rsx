@@ -16,8 +16,9 @@ a different wire representation from an ordinary integer list.
 
 Owned encoding measures the admitted size before writing. Generated replies
 first try stack output. If the owned fallback reaches its node ceiling,
-RSX tries one bounded size measurement and one exact bounded slice write. Wire manages temporary extension storage within the
-encoder's limits. Allocation accounting includes visited input values and the
+RSX tries one bounded size measurement and one exact bounded slice write.
+Wire manages temporary extension storage within the encoder's limits.
+Allocation accounting includes visited input values and the
 encoded-byte allowance. Custom serializers must be deterministic across
 sizing and writing.
 
@@ -29,9 +30,9 @@ conversions. Principal is the direct `ic_principal` type with its byte encoding.
 
 Host TypeScript generation uses the official upstream runtime plus the SDK's
 semantic adapter for Principal, Nat and Int. `createMethodCodec` composes bounded
-request/response payload codecs; standalone `createPayloadCodec` takes
-`{schema, bytes, nodes, depth}`. Serialization and parsing stay upstream. The
-artifact tool exports `.runtime.mts` and `.codec.mts`; the canonical builder
+request and response payload codecs. The standalone `createPayloadCodec` takes
+`{schema, bytes}` and the type registry. Serialization and parsing stay upstream.
+The artifact tool exports `.runtime.mts` and `.codec.mts`. The canonical builder
 uses Node 24 or newer to transform them into `.mjs`, without a stored JavaScript codec
 copy. See [building](../../../docs/building.md) for generated artifact names.
 
