@@ -232,6 +232,140 @@ fn partial_application_persists_exact_prefix_hash_and_source_binding() {
 }
 
 #[test]
+fn deferred_local_prefix_resumes_before_a_saved_archive_after_reopen() {
+    let expected = blocks(4);
+    for accepted in [0, 1, 2] {
+        let h = Harness::new(Start::At(0));
+        let mut poll = h.begin();
+        let local = poll.next_request().unwrap();
+        poll.accept(
+            local,
+            response(expected[..2].to_vec(), vec![redirect(archive(), 2, 2)]),
+        )
+        .unwrap();
+        let remote = poll.next_request().unwrap();
+        poll.accept(remote, response(expected[2..].to_vec(), vec![]))
+            .unwrap();
+        h.apply::<()>(poll, |actions, _| {
+            assert_eq!(actions, [0, 1, 2, 3]);
+            ReadResult::Ok(accepted)
+        })
+        .unwrap();
+
+        let store = h.actor.store().clone();
+        drop(h);
+        let actor = store.open(&KEY).unwrap();
+        let reader = bind(&actor);
+        let h = Harness { actor, reader };
+        let saved = h.cursor();
+        assert_eq!(saved.next, u64::from(accepted));
+        assert_eq!(
+            saved.hash,
+            expected[..accepted as usize].last().map(|b| b.block.hash())
+        );
+
+        let resume = |suffix| {
+            let mut poll = h.begin();
+            if accepted < 2 {
+                let local = poll.next_request().unwrap();
+                assert_eq!(local.callback().principal, source());
+                assert_eq!(local.range().start, saved.next);
+                assert_eq!(local.range().length, 2 - saved.next);
+                poll.accept(
+                    local,
+                    response(expected[accepted as usize..2].to_vec(), vec![]),
+                )
+                .unwrap();
+            }
+            let remote = poll.next_request().unwrap();
+            assert_eq!(remote.callback().principal, archive());
+            assert_eq!(remote.range().start, 2);
+            assert_eq!(remote.range().length, 2);
+            poll.accept(remote, response(suffix, vec![])).unwrap();
+            assert!(poll.next_request().is_none());
+            poll
+        };
+        // A broken link at the archive boundary rejects even the local prefix.
+        let mut broken = expected[2..].to_vec();
+        broken[0].block.header.context.phash = Some([8; 32]);
+        assert_eq!(
+            h.apply::<()>(resume(broken), |_, _| panic!("unverified prefix applied")),
+            Err(Error::ParentMismatch(2))
+        );
+        assert_eq!(h.cursor(), saved);
+
+        h.apply::<()>(resume(expected[2..].to_vec()), |actions, first| {
+            assert_eq!(first, saved.next);
+            assert_eq!(actions, &[0, 1, 2, 3][accepted as usize..]);
+            ReadResult::Ok(actions.len() as u32)
+        })
+        .unwrap();
+        assert_eq!(h.cursor().next, 4);
+        assert_eq!(h.cursor().hash, Some(expected[3].block.hash()));
+    }
+}
+
+#[test]
+fn single_row_pages_reach_the_tip_with_either_archive_order() {
+    let expected = blocks(4);
+    for max_requests in [1, 16] {
+        for archived in [2..4, 0..2] {
+            let h = Harness::with_limits(
+                Start::At(0),
+                Limits {
+                    max_requests,
+                    max_redirect_depth: 1,
+                    ..Default::default()
+                },
+            );
+            let mut seen = Vec::new();
+            // One source discovery and at most one poll per row.
+            for _ in 0..5 {
+                let mut poll = h.begin();
+                let mut requests = 0;
+                while let Some(request) = poll.next_request() {
+                    requests += 1;
+                    assert!(requests <= max_requests);
+                    let start = request.range().start;
+                    let end = (start + request.range().length).min(4);
+                    let mut redirects = vec![];
+                    let row = if request.callback().principal == source() {
+                        let first = archived.start.max(start);
+                        let last = archived.end.min(end);
+                        if first < last {
+                            redirects.push(redirect(archive(), first, last - first));
+                        }
+                        (start..end).find(|id| !archived.contains(id))
+                    } else {
+                        assert_eq!(request.callback().principal, archive());
+                        assert_eq!(request.depth, 1);
+                        assert!(archived.contains(&start));
+                        Some(start)
+                    };
+                    let page = row
+                        .map(|id| expected[id as usize].clone())
+                        .into_iter()
+                        .collect();
+                    poll.accept(request, response(page, redirects)).unwrap();
+                }
+                h.apply::<()>(poll, |actions, first| {
+                    assert_eq!(first, seen.len() as u64);
+                    seen.extend_from_slice(actions);
+                    ReadResult::Ok(actions.len() as u32)
+                })
+                .unwrap();
+                assert_eq!(h.cursor().next, seen.len() as u64);
+                if seen.len() == 4 {
+                    break;
+                }
+            }
+            assert_eq!(seen, [0, 1, 2, 3], "{max_requests} requests, {archived:?}");
+            assert_eq!(h.cursor().hash, Some(expected[3].block.hash()));
+        }
+    }
+}
+
+#[test]
 fn nested_archive_redirects_partial_replies_and_reordered_callbacks() {
     let h = Harness::new(Start::At(0));
     let expected = blocks(4);

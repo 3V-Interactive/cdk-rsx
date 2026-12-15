@@ -1,6 +1,64 @@
 use cdk_rsx_collections::hylix::{Blob, Map, OwnedRecord, Queue, Shared, ownership, transform};
 include!("support_hylix/counting.rs");
 
+#[test]
+fn recursive_records_round_trip_and_retire_their_complete_tree() {
+    use cdk_rsx_collections::hylix::{Codec, HylixValue, retire};
+
+    #[derive(Codec, HylixValue, OwnedRecord)]
+    struct Tree {
+        label: Blob,
+        children: Map<u64, Tree>,
+    }
+
+    #[derive(Codec, HylixValue)]
+    enum Branch<T: HylixValue> {
+        Leaf(T),
+        Fork(Map<u64, Self>),
+    }
+
+    let mut storage = Counted::fresh();
+    let saved = using(&mut storage, || {
+        let mut tree = Tree {
+            label: Blob::from_slice(b"parent"),
+            children: Map::new(),
+        };
+        tree.children.insert(
+            10,
+            Tree {
+                label: Blob::from_slice(b"child"),
+                children: Map::new(),
+            },
+        );
+        let mut branches = Map::new();
+        branches.insert(1, Branch::Leaf(tree));
+        Ok(encode(&Branch::Fork(branches)))
+    })
+    .unwrap();
+    storage.snapshot();
+    let root: Branch<Tree> = decode(&saved).unwrap();
+    using_read(&storage, || {
+        let Branch::Fork(branches) = &root else {
+            panic!()
+        };
+        let leaf = branches.get(&1).unwrap();
+        let Branch::Leaf(tree) = &*leaf else { panic!() };
+        assert_eq!(tree.label.to_transient(), b"parent");
+        assert_eq!(Tree::FIELDS.children.offset(), Blob::SIZE);
+        let child = Tree::FIELDS.children.get(tree).get(&10).unwrap();
+        assert_eq!(child.label.to_transient(), b"child");
+        assert!(child.children.is_empty());
+        Ok(())
+    })
+    .unwrap();
+    using(&mut storage, || {
+        retire(root);
+        Ok(())
+    })
+    .unwrap();
+    storage.assert_empty();
+}
+
 mod owner {
     use super::*;
 

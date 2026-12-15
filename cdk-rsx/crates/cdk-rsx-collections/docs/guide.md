@@ -101,6 +101,30 @@ Map ordering uses `hylix::Key`; the ordinary `Ord` implementation covers suitabl
 scalar keys, and custom keys can compare immutable stable payloads through the
 borrowed storage provider. Such comparison must not reenter its storage context.
 
+`Map::range`, `Map::range_keys` and `Set::range` borrow non-`Copy` endpoints.
+Use `map.range(&low..&high)` with existing Hylix strings in a read or write
+frame. The iterator never retires the endpoints. Keep their owners and move or
+retire them after use. Borrowing a freshly allocated raw temporary would still
+abandon its owner. In a write frame, use scoped owners for temporary endpoints.
+
+```rust
+use cdk_rsx_collections::hylix::{Map, String, ownership};
+
+fn count_names(names: &Map<String, u64>) -> usize {
+    ownership::scope(|owners| {
+        let low = owners.string("a");
+        let high = owners.string("z");
+        names.range_keys(&*low..&*high).count()
+    })
+}
+```
+
+Full ranges (`..`) and copied keys (`1..=5`) work directly. For a generic
+helper that forwards bounds by value, require `R: hylix::KeyRangeBounds<K>`.
+For arbitrary `R: core::ops::RangeBounds<K>`, take `bounds: &R` and pass
+`(bounds.start_bound(), bounds.end_bound())`. Custom `Copy` key codecs that
+represent stable resources still require explicit ownership management.
+
 `Map::range_keys(bounds)` streams borrowed keys without decoding or validating
 their values. It retains checked node headers, allocation identities, key order
 and range bounds. Use ordinary `range`, `keys` or explicit value reads when

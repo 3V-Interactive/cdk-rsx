@@ -84,7 +84,10 @@ running its application callback; `Restricted` or `Redacted` records do not adva
 its cursor. The application decodes the stored record schema and uses reducers
 that can replay it without external authentication or omitted private material.
 A callback acknowledges a leading prefix, and cursor/hash advance by exactly that
-acknowledgement. Hosts own polling, backoff, authenticated transports and draining
+acknowledgement. On the next poll, Reader resumes a saved archive range if it
+covers the cursor. If the range starts later, Reader asks the source for the
+missing prefix first, even with a budget of one request per poll.
+Hosts own polling, backoff, authenticated transports and draining
 physical calls on upgrade. Reader does not create a scheduler or detached future.
 
 ## Direct stable recording

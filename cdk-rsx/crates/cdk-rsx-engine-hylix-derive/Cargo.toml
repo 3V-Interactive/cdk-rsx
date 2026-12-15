@@ -15,4 +15,4 @@ proc-macro = true
 cdk-rsx-compat = { version = "=0.1.4", path = "../cdk-rsx-compat", features = ["proc-macro"] }
 proc-macro2 = "1"
 quote = "1"
-syn = { version = "2", features = ["full", "visit-mut"] }
+syn = { version = "2", features = ["full", "visit", "visit-mut"] }

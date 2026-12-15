@@ -1193,6 +1193,7 @@ impl Hasher {
     /// This is functionally the same as overwriting the `Hasher` with a new
     /// one, using the same key or context string if any.
     pub fn reset(&mut self) -> &mut Self {
+        self.initial_chunk_counter = 0;
         self.chunk_state = ChunkState::new(
             &self.key,
             0,

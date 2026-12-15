@@ -134,9 +134,14 @@ the four NIST examples used for full 512-byte output checks.
 
 `vendor/blake3` preserves BLAKE3 1.8.7 and its license files. Its three existing
 wasm64 gate/import changes are recorded in `vendor/UPSTREAM.showtime.json`.
-`vendor/UPSTREAM.json` records the added portable constructors and current
-modified-file hashes. The compression function, flags, tree and byte contracts
-are unchanged. The vendor includes upstream native backends; `pure` avoids C
+`vendor/UPSTREAM.json` records the added portable constructors and the hashes
+at that revision. Two subsequent local corrections affect subtree operations.
+`Hasher::reset` clears the starting chunk offset along with the current chunk
+counter, preserving the original mode. `hazmat::left_subtree_len` rounds the
+half-length up without overflowing at `u64::MAX`. The
+[subtree tests](tests/subtree.rs) exercise both corrections.
+The compression function, flags, tree and byte contracts are unchanged.
+The vendor includes upstream native backends. `pure` avoids C
 assembly while retaining the existing Rust/native and Wasm SIMD choices.
 The opt-in independent-query PRG scheduling is recorded separately in
 [`vendor/PRG-QUERY-BATCH-PROVENANCE.json`](vendor/PRG-QUERY-BATCH-PROVENANCE.json).

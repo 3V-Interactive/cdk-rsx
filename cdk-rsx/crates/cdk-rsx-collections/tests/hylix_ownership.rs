@@ -2,6 +2,76 @@ use cdk_rsx_collections::hylix::{Blob, Map, Queue, Shared, ownership};
 include!("support_hylix/counting.rs");
 
 #[test]
+fn borrowed_ranges_preserve_live_owners_and_decoded_keys_in_read_frames() {
+    use cdk_rsx_collections::hylix::{Set, String, retire};
+    use core::ops::Bound::{Excluded, Included};
+
+    let mut storage = Counted::fresh();
+    let (map, set, low, high) = using(&mut storage, || {
+        let mut map = Map::new();
+        let mut set = Set::new();
+        for key in ["a", "m", "z"] {
+            map.insert(String::from(key), 1u64);
+            set.insert(String::from(key));
+        }
+        Ok((map, set, String::from("a"), String::from("z")))
+    })
+    .unwrap();
+    storage.snapshot();
+    storage.reset_measurement();
+    using_read(&storage, || {
+        assert_eq!(map.range(&low..&high).count(), 2);
+        assert_eq!(map.range_keys((Excluded(&low), Included(&high))).count(), 2);
+        assert_eq!(set.range(&low..=&high).count(), 3);
+        assert_eq!(map.range(..).count(), 3);
+        assert_eq!(map.range_keys(..&high).count(), 2);
+        let first = set.first().unwrap();
+        assert_eq!(map.range(&*first..).next().unwrap().0.to_transient(), "a");
+        assert_eq!(set.range(..=&*first).count(), 1);
+        assert_eq!(first.to_transient(), "a");
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(storage.io.get().writes, 0);
+    assert_eq!(storage.counts.retired, 0);
+    using(&mut storage, || {
+        retire((low, high, map, set));
+        Ok(())
+    })
+    .unwrap();
+    storage.assert_empty();
+}
+
+#[test]
+fn scoped_range_endpoints_retire_across_commits_and_reopens() {
+    let mut storage = Counted::fresh();
+    let mut frontier = None;
+    for frame in 0..128 {
+        using(&mut storage, || {
+            ownership::scope(|owners| {
+                let mut map = owners.map();
+                let mut set = owners.set();
+                map.insert(owners.string("m"), owners.plain(1u64));
+                set.insert(owners.string("m"));
+                let low = owners.string(&"a".repeat(256));
+                let high = owners.string(&"z".repeat(256));
+                assert_eq!(map.range(&*low..&*high).count(), 1);
+                assert_eq!(map.range_keys(&*low..&*high).count(), 1);
+                assert_eq!(set.range(&*low..&*high).count(), 1);
+            });
+            Ok(())
+        })
+        .unwrap();
+        storage.assert_empty();
+        if frame % 16 == 15 {
+            storage.snapshot();
+            let end = storage.arena().high_water().unwrap();
+            assert_eq!(end, *frontier.get_or_insert(end));
+        }
+    }
+}
+
+#[test]
 fn blob_reader_fills_bounded_chunks_without_holding_the_provider_borrow() {
     let mut storage = Counted::fresh();
     for length in [0, 1, 4095, 4096, 4097, 65537] {

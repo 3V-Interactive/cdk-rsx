@@ -648,7 +648,7 @@ fn test_max_subtree_len() {
 pub fn left_subtree_len(input_len: u64) -> u64 {
     debug_assert!(input_len > CHUNK_LEN as u64);
     // Note that .next_power_of_two() is greater than *or equal*.
-    ((input_len + 1) / 2).next_power_of_two()
+    input_len.div_ceil(2).next_power_of_two()
 }
 
 #[test]

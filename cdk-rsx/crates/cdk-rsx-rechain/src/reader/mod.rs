@@ -507,12 +507,16 @@ impl View<'_, Scope<'_>> {
                 }
             }
         }
-        if poll.routes.is_empty() {
+        // Saved routes are clipped and sorted by start. A partial page or
+        // acknowledgement can leave a gap before the earliest archive. Queue
+        // just that prefix first so even a one-request poll can advance.
+        let source_end = poll.routes.first().map_or(poll.end, |r| r.range.start);
+        if !original.initialized || original.next < source_end {
             poll.enqueue(
                 wire::GetBlocksFn::new(self.owner.source, "get_blocks".into()),
                 original.next,
                 if original.initialized {
-                    poll.end - original.next
+                    source_end - original.next
                 } else {
                     0
                 },

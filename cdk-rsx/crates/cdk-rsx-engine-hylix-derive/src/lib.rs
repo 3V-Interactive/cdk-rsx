@@ -3,6 +3,7 @@
 use proc_macro::TokenStream;
 use proc_macro2::TokenStream as Tokens;
 use quote::{format_ident, quote};
+use syn::visit::Visit;
 use syn::visit_mut::VisitMut;
 use syn::{Data, DeriveInput, Fields, GenericParam, Generics, parse_macro_input, parse_quote};
 
@@ -55,7 +56,27 @@ impl VisitMut for RecordSelf {
     }
 }
 
-fn bounds(mut generics: Generics, data: &Data, ownership: bool) -> syn::Result<Generics> {
+struct Recursion<'a> {
+    name: &'a syn::Ident,
+    found: bool,
+}
+impl<'ast> Visit<'ast> for Recursion<'_> {
+    fn visit_type_path(&mut self, ty: &'ast syn::TypePath) {
+        if ty
+            .path
+            .segments
+            .last()
+            .is_some_and(|part| part.ident == "Self" || part.ident == *self.name)
+        {
+            self.found = true;
+        } else {
+            syn::visit::visit_type_path(self, ty);
+        }
+    }
+}
+
+fn bounds(input: &DeriveInput, ownership: bool) -> syn::Result<Generics> {
+    let mut generics = input.generics.clone();
     for parameter in &mut generics.params {
         match parameter {
             GenericParam::Type(parameter) => {
@@ -72,10 +93,15 @@ fn bounds(mut generics: Generics, data: &Data, ownership: bool) -> syn::Result<G
             GenericParam::Const(_) => {}
         }
     }
+    // The generated method bodies check every field. Concrete records need
+    // no impl predicates, including when a type alias hides a recursive edge.
+    if generics.params.is_empty() {
+        return Ok(generics);
+    }
     // A fixed carrier can encode independently of its parameter: Payload<D>,
     // for example, persists a blob descriptor while D is a transient Wire DTO.
     // Require the actual fields rather than incorrectly requiring D: Codec.
-    let fields: Vec<_> = match data {
+    let fields: Vec<_> = match &input.data {
         Data::Struct(data) => data.fields.iter().collect(),
         Data::Enum(data) => data
             .variants
@@ -86,6 +112,16 @@ fn bounds(mut generics: Generics, data: &Data, ownership: bool) -> syn::Result<G
     };
     for field in fields {
         let ty = &field.ty;
+        // Requiring Map<K, Self>: HylixValue to select Self's own impl
+        // would force the trait solver to prove the same obligation again.
+        let mut recursion = Recursion {
+            name: &input.ident,
+            found: false,
+        };
+        recursion.visit_type(ty);
+        if recursion.found {
+            continue;
+        }
         generics.make_where_clause().predicates.push(if ownership {
             parse_quote!(#ty: ::cdk_rsx_engine_hylix::HylixValue)
         } else {
@@ -220,7 +256,7 @@ fn ownership_arm(path: Tokens, fields: &Fields, retaining: bool) -> Tokens {
 fn expand(input: DeriveInput, ownership: bool) -> syn::Result<Tokens> {
     let declaration = quote!(#input);
     let name = &input.ident;
-    let generics = bounds(input.generics.clone(), &input.data, ownership)?;
+    let generics = bounds(&input, ownership)?;
     let (implementation, types, predicates) = generics.split_for_impl();
     if let Data::Union(data) = &input.data {
         return Err(syn::Error::new_spanned(

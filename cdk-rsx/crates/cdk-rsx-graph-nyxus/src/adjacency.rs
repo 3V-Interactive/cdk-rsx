@@ -52,8 +52,10 @@ struct Leaf {
 }
 
 const _: () = {
-    assert!(core::mem::size_of::<Adjacency>() == 32);
-    assert!(core::mem::size_of::<Leaf>() == 48);
+    // Both layouts contain four pointer-sized words. Leaf also stores a fixed-width key.
+    const WORDS: usize = 4 * core::mem::size_of::<usize>();
+    assert!(core::mem::size_of::<Adjacency>() == WORDS);
+    assert!(core::mem::size_of::<Leaf>() == 16 + WORDS);
 };
 
 impl Adjacency {
