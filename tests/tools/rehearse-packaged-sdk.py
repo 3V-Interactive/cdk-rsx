@@ -884,7 +884,8 @@ def rehearse_cli(output, version, pocket_ic, env):
         rehearse = (executable, "upgrade", "rehearse", "--baseline", manifests["v1"],
                     "--scenario", "test/rehearse.mjs")
         report = results / "keep.json"
-        targets = ("v2", "v3") if example == "ashroot" else ("v1",)
+        # The second Quickstart hop must retain the first hop's fresh write.
+        targets = {"quickstart": ("v1", "v1"), "ashroot": ("v2", "v3")}.get(example, ("v1",))
         run(*rehearse, *[arg for name in targets for arg in ("--candidate", manifests[name])],
             "--output", report, cwd=demo, env=rehearsal_env)
         examples[example] = {"keep": json.loads(report.read_text())}

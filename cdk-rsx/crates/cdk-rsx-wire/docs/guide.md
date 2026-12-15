@@ -343,7 +343,9 @@ For a newtype enum variant, place the adapter on the variant or its sole field.
 The Serde adapter writes a length prefix. On `[u8; N]`, both the client
 and Rust require exactly `N` bytes. A plain `[u8; N]` uses a number array
 without a length prefix. The derive rejects `#[wire(bytes)]` on its own
-because that attribute cannot change Serde's encoding.
+because that attribute cannot change Serde's encoding. A recognized byte
+adapter determines the schema directly and cannot be combined with
+`#[wire(as = ...)]`.
 
 ## Explicit controlled frames
 

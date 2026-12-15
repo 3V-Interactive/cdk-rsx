@@ -64,6 +64,14 @@ fn options(attrs: &[Attribute]) -> syn::Result<Options> {
             "custom Serde encoding requires #[wire(as = ActualWireType)]",
         ));
     }
+    if out.bytes
+        && let Some(ty) = &out.as_type
+    {
+        return Err(Error::new_spanned(
+            ty,
+            "a Serde byte adapter already determines the Wire representation, remove #[wire(as = ...)]",
+        ));
+    }
     Ok(out)
 }
 
@@ -170,7 +178,7 @@ fn fields(
         let adapter = if variant_adapter { opts } else { &o };
         let ty = adapter.as_type.as_ref().unwrap_or(&f.ty);
         used.visit_type(ty);
-        nodes.push(if adapter.bytes && adapter.as_type.is_none() {
+        nodes.push(if adapter.bytes {
             quote!(#root::bytes_schema::<#ty>(registry))
         } else {
             quote!(<#ty as #root::WireType>::wire_type(registry))
@@ -264,6 +272,19 @@ pub fn expand(input: TokenStream, root: TokenStream) -> syn::Result<TokenStream>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_type_override_cannot_remove_the_serde_length_prefix() {
+        let item = quote! {
+            enum Value {
+                #[wire(as = [u8; 2])]
+                #[serde(with = "serde_bytes")]
+                Item([u8; 2]),
+            }
+        };
+        let err = expand(item, quote!(wire)).unwrap_err();
+        assert!(err.to_string().contains("remove #[wire(as"));
+    }
 
     #[test]
     fn metadata_cannot_change_serde_bytes_on_its_own() {
