@@ -168,3 +168,26 @@ fn dense_replies_keep_the_list_format_and_a_bound_on_each_pass() {
         Err::<(), _>(Error::Limit(LimitKind::Nodes))
     );
 }
+
+#[test]
+fn inconsistent_reply_serializer_cannot_expose_an_unwritten_suffix() {
+    #[derive(serde::Deserialize)]
+    struct Changing(std::cell::Cell<u8>);
+    impl serde::Serialize for Changing {
+        fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+            let pass = self.0.get();
+            self.0.set(pass + 1);
+            // The stack attempt and the length pass agree. The write shrinks.
+            serializer.serialize_bytes(&[7; 256][..if pass < 2 { 256 } else { 200 }])
+        }
+    }
+
+    assert_eq!(
+        with_encoded_payload(
+            Message(Endpoint(Changing(std::cell::Cell::new(0)))),
+            DEFAULT_LIMITS,
+            |_| panic!("inconsistent size reached the consumer"),
+        ),
+        Err::<(), _>(Error::Malformed)
+    );
+}

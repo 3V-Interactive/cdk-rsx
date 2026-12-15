@@ -201,3 +201,24 @@ fn sdk_runtime_avoids_non_erasable_parameter_properties() {
     assert!(!typescript::RUNTIME.contains("constructor(private "));
     assert!(!typescript::RUNTIME.contains("constructor(protected "));
 }
+
+#[test]
+fn bounded_word_list_generates_a_typed_array_with_the_declared_maximum() {
+    use cdk_rsx_wire::{Packed, Registry, WireType};
+    let mut registry = Registry::default();
+    let words = Packed::<u32, 200_000>::wire_type(&mut registry);
+    let methods = [json!({"name":"numbers","mode":"query",
+        "request":{"k":"extension-tuple","items":[],"extensions":[]},
+        "response":{"k":"extension-tuple","items":[words],"extensions":[]},
+        "requestBytes":64,"responseBytes":2_097_152})];
+    let output = typescript::generate_method_registry(
+        &registry.types,
+        &methods,
+        "./wire-runtime.mjs",
+        &BTreeMap::new(),
+        |_| {},
+    )
+    .unwrap();
+    assert!(output.contains("globalThis.Uint32Array"));
+    assert!(output.contains("\"max\":200000"));
+}

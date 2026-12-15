@@ -71,25 +71,38 @@ pub fn with_encoded_payload<'de, T: inline::InlineMessage<'de>, R>(
             Ok(consume(bytes))
         }
         Err(Error::Limit(LimitKind::Output)) => {
-            // Size and write are two bounded traversals. Sharing one node
-            // budget across both halves the capacity of dense replies.
-            // Only a short stack buffer reaches here. Admission errors
-            // from either pass are final, and no partial output escapes.
-            let size = ic_wire::encoded_len(&value, Encoding::Payload, limits)?;
-            let mut output = Vec::new();
-            output
-                .try_reserve_exact(size)
-                .map_err(|_| Error::Allocation)?;
-            output.resize(size, 0);
-            let bytes = ic_wire::encode_to_slice(&value, Encoding::Payload, limits, &mut output)?;
-            if bytes.len() != size {
-                return Err(Error::Malformed);
-            }
+            // The owned encoder writes directly into spare capacity. Keep
+            // that path for ordinary replies, including large byte spans.
+            let bytes = match encode_payload(&value, limits) {
+                Err(Error::Limit(LimitKind::Nodes)) => encode_dense_reply(&value, limits)?,
+                result => result?,
+            };
             drop(value);
-            Ok(consume(bytes))
+            Ok(consume(&bytes))
         }
         Err(error) => Err(error),
     }
+}
+
+// The owned encoder shares one traversal budget across sizing and writing.
+// For dense replies, allow one independently bounded call per pass. No
+// splitting into submessages, partial output, or retry on other errors.
+#[cold]
+fn encode_dense_reply<'de, T: inline::InlineMessage<'de>>(
+    value: &T,
+    limits: Limits,
+) -> Result<Vec<u8>, Error> {
+    let size = ic_wire::encoded_len(value, Encoding::Payload, limits)?;
+    let mut output = Vec::new();
+    output
+        .try_reserve_exact(size)
+        .map_err(|_| Error::Allocation)?;
+    output.resize(size, 0);
+    let bytes = ic_wire::encode_to_slice(value, Encoding::Payload, limits, &mut output)?;
+    if bytes.len() != size {
+        return Err(Error::Malformed);
+    }
+    Ok(output)
 }
 
 #[cfg(not(target_family = "wasm"))]
