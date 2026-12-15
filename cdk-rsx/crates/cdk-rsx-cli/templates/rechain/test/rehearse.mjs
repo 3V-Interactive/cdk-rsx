@@ -7,9 +7,9 @@ const capacity = 64;
 
 function codecs(image) {
   const { types } = image.descriptor;
-  const make = (schema, bytes) => image.createPayloadCodec({
-    schema, bytes, nodes: 32_768, depth: 8,
-  }, types);
+  const legacy = Object.hasOwn(image.descriptor.constructor, 'requestNodes');
+  const make = (schema, bytes) => image.createPayloadCodec(
+    legacy ? {schema, bytes, nodes: 32_768, depth: 8} : {schema, bytes}, types);
   let notice = types.ClosureNotice;
   while (notice?.k === 'ref') notice = types[notice.name];
   assert.ok(notice, 'missing registered ClosureNotice payload');

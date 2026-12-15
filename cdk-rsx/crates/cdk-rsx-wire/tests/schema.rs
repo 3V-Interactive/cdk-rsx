@@ -114,27 +114,27 @@ fn serde_bytes_preserves_optional_wrappers_and_aliases() {
 }
 
 #[test]
-fn ordinary_frame_cap_admits_full_frame_and_large_budget_allows_bigger_value() {
-    let body = vec![0xa5; DEFAULT_LIMITS.bytes - 3];
+fn endpoint_override_still_rejects_larger_frames_under_the_new_default() {
+    assert_eq!(DEFAULT_LIMITS.bytes, 2 * 1024 * 1024);
+    assert_eq!(DEFAULT_LIMITS.bytes, LARGE_PAYLOAD_LIMITS.bytes);
+    let tight = cdk_rsx_wire::Limits::new(400 * 1024);
+    let body = vec![0xa5; tight.bytes - 3];
     // Three length bytes and one sparse root byte.
     let full = cdk_rsx_wire::bytes::Bytes::new(&body[..body.len() - 1]);
-    let encoded = encode(full, DEFAULT_LIMITS).unwrap();
-    assert_eq!(encoded.len(), 400 * 1024);
-    let decoded: serde_bytes::ByteBuf = decode(&encoded, DEFAULT_LIMITS).unwrap();
+    let encoded = encode(full, tight).unwrap();
+    assert_eq!(encoded.len(), tight.bytes);
+    let decoded: serde_bytes::ByteBuf = decode(&encoded, tight).unwrap();
     assert_eq!(decoded.as_ref(), full.as_ref());
 
     let larger = cdk_rsx_wire::bytes::Bytes::new(&body);
+    assert_eq!(encode(larger, tight), Err(Error::Limit(LimitKind::Bytes)));
+    let encoded = encode(larger, DEFAULT_LIMITS).unwrap();
+    assert_eq!(encoded.len(), tight.bytes + 1);
     assert_eq!(
-        encode(larger, DEFAULT_LIMITS),
+        decode::<serde_bytes::ByteBuf>(&encoded, tight),
         Err(Error::Limit(LimitKind::Bytes))
     );
-    let encoded = encode(larger, LARGE_PAYLOAD_LIMITS).unwrap();
-    assert_eq!(encoded.len(), DEFAULT_LIMITS.bytes + 1);
-    assert_eq!(
-        decode::<serde_bytes::ByteBuf>(&encoded, DEFAULT_LIMITS),
-        Err(Error::Limit(LimitKind::Bytes))
-    );
-    let decoded: serde_bytes::ByteBuf = decode(&encoded, LARGE_PAYLOAD_LIMITS).unwrap();
+    let decoded: serde_bytes::ByteBuf = decode(&encoded, DEFAULT_LIMITS).unwrap();
     assert_eq!(decoded.as_ref(), body);
 }
 

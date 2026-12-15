@@ -20,7 +20,7 @@ function headerCodec({ descriptor: { methods, types }, createPayloadCodec }) {
   const header = field(field(row, 'block'), 'header');
   return createPayloadCodec({
     schema: { k: 'extension-tuple', items: [header], extensions: [] },
-    bytes: 16_384, nodes: 16_384, depth: 32,
+    bytes: 16_384,
   }, types);
 }
 

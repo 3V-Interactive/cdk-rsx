@@ -30,7 +30,7 @@ fn ordinary_byte_slot_preserves_list_schema_and_postcard_bytes() {
 
 #[test]
 fn byte_slots_fill_the_frame_but_still_enforce_both_byte_caps() {
-    for limits in [DEFAULT_LIMITS, LARGE_PAYLOAD_LIMITS] {
+    for limits in [Limits::new(400 * 1024), DEFAULT_LIMITS] {
         // Three-byte Postcard length, payload, empty sparse extension block.
         let value: Upload = vec![0xa5; limits.bytes - 4];
         let frame =
@@ -100,4 +100,39 @@ fn other_slots_and_nested_byte_vectors_keep_ordinary_serde_limits() {
         decode_payload::<Message<Endpoint<Vec<u16>>>>(&frame, LARGE_PAYLOAD_LIMITS),
         Err(Error::Limit(LimitKind::Nodes))
     ));
+}
+
+#[test]
+fn packed_u32_preserves_every_word_and_enforces_the_element_bound() {
+    type Words = cdk_rsx_wire::Packed<u32, 200_000>;
+    let mut registry = Registry::default();
+    let schema = Words::wire_type(&mut registry);
+    assert_eq!(
+        registry.types[schema["name"].as_str().unwrap()],
+        serde_json::json!({"k": "packed", "word": "u32", "max": 200_000})
+    );
+    let values: Vec<u32> = (1..=200_000).collect();
+    assert_eq!(
+        with_encoded_payload(
+            Message(Endpoint(values.clone())),
+            DEFAULT_LIMITS,
+            <[u8]>::len,
+        ),
+        Err(Error::Limit(LimitKind::Nodes))
+    );
+    let frame = with_encoded_payload(
+        Message(Endpoint(Words::new(values.clone()).unwrap())),
+        DEFAULT_LIMITS,
+        <[u8]>::to_vec,
+    )
+    .unwrap();
+    assert_eq!(frame.len(), 800_004);
+    assert_eq!(&frame[3..7], &1u32.to_le_bytes());
+    assert_eq!(&frame[799_999..800_003], &200_000u32.to_le_bytes());
+    let Message(Endpoint(decoded)) =
+        decode_payload::<Message<Endpoint<Words>>>(&frame, DEFAULT_LIMITS).unwrap();
+    assert_eq!(decoded.as_slice(), values);
+    assert!(Words::new(vec![1; 200_001]).is_err());
+    type Fewer = cdk_rsx_wire::Packed<u32, 199_999>;
+    assert!(decode_payload::<Message<Endpoint<Fewer>>>(&frame, DEFAULT_LIMITS).is_err());
 }

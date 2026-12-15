@@ -3,8 +3,8 @@
 
 use cdk_rsx_page_profile::scope_block;
 pub use cdk_rsx_wire::{
-    DEFAULT_LIMITS, Error, Int, LARGE_PAYLOAD_LIMITS, LimitKind, Limits, Nat, assert_limits, bytes,
-    evolve, upstream,
+    DEFAULT_LIMITS, Error, Int, LARGE_PAYLOAD_LIMITS, LimitKind, Limits, Nat, Packed,
+    assert_limits, bytes, evolve, upstream,
 };
 #[cfg(not(target_family = "wasm"))]
 pub use cdk_rsx_wire::{Registry, Schema, WireBytesType, WireType, bytes_schema, serde_json};
@@ -17,7 +17,10 @@ pub const WIRE_POLICY: [u8; 32] = {
         // Emit the dependency's record here as well. ThinLTO can fold the
         // standalone const into consumers without retaining its codegen unit.
         .update(&cdk_rsx_wire::__wire_policy_recipe!())
-        .update(&cdk_rsx_source_policy::source_policy!("../Cargo.toml", "wire.rs"))
+        .update(&cdk_rsx_source_policy::source_policy!(
+            "../Cargo.toml",
+            "wire.rs"
+        ))
         .finalize()
 };
 

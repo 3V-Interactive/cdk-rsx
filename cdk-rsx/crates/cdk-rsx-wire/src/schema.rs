@@ -175,6 +175,13 @@ impl<T: WireType + ?Sized> WireType for Box<T> {
         T::wire_type(r)
     }
 }
+// Use IC Wire's own word identity and optional element bound.
+impl<T: ic_wire::PackedElement, const N: usize> WireType for crate::Packed<T, N> {
+    fn wire_type(registry: &mut Registry) -> Schema {
+        crate::evolve::schema_for::<Self>(registry)
+    }
+}
+
 impl<T: WireType> WireType for Vec<T> {
     fn wire_type(r: &mut Registry) -> Schema {
         json!({"k":"list","item":T::wire_type(r)})

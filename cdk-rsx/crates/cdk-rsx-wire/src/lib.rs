@@ -14,7 +14,7 @@ use ic_wire::{
         projected_len,
     },
 };
-pub use ic_wire::{Error, LimitKind, Limits};
+pub use ic_wire::{Error, LimitKind, Limits, Packed};
 /// Serialize byte buffers as bytes rather than a sequence of individual integers.
 pub use serde_bytes as bytes;
 
@@ -410,10 +410,10 @@ mod tests {
 /// Default public endpoint budget. Wire owns its internal traversal and
 /// conservative allocation limits. Bulk byte adapters avoid per-element
 /// traversal charges.
-pub const DEFAULT_LIMITS: Limits = Limits::new(400 * 1024);
+pub const DEFAULT_LIMITS: Limits = Limits::new(2 * 1024 * 1024);
 
-/// Opt-in budget for file chunks and other large encoded frames.
-pub const LARGE_PAYLOAD_LIMITS: Limits = Limits::new(2 * 1024 * 1024);
+/// Existing explicit 2 MiB budgets still select the same frame ceiling.
+pub const LARGE_PAYLOAD_LIMITS: Limits = DEFAULT_LIMITS;
 pub use cdk_rsx_macros::WireTypeStandalone as WireType;
 #[cfg(not(target_family = "wasm"))]
 mod schema;

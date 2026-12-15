@@ -20,12 +20,7 @@ const LEAN: usize = lean::PUBLIC_KEY_SIZE + M + lean::SIGNATURE_SIZE;
 const SLH: usize = slh::PUBLIC_KEY_BYTES + M + slh::SIGNATURE_BYTES;
 const XMSS: usize = xmss::PUBLIC_KEY_BYTES + M + xmss::SIGNATURE_BYTES;
 const _: () = assert!(M == xmss::MESSAGE_BYTES);
-const RESPONSE: Limits = Limits {
-    bytes: 4096,
-    allocation: 131072,
-    nodes: 256,
-    depth: 8,
-};
+const RESPONSE: Limits = Limits::new(4096);
 
 #[cdk_rsx::dto]
 pub struct Report {

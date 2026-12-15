@@ -181,3 +181,15 @@ test('bounded projection rejects hostile recursion, aliases and magnitude work',
   rejected(() => list.encode([0n,0n,0n,0n]),'limit');
   rejected(() => codec({k:'list',item:{k:'nat'}}).encode(new Array(2)),'value');
 });
+
+test('packed u32 frames preserve nonzero words and their element bound', () => {
+  const packed = max => codec({k:'packed',word:'u32',max},{},{},{bytes:2 * 1024 * 1024});
+  const words = Uint32Array.from({length:200_000},(_,i) => i + 1);
+  const c = packed(words.length);
+  const bytes = c.encode(words);
+  assert.equal(bytes.length,800_004);
+  assert.deepEqual(c.decode(bytes),words);
+  const small = packed(words.length - 1);
+  rejected(() => small.encode(words));
+  rejected(() => small.decode(bytes));
+});

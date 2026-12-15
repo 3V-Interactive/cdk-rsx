@@ -427,7 +427,7 @@ impl<A: Access> View<'_, A> {
         }))
     }
 
-    /// Internal original-record transfer, not subject to the public query cap.
+    /// Internal transfers bypass the submitted range count and still obey the page cap.
     /// The coordinator constructs its own range. Never expose as a public query.
     pub(crate) fn original_blocks(
         &self,

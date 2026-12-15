@@ -117,10 +117,7 @@ thread_local! {
     static VERIFY: Workspace = const { Workspace::new(ml::WORKSPACE_BYTES) };
 }
 
-const REQUEST: wire::Limits = wire::Limits {
-    bytes: FRAME,
-    ..LIMITS
-};
+const REQUEST: wire::Limits = wire::Limits::new(FRAME);
 
 // Generated, owned reference method. Its first reading includes entry, both
 // copies and argument decoding. The controlled twin splits this interval.

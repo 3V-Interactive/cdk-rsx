@@ -20,9 +20,9 @@ async function load(stem, features) {
   assert.deepEqual(manifest.features, features);
   // A fixed Wire record payload has the ordinary outer empty extension block.
   const record = createPayloadCodec({schema: {k: 'extension-tuple',
-    items: [{k: 'ref', name: 'FixtureRecord'}], extensions: []}, bytes: 32, nodes: 64, depth: 8}, descriptor.types);
+    items: [{k: 'ref', name: 'FixtureRecord'}], extensions: []}, bytes: 32}, descriptor.types);
   const transfer = createPayloadCodec({schema: {k: 'ref', name: 'FixtureTransfer'},
-    bytes: 24, nodes: 32, depth: 8}, descriptor.types);
+    bytes: 24}, descriptor.types);
   const evidence = {commit: manifest.commit, features, files_checked: filesChecked,
     source_records_sha256: sha(JSON.stringify(manifest.sources)), wasm_sha256: manifest.wasmSha256,
     descriptor_sha256: hashes['.wire.json'], client_sha256: hashes['.wire.ts']};

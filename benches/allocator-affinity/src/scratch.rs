@@ -70,7 +70,8 @@ fn check_zero(bytes: &[u8]) -> u64 {
 
 // Action 1 is an ordinary business refusal. Action 2 traps after both
 // transient and retained writes. Only action 0 produces a successful sum.
-#[cdk_rsx::update]
+// Keep the over-limit probe below the transport ceiling.
+#[cdk_rsx::update(request_limits = cdk_rsx::wire::Limits::new(64))]
 fn scratch_run(len: u32, pattern: u8, action: u8) -> Result<u64, u8> {
     assert!(pattern != 0 && action <= 2);
     STATE.with_borrow_mut(|state| {
