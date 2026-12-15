@@ -1,5 +1,8 @@
 # Heavy16 evidence
 
+The [Wire 0.37.3 migration](bench-2026-12-15-wire-0373.md) compares default
+transport, dense replies and the effect of independent traversal limits.
+
 The [Rechain merge review](bench-2026-12-15-rechain-review.md) compares main,
 the PR default and direct recording. It also checks a populated main-to-PR upgrade.
 
