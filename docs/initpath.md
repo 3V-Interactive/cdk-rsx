@@ -44,8 +44,9 @@ under the response allowance. The generated reply first tries stack output.
    keep profiling scopes around direct codec calls. Decoded values are owned and
    may allocate independently through the ordinary runtime allocator.
    Raw methods instead copy bounded bytes for the handler's explicit protocol.
-   Typed methods use a 400 KiB frame cap per direction by default. Large
-   directions opt in through their declared limits.
+   Typed methods default to a 2 MiB encoded frame in each direction.
+   Request and response limits can be set independently. The allocation
+   allowance meters traversal work without preallocating that much memory.
    [Wire limits](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
 
    [Tripwire](../cdk-rsx/crates/cdk-rsx-tripwire/docs/guide.md) methods instead lend a scoped IC argument source to a

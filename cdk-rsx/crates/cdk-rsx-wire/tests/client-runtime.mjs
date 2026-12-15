@@ -166,3 +166,33 @@ test('bounded projection rejects hostile recursion, aliases and magnitude work',
   rejected(() => list.encode([0n,0n,0n,0n]),'limit');
   rejected(() => codec({k:'list',item:{k:'nat'}}).encode(new Array(2)),'value');
 });
+
+test('dense u32 methods keep compact frames and honor each client’s published cap', () => {
+  const shape = tuple([{k:'list',item:{k:'u',bits:32}}]);
+  const method = (bytes, nodes) => createMethodCodec({
+    request:shape, response:shape, requestBytes:bytes, responseBytes:bytes,
+    requestNodes:nodes, responseNodes:nodes, requestDepth:64, responseDepth:64,
+  });
+  const old = method(400 * 1024, 9 * 1024 * 1024);
+  const bytes = 2 * 1024 * 1024;
+  const current = method(bytes, 17 * 1024 * 1024);
+  const page = Array(200_000).fill(1000);
+  const reply = old.encodeResponse(page);
+  assert.equal(reply.length, 400_004);
+  assert.deepEqual(current.encodeRequest([page]), reply);
+  assert.deepEqual(current.decodeResponse(reply), page);
+  const full = Array(bytes - 4).fill(1);
+  const frame = current.encodeResponse(full);
+  assert.equal(frame.length, bytes);
+  assert.deepEqual(frame.subarray(0, 3), Uint8Array.of(0xfc, 0xff, 0x7f));
+  assert.equal(frame.at(-1), 0);
+  assert.deepEqual(current.decodeRequest(frame), [full]);
+  rejected(() => old.decodeResponse(frame), 'limit');
+  full.push(1);
+  rejected(() => current.encodeRequest([full]), 'limit');
+  const extra = new Uint8Array(reply.length + 1);
+  extra.set(reply);
+  assert.throws(() => current.decodeResponse(extra), error =>
+    error instanceof WireError && error.code === 'malformed' && error.reason === 'trailing_bytes');
+  assert.deepEqual(current.decodeResponse(reply), page);
+});

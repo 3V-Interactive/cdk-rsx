@@ -2,7 +2,7 @@
 
 Use IC Wire for ordinary application and peer protocols. The SDK's
 `#[cdk_rsx::update]` and `#[cdk_rsx::query]` endpoints use the Serde/Postcard
-format from [IC Wire 0.34.0](https://crates.io/crates/ic-wire/0.34.0)
+format from [IC Wire 0.34.10](https://crates.io/crates/ic-wire/0.34.10)
 through `cdk-rsx-wire`. Fixed IC protocols
 such as management calls, HTTP transforms and HTTP gateway envelopes use their
 IC-specified Candid contracts.
@@ -87,25 +87,53 @@ a payload does not renumber their existing reflected type identities.
 
 The endpoint owner chooses `request_limits` and `response_limits`. CDK RSX
 supplies defaults, validates the chosen limits, and records them in the
-generated `.wire.json`. IC Wire 0.34.0 meters Rust encoding and decoding with
+generated `.wire.json`. IC Wire 0.34.10 meters Rust encoding and decoding with
 those limits. Requests and replies can have different budgets.
 [SDK defaults](../src/lib.rs#L415) ·
-[IC Wire meter](https://raw.githubusercontent.com/dragginzgame/ic-wire/6f88ba11c33385f3ab51ea866a30425798d7e94e/crates/ic-wire/src/meter.rs)
+[IC Wire meter](https://raw.githubusercontent.com/dragginzgame/ic-wire/d8f36bf8a8e6a8fb0366db060241bc2816767d28/crates/ic-wire/src/meter.rs)
 
-`wire::DEFAULT_LIMITS` allows **400 KiB** per encoded frame, 64 MiB of
-conservative Rust allocation accounting, 9,437,184 visited nodes, and depth
-64. Enforce business bounds for record counts and field lengths. Start with
-the roomy defaults even when initial examples are small. Run proposed
-tighter limits against the app's largest legal requests and replies in a
-populated simulation on its intended Wasm target before adopting them.
+`wire::DEFAULT_LIMITS` allows **2 MiB (2,097,152 bytes) in each direction**.
+`LARGE_PAYLOAD_LIMITS` remains available with the same values. The default
+allows 17,825,792 node visits, depth 64 and 520 MiB of conservative Rust
+allocation accounting. These are counters. Setting them does not allocate
+520 MiB. Owned encoding charges both sizing and writing to one budget.
 
-For files and other large payloads, opt in to **2 MiB** on the direction that
-carries the data. Use `request_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS`
-for uploads or `response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS` for
-downloads. A full frame includes Wire framing and DTO metadata. Size file
-chunks with room for both and for the IC message envelope. Verify the
-largest chunk through the matching generated client on the intended target.
-[IC message limits](https://docs.internetcomputer.org/references/resource-limits/#message-limits)
+The byte cap covers the complete encoded frame. For example, a single
+`Vec<u32>` containing 2,097,148 ones fills a 2 MiB reply with three bytes
+for the count, one byte per integer and one byte for the empty extension
+block. The same frame can hold 419,429 copies of `u32::MAX` at five bytes
+each. Ordinary integer lists keep their variable-length encoding.
+
+The [IC transport limits](https://docs.internetcomputer.org/references/resource-limits/#message-limits)
+apply separately. For signed updates, leave room for the ingress envelope,
+including signatures and delegations. Cross-subnet requests count the
+method name as well as the argument. Replicated replies can use the full
+2 MiB. A non-replicated query can opt into a larger response up to 3 MiB
+if every caller supports it. Set `response_limits` to a constant such as
+`Limits { bytes: 3 * 1024 * 1024, ..DEFAULT_LIMITS }` for a large byte buffer.
+Keep replicated calls within their smaller bound.
+
+Tighten either direction independently. This query accepts a small request
+and keeps the default response budget.
+
+```rust,ignore
+const LOOKUP: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 1024,
+    nodes: 256,
+    allocation: 64 * 1024,
+    depth: 8,
+};
+
+#[cdk_rsx::query(request_limits = LOOKUP)]
+fn lookup(id: u64) -> Option<String> {
+    (id == 1).then(|| "First entry".to_string())
+}
+```
+
+To lower only the frame cap, use `Limits { bytes: 1024, ..DEFAULT_LIMITS }`.
+Keep business limits on row counts and field lengths. Small encodings can
+still take many visits or expand into large in-memory collections. Rehearse
+each method's largest legal input and output on the intended Wasm target.
 
 `request_limits` and `response_limits` must be target-independent constant
 expressions, evaluating equally in native metadata and Wasm. Invalid
@@ -179,9 +207,11 @@ value for expected application refusals, as `increment(0)` does here.
 | Frame larger than the endpoint byte allowance, checked before decoding | `raw request exceeds endpoint byte allowance` |
 | Rust decoding budget exhausted | `Wire request rejected: wire allocation limit`, `Wire request rejected: wire nodes limit`, or `Wire request rejected: wire depth limit` |
 
-Quickstart uses the default 400 KiB request allowance. For another endpoint
-use its generated request byte limit plus one. Test the caller guard
-separately with a valid frame from an unauthorized caller.
+Quickstart explicitly limits `increment` requests to 400 KiB so the test
+can reach the canister before ingress admission rejects the request.
+To test another method's refusal, use its byte limit plus one when that fits
+the transport. Test the caller guard separately with a valid frame from an
+unauthorized caller.
 
 ### Rehearse a maximum-size reply
 
