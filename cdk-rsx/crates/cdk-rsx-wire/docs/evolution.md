@@ -40,10 +40,12 @@ you intend to evolve. Add the same exact IC Wire version the SDK uses to your
 app's `[dependencies]`.
 
 ```toml
-ic-wire = "=0.34.0"
+ic-wire = "=0.34.10"
 ```
 
-Cargo resolves one `ic-wire` package that the app and SDK share. Mark each
+Update any direct `=0.34.0` pin, including in an older Rechain project,
+and refresh the app lockfile alongside the SDK upgrade. Cargo must resolve
+one `ic-wire` package that the app and SDK share. Mark each
 evolving argument with `#[evolve]` and use `evolve_reply` for an automatically
 encoded evolving return value. Ordinary SDK `WireType` DTOs
 keep their fixed Serde layout inside those method tuples. Use
@@ -157,7 +159,7 @@ bounded optional branch. Ordinary Rust `Option<T>` still encodes absence
 and presence through Serde. Declaring a recovery boundary takes an explicit
 projection, including `decode_extensions_in` if a missing required
 extension should drop that branch.
-[IC Wire open-slot and recovery examples](https://github.com/dragginzgame/ic-wire/blob/6f88ba11c33385f3ab51ea866a30425798d7e94e/docs/design/evolution.md#choose-where-recovery-is-allowed)
+[IC Wire open-slot and recovery examples](https://github.com/dragginzgame/ic-wire/blob/d8f36bf8a8e6a8fb0366db060241bc2816767d28/docs/design/evolution.md#choose-where-recovery-is-allowed)
 
 ## Check both message directions before upgrading
 
@@ -187,8 +189,20 @@ including full pages where applicable. Replay each supported client and
 service pairing with the client's original runtime files and published caps.
 A wire-compatible addition still needs the new reply to fit the supported
 V1 client's budget with the field present.
-When adopting the 400 KiB default, preserve any larger supported request or
-reply cap explicitly and rehearse it with the original client.
+The 2 MiB default applies to newly generated clients. Previously shipped
+clients still enforce their original limits, often 400 KiB. Keep replies
+within their caps using pagination or an explicit response limit until
+clients have upgraded. Keep requests within the old service's limits while
+calling older deployments.
+
+An update can commit even if the caller cannot decode its reply. For
+example, a 400 KiB create request can produce a larger reply when the
+service returns the new ID alongside the submitted value. Before raising
+a reply cap, update the callers or keep the existing method bounded and
+offer the larger response on a new method. If an old client reports a
+local decode error, check the operation's status or use the application's
+deduplication mechanism before retrying.
+
 Use the same checks against each supported baseline for V3 and later.
 [Populated endpoint rehearsal](guide.md#rehearse-a-maximum-size-reply) ·
 [Client and artifact generation](guide.md#calls-clients-and-artifacts) ·
@@ -209,7 +223,7 @@ methods. Compare the snapshots from successive builds to review changes.
 The IC Wire `evolution-upgrade` qualification example takes a different input
 format. It compares old requests against new readers and new replies against
 old readers and reports tolerated data loss separately.
-[Upstream manifest comparison](https://github.com/dragginzgame/ic-wire/blob/6f88ba11c33385f3ab51ea866a30425798d7e94e/docs/design/evolution.md#check-upgrades-from-shipped-metadata)
+[Upstream manifest comparison](https://github.com/dragginzgame/ic-wire/blob/d8f36bf8a8e6a8fb0366db060241bc2816767d28/docs/design/evolution.md#check-upgrades-from-shipped-metadata)
 
 The release bundle's `examples/quickstart` runs both controls with generated
 clients on populated KEEP upgrades. A required request field rejects the

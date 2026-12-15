@@ -137,9 +137,9 @@ By default, Nyxus retains the blocks and metadata. Both storage modes count
 records and logical header, payload and opening bytes toward the local limits.
 Physical space also includes indexing and allocation overhead. Read responses are bounded
 by their actual encoded metadata and disclosed body, with a bounded record count.
-The standard `wire_get_blocks` page can exceed the ordinary Wire frame cap.
-Declare `response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS` when exposing
-that page budget, and check the full page through the generated client.
+The 2 MiB default Wire reply budget also applies to `wire_get_blocks`.
+Check a full page through each supported generated client and reduce the
+page size for clients with smaller reply budgets.
 [Wire limits and rehearsal](../cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
 
 Source reads accept up to 1,000 submitted ranges by default, including empty

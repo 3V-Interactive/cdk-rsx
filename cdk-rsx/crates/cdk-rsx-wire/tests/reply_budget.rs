@@ -78,3 +78,40 @@ fn full_reply_fits_byte_and_visitor_limits() {
         );
     }
 }
+
+#[test]
+fn compact_integer_replies_reach_the_byte_limit_without_changing_format() {
+    use cdk_rsx_wire::{DEFAULT_LIMITS, evolve::Fixed, upstream::Message};
+
+    // The generated single-slot reply is a count, unsigned varints, and an
+    // empty extension block. Check the actual bytes as well as a round trip.
+    for (count, value, word) in [
+        (200_000, u32::MAX, &[0xff, 0xff, 0xff, 0xff, 0x0f][..]),
+        (2_097_148, 1, &[1][..]),
+        (1_048_574, 1000, &[0xe8, 0x07][..]),
+        (419_429, u32::MAX, &[0xff, 0xff, 0xff, 0xff, 0x0f][..]),
+    ] {
+        let reply = Message(Fixed(vec![value; count]));
+        let bytes = evolve::with_encoded_payload(reply, DEFAULT_LIMITS, <[u8]>::to_vec).unwrap();
+        assert_eq!(bytes.len(), 3 + count * word.len() + 1);
+        assert!(
+            bytes[3..bytes.len() - 1]
+                .chunks_exact(word.len())
+                .all(|w| w == word)
+        );
+        assert_eq!(bytes.last(), Some(&0));
+        let Message(Fixed(decoded)) =
+            evolve::decode_payload::<Message<Fixed<Vec<u32>>>>(&bytes, DEFAULT_LIMITS).unwrap();
+        assert_eq!(decoded, vec![value; count]);
+        assert_eq!(
+            cdk_rsx_wire::encode(&(decoded,), DEFAULT_LIMITS).unwrap(),
+            bytes
+        );
+    }
+
+    let too_large = Message(Fixed(vec![1u32; DEFAULT_LIMITS.bytes - 3]));
+    assert_eq!(
+        evolve::with_encoded_payload(too_large, DEFAULT_LIMITS, |_| panic!("partial reply")),
+        Err::<(), _>(Error::Limit(LimitKind::Bytes))
+    );
+}

@@ -22,10 +22,9 @@ README shows the first build and local test. In an existing app, use
    Follow the owner-folder conventions for versioned constructors and exact
    child slots. Use the smallest set of SDK components the feature needs.
 2. Default to bounded IC Wire for app and peer methods. Set business bounds
-   and keep the 400 KiB frame cap and generous visitor defaults above the
-   expected traffic. Use the 2 MiB opt-in for file or other large-payload
-   directions. Tighten only if the proposed limits pass a realistic populated
-   simulation.
+   within the default 2 MiB encoded frame in each direction. Leave room
+   for signed ingress overhead and cross-subnet method names. Test any
+   tighter request or reply limits in a realistic populated simulation.
    See **Limits and owned values** in the Wire guide.
    For raw or typed guards, see Endpoint guards in the facade README.
 3. Run `cdk-rsx build` and install the prepared Wasm locally. Use the

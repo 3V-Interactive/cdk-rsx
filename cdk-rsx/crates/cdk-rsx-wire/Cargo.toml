@@ -12,7 +12,7 @@ license.workspace = true
 api-manifest = ["ic-wire/api-manifest"]
 
 [dependencies]
-ic-wire = "=0.34.0"
+ic-wire = "=0.34.10"
 serde = { version = "=1.0.230", features = ["derive"] }
 # Serde fixes serde_core, but its serde_derive requirement permits newer releases.
 serde_derive = "=1.0.230"
@@ -26,4 +26,4 @@ sha2 = "0.10"
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 serde_json = "1"
-ic-wire = { version = "=0.34.0", features = ["typescript"] }
+ic-wire = { version = "=0.34.10", features = ["typescript"] }

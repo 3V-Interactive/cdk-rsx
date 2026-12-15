@@ -9,7 +9,13 @@ fn count() -> u32 {
     root::read(|app| app.counter().count())
 }
 
-#[cdk_rsx::update(guard = cdk_rsx::guards::controller)]
+// Keep the refusal test below the IC ingress limit.
+const INCREMENT_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 400 * 1024,
+    ..cdk_rsx::wire::DEFAULT_LIMITS
+};
+
+#[cdk_rsx::update(guard = cdk_rsx::guards::controller, request_limits = INCREMENT_REQUEST)]
 fn increment(by: u32) -> bool {
     root::with(|app| app.counter().increment(by))
 }
