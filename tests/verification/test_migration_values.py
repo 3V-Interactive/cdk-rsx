@@ -59,7 +59,8 @@ class MigrationAdmission(unittest.TestCase):
    with self.assertRaises(RuntimeError):subject.native()
    compiler.assert_not_called()
  def test_native_inventory_and_input_closure(self):
-  self.assertEqual(len(subject.NATIVE_TESTS),6)
+  self.assertEqual(len(subject.NATIVE_TESTS),7)
+  self.assertIn('recursive_records_round_trip_and_retire_their_complete_tree',subject.NATIVE_TESTS)
   paths=subject.inputs()
   for p in (Path(subject.__file__),subject.MANIFEST,subject.BUILD,subject.TRANSFORM,subject.OWNERSHIP,subject.PROOFS/'native/client.rs',subject.BASE/'tests/hylix_named.rs',subject.ROOT/'cdk-rsx/tools/env.sh'):
    self.assertIn(p,paths)
@@ -137,7 +138,7 @@ class MigrationAdmission(unittest.TestCase):
    records=[]
    for i,name in enumerate(subject.NATIVE_TESTS):
     record={'name':name,'command':[str(binary),'--exact',name,'--test-threads=1','--format=terse'],'returncode':0};records.append(record)
-    (out/f'test-{i}.process.json').write_text(json.dumps(record));(out/f'test-{i}.stdout').write_text('1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out')
+    (out/f'test-{i}.process.json').write_text(json.dumps(record));(out/f'test-{i}.stdout').write_text('1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out')
    (out/'process.json').write_text(json.dumps({'resolve_exit':0,'metadata_exit':0,'build_exit':0,'list_exit':0,'binary':str(binary),'binary_sha256':binary_sha,'tests':records}))
    subject.seal(out,{'suite':'native','status':'FINITE_NATIVE_PASS','compiler':compiler,'cargo':cargo_identity,'binary':str(binary),'binary_sha256':binary_sha,'child_exits':records})
    sha=subject.kani.sha(out/'result-seal.json')

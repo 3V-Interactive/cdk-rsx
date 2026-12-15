@@ -76,8 +76,9 @@ stable-memory
 physical ownership, Wasm or IC rollback theorem is claimed. General map pop/insert
 stubs are unreachable in these formal harnesses and explicitly excluded.
 
-The actual full-SDK native artifact separately executes all three existing
-`hylix_named.rs` tests, plus authored 2,048-row field conversion with every nested
+The current full-SDK native runner executes all four `hylix_named.rs` tests
+(including recursive record retirement, added after batch 10), plus
+authored 2,048-row field conversion with every nested
 Shared identity checked, 65-row filtering/collision last-writer behavior, and
 65-row injective key conversion. It uses production derives, codecs, Map,
 Owned/Owners, Arena and VecMemory. The supplied counting Storage checks exact
