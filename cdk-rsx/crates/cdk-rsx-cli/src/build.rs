@@ -1,4 +1,4 @@
-use crate::{TOOLCHAIN, cargo, compat, receipt};
+use crate::{TOOLCHAIN, cargo, compat, preflight, receipt};
 use anyhow::{Context, Result, ensure};
 use cdk_rsx_platform::profile::{INITIAL_MEMORY, MemoryProfile, STACK_SIZE, STATIC_DATA_BASE};
 use clap::Args;
@@ -44,6 +44,13 @@ pub struct Options {
     keep_names: bool,
     #[arg(long)]
     compatibility_candidate: Option<PathBuf>,
+    /// Use a detached, reviewed compatibility registry in this ordinary build.
+    #[arg(long)]
+    compatibility_registry: Option<PathBuf>,
+    /// Require the predecessor's target, app package, library and resolved Cargo features
+    /// before compilation. Check memory geometry and effective SDK policies before publishing.
+    #[arg(long, conflicts_with = "compatibility_candidate")]
+    upgrade_from: Option<PathBuf>,
     #[arg(long)]
     compatibility_package_archives: Option<PathBuf>,
     /// Use the already cached toolchain and dependency closure.
@@ -226,6 +233,14 @@ pub fn build(options: Options) -> Result<()> {
     );
     fs::create_dir_all(&output)?;
     let output = output.canonicalize()?;
+    let predecessor = options
+        .upgrade_from
+        .as_deref()
+        .map(|path| preflight::artifact(path, false).context("invalid KEEP predecessor"))
+        .transpose()?;
+    if let Some(predecessor) = &predecessor {
+        predecessor.check_destination(&output, name)?;
+    }
     let mut generated = options
         .generated_dir
         .iter()
@@ -259,11 +274,56 @@ pub fn build(options: Options) -> Result<()> {
         .as_deref()
         .map(Path::canonicalize)
         .transpose()?;
+    let registry = options
+        .compatibility_registry
+        .as_deref()
+        .map(Path::canonicalize)
+        .transpose()?;
     let strip = if options.debug_artifacts {
         "none"
     } else {
         "debuginfo"
     };
+    let build_command = |triple: &str, target_dir: &Path| {
+        let mut cmd = compiler.for_manifest(&manifest, "build");
+        cmd.args([
+            "--package",
+            package_name,
+            "--lib",
+            "--release",
+            "--offline",
+            "--locked",
+            "--target",
+            triple,
+        ])
+        .args(&features)
+        .env("CARGO_TARGET_DIR", target_dir);
+        cmd
+    };
+    let wasm_command = || {
+        let mut wasm = build_command(&options.wasm_target, &target);
+        release_profile(
+            &mut wasm,
+            "abort",
+            if options.debug_artifacts { "2" } else { "0" },
+            strip,
+        );
+        wasm.arg(cargo::BUILD_STD)
+            .env("CARGO_BUILD_TARGET", &options.wasm_target)
+            .env("CARGO_ENCODED_RUSTFLAGS", flags.join("\x1f"));
+        wasm
+    };
+    if let Some(predecessor) = &predecessor {
+        // Workspace metadata can unify features from unrelated workspace members.
+        // Resolve just this --lib build, then recheck the actual artifact below.
+        let graph = cargo::unit_graph(&mut wasm_command())?;
+        predecessor.check_keep_selection(
+            &options.wasm_target,
+            package_name,
+            library["name"].as_str().context("missing library name")?,
+            cargo::library_features(&graph, package, library)?,
+        )?;
+    }
     let objcopy = options
         .debug_artifacts
         .then(|| objcopy(&compiler, options.offline))
@@ -280,6 +340,7 @@ pub fn build(options: Options) -> Result<()> {
             &compiler,
             arc.as_deref(),
             cand.as_deref(),
+            registry.as_deref(),
             &excluded,
         )
     };
@@ -301,6 +362,9 @@ pub fn build(options: Options) -> Result<()> {
         .map(|path| path.canonicalize())
         .collect::<std::io::Result<Vec<_>>>()?;
     extra.extend(admission.inputs.iter().cloned());
+    if let Some(predecessor) = &predecessor {
+        extra.extend(predecessor.input_paths());
+    }
     extra.push(node.path.clone());
     extra.extend(objcopy.iter().cloned());
     let snapshot = || {
@@ -337,23 +401,6 @@ pub fn build(options: Options) -> Result<()> {
         ),
     )?;
     let native_target = target.join("cdk-rsx-wire-descriptor");
-    let build_command = |triple: &str, target_dir: &Path| {
-        let mut cmd = compiler.for_manifest(&manifest, "build");
-        cmd.args([
-            "--package",
-            package_name,
-            "--lib",
-            "--release",
-            "--offline",
-            "--locked",
-            "--target",
-            triple,
-        ])
-        .args(&features)
-        .env("CARGO_TARGET_DIR", target_dir)
-        .env("CDK_RSX_COMPAT_TOOLING", &admission.tooling);
-        cmd
-    };
     let lib_id = format!("[\"release\", \"library\", {}]", library["name"]);
     let lib_gate = cargo::lock(
         &target,
@@ -361,6 +408,7 @@ pub fn build(options: Options) -> Result<()> {
     )?;
     let locks = [&gate, &lib_gate];
     let mut native = build_command(&compiler.host, &native_target);
+    native.env("CDK_RSX_COMPAT_TOOLING", &admission.tooling);
     release_profile(&mut native, "unwind", "0", strip);
     let format_takt = |messages: &[Value]| {
         crate::takt::render_build_diagnostics(
@@ -378,18 +426,10 @@ pub fn build(options: Options) -> Result<()> {
         &locks,
     )?;
     let (_, native_app) = cargo::artifact(&native, &package["id"], &library["name"], ".rmeta")?;
-    let mut wasm = build_command(&options.wasm_target, &target);
-    release_profile(
-        &mut wasm,
-        "abort",
-        if options.debug_artifacts { "2" } else { "0" },
-        strip,
-    );
+    let mut wasm = wasm_command();
     wasm.arg("--config")
         .arg(&config)
-        .arg(cargo::BUILD_STD)
-        .env("CARGO_BUILD_TARGET", &options.wasm_target)
-        .env("CARGO_ENCODED_RUSTFLAGS", flags.join("\x1f"))
+        .env("CDK_RSX_COMPAT_TOOLING", &admission.tooling)
         .env("CDK_RSX_COMPAT_CONTEXT", &admission.context)
         .env("CDK_RSX_COMPAT_ALIASES", &aliases);
     let wasm = cargo::compile_with(wasm, &locks, format_takt)?;
@@ -439,6 +479,16 @@ pub fn build(options: Options) -> Result<()> {
         admission.inventory(&installed)? == raw_inventory,
         "preparation changed compatibility inventory"
     );
+    if let Some(predecessor) = &predecessor {
+        predecessor.check_keep_build(
+            &options.wasm_target,
+            package_name,
+            library["name"].as_str().context("missing library name")?,
+            &wasm_app["features"],
+            &memory,
+            &raw_inventory,
+        )?;
+    }
     cdk_rsx_wasm::check_wire(&installed, wire.as_bytes())?;
     fs::write(file("wasm"), &installed)?;
     fs::write(
@@ -520,6 +570,12 @@ pub fn build(options: Options) -> Result<()> {
             "sdk_packages":admission.package_records, "aliases_sha256":receipt::hash_bytes(&alias_bytes), "aliases":admission.aliases,
             "registry": {"source":"cdk-rsx-cli embedded approved alias registry", "tool_version": env!("CARGO_PKG_VERSION")}},
     });
+    if let Some(path) = registry {
+        build["compatibility"]["local_registry"] = json!(receipt::record(&path)?);
+    }
+    if let Some(predecessor) = predecessor {
+        build["compatibility"]["upgrade_from"] = json!(predecessor.completed.manifest_record);
+    }
     if let Some(path) = cand {
         build["compatibility"]["candidate"] = json!(receipt::record(&path)?);
     }

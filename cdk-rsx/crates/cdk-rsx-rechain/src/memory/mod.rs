@@ -37,24 +37,45 @@ fn chain(config: &ChainConfig<'_>) -> Result<v1::ChainState> {
         local_bytes: 0,
     })
 }
-pub(crate) fn save_block(block: crate::block::Block) -> Result<v1::StoredBlock> {
-    Ok(v1::StoredBlock {
-        header: RetainedVec::from_transient(
-            crate::block::encode_header(&block.header)
-                .map_err(|_| cdk_rsx_reactor::Error::Corrupt("record header encoding"))?,
-        ),
+pub(crate) fn save_block(header: Vec<u8>, block: crate::block::Block) -> v1::StoredBlock {
+    v1::StoredBlock {
+        header: RetainedVec::from_transient(header),
         payload: RetainedVec::from_transient(block.payload),
         opening: block.opening,
-    })
+    }
 }
-pub(crate) fn load_block(saved: &v1::StoredBlock) -> Result<crate::block::Block> {
+
+/// A public read borrows retained payloads. Only a stable read or a request
+/// for an owned original block needs a transient copy.
+pub(crate) struct Record<'a> {
+    pub header: crate::RecordHeader,
+    pub payload: std::borrow::Cow<'a, [u8]>,
+    pub opening: crate::block::Hash,
+    pub size: u64,
+}
+impl Record<'_> {
+    pub fn into_block(self) -> crate::block::Block {
+        crate::block::Block {
+            header: self.header,
+            payload: self.payload.into_owned(),
+            opening: self.opening,
+        }
+    }
+}
+
+pub(crate) fn load(saved: &v1::StoredBlock, budget: u64) -> Result<Option<Record<'_>>> {
+    let size = stored_bytes(saved);
+    if size > budget {
+        return Ok(None);
+    }
     let header = crate::block::decode_header(saved.header.as_slice())
         .map_err(|_| cdk_rsx_reactor::Error::Corrupt("retained record header"))?;
-    Ok(crate::block::Block {
+    Ok(Some(Record {
         header,
-        payload: saved.payload.as_slice().to_vec(),
+        payload: saved.payload.as_slice().into(),
         opening: saved.opening,
-    })
+        size,
+    }))
 }
 pub(crate) fn stored_bytes(saved: &v1::StoredBlock) -> u64 {
     (saved.header.len() + saved.payload.len() + 32) as u64
@@ -82,6 +103,17 @@ pub(crate) fn bind(module: ModuleRef<Memory>) -> Binding<Memory> {
     Binding::bind(module, &KEY)
 }
 
+/// Committed range length at startup. Disabled chains still advance next.
+pub(crate) fn retained_count(chain: &v1::ChainState) -> Result<u64> {
+    if !chain.limits.record {
+        return Ok(0);
+    }
+    chain
+        .next
+        .checked_sub(chain.first)
+        .ok_or(cdk_rsx_reactor::Error::Corrupt("Rechain range"))
+}
+
 /// Reconcile installation configuration before constructing the actor's one
 /// Runtime binding. Existing chains retain every block and their counters;
 /// declarations may add chains or change admission limits and descriptions.
@@ -107,7 +139,7 @@ pub fn configure(
             };
             if (old.next > 0 && old.limits.record != new.limits.record)
                 || ((old.next > 0 || old.blinding.ready) && !same_contract(old, new))
-                || new.limits.max_local_records < old.history.len() as u64
+                || new.limits.max_local_records < retained_count(old)?
                 || new.limits.max_local_bytes < old.local_bytes
             {
                 return Err(cdk_rsx_reactor::Error::InvalidInput(

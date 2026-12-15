@@ -2,6 +2,7 @@
 *.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol
 # Frozen unified patches preserve literal blank context lines and patch endings.
 research/**/*.patch -text whitespace=-blank-at-eol,-blank-at-eof
+benches/crypto/lean-vm/tuning/**/*.patch -text whitespace=-blank-at-eol,-blank-at-eof
 # These frozen qualification inputs/transcripts retain their recorded bytes.
 research/experiments/2026-10-17-new-collections/integration/native-*.log -text whitespace=-blank-at-eof
 research/experiments/2026-10-23-physical-completion/*-tests.log -text whitespace=-blank-at-eof

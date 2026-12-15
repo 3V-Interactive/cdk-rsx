@@ -87,7 +87,7 @@ class MeasurementContext(unittest.TestCase):
         raw_candidate = runner.workload_hashes(candidate, suite, self.root)[1]
         self.assertNotEqual(raw_base, raw_candidate)
         with patch.object(runner, "WIRE_GUEST_VARIANTS", {
-                suite: {"ic-wire-0.34.0": raw_base, "ic-wire-0.37.1": raw_candidate}}):
+                suite: [{"ic-wire-0.34.0": raw_base, "ic-wire-0.37.1": raw_candidate}]}):
             pinned = runner.workload_hash(base, suite, self.root)
             self.assertEqual(pinned, runner.workload_hash(candidate, suite, self.root))
             host.write_text("changed measurement")
@@ -95,6 +95,28 @@ class MeasurementContext(unittest.TestCase):
             host.write_text("unchanged measurement")
             (candidate / guest).write_text("different logical work")
             self.assertNotEqual(pinned, runner.workload_hash(candidate, suite, self.root))
+
+    def test_wire_crypto_pairs_do_not_bridge_registry_or_vector_changes(self):
+        roots = [self.root / name for name in ("old", "new", "old-pq", "new-pq")]
+        xmss = Path("cdk-rsx/crates/crypto/lean-xmss/tests/vectors/known.kat")
+        for i, root in enumerate(roots):
+            guest = root / "benches/crypto/cases/src/lib.rs"
+            guest.parent.mkdir(parents=True)
+            guest.write_text("limits for 0.37" if i % 2 else "limits for 0.34")
+            if i >= 2:
+                (root / xmss).parent.mkdir(parents=True)
+                (root / xmss).write_bytes(b"known answer")
+        raw = [runner.workload_hashes(root, "crypto", self.root)[1] for root in roots]
+        self.assertEqual(len(set(raw)), 4)
+        pairs = [{"ic-wire-0.34.0": raw[0], "ic-wire-0.37.1": raw[1]},
+                 {"ic-wire-0.34.0": raw[2], "ic-wire-0.37.3": raw[3]}]
+        with patch.object(runner, "WIRE_GUEST_VARIANTS", {"crypto": pairs}):
+            old, new, old_pq, new_pq = [runner.workload_hash(root, "crypto", self.root) for root in roots]
+            self.assertEqual(old, new)
+            self.assertEqual(old_pq, new_pq)
+            self.assertNotEqual(old, old_pq)
+            (roots[3] / xmss).write_bytes(b"changed")
+            self.assertNotEqual(new_pq, runner.workload_hash(roots[3], "crypto", self.root))
 
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
@@ -222,6 +244,97 @@ class MeasurementContext(unittest.TestCase):
 
 
 class CryptoCoverage(unittest.TestCase):
+    def test_existing_four_cases_keep_their_full_population(self):
+        cases = ("sha256-optimized", "blake3-selected", "chachapoly-seal-fresh", "ed25519.verify")
+        self.assertEqual(runner.CONFIG["crypto"], {
+            "cases": list(cases), "sizes": [256], "batches": [100], "patterns": ["valid"],
+            "inputs": ["distinct"], "contexts": ["fresh-message"], "samples": 2})
+
+    def test_partial_or_missing_current_registry_cannot_skip_pq(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            host = root / "host"
+            self.assertEqual(runner.crypto_groups(root, host), [])
+            with self.assertRaisesRegex(ValueError, "Incomplete PQ"):
+                runner.crypto_groups(root, root)
+            manifest = root / runner.CRYPTO_ROOT / "mldsa/Cargo.toml"
+            manifest.parent.mkdir(parents=True)
+            manifest.touch()
+            with self.assertRaisesRegex(ValueError, "Incomplete PQ"):
+                runner.crypto_groups(root, host)
+        with patch.dict(runner.CONFIG, cryptoPq=runner.CONFIG["cryptoPq"][1:]):
+            with self.assertRaisesRegex(ValueError, "Missing required"):
+                runner.crypto_groups(runner.REPOSITORY_ROOT, runner.REPOSITORY_ROOT)
+
+    def test_pq_algorithms_require_their_own_measurements(self):
+        cases = {case for group in runner.CONFIG["cryptoPq"] for case in group["cases"]}
+        for crate, required in {**runner.PQ_CASES, "hash": runner.KECCAK_CASES}.items():
+            path = runner.CRYPTO_ROOT + crate + ("/src/keccak.rs" if crate == "hash" else "/src/lib.rs")
+            self.assertEqual(runner.crypto_uncovered([path], {"cases": cases}, new_crates={crate}), [])
+            for case in required:
+                self.assertEqual(runner.crypto_uncovered([path], {"cases": cases - {case}}, new_crates={crate}), [path])
+        for path in ("mldsa/src/new_method.rs", "slhdsa/src/sign.rs", "mldsa/src/verify/pair.rs",
+                     "lean-sphincs/src/sign.rs", "xwing/Cargo.toml"):
+            full = runner.CRYPTO_ROOT + path
+            self.assertEqual(runner.crypto_uncovered([full], {"cases": cases}), [full])
+        verifier = runner.CRYPTO_ROOT + "slhdsa/src/lib.rs"
+        self.assertEqual(runner.crypto_uncovered([verifier], {"cases": cases}), [])
+        self.assertEqual(runner.crypto_uncovered([verifier], {"cases": cases - runner.PQ_CASES["slhdsa"]}),
+                         [verifier])
+
+    def test_existing_pq_consumers_can_follow_an_exact_hash_version_bump(self):
+        before = '[package]\nversion="0.1.0"\n[dependencies.cdk-rsx-crypto-hash]\nversion="=0.1.0"\npath="../hash"'
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            crates = ("lean-sphincs", "lean-xmss", "mldsa", "slhdsa")
+            paths = [runner.CRYPTO_ROOT + crate + "/Cargo.toml" for crate in crates]
+            for path in paths:
+                (root / path).parent.mkdir(parents=True)
+                (root / path).write_text(before.replace("0.1.0", "0.1.1"))
+            existing = "\n".join(runner.CRYPTO_ROOT + crate for crate in crates)
+            with patch.object(runner, "changed_files", return_value=paths), \
+                    patch.object(subprocess, "check_output", side_effect=[existing] + [before] * len(paths)):
+                runner.require_crypto_coverage(root, "base")
+            (root / paths[0]).write_text(before + '\nfeatures=["extra"]')
+            with patch.object(runner, "changed_files", return_value=paths[:1]), \
+                    patch.object(subprocess, "check_output", side_effect=[existing, before]):
+                with self.assertRaisesRegex(ValueError, "lean-sphincs/Cargo.toml"):
+                    runner.require_crypto_coverage(root, "base")
+
+    def test_version_bumps_do_not_hide_dependency_or_feature_changes(self):
+        before = '[package]\nversion="0.1.0"\n[dependencies.cdk-rsx-crypto-hash]\nversion="=0.1.0"\npath="../hash"'
+        after = before.replace("0.1.0", "0.1.1")
+        self.assertEqual(runner.hash_manifest(before), runner.hash_manifest(after))
+        for changed in (after + '\nfeatures=["extra"]', after.replace('=0.1.1', '0.1.1'),
+                        after.replace('../hash', '../another')):
+            self.assertNotEqual(runner.hash_manifest(before), runner.hash_manifest(changed))
+
+    def test_keccak_exports_do_not_hide_unrelated_hash_changes(self):
+        before = "mod keccak;\npub use keccak::{Keccak256};\nmod sha256;\n"
+        after = "pub mod keccak;\npub use keccak::{Keccak256, Shake256};\nmod sha256;\n"
+        self.assertEqual(runner.outside_keccak(before), runner.outside_keccak(after))
+        self.assertNotEqual(runner.outside_keccak(before), runner.outside_keccak(after.replace("sha256", "sha512")))
+
+    def test_additive_cases_preserve_only_the_original_fixture(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            cases = root / "benches/crypto/cases/src"
+            cases.mkdir(parents=True)
+            lib = cases / "lib.rs"
+            lib.write_text("mod hash;\n    out.extend(hash::cases());\n")
+            prior = runner.workload_hash(root, "crypto")
+            original = runner.original_crypto_hash(root, root)
+            lib.write_text("mod pq_verify;\n" + lib.read_text() + "    out.extend(pq_verify::cases());\n")
+            (cases / "pq_verify.rs").write_text("new fixture")
+            self.assertEqual(original, runner.original_crypto_hash(root, root))
+            self.assertNotEqual(prior, runner.workload_hash(root, "crypto"))
+            full = runner.workload_hash(root, "crypto")
+            (cases / "slhdsa-sigver-337.kat").write_bytes(b"vector")
+            self.assertNotEqual(full, runner.workload_hash(root, "crypto"))
+            self.assertEqual(original, runner.original_crypto_hash(root, root))
+            lib.write_text(lib.read_text().replace("hash::cases", "hash::other_cases"))
+            self.assertNotEqual(original, runner.original_crypto_hash(root, root))
+
     def test_unrelated_algorithm_and_same_crate_primitive_are_explicitly_uncovered(self):
         paths = ["cdk-rsx/crates/crypto/rsa/src/lib.rs", "cdk-rsx/crates/crypto/hash/src/keccak.rs",
                  "cdk-rsx/crates/crypto/symmetric/src/ascon.rs",
@@ -254,6 +367,8 @@ class CryptoCoverage(unittest.TestCase):
         calls = []
         def git(command, **kwargs):
             calls.append(command)
+            if command[1] == "ls-tree":
+                return ""
             return (b"cdk-rsx/crates/crypto/rsa/src/deleted.rs\0" if command[1] == "diff" else
                     b"cdk-rsx/crates/crypto/hash/src/new.rs\0")
         with patch.object(runner.subprocess, "check_output", side_effect=git):
@@ -279,6 +394,52 @@ class BaselineExecution(unittest.TestCase):
     def execute(self, lookup=None, execute=None):
         runner.complete_comparison(self.report, self.args, self.root, self.output, self.root / "pocket-ic", {},
                                    lookup=lookup, execute=execute)
+
+    def test_crypto_introduction_compares_all_original_samples_and_keeps_new_rows(self):
+        self.args.suite = "crypto"
+        self.report.update(suite="crypto", originalCryptoSha256=HASH)
+        originals = runner.crypto_ids([runner.CONFIG["crypto"]])
+        added = runner.crypto_ids(runner.CONFIG["cryptoPq"])
+        row = self.report["rows"][0]
+        self.report["rows"] = [dict(row, id=name) for name in sorted(originals)]
+        before = copy.deepcopy(self.report)
+        before["sourceCommit"] = BASE
+        self.report["workloadSha256"] = "e" * 64
+        self.report["context"]["workload"]["pq"] = runner.CONFIG["cryptoPq"]
+        self.report["work"]["pq"] = [{"plannedRows": len(g["cases"]), "measuredRows": len(g["cases"])}
+                                     for g in runner.CONFIG["cryptoPq"]]
+        self.report["rows"].extend(dict(row, id=name) for name in sorted(added))
+
+        def lookup(*args):
+            return {"task": {"benchmark": before}, "path": "fixture"}
+
+        self.execute(lookup=lookup)
+        result = self.report["comparison"]
+        self.assertEqual({r["id"] for r in result["rows"]}, originals)
+        self.assertEqual(set(result["newBaselineRows"]), added)
+        self.assertEqual(len(self.report["rows"]), len(originals) + len(added))
+        self.report["rows"][0]["workSha256"] = "f" * 64
+        with self.assertRaisesRegex(ValueError, "Logical results"):
+            self.execute(lookup=lookup)
+        self.report["rows"][0]["workSha256"] = HASH
+        omitted = self.report["rows"].pop()
+        with self.assertRaisesRegex(ValueError, "population"):
+            self.execute(lookup=lookup)
+        self.report["rows"].append(omitted)
+        count = self.report["work"]["pq"].pop()
+        with self.assertRaisesRegex(ValueError, "counts"):
+            self.execute(lookup=lookup)
+        self.report["work"]["pq"].append(count)
+        before["originalCryptoSha256"] = "f" * 64
+        with self.assertRaisesRegex(ValueError, "Unmatched workload"):
+            self.execute(lookup=lookup)
+
+        # A successor must compare all PQ rows, even when only one result changed.
+        before = copy.deepcopy(self.report)
+        before["sourceCommit"] = BASE
+        before["rows"][-1]["workSha256"] = "f" * 64
+        with self.assertRaisesRegex(ValueError, "Logical results"):
+            self.execute(lookup=lookup)
 
     def test_same_commit_control_reuses_exact_candidate_and_performs_no_lookup_or_build(self):
         self.args.compare_base = HEAD

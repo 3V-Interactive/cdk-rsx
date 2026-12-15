@@ -9,6 +9,7 @@ Use `cdk-rsx docs cdk-rsx docs/consumer.md` to find **Try the generated
 client locally**. It explains how to select a compatible PocketIC executable.
 Start from the closest packaged example's test in **Runnable examples**.
 Use the linked fixtures for larger lifecycle or old-client rehearsals.
+For a second canister, follow `cdk-rsx docs cdk-rsx docs/peer-testing.md`.
 
 1. Install the prepared Wasm for the intended target with the generated
    constructor codec. Use the generated client, its matching runtime, and
@@ -18,8 +19,9 @@ Use the linked fixtures for larger lifecycle or old-client rehearsals.
    replies, check the largest legal values and a full page with a follow-up
    cursor when applicable. Assert decoded values as well as successful calls.
    Send a raw test frame to the local canister when the generated client
-   would refuse it before sending. See **Rehearse a maximum-size reply** in
-   the resolved `cdk-rsx-wire` package's `docs/guide.md`.
+   would refuse it before sending. Use an authorized caller to reach the
+   decoder. See **Test a rejected Wire request** and **Rehearse a maximum-size
+   reply** in `cdk-rsx docs cdk-rsx-wire docs/guide.md`.
 3. Use a fresh local install for disposable prototypes. For a supported KEEP
    or an explicit rehearsal, freeze the original prepared image, receipts,
    and client. Populate that image before installing the candidate with KEEP.

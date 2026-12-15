@@ -29,22 +29,6 @@ pub trait Message: Sized {
         args: &Self::Args<'input>,
         output: &'output mut [u8],
     ) -> Result<&'output [u8], Error>;
-
-    /// Encode directly into caller storage without a redundant recursive size pass.
-    /// Top-level callers validate bounds and output capacity first.
-    #[doc(hidden)]
-    fn encode_direct<'input, 'output>(
-        args: &Self::Args<'input>,
-        output: &'output mut [u8],
-    ) -> Result<&'output [u8], Error> {
-        let length = Self::encoded_len(args)?;
-        let slice = output.get_mut(..length).ok_or(Error::BufferTooSmall)?;
-        let encoded = Self::encode_into(args, slice)?;
-        if encoded.len() != length {
-            return Err(Error::Bounds);
-        }
-        Ok(encoded)
-    }
 }
 
 /// Sum finite payload maxima inside the existing u32 message-length domain.

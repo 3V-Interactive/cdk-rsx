@@ -20,7 +20,7 @@ Give each public action a stable kind ID. Store a bounded envelope containing
 that ID and the original payload bytes. Use it as the chain's action type,
 or encode it with `block::encode` in a custom record hook. Encode and decode
 a known kind's DTO with
-`cdk_rsx::wire::evolve::{encode_payload, decode_payload}` and IC Wire 0.37.1.
+`cdk_rsx::wire::evolve::{encode_payload, decode_payload}` and IC Wire 0.37.3.
 Use the Wire derive from V1 for kinds that will gain fields. Add optional
 fields with fresh `#[wire(id = N)]` tags, and keep each published tag's meaning
 and type. Treat the configured byte and visitor allowances of supported
@@ -53,9 +53,8 @@ Keep the same read policy at the source and archive. The Reader validates
 original disclosure, commitments and contiguous links. A public verifier
 separately checks the signed certified tip against those links.
 
-In local PocketIC tests, use the replica's root key and simulated clock for
-the certificate check. Pass the replica's time offset to the agent so it can
-apply its normal freshness check. [Local certificate verifier](../../../../tests/pocketic/rechain-verification.mjs#L94)
+Follow [Verify a certified history](verify-history.md) to check the original
+records, witness and certificate with the generated client and PocketIC clock.
 
 Replaying a record with a new reducer tests business meaning as well as decoding.
 Give unchanged fields their original meaning. If a new projection needs actions

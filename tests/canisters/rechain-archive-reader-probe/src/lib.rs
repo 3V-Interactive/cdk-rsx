@@ -76,21 +76,23 @@ fn append_blocks(request: archive::AppendRequest) -> archive::AppendResponse {
     checked(app.write_scope(|scope| store.view(scope).append(caller, request)))
 }
 
+const ARCHIVE_READ_LIMITS: cdk_rsx_rechain::ReadLimits = cdk_rsx_rechain::ReadLimits {
+    max_block_request_ranges: 1,
+};
+
 #[cdk_rsx::query(request_limits = api::PEER_LIMITS, response_limits = api::PEER_LIMITS)]
 fn get_blocks(
     ranges: Vec<wire::TransactionRange>,
     selected: Option<u8>,
 ) -> wire::GetBlocksResponse {
-    if ranges.len() > 1
-        || ranges.iter().any(|range| {
-            range
-                .length
-                .try_to_u64()
-                .is_none_or(|length| length > api::MAX_BATCH.into())
-        })
-    {
+    if ranges.iter().any(|range| {
+        range
+            .length
+            .try_to_u64()
+            .is_none_or(|length| length > api::MAX_BATCH.into())
+    }) {
         return Err(wire::ChainError::ReadRejected(
-            "choose one range of at most four blocks".into(),
+            "each range may request at most four blocks".into(),
         ));
     }
     let app = root::current();
@@ -103,10 +105,12 @@ fn get_blocks(
             &context,
         ),
         Role::Archive(store) => {
-            let mut response =
-                store
-                    .view(scope)
-                    .get_blocks(&ranges, selected.unwrap_or(0), &context)?;
+            let mut response = store.view(scope).get_blocks_with_read_limits(
+                &ranges,
+                selected.unwrap_or(0),
+                &context,
+                ARCHIVE_READ_LIMITS,
+            )?;
             // Corrupt a served payload while leaving the stored archive and its commitment intact.
             if CORRUPT_ARCHIVE.get()
                 && let Ok(batch) = &mut response
@@ -120,6 +124,18 @@ fn get_blocks(
         Role::Indexer(..) => Ok(Err(wire::ChainError::ReadRejected(
             "use the source or archive".into(),
         ))),
+    }))
+}
+
+#[cdk_rsx::query]
+fn get_read_limits() -> Option<cdk_rsx_rechain::ReadLimits> {
+    let app = root::current();
+    checked(app.read_scope(|scope| {
+        Ok(match &app.role {
+            Role::Source(history, _) => Some(history.view(scope).read_limits()),
+            Role::Archive(_) => Some(ARCHIVE_READ_LIMITS),
+            Role::Indexer(..) => None,
+        })
     }))
 }
 

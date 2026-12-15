@@ -79,9 +79,9 @@ def changed_source(app, edits):
             path.write_bytes(data)
 
 
-def build_command(sdk, app, archives):
-    command = [sys.executable, sdk / "tools/build-app.py", "--manifest-path", app,
-               "--name", STEM, "--locked", "--offline"]
+def build_command(sdk, app, archives, cli=None):
+    command = [cli, "build"] if cli is not None else [sys.executable, sdk / "tools/build-app.py"]
+    command += ["--manifest-path", app, "--name", STEM, "--locked", "--offline"]
     if archives is not None:
         command.extend(("--compatibility-package-archives", archives))
     return list(map(str, command))
@@ -89,6 +89,18 @@ def build_command(sdk, app, archives):
 
 def manifest(directory):
     return directory / f"{STEM}.manifest.json"
+
+
+def verify_cli_receipt(directory, data, cli):
+    if cli is None:
+        return
+    archive = directory / f"{STEM}.wasm-tool"
+    expected = {"path": str(archive), "bytes": cli.stat().st_size, "sha256": digest(cli)}
+    if (expected not in data["outputs"]
+            or data["canonicalBuild"].get("wasm_tool_sha256") != expected["sha256"]
+            or archive.stat().st_size != expected["bytes"]
+            or digest(archive) != expected["sha256"]):
+        raise ValueError(f"{manifest(directory)} does not record the requested CLI {cli}")
 
 
 def probe_sources(app):
@@ -110,17 +122,18 @@ def example(args):
         raise ValueError("use the same probe source in both locked app copies")
     environment = dict(os.environ, CARGO_TARGET_DIR=str(output / "target"))
     environment["CARGO_HOME"] = str(Path(environment.get("CARGO_HOME", Path.home() / ".cargo")).resolve())
-    old_build = build_command(baseline_sdk, baseline_app, args.baseline_archives)
-    new_build = build_command(candidate_sdk, candidate_app, args.candidate_archives)
+    old_build = build_command(baseline_sdk, baseline_app, args.baseline_archives, args.baseline_cli)
+    new_build = build_command(candidate_sdk, candidate_app, args.candidate_archives, args.candidate_cli)
     qualifier = [sys.executable, candidate_sdk / "tools/qualify-compat.py"]
 
     baseline, raw = output / "baseline", output / "raw"
     run(*old_build, "--out-dir", baseline, env=environment)
     run(*new_build, "--out-dir", raw, env=environment)
-    for directory in (baseline, raw):
+    for directory, cli in ((baseline, args.baseline_cli), (raw, args.candidate_cli)):
         data = json.loads(manifest(directory).read_text())
         if not data["canonicalBuild"]["compatibility"].get("sdk_packages"):
             raise ValueError(f"no verified SDK archive sources for {manifest(directory)}")
+        verify_cli_receipt(directory, data, cli)
     plan = output / "plan"
     run(*qualifier, "plan", "--baseline", manifest(baseline), "--candidate", manifest(raw),
         "--output", plan, env=environment)
@@ -131,6 +144,7 @@ def example(args):
         with changed_source(candidate_app.parent, edits):
             run(*new_build, "--compatibility-candidate", plan / "aliases.json", "--out-dir", destination,
                 env=environment)
+            verify_cli_receipt(destination, json.loads(manifest(destination).read_text()), args.candidate_cli)
             copy_app(candidate_app.parent, frozen)
         control_dirs[role] = destination
         frozen_controls[role] = {"sourceRoot": str(frozen), "manifestSha256": digest(manifest(destination))}
@@ -142,7 +156,9 @@ def example(args):
     inputs = [Path(__file__).resolve(), native_runner, ic_runner, control_file]
     inputs.extend(HOST / name for name in ("package.json", "package-lock.json", "generated-artifact.mjs",
                                           "verify-build.mjs", "session.mjs", "strict-tick.mjs"))
-    inputs.extend(candidate_sdk / "tools" / name for name in ("build-app.py", "compatibility.py"))
+    inputs.extend(cli for cli in (args.baseline_cli, args.candidate_cli) if cli is not None)
+    if args.candidate_cli is None:
+        inputs.extend(candidate_sdk / "tools" / name for name in ("build-app.py", "compatibility.py"))
     inputs.extend(path for path in (output / "frozen").rglob("*") if path.is_file())
     suite_path = output / "suite.json"
     write_json(suite_path, {
@@ -163,7 +179,9 @@ def example(args):
                          f"--frozen-controls={control_file}", f"--pocket-ic={server}", "--result={result}"]}],
     })
     result = output / "qualification"
-    run(*qualifier, "run", "--plan", plan / "plan.json", "--suite", suite_path, "--output", result, env=environment)
+    canonical = ["--canonical-cli", args.candidate_cli] if args.candidate_cli is not None else []
+    run(*qualifier, "run", *canonical, "--plan", plan / "plan.json", "--suite", suite_path,
+        "--output", result, env=environment)
     run(*qualifier, "verify", "--qualification", result / "qualification.json", env=environment)
 
 
@@ -173,6 +191,9 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     for name in ("baseline-archives", "candidate-archives"):
         parser.add_argument("--" + name, type=lambda value: Path(value).resolve(strict=True))
+    for role in ("baseline", "candidate"):
+        parser.add_argument(f"--{role}-cli", type=lambda value: Path(value).resolve(strict=True),
+                            help=f"Use the installed {role} cdk-rsx build command instead of Python")
     args = parser.parse_args()
     example(args)
 

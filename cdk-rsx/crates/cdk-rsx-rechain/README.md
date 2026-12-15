@@ -1,7 +1,8 @@
 # cdk-rsx-rechain
 
 Rechain dispatches an action through synchronous reducers and retains a bounded,
-canonical history in its owner-private Nyxus module. The original action is
+canonical history in a private module. The application chooses Nyxus or
+[direct stable recording](#direct-stable-recording). The original action is
 prepared once. Recording, admission checks and all expected rejections finish
 before the original prepared plan is committed. A failure after persistent
 mutation traps so IC rollback covers history, reducers and synchronous listener.
@@ -58,8 +59,12 @@ H = BLAKE3("rechain/header-chain/v3\0" || canonical_ICWire_header || C)
 ```
 
 The header commits the source, genesis, chain, index, parent, commit time, contract,
-blinding epoch and read policy. A public chain uses the all-zero opening. A
-`Blinded` chain requires `install_blinding_key` before its first recorded dispatch.
+blinding epoch and read policy. For `blake3-header-body-v3`, encode the header
+as a one-item IC Wire message and remove exactly the final `00` byte for its
+empty extension block. Hash the original payload in full, including its framing.
+
+A public chain uses the all-zero opening. A `Blinded` chain requires
+`install_blinding_key` before its first recorded dispatch.
 This private native key is retained separately from actions and DTOs. Each
 opening is derived with keyed BLAKE3 from that seed, the complete header and a
 payload digest. There is no public or zero-key fallback. Installation accepts
@@ -82,18 +87,75 @@ A callback acknowledges a leading prefix, and cursor/hash advance by exactly tha
 acknowledgement. Hosts own polling, backoff, authenticated transports and draining
 physical calls on upgrade. Reader does not create a scheduler or detached future.
 
+## Direct stable recording
+
+Use this option on a fresh owner when records should live in the canister's
+own stable memory from their first commit. A local-only chain needs no
+transfer coordinator. See the [complete root](../../../tests/canisters/rechain-stable-probe/src/root/mod.rs)
+and [installed test](../../../tests/canisters/rechain-stable-probe/README.md).
+
+1. Give the actor Store one Hylix arena. Format it on install and open it
+   after a KEEP upgrade. Share that provider with the actor's other Hylix
+   owners. Never format an existing arena during restore.
+2. Declare a child of type `cdk_rsx_rechain::stable::Memory`. Attach the
+   ticket returned by `stable::new(scope, &configs)?` in the install frame.
+   The owner attaches and manages its private Nyxus child.
+3. At startup bind the attached reference with
+   `Runtime::bind_stable(access, history, &configs)?` or
+   `Runtime::bind_stable_with_read_limits`. Use `stable::configure` before
+   rebinding to reconcile supported settings changes.
+4. Use the same dispatch, stats, read hooks, certification and optional
+   archive APIs. A setting of `record: false` advances the action index
+   without writing a history entry.
+
+During dispatch the record hook and logical limit checks finish first.
+Rechain writes the header and payload as immutable Hylix blobs with a
+32-byte opening in a per-chain map keyed by absolute block index. The
+private Nyxus child keeps settings, blinding material, range, totals and
+tip. Its block queue stays empty. No second message moves records.
+The append, prepared reducer commit and synchronous listener share one
+execution. Internal failures after mutation must abort that execution.
+On the IC a trap rolls back both memories. Native hosts must restore the
+whole snapshot before reuse if a commit aborts.
+
+The mode removes the retained heap copy. Encoding, hashing, range reads and
+Hylix segment buffers still use working memory. Rechain limits each blob
+write to 4 KiB to bound temporary cross-segment edits, even when the record
+hook returns a much larger payload. Both stable and heap pages
+can contribute to the IC's state delta. Reserve physical space for blob
+allocation classes, index nodes and the arena. A configured limit returns
+`StorageFull` before mutation. Physical allocation failure can trap.
+Plan for retention or admission backpressure. A local chain keeps its
+records until a verified archive acknowledgement retires a prefix.
+
+Switching an existing Nyxus owner to this type changes the root catalog.
+The experiment includes no converter. Keep the chosen type when reopening.
+
 ## Retention, archives and certification
 
-Payloads, headers, openings, counters and private commitment material use retained
-Nyxus containers. Limits count records and the logical retained header, payload
-and opening bytes; they are not physical page quotas. Local and archive reads cap
-each page at `MAX_BLOCKS_PER_REPLY` (400). The encoded metadata and disclosed
+By default, Nyxus retains the blocks and metadata. Both storage modes count
+records and logical header, payload and opening bytes toward the local limits.
+Physical space also includes indexing and allocation overhead.
+Local and archive reads cap each page at `MAX_BLOCKS_PER_REPLY` (400).
+The encoded metadata and disclosed
 body can reduce it further. Continue a contiguous read after the last block
 returned rather than skipping to the end of the requested range.
 The standard `wire_get_blocks` page can exceed the ordinary Wire frame cap.
 Declare `response_limits = cdk_rsx::wire::LARGE_PAYLOAD_LIMITS` when exposing
 that page budget, and check the full page through the generated client.
 [Wire limits and rehearsal](../cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
+
+Source reads accept up to 1,000 submitted ranges by default, including empty
+and duplicate ranges. Set a higher or lower cap with `Runtime::bind_with_read_limits`.
+The coordinator uses the cap on its source. For archive endpoints, opt in with
+`archive::View::get_blocks_with_read_limits` and pass the cap for that endpoint.
+`ReadLimits::default()` selects 1,000. The original archive method is unchanged.
+
+Neither cap is stored, so changing it does not require migrating history.
+The caps do not change request decoding budgets or reply block and byte budgets.
+To advertise the limit without changing chain-info replies, a query can return
+`view.read_limits()` from the source or the `ReadLimits` passed by the archive.
+[Source and archive query example](../../../tests/canisters/rechain-archive-reader-probe/src/lib.rs)
 
 An optional `archive::Store` independently pins source, genesis and each chain's
 read contract. Authenticated append retains original immutable records and checks
@@ -119,7 +181,9 @@ timers on drained shutdown. [Basic Rechain startup](../../../tests/canisters/rrt
 
 Generated IC Wire clients expose the query's certificate, CBOR witness and tip
 hash as `Uint8Array`. Earlier generated clients can still decode the reply as
-byte lists.
+byte lists. [Verify a certified history](docs/verify-history.md) adds a runnable
+Node.js verifier to the road closure starter. It checks the signature, time,
+canister and witness, then links the original records to the published tip.
 
 To certify an HTTP page alongside history, follow the
 [composed HTTP certification recipe](docs/composed-http-certification.md).

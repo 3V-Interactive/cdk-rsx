@@ -1,0 +1,12 @@
+[package]
+name = "lean-vm-verifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+verifier = { package = "lean-vm-execution", path = "../execution" }
+miniz_oxide.workspace = true
+bytemuck.workspace = true
+sha3.workspace = true

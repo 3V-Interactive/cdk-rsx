@@ -176,49 +176,6 @@ impl<'output, const N: usize> Builder<'output, N> {
         Ok(())
     }
 
-    /// Encode one bounded child directly into the remaining payload region
-    /// without a separate pre-pass to compute its length.
-    /// The boundary and published length advance only after complete success.
-    pub fn write_encoded<const MAX: usize>(
-        &mut self,
-        boundary: Option<usize>,
-        encode: impl for<'region> FnOnce(&'region mut [u8]) -> Result<&'region [u8], Error>,
-    ) -> Result<(), Error> {
-        let boundary_end = match boundary {
-            Some(offset) => {
-                let end = offset.checked_add(4).ok_or(Error::Bounds)?;
-                if end > N {
-                    return Err(Error::Bounds);
-                }
-                Some(end)
-            }
-            None => None,
-        };
-        let output = self
-            .storage
-            .get_mut(self.length..)
-            .ok_or(Error::BufferTooSmall)?;
-        let expected_pointer = output.as_ptr();
-        let available = output.len();
-        let written = encode(output)?;
-        let length = written.len();
-        if written.as_ptr() != expected_pointer || length > available {
-            return Err(Error::Bounds);
-        }
-        if length > MAX || length > u32::MAX as usize {
-            return Err(Error::Limit);
-        }
-        let end = self.length.checked_add(length).ok_or(Error::Limit)?;
-        if end > u32::MAX as usize {
-            return Err(Error::Limit);
-        }
-        if let (Some(offset), Some(boundary_end)) = (boundary, boundary_end) {
-            self.storage[offset..boundary_end].copy_from_slice(&((end - N) as u32).to_le_bytes());
-        }
-        self.length = end;
-        Ok(())
-    }
-
     /// Append UTF-8 text under its declared byte bound.
     pub fn text<const MAX: usize>(
         &mut self,

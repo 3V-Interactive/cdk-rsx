@@ -2,7 +2,7 @@
 
 Use IC Wire for ordinary application and peer protocols. The SDK's
 `#[cdk_rsx::update]` and `#[cdk_rsx::query]` endpoints use the Serde/Postcard
-format from [IC Wire 0.37.1](https://crates.io/crates/ic-wire/0.37.1)
+format from [IC Wire 0.37.3](https://crates.io/crates/ic-wire/0.37.3)
 through `cdk-rsx-wire`. Fixed IC protocols
 such as management calls, HTTP transforms and HTTP gateway envelopes use their
 IC-specified Candid contracts.
@@ -87,10 +87,10 @@ a payload does not renumber their existing reflected type identities.
 
 The endpoint owner chooses `request_limits` and `response_limits`. CDK RSX
 supplies defaults, validates the chosen limits, and records them in the
-generated `.wire.json`. IC Wire 0.37.1 meters Rust encoding and decoding with
+generated `.wire.json`. IC Wire 0.37.3 meters Rust encoding and decoding with
 those limits. Requests and replies can have different budgets.
 [SDK defaults](../src/lib.rs#L415) ·
-[IC Wire meter](https://raw.githubusercontent.com/dragginzgame/ic-wire/2708a95907c3bbf2bf42d149c5231076557e49d4/crates/ic-wire/src/meter.rs)
+[IC Wire meter](https://raw.githubusercontent.com/dragginzgame/ic-wire/1350018e26724fe60f4953664d921f06fbc2d356/crates/ic-wire/src/meter/mod.rs)
 
 `wire::DEFAULT_LIMITS` allows **400 KiB** per encoded frame. IC Wire pairs every
 `Limits::new(bytes)` budget with its built-in 128 MiB conservative Rust
@@ -103,7 +103,7 @@ populated simulation on its intended Wasm target before adopting them.
 Fitting the byte ceiling does not guarantee that Rust can encode a dense
 reply. The encoder shares its node budget across sizing and writing. For
 example, a 200,000-element `Vec<u8>` fits the default byte ceiling but can no
-longer be encoded within the node budget in 0.37.1. Use `wire::bytes::ByteBuf`
+longer be encoded within the node budget in 0.37.3. Use `wire::bytes::ByteBuf`
 for new byte-buffer fields so the codec visits one span. For an existing
 supported endpoint, test the largest legal reply and its original generated
 client before changing either the codec version or the field's representation.
@@ -157,6 +157,40 @@ writing passes.
 Generated arguments require `DeserializeOwned`. Their input buffer can be
 released while the decoded value remains owned across `await`. Decoding checks
 full consumption and traversal bounds without a canonicalizing re-encode.
+
+### Test a rejected Wire request
+
+Start with a successful call, then change one thing. A generated client may
+refuse a value before sending it. To test the installed decoder, encode a
+valid request, damage the bytes, and send them through PocketIC as an
+authorized caller. In Quickstart's `test/rehearse.mjs`, `seed` receives
+`{baseline, call, pic, canisterId, sender}` from the local runner.
+
+```js
+const before = await call(baseline, 'count');
+const increment = baseline.wire.increment;
+const sendRaw = arg => pic.updateCall({canisterId, sender, method: increment.methodName, arg});
+const truncated = increment.encodeRequest([1]).slice(0, -1);
+await assert.rejects(sendRaw(truncated), /invalid or excessive evolving Wire arguments/);
+await assert.rejects(sendRaw(new Uint8Array(400 * 1024 + 1)), /raw request exceeds endpoint byte allowance/);
+assert.equal(await call(baseline, 'count'), before);
+assert.equal(await call(baseline, 'increment', 0), false);
+```
+
+Match the relevant trap substring. PocketIC can add replica details around
+it. These diagnostics describe the current SDK. Give clients a typed return
+value for expected application refusals, as `increment(0)` does here.
+
+| What the test exercises | Expected diagnostic |
+| --- | --- |
+| Malformed frame at a generated typed query or update, even with fixed arguments | `invalid or excessive evolving Wire arguments` |
+| Malformed frame decoded directly by `argument_with_limits` | `invalid or excessive Wire arguments` |
+| Frame larger than the endpoint byte allowance, checked before decoding | `raw request exceeds endpoint byte allowance` |
+| Rust decoding budget exhausted | `Wire request rejected: wire allocation limit`, `Wire request rejected: wire nodes limit`, or `Wire request rejected: wire depth limit` |
+
+Quickstart uses the default 400 KiB request allowance. For another endpoint
+use its generated request byte limit plus one. Test the caller guard
+separately with a valid frame from an unauthorized caller.
 
 ### Rehearse a maximum-size reply
 

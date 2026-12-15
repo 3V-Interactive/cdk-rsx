@@ -1,0 +1,15 @@
+[package]
+name = "cdk-rsx-crypto-lean-xmss"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+license = "MIT"
+description = "Experimental leanXMSS verification for the pinned leanVM parameter set"
+
+[features]
+wasm-simd = ["cdk-rsx-crypto-hash/wasm-simd"]
+
+[dependencies]
+cdk-rsx-crypto-hash = { version = "=0.1.1", path = "../hash", default-features = false }

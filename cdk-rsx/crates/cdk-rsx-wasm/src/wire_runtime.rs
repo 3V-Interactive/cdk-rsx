@@ -14,7 +14,7 @@ process.stdout.write(stripTypeScriptTypes(readFileSync(0, 'utf8'), {
   mode: 'transform', sourceMap: false,
 }));";
 
-// ic-wire 0.37.1 uses parameter properties, which TypeScript's
+// ic-wire 0.37.3 uses parameter properties, which TypeScript's
 // erasableSyntaxOnly rejects. Expand only these constructors into explicit
 // fields and assignments. Keep the codec logic and public WireError API.
 const CODEC_CONSTRUCTORS: &[(&str, &str)] = &[

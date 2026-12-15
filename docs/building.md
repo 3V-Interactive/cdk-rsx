@@ -186,7 +186,8 @@ are stripped; debug and normal images are not implicitly compatible.
 Changing the target never converts an existing retained native heap. Start a
 fresh canister for the other architecture; do not KEEP-open its saved pointers.
 
-Ordinary builds consume only the SDK's approved compatibility index. The
+Ordinary builds consume the SDK's embedded approvals and can read a reviewed
+detached index with `--compatibility-registry`. The
 qualification tool uses `--compatibility-candidate FILE` to test a proposed
 scoped alias payload. Such outputs are labelled candidates; passing a build is
 not release approval. The detached qualification must bind the exact tested
@@ -259,8 +260,11 @@ checksums are in `release-inputs.json`.
 
 ## Publish the Cargo release
 
-Run the package workflow on the final version tag. It verifies the Cargo
-installation and examples on Linux and macOS for x86-64 and ARM64.
+Before tagging or uploading, obtain a passing
+[SDK release KEEP chain](release-keep.md) for the exact proposed archives.
+Starting a fresh example and upgrading it to itself does not meet that gate.
+The packaged workflow can also verify the Cargo installation and examples
+on Linux and macOS for x86-64 and ARM64.
 
 ```sh
 gh workflow run tools-quickstart.yml --ref "$release_tag"
@@ -273,12 +277,15 @@ checkout commit recorded in `release-inputs.json`.
 ```sh
 rsx_rehearsal="$(mktemp -d /tmp/rsx-release.XXXXXX)"
 python3 tests/tools/rehearse-packaged-sdk.py --cli --all-packages \
+  --previous-public-packages /archive/previous-crates-io-packages.json \
   --output "$rsx_rehearsal/run" --release-tag "$release_tag" \
   --pocket-ic "$POCKET_IC_BIN"
 ```
 
-Publish the verified crate archives in dependency order, with `cdk-rsx-cli`
-last. Verify the setup from an empty Cargo cache against crates.io. Link the
+Publish only the new archives whose hashes match the passing KEEP chain
+receipt, in dependency order with `cdk-rsx-cli` last. Do not repackage
+unchanged releases or substitute a new archive for a tested one. Verify the
+setup from an empty Cargo cache against crates.io. Link the
 [Agent quickstart](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart)
 at that tag from the release notes and the SDK site.
 
@@ -357,3 +364,27 @@ python3 tests/tools/rehearse-packaged-sdk.py \
 ```
 
 [Installed crypto probe](../tests/canisters/crypto-release-probe/README.md)
+
+### Rehearse the post-quantum packages
+
+The [downstream fixture](../tests/tools/pq-consumer/Cargo.toml) uses registry
+dependencies only. Stage it outside the checkout, then execute the offline
+consumer on native Rust and import-free wasm32 and wasm64 under Node 24.
+The [check](../tests/tools/pq-consumer/check.sh) exercises default and explicit
+SIMD features, valid and modified ML-DSA signatures, scratch reuse, X-Wing
+encapsulation and rejection of malformed hash-based signatures.
+
+```bash
+source tools/env.sh
+stage=$(mktemp -d /tmp/rsx-pq.XXXXXXXX)/stage
+python3 tests/tools/rehearse-packaged-sdk.py --output "$stage" \
+  --stage-consumers tests/tools/pq-consumer
+bash tests/tools/pq-consumer/check.sh "$stage"
+```
+
+Inspect `release-inputs.json` for the selected versions and archive hashes.
+The signature crates use hash 0.1.1. The consumer pins platform 0.1.4
+for scratch. Rehearse the [release qualification](release-keep.md)
+with the exact staged archives. A local stage cannot replace a
+published archive with different bytes. The standalone leanVM experiment
+stays outside the SDK package graph.

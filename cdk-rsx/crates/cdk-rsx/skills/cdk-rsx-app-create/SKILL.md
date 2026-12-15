@@ -17,6 +17,8 @@ README shows the first build and local test. In an existing app, use
 1. Start from the generated typed root. In the Store authoring
    guide, use **Declare the record** for the derive's direct
    dependencies and **Bind services once, borrow access per call** for read and write scopes.
+   For scratch, providers or timers, see **Bind transient service fields**
+   in `cdk-rsx docs cdk-rsx-store docs/authoring.md`.
    Follow the owner-folder conventions for versioned constructors and exact
    child slots. Use the smallest set of SDK components the feature needs.
 2. Default to bounded IC Wire for app and peer methods. Set business bounds

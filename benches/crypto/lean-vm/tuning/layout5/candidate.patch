@@ -1,0 +1,113 @@
+diff --git a/crates/experimental_prover/lean_vm_core/src/constraints.rs b/crates/experimental_prover/lean_vm_core/src/constraints.rs
+index cfd583b32..8f996a232 100644
+--- a/crates/experimental_prover/lean_vm_core/src/constraints.rs
++++ b/crates/experimental_prover/lean_vm_core/src/constraints.rs
+@@ -39,8 +39,8 @@
+
+ use crate::leaf::BusForm;
+ use crate::transcript::ProverState;
+-use primitives::field::{F64, F64x8, F128, F128x8, Prod8};
+-use primitives::multilinear::{eq_table, interp, mle_eval, poly_eval, shrink_eq_high};
++use primitives::field::{F64, F64x8, F128, F128x8, Prod8, dot_base};
++use primitives::multilinear::{eq_table, interp, mle_eval, packed_eq, poly_eval, shrink_eq_high};
+ use std::mem::MaybeUninit;
+
+ /// One table's involved columns' evaluations at its table-sumcheck point.
+@@ -386,6 +386,41 @@ fn round_polynomial([endpoint, quadratic]: [F128; 2], zeta: F128, claim: F128, u
+ /// sumcheck over `max τ_t` variables. Returns the per-table claims, in input order, on the
+ /// nested points `ρ[..τ_t]`.
+ pub fn prove(airs: &[Air<'_>], zeta: &[F128], ps: &mut ProverState) -> Vec<Claims> {
++    let rows: Vec<_> = airs.iter().map(|a| 1 << a.tau).collect();
++    prove_tables(airs, &rows, zeta, ps)
++}
++
++/// Evaluate each column at the same point. Every row from `rows` on holds the table's padding row.
++fn column_evals(cols: &[&[F64]], rows: usize, chi: &[F128]) -> Vec<F128> {
++    let height = 1usize << chi.len();
++    assert!(rows <= height);
++    if chi.len() < 3 {
++        return parallel::map_collect(cols.len(), |c| mle_eval(cols[c], chi));
++    }
++    // Share mle_eval's packed low weights across columns. Keep the last mixed block intact.
++    let bits = chi.len().min(10);
++    let block = 1usize << bits;
++    let low = packed_eq(&chi[..bits]);
++    let high = eq_table(&chi[bits..]);
++    let live = rows.div_ceil(block);
++    // The low weights sum to one on a complete block, including a constant nonzero KECCAK output.
++    let tail: F128 = high[live..].iter().copied().sum();
++    parallel::map_collect(cols.len(), |c| {
++        let col = cols[c];
++        assert_eq!(col.len(), height);
++        let (prefix, pad) = col.split_at(live * block);
++        let sum: F128 = prefix
++            .chunks_exact(block)
++            .zip(&high)
++            .map(|(row, &weight)| weight * dot_base(&low, row).reduce())
++            .sum();
++        sum + pad.first().map_or(F128::ZERO, |&value| tail.mul_base(value))
++    })
++}
++
++/// Each table's columns repeat its padding row after the executed prefix of `rows[t]` entries.
++pub(crate) fn prove_tables(airs: &[Air<'_>], rows: &[usize], zeta: &[F128], ps: &mut ProverState) -> Vec<Claims> {
++    assert_eq!(airs.len(), rows.len());
+     let n = airs.iter().map(|a| a.tau).max().unwrap_or(0);
+     debug_assert!(zeta.len() >= n, "the eq point must cover the tallest table");
+     let mut tables: Vec<Table> = airs
+@@ -450,9 +485,10 @@ pub fn prove(airs: &[Air<'_>], zeta: &[F128], ps: &mut ProverState) -> Vec<Claim
+     crate::stage!("Constraint evals", || {
+         tables
+             .iter()
+-            .map(|t| {
++            .zip(rows)
++            .map(|(t, &rows)| {
+                 let chi = &chi[..t.tau];
+-                let evals = parallel::map_collect(t.cols.len(), |c| mle_eval(t.cols[c], chi));
++                let evals = column_evals(t.cols, rows, chi);
+                 for &eval in &evals {
+                     ps.add_scalar(eval);
+                 }
+@@ -505,6 +541,27 @@ mod tests {
+             .collect()
+     }
+
++    #[test]
++    fn constant_suffix_matches_dense_evaluation() {
++        let mut seed = 49;
++        for log in [0, 2, 3, 9, 10, 11, 16] {
++            let height = 1 << log;
++            let chi: Vec<_> = (0..log).map(|_| random_e(&mut seed)).collect();
++            for rows in [0, 1, 1023, 1024, 1025, height / 2 + 1, height - 1, height] {
++                if rows > height {
++                    continue;
++                }
++                let mut cols = random_columns(&mut seed, rows);
++                for (i, col) in cols.iter_mut().enumerate() {
++                    col.resize(height, F64(i as u64));
++                }
++                let views: Vec<_> = cols.iter().map(Vec::as_slice).collect();
++                let dense: Vec<_> = views.iter().map(|col| mle_eval(col, &chi)).collect();
++                assert_eq!(column_evals(&views, rows, &chi), dense, "height {height}, rows {rows}");
++            }
++        }
++    }
++
+     #[test]
+     fn grouped_form_reproduces_the_summand() {
+         let mut s = 1;
+diff --git a/crates/experimental_prover/lean_vm_core/src/cpu/mod.rs b/crates/experimental_prover/lean_vm_core/src/cpu/mod.rs
+index fcd53caef..ac8a99879 100644
+--- a/crates/experimental_prover/lean_vm_core/src/cpu/mod.rs
++++ b/crates/experimental_prover/lean_vm_core/src/cpu/mod.rs
+@@ -264,8 +264,9 @@ pub fn prove(
+             let verifier_tables = verifier::layout::tables();
+             ps.grind(verifier::grinding_bits(n_xi_powers(&verifier_tables) as u128 - 1));
+             let xi = ps.sample();
+-            constraints::prove(
++            constraints::prove_tables(
+                 &airs(&l.taus, &bus, &cols, &spans, &verifier_tables, xi),
++                &l.rows,
+                 &bus.point,
+                 &mut ps,
+             )

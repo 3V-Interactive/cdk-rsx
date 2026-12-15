@@ -28,7 +28,13 @@ pub(crate) fn reactor_wake(
     key: Key,
     attempt: u32,
 ) -> Rc<dyn for<'s> Fn(&Scope<'s>, Address)> {
-    Rc::new(move |_, address| wake(Target { key, attempt, address }))
+    Rc::new(move |_, address| {
+        wake(Target {
+            key,
+            attempt,
+            address,
+        })
+    })
 }
 
 /// Infrastructure callbacks bind an engine to its immutable graph definition.
@@ -128,14 +134,18 @@ struct NativeGuard {
     ticket: Option<CallTicket>,
     driver: Weak<Driver>,
 }
-impl Drop for NativeGuard {
-    fn drop(&mut self) {
+impl NativeGuard {
+    fn finish(&mut self, bytes: Option<Vec<u8>>) {
+        // Taking before finalization prevents a second attempt on native
+        // unwind. An IC callback trap restores the armed guard for cleanup.
         if let Some(ticket) = self.ticket.take() {
             callback(&self.store, |scope| {
                 self.host
-                    .native_reply(scope, &ticket, None, cdk_rsx::api::time())
+                    .native_reply(scope, &ticket, bytes, cdk_rsx::api::time())
             })
-            .unwrap_or_else(|e| cdk_rsx::trap(format!("Takt cleanup failure: {e:?}")));
+            .unwrap_or_else(|e| {
+                cdk_rsx::trap(format!("Takt native reply finalization failed: {e:?}"))
+            });
             if let Some(d) = self.driver.upgrade() {
                 if let Some(lease) = d.lease.borrow().as_ref() {
                     lease.changed();
@@ -144,8 +154,17 @@ impl Drop for NativeGuard {
         }
     }
 }
+impl Drop for NativeGuard {
+    fn drop(&mut self) {
+        self.finish(None);
+    }
+}
 impl Driver {
-    fn local_upgrade(&self, scope: &ReadScope<'_>, upgrade: Option<ReplyUpgrade<'_>>) -> Result<u32> {
+    fn local_upgrade(
+        &self,
+        scope: &ReadScope<'_>,
+        upgrade: Option<ReplyUpgrade<'_>>,
+    ) -> Result<u32> {
         let incoming = self.incoming.borrow();
         if !incoming.0.is_empty() || !incoming.1.is_empty() {
             return Err(crate::Error::InvalidInput(
@@ -198,10 +217,10 @@ impl Driver {
                     let weak = self.weak.borrow().clone();
                     cdk_rsx::futures::spawn_migratory(async move {
                         let mut guard = NativeGuard {
-                            store: store.clone(),
-                            host: host.clone(),
+                            store,
+                            host,
                             ticket: Some(ticket),
-                            driver: weak.clone(),
+                            driver: weak,
                         };
                         let reply = {
                             let ticket = guard.ticket.as_ref().expect("native callback ticket");
@@ -217,17 +236,7 @@ impl Driver {
                             .with_response_limits(cdk_rsx::wire::LARGE_PAYLOAD_LIMITS)
                             .await
                         };
-                        let bytes = reply.ok().map(|r| r.into_bytes());
-                        let ticket = guard.ticket.take().expect("native callback ticket");
-                        callback(&store, |scope| {
-                            host.native_reply(scope, &ticket, bytes, cdk_rsx::api::time())
-                        })
-                        .unwrap_or_else(|e| cdk_rsx::trap(format!("Takt callback failure: {e:?}")));
-                        if let Some(d) = weak.upgrade() {
-                            if let Some(lease) = d.lease.borrow().as_ref() {
-                                lease.changed();
-                            }
-                        }
+                        guard.finish(reply.ok().map(|r| r.into_bytes()));
                     });
                 }
                 Some(Launch::Handler(HandlerLaunch { future, finish })) => {
@@ -449,9 +458,10 @@ impl<F: crate::DefinitionFactory + 'static> Host for WorkflowHost<F> {
     }
     fn local_upgrade(&self, scope: &ReadScope<'_>) -> Result<u32> {
         self.reactor.view(scope).assert_drained()?;
-        self.engine
-            .view(scope)
-            .local_upgrade(<F::View<'_, '_> as crate::Definition>::VERSION, self.upgrade_signature()?)
+        self.engine.view(scope).local_upgrade(
+            <F::View<'_, '_> as crate::Definition>::VERSION,
+            self.upgrade_signature()?,
+        )
     }
     fn queued_reply_upgrade(
         &self,
@@ -460,7 +470,9 @@ impl<F: crate::DefinitionFactory + 'static> Host for WorkflowHost<F> {
         replies: &mut Vec<(Target, QueuedReply)>,
     ) -> Result<u32> {
         if !std::ptr::eq(self.reactor.as_ref(), reactor) {
-            return Err(crate::Error::InvalidInput("queued-reply KEEP uses another Reactor binding"));
+            return Err(crate::Error::InvalidInput(
+                "queued-reply KEEP uses another Reactor binding",
+            ));
         }
         self.engine.view(scope).pending_upgrade(
             <F::View<'_, '_> as crate::Definition>::VERSION,

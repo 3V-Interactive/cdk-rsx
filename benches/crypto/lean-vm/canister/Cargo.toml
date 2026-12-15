@@ -1,0 +1,16 @@
+[package]
+name = "lean-vm-bench"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cdk-rsx = { path = "../../../../cdk-rsx/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../../cdk-rsx/crates/cdk-rsx-store" }
+cdk-rsx-platform = { path = "../../../../cdk-rsx/crates/cdk-rsx-platform" }
+lean-vm-verifier.workspace = true
+bytemuck.workspace = true

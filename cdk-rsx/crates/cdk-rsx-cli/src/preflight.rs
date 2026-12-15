@@ -3,7 +3,7 @@ use anyhow::{Context, Result, ensure};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 const GEOMETRY: &[&str] = &[
     "profile",
@@ -96,6 +96,8 @@ pub(crate) struct Artifact {
     wasm_sha256: String,
     compiler: Value,
     path_remaps: Vec<String>,
+    memory: Value,
+    inventory: Value,
 }
 
 impl Artifact {
@@ -106,6 +108,103 @@ impl Artifact {
             "compiler": self.compiler,
         })
     }
+
+    pub(crate) fn check_destination(&self, directory: &Path, stem: &str) -> Result<()> {
+        let destination = directory.join(format!("{stem}{MANIFEST_SUFFIX}"));
+        ensure!(
+            destination != self.completed.manifest_record.path,
+            "the candidate cannot overwrite its KEEP predecessor"
+        );
+        Ok(())
+    }
+
+    pub(crate) fn input_paths(&self) -> impl Iterator<Item = PathBuf> + '_ {
+        let marker = self
+            .completed
+            .manifest_record
+            .path
+            .with_file_name(format!("{}.SHA256SUMS", self.completed.stem));
+        std::iter::once(self.completed.manifest_record.path.clone())
+            .chain(std::iter::once(marker))
+            .chain(
+                self.completed
+                    .outputs
+                    .values()
+                    .map(|record| record.path.clone()),
+            )
+    }
+
+    pub(crate) fn check_keep_selection(
+        &self,
+        target: &str,
+        package: &str,
+        library: &str,
+        features: &Value,
+    ) -> Result<()> {
+        let baseline = &self.completed.manifest["canonicalBuild"];
+        ensure!(
+            baseline["target"] == target,
+            "KEEP predecessor uses a different target memory profile"
+        );
+        ensure!(
+            baseline["package"] == package && baseline["library"] == library,
+            "--upgrade-from requires the same app package and library"
+        );
+        let mut old_features = strings(&baseline["features"], "predecessor Cargo features")?;
+        let mut new_features = strings(features, "candidate Cargo features")?;
+        old_features.sort_unstable();
+        new_features.sort_unstable();
+        ensure!(
+            old_features == new_features,
+            "--upgrade-from requires the same resolved Cargo features for {package}. \
+             Predecessor {old_features:?}, candidate {new_features:?}. \
+             Check the app's default features and the predecessor manifest's canonicalBuild.feature_options."
+        );
+        Ok(())
+    }
+
+    pub(crate) fn check_keep_build(
+        &self,
+        target: &str,
+        package: &str,
+        library: &str,
+        features: &Value,
+        memory: &Value,
+        inventory: &Value,
+    ) -> Result<()> {
+        self.check_keep_selection(target, package, library, features)?;
+        ensure!(
+            GEOMETRY.iter().all(|key| self.memory[key] == memory[key]),
+            "KEEP predecessor uses a different target memory profile"
+        );
+        let previous = effective_policies(&self.inventory)?;
+        let current = effective_policies(inventory)?;
+        for (scope, old) in previous {
+            ensure!(
+                current.get(scope) == Some(&old),
+                "KEEP policy {scope} did not match the predecessor; qualify the exact build pair and pass its reviewed compatibility registry"
+            );
+        }
+        Ok(())
+    }
+}
+
+fn effective_policies(inventory: &Value) -> Result<BTreeMap<&str, &str>> {
+    let mut result = BTreeMap::new();
+    for row in inventory["entries"]
+        .as_array()
+        .context("missing policies")?
+    {
+        let scope = row["scope"].as_str().context("missing policy scope")?;
+        let identity = row["identity"]
+            .as_str()
+            .context("missing effective identity")?;
+        ensure!(
+            result.insert(scope, identity).is_none(),
+            "ambiguous effective KEEP policy for {scope}"
+        );
+    }
+    Ok(result)
 }
 
 pub(crate) struct CompletedOutputs {
@@ -334,6 +433,8 @@ pub(crate) fn artifact(path: &Path, verify_sources: bool) -> Result<Artifact> {
         wasm_sha256,
         compiler: compiler.context("missing compiler policy")?,
         path_remaps,
+        memory,
+        inventory: installed,
     })
 }
 
@@ -400,6 +501,44 @@ mod tests {
             compiler: json!({"scope": "compiler/wasm64-unknown-unknown",
                 "identity": "2".repeat(64), "raw": raw}),
             path_remaps: Vec::new(),
+            memory: Value::Null,
+            inventory: json!({"entries": []}),
+        }
+    }
+
+    #[test]
+    fn keep_checks_resolved_features_of_the_selected_library() {
+        let mut baseline = image("old", &"2".repeat(64));
+        baseline.completed.manifest = json!({"canonicalBuild": {
+            "package": "venue-desk", "library": "venue_desk", "target": "wasm64-unknown-unknown",
+            "feature_options": ["--features", "audit"], "features": ["default", "audit"]
+        }});
+        let package = json!({"id": "desk-id"});
+        let library = json!({"name": "venue_desk"});
+        let mut graph = json!({
+            "roots": [1],
+            "units": [
+                {"pkg_id": "dep-id", "target": {"name": "dep"}, "features": ["unrelated"]},
+                {"pkg_id": "desk-id", "target": {"name": "venue_desk"}, "features": ["audit", "default"]}
+            ]
+        });
+        let check = |graph: &Value| {
+            baseline.check_keep_selection(
+                "wasm64-unknown-unknown",
+                "venue-desk",
+                "venue_desk",
+                crate::cargo::library_features(graph, &package, &library)?,
+            )
+        };
+        check(&graph).unwrap();
+        graph["units"][1]["features"] = json!(["default"]);
+        let message = check(&graph).unwrap_err().to_string();
+        assert!(message.contains(r#"Predecessor ["audit", "default"], candidate ["default"]"#));
+        assert!(message.contains("canonicalBuild.feature_options"));
+
+        for roots in [json!([]), json!([0]), json!([1, 0]), json!([2])] {
+            graph["roots"] = roots;
+            assert!(crate::cargo::library_features(&graph, &package, &library).is_err());
         }
     }
 

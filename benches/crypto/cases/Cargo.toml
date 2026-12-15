@@ -14,7 +14,12 @@ cdk-rsx-crypto-secp256k1 = { path = "../../../cdk-rsx/crates/crypto/secp256k1" }
 cdk-rsx-crypto-curves = { path = "../../../cdk-rsx/crates/crypto/curves" }
 cdk-rsx-crypto-hpke = { path = "../../../cdk-rsx/crates/crypto/hpke" }
 cdk-rsx-crypto-rsa = { path = "../../../cdk-rsx/crates/crypto/rsa" }
+cdk-rsx-crypto-lean-sphincs = { path = "../../../cdk-rsx/crates/crypto/lean-sphincs" }
+cdk-rsx-crypto-lean-xmss = { path = "../../../cdk-rsx/crates/crypto/lean-xmss", features = ["wasm-simd"] }
+cdk-rsx-crypto-slhdsa = { path = "../../../cdk-rsx/crates/crypto/slhdsa" }
+cdk-rsx-crypto-mldsa = { path = "../../../cdk-rsx/crates/crypto/mldsa" }
 cdk-rsx-crypto-mlkem = { path = "../../../cdk-rsx/crates/crypto/mlkem" }
+cdk-rsx-crypto-xwing = { path = "../../../cdk-rsx/crates/crypto/xwing" }
 cdk-rsx-crypto-saber = { path = "../../../cdk-rsx/crates/crypto/saber" }
 cdk-rsx-crypto-bench-api = { path = "../api" }
 rand_core = "=0.6.4"
@@ -22,7 +27,8 @@ cdk-rsx-crypto-fourq = { path = "../../../cdk-rsx/crates/crypto/fourq" }
 cdk-rsx-crypto-batch = { path = "../../../cdk-rsx/crates/crypto/batch" }
 
 [features]
-mlkem-simd128 = ["cdk-rsx-crypto-mlkem/simd128"]
+mldsa-simd128-ntt = ["cdk-rsx-crypto-mldsa/simd128-ntt"]
+mlkem-simd128 = ["cdk-rsx-crypto-mlkem/simd128", "cdk-rsx-crypto-xwing/simd128"]
 mlkem-simd128-q15 = ["mlkem-simd128", "cdk-rsx-crypto-mlkem/simd128-q15"]
 x25519-simd128 = ["cdk-rsx-crypto-curves/x25519-simd128", "cdk-rsx-crypto-hpke/x25519-simd128", "experimental-batch-inversion"]
 ed25519-simd128 = ["cdk-rsx-crypto-curves/wasm-simd128-verify"]

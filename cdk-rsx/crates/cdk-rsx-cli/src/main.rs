@@ -6,6 +6,7 @@ mod ashroot;
 mod build;
 mod cargo;
 mod compat;
+mod compat_registry;
 mod preflight;
 mod profile;
 mod project;

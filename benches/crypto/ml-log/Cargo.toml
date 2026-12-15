@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+members = ["canister"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+
+[profile.test]
+opt-level = 2
+debug = 0

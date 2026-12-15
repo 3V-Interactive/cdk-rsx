@@ -78,6 +78,15 @@ under the response allowance. The generated reply first tries stack output.
    errors use one shared cold rejection helper in the SDK facade; successful
    calls bypass its formatting and trap path.
 
+   A custom synchronous handler can use the bounded argument source with an
+   explicitly selected codec. The [PQ benchmark](../benches/crypto/pq/canister/src/scratch.rs)
+   copies the complete Wire tuple once into a
+   [platform workspace](runtime-memory.md#temporary-buffers-with-explicit-restoration),
+   borrows its record bytes through verification, then returns owned
+   verdicts. The grant is restored before reply encoding. This path uses
+   raw method metadata and its own checked Wire limits. The ordinary typed
+   path above retains its existing allocation and lifetime rules.
+
    Generated Args can encode an owned `StackEncoded<CAPACITY>` reply through the
    same checked encoder. Its initialized inline array owns the bytes after Args
    and source borrows end; `AsRef<[u8]>` exposes only the completed prefix to the
@@ -204,6 +213,14 @@ The exact heap-page and instruction measurements belong to the installed
 Heavy16 artifact and its complete trace.
 
 ## Placement and page attribution
+
+For [direct stable Rechain history](../cdk-rsx/crates/cdk-rsx-rechain/README.md#direct-stable-recording),
+install formats the actor's Hylix arena once. Restore opens it before
+binding the history owner. On update, dispatch checks the prepared record,
+appends blobs and an absolute index through the Hylix working set and
+updates the Nyxus chain metadata in the same frame. Frame completion
+publishes dirty segments. Payload preparation and segment buffers may
+still touch heap pages. Trace both memories for the full execution.
 
 [Platform geometry](../cdk-rsx/crates/cdk-rsx-platform/src/profile.rs) reserves
 separate typed partitions for executor, runtime allocator, root App header and

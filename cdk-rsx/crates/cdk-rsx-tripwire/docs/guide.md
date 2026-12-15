@@ -54,8 +54,9 @@ For a message already in caller-owned bytes, use the generated
 Byte fields expose `field.as_slice()` to borrow the validated original range
 without a payload copy. Sources opt into this through `Source::borrow_range`;
 current IC arguments and default custom sources return `None` without fetching
-data. The borrowed range keeps the request's scoped lifetime. Typed child
-getters preserve that access through the original source window.
+data. Text fields expose `field.as_str()`, which also validates UTF-8 before
+returning a borrowed string. The borrowed range keeps the request's scoped
+lifetime. Typed child getters preserve access through the original source window.
 
 Payload reads are explicit: reading the same field twice copies it twice. Fetch
 once into caller storage and reuse that slice when the same bytes are needed
@@ -199,7 +200,8 @@ rejecting trailing bytes in scalar-only record opens.
 ## Owned reads and persistent destinations
 
 `BytesView::read_in(allocator)` copies a complete selected byte field into a
-buffer owned by the chosen allocator. Ordinary computation can use
+buffer owned by the chosen allocator. `TextView::read_in(allocator)` also
+validates UTF-8 before returning the owned bytes. Ordinary computation can use
 `body.read_in(std::alloc::Global)?`; the returned Vec does not borrow the
 request and can outlive its scope.
 

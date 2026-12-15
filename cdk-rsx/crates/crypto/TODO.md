@@ -15,6 +15,25 @@ checked implementation is not a claim that every listed variant is optimized.
       complete endpoint instructions and heap/stable page charges.
 - [x] Preserve before/after results; profile representative calls with PocketIC.
 
+## Post-quantum signatures
+
+- [x] Add streaming SHAKE, scalar and paired Keccak, fixed byte lengths and rate-boundary tests.
+- [x] Verify pure ML-DSA-44 with upstream, streamed and prepared paths, explicit
+      signing entropy and opt-in SIMD128 public transforms.
+- [x] Check experimental leanSPHINCS signing and bounded preparation against the
+      pinned guest implementation. Verify SLH-DSA-SHAKE-128s independently.
+- [x] Compare complete direct updates with the isolated experimental proof
+      verifier on [matched cohorts](../../../research/crypto/benchmarks/2026-12-13-post-quantum.md).
+- [ ] Obtain independent cryptographic and compiled side-channel review.
+      Bound the proof allocator and qualify browser proving separately.
+- [x] Add checked, opt-in SLH-DSA-SHAKE-128s signing and experimental
+      leanXMSS verification with independent paired verdicts.
+- [x] Exercise the experimental X-Wing draft with ML-KEM-768 and X25519,
+      including seed expansion and prepared decapsulation.
+- [ ] Qualify a durable, exclusive leaf reservation protocol before enabling
+      leanXMSS signing. Qualify a standardized authenticated hybrid protocol
+      separately from the X-Wing KEM.
+
 ## Garbled-circuit function foundation
 
 - [x] Reusable label operations, portable AES/GF gate hash, Half-Gates and private BLAKE3 XOF.

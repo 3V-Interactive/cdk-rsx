@@ -106,6 +106,11 @@ contiguous hash chain and advances only the application's acknowledged prefix.
 A resumed reader uses its saved archive range before asking the source for the
 next range. Apply rows and acknowledge their prefix in the same local write
 frame.
+For [direct stable recording](../cdk-rsx/crates/cdk-rsx-rechain/README.md#direct-stable-recording),
+the source stores each block in its own Hylix arena at dispatch. Use
+`stable::configure` and `Runtime::bind_stable` for that owner. The normal
+reader and optional remote archive semantics apply to either local store.
+
 Archive transfers persist exact retry bytes and release local history only after
 validating the accepted prefix. Count retention and explicit prefix targets are
 maintenance operations; local-only producers attach no archive owner.

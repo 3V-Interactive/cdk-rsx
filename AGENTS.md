@@ -80,6 +80,14 @@ exact supported builds.
 [Store upgrade rules](cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md) ·
 [Build compatibility](docs/compatibility.md)
 
+Before publishing any SDK version, run the populated
+[SDK release KEEP chain](docs/release-keep.md) against the exact release
+archives. The normal successor build must accept the supported predecessor's
+state without an app-authored converter when its contract is unchanged. Keep
+the evidence and test the full supported chain, including prior writes and a
+fresh install of the immediate predecessor. A provisional image is not a
+passing release gate.
+
 ## Application phases and agent handoffs
 
 Treat a new app as a prototype until the user declares it production. Replace

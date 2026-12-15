@@ -25,6 +25,9 @@ SCOPE = "recipe/cdk-rsx-source-policy"
 SPEC = importlib.util.spec_from_file_location("canonical_builder", SDK_TOOLS / "build-app.py")
 builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
+QUALIFIER = importlib.util.spec_from_file_location("qualifier", SDK_TOOLS / "qualify-compat.py")
+qualifier = importlib.util.module_from_spec(QUALIFIER)
+QUALIFIER.loader.exec_module(qualifier)
 
 
 def aliases(*pairs):
@@ -40,6 +43,19 @@ def write(path, value):
 
 
 class Integrity(unittest.TestCase):
+    def test_qualification_leaves_new_inventory_scopes_raw(self):
+        baseline = {SCOPE: aliases(("a", "a"))["entries"][0]}
+        new = {SCOPE: aliases(("b", "b"))["entries"][0]}
+        extra = "recipe/package/cdk-rsx-wire"
+        new[extra] = dict(aliases(("d", "d"))["entries"][0], scope=extra)
+        expected = [dict(new[SCOPE], identity="a" * 64)]
+        self.assertEqual(qualifier.policy_changes(baseline, new), expected)
+        with self.assertRaisesRegex(ValueError, "missing a predecessor policy scope"):
+            qualifier.policy_changes(baseline, {extra: new[extra]})
+        new[extra]["identity"] = "e" * 64
+        with self.assertRaisesRegex(ValueError, "candidate-only policy scopes cannot be aliased"):
+            qualifier.policy_changes(baseline, new)
+
     def test_exact_aliases_deduplicate_anchors_and_reject_chains(self):
         self.assertEqual(merge_aliases(aliases(("a", "a")), aliases(("b", "a"), ("a", "a"))),
                          aliases(("a", "a"), ("b", "a")))

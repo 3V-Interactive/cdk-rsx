@@ -142,10 +142,13 @@ impl App {
             ));
             let role = match data.role {
                 0 => Role::Source(
-                    checked(cdk_rsx_rechain::Runtime::bind(
+                    checked(cdk_rsx_rechain::Runtime::bind_with_read_limits(
                         scope,
                         children.history.reference(scope)?.ok_or(missing.clone())?,
                         &[service::chain(data.source)],
+                        cdk_rsx_rechain::ReadLimits {
+                            max_block_request_ranges: 1_001,
+                        },
                     )),
                     checked(archive::Coordinator::bind(
                         scope,
