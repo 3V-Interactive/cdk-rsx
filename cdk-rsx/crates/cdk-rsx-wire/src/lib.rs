@@ -412,21 +412,22 @@ mod tests {
     }
 }
 
-/// Default public endpoint budget. Allocation bounds conservative Serde
-/// traversal and encoded output requests, not arbitrary user serializers or
-/// total process memory. Bulk byte adapters avoid per-element traversal charges.
+/// Maximum encoded frame for ordinary requests and replies, including Wire
+/// metadata. Ingress and cross-subnet calls also need transport headroom.
+///
+/// Allow a full frame of one-byte integers. On a 64-bit producer, sizing and
+/// writing together can charge eight visits and 256 accounting bytes per
+/// element. Leave room for the frame reservation and tuple bookkeeping.
+/// These are finite Serde work allowances. No buffer of this size is reserved.
 pub const DEFAULT_LIMITS: Limits = Limits {
-    bytes: 400 * 1024,
-    allocation: 64 * 1024 * 1024,
-    nodes: 9 * 1024 * 1024,
+    bytes: 2 * 1024 * 1024,
+    allocation: 520 * 1024 * 1024,
+    nodes: 17 * 1024 * 1024,
     depth: 64,
 };
 
-/// Opt-in budget for file chunks and other large encoded frames.
-pub const LARGE_PAYLOAD_LIMITS: Limits = Limits {
-    bytes: 2 * 1024 * 1024,
-    ..DEFAULT_LIMITS
-};
+/// The historical 2 MiB opt-in now matches the default frame budget.
+pub const LARGE_PAYLOAD_LIMITS: Limits = DEFAULT_LIMITS;
 pub use cdk_rsx_macros::WireTypeStandalone as WireType;
 #[cfg(not(target_family = "wasm"))]
 mod schema;
