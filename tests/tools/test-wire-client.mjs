@@ -97,3 +97,19 @@ test('actor routes modes, sender changes and raw errors without an IDL dependenc
   assert.deepEqual(calls.at(-1).arg, Uint8Array.of(172, 2, 0));
   await assert.rejects(actor.write(0n), error => error === failure);
 });
+
+test('a dense u32 reply keeps ordinary list bytes and its exact response cap', () => {
+  const numbers = responseBytes => method('numbers', unit,
+    {k: 'list', item: {k: 'u', bits: 32}}, 'query', {responseBytes});
+  const words = Array.from({length: 200_000}, (_, i) => i + 1);
+  // Three bytes for the count, then 127 one-byte words, 16,256 two-byte
+  // words, the remaining three-byte words and an empty extension block.
+  const length = 3 + 127 + 2 * 16_256 + 3 * (words.length - 16_383) + 1;
+  const descriptor = numbers(length);
+  const bytes = createMethodCodec(descriptor).encodeResponse(words);
+  assert.equal(bytes.length, length);
+  assert.deepEqual([...bytes.subarray(0, 6)], [0xc0, 0x9a, 0x0c, 1, 2, 3]);
+  assert.deepEqual(decodeWireResponse(iface([descriptor]), 'numbers', bytes), words);
+  assert.throws(() => decodeWireResponse(iface([numbers(length - 1)]), 'numbers', bytes),
+    error => error.code === 'limit');
+});
