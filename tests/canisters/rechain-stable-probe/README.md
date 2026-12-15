@@ -7,6 +7,13 @@ listener trap after the append, a populated same-image KEEP upgrade, the
 next contiguous index and capacity refusal. It compares the entire stable
 image across rollback, KEEP and refusal. It runs in its own local session.
 
+The test configures eight 4 KiB cache segments. A 140,000-byte append
+forces dirty segments out of the cache before the listener runs. The
+[provider wrapper](src/writes.rs) counts successful writes during dispatch.
+The listener requires at least 64 KiB written before it triggers the expected
+trap. The runner repeats the test after KEEP and checks both original records
+and the entire stable image after each trap.
+
 The root harness registers this as `integration:rechain-stable`.
 Run `python3 tools/test.py run --task integration:rechain-stable` from
 a prepared checkout.

@@ -30,15 +30,22 @@ try {
   assert.ok(populated.includes(second), 'multi-page body present without an archive operation');
   assert.deepEqual(await read(0n), first);
   assert.deepEqual(await read(1n), second);
-  await assert.rejects(call(wire.append, Buffer.alloc(140_000, 0x33), true), /deliberate listener failure/);
-  assert.equal(await call(wire.count), 2n);
-  assert.deepEqual(await bytes(), populated, 'trap rolls back the full stable image');
+  async function checkRollback() {
+    await assert.rejects(call(wire.append, Buffer.alloc(140_000, 0x33), true),
+      /deliberate listener failure after stable writes/);
+    assert.equal(await call(wire.count), 2n);
+    assert.deepEqual(await bytes(), populated, 'trap rolls back the full stable image');
+    assert.deepEqual(await read(0n), first);
+    assert.deepEqual(await read(1n), second);
+  }
+  await checkRollback();
   await pic.upgradeCanister({canisterId, sender, wasm, arg,
     upgradeModeOptions: {skip_pre_upgrade: [], wasm_memory_persistence: [{keep: null}]}});
   assert.equal(await call(wire.count), 2n);
   assert.deepEqual(await read(0n), first);
   assert.deepEqual(await read(1n), second);
   assert.deepEqual(await bytes(), populated, 'KEEP preserves the stable image');
+  await checkRollback();
   assert.equal(await call(wire.append, first, false), 2n, 'no hole after rollback and KEEP');
   const full = await bytes();
   assert.equal(await call(wire.append, second, false), (1n << 64n) - 1n);

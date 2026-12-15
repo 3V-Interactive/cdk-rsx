@@ -1,6 +1,7 @@
 //! Installed rollback and populated KEEP test for direct Rechain storage.
 #![cfg_attr(not(target_family = "wasm"), allow(dead_code))]
 mod root;
+mod writes;
 
 use cdk_rsx::wire::bytes::ByteBuf;
 use cdk_rsx_rechain::{
@@ -15,11 +16,15 @@ impl Chain for Log {
 #[cdk_rsx::update]
 fn append(action: ByteBuf, fail_listener: bool) -> u64 {
     root::with(|app| {
+        writes::reset();
         let result = app
             .history()
             .dispatch::<Log, _>(&action, &(), cdk_rsx::api::time(), |_, _| {
                 if fail_listener {
-                    cdk_rsx::trap("deliberate listener failure");
+                    // Require a substantial write before testing rollback. A trap
+                    // with all changes still cached would miss this failure path.
+                    assert!(writes::bytes() >= 65_536, "expected dirty eviction");
+                    cdk_rsx::trap("deliberate listener failure after stable writes");
                 }
                 Ok(())
             })
