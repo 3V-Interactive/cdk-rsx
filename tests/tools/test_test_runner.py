@@ -207,6 +207,23 @@ print(json.dumps({{'home':str(home),'target':os.environ['CARGO_TARGET_DIR']}}))
         self.assertEqual(original.read_text(), "immutable")
 
 
+    def test_warm_worker_refreshes_read_only_git_graph(self):
+        relative = Path("git/db/example/objects/info/commit-graphs/commit-graph-chain")
+        original = self.root / "seed" / relative
+        original.parent.mkdir(parents=True)
+        cache = self.root / "tmp/warm"
+        for step in ("first", "second"):
+            original.unlink(missing_ok=True)
+            original.write_text(step)
+            original.chmod(0o400)
+            worker = runner.Runner(self.root, self.output / step, jobs=1, test_threads=1,
+                                   build_jobs=1, cargo_home=self.root / "seed", cache_root=cache)
+            with mock.patch.object(runner, "pinned_environment", return_value={}):
+                home = Path(worker.worker_environment(0, True)["CARGO_HOME"])
+            self.assertEqual((home / relative).read_text(), step)
+            self.assertEqual((home / relative).stat().st_mode & 0o777, 0o400)
+            self.assertFalse((home / relative).samefile(original))
+
     def fake_node(self):
         path = self.root / "fake-node"
         path.write_text("#!" + sys.executable + "\nprint('v24.0.0')\n")

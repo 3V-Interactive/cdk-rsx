@@ -11,6 +11,7 @@ import tarfile
 import tempfile
 import tomllib
 import unittest
+from unittest import mock
 
 import release_docs
 
@@ -43,6 +44,22 @@ class ReleaseCrates(unittest.TestCase):
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(content)
         return output
+
+    def test_target_dependencies_also_seed_the_offline_vendor_set(self):
+        manifest = tomllib.loads("""
+            [target.'cfg(not(target_family = "wasm"))'.dependencies]
+            tracing = "=0.1.44"
+            sys = { package = "cdk-rsx-sys", version = "=0.1.4" }
+            [target.wasm32-unknown-unknown.build-dependencies]
+            util = { package = "cc", version = "1", default-features = false }
+        """)
+        requirements = STAGER["external_requirements"](manifest, {"cdk-rsx-sys": "0.1.4"})
+        inputs = STAGER["registry_inputs"]
+        with mock.patch.dict(inputs.__globals__, run=mock.Mock()):
+            staged = inputs("cargo", self.root / "registry", requirements, {})
+        expected = manifest["target"]
+        del expected['cfg(not(target_family = "wasm"))']["dependencies"]["sys"]
+        self.assertEqual(tomllib.loads(staged.read_text())["target"], expected)
 
     def test_consumer_uses_workspace_versions_and_keeps_dependency_aliases(self):
         release = {"version": "0.1.0", "edition": "2024", "rust-version": "1.100"}

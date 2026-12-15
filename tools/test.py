@@ -509,7 +509,10 @@ class Runner:
                         if source.exists():
                             destination = home / name
                             destination.mkdir(parents=True, exist_ok=True)
-                            subprocess.run(["cp", "-a", "--dereference", "--reflink=auto", str(source) + "/.", str(destination)], check=True)
+                            # A leased worker can already hold read-only Git objects.
+                            # Replace those files without changing the seed's permissions.
+                            subprocess.run(["cp", "-a", "--dereference", "--reflink=auto",
+                                            "--remove-destination", str(source) + "/.", str(destination)], check=True)
                 self.ready.add(number)
             env.update(CARGO_HOME=str(folder / "cargo-home"), CARGO_TARGET_DIR=str(folder / "target"),
                        TMPDIR=str(temporary), TMP=str(temporary), TEMP=str(temporary), CARGO_NET_OFFLINE="true",

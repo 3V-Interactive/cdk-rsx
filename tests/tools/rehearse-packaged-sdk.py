@@ -227,6 +227,17 @@ def archive_tools(source_root, commit, archive_directory, git_root, release_tag)
     return archive, release, versions
 
 
+def dependency_sections(manifest):
+    """Keep target selectors identical in staged applications and their vendor inputs."""
+    groups = [("", manifest)]
+    groups.extend((f"target.{json.dumps(target)}.", group)
+                  for target, group in manifest.get("target", {}).items())
+    for prefix, group in groups:
+        for section in ("dependencies", "build-dependencies"):
+            if entries := group.get(section):
+                yield prefix + section, entries
+
+
 def create_app(output, release, versions, fixture_directory, name, extra_features=None, *,
                workspace_manifest=None):
     manifest = fixture_directory / "Cargo.toml"
@@ -274,14 +285,8 @@ def create_app(output, release, versions, fixture_directory, name, extra_feature
             declaration = ", ".join(f"{key} = {json.dumps(value)}" for key, value in registry.items())
             yield f"{dependency} = {{ {declaration} }}\n"
 
-    groups = [("", fixture)]
-    groups.extend((f"target.{json.dumps(target)}.", options)
-                  for target, options in fixture.get("target", {}).items())
-    dependency_sections = []
-    for prefix, group in groups:
-        for section in ("dependencies", "build-dependencies"):
-            if entries := group.get(section):
-                dependency_sections.append(f"\n[{prefix}{section}]\n" + "".join(registry_dependencies(entries)))
+    dependencies = [f"\n[{section}]\n" + "".join(registry_dependencies(entries))
+                    for section, entries in dependency_sections(fixture)]
     binaries = "".join("\n[[bin]]\n" + "".join(f"{key} = {json.dumps(value)}\n" for key, value in entry.items())
                        for entry in fixture.get("bin", []))
     features = fixture.get("features", {}) | (extra_features or {})
@@ -295,7 +300,7 @@ def create_app(output, release, versions, fixture_directory, name, extra_feature
         'publish = false\n\n[workspace]\n\n[lib]\ncrate-type = ["cdylib", "rlib"]\n'
         + binaries
         + ("\n[features]\n" + feature_declarations if features else "")
-        + "".join(dependency_sections)
+        + "".join(dependencies)
         + ("\n[profile.release]\n" + release_profile if profile else "")
     )
     return sorted(requested)
@@ -362,10 +367,10 @@ def registry_inputs(cargo, project, requirements, env):
 def external_requirements(manifest, versions):
     return {
         section: {
-            name: options for name, options in manifest.get(section, {}).items()
+            name: options for name, options in entries.items()
             if (options.get("package", name) if isinstance(options, dict) else name) not in versions
         }
-        for section in ("dependencies", "build-dependencies")
+        for section, entries in dependency_sections(manifest)
     }
 
 
