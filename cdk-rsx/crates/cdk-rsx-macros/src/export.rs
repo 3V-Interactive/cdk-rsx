@@ -355,18 +355,23 @@ fn dfn_macro(
         ReturnType::Default => quote!(()),
         ReturnType::Type(_, ty) => quote!(#ty),
     };
+    let fixed_arg = if arg_types.len() == 1 {
+        quote!(#cratename::wire::evolve::Endpoint)
+    } else {
+        quote!(#cratename::wire::evolve::Fixed)
+    };
     let evolution_types = typed_method.then(|| {
         let wire_types = arg_types.iter().zip(&evolving_args).map(|(ty, evolving)| {
             if *evolving {
                 quote!(#ty)
             } else {
-                quote!(#cratename::wire::evolve::Fixed<#ty>)
+                quote!(#fixed_arg<#ty>)
             }
         });
         let reply_type = if attrs.evolve_reply {
             ret_type.clone()
         } else {
-            quote!(#cratename::wire::evolve::Fixed<#ret_type>)
+            quote!(#cratename::wire::evolve::Endpoint<#ret_type>)
         };
         let reply = (!attrs.manual_reply).then(|| {
             quote! {
@@ -406,7 +411,7 @@ fn dfn_macro(
             if *evolving {
                 quote!(#arg)
             } else {
-                quote!(#cratename::wire::evolve::Fixed(#arg))
+                quote!(#fixed_arg(#arg))
             }
         });
         quote! {
@@ -460,7 +465,7 @@ fn dfn_macro(
         let value = if attrs.evolve_reply {
             quote!(result)
         } else {
-            quote!(#cratename::wire::evolve::Fixed(result))
+            quote!(#cratename::wire::evolve::Endpoint(result))
         };
         quote! {
             const __CDK_RSX_RESPONSE_LIMITS: #cratename::wire::Limits = #cratename::wire::assert_limits(#response_limits);
@@ -649,6 +654,55 @@ pub(crate) fn ic_on_low_wasm_memory(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_ordinary_single_slots_use_the_endpoint_projection() {
+        let query = ic_query(
+            quote!(),
+            quote!(
+                fn echo(data: Upload) -> Upload {
+                    data
+                }
+            ),
+        )
+        .unwrap()
+        .to_string();
+        assert_eq!(query.matches("evolve :: Endpoint < Upload >").count(), 2);
+        assert!(query.contains("evolve :: Endpoint (data)"));
+        assert!(query.contains("evolve :: Endpoint (result)"));
+        assert_eq!(
+            query
+                .matches("Upload as :: cdk_rsx :: wire :: WireType")
+                .count(),
+            2
+        );
+
+        let update = ic_update(
+            quote!(),
+            quote!(
+                fn put(id: u8, data: Upload) -> Upload {
+                    data
+                }
+            ),
+        )
+        .unwrap()
+        .to_string();
+        assert!(update.contains("evolve :: Fixed < Upload >"));
+        assert!(update.contains("evolve :: Fixed (data)"));
+        assert!(update.contains("evolve :: Endpoint < Upload >"));
+
+        let evolving = ic_update(
+            quote!(evolve_reply),
+            quote!(
+                fn echo(#[evolve] data: Record) -> Record {
+                    data
+                }
+            ),
+        )
+        .unwrap()
+        .to_string();
+        assert!(!evolving.contains("evolve :: Endpoint"));
+    }
+
     #[test]
     fn paths_are_rust_syntax_and_contradictions_fail() {
         let item = quote!(

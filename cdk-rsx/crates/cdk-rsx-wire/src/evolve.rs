@@ -5,7 +5,8 @@ use ic_wire::{
     Encoding,
     evolution::{Evolving, inline},
 };
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use std::any::Any;
 
 /// Keep a subtree's ordinary Serde layout inside an evolving value.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -15,6 +16,36 @@ pub struct Fixed<T>(pub T);
 impl<T> inline::Fixed for Fixed<T> {}
 impl inline::Fixed for Nat {}
 impl inline::Fixed for Int {}
+
+/// Ordinary one-slot method tuples only. Postcard encodes a `Vec<u8>` and a
+/// byte span identically, but Wire can meter the span in one visit. Keep the
+/// declared list schema and leave nested values on their own Serde paths.
+#[doc(hidden)]
+pub struct Endpoint<T>(pub T);
+
+impl<T> inline::Fixed for Endpoint<T> {}
+
+impl<T: Serialize + 'static> Serialize for Endpoint<T> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match (&self.0 as &dyn Any).downcast_ref::<Vec<u8>>() {
+            Some(bytes) => serializer.serialize_bytes(bytes),
+            None => self.0.serialize(serializer),
+        }
+    }
+}
+
+impl<'de, T: Deserialize<'de> + 'static> Deserialize<'de> for Endpoint<T> {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        // Downcast the destination so aliases work without boxing the result.
+        let mut value = None::<T>;
+        if let Some(bytes) = (&mut value as &mut dyn Any).downcast_mut::<Option<Vec<u8>>>() {
+            *bytes = Some(serde_bytes::deserialize(deserializer)?);
+            Ok(Self(value.expect("just filled the byte vector slot")))
+        } else {
+            T::deserialize(deserializer).map(Self)
+        }
+    }
+}
 
 /// Encode an evolving value. The IC method name already routes the payload.
 pub fn encode_payload<'de, T: Evolving<'de>>(value: &T, limits: Limits) -> Result<Vec<u8>, Error> {
