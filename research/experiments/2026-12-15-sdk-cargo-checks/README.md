@@ -1,5 +1,9 @@
 # SDK checks before the next Cargo release
 
+See [fixes and qualification](fixes.md) for the follow-up changes,
+client migration notes and matched Heavy16 results. The findings below
+describe the original checkout.
+
 On 15 December 2026 I tested [the merged SDK](../../../cdk-rsx/README.md)
 at `717b3f9886274b7b84df34e9be0c4e7540d1e83b`. I would hold publication
 until the client encoding, Reader progress, build receipt and ownership
