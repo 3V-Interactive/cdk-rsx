@@ -1,0 +1,91 @@
+diff --git a/benches/rrt/Cargo.lock b/benches/rrt/Cargo.lock
+index c10476f36..34d1c3e34 100644
+--- a/benches/rrt/Cargo.lock
++++ b/benches/rrt/Cargo.lock
+@@ -1101,4 +1101,6 @@ dependencies = [
+  "cdk-rsx-crypto-blake3",
++ "cdk-rsx-engine-hylix",
+  "cdk-rsx-engine-nyxus",
+  "cdk-rsx-memory-abi",
++ "cdk-rsx-platform",
+  "cdk-rsx-reactor",
+diff --git a/benches/rrt/canister/Cargo.toml b/benches/rrt/canister/Cargo.toml
+index 43e148c49..ebda0661c 100644
+--- a/benches/rrt/canister/Cargo.toml
++++ b/benches/rrt/canister/Cargo.toml
+@@ -17,2 +17,4 @@ instruction-profile = ["cdk-rsx-reactor/instruction-profile", "cdk-rsx-takt/inst
+ [dependencies]
++cdk-rsx-platform.workspace = true
++cdk-rsx-engine-hylix = { path = "../../../cdk-rsx/crates/cdk-rsx-engine-hylix" }
+ cdk-rsx-engine-nyxus = { workspace = true }
+diff --git a/benches/rrt/canister/src/root/memory/mod.rs b/benches/rrt/canister/src/root/memory/mod.rs
+index f8af4264a..8d35c35f7 100644
+--- a/benches/rrt/canister/src/root/memory/mod.rs
++++ b/benches/rrt/canister/src/root/memory/mod.rs
+@@ -7,3 +7,3 @@ fn complete_library_and_seven_workflow_catalog_is_compiled() {
+     const CATALOG: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<v1::Memory>();
+-    assert_eq!(CATALOG.module_count(), 17);
++    assert_eq!(CATALOG.module_count(), 18);
+     assert_ne!(CATALOG.digest(&[]), [0; 32]);
+diff --git a/benches/rrt/canister/src/root/memory/v1.rs b/benches/rrt/canister/src/root/memory/v1.rs
+index 00ab88009..01a6d647c 100644
+--- a/benches/rrt/canister/src/root/memory/v1.rs
++++ b/benches/rrt/canister/src/root/memory/v1.rs
+@@ -14,3 +14,3 @@ cdk_rsx_store::module_children! {pub struct Children{
+     pub(in crate::root) reactor:ChildSlot<cdk_rsx_reactor::memory::v1::ReactorMemory>,
+-    pub(in crate::root) rechain:ChildSlot<cdk_rsx_rechain::memory::v1::Memory>,
++    pub(in crate::root) rechain:ChildSlot<cdk_rsx_rechain::stable::Memory>,
+     pub(in crate::root) replay:ChildSlot<cdk_rsx_rechain::idempotency::memory::v1::Memory>,
+diff --git a/benches/rrt/canister/src/root/mod.rs b/benches/rrt/canister/src/root/mod.rs
+index ad2413133..65328d4d1 100644
+--- a/benches/rrt/canister/src/root/mod.rs
++++ b/benches/rrt/canister/src/root/mod.rs
+@@ -44,6 +44,3 @@ impl Root {
+         )?;
+-        #[cfg(not(target_family = "wasm"))]
+-        let store = Store::default();
+-        #[cfg(target_family = "wasm")]
+-        let store = Store::initialize()?;
++        let store = fresh_store()?;
+         Self::install(&store, saved)
+@@ -68,3 +65,3 @@ impl Root {
+                 scope,
+-                checked(cdk_rsx_rechain::memory::new(
++                checked(cdk_rsx_rechain::stable::new(
+                     scope,
+@@ -158,3 +155,3 @@ impl Bindings {
+         )?;
+-        let rechain = cdk_rsx_rechain::Runtime::bind(
++        let rechain = cdk_rsx_rechain::Runtime::bind_stable(
+             access,
+@@ -308,8 +305,18 @@ fn install_app(app: Rc<Root>) -> Result<()> {
+ }
++fn fresh_store() -> Result<Store> {
++    use cdk_rsx_engine_hylix::{Arena, HYLIX_POLICY};
++    #[cfg(target_family = "wasm")]
++    let (store, bytes) = {
++        let store = Store::initialize()?;
++        // SAFETY: this is the actor's sole stable memory provider.
++        (store, unsafe { cdk_rsx_platform::StableMemory::acquire() })
++    };
++    #[cfg(not(target_family = "wasm"))]
++    let (store, bytes) = (Store::default(), cdk_rsx_platform::memory::VecMemory::new());
++    let arena = Arena::format(bytes, HYLIX_POLICY).map_err(|_| cdk_rsx_store::Error::Hylix)?;
++    Ok(store.with_hylix(arena)?)
++}
+ pub fn initialize(args: Init) -> Result<()> {
+     let saved = configuration(args, cdk_rsx::api::canister_self())?;
+-    #[cfg(not(target_family = "wasm"))]
+-    let store = Store::default();
+-    #[cfg(target_family = "wasm")]
+-    let store = Store::initialize()?;
++    let store = fresh_store()?;
+     install_app(Root::install(&store, saved)?)
+@@ -320,2 +327,7 @@ pub fn restore() -> Result<()> {
+         let store = unsafe { Store::reopen() }?;
++        use cdk_rsx_engine_hylix::{Arena, HYLIX_POLICY};
++        // SAFETY: pre-upgrade teardown dropped the prior stable provider.
++        let bytes = unsafe { cdk_rsx_platform::StableMemory::acquire() };
++        let arena = Arena::open(bytes, HYLIX_POLICY).map_err(|_| cdk_rsx_store::Error::Hylix)?;
++        let store = store.with_hylix(arena)?;
+         install_app(Root::reopen(&store)?)
