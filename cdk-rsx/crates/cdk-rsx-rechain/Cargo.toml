@@ -10,6 +10,7 @@ license-file.workspace = true
 tripwire-workload = ["cdk-rsx-reactor/tripwire-workload"]
 [dependencies]
 cdk-rsx-engine-nyxus = { workspace = true }
+cdk-rsx-engine-hylix = { version = "=0.1.4", path = "../cdk-rsx-engine-hylix" }
 cdk-rsx-store.workspace = true
 cdk-rsx-collections = { workspace = true }
 cdk-rsx-memory-abi = { workspace = true }
@@ -21,4 +22,5 @@ blake3.workspace = true
 ic-certification = "=3.2.0"
 serde_cbor = "0.11"
 [dev-dependencies]
+cdk-rsx-platform.workspace = true
 hex = "0.4"

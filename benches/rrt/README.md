@@ -95,6 +95,16 @@ Simulated throughput is not a mainnet prediction. Grown linear-memory capacity
 is not live payload or resident RAM. Historical controlled source, receipts and
 comparisons retain their own original formats and stated scope.
 
+## Rechain storage comparison
+
+The standard workload retains history in Nyxus. For a fresh direct Hylix
+comparison, use a separate disposable checkout of the same revision. Apply
+the [benchmark patch](controls/rechain-direct.patch) with
+`git apply --index benches/rrt/controls/rechain-direct.patch` and commit
+the change locally before running the build, workload and lifecycle commands
+above. Use fresh installs for each owner type. The [matched results](../../research/benchmarks/heavy16/bench-2026-12-15-rechain-review.md)
+include both storage costs and the unchanged workload checks.
+
 ## Protocol comparison
 
 Wire is the default for this workload. To build the Tripwire workload variant,

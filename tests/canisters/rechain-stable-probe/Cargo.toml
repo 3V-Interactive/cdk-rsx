@@ -1,0 +1,17 @@
+[package]
+name = "rechain-stable-probe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file = "../../../cdk-rsx/LICENSE-ICP3V.md"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cdk-rsx.workspace = true
+cdk-rsx-rechain.workspace = true
+cdk-rsx-engine-hylix = { path = "../../../cdk-rsx/crates/cdk-rsx-engine-hylix" }
+cdk-rsx-platform.workspace = true
+cdk-rsx-store.workspace = true

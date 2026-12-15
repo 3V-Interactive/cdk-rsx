@@ -326,6 +326,7 @@ dependencies = [
  "cdk-rsx",
  "cdk-rsx-collections",
  "cdk-rsx-crypto-blake3",
+ "cdk-rsx-engine-hylix",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi",
  "cdk-rsx-reactor",

@@ -184,6 +184,21 @@ commands = [
 ]
 
 [[task]]
+id = "integration:rechain-stable"
+suite = "integration"
+owner = "cdk-rsx-rechain"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 1800
+packages = ["tests/canisters/rechain-stable-probe/Cargo.toml"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rechain-stable-probe/Cargo.toml", "--out-dir", "{scratch}/artifacts", "--name", "stable", "--offline", "--locked"],
+  ["node", "tests/pocketic/rechain-stable.mjs", "--pocket-ic", "{pocketic}", "--artifact", "{scratch}/artifacts/stable"]
+]
+
+[[task]]
 id = "integration:rechain-evolution"
 suite = "integration"
 owner = "cdk-rsx-rechain"

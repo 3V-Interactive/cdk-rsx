@@ -211,6 +211,14 @@ Heavy16 artifact and its complete trace.
 
 ## Placement and page attribution
 
+For [direct stable Rechain history](../cdk-rsx/crates/cdk-rsx-rechain/README.md#direct-stable-recording),
+install formats the actor's Hylix arena once. Restore opens it before
+binding the history owner. On update, dispatch checks the prepared record,
+appends blobs and an absolute index through the Hylix working set and
+updates the Nyxus chain metadata in the same frame. Frame completion
+publishes dirty segments. Payload preparation and segment buffers may
+still touch heap pages. Trace both memories for the full execution.
+
 [Platform geometry](../cdk-rsx/crates/cdk-rsx-platform/src/profile.rs) reserves
 separate typed partitions for executor, runtime allocator, root App header and
 Hylix frame controls above the stack. Canonical preparation checks initializer

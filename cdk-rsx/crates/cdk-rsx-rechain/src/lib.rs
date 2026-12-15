@@ -1,5 +1,5 @@
 #![feature(arbitrary_self_types_pointers)]
-//! Scoped, owner-private chain histories with Nyxus data.
+//! Scoped chain histories with retained or directly stable block storage.
 use cdk_rsx_store::{
     Access, ModuleRef, Scope,
     binding::{Memory as Binding, MemoryView},
@@ -15,6 +15,7 @@ mod read_limits;
 pub mod reader;
 pub mod reducer;
 pub mod settings;
+pub mod stable;
 pub mod wire;
 
 pub use block::{
@@ -121,6 +122,7 @@ struct Registered {
 pub struct Runtime {
     chains: [Option<Registered>; 256],
     state: Binding<memory::Memory>,
+    stable: Option<stable::History>,
     read_limits: ReadLimits,
 }
 /// A borrowed service view in the caller's shared root frame. No method opens a
@@ -161,6 +163,42 @@ impl Runtime {
         configs: &[ChainConfig<'_>],
         read_limits: ReadLimits,
     ) -> Result<Rc<Self>> {
+        Self::bind_history(access, state, configs, read_limits, None)
+    }
+
+    /// Bind an owner created with [stable::new]. All recorded blocks
+    /// go straight to stable memory, with the same limits and read policy.
+    pub fn bind_stable(
+        access: &impl Access,
+        state: ModuleRef<stable::Memory>,
+        configs: &[ChainConfig<'_>],
+    ) -> Result<Rc<Self>> {
+        Self::bind_stable_with_read_limits(access, state, configs, ReadLimits::default())
+    }
+
+    /// Bind directly stable history with a process-local query limit.
+    pub fn bind_stable_with_read_limits(
+        access: &impl Access,
+        state: ModuleRef<stable::Memory>,
+        configs: &[ChainConfig<'_>],
+        read_limits: ReadLimits,
+    ) -> Result<Rc<Self>> {
+        Self::bind_history(
+            access,
+            stable::metadata(access, state)?,
+            configs,
+            read_limits,
+            Some(stable::History::bind(state)),
+        )
+    }
+
+    fn bind_history(
+        access: &impl Access,
+        state: ModuleRef<memory::Memory>,
+        configs: &[ChainConfig<'_>],
+        read_limits: ReadLimits,
+        stable: Option<stable::History>,
+    ) -> Result<Rc<Self>> {
         validate_configs(configs)?;
         let state = memory::bind(state);
         {
@@ -180,6 +218,16 @@ impl Runtime {
                     "Rechain configuration differs from saved contract",
                 ));
             }
+            if let Some(history) = &stable {
+                for config in configs {
+                    let chain = &saved.chains[&config.id];
+                    if !chain.history.is_empty()
+                        || memory::retained_count(chain)? != history.count(access, config.id)?
+                    {
+                        return Err(Error::Corrupt("stable Rechain range differs"));
+                    }
+                }
+            }
         }
         let mut chains = std::array::from_fn(|_| None);
         for c in configs {
@@ -197,6 +245,7 @@ impl Runtime {
         Ok(Rc::new(Self {
             chains,
             state,
+            stable,
             read_limits,
         }))
     }
@@ -235,6 +284,31 @@ impl<A: Access> View<'_, A> {
     pub fn read_limits(&self) -> ReadLimits {
         self.runtime.read_limits
     }
+    fn count(&self, id: u8, state: &memory::v1::ChainState) -> Result<u64> {
+        match &self.runtime.stable {
+            Some(history) => history.count(self.state.access(), id),
+            None => Ok(state.history.len() as u64),
+        }
+    }
+
+    fn record<'s>(
+        &self,
+        state: &'s memory::v1::ChainState,
+        id: u8,
+        index: u64,
+        budget: u64,
+    ) -> Result<Option<memory::Record<'s>>> {
+        if let Some(history) = &self.runtime.stable {
+            return history.load(self.state.access(), id, index, budget);
+        }
+        let offset = usize::try_from(index - state.first).map_err(|_| Error::Overflow)?;
+        let stored = state
+            .history
+            .get(offset)
+            .ok_or(Error::Corrupt("missing retained Rechain index"))?;
+        memory::load(stored, budget)
+    }
+
     pub fn stats(&self, id: u8) -> Result<Option<Stats>> {
         let Some(c) = &self.runtime.chains[id as usize] else {
             return Ok(None);
@@ -248,7 +322,7 @@ impl<A: Access> View<'_, A> {
             chain: id,
             first_index: state.first,
             next_index: state.next,
-            local_records: state.history.len() as u64,
+            local_records: self.count(id, state)?,
             local_bytes: state.local_bytes,
             phash: state.phash.get(),
             recorded: c.limits.record,
@@ -308,30 +382,20 @@ impl<A: Access> View<'_, A> {
                 if blocks.len() == 1000 {
                     break 'requests;
                 }
-                let Some(record) = state.history.get((index - state.first) as usize) else {
-                    break;
-                };
-                // A restricted response is small, but computing its original
-                // commitment still reads/hashes the retained body. Bound both.
-                let original_cost = memory::stored_bytes(record);
-                if scanned + original_cost > 1_450_000 {
+                // Bound original scan work even for tiny restricted replies.
+                let Some(record) = self.record(state, id, index, 1_450_000 - scanned)? else {
                     break 'requests;
-                }
-                scanned += original_cost;
-                let header: RecordHeader = block::decode_header(record.header.as_slice())
-                    .map_err(|_| Error::Corrupt("retained record header"))?;
+                };
+                scanned += record.size;
+                let header = record.header;
                 if header.context.source != config.source
                     || header.context.genesis != config.genesis
                     || header.context.index != index
                 {
                     return Err(Error::Corrupt("retained record domain differs"));
                 }
-                let view = match read.read_parts(
-                    &header,
-                    record.payload.as_slice(),
-                    &record.opening,
-                    context,
-                ) {
+                let view = match read.read_parts(&header, &record.payload, &record.opening, context)
+                {
                     Ok(value) => value,
                     Err(error) => return Ok(Err(LibraryError::ReadTransformFailed(error))),
                 };
@@ -380,10 +444,10 @@ impl<A: Access> View<'_, A> {
                 if blocks.len() == 1000 {
                     break 'requests;
                 }
-                let Some(saved) = state.history.get((index - state.first) as usize) else {
-                    break;
+                let Some(saved) = self.record(state, id, index, 1_450_000 - bytes)? else {
+                    break 'requests;
                 };
-                let block = memory::load_block(saved)?;
+                let block = saved.into_block();
                 let cost = block::encode(&block)
                     .map_err(|_| Error::Corrupt("bounded retained record"))?
                     .len() as u64
@@ -446,24 +510,33 @@ impl View<'_, Scope<'_>> {
             .chains
             .get_mut(&id)
             .ok_or(Error::Corrupt("missing Rechain chain"))?;
-        if state.first != start || count > state.history.len() as u64 {
+        if state.first != start || count > self.count(id, state)? {
             return Err(Error::Corrupt("archive prefix changed during transfer"));
         }
-        if count > 0 {
-            let tail = state
-                .history
-                .get(count as usize - 1)
-                .expect("checked archive prefix");
-            let block = memory::load_block(tail)?;
-            if hash != Some(block.hash()) {
-                return Err(Error::Corrupt("archive prefix hash differs"));
+        if count == 0 {
+            return Ok(());
+        }
+        let end = start.checked_add(count).ok_or(Error::Overflow)?;
+        let tail = self
+            .record(state, id, end - 1, u64::MAX)?
+            .ok_or(Error::Corrupt("missing archive prefix tail"))?
+            .into_block();
+        if hash != Some(tail.hash()) {
+            return Err(Error::Corrupt("archive prefix hash differs"));
+        }
+        if let Some(history) = &self.runtime.stable {
+            let bytes = abort_on_commit_error(history.release(self.state.access(), id, start..end));
+            state.local_bytes = state
+                .local_bytes
+                .checked_sub(bytes)
+                .expect("checked stable prefix");
+        } else {
+            for _ in 0..count {
+                let block = state.history.pop_front().expect("checked archive prefix");
+                state.local_bytes -= memory::stored_bytes(&block);
             }
         }
-        for _ in 0..count {
-            let block = state.history.pop_front().expect("checked archive prefix");
-            state.local_bytes -= memory::stored_bytes(&block);
-        }
-        state.first += count;
+        state.first = end;
         Ok(())
     }
 
@@ -491,7 +564,7 @@ impl View<'_, Scope<'_>> {
             (
                 s.next,
                 s.phash.get(),
-                s.history.len() as u64,
+                self.count(id, s)?,
                 s.local_bytes,
                 s.blinding.ready,
                 s.blinding.epoch,
@@ -581,26 +654,23 @@ impl View<'_, Scope<'_>> {
                     LibraryError::RecordTransformFailed(error),
                 )));
             }
-            let size = (block::encode_header(&block.header)
-                .map_err(|_| Error::Corrupt("record header"))?
-                .len()
-                + block.payload.len()
-                + 32) as u64;
+            let header =
+                block::encode_header(&block.header).map_err(|_| Error::Corrupt("record header"))?;
+            let size = (header.len() + block.payload.len() + 32) as u64;
             if local_records >= c.limits.max_local_records
                 || size > c.limits.max_local_bytes.saturating_sub(local_bytes)
             {
                 return Ok(Err(DispatchError::Rechain(LibraryError::StorageFull)));
             }
-            Some((block, size))
+            Some((block, header, size))
         } else {
             None
         };
         // Rejections are complete. An invariant failure after this point traps
         // so IC rollback covers the history and every reducer synchronously.
         let committed = (|| -> Result<()> {
-            let recorded_hash = if let Some((block, size)) = prepared_record {
+            let recorded_hash = if let Some((block, header, size)) = prepared_record {
                 let hash = block.hash();
-                let stored = memory::save_block(block)?;
                 let mut saved = self.state.write()?;
                 let state = saved
                     .chains
@@ -608,7 +678,18 @@ impl View<'_, Scope<'_>> {
                     .ok_or(Error::Corrupt("missing Rechain chain"))?;
                 state.local_bytes += size;
                 state.phash = ParentHash::from_option(Some(hash));
-                state.history.push_back(stored);
+                if let Some(history) = &self.runtime.stable {
+                    history.append(
+                        self.state.access(),
+                        id,
+                        block_id,
+                        &header,
+                        &block.payload,
+                        block.opening,
+                    )?;
+                } else {
+                    state.history.push_back(memory::save_block(header, block));
+                }
                 Some(hash)
             } else {
                 None
