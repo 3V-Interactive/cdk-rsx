@@ -10,14 +10,19 @@ import sdk_contracts as sdk
 class Contracts(unittest.TestCase):
     def test_exact_families_inputs_and_scope(self):
         spec = sdk.audit_source()
-        self.assertEqual(len(spec['contracts']), 8)
+        self.assertEqual(len(spec['contracts']), 9)
         self.assertEqual(sum(len(prod['tests']) for contract in spec['contracts'].values()
-                             for prod in contract['producers']), 17)
+                             for prod in contract['producers']), 22)
         self.assertNotIn('cdk-rsx-cli', spec['packages'])
         self.assertNotIn('cdk-rsx-takt-generator', spec['packages'])
         self.assertEqual(spec['target'], 'x86_64-unknown-linux-gnu')
         inputs = sdk.inputs()
         self.assertIn(sdk.CALLER, inputs)
+        self.assertIn(sdk.COLLECTIONS_CALLER, inputs)
+        self.assertIn(sdk.package_dir('cdk-rsx-collections') / 'tests/collections.rs', inputs)
+        for family, (_, path, _) in sdk.CALLERS.items():
+            self.assertEqual(spec['contracts'][family]['consumer']['file'], path.name)
+            self.assertIn('contracts/' + path.name, (sdk.MANIFEST.parent / 'inputs.txt').read_text().splitlines())
         self.assertIn(sdk.package_dir('cdk-rsx-takt') / 'tests/support/mod.rs', inputs)
         for family in sdk.FAMILIES:
             contract = spec['contracts'][family]
@@ -32,9 +37,10 @@ class Contracts(unittest.TestCase):
             with patch.object(sdk, 'MANIFEST', manifest), self.assertRaisesRegex(ValueError, 'Unreviewed'):
                 sdk.read_manifest()
         sha = sdk.sha
-        with patch.object(sdk, 'sha', lambda p: 'changed' if p == sdk.CALLER else sha(p)):
-            with self.assertRaisesRegex(ValueError, 'fixture drift'):
-                sdk.audit_source()
+        for fixture in (sdk.CALLER, sdk.COLLECTIONS_CALLER):
+            with self.subTest(fixture=fixture), patch.object(sdk, 'sha', lambda p: 'changed' if p == fixture else sha(p)):
+                with self.assertRaisesRegex(ValueError, 'fixture drift'):
+                    sdk.audit_source()
 
     def test_wrong_compiler_or_target_stops_before_cargo_test(self):
         with patch.object(sdk.subprocess, 'check_output', return_value='host: wasm32-unknown-unknown\n'):
@@ -117,6 +123,16 @@ class Contracts(unittest.TestCase):
             run.side_effect = None
             sdk.run(['call-adapter'], root / 'accepted')
             caller.assert_called_once()
+            self.assertEqual(caller.call_args.args[-1], 'call-adapter')
+            caller.reset_mock()
+            _, result = sdk.run(['collections'], root / 'collections')
+            caller.assert_called_once()
+            self.assertEqual(caller.call_args.args[-1], 'collections')
+            self.assertEqual(result['contracts']['collections']['consumer']['file'], sdk.COLLECTIONS_CALLER.name)
+            self.assertEqual(result['contracts']['call-adapter']['status'], 'not-selected')
+            caller.side_effect = ValueError('bad consumer')
+            with self.assertRaisesRegex(ValueError, 'bad consumer'):
+                sdk.run(['collections'], root / 'bad')
             with self.assertRaises(FileExistsError):
                 sdk.run(['call-adapter'], root / 'accepted')
 

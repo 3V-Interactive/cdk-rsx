@@ -40,6 +40,7 @@ saved request and the native proof fixture. Interpret the results by scope.
 | Can the SDK publish a blind retry? | [Takt source harnesses](workstreams/takt-retry.md) and [generated policy model](../../cdk-rsx/crates/cdk-rsx-takt-generator/README.md) | One task with saved bytes and a selected policy. Rust predicates remain obligations. |
 | What survives a trap or an upgrade? | [IC rules and three-canister model](workstreams/ic-protocol.md) | Pinned spec correspondence with bounded operations, permits and symbolic funding. |
 | Does the implementation produce the same observations? | [PocketIC replay](workstreams/delivery-replay.md) | Committed checkpoints, including a real counterexample to permanent deduplication. |
+| Can an expired retry safely outlive its receipt? | [Transaction expiry](workstreams/transaction-expiry.md) | One immutable transaction in a finite FIFO model, plus a separate 300-slot installed test. The original effect can remain unknown. |
 | Can a guarantee cross a package boundary? | [SDK contract inventory and caller](workstreams/sdk-contracts.md) | Exact producer and caller checks for their stated domains. No automatic native-to-Wasm import. |
 | Can an order ship without a confirmed payment? | [Initialization and preservation](workstreams/delivery-induction.md) | Arbitrary trace lengths for the specified finite order model. No claim about arbitrary apps or peer code. |
 
@@ -88,7 +89,7 @@ trigger a second business operation before the first outcome is resolved.
 ## Implementation checklist
 
 Checked items cover the named workflow subset, evidence domain and fixtures.
-The open item tracks the remaining SDK implementation proofs.
+Open items track SDK implementation proofs and application-specific obligations.
 
 ### 1. Model ICP execution centrally
 
@@ -206,6 +207,30 @@ The open item tracks the remaining SDK implementation proofs.
   wakeup and peer responsiveness requirements separately for progress.
 
 
+### 9. Verify a reducer through its private memory
+
+- [x] Check [native Rechain ordering and Nyxus point updates](workstreams/sdk-contracts.md)
+  in selected SDK scenarios and a separate consumer. Keep the bounded tests
+  distinct from reusable implementation theorems.
+- [ ] Give each owner a logical view of the state needed for its invariant.
+  Identify every writer, including initialization, maintenance, timers and
+  upgrade conversion. Prove that actions on one key leave other keys and
+  unrelated modules unchanged. Expose facts through the owner without
+  publishing its memory key or raw data.
+- [ ] Require a read-only preparation view and check all callbacks before
+  admission. Reject a writable specialization that mutates on a business
+  refusal. Cover the full-history and record-transform refusal paths too.
+- [ ] Check that commit implements exactly the validated plan and the
+  recorded action. A one-unit change to a wallet write must fail even when
+  the pure quote function is unchanged. Check trap rollback separately.
+- [ ] Prove the concrete map and set operations used by those adapters.
+  Cover replacement, removal, membership, length, order, preservation of
+  other keys and mutation through guards. Bind the allocator, key ordering,
+  engine and target. Require separate proofs for Nyxus and Hylix.
+- [ ] Generate application obligations for authorization, replay, conservation,
+  vote eligibility and settlement from the actual entry points. Bind the model
+  to installed writes and real peer evidence before qualifying a composed claim.
+
 ## What remains the app's responsibility
 
 No blanket guarantee follows from choosing `Reconcile` or `Idempotent`.
@@ -215,8 +240,11 @@ while the receipt is retained. A fresh execution with the same sender and
 nonce after eviction creates a second effect. A transport retry of the
 original frame has a different identity and deduplication rule.
 
-To rely on idempotency, bound receipt retention through the last possible
-delivery or prove durable duplicate suppression. To resolve an uncertain
+One way to bound storage is the [expiry pilot](workstreams/transaction-expiry.md).
+Keep a single deadline in the saved transaction, retain the receipt until
+the receiver stops accepting the transaction and reject late copies at the
+point of effect. Refuse an admission that would evict a live receipt.
+Expiry alone cannot establish that the earlier action never committed. To resolve an uncertain
 operation, tie the evidence to the exact key and the actual peer effect.
 An operator assertion, a successful transport acknowledgement or a declared
 Rust safety mode cannot discharge those obligations on its own.

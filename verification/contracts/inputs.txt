@@ -24,6 +24,7 @@ tools/ic_protocol.toml
 tools/ic_protocol.py
 contracts/sdk.json
 contracts/paused_consumer.rs
+contracts/collections_consumer.rs
 tools/sdk_contracts.py
 proofs/takt-retry/cases.rs
 proofs/takt-retry/context.rs

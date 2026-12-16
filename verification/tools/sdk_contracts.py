@@ -15,8 +15,13 @@ ROOT = Path(__file__).resolve().parents[2]
 SDK = ROOT / 'cdk-rsx'
 MANIFEST = Path(__file__).resolve().parents[1] / 'contracts/sdk.json'
 CALLER = MANIFEST.with_name('paused_consumer.rs')
-MANIFEST_SHA256 = '8104dd0b527a9562377df361ac1e5323d910c11ad3002f19ef3ec0b2048b03d7'
-FAMILIES = ('call-adapter', 'executor', 'store', 'reactor', 'takt', 'wire', 'rechain', 'memory-engines')
+COLLECTIONS_CALLER = MANIFEST.with_name('collections_consumer.rs')
+CALLERS = {
+    'call-adapter': ('paused-consumer', CALLER, ('cdk-rsx',)),
+    'collections': ('collections-consumer', COLLECTIONS_CALLER, ('cdk-rsx', 'cdk-rsx-collections')),
+}
+MANIFEST_SHA256 = '7d837217070169f59736c972e9a820169c5155e553a5fc48a04633b771d7ced4'
+FAMILIES = ('call-adapter', 'executor', 'store', 'reactor', 'takt', 'wire', 'rechain', 'collections', 'memory-engines')
 SPECIAL = {'ic-certification': 'vendor/ic-certification',
            'cdk-rsx-crypto-hash': 'crates/crypto/hash',
            'cdk-rsx-crypto-blake3': 'crates/crypto/vendor/blake3',
@@ -99,7 +104,7 @@ def locked_packages(spec):
 
 def fixture_files(spec):
     paths = [SDK / '.cargo/config.toml', SDK / 'rust-toolchain.toml',
-             ROOT / 'tools/env.sh', SDK / 'tools/env.sh', CALLER]
+             ROOT / 'tools/env.sh', SDK / 'tools/env.sh', CALLER, COLLECTIONS_CALLER]
     for contract in spec['contracts'].values():
         for producer in contract['producers']:
             if producer['target'] != 'lib':
@@ -244,30 +249,33 @@ def run_cases(producer, manifest, target, env, output):
     print(f"{name}: {len(producer['tests'])} checked", flush=True)
 
 
-def check_caller(spec, env, stage, output):
+def check_caller(spec, env, stage, output, family):
     # Compile a real dependent crate. Seed resolution with the producer lock,
     # then reject any dependency outside its pinned name/version/checksum set.
-    project = stage / 'consumer'
+    name, fixture, dependencies = CALLERS[family]
+    project = stage / name
     project.mkdir()
-    caller = spec['contracts']['call-adapter']['consumer']
+    caller = spec['contracts'][family]['consumer']
+    require(caller['file'] == fixture.name, 'Unexpected consumer source')
     source = project / 'lib.rs'
-    shutil.copyfile(CALLER, source)
+    shutil.copyfile(fixture, source)
     manifest = project / 'Cargo.toml'
-    manifest.write_text('[workspace]\n[package]\nname="paused-consumer"\nversion="0.0.0"\nedition="2024"\n'
-                        '[lib]\npath="lib.rs"\n[profile.test]\ndebug=0\nincremental=false\n'
-                        '[dependencies.cdk-rsx]\npath=' + json.dumps(str(package_dir('cdk-rsx'))) + '\n')
+    paths = ''.join(f'[dependencies.{dep}]\npath={json.dumps(str(package_dir(dep)))}\n'
+                    for dep in dependencies)
+    manifest.write_text(f'[workspace]\n[package]\nname="{name}"\nversion="0.0.0"\nedition="2024"\n'
+                        '[lib]\npath="lib.rs"\n[profile.test]\ndebug=0\nincremental=false\n' + paths)
     lock = project / 'Cargo.lock'
     shutil.copyfile(SDK / 'Cargo.lock', lock)
     invoke(['cargo', 'metadata', '--offline', '--format-version', '1', '--manifest-path', str(manifest)],
-           env, output / 'caller-resolution.log')
+           env, output / (name + '-resolution.log'))
     identity = lambda p: (p['name'], p['version'], p.get('source'), p.get('checksum'))
     allowed = {identity(p) for p in locked_packages(spec)}
     for pkg in tomllib.loads(lock.read_text())['package']:
-        require(pkg['name'] == 'paused-consumer' or identity(pkg) in allowed,
+        require(identity(pkg) == (name, '0.0.0', None, None) or identity(pkg) in allowed,
                 'Caller dependencies differ from producer lock: ' + pkg['name'])
-    run_cases(dict(package='paused-consumer', target='lib', tests=[caller['test']]),
+    run_cases(dict(package=name, target='lib', tests=[caller['test']]),
               manifest, spec['target'], env, output)
-    require(sha(source) == sha(CALLER), 'Caller changed during execution')
+    require(sha(source) == sha(fixture), 'Caller changed during execution')
 
 
 def run(selected, output):
@@ -290,8 +298,8 @@ def run(selected, output):
                 run_cases(producer, SDK / 'Cargo.toml', spec['target'], env, output)
             results[family] = dict(status='scenarios-checked', version=contract['version'],
                                    tested=contract['producers'], consumer='no-general-import')
-            if family == 'call-adapter':
-                check_caller(spec, env, stage, output)
+            if family in CALLERS:
+                check_caller(spec, env, stage, output, family)
                 results[family]['consumer'] = contract['consumer']
     require(spec == audit_source(), 'SDK inputs changed during execution')
     check_toolchain(spec)

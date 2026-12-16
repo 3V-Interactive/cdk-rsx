@@ -236,28 +236,37 @@
           "target": "lib",
           "tests": [
             "tests::replay_returns_original_even_after_admission_expiry",
-            "tests::replay_capacity_rejection_and_expired_prefix_pruning_survive_reopen"
+            "tests::replay_capacity_rejection_and_expired_prefix_pruning_survive_reopen",
+            "tests::all_reducers_prepare_before_any_commit_and_listener",
+            "tests::rejecting_second_reducer_leaves_everything_unchanged",
+            "tests::storage_full_rejects_before_business_commit"
           ]
         }
       ],
       "preconditions": [
-        "ReplayBusiness fixture on the same recorded chain with a retained operation identity. The capacity case uses its own bounded replay table."
+        "ReplayBusiness fixture on the same recorded chain with a retained operation identity. The capacity case uses its own bounded replay table.",
+        "Two cell reducers and one recorded action, or one reducer on a chain with one record of capacity."
       ],
       "guarantees": [
-        "A replay after admission expiry reports the original record without a second effect. The capacity and pruning case observes the retained state on reopen."
+        "A replay after admission expiry reports the original record without a second effect. The capacity and pruning case observes the retained state on reopen.",
+        "Both prepares precede both commits and the listener. Second-reducer rejection leaves both values and next index unchanged. StorageFull preserves the first committed value and index."
       ],
       "trust": [
         "Fixture envelope and reducer",
-        "Native retained store"
+        "Native retained store",
+        "The prepare methods perform no business writes."
       ],
       "bounds": [
         "Receipt times 10 and 21 for the duplicate",
-        "One bounded pruning fixture"
+        "One bounded pruning fixture",
+        "Two native cell reducers, one listener and at most two dispatches per ordering or capacity case"
       ],
       "exclusions": [
         "Evicted receipts",
         "Arbitrary retention windows",
-        "Certification or archive delivery"
+        "Certification or archive delivery",
+        "Side effects in arbitrary prepare or listener implementations",
+        "IC rollback on a commit or listener trap"
       ]
     },
     "memory-engines": {
@@ -308,6 +317,49 @@
         "General pointer or ownership safety",
         "Evicted dirty buffers"
       ]
+    },
+    "collections": {
+      "version": 1,
+      "evidence": "native-scenarios",
+      "producers": [
+        {
+          "package": "cdk-rsx-collections",
+          "target": "collections",
+          "tests": [
+            "nested_growth_split_serde_and_drop_keep_every_owned_buffer_in_nyxus",
+            "pinned_inline_principal_is_admitted_without_an_opaque_heap_exception"
+          ]
+        }
+      ],
+      "preconditions": [
+        "Nyxus with the pinned native allocator, standard Ord and the fixed keys and values in each fixture."
+      ],
+      "guarantees": [
+        "The producer exercises split and append, then compares a serialization round trip with the post-append state. A separate case reads back 30 principal keys.",
+        "The separate consumer checks point update results, sizes and preservation of other keys and the other collection against an independent array."
+      ],
+      "trust": [
+        "Pinned native BTreeMap and BTreeSet implementation, Nyxus allocator, principal comparison and successful allocation"
+      ],
+      "bounds": [
+        "512 producer entries and one principal per length from 0 to 29 bytes in a separate case",
+        "Four variable one-byte principals among 32, zero or 28 fixed neighbors. One operation per freshly built state."
+      ],
+      "exclusions": [
+        "Arbitrary tree shapes and histories",
+        "Custom comparison or destructors, mutable aliases and allocation failure",
+        "Hylix, Minima, upgrades and Wasm"
+      ],
+      "consumer": {
+        "file": "collections_consumer.rs",
+        "test": "point_updates_preserve_other_keys_and_the_other_collection",
+        "clause": "Nyxus point insert, replacement and removal with unrelated keys unchanged.",
+        "preconditions": [
+          "The private owner has one Map<Principal, u64> and one Set<Principal>",
+          "Fresh descending construction per case with no interleaving"
+        ],
+        "domain": "8,192 map steps over absent, zero, one and u64::MAX and 256 set steps over absent and present. The other collection has only fixed neighbors."
+      }
     }
   },
   "packages": {
@@ -477,7 +529,7 @@
       "manifestSha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
     }
   },
-  "sdkSha256": "c1ba42ab3d6403b2caeb76e8dacc3057de16f981357600f51eea8bc49185d717",
+  "sdkSha256": "3a0129aa764ea7c78937308183648cb35586f4daea66a2c56e5d89616d665629",
   "reviewedUpstream": {
     "ic-certification": {
       "version": "3.2.0",

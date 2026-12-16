@@ -17,7 +17,7 @@ canister. Use a fresh output directory.
 
 ```sh
 python3 -B tools/sdk_contracts.py installed \
-  --manifest-path "$app/Cargo.toml" --contract takt --contract reactor --contract store \
+  --manifest-path "$app/Cargo.toml" --contract collections --contract rechain --contract store \
   --output "$app/target/contracts-check"
 ```
 
@@ -68,7 +68,8 @@ matching producer sources even when dependency behavior remains unproved.
 | Reactor | Lost acknowledgement, shorter retransmission and saved reply bytes | Retained identities on one stream |
 | Takt | Logical timeout, physical exit, retry identity and uncertainty after rejection | Idempotent fixture with at most two observed attempts |
 | Wire | Budget and trailing-byte rejection | Three exact vectors |
-| Rechain | Duplicate receipt after admission expiry, capacity and pruning on reopen | Finite replay table |
+| Rechain | Preparation before commits, rejection, full history, receipt expiry and pruning on reopen | Two cell reducers or one bounded replay table |
+| Collections | Nyxus Map and Set, serialization after split and append, principal keys | Native standard library and pinned allocator |
 | Memory engines | Nyxus growth, Hylix error and panic behavior, Minima ownership and reuse | Selected sizes and native providers |
 
 The [paused consumer](../../contracts/paused_consumer.rs) is a real separate
@@ -82,7 +83,31 @@ callback added. It receives no claim about the cleanup origin cases. A
 different method, target, caller environment or outstanding callback count
 needs its own evidence.
 
-The remaining scenarios have no general consumer import. An app needing
+The [collections consumer](../../contracts/collections_consumer.rs) builds a
+private owner with a Nyxus `Map<Principal, u64>` and `Set<Principal>`.
+The test can see the public point operations and sizes. An independent array
+predicts each return value and the entire observable poststate. It checks all
+32 keys after every operation, including the other collection. Two controls
+alter a balance or move a membership without changing the sizes.
+
+Four principal keys vary. For each of two layouts, a fresh descending build
+with zero or 28 fixed neighbors, the test enumerates every map of four keys
+with values absent, zero, one or `u64::MAX`. Each key receives every value or
+a removal. A separate set check enumerates every membership combination and
+both operations on each key. The 8,192 map steps and 256 set steps cover this
+domain only. The other collection has just the fixed neighbors. The test
+trusts the native standard library and successful allocation. Tree shape
+after arbitrary edits, custom ordering, other engines and Wasm remain open.
+
+Rechain's [native tests](../../../cdk-rsx/crates/cdk-rsx-rechain/src/tests.rs)
+exercise two prepares followed by two commits and the listener. They also
+check rejection by the second reducer and rejection at the recording limit.
+Both rely on well-behaved prepare methods. The generic `Access` view prevents
+direct writes via that memory binding. A concrete `Scope` view can write.
+The caller still has to show that preparation is read-only, that commit
+installs the validated plan and that other writers preserve its invariant.
+
+No scenario enables a general consumer import. An app needing
 stronger claims must provide a source-linked producer with adequate coverage
 and discharge every caller precondition under the same model and target.
 See the [downstream handoff rules](../foundation.md#what-a-downstream-proof-may-consume).
@@ -105,9 +130,9 @@ python3 -B verification/tools/sdk_contracts.py check \
   --output verification/tmp/sdk-contracts-check
 ```
 
-Select `--contract call-adapter` for the producer and consumer alone. Selection
+Select `--contract collections` for just its producer and consumer. Selection
 is repeatable. Other families get the status `not-selected`. A complete run
-requires 17 named SDK tests across ten packages and the separate caller.
+requires 22 named SDK tests across eleven packages and two separate callers.
 The runner accepts only exact passing test names and counts. A changed source
 or tool, zero tests, ignored cases, build failure or failed caller prevents a
 success summary. Local logs and summaries are disposable evidence.
@@ -117,7 +142,7 @@ success summary. Local logs and summaries are disposable evidence.
 The manifest binds the native host triple and both Rust and Cargo commits.
 `sdkSha256` covers the selected locked dependency closure, the relevant SDK
 workspace and test configuration, environment scripts, crate manifests and
-implementations, selected external test fixtures, and the caller source.
+implementations, selected external test fixtures, and both caller sources.
 The CLI and Takt generator have independent identities. Their sources are
 outside these runtime contracts. The checker verifies the reviewed manifest
 digest and rechecks the producer inputs after execution.
@@ -126,5 +151,6 @@ When changing a contract, review its cases and the [excluded claims](../../contr
 alongside the implementation. Recompute the package pins and `sdkSha256`
 using `identities`, review the diff, update the checker's manifest digest and
 rerun every selected producer and consumer. Distribute `contracts/sdk.json`,
-`contracts/paused_consumer.rs` and `tools/sdk_contracts.py` from the same
+`contracts/paused_consumer.rs`, `contracts/collections_consumer.rs` and
+`tools/sdk_contracts.py` from the same
 revision. Only the matching repository checkout supports producer execution.
