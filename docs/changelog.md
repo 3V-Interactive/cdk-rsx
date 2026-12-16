@@ -1,6 +1,23 @@
 # CDK RSX changelog
 
-## Unreleased
+## 0.1.5 (unreleased)
+
+- [Rechain](../cdk-rsx/crates/cdk-rsx-rechain/README.md#direct-stable-recording)
+  can record blocks directly in stable memory for a fresh owner.
+  Existing owners should keep their storage mode. Reader now resumes at
+  the first missing block even when a later archive route is already known.
+- For [Hylix ranges](../cdk-rsx/crates/cdk-rsx-collections/docs/guide.md#hylix)
+  borrow non-`Copy` bounds with `map.range(&low..&high)` and retain the
+  owners. Recursive Hylix records can derive their codecs and retirement.
+- Regenerate Wire clients to pick up corrected fixed and evolving type
+  metadata, recursive types, exact byte lengths and plain floating-point
+  values. Pair byte metadata with a [Serde byte adapter](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#client-numbers-and-byte-buffers).
+- Build verification tracks inherited workspace manifests. The CLI can
+  open docs for selected optional dependencies. Builders reject artifact
+  names that would break generated client imports.
+- The Nyxus graph compiles on wasm32. The SDK's BLAKE3 package 1.8.8
+  fixes subtree reset and the maximum length split while retaining the
+  upstream 1.8.7 algorithm.
 
 - Updated IC Wire to `0.34.10`. The [default frame limits](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
   rise from 400 KiB to 2 MiB per direction. The traversal budgets allow

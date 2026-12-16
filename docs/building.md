@@ -384,7 +384,7 @@ bash tests/tools/pq-consumer/check.sh "$stage"
 ```
 
 Inspect `release-inputs.json` for the selected versions and archive hashes.
-The signature crates use hash 0.1.1. The consumer pins platform 0.1.4
+The signature crates use hash 0.1.2. The consumer pins platform 0.1.5
 for scratch. Rehearse the [release qualification](release-keep.md)
 with the exact staged archives. A local stage cannot replace a
 published archive with different bytes. The standalone leanVM experiment

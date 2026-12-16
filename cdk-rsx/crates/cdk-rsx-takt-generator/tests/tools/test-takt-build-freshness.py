@@ -75,7 +75,7 @@ def main():
                     '[build-dependencies]\ncdk-rsx-takt-generator={path=' +
                     json.dumps(str(GENERATOR)) + '}\nblake3={package="cdk-rsx-crypto-blake3",path=' +
                     json.dumps(str(ROOT / "cdk-rsx/crates/crypto/vendor/blake3")) +
-                    ',version="=1.8.7",default-features=false,features=["pure","zeroize","wasm32_simd"]}\n')
+                    ',version="=1.8.8",default-features=false,features=["pure","zeroize","wasm32_simd"]}\n')
         consumer = "fn main() {\n" + "".join(
             f'println!("{name}:{{}}", include_str!(concat!(env!("OUT_DIR"), "/{name}.rs"))'
             '.lines().find(|line| line.starts_with("pub const DEFINITION_VERSION:")).unwrap());\n'
