@@ -55,6 +55,21 @@ python3 tools/check-docs.py
 python3 tools/research-index.py --check
 ```
 
+The root harness runs the generated startup witness with
+`--task native:startup-admission`. Use `--suite proof-audit` for source checks
+and `--suite verification` for the tooling tests. On a clean checkout with
+the provisioned Kani installation, run `python3 -B tools/test.py run --suite proof`.
+Select one pair of positive and negative checks with `--task` and its name.
+
+| Task | Checked boundary |
+| --- | --- |
+| `proof:kani-smoke` | Allocator geometry, page-pool equality, platform wrappers and interleaved Wasm growth under explicit primitive semantics |
+| `proof:migration-reuse` | [Hylix leaf release and reuse by a fixture mapper](docs/workstreams/migration-release.md) |
+| `proof:store-finalization` | [Two boxed record types and supplied storage](docs/workstreams/store-mixed-finalization.md) |
+| `proof:rechain-reader` | [One saved redirect and an acknowledged prefix of up to two actions](docs/workstreams/rechain-reader.md) |
+| `proof:takt-keep` | [Queued replies in two namespaces at the Reactor and Takt KEEP gate](docs/workstreams/takt-keep.md) |
+| `proof:platform-scratch` | [Four-byte scratch loans, disjoint ranges and restoration](docs/workstreams/platform-scratch.md) |
+
 Actual proof commands and admitted actions belong to each component's scope
 note. Freeze clean source before qualification, independently review original
 artifacts, then remove generated output. See the [execution workflow](docs/parallel.md)

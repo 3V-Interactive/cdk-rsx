@@ -39,16 +39,16 @@ registry's default set, also available as `--suite pr`.
 | `static` | Layout, documentation, research indexes and SDK/runtime boundaries |
 | `tooling` | Python checks for builders, reports, environments and orchestration |
 | `host` | Node clients, codecs and benchmark oracles; no IC server |
-| `native` | SDK members and cross-crate fixture packages |
+| `native` | SDK members, cross-crate fixture packages and the generated startup admission witness |
 | `doctest` | Crate documentation tests when native tests were not already selected |
 | `benchmark-native` | Native tests in the registered benchmark workspaces |
 | `authoring` | Positive/negative client compilation, source-policy and freshness checks |
 | `verification` | Verification-tool unit tests, including clean-source admission controls |
-| `proof-audit` | Source/premise admission for 72 proof areas; no solver execution |
-| `integration` | Fresh example lifecycle and RRT correctness checks on local PocketIC |
-| `fuzz` | All 31 deterministic smoke targets, with seed 42 and 64 generated cases each |
+| `proof-audit` | Premise admission for every authored proof area and component source checks where available |
+| `integration` | Example lifecycles, original-client Wire reply budgets and RRT correctness on local PocketIC |
+| `fuzz` | Campaign runner tests and all registered smoke targets, with named regressions and 64 generated cases each at seed 42 |
 | `benchmark` | Affected Heavy16, crypto, compression and collection cost comparisons |
-| `proof` | Optional Kani geometry/equality smoke, with its existing tool and clean-source requirements |
+| `proof` | Optional [Kani checks](../verification/README.md#checks-and-history) with positive harnesses and designated negative controls |
 | `benchmark-full` | 13 optional suites awaiting a common comparison adapter; selecting one reports blocked |
 
 All suites above except `proof` and `benchmark-full` belong to the default set.

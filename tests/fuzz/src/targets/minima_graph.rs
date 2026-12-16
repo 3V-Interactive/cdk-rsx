@@ -81,6 +81,7 @@ fn pages<G: GraphRead>(
         // Stale workspace bytes must never appear in a result.
         w.bytes_mut().fill(0xa5);
         let page = graph.neighbors_into(arena, v, d, rel, anchor, &mut output, w).unwrap();
+        assert!(got.len() + page.written <= want.len(), "page repeated or overran row");
         got.extend_from_slice(&output[..page.written]);
         if !page.has_more {
             break;
@@ -92,7 +93,8 @@ fn pages<G: GraphRead>(
 }
 fn check_all<G: GraphRead>(graph: &G, arena: &Arena<VecMemory>, out: &Rows, inc: &Rows, w: &mut Workspace<'_>) {
     assert_eq!(graph.edge_count(), out.len() as u64);
-    for v in 0..graph.vertex_count().min(64) {
+    // Include rows above the initial domain, even after their last edge was removed.
+    for v in 0..graph.vertex_count() {
         pages(graph, arena, out, v, Direction::Outgoing, None, None, 31, w);
         if graph.has_reverse() {
             pages(graph, arena, inc, v, Direction::Incoming, None, None, 31, w);
@@ -292,6 +294,7 @@ fn drive<G: Extra>(
                     if reverse {
                         graph.compact(arena, source, Direction::Incoming, d, w);
                     }
+                    check_all(&graph, arena, &out, &inc, w);
                 }
                 1 => {
                     let entries: Vec<(u64, GraphEdge)> = out

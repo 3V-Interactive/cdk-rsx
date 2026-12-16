@@ -9,7 +9,7 @@ workspaces = ["cdk-rsx/Cargo.toml", "tests/Cargo.toml", "tests/authoring/fixture
 workspaces = ["benches/rrt/Cargo.toml", "benches/ashroot-overhead/Cargo.toml", "benches/ashroot-scale/Cargo.toml", "benches/crypto/Cargo.toml", "benches/crypto/ml-log/Cargo.toml", "benches/compression/Cargo.toml", "benches/allocator-affinity/Cargo.toml", "benches/memory-scale/Cargo.toml", "benches/minima/Cargo.toml", "benches/minima-papers/Cargo.toml", "benches/minima-writes/Cargo.toml", "benches/minima-graph/Cargo.toml", "benches/nyxus-graph/Cargo.toml", "benches/protocols/tripwire-20/Cargo.toml", "benches/protocols/tripwire-methods/Cargo.toml", "benches/protocols/tripwire-nested-lists/Cargo.toml", "benches/protocols/tripwire-path/Cargo.toml", "benches/protocols/tripwire-storage/Cargo.toml"]
 
 [impact]
-workspaces = ["tests/fuzz/Cargo.toml"]
+workspaces = ["tests/fuzz/Cargo.toml", "verification/proofs/startup-admission/native/Cargo.toml"]
 
 [impact.exclusions]
 "benches/crypto/lean-vm/**" = "Opt-in proof workspace with a pinned external guest and native prover. Run its locked suite separately per benches/crypto/lean-vm/README.md to keep the large git dependency out of SDK and benchmark discovery."
@@ -152,6 +152,22 @@ commands = [
 ]
 
 [[task]]
+id = "integration:wire-evolution"
+suite = "integration"
+owner = "cdk-rsx-wire"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+packages = ["tests/canisters/quickstart/Cargo.toml"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/quickstart/Cargo.toml", "--features", "wire-evolution", "--name", "wire-evolution", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/quickstart/Cargo.toml", "--features", "wire-evolution-v2", "--name", "wire-evolution-v2", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/quickstart/Cargo.toml", "--features", "wire-evolution-breaking", "--name", "wire-evolution-breaking", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/wire-evolution.mjs", "{scratch}/artifacts/wire-evolution", "{scratch}/artifacts/wire-evolution-v2", "{scratch}/artifacts/wire-evolution-breaking", "{pocketic}", "{scratch}/results"]
+]
+
+[[task]]
 id = "integration:timer-recovery"
 suite = "integration"
 owner = "cdk-rsx-timers"
@@ -268,6 +284,25 @@ commands = [
   ["node", "tests/pocketic/rrt-chat/run.mjs", "--artifact={scratch}/artifacts/rrt-chat", "--past-deadline", "--pocket-ic={pocketic}", "--result={scratch}/results/chat-deadline-control.json"],
   ["node", "tests/pocketic/rrt-chat/run.mjs", "--artifact={scratch}/artifacts/chat-reply-v1", "--candidate={scratch}/artifacts/chat-reply-v2", "--past-deadline", "--pocket-ic={pocketic}", "--result={scratch}/results/chat-reply-deadline.json"]
 ]
+
+[[task]]
+id = "native:startup-admission"
+suite = "native"
+rust = true
+packages = ["verification/proofs/startup-admission/native/Cargo.toml"]
+inputs = ["verification/proofs/startup-admission/native/**", "cdk-rsx/crates/cdk-rsx-macros/src/root.rs"]
+commands = [
+  ["cargo", "build", "--locked", "--offline", "--manifest-path", "verification/proofs/startup-admission/native/Cargo.toml", "--bin", "startup-generate"],
+  ["{target}/{host}/debug/startup-generate", "{scratch}/generated"],
+  ["env", "STARTUP_GENERATED_ROOT={scratch}/generated/root.rs", "cargo", "build", "--locked", "--offline", "--manifest-path", "verification/proofs/startup-admission/native/Cargo.toml", "--bin", "startup-native"],
+  ["{target}/{host}/debug/startup-native"]
+]
+
+[[task]]
+id = "fuzz:runner"
+suite = "fuzz"
+inputs = ["tests/fuzz/**"]
+command = ["python3", "-B", "tests/fuzz/test_runner.py"]
 
 [[task]]
 id = "fuzz:smoke"

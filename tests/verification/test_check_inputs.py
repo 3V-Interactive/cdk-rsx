@@ -70,10 +70,29 @@ class InputDescriptions(unittest.TestCase):
             task = next(task for task in checks.descriptors() if task['suite'] == 'proof')
         self.assertEqual(task['id'], 'proof:kani-smoke')
         self.assertTrue(task['clean_checkout'])
-        self.assertEqual(len(task['commands']), 2)
+        self.assertEqual([cmd[2].split('/')[-1] for cmd in task['commands']],
+                         ['kani.py', 'kani.py', 'platform_providers.py', 'wasm_authority.py'])
+        self.assertIn('cdk-rsx/crates/cdk-rsx-platform/Cargo.toml', task['inputs'])
         self.assertTrue(all('setup' not in command for command in task['commands']))
         self.assertIn('verification/tmp/kani-launcher/bin/kani', task['paths'])
         self.assertFalse(task.get('rust', False))  # Do not activate the product compiler for Kani.
+
+    def test_new_proofs_use_component_inputs_and_strict_controls(self):
+        tasks = {task['id']: task for task in checks.descriptors()}
+        for component, actions in {
+            'rechain-reader': ['all'], 'takt-keep': ['all'], 'platform-scratch': ['all'],
+            'migration-reuse': ['release', 'release-negative', 'mapper', 'mapper-negative'],
+            'store-finalization': ['mixed', 'mixed-negative'],
+        }.items():
+            with self.subTest(component=component):
+                task = tasks['proof:' + component]
+                self.assertEqual(task['inputs'], tasks['proof-audit:' + component]['inputs'])
+                self.assertEqual(task['paths'], tasks['proof:kani-smoke']['paths'])
+                self.assertTrue(task['clean_checkout'])
+                self.assertFalse(task.get('rust', False))
+                self.assertEqual([cmd[-1] for cmd in task['commands']], actions)
+                self.assertIn('verification/tools/' + component.replace('-', '_') + '.py',
+                              task['inputs'])
 
     def test_all_task_descriptions_use_the_existing_task_model(self):
         import importlib.util

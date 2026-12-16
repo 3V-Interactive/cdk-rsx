@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Complete selected Store finalization with explicit homogeneous and Storage seams."""
+"""Complete selected Store finalization with explicit carrier and Storage seams."""
 from pathlib import Path
 import json
 import hashlib
@@ -31,11 +31,19 @@ SUITES={
     'reuse':'actual_cache_take_precedes_reuse_and_complete_finish',
     'order-negative':'negative_native_pending_retirement_follows_flush',
     'flush-negative':'negative_complete_finalization_omits_dirty_write',
+    'mixed':'actual_mixed_context_flushes_each_snapshot',
+    'mixed-negative':'negative_mixed_context_omits_second_write',
 }
 NEGATIVES={
     'order-negative':'NEGATIVE_CONTROL_STORE_FINALIZATION_LATE_RETIREMENT',
     'flush-negative':'NEGATIVE_CONTROL_STORE_FINALIZATION_OMITTED_FLUSH',
+    'mixed-negative':'NEGATIVE_CONTROL_STORE_FINALIZATION_SECOND_UNCHANGED',
 }
+MIXED=('native64; selected retained-directory Context/Active/execute_write/finish with closed '
+       'Carrier enum retaining two separate boxed Row and Stamp buffers, two dirty slots '
+       'and one stable neighbor. Reversible exclusive Storage threading, empty pending list, supplied '
+       'valid decoded values/keys. Global/std/Any/compiler/TLS models remain explicit lower laws. '
+       'No erased-vtable refinement, public guard/admission, actual provider entry, Arena/Nyxus or Wasm/IC theorem.')
 SCOPE=('native64; complete selected retained-directory Context/Active/execute_write/finalizer, '
        'source-exact FrameRecords finish and Buffered flush bodies under reversible single Row carrier '
        'Box<dyn BufferedValue> to Box<Buffered<Row>> specialization; thin/dynamic carrier refinement, '
@@ -55,6 +63,22 @@ def once(source,old,new):
     require(source.count(old)==1,'source anchor changed: '+old)
     return source.replace(old,new)
 
+def publication(tail, kind, mixed):
+    """Specialize only the type and, for the pair, the owning variant."""
+    require(kind in ('Row','Stamp'),'unknown carrier')
+    edits=[('Buffered::<T>',f'Buffered::<{kind}>'),('Buffered<T>',f'Buffered<{kind}>'),
+           ('TypeId::of::<T>()',f'TypeId::of::<{kind}>()')]
+    if mixed:
+        edits.append(('                value,',f'                value: Carrier::{kind}(value),'))
+    typed=tail
+    for old,new in edits:
+        typed=once(typed,old,new)
+    recovered=typed
+    for old,new in reversed(edits):
+        recovered=once(recovered,new,old)
+    require(recovered==tail,'publication specialization not reversible')
+    return f'fn publish_{kind.lower()}(&self,block:Block,value:{kind})->Result<&Buffered<{kind}>> {{\n'+typed+'}'
+
 def context(suite='pending'):
     require(suite in SUITES,'unknown suite')
     source,fragments=lower.context()
@@ -63,25 +87,23 @@ def context(suite='pending'):
         'fn failure(', '#[derive(Default)]\npub(crate) struct FrameRecords', 'struct FrameEntry {',
         'trait BufferedValue {','struct Buffered<T:','impl<T: HylixValue> BufferedValue for Buffered<T>')]
     raw_entry=definitions[2]
-    definitions[2]=once(raw_entry,'value: Box<dyn BufferedValue>','value: Box<Buffered<Row>>')
-    require(definitions[2].replace('value: Box<Buffered<Row>>','value: Box<dyn BufferedValue>')==raw_entry,'carrier erasure changed')
+    mixed=suite in ('mixed','mixed-negative')
+    carrier='value: Carrier' if mixed else 'value: Box<Buffered<Row>>'
+    definitions[2]=once(raw_entry,'value: Box<dyn BufferedValue>',carrier)
+    require(once(definitions[2],carrier,'value: Box<dyn BufferedValue>')==raw_entry,'carrier erasure changed')
     methods=complete_item(original,'impl FrameRecords {')
     finish=complete_item(methods,'pub(crate) fn finish(')
     get=complete_item(methods,'fn get<T: HylixValue>')
     anchor='        let value = with_storage_read(|storage| load(storage, block)).map_err(failure)?;\n'
     require(get.count(anchor)==1,'decoded publication source changed')
     tail=get[get.index(anchor)+len(anchor):get.rfind('}')]
-    typed=tail.replace('Buffered::<T>','Buffered::<Row>').replace('Buffered<T>','Buffered<Row>').replace('TypeId::of::<T>()','TypeId::of::<Row>()')
-    recovered=typed.replace('Buffered::<Row>','Buffered::<T>').replace('Buffered<Row>','Buffered<T>').replace('TypeId::of::<Row>()','TypeId::of::<T>()')
-    require(recovered==tail,'publication specialization not reversible')
     take=complete_item(methods,'fn take<T: HylixValue>')
     take_row=once(take,'fn take<T: HylixValue>','fn take_row')
     for old,new in [('Option<T>','Option<Row>'),('TypeId::of::<T>()','TypeId::of::<Row>()'),('downcast::<Buffered<T>>()','downcast::<Buffered<Row>>()')]:take_row=once(take_row,old,new)
     restored=take_row.replace('fn take_row','fn take<T: HylixValue>').replace('Option<Row>','Option<T>').replace('TypeId::of::<Row>()','TypeId::of::<T>()').replace('downcast::<Buffered<Row>>()','downcast::<Buffered<T>>()')
     require(restored==take,'take carrier specialization not reversible')
-    publication='fn publish_row(&self,block:Block,value:Row)->Result<&Buffered<Row>> {\n'+typed+'}'
     module='mod hylix { use super::*; use cdk_rsx_engine_hylix::{Block,Codec,HylixValue,Storage,with_storage,with_storage_read}; use std::any::{Any,TypeId};\n'
-    module+='include!('+json.dumps(str(PROOFS/'kani/value.rs'))+');\ninclude!('+json.dumps(str(PROOFS/'kani/native_owner.rs'))+');\n'+'\n'.join(definitions)
+    module+='include!('+json.dumps(str(PROOFS/'kani/value.rs'))+');\ninclude!('+json.dumps(str(PROOFS/'kani/native_owner.rs'))+');\n'
     finish_in=once(finish,'fn finish(&self)','fn finish_in(&self,storage:&mut dyn Storage)')
     finish_in=once(finish_in,'entry.value.flush(entry.block)?','entry.value.flush_in(entry.block,storage)?')
     recovered=finish_in.replace('fn finish_in(&self,storage:&mut dyn Storage)','fn finish(&self)').replace('entry.value.flush_in(entry.block,storage)?','entry.value.flush(entry.block)?')
@@ -90,10 +112,17 @@ def context(suite='pending'):
     flush_in=once(flush,'fn flush(&self, block: Block)','fn flush_in(&self, block: Block, storage:&mut dyn Storage)')
     flush_in=once(flush_in,'with_storage(|storage| storage.write(block, 0, bytes))','storage.write(block, 0, bytes)')
     require(flush_in.replace('fn flush_in(&self, block: Block, storage:&mut dyn Storage)','fn flush(&self, block: Block)').replace('storage.write(block, 0, bytes)','with_storage(|storage| storage.write(block, 0, bytes))')==flush,'flush Storage threading not reversible')
-    module+='\nimpl FrameRecords {\n'+finish+'\n'+finish_in+'\n'+take_row+'\n'+publication+'\nfn reserve_one(&self){self.entries.borrow_mut().reserve_exact(1); }\n}\n'
+    if mixed:
+        module+='include!('+json.dumps(str(PROOFS/'kani/carrier.rs'))+');\n'
+        callers=publication(tail,'Row',True)+'\n'+publication(tail,'Stamp',True)
+        includes=('storage.rs','mixed.rs')
+    else:
+        callers=take_row+'\n'+publication(tail,'Row',False)+'\nfn reserve_one(&self){self.entries.borrow_mut().reserve_exact(1); }'
+        includes=('storage.rs','support.rs','negative.rs' if suite.endswith('-negative') else 'positive.rs')
+    module+='\n'.join(definitions)+'\nimpl FrameRecords {\n'+finish+'\n'+finish_in+'\n'+callers+'\n}\n'
     module+='\nimpl<T:HylixValue> Buffered<T> {\n'+flush_in+'\n}\n'
     module+='\n#[cfg(kani)] mod proofs { use super::*; use cdk_rsx_engine_hylix::{Error as EngineError,Result as EngineResult};\n'
-    for name in ('storage.rs','support.rs','negative.rs' if suite.endswith('-negative') else 'positive.rs'):module+='include!('+json.dumps(str(PROOFS/'kani'/name))+');\n'
+    for name in includes:module+='include!('+json.dumps(str(PROOFS/'kani'/name))+');\n'
     module+='}\n}\n'
     source=once(source,complete_item(source,'mod hylix {'),module)
     source=once(source,'pub use context::{using,using_read,with_storage,with_storage_read,check_no_loans};','pub use context::{using,using_read,with_storage,with_storage_read,check_no_loans,context_id};')
@@ -121,6 +150,8 @@ def context(suite='pending'):
 
 def scope(suite):
     require(suite in SUITES,'unknown suite')
+    if suite=='mixed':return MIXED
+    if suite=='mixed-negative':return MIXED+' Exact false observation that the second slot remains unchanged.'
     return SCOPE+SCOPES[suite]
 
 def pin():return tomllib.loads(MANIFEST.read_text())

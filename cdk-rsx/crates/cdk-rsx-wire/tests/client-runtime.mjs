@@ -1,5 +1,6 @@
 // Root supplies the exact compiled SDK adapter; this test never builds assets.
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
@@ -239,6 +240,45 @@ test('bounded projection rejects hostile recursion, aliases and magnitude work',
   const list = codec({k:'list',item:{k:'nat'}},{},{},{bytes:64,nodes:4,depth:8});
   rejected(() => list.encode([0n,0n,0n,0n]),'limit');
   rejected(() => codec({k:'list',item:{k:'nat'}}).encode(new Array(2)),'value');
+});
+
+test('generated method codecs match Rust evolving requests and replies at byte boundaries', () => {
+  const {schema,frames} = JSON.parse(readFileSync(new URL('./evolving_frames.json',import.meta.url),'utf8'));
+  const method = (record, bytes) => createMethodCodec({
+    request:tuple([record]), response:tuple([record]), requestBytes:bytes, responseBytes:bytes,
+    requestNodes:64, responseNodes:64, requestDepth:16, responseDepth:16,
+  });
+  const oldCap = 400 * 1024, cap = 2 * 1024 * 1024;
+  const old = method({...schema,extensions:[]}, oldCap), current = method(schema, cap);
+  const first = {__proto__:null,id:42}, absent = {__proto__:null,id:42,body:null};
+  assert.deepEqual(old.encodeRequest([first]),Uint8Array.of(42,0,0));
+  assert.deepEqual(current.decodeRequest(old.encodeRequest([first])),[absent]);
+  assert.deepEqual(current.decodeResponse(old.encodeResponse(first)),absent);
+  for (const {size,count,prefix} of frames) {
+    const body = new Uint8Array(count).fill(0xa5), value = {__proto__:null,id:42,body:{some:body}};
+    const frame = new Uint8Array(size);
+    assert.equal(prefix.length + count + 1,size);
+    frame.set(prefix);
+    frame.set(body,prefix.length);
+    if (size <= oldCap) {
+      assert.deepEqual(old.decodeRequest(frame),[first]);
+      assert.deepEqual(old.decodeResponse(frame),first);
+    } else {
+      rejected(() => old.decodeRequest(frame),'limit');
+      rejected(() => old.decodeResponse(frame),'limit');
+    }
+    if (size > cap) {
+      rejected(() => current.decodeRequest(frame),'limit');
+      rejected(() => current.decodeResponse(frame),'limit');
+      rejected(() => current.encodeRequest([value]),'limit');
+      rejected(() => current.encodeResponse(value),'limit');
+    }
+    const admitted = size > cap ? method(schema,size) : current;
+    assert.deepEqual(admitted.encodeRequest([value]),frame);
+    assert.deepEqual(admitted.encodeResponse(value),frame);
+    assert.deepEqual(admitted.decodeRequest(frame),[value]);
+    assert.deepEqual(admitted.decodeResponse(frame),value);
+  }
 });
 
 test('dense u32 methods keep compact frames and honor each client’s published cap', () => {

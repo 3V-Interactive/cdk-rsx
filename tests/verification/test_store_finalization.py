@@ -31,7 +31,7 @@ class FinalizationAdmission(unittest.TestCase):
         own='\n'.join(p.read_text() for p in s.PROOFS.rglob('*.rs'))
         self.assertNotIn('mem::forget',own);self.assertNotIn('ManuallyDrop',own)
 
-    def test_carrier_is_only_homogeneous_and_selected_take_has_original_body(self):
+    def test_reuse_carrier_is_homogeneous_and_selected_take_has_original_body(self):
         source=s.context('reuse')[0]['main.rs'].decode()
         self.assertIn('value: Box<Buffered<Row>>',source)
         raw=s.complete_item(s.complete_item((s.STORE/'hylix.rs').read_text(),'impl FrameRecords {'),'fn take<T: HylixValue>')
@@ -40,6 +40,25 @@ class FinalizationAdmission(unittest.TestCase):
         self.assertEqual(restored,raw)
         self.assertIn('No Record.into_value/new',s.scope('reuse'))
         self.assertIn('Initial Store has no installed root',s.scope('pending'))
+
+    def test_mixed_carriers_restore_both_sdk_publications_and_preserve_box_ownership(self):
+        source = s.files('mixed')['main.rs'].decode()
+        self.assertEqual(source, s.files('mixed-negative')['main.rs'].decode())
+        raw = (s.STORE / 'hylix.rs').read_text()
+        entry = s.complete_item(source, 'struct FrameEntry {')
+        self.assertEqual(entry.replace('value: Carrier', 'value: Box<dyn BufferedValue>'),
+                         s.complete_item(raw, 'struct FrameEntry {'))
+        method = s.complete_item(s.complete_item(raw, 'impl FrameRecords {'), 'fn get<T: HylixValue>')
+        tail = method.split('load(storage, block)).map_err(failure)?;\n')[1].rsplit('}', 1)[0]
+        carrier = (s.PROOFS / 'kani/carrier.rs').read_text()
+        for kind in ('Row', 'Stamp'):
+            self.assertIn(f'{kind}(Box<Buffered<{kind}>>)', carrier)
+            self.assertIn(f'Self::{kind}(value) => value.flush_in(block, storage)', carrier)
+            body = s.complete_item(source, f'fn publish_{kind.lower()}(').split('{\n', 1)[1][:-1]
+            restored = body.replace(f'value: Carrier::{kind}(value),', 'value,')
+            self.assertEqual(restored.replace(f'<{kind}>', '<T>'), tail)
+        self.assertIn('No erased-vtable refinement', s.scope('mixed'))
+        self.assertNotIn('single Row', s.scope('mixed-negative'))
 
     def test_all_semantic_helpers_and_covers_are_required(self):
         for suite in s.SUITES:
@@ -59,6 +78,19 @@ class FinalizationAdmission(unittest.TestCase):
             with self.assertRaises(RuntimeError):s.validate_report(report,suite,1)
             report=self.report(suite);report['verification_results']['results'][0]['checks'].append({'category':'pointer_dereference','description':'other safety failure','location':{'file':'compiler','line':'1','column':'1'},'status':'Failure'})
             with self.assertRaises(RuntimeError):s.validate_report(report,suite,1)
+
+    def test_mixed_suites_reject_timeouts_even_with_all_expected_checks(self):
+        for suite, code in [('mixed', 0), ('mixed-negative', 1)]:
+            report = self.report(suite)
+            results = report['verification_results']
+            self.assertEqual(sum(check['category'] == 'cover' for check in results['results'][0]['checks']), 2)
+            results['summary']['status'] = 'timeout'
+            with self.assertRaisesRegex(RuntimeError, 'Incomplete or unexpected harness set'):
+                s.validate_report(report, suite, code)
+            results['summary']['status'] = 'completed'
+            results['results'][0]['status'] = 'Timeout'
+            with self.assertRaisesRegex(RuntimeError, 'Unexpected harness result status'):
+                s.validate_report(report, suite, code)
 
     def test_unreachable_implicit_safety_checks_remain_valid(self):
         report=self.report('pending')
@@ -99,7 +131,7 @@ class FinalizationAdmission(unittest.TestCase):
         for name in ('store_records.py','store_conversion.py','store_completion.py','store_dirty.py','kani_obligations.py','checkpoint_seal.py','rust_source.py','proof_admission.py','proof_admission.toml','native_sdk.py','recorded_process.py'):
             self.assertIn('verification/tools/'+name,files)
         self.assertNotIn('provider-research',s.SUITES)
-        self.assertEqual(set(s.SUITES),{'clean','dirty','pending','reuse','order-negative','flush-negative'})
+        self.assertEqual(set(s.SUITES),{'clean','dirty','pending','reuse','mixed','order-negative','flush-negative','mixed-negative'})
 
     def test_cli_closes_ambient_environment_before_imported_native_producer(self):
         seen={}

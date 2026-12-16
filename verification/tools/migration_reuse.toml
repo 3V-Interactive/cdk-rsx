@@ -13,12 +13,12 @@ map_sha256 = "51e319b92ed4f96e6fac2888cd7e773d426dba98a3bcfd621dd289482afa6d45"
 
 [files]
 "migration-reuse/map.rs" = "faaf4bde85a63b134d2a9df07a5920bbcbe278c03356c571ceb6ef0d912227ca"
-"migration-reuse/cases.rs" = "f85cd3231c765f84d6b70b76199300a707f102ec18b278a06e0795b1b449063f"
-"migration-reuse/claims.rs" = "2d1d8450b35eb9a17d29f7642ad00023e3283d9c9210ddd1a1550fbea37d9046"
+"migration-reuse/cases.rs" = "86e87849848dbd2433bf1eb238a107e8158c8259bce3b05e07d3cdfd11f9ead6"
+"migration-reuse/claims.rs" = "ab0df1c0f301054b1035dd5cc1cb46147c5d8bb8bea1aa7384cdcfd27667d538"
 "migration-reuse/join.rs" = "f48e69de80c89b8588effa51f40b1cd40afbefe268289e7b08f25b4fb9c1b255"
-"migration-reuse/kernel.rs" = "30e6ca3c2caefe84015b2425d2287d93bdd01f7af27520f0d66fdc4f60732e89"
+"migration-reuse/kernel.rs" = "2e169fff0dadf85b37bc67b1a60f21c4c8050e8dabfe95844fe9cdb7efa136f9"
 "migration-reuse/native.rs" = "49dac0920b0f81f8518217b6b08267a7892ed84b8b281f5417cfc6800b9de693"
-"migration-reuse/support.rs" = "08d39477d9a003ef507d21bf304bf075d79a864cf36bdb3f40b3b8fed231ffc6"
+"migration-reuse/support.rs" = "db502babcd5f22acec6e944a91b0498faaba98b1b34ad9d95de52e5a2d29091d"
 "migration-values/tiny_vec.rs" = "5a2fbcc379fe2e04c341b8456ca5db083d259134ce8f23b1f288aee41c639af5"
 
 [suites.migration-reuse-observer]
@@ -29,7 +29,99 @@ map_sha256 = "51e319b92ed4f96e6fac2888cd7e773d426dba98a3bcfd621dd289482afa6d45"
 [suites.migration-reuse-negative]
 "map::build::reuse_step::negative_no_reuse_with_unread_sibling" = ["migration-reuse/cases.rs::negative_no_reuse_with_unread_sibling", "migration-reuse/claims.rs::mapper_reuses_finished_source", "migration-reuse/claims.rs::cursor_is_exact_runtime_prefix", "migration-reuse/claims.rs::root_keeps_unread_child", "migration-reuse/claims.rs::separator_is_exact", "migration-reuse/claims.rs::child_sequence_is_exact", "migration-reuse/claims.rs::source_partition_is_exact", "migration-reuse/claims.rs::conversion_partition_is_exact", "migration-reuse/claims.rs::exterior_frame_preserved", "migration-reuse/support.rs::model_start", "migration-reuse/support.rs::model_empty", "migration-reuse/support.rs::model_owner_live", "migration-reuse/support.rs::model_exclusive", "migration-reuse/support.rs::model_room", "migration-reuse/support.rs::model_returned_slot_empty", "migration-reuse/support.rs::model_not_pending", "migration-reuse/support.rs::model_source_row", "migration-reuse/support.rs::model_source_exhausted", "migration-reuse/support.rs::model_source_branch", "migration-reuse/support.rs::model_source_frame", "migration-reuse/support.rs::model_node_fit", "migration-reuse/support.rs::model_vector_room", "migration-reuse/support.rs::model_vector_index"]
 
+[suites.migration-reuse-release]
+"map::build::reuse_step::actual_drain_releases_before_separator" = [
+    "migration-reuse/cases.rs::actual_drain_releases_before_separator",
+    "migration-reuse/claims.rs::drain_separator",
+    "migration-reuse/claims.rs::root_keeps_unread_child",
+    "migration-reuse/claims.rs::drain_read_partition",
+    "migration-reuse/support.rs::model_start",
+    "migration-reuse/support.rs::model_empty",
+    "migration-reuse/support.rs::model_owner_live",
+    "migration-reuse/support.rs::model_exclusive",
+    "migration-reuse/support.rs::model_source_row",
+    "migration-reuse/support.rs::model_source_exhausted",
+    "migration-reuse/support.rs::model_source_branch",
+    "migration-reuse/support.rs::model_source_frame",
+    "migration-reuse/support.rs::model_vector_room",
+    "migration-reuse/support.rs::model_vector_index",
+]
+
+[suites.migration-reuse-release-negative]
+"map::build::reuse_step::negative_drain_keeps_exhausted_leaf" = [
+    "migration-reuse/cases.rs::negative_drain_keeps_exhausted_leaf",
+    "migration-reuse/claims.rs::drain_separator",
+    "migration-reuse/claims.rs::root_keeps_unread_child",
+    "migration-reuse/claims.rs::drain_read_partition",
+    "migration-reuse/support.rs::model_start",
+    "migration-reuse/support.rs::model_empty",
+    "migration-reuse/support.rs::model_owner_live",
+    "migration-reuse/support.rs::model_exclusive",
+    "migration-reuse/support.rs::model_source_row",
+    "migration-reuse/support.rs::model_source_exhausted",
+    "migration-reuse/support.rs::model_source_branch",
+    "migration-reuse/support.rs::model_source_frame",
+    "migration-reuse/support.rs::model_vector_room",
+    "migration-reuse/support.rs::model_vector_index",
+]
+
+[suites.migration-reuse-mapper]
+"map::build::reuse_step::actual_drain_and_mapper" = [
+    "migration-reuse/cases.rs::actual_drain_and_mapper",
+    "migration-reuse/claims.rs::drain_separator",
+    "migration-reuse/claims.rs::root_keeps_unread_child",
+    "migration-reuse/claims.rs::drain_read_partition",
+    "migration-reuse/claims.rs::mapper_reuses_finished_source",
+    "migration-reuse/claims.rs::separator_is_exact",
+    "migration-reuse/claims.rs::child_sequence_is_exact",
+    "migration-reuse/claims.rs::source_partition_is_exact",
+    "migration-reuse/claims.rs::conversion_partition_is_exact",
+    "migration-reuse/support.rs::model_start",
+    "migration-reuse/support.rs::model_empty",
+    "migration-reuse/support.rs::model_owner_live",
+    "migration-reuse/support.rs::model_exclusive",
+    "migration-reuse/support.rs::model_source_row",
+    "migration-reuse/support.rs::model_source_exhausted",
+    "migration-reuse/support.rs::model_source_branch",
+    "migration-reuse/support.rs::model_source_frame",
+    "migration-reuse/support.rs::model_vector_room",
+    "migration-reuse/support.rs::model_vector_index",
+    "migration-reuse/support.rs::model_room",
+    "migration-reuse/support.rs::model_returned_slot_empty",
+    "migration-reuse/support.rs::model_not_pending",
+]
+
+[suites.migration-reuse-mapper-negative]
+"map::build::reuse_step::negative_mapper_does_not_reuse" = [
+    "migration-reuse/cases.rs::negative_mapper_does_not_reuse",
+    "migration-reuse/claims.rs::drain_separator",
+    "migration-reuse/claims.rs::root_keeps_unread_child",
+    "migration-reuse/claims.rs::drain_read_partition",
+    "migration-reuse/claims.rs::mapper_reuses_finished_source",
+    "migration-reuse/claims.rs::separator_is_exact",
+    "migration-reuse/claims.rs::child_sequence_is_exact",
+    "migration-reuse/claims.rs::source_partition_is_exact",
+    "migration-reuse/claims.rs::conversion_partition_is_exact",
+    "migration-reuse/support.rs::model_start",
+    "migration-reuse/support.rs::model_empty",
+    "migration-reuse/support.rs::model_owner_live",
+    "migration-reuse/support.rs::model_exclusive",
+    "migration-reuse/support.rs::model_source_row",
+    "migration-reuse/support.rs::model_source_exhausted",
+    "migration-reuse/support.rs::model_source_branch",
+    "migration-reuse/support.rs::model_source_frame",
+    "migration-reuse/support.rs::model_vector_room",
+    "migration-reuse/support.rs::model_vector_index",
+    "migration-reuse/support.rs::model_room",
+    "migration-reuse/support.rs::model_returned_slot_empty",
+    "migration-reuse/support.rs::model_not_pending",
+]
+
 [excluded]
 # Selected prefix retires a leaf, never the remaining source branch or whole image.
 "map::build::reuse_step::actual_child_separator_mapper_resource_join" = ["\"REUSE_FINAL_IMAGE_EMPTY\"", "\"REUSE_SOURCE_BRANCH_HAS_ITS_TWO_CONSTRUCTED_CHILDREN\""]
 "map::build::reuse_step::negative_no_reuse_with_unread_sibling" = ["\"REUSE_FINAL_IMAGE_EMPTY\"", "\"REUSE_SOURCE_BRANCH_HAS_ITS_TWO_CONSTRUCTED_CHILDREN\""]
+"map::build::reuse_step::actual_drain_releases_before_separator" = ["\"REUSE_FINAL_IMAGE_EMPTY\"", "\"REUSE_SOURCE_BRANCH_HAS_ITS_TWO_CONSTRUCTED_CHILDREN\""]
+"map::build::reuse_step::negative_drain_keeps_exhausted_leaf" = ["\"REUSE_FINAL_IMAGE_EMPTY\"", "\"REUSE_SOURCE_BRANCH_HAS_ITS_TWO_CONSTRUCTED_CHILDREN\""]
+"map::build::reuse_step::actual_drain_and_mapper" = ["\"REUSE_FINAL_IMAGE_EMPTY\"", "\"REUSE_SOURCE_BRANCH_HAS_ITS_TWO_CONSTRUCTED_CHILDREN\""]
+"map::build::reuse_step::negative_mapper_does_not_reuse" = ["\"REUSE_FINAL_IMAGE_EMPTY\"", "\"REUSE_SOURCE_BRANCH_HAS_ITS_TWO_CONSTRUCTED_CHILDREN\""]

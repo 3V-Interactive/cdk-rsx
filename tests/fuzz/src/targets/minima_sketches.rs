@@ -2,7 +2,7 @@
 //!
 //! Header [kind%11, size, seed], then fixed triples (op,x,y). Kind 1 selects HLL,
 //! ExaLogLog, SetSketch or QSketch through size. Cardinality sketches:
-//! merge equals observing the union, bit for bit; batches equal scalars; repeats and
+//! merge and batches agree with scalar observations in both merge directions; repeats and
 //! re-merges change nothing; clear empties; a foreign seed is refused. Count-Min never
 //! underestimates and merges additively. DDSketch answers within its relative accuracy.
 //! OmniSketch never undercounts while unsampled. Memento, Aeris, Breadcrumb and ZOR
@@ -39,7 +39,7 @@ trait Card: Sized {
     fn make(arena: &mut A, seed: u64) -> Self;
     fn observe(&mut self, arena: &mut A, key: u64, w: &mut Workspace<'_>) -> bool;
     fn many(&mut self, arena: &mut A, keys: &[u64], w: &mut Workspace<'_>);
-    fn merge(&mut self, arena: &mut A, other: &Self, w: &mut Workspace<'_>, o: &mut Workspace<'_>) -> Result<(), Error>;
+    fn merge(&mut self, arena: &mut A, other: &Self, w: &mut Workspace<'_>, o: &mut Workspace<'_>) -> Result<u32, Error>;
     fn estimate(&self, arena: &A, w: &mut Workspace<'_>) -> Self::Estimate;
     fn clear(&mut self, arena: &mut A);
     fn value(estimate: &Self::Estimate) -> f64;
@@ -69,8 +69,8 @@ impl Card for MinimaHll<u64, 8> {
         let mut scratch = vec![HllBatchEntry::default(); second.len()];
         self.observe_many_with_scratch(arena, second, &mut scratch, w).unwrap();
     }
-    fn merge(&mut self, arena: &mut A, other: &Self, w: &mut Workspace<'_>, o: &mut Workspace<'_>) -> Result<(), Error> {
-        MinimaHll::merge(self, arena, other, w, o).map(|_| ())
+    fn merge(&mut self, arena: &mut A, other: &Self, w: &mut Workspace<'_>, o: &mut Workspace<'_>) -> Result<u32, Error> {
+        MinimaHll::merge(self, arena, other, w, o).map(|stats| stats.registers_increased)
     }
     fn estimate(&self, arena: &A, w: &mut Workspace<'_>) -> Self::Estimate {
         MinimaHll::estimate(self, arena, w).unwrap()
@@ -96,8 +96,8 @@ impl Card for ExaLogLog<u64, 8> {
         let mut scratch = vec![ExaLogLogBatchEntry::default(); keys.len()];
         self.observe_many(arena, keys, &mut scratch, w).unwrap();
     }
-    fn merge(&mut self, arena: &mut A, other: &Self, w: &mut Workspace<'_>, o: &mut Workspace<'_>) -> Result<(), Error> {
-        ExaLogLog::merge(self, arena, other, o, w).map(|_| ())
+    fn merge(&mut self, arena: &mut A, other: &Self, w: &mut Workspace<'_>, o: &mut Workspace<'_>) -> Result<u32, Error> {
+        ExaLogLog::merge(self, arena, other, o, w).map(|stats| stats.registers_changed)
     }
     fn estimate(&self, arena: &A, w: &mut Workspace<'_>) -> Self::Estimate {
         ExaLogLog::estimate(self, arena, w).unwrap()
@@ -124,8 +124,8 @@ impl Card for SetSketch<u64, 64> {
         let mut scratch: Vec<SetSketchBatchEntry> = keys.iter().map(|_| Default::default()).collect();
         self.observe_many(arena, keys, &mut scratch, w).unwrap();
     }
-    fn merge(&mut self, arena: &mut A, other: &Self, w: &mut Workspace<'_>, o: &mut Workspace<'_>) -> Result<(), Error> {
-        SetSketch::merge(self, arena, other, o, w).map(|_| ())
+    fn merge(&mut self, arena: &mut A, other: &Self, w: &mut Workspace<'_>, o: &mut Workspace<'_>) -> Result<u32, Error> {
+        SetSketch::merge(self, arena, other, o, w).map(|stats| stats.registers_increased)
     }
     fn estimate(&self, arena: &A, w: &mut Workspace<'_>) -> Self::Estimate {
         SetSketch::estimate(self, arena, w).unwrap()
@@ -152,8 +152,8 @@ impl Card for QSketch<u64, 64> {
         let mut scratch: Vec<QSketchBatchEntry> = keys.iter().map(|_| Default::default()).collect();
         self.observe_many(arena, keys, &mut scratch, w).unwrap();
     }
-    fn merge(&mut self, arena: &mut A, other: &Self, w: &mut Workspace<'_>, o: &mut Workspace<'_>) -> Result<(), Error> {
-        QSketch::merge(self, arena, other, o, w).map(|_| ())
+    fn merge(&mut self, arena: &mut A, other: &Self, w: &mut Workspace<'_>, o: &mut Workspace<'_>) -> Result<u32, Error> {
+        QSketch::merge(self, arena, other, o, w).map(|stats| stats.registers_increased)
     }
     fn estimate(&self, arena: &A, w: &mut Workspace<'_>) -> Self::Estimate {
         QSketch::estimate(self, arena, w).unwrap()
@@ -164,6 +164,12 @@ impl Card for QSketch<u64, 64> {
     fn value(estimate: &Self::Estimate) -> f64 {
         estimate.estimate
     }
+}
+// Equal estimates alone can hide a permutation of registers. Register union
+// must report zero changes in both directions for equivalent sketches.
+fn same_registers<S: Card>(arena: &mut A, a: &mut S, b: &mut S, w: &mut Workspace<'_>, o: &mut Workspace<'_>) {
+    assert_eq!(a.merge(arena, b, w, o).unwrap(), 0, "missing registers in first sketch");
+    assert_eq!(b.merge(arena, a, w, o).unwrap(), 0, "missing registers in second sketch");
 }
 fn union_law<S: Card>(arena: &mut A, ops: &[Op], seed: u64, w: &mut Workspace<'_>, o: &mut Workspace<'_>) {
     let (mut left, mut right) = (S::make(arena, seed), S::make(arena, seed));
@@ -186,26 +192,33 @@ fn union_law<S: Card>(arena: &mut A, ops: &[Op], seed: u64, w: &mut Workspace<'_
     }
     let want = scalar.estimate(arena, w);
     assert_eq!(batch.estimate(arena, w), want, "batch differs from scalar");
+    same_registers(arena, &mut scalar, &mut batch, w, o);
     left.merge(arena, &right, w, o).unwrap();
     assert_eq!(left.estimate(arena, w), want, "merge differs from the union");
-    left.merge(arena, &right, w, o).unwrap();
+    same_registers(arena, &mut scalar, &mut left, w, o);
+    assert_eq!(left.merge(arena, &right, w, o).unwrap(), 0, "repeated merge changed registers");
     assert_eq!(left.estimate(arena, w), want, "merge is not idempotent");
-    let empty = S::make(arena, seed);
-    left.merge(arena, &empty, w, o).unwrap();
+    let mut empty = S::make(arena, seed);
+    assert_eq!(left.merge(arena, &empty, w, o).unwrap(), 0, "empty merge changed registers");
     assert_eq!(left.estimate(arena, w), want, "merging empty changed the sketch");
-    let foreign = S::make(arena, seed.wrapping_add(1));
+    let mut foreign = S::make(arena, seed.wrapping_add(1));
+    foreign.observe(arena, u64::MAX, w);
     assert!(left.merge(arena, &foreign, w, o).is_err(), "foreign seed admitted");
+    same_registers(arena, &mut scalar, &mut left, w, o);
+    assert_eq!(left.estimate(arena, w), want, "refused merge changed the sketch");
     let (n, value) = (distinct.len() as f64, S::value(&want));
     let (low, high, slack) = S::BAND;
     assert!(n * low - slack <= value && value <= n * high + slack, "estimate {value} for {n} keys");
     let blank = empty.estimate(arena, w);
     scalar.clear(arena);
     assert_eq!(scalar.estimate(arena, w), blank, "clear left state behind");
+    same_registers(arena, &mut scalar, &mut empty, w, o);
     if let Some(k) = keys.first() {
         scalar.observe(arena, *k, w);
         let mut fresh = S::make(arena, seed);
         fresh.observe(arena, *k, w);
         assert_eq!(scalar.estimate(arena, w), fresh.estimate(arena, w), "reuse after clear");
+        same_registers(arena, &mut scalar, &mut fresh, w, o);
     }
 }
 fn count_min(arena: &mut A, ops: &[Op], seed: u64, w: &mut Workspace<'_>) {

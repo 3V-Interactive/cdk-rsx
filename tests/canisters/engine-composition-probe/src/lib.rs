@@ -42,6 +42,11 @@ fn snapshot() -> api::Snapshot {
     snapshot_both()
 }
 
+#[cdk_rsx::query]
+fn obsolete_generations() -> api::ObsoleteGenerations {
+    root::read(|app| app.records().obsolete_generations())
+}
+
 fn snapshot_both() -> api::Snapshot {
     root::read(|app| {
         Ok(api::Snapshot {

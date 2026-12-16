@@ -1,0 +1,7 @@
+# Wake twice, then cancel from the first poll with a child pending.
+00 00 81 e1
+# Spawn a replacement, then wake the retired handle before its callback.
+00 00 01 21
+02 00 00 03  03 01 00 00  03 00 00 00
+# Also cancel during a migratory poll and on a ready query poll.
+00 00 05 a0  01 00 41 80

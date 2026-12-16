@@ -6,6 +6,13 @@ pub struct Snapshot {
     pub hylix: HylixSnapshot,
 }
 
+#[cdk_rsx::dto]
+#[derive(Debug, PartialEq, Eq)]
+pub struct ObsoleteGenerations {
+    pub live: u32,
+    pub stale: u32,
+}
+
 #[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType)]
 #[serde(crate = "cdk_rsx::serde")]
 pub struct MinimaSnapshot {

@@ -1,0 +1,6 @@
+# A protected query task and two update tasks (one migratory) wake twice.
+01 00 01 61
+00 00 06 61
+# Wake each stored waker to readiness and drain both retained methods.
+02 00 00 01  02 01 00 01  02 02 00 01
+03 00 00 00  03 00 00 00

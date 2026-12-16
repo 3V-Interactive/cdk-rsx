@@ -1,0 +1,15 @@
+[sdk]
+scratch = "e879aac69e26c4d230908f0eefc3caf0162f9d9b19c3911d8811f748ff80352b"
+profile = "2bd7a227a275fb0c9e8f78e265b7ee243f1ee518698bd1e4a489dd64d0e3ff16"
+
+[files]
+"platform-scratch/kani/ranges.rs" = "31ab705a7ae0ed436a58d2d0c701079e192d4ea253dd3de07c5fdbc60294032b"
+
+[suites.platform-scratch-ranges]
+"scratch::proofs::exact_grant_and_restoration" = ["platform-scratch/kani/ranges.rs::exact_grant_and_restoration"]
+
+[suites.platform-scratch-bridge]
+"scratch::proofs::island_then_bridge" = ["platform-scratch/kani/ranges.rs::island_then_bridge"]
+
+[suites.platform-scratch-negative]
+"scratch::proofs::negative_island_closes_gap" = ["platform-scratch/kani/ranges.rs::negative_island_closes_gap"]

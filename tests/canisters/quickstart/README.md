@@ -59,6 +59,12 @@ the exact bytes it received before KEEP.
 The breaking variant passes its own metadata check and KEEP. Its required
 `overwrite` tag rejects the original writer. Its optional label also fits a
 short reply and exceeds the original client's 128-byte cap on a full page.
+The runner sends one `increment_and_page` update through the original client.
+Its decoder refuses the expanded reply. The new decoder reads that same reply,
+and a separate `get` through the old client confirms that the score advanced
+exactly once. Check committed state before retrying an update after a local
+decode error.
+
 These small caps make the failure observable with eight scores. Use the SDK
 defaults for ordinary endpoints and rehearse with your own full populations.
 [Versioned methods](src/wire_example.rs) ·

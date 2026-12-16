@@ -29,9 +29,9 @@ hylix_coalescing hylix_coherence hylix_flush hylix_histories hylix_pool
 hylix_publication index_delta migration_builder migration_reuse migration_shape
 migration_values minima_bulk minima_bytes minima_generations minima_mapping
 minima_pages minima_publication minima_wrappers nyxus_allocator_entry
-nyxus_histories nyxus_slabs packed_nodes shared_tail slab_embedding_native
+nyxus_histories nyxus_slabs packed_nodes platform_scratch rechain_reader shared_tail slab_embedding_native
 slab_lifetime sparse_callbacks sparse_payload stable_authority store_childmap
-store_finalization target_configs tree_deletion tree_migration tree_publication
+store_finalization takt_keep target_configs tree_deletion tree_migration tree_publication
 wasm_authority working_set_coherence working_set_load'''.split()
 _LIST_SOURCES = '''ashroot_stable_rows generated_owners migration_commit
 native_callbacks nested_conversion retained_regions startup_admission
@@ -42,10 +42,15 @@ _SOURCE_GUARDS = {
     'final-slab-return': ('final_slab_return', 'audit_source'),
     'minima-bytes': ('minima_bytes', 'audit_source'),
     'migration-builder': ('migration_builder', 'audit_source'),
+    'migration-reuse': ('migration_reuse', 'source_items'),
+    'store-finalization': ('store_finalization', 'manifest'),
     'engine-copy': ('engine_copy', 'audit_proofs'),
     'migration-shape': ('migration_shape', 'audit_proofs'),
     'tree-migration': ('tree_migration', 'audit_proofs'),
     'tree-publication': ('tree_publication', 'audit_proofs'),
+    'platform-scratch': ('platform_scratch', 'audit_source'),
+    'rechain-reader': ('rechain_reader', 'audit_source'),
+    'takt-keep': ('takt_keep', 'audit_source'),
 }
 _COMMON = ['verification/tools/**', 'tests/verification/**']
 
@@ -148,23 +153,46 @@ def descriptors(root=ROOT):
         'commands': [['python3', '-B', 'verification/tools/checks.py', 'audit', component]],
         'inputs': _component_inputs(component, inventories), 'timeout': 180,
     } for component in components(root)]
-    # One task owns both existing sequential CLI actions and their shared lease.
+    # One task owns the sequential CLI actions that share .kani-runner.lock.
     # Kani's equality action already requires its designated negative control.
     kani = _module('kani')
     kani_obligations = _module('kani_obligations')
     manifest = tomllib.loads(kani_obligations.MANIFEST.read_text())
     formal_inputs = sorted({*_COMMON, 'cdk-rsx/crates/cdk-rsx-platform/src/**',
+        *_component_inputs('platform', inventories),
         *(_relative(path) for path in kani_obligations.INPUTS),
         *(f'verification/proofs/{name}' for name in manifest['files'])})
+    tool_paths = [_relative(kani.LAUNCHER / 'kani'),
+                  _relative(kani.KANI / 'toolchain/bin/rustc'),
+                  _relative(kani.TEMP / 'rustup/toolchains' / kani.PIN['rust_toolchain'] / 'bin/rustc')]
     tasks.append({
         'id': 'proof:kani-smoke', 'suite': 'proof',
-        'commands': [['python3', '-B', 'verification/tools/kani.py', 'run', suite, '--timeout', '120']
-                     for suite in ('geometry', 'equality')],
+        'commands': [
+            ['python3', '-B', 'verification/tools/kani.py', 'run', 'geometry', '--timeout', '120'],
+            ['python3', '-B', 'verification/tools/kani.py', 'run', 'equality', '--timeout', '120'],
+            ['python3', '-B', 'verification/tools/platform_providers.py'],
+            ['python3', '-B', 'verification/tools/wasm_authority.py', 'all'],
+        ],
         'inputs': formal_inputs, 'clean_checkout': True, 'timeout': 1200,
-        'paths': [_relative(kani.LAUNCHER / 'kani'),
-                  _relative(kani.KANI / 'toolchain/bin/rustc'),
-                  _relative(kani.TEMP / 'rustup/toolchains' / kani.PIN['rust_toolchain'] / 'bin/rustc')],
+        'paths': tool_paths,
     })
+    # Keep each positive paired with its controls and the runner's own lease.
+    # The wider migration-reuse attempt can emit an unqualified timeout record
+    # with a successful process exit. Only the strict release and mapper checks belong here.
+    for component, actions in (
+        ('migration-reuse', ('release', 'release-negative', 'mapper', 'mapper-negative')),
+        ('store-finalization', ('mixed', 'mixed-negative')),
+        ('rechain-reader', ('all',)),
+        ('takt-keep', ('all',)),
+        ('platform-scratch', ('all',)),
+    ):
+        runner = 'verification/tools/' + component.replace('-', '_') + '.py'
+        tasks.append({
+            'id': f'proof:{component}', 'suite': 'proof',
+            'commands': [['python3', '-B', runner, action] for action in actions],
+            'inputs': _component_inputs(component, inventories), 'timeout': 900,
+            'clean_checkout': True, 'paths': tool_paths,
+        })
     return tasks
 
 

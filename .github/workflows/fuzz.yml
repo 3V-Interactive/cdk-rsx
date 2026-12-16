@@ -1,0 +1,39 @@
+name: Native sanitizer campaigns
+on:
+  schedule:
+    - cron: '15 4 * * 3'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_BUILD_JOBS: "2"
+      RUSTUP_AUTO_INSTALL: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash cdk-rsx/tools/wasm-retain/setup.sh
+      - name: Prepare locked tools and record the source and compiler
+        run: |
+          git rev-parse HEAD HEAD:cdk-rsx
+          python3 -B tests/fuzz/run.py prepare --coverage
+          source tests/fuzz/scripts/env.sh
+          rustc -Vv
+          cargo-fuzz --version
+      - name: Run every target with AddressSanitizer
+        run: |
+          set -o pipefail
+          python3 -B tests/fuzz/run.py fuzz all --seconds 30 --seed 4701 --jobs 2 2>&1 | tee tests/fuzz/tmp/campaign.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-fuzz-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            tests/fuzz/tmp/campaign.log
+            tests/fuzz/tmp/artifacts/
+          retention-days: 14

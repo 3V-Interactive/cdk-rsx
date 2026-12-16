@@ -12,15 +12,25 @@ MAP = BUILD.with_name('map.rs')
 VECTOR = ROOT / 'verification/proofs/migration-values/tiny_vec.rs'
 PIN = Path(__file__).with_suffix('.toml')
 SUITES = {
+    'mapper': {'map::build::reuse_step::actual_drain_and_mapper'},
+    'mapper-negative': {'map::build::reuse_step::negative_mapper_does_not_reuse'},
+    'release': {'map::build::reuse_step::actual_drain_releases_before_separator'},
+    'release-negative': {'map::build::reuse_step::negative_drain_keeps_exhausted_leaf'},
     'attempt': {'map::build::reuse_step::actual_child_separator_mapper_resource_join'},
     'observer': {'map::build::reuse_step::byte_probe_before_cast_matches_native_width'},
     'negative': {'map::build::reuse_step::negative_no_reuse_with_unread_sibling'},
 }
 NEGATIVE = 'NEGATIVE_REUSE_NEVER_REUSES_RETIRED_SOURCE'
+MAPPER_NEGATIVE = 'NEGATIVE_REUSE_MAPPER_MISSES_RELEASED_LEAF'
+RELEASE_NEGATIVE = 'NEGATIVE_REUSE_DRAIN_KEEPS_EXHAUSTED_LEAF'
 # Compiler-identity-bound loop ID for the sole loop in actual Drain<u8,Old>::next.
 # A height-one source uses at most two pops followed by None: three iterations.
 # The ordinary unwinding assertion remains enabled, so an insufficient bound fails.
 DRAIN_LOOP = '_RNvMNtNtCs92CoSSnyEbs_4main3map5buildINtB2_5DrainhNtB6_3OldE4nextB6_.0'
+RELEASE_SCOPE = ('native64; one actual Drain.next from a constructed five-row, height-one completed-child boundary; '
+                 'exhausted left leaf returned once, exact separator and owner IDs, pending parent and unread right leaf; '
+                 'checked six-slot owning image, compact three-byte codec and six-cell Vec, no production Arena, '
+                 'prefix reachability, mapper, builder or reuse theorem; ordinary safety checks, globalunwind9/exactDrainloop3, harness90s')
 SCOPE = ('native64; exact critical source/separator transition from a CONSTRUCTED completed-child boundary: '
          'five-row source, first target child already live, two source rows initially consumed; actual full Drain.next '
          'retires exhausted left leaf and yields separator; source-selected parent separator/callback, actual height/distribution; '
@@ -130,6 +140,8 @@ def verify_stage(out, suite):
 def register():
     for suite, names in SUITES.items(): kani.EXPECTED_HARNESSES['migration-reuse-' + suite] = names
     kani.NEGATIVE_CONTROLS['migration-reuse-negative'] = NEGATIVE
+    kani.NEGATIVE_CONTROLS['migration-reuse-release-negative'] = RELEASE_NEGATIVE
+    kani.NEGATIVE_CONTROLS['migration-reuse-mapper-negative'] = MAPPER_NEGATIVE
 def environment(out):
     selected = kani.environment()
     env = dict(BASE)
@@ -145,8 +157,15 @@ def command(out, suite):
     for name in sorted(SUITES[suite]): args += ['--harness', name]
     return args + ['--cbmc-args', '--unwindset', DRAIN_LOOP + ':3']
 def declaration(out, suite, identity, tool):
+    scope = RELEASE_SCOPE if suite in ('release', 'release-negative') else SCOPE
+    if suite in ('mapper', 'mapper-negative'):
+        scope = ('native64, actual Drain.next on a constructed five-row height-one image, followed by '
+                 'the fixture mapper sharing that image. Check temporary reuse of the exhausted leaf, '
+                 'pending source, completed target child, conversion and retirement counts. Six typed '
+                 'slots, three-byte codec, six-cell Vec. No production Arena, prior history, builder, '
+                 'exterior Box or IC claim. Ordinary checks, unwind 9 and Drain loop 3, harness 90s.')
     return {**identity, 'sources': snapshot(), 'staged': {n: digest(v) for n, v in sources(suite).items()},
-            'binaries': tool, 'suite': suite, 'scope': SCOPE, 'command': command(out, suite),
+            'binaries': tool, 'suite': suite, 'scope': scope, 'command': command(out, suite),
             'environment': environment(out), 'cwd': str(ROOT), 'target': kani.PIN['target'],
             'inventory': {h: [x.check() for x in rows] for h, rows in
                 kani.kani_obligations.required('migration-reuse-' + suite, SUITES[suite], manifest=pin()).items()}}

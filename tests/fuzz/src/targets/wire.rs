@@ -3,12 +3,18 @@
 //! Header: id:u64, method:u16, text token count:u8 (mod 33), text tokens,
 //! body length:u8 (mod 97), body bytes, score count:u8 (mod 17), scores:u16,
 //! flags:u8 (bit0 enabled, bit1 optional epoch), epoch:u16. Missing bytes zero.
-//! The whole input also drives raw decoding and a mutated valid request frame.
+//! The whole input also drives raw decoding, a mutated request and a recursive
+//! fixed tree inside evolving records. Byte 0 selects extensions (bit 0 bytes,
+//! bit 1 list, bit 2 flag present, bit 3 flag value) over up to 256 later bytes.
 //! These are network message types, not serialized persistent records.
 use crate::input::Input;
 use cdk_rsx_wire::{
-    Error, Limits, decode, decode_request, decode_response, encode, encode_request,
-    encode_response, encode_to_slice, encoded_len,
+    Error, LimitKind, Limits, WireType,
+    bytes::ByteBuf,
+    decode, decode_request, decode_response, encode, encode_request, encode_response,
+    encode_to_slice, encoded_len,
+    evolve::{Fixed, decode_payload, encode_payload, with_encoded_payload},
+    upstream::Wire,
 };
 use serde::{Deserialize, Serialize};
 
@@ -38,10 +44,100 @@ struct Packet {
     epoch: Option<u32>,
 }
 
-#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, WireType)]
 enum Tree {
     Leaf(u64),
     Branch(Vec<Tree>),
+}
+
+#[derive(Debug, PartialEq, Wire)]
+#[wire(crate = "::cdk_rsx_wire::upstream")]
+struct V1 {
+    tree: Fixed<Tree>,
+}
+
+#[derive(Clone, Debug, PartialEq, Wire)]
+#[wire(crate = "::cdk_rsx_wire::upstream")]
+struct V2 {
+    tree: Fixed<Tree>,
+    #[wire(id = 129)]
+    flag: Option<bool>,
+    #[wire(id = 7)]
+    bytes: Option<Fixed<ByteBuf>>,
+    #[wire(id = 8)]
+    list: Option<Fixed<Vec<u8>>>,
+}
+
+#[derive(Debug, PartialEq, Wire)]
+#[wire(crate = "::cdk_rsx_wire::upstream")]
+struct RequiredFlag {
+    tree: Fixed<Tree>,
+    #[wire(id = 129, required)]
+    flag: bool,
+}
+
+fn evolving(raw: &[u8], tree: Tree, fixed: &[u8]) {
+    let old = V1 { tree: Fixed(tree) };
+    assert_eq!(encode_payload(&old, ROUNDTRIP).unwrap(), fixed);
+    let mut current = V2 {
+        tree: old.tree.clone(),
+        bytes: None,
+        list: None,
+        flag: None,
+    };
+    assert_eq!(decode_payload::<V2>(fixed, ROUNDTRIP).unwrap(), current);
+    assert_eq!(
+        decode_payload::<RequiredFlag>(fixed, ROUNDTRIP),
+        Err(Error::Incompatible)
+    );
+
+    let (&flags, tail) = raw.split_first().unwrap_or((&0, &[]));
+    let data = &tail[..tail.len().min(256)];
+    current.bytes = (flags & 1 != 0).then(|| Fixed(ByteBuf::from(data)));
+    current.list = (flags & 2 != 0).then(|| Fixed(data.to_vec()));
+    current.flag = (flags & 4 != 0).then_some(flags & 8 != 0);
+    let mut bytes = encode_payload(&current, ROUNDTRIP).unwrap();
+    assert_eq!(decode_payload::<V2>(&bytes, ROUNDTRIP).unwrap(), current);
+    assert_eq!(decode_payload::<V1>(&bytes, ROUNDTRIP).unwrap(), old);
+
+    let exact = Limits {
+        bytes: bytes.len(),
+        ..ROUNDTRIP
+    };
+    let short = Limits {
+        bytes: bytes.len() - 1,
+        ..ROUNDTRIP
+    };
+    assert_eq!(
+        with_encoded_payload(current.clone(), short, |_| panic!(
+            "emitted a refused payload"
+        )),
+        Err::<(), _>(Error::Limit(LimitKind::Bytes))
+    );
+    assert_eq!(
+        decode_payload::<V1>(&bytes, short),
+        Err(Error::Limit(LimitKind::Bytes))
+    );
+    let flag = current.flag;
+    with_encoded_payload(current, exact, |actual| assert_eq!(actual, bytes)).unwrap();
+    let required = decode_payload::<RequiredFlag>(&bytes, exact);
+    if let Some(flag) = flag {
+        assert_eq!(
+            required,
+            Ok(RequiredFlag {
+                tree: old.tree.clone(),
+                flag
+            })
+        );
+        // IDs are written in ascending order. Only readers that know the last
+        // field should interpret its boolean payload.
+        assert!(bytes.ends_with(&[0x81, 1, 1, u8::from(flag)]));
+        *bytes.last_mut().unwrap() = 2;
+        assert_eq!(decode_payload::<V2>(&bytes, exact), Err(Error::Malformed));
+        assert_eq!(decode_payload::<V1>(&bytes, exact), Ok(old));
+    } else {
+        assert_eq!(required, Err(Error::Incompatible));
+    }
 }
 
 fn tree(input: &mut Input<'_>, depth: usize) -> Tree {
@@ -101,6 +197,31 @@ fn expected(packet: &Packet) -> Vec<u8> {
     }
     bytes.push(0); // Empty sparse root extension block.
     bytes
+}
+
+fn raw_packet(raw: &[u8]) -> Result<Packet, Error> {
+    let value = decode::<Packet>(raw, LIMITS)?;
+    // Typed containers may normalize representations, so compare values here.
+    let encoded = encode(&value, ROUNDTRIP).unwrap();
+    assert_eq!(decode::<Packet>(&encoded, ROUNDTRIP).unwrap(), value);
+    Ok(value)
+}
+
+/// Keep both named seeds on their intended paths even if the format changes.
+pub fn check_budget_seeds(accepted: &[u8], truncated: &[u8]) {
+    let packet = Packet {
+        id: 0,
+        title: String::new(),
+        body: vec![],
+        scores: vec![0; 130],
+        enabled: false,
+        epoch: None,
+    };
+    assert_eq!(accepted, expected(&packet));
+    assert_eq!(truncated, &accepted[..accepted.len() - 1]);
+    assert_eq!(raw_packet(truncated), Err(Error::Malformed));
+    assert_eq!(encode(&packet, LIMITS), Err(Error::Limit(LimitKind::Nodes)));
+    assert_eq!(raw_packet(accepted), Ok(packet));
 }
 
 pub fn run(data: &[u8]) {
@@ -174,13 +295,8 @@ pub fn run(data: &[u8]) {
     assert!(encode(&packet, tight).is_err());
     assert!(decode::<Packet>(&bytes, tight).is_err());
 
-    // Arbitrary accepted messages need value round-trip, not byte equality:
-    // typed containers may intentionally normalize their input representation.
     let raw = &data[..data.len().min(4096)];
-    if let Ok(value) = decode::<Packet>(raw, LIMITS) {
-        let encoded = encode(&value, ROUNDTRIP).unwrap();
-        assert_eq!(decode::<Packet>(&encoded, ROUNDTRIP).unwrap(), value);
-    }
+    let _ = raw_packet(raw);
     let mut mutated = request;
     for chunk in raw.chunks(3).take(16) {
         let at = chunk[0] as usize % mutated.len();
@@ -205,11 +321,12 @@ pub fn run(data: &[u8]) {
     tree_bytes(&nested, &mut expected);
     expected.push(0); // Fixed nested enum inside a sparse message root.
     // Encoder and decoder charge different Serde visits. The generated tree
-    // has at most63 nodes; leave room for both accounting paths, then separately
+    // has at most 63 nodes; leave room for both accounting paths, then separately
     // exercise tight admission limits on arbitrary input below.
     let encoded = encode(&nested, ROUNDTRIP).unwrap();
     assert_eq!(encoded, expected);
     assert_eq!(decode::<Tree>(&encoded, ROUNDTRIP).unwrap(), nested);
+    evolving(raw, nested, &encoded);
     let _ = decode::<Tree>(raw, limited);
     if let Ok(value) = decode::<Tree>(raw, LIMITS) {
         let encoded = encode(&value, ROUNDTRIP).unwrap();

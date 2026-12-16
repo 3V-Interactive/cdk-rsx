@@ -78,7 +78,7 @@
 "page-pool/kani/option_equality.rs" = "dba4a768ca35f42c94dd28466680455fab947914a785f5d155cf4adcd36845fa"
 "physical/kani/negative.rs" = "08e735bd8e716401632dc210c6a966824c2b948ea6efe468a9cea1dc31bc5ad7"
 "physical/kani/windows.rs" = "52c8ddb14d1fc7e00796c6a6bdcf04d74be1b81c3b2c2c40e9106370b9a35553"
-"platform/kani/negative.rs" = "c16a907996e38f2bda140d7d4c8fd67d58ad9601ebf453c83260cced83382aef"
+"platform/kani/negative.rs" = "1d12bc9df30de95b9cecb274036326064b949d763a07f57a061c8c64e2db9b0e"
 "platform/kani/positive.rs" = "9e18cf8a186dc82fc78d52605ef9b7072ac3309a3eba99d7f205fbe589caf550"
 "platform/kani/primitive.rs" = "118b2eadc2e0201904fee028b354bb6e3d31a38f9b380e007b11e2ec123b84fb"
 "stable/kani/adapter.rs" = "f77e34db30d202541d094d337fc051d68eb79c15faa9dc707d3d375b8aed08db"
@@ -222,7 +222,7 @@
 "proofs::wasm64_profile_ensure" = ["platform/kani/positive.rs::wasm64_profile_ensure", "platform/kani/positive.rs::ensure_contract", "platform/kani/primitive.rs::memory_size", "platform/kani/primitive.rs::memory_grow"]
 
 [suites."platform-negative"]
-"proofs::negative_success_need_not_grow" = ["platform/kani/negative.rs::negative_success_need_not_grow", "platform/kani/primitive.rs::memory_size"]
+"proofs::negative_success_need_not_grow" = ["platform/kani/negative.rs::negative_success_need_not_grow", "platform/kani/primitive.rs::memory_size", "platform/kani/primitive.rs::memory_grow"]
 
 # Explicit source-reviewed constant-false branches in the Wasm64 instantiations.
 [excluded]

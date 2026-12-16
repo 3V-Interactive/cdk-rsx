@@ -35,11 +35,20 @@ try {
   const seed = Array.from({length: 8}, (_, index) => ({player: BigInt(index + 1), score: 100 + index}));
   const put = (canister, image, request) => callGenerated(pic, canister, sender, image.wire.put_score, [request]);
   const get = (canister, player) => callGenerated(pic, canister, sender, v1.wire.get, [player]);
+  const firstPage = {first_player: seed[0].player};
+  const increment = v1.wire.increment_and_page;
+  const updateCap = image => image.descriptor.methods.find(method => method.name === 'increment_and_page').responseBytes;
+  const incrementPage = canisterId => pic.updateCall({canisterId, sender,
+    method: increment.methodName, arg: increment.encodeRequest([firstPage])});
 
   async function installBaseline() {
     const id = await pic.createCanister({sender, controllers: [sender], cycles: 100_000_000_000_000n});
     await pic.installCode({canisterId: id, sender, wasm: v1.wasm, arg: arg(v1)});
-    for (const row of seed) assert.equal(await put(id, v1, row), true);
+    // Establish a working full-page update through the original client before KEEP.
+    const [first, ...others] = seed;
+    assert.equal(await put(id, v1, {...first, score: first.score - 1}), true);
+    for (const row of others) assert.equal(await put(id, v1, row), true);
+    assert.deepEqual(core(increment.decodeResponse(await incrementPage(id)).rows), seed);
     return id;
   }
 
@@ -49,7 +58,6 @@ try {
     assert.equal((await canisterStatus(pic, id, sender)).moduleHash, image.hashes['.wasm']);
   }
 
-  const firstPage = {first_player: 1n};
   function page(canisterId, image, request = firstPage) {
     const method = image.wire.score_page;
     return pic.queryCall({canisterId, sender, method: method.methodName, arg: method.encodeRequest([request])});
@@ -74,6 +82,8 @@ try {
   const labelsOnV2 = decode(v2, labelled);
   assert.deepEqual(core(labelsOnV2), seed);
   assertLabels(labelsOnV2);
+  const advanced = seed.map((row, i) => i === 0 ? {...row, score: row.score + 1} : row);
+  assert.deepEqual(core(increment.decodeResponse(await incrementPage(compatible)).rows), advanced);
   assert.equal(await put(compatible, v1, {player: 2n, score: 200}), true);
   assert.equal(await put(compatible, v2, {player: 2n, score: 201, overwrite: {some: false}}), false);
   assert.equal((await get(compatible, 2n)).some, 200);
@@ -100,6 +110,20 @@ try {
   assert.ok(original.length <= legacyCap && expanded.length > legacyCap);
   report.replyBytes = {legacyCap, original: original.length, expanded: expanded.length, short: short.length};
   report.checks.push('The old client skipped the optional label in a short reply. The same label exceeded its byte cap across a full page.');
+
+  // Submit once. Decoding the same response twice cannot repeat the update.
+  const before = (await get(incompatible, firstPage.first_player)).some;
+  assert.equal(before, seed[0].score);
+  const reply = await incrementPage(incompatible);
+  assert.ok(reply.length > updateCap(v1) && reply.length <= updateCap(breaking));
+  assert.throws(() => increment.decodeResponse(reply), {code: 'limit'});
+  const committed = breaking.wire.increment_and_page.decodeResponse(reply).rows;
+  assert.deepEqual(core(committed), advanced);
+  assertLabels(committed);
+  const saved = (await get(incompatible, firstPage.first_player)).some;
+  assert.equal(saved, before + 1);
+  report.update = {legacyCap: updateCap(v1), currentCap: updateCap(breaking), replyBytes: reply.length, before, saved};
+  report.checks.push('The old decoder refused the update reply. Its independent read confirmed exactly one increment.');
   report.status = 'PASS';
   for (const check of report.checks) console.log(check);
 } catch (error) {

@@ -1,6 +1,11 @@
 # Foundation proof map
 
-Current SDK: `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`.
+The last reviewed batch used SDK `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`.
+The [current bounded checks](../README.md#checks-and-history) also cover
+the Hylix drain handoff, two Store record types, Rechain replay, queued replies
+and scratch loans. Their component guides describe the remaining assumptions.
+The historical checkpoint below retains its original source identities.
+
 This map separates checked source contracts, supplied/imported laws, finite
 execution witnesses and unproved dependencies. Counts do not measure a
 percentage of CDK correctness. The [memory-integrity map](memory-integrity.md)
