@@ -244,7 +244,7 @@ pub(super) fn check(
             .last()
             .unwrap_or("see runner.log")
     );
-    let producer = compat::parse_document(&output.stdout)?;
+    let mut producer = compat::parse_document(&output.stdout)?;
     let runs = &producer["runs"];
     ensure!(
         runs["manual-refinement"]["status"] == "PASS"
@@ -256,6 +256,18 @@ pub(super) fn check(
         "Takt producer did not revalidate the expected source and target"
     );
     correspondence(sdk, model, &pinned, remotes)?;
+    // A recheck must invoke the producer again. Keep the unique run paths
+    // and checkpoint digests in a sidecar, away from the repeatable result.
+    receipt::write_json(&scratch.join("runs.json"), &producer)?;
+    for run in producer["runs"]
+        .as_object_mut()
+        .context("missing producer runs")?
+        .values_mut()
+    {
+        let fields = run.as_object_mut().context("invalid producer run")?;
+        fields.remove("output");
+        fields.remove("sealSha256");
+    }
     Ok(json!({
         "name":"TaktManualNoBlindRetry", "status":"bounded", "version":1,
         "guarantee":"In the native fixture after an unknown outcome, resume publishes ready work exactly when the bound Manual guard allows it. A live address or unresolved Reconcile attempt prevents publication.",

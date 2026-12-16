@@ -279,3 +279,28 @@ fn read3(&self, value: &<Progress as B::__takt_Progress::Stage>::Payload) -> <Pr
 fn remote(&self, context: flow::Context, value: <Progress as B::__takt_Progress::Stage>::Payload) -> impl std::future::Future<Output=flow::Reply<<Progress as B::__takt_Progress::Stage>::Payload,Error>>+'static;
 }
 pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 16384; settings.max_error_bytes = 1024; settings.trace_events = settings.trace_events.max(128); settings }
+#[cfg(any(test, target_family="wasm"))]
+#[allow(dead_code)]
+const fn __takt_participant<const N:usize>(node:u32, contract:flow::ParticipantContract)->[u8;N] {
+    let mut record = [0;N];
+    let (signature, tail) = record.split_at_mut(32);
+    signature.copy_from_slice(&[65, 146, 215, 150, 84, 223, 189, 52, 187, 36, 76, 45, 169, 126, 142, 72, 200, 87, 12, 216, 122, 36, 93, 154, 190, 193, 61, 184, 134, 119, 82, 8]);
+    let (index, tail) = tail.split_at_mut(4);
+    index.copy_from_slice(&node.to_le_bytes());
+    let (tags, tail) = tail.split_at_mut(2);
+    tags[0] = match contract.safety { flow::Safety::ReadOnly=>0, flow::Safety::Idempotent=>1, flow::Safety::Reconcile=>2 };
+    tags[1] = match contract.evidence { flow::Evidence::ReadOnly=>0, flow::Evidence::Receipt=>1, flow::Evidence::Reconcile=>2 };
+    let (size, id) = tail.split_at_mut(4);
+    assert!(contract.id.len() <= u32::MAX as usize);
+    size.copy_from_slice(&(contract.id.len() as u32).to_le_bytes());
+    id.copy_from_slice(contract.id.as_bytes());
+    record
+}
+#[cfg(any(test, target_family="wasm"))]
+#[cfg_attr(target_family="wasm", used(compiler), unsafe(link_section="icp:private cdk-rsx-takt-participants-v1"))]
+#[allow(dead_code)]
+static __TAKT_PARTICIPANT_7:[u8;42+P::contract.id.len()]=__takt_participant(7,P::contract);
+#[cfg(any(test, target_family="wasm"))]
+#[cfg_attr(target_family="wasm", used(compiler), unsafe(link_section="icp:private cdk-rsx-takt-participants-v1"))]
+#[allow(dead_code)]
+static __TAKT_PARTICIPANT_15:[u8;42+P::contract.id.len()]=__takt_participant(15,P::contract);

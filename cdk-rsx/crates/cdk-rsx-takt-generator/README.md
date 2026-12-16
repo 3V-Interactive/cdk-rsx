@@ -58,16 +58,51 @@ Mirror any build script overrides with `--scope crate::workflows::send` and
   without errors. A witness or mutant must violate its exact named invariant.
   An unreachable witness leaves the requested coverage open.
 
-The finite model starts at an unknown remote outcome and checks one retry
-decision. It considers all participant safety modes and possible Rust expiry
-values. It uses the first rule for an unknown outcome and distinguishes an
-available budget from an exhausted one. The model varies the due time and
-actual wake around the expiry boundary. It does not evaluate Rust predicates,
-derive entry reachability, calculate absolute backoff times or execute peers.
-Opaque policy values appear under `unsupported`. A peer claiming idempotency
-must preserve the same operation identity and receipt through the last
-possible delivery, including a request sent just before expiry and delivered
-later. Supply evidence for those obligations separately.
+### Read the operation and participant bindings
+
+For a remote state, `operation` identifies the prebuilt operation, handler,
+native `Interface.Method` or Reactor `Endpoint`. A `Call` also lists the
+request and reply mappings as separate obligations. Where available,
+`generated.pointer` and `generated.lines` locate the Rust expression or
+declaration in the source map. Several fields can share one recipe line.
+
+An `ops.send` obligation with `bindingKind` set to `declared` uses the
+`Types.Operations` name for navigation. Its `dispatch` field identifies
+`<Ops as Bindings>::send`. The app chooses the concrete `Ops` when it builds
+a `Workflow<Ops>`, and inspection uses its own `InspectionBindings`. The
+implementation remains unresolved. Rust defaults or backoff values that
+prevent the model from determining the retry policy appear under `unsupported`.
+
+The canonical Wasm build evaluates each remote state's `ParticipantContract`
+constant and records it in the private custom section
+`icp:private cdk-rsx-takt-participants-v1`. Each record contains the 32-byte
+definition signature, zero-based node ID, safety tag, evidence tag and
+length-prefixed UTF-8 contract ID. Node IDs and byte lengths use little-endian
+`u32`. The one-byte safety tags 0, 1 and 2 mean ReadOnly, Idempotent and
+Reconcile. The corresponding evidence tags mean ReadOnly, Receipt and
+Reconcile. The [CLI](../cdk-rsx-cli/README.md) matches records by signature
+and node before restricting application checks to the compiled safety modes.
+These records describe the declaration only. They supply no evidence of
+peer behavior or of reaching that task from `StartAt`.
+
+### Interpret the retry checks
+
+The generic model checks one decision at a selected remote task across all
+three safety modes. An unknown outcome selects the first retry rule. An
+outstanding Reactor address takes a separate logical timeout transition
+from `Calling` to `Blocked`, even for ReadOnly with retries remaining.
+`pending` represents the address and its saved request. Manual retry is
+denied while that address is live. A prebuilt Rust operation may select
+its transport dynamically, so both cases remain possible in the model.
+The [native fixture](tests/remote.rs) checks the saved request and address
+against the engine after timeout and manual refusal.
+
+The model varies the due time and actual wake around an optional expiry
+boundary. It does not evaluate Rust predicates, calculate absolute backoff
+times or execute peers. A peer claiming idempotency must preserve the same
+operation identity and receipt through the last possible delivery, including
+a request sent just before expiry and delivered later. Supply evidence for
+those obligations separately.
 
 ## License
 

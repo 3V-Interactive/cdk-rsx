@@ -36,7 +36,7 @@ pub(super) fn hashes(dir: &Path) -> Result<Value> {
 }
 
 pub(super) struct Build {
-    completed: preflight::CompletedOutputs,
+    pub(super) completed: preflight::CompletedOutputs,
     sources: Vec<receipt::FileRecord>,
     metadata: Value,
     compiler: cargo::Compiler,
@@ -135,7 +135,7 @@ impl Build {
         let directory = Path::new(field(app, "manifest_path")?)
             .parent()
             .context("missing app directory")?;
-        let document = self.source(&options.workflow)?;
+        let document = self.source(options.workflow.as_deref().context("missing workflow")?)?;
         let relative = document
             .path
             .strip_prefix(directory)
@@ -192,6 +192,16 @@ impl Build {
         );
         let workflow = compat::load_document(&inputs.join("workflow.json"))?;
         validate_correspondence(registration, &workflow, relative)?;
+        let template = self.source(
+            &generator_manifest
+                .with_file_name("src")
+                .join("emit/retry.tla"),
+        )?;
+        let expected = preflight::verified_bytes(template)?;
+        ensure!(
+            !expected.is_empty() && fs::read(inputs.join("WorkflowData.tla"))?.ends_with(&expected),
+            "retry transition system differs from the locked generator"
+        );
         let compatibility = &build["compatibility"];
         let identity = json!({
             "manifest": self.completed.manifest_record, "package":app["name"],
@@ -202,9 +212,52 @@ impl Build {
             "sdkPackages":compatibility["sdk_packages"], "buildContext":compatibility["context"],
             "tooling":compatibility["tooling"]["sha256"], "rawWasmSha256":build["raw_wasm_sha256"],
             "wasmSha256":self.completed.output("wasm")?.sha256,
-            "registration": registration, "workflow": document, "generator":tool
+            "registration": registration, "workflow": document, "generator":tool,
+            "retryTemplate": template
         });
         Ok((identity, workflow))
+    }
+
+    /// Require the actual application's direct, normal dependency. A build tool
+    /// or another workspace member resolving Takt cannot establish this link.
+    pub(super) fn takt_source(&self) -> Result<PathBuf> {
+        let build = &self.completed.manifest["canonicalBuild"];
+        let (app, _) = cargo::app_library(
+            &self.metadata,
+            Path::new(field(build, "manifest_path")?),
+            Some(field(build, "package")?),
+        )?;
+        let node = array(&self.metadata["resolve"], "nodes")?
+            .iter()
+            .find(|n| n["id"] == app["id"])
+            .context("missing canister in dependency graph")?;
+        let dependencies = array(node, "deps")?;
+        let mut crates = array(&self.metadata, "packages")?.iter().filter(|p| {
+            p["name"] == "cdk-rsx-takt"
+                && dependencies.iter().any(|d| {
+                    d["pkg"] == p["id"]
+                        && d["dep_kinds"]
+                            .as_array()
+                            .is_some_and(|kinds| kinds.iter().any(|k| k["kind"].is_null()))
+                })
+        });
+        let package = crates
+            .next()
+            .context("no direct Takt dependency in the selected app")?;
+        ensure!(crates.next().is_none(), "ambiguous Takt dependency");
+        let path = Path::new(field(package, "manifest_path")?)
+            .parent()
+            .context("invalid Takt root")?;
+        for file in [
+            "Cargo.toml",
+            "src/engine.rs",
+            "src/types.rs",
+            "src/memory/v1.rs",
+            "src/driver.rs",
+        ] {
+            self.source(&path.join(file))?;
+        }
+        Ok(path.to_owned())
     }
 }
 

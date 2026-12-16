@@ -5,10 +5,10 @@ use crate::{
     Workflow, WorkflowError, check,
     diagnostics::SourceLocations,
     generated_name, pointer,
-    validate::{Reference, array, connections, references},
+    validate::{Reference, array, connections, native_method, references},
 };
 use serde_json::{Value, json};
-use std::{fmt::Write as _, fs, io, path::Path};
+use std::{collections::BTreeMap, fmt::Write as _, fs, io, path::Path};
 
 /// Deterministic output from one validated workflow and resolved Rust bindings.
 #[derive(Clone, Debug)]
@@ -47,8 +47,24 @@ impl Workflow<'_> {
         let emitter = Emitter::new(&doc, &bindings).map_err(|error| self.error(error))?;
         let locations = SourceLocations::new(self.source());
         let states = emitter.proof_states(&locations);
-        let (obligations, unsupported) = emitter.obligations(&locations);
+        let (mut obligations, unsupported) = emitter.obligations(&locations);
         let generated = emitter.emit().map_err(|error| self.error(error))?;
+        // A single emitted expression may cover a whole recipe or retry rule.
+        // Report the mapped scope so a parent line never looks field-specific.
+        let mut lines = BTreeMap::<&str, Vec<usize>>::new();
+        for line in &generated.source_map {
+            lines.entry(&line.path).or_default().push(line.line);
+        }
+        for obligation in &mut obligations {
+            let path = obligation["pointer"].as_str().unwrap();
+            let parent = path.rsplit_once('/').unwrap().0;
+            if let Some((scope, mapped)) = lines
+                .get_key_value(path)
+                .or_else(|| lines.get_key_value(parent))
+            {
+                obligation["generated"] = json!({"pointer":scope, "lines":mapped});
+            }
+        }
         let signature = blake3::Hash::from_bytes(definition_signature(&doc, &bindings))
             .to_hex()
             .to_string();
@@ -90,10 +106,23 @@ impl Emitter<'_> {
             let edges: Vec<_> = edges.into_iter().map(|(target, field)| {
                 json!({"pointer":format!("{path}/{field}"), "target":self.ids[target]})
             }).collect();
+            let transport = match node["Type"].as_str() {
+                Some("Remote") if node["Operation"].is_string() => Some("Operation"),
+                Some("Remote") if node["Handler"].is_string() => Some("Handler"),
+                Some("Remote") if node["Call"]["Reactor"].is_string() => Some("Reactor"),
+                Some("Remote") => Some("Native"),
+                _ => None,
+            };
+            let operation = match transport {
+                Some("Handler") => node["Handler"].clone(),
+                Some("Reactor") => node["Call"]["Endpoint"].clone(),
+                Some("Native") => json!(native_method(&node["Call"])),
+                _ => node["Operation"].clone(),
+            };
             states.push(json!({
                 "id":id, "name":name, "kind":node["Type"], "pointer":path,
                 "line":location.line, "column":location.column, "edges":edges,
-                "operation":node["Operation"], "contract":node["Contract"],
+                "operation":operation, "contract":node["Contract"], "transport":transport,
                 "policy":self.proof_policy(node, &path), "definition":node,
             }));
         }
@@ -174,10 +203,22 @@ impl Emitter<'_> {
             let field = path.rsplit('/').next().unwrap();
             let binding = self.binding(reference, matches!(role, Reference::Type));
             let location = locations.get(&path);
+            let method = reference.strip_prefix("ops.");
+            let declared = method.is_some() || path == "/Types/Operations";
+            let dispatch = method.map(|name| {
+                let port = if path.starts_with("/Inspection/") {
+                    "InspectionBindings"
+                } else {
+                    "Bindings"
+                };
+                format!("<Ops as {port}>::{}", symbol(name))
+            });
             let mut add = |kind: &str| {
                 obligations.push(json!({"id": format!("{kind}:{path}"), "kind":kind,
                     "state":state, "pointer":path, "line":location.line, "column":location.column,
-                    "symbol":reference, "binding":binding}));
+                    "symbol":reference, "binding":binding, "dispatch":dispatch,
+                    "bindingKind":if declared { "declared" } else { "module" },
+                    "implementation":"unresolved"}));
             };
             match field {
                 "Operation" => {
@@ -189,7 +230,10 @@ impl Emitter<'_> {
                         add("expiry");
                     }
                 }
-                "Handler" => add("handler"),
+                "Method" | "Endpoint" => add("operation"),
+                "Handler" | "SendError" => add("handler"),
+                "Request" => add("request"),
+                "Reply" => add("reply"),
                 "Contract" => {
                     add("participant");
                     add("receipt-retention");
@@ -200,7 +244,11 @@ impl Emitter<'_> {
                 _ => add("binding"),
             }
             if matches!(field, "Defaults" | "Backoff") {
-                unsupported.push(json!({"pointer":path, "reason":format!("Rust {field} value {binding} is opaque to the finite retry model")}));
+                unsupported.push(json!({"pointer":path, "binding":binding,
+                    "reason":format!("Rust {field} value {binding} is opaque to the finite retry model")}));
+            } else if method.is_some_and(|name| name.contains('.')) {
+                unsupported.push(json!({"pointer":path, "binding":binding,
+                    "reason":"Nested ops paths do not identify a single generated Rust method"}));
             }
         });
         if !self.nodes.iter().any(|(_, node)| node["Type"] == "Remote") {
@@ -263,9 +311,9 @@ fn module(states: &[Value], signature: &str, start: &str) -> String {
             output.push_str(",\n");
         }
         write!(output,
-            "  [id |-> {}, name |-> {}, kind |-> {}, pointer |-> {}, edges |-> <<{edges}>>,\n   operation |-> {}, handler |-> {}, call |-> {}, contract |-> {},\n   timeoutMillis |-> {}, callTimeoutMillis |-> {}, onExhausted |-> {}, safeUntil |-> {},\n   rustDefaults |-> {}, retries |-> <<{rules}>>, automatic |-> {}]",
+            "  [id |-> {}, name |-> {}, kind |-> {}, pointer |-> {}, edges |-> <<{edges}>>,\n   operation |-> {}, handler |-> {}, call |-> {}, contract |-> {}, transport |-> {},\n   timeoutMillis |-> {}, callTimeoutMillis |-> {}, onExhausted |-> {}, safeUntil |-> {},\n   rustDefaults |-> {}, retries |-> <<{rules}>>, automatic |-> {}]",
             state["id"], text(&state["name"]), text(&state["kind"]), text(&state["pointer"]),
-            text(&state["operation"]), text(&state["definition"]["Handler"]), text(&state["definition"]["Call"]), text(&state["contract"]),
+            text(&state["operation"]), text(&state["definition"]["Handler"]), text(&state["definition"]["Call"]), text(&state["contract"]), text(&state["transport"]),
             text(&policy["timeoutMillis"]),text(&policy["callTimeoutMillis"]),text(&policy["onExhausted"]),text(&policy["safeUntil"]),
             text(&policy["defaults"]), match policy["automatic"].as_bool() {
                 Some(true) => "\"enabled\"", Some(false) => "\"disabled\"", None => "\"unknown\""
@@ -283,7 +331,7 @@ impl Proof {
             format!("SPECIFICATION Spec\nCONSTANT Mode = \"{name}\"\nINVARIANTS TypeOK\n");
         match violation {
             None => config.push_str(
-                "    NoBlindRetry\n    NoExpiredSchedule\n    NoExpiredReplay\n    SingleEffect\n",
+                "    PendingPreserved\n    NoBlindRetry\n    NoExpiredSchedule\n    NoExpiredReplay\n    SingleEffect\n",
             ),
             Some(property) => writeln!(config, "    {property}").unwrap(),
         }

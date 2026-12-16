@@ -1,0 +1,232 @@
+
+\* One admitted sequential execution. A path visits at most Len(StateData)
+\* nodes, with at most two attempts per task. Limit stops exploration without
+\* treating the search bound as an error or as exhaustion of a retry policy.
+IC == INSTANCE ICRules
+Nodes == 0..(Len(StateData) - 1)
+VARIABLES node, visit, safety, phase, route, committed, waited, effects, priorEffects, interleaved,
+          attempt, used, transport, saved, issued, pending, physical, uncertain, late,
+          expired, retry, result
+here == <<node, visit, safety, priorEffects>>
+history == <<route, committed, waited, effects, interleaved>>
+request == <<attempt, used, transport, saved, issued>>
+account == <<pending, physical, uncertain, late>>
+current == <<here, request, account, expired, retry, result>>
+vars == <<current, history, phase>>
+task == StateData[node + 1]
+Committed(name) == \E i \in committed : StateData[i + 1].name = name
+Waited(name) == \E i \in waited : StateData[i + 1].name = name
+Logical == phase \in {"Calling", "Callback", "Stranded"}
+TaskEffects == effects - priorEffects
+Init ==
+    /\ node \in Nodes /\ task.name = StartAt /\ visit = 1 /\ phase = "Ready"
+    /\ committed = {} /\ waited = {} /\ effects = 0 /\ route = <<>> /\ interleaved = FALSE
+    /\ safety = SafetyByNode[node + 1] /\ priorEffects = 0
+    /\ attempt = 0 /\ used = 0 /\ transport = "" /\ saved = 0 /\ issued = 0
+    /\ pending = FALSE /\ physical = FALSE /\ uncertain = FALSE /\ late = FALSE
+    /\ expired = FALSE /\ retry = "" /\ result = ""
+
+\* The generator emits Next first, followed by ordered Catch or Routes edges.
+\* A selector index denotes all earlier predicates failing. If no selector
+\* matches, Choice traps. Rust payloads are not evaluated.
+Enter(i) ==
+    /\ node' = task.edges[i].target /\ visit' = visit + 1 /\ safety' = SafetyByNode[node' + 1]
+    /\ attempt' = 0 /\ used' = 0 /\ transport' = "" /\ saved' = 0 /\ issued' = 0
+    /\ pending' = FALSE /\ physical' = FALSE /\ uncertain' = FALSE /\ late' = FALSE
+    /\ priorEffects' = effects
+    /\ expired' = FALSE /\ retry' = "" /\ result' = ""
+    /\ phase' = IF visit < Len(StateData) THEN "Ready" ELSE "Limit"
+Finish(status) == phase' = status /\ UNCHANGED current
+Branch ==
+    /\ phase = "Ready" /\ task.kind = "Choice"
+    /\ \E i \in DOMAIN task.edges : Enter(i) /\ route' = <<node, i - 1>>
+    /\ UNCHANGED <<committed, waited, effects, interleaved>>
+Simple ==
+    /\ phase = "Ready"
+    /\ CASE task.kind \in {"Transform", "Read"} -> Enter(1)
+         [] task.kind = "Wait" -> Finish("Waiting")
+         [] task.kind = "Succeed" -> Finish("Succeeded")
+         [] task.kind = "Fail" -> Finish("Failed")
+         [] OTHER -> FALSE
+    /\ UNCHANGED history
+Deadline == phase = "Waiting" /\ Finish("Due") /\ UNCHANGED history
+Wake ==
+    /\ phase = "Due" /\ Enter(1) /\ waited' = waited \cup {node}
+    /\ UNCHANGED <<route, committed, effects, interleaved>>
+OtherUpdate ==
+    /\ phase \in {"Waiting", "Calling", "Callback"} /\ ~interleaved
+    /\ interleaved' = TRUE
+    /\ UNCHANGED <<current, phase, route, committed, waited, effects>>
+
+\* Local replies and short-circuit preparation replies require no IC dispatch.
+\* A retry of a cached preparation reply consumes the same result.
+Immediate ==
+    /\ phase = "Ready" /\ ~expired /\ task.kind \in {"Local", "Remote"}
+    /\ result' \in (IF task.kind = "Local" THEN {"Ok", "AppError"}
+                    ELSE IF attempt = 0 THEN {"Ok", "AppError", "Unknown"}
+                    ELSE {result})
+    /\ uncertain' = (safety \in {"Reconcile", "Idempotent"} /\ result' = "Unknown")
+    /\ attempt' = attempt + 1 /\ phase' = "Received"
+    /\ UNCHANGED <<here, history, used, transport, saved, issued, pending,
+                   physical, late, expired, retry>>
+Prepare ==
+    /\ phase = "Ready" /\ ~expired /\ task.kind = "Remote" /\ attempt = 0
+    /\ transport' \in (IF task.transport = "Operation" THEN {"Native", "Reactor"}
+                       ELSE {task.transport})
+    \* A symbolic byte token paired with the current visit identifies a request.
+    /\ saved' \in {2 * visit, 2 * visit + 1} /\ phase' = "Queued"
+    /\ UNCHANGED <<here, history, attempt, used, issued, account, expired, retry, result>>
+Expire ==
+    /\ phase \in {"Ready", "Queued", "Received", "Blocked", "RetryWait"}
+    \* The generator gives Local tasks an idempotent retry policy. They do
+    \* not have a compiled peer declaration, so safety remains empty.
+    /\ (task.kind = "Local" \/ safety = "Idempotent") /\ task.safeUntil # "" /\ ~expired
+    /\ expired' = TRUE
+    /\ UNCHANGED <<here, history, request, account, phase, retry, result>>
+ExpiredReplay ==
+    /\ phase \in {"Ready", "Queued", "RetryWait"} /\ expired
+    /\ Finish("Blocked") /\ UNCHANGED history
+Dispatch(status) ==
+    /\ phase = "Queued" /\ ~expired
+    /\ LET sent == IC!Dispatched(TRUE, status, TRUE, TRUE)
+       IN /\ phase' = IF sent THEN "Calling" ELSE "Received"
+          /\ issued' = IF sent THEN saved ELSE 0
+          /\ pending' = (sent /\ transport = "Reactor")
+          /\ physical' = (sent /\ transport = "Native")
+          /\ result' = IF sent THEN "" ELSE IF transport = "Reactor" /\ ~uncertain
+                                            THEN "AppError" ELSE "Unknown"
+          /\ uncertain' = (uncertain \/ (~sent /\ transport = "Native" /\ safety # "ReadOnly"))
+    /\ attempt' = attempt + 1
+    /\ UNCHANGED <<here, history, used, transport, saved, late, expired, retry>>
+Peer ==
+    /\ phase = "Calling" \/ late
+    \* No deduplication assumption, even when Idempotent was declared.
+    /\ \E writes \in BOOLEAN :
+        effects' = IC!Commit(effects, effects + 1, writes /\ safety # "ReadOnly", TRUE)
+    /\ phase' = IF late THEN phase ELSE "Callback"
+    /\ late' = FALSE
+    /\ UNCHANGED <<here, request, pending, physical, uncertain, expired, retry, result,
+                   route, committed, waited, interleaved>>
+
+\* A Reactor result is an addressed business reply, never a transport ACK.
+\* NativeGuard cleanup reports Unknown. A second trap retains the native slot.
+Cleanup(old) ==
+    [old EXCEPT !.reply = "Unknown", !.uncertain = safety # "ReadOnly", !.physical = FALSE]
+Receive ==
+    /\ phase = "Callback"
+    /\ \E reply \in {"Ok", "AppError", "Unknown"} :
+        \E outcome \in (IF physical THEN {"Return", "Trap", "DoubleTrap"} ELSE {"Return"}) :
+          LET before == [reply |-> result, uncertain |-> uncertain,
+                         physical |-> physical, pending |-> pending]
+              mapped == IF reply = "AppError" /\ uncertain THEN "Unknown" ELSE reply
+              tentative == [reply |-> mapped, uncertain |-> mapped = "Unknown" /\ safety # "ReadOnly",
+                            physical |-> FALSE, pending |-> FALSE]
+              actual == IC!Callback(before, tentative, Cleanup,
+                                    outcome = "Return", outcome = "Trap")
+          IN /\ phase' = IF actual.physical THEN "Stranded" ELSE "Received"
+             /\ result' = actual.reply /\ pending' = actual.pending
+             /\ physical' = actual.physical /\ uncertain' = actual.uncertain
+             /\ retry' = IF outcome = "Trap" THEN "Cleanup" ELSE retry
+    /\ UNCHANGED <<here, history, request, late, expired>>
+
+\* The logical deadline does not cancel a physical call or an external address.
+\* This search serializes retirement of a timed-out native attempt before retry.
+Timeout ==
+    /\ phase \in {"Calling", "Callback"}
+    /\ phase' = IF pending THEN "Blocked" ELSE "Overdue"
+    /\ result' = "Timeout" /\ uncertain' = (safety # "ReadOnly")
+    /\ late' = (phase = "Calling")
+    /\ UNCHANGED <<here, history, request, pending, physical, expired, retry>>
+LateReply ==
+    /\ phase = "Overdue" \/ (phase = "Blocked" /\ pending)
+    /\ ~late
+    /\ \E positive \in BOOLEAN :
+        /\ phase' = IF positive \/ physical THEN "Received" ELSE "Blocked"
+        /\ result' = IF positive THEN "Ok" ELSE result
+        /\ uncertain' = (uncertain /\ ~positive)
+    /\ pending' = FALSE /\ physical' = FALSE
+    /\ UNCHANGED <<here, history, request, late, expired, retry>>
+
+\* A committed task marker means the workflow accepted a successful result.
+\* The concrete writes of a Rust handler, including on Err, remain opaque.
+Accept ==
+    /\ phase = "Received" /\ result = "Ok"
+    /\ IF node \in HasNext THEN Enter(1) ELSE Finish("Succeeded")
+    /\ committed' = committed \cup {node}
+    /\ UNCHANGED <<route, waited, effects, interleaved>>
+CatchOrFail ==
+    \/ Finish("Failed")
+    \/ /\ result = "AppError"
+       /\ \E i \in DOMAIN task.edges : (i > 1 \/ node \notin HasNext) /\ Enter(i)
+Rules ==
+    IF result = "AppError" THEN 0..Len(task.retries)
+    ELSE IF task.retries = <<>> THEN {0} ELSE {1}
+Budget(i) ==
+    IF i = 0 THEN FALSE
+    ELSE task.retries[i].maxRetries # "0" /\ (used # i \/ task.retries[i].maxRetries # "1")
+Safe == ~pending /\ ~expired /\ ~(uncertain /\ safety = "Reconcile")
+Schedule(i) ==
+    /\ phase' = IF attempt < 2 THEN "RetryWait" ELSE "Limit"
+    /\ used' = i /\ retry' = "Automatic"
+    /\ UNCHANGED <<here, attempt, transport, saved, issued, account, expired, result>>
+Reject ==
+    /\ phase = "Received" /\ result # "Ok"
+    /\ \E i \in Rules :
+       IF Safe /\ Budget(i) THEN Schedule(i)
+       ELSE IF uncertain \/ (i # 0 /\ task.onExhausted = "Pause")
+            THEN Finish("Blocked") ELSE CatchOrFail
+    /\ UNCHANGED history
+Retry ==
+    /\ phase \in {"Blocked", "RetryWait"}
+    /\ IF Safe
+       THEN /\ phase' = IF attempt = 2 THEN "Limit" ELSE IF saved = 0 THEN "Ready" ELSE "Queued"
+            /\ retry' = IF phase = "Blocked" THEN "Manual" ELSE "Automatic"
+            /\ used' = IF phase = "Blocked" THEN 0 ELSE used
+       ELSE /\ phase = "Blocked" /\ phase' = phase /\ used' = used
+            /\ retry' = IF pending THEN "Pending" ELSE "UnsafeRetry"
+    /\ UNCHANGED <<here, history, attempt, transport, saved, issued, account, expired, result>>
+Reconcile ==
+    /\ phase = "Blocked" /\ task.kind = "Remote" /\ ~pending /\ attempt > 0
+    /\ result' \in {"Ok", "AppError"} /\ uncertain' = FALSE
+    /\ phase' = "Received"
+    /\ retry' = IF result = "Unknown" /\ retry = "UnsafeRetry" THEN "Reconciled" ELSE "Resolved"
+    /\ UNCHANGED <<here, history, request, pending, physical, late, expired>>
+Rest == phase \in {"Succeeded", "Failed", "Stranded", "Limit"} /\ UNCHANGED vars
+Next ==
+    \/ Branch \/ Simple \/ Deadline \/ Wake \/ OtherUpdate \/ Immediate \/ Prepare
+    \/ Expire \/ ExpiredReplay \/ (\E status \in {0, 1} : Dispatch(status))
+    \/ Peer \/ Receive \/ Timeout \/ LateReply \/ Accept \/ Reject \/ Retry \/ Reconcile \/ Rest
+Spec == Init /\ [][Next]_vars
+
+TypeOK ==
+    /\ node \in Nodes /\ task.id = node /\ safety = SafetyByNode[node + 1]
+    /\ visit \in 1..(Len(StateData) + 1) /\ attempt \in 0..2
+    /\ committed \subseteq Nodes /\ waited \subseteq Nodes /\ effects \in 0..(2 * visit)
+    /\ phase \in {"Ready", "Waiting", "Due", "Queued", "Calling", "Callback", "Received",
+                  "Overdue", "Blocked", "RetryWait", "Succeeded", "Failed", "Stranded", "Limit"}
+    /\ physical => transport = "Native" /\ (Logical \/ phase = "Overdue")
+    /\ Logical => pending \/ physical
+    /\ late => phase = "Overdue" \/ (phase = "Blocked" /\ pending)
+    /\ TaskEffects \in 0..attempt
+PendingPreserved ==
+    pending => /\ transport = "Reactor" /\ saved = issued /\ saved # 0
+               /\ (Logical \/ (phase = "Blocked" /\ result = "Timeout"))
+               /\ (phase = "Blocked" => uncertain = (safety # "ReadOnly"))
+ReplaySafe ==
+    /\ issued # 0 => issued = saved /\ saved \in {2 * visit, 2 * visit + 1}
+    /\ phase \in {"Calling", "Callback"} => ~expired /\ ~(uncertain /\ safety = "Reconcile")
+    /\ phase \in {"Queued", "RetryWait"} => ~pending /\ ~physical
+UnknownAfterDispatch(id) ==
+    /\ node = id /\ issued # 0 /\ ~pending /\ result = "Unknown"
+    /\ IF safety = "Reconcile"
+       THEN phase = "Blocked" /\ uncertain /\ retry = "UnsafeRetry"
+       ELSE phase = "Received" /\ uncertain = (safety # "ReadOnly")
+PendingRead(id) ==
+    /\ node = id /\ safety = "ReadOnly" /\ pending /\ phase = "Blocked"
+    /\ result = "Timeout" /\ ~uncertain /\ retry = "Pending" /\ attempt = 1
+Recovered(id) ==
+    /\ node = id /\ interleaved /\ safety = "Reconcile" /\ TaskEffects = 1
+    /\ phase = "Received" /\ result = "Ok" /\ retry = "Reconciled" /\ issued # 0
+Repeated(id) ==
+    /\ node = id /\ safety = "Idempotent" /\ phase = "Callback" /\ uncertain
+    /\ attempt = 2 /\ issued = saved /\ TaskEffects = 2

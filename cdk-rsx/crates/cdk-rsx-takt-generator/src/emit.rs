@@ -483,11 +483,9 @@ impl<'a> Emitter<'a> {
             "const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = Ops::LOCAL_UPGRADE_SOURCE;\n",
             "const ID: &'static str = WORKFLOW_ID; const VERSION: u32 = DEFINITION_VERSION; const START: u32 = START;",
         ), "/Types/Operations");
+        let signature = definition_signature(self.doc, self.bindings);
         self.add(
-            format!(
-                "const SIGNATURE:Option<[u8;32]>=Some({:?});",
-                definition_signature(self.doc, self.bindings)
-            ),
+            format!("const SIGNATURE:Option<[u8;32]>=Some({signature:?});"),
             "/Workflow",
         );
         self.add(
@@ -560,10 +558,56 @@ impl<'a> Emitter<'a> {
             ),
             "/Storage",
         );
+        self.participant_records(signature);
         Ok(Generated {
             code: self.lines.join("\n") + "\n",
             source_map: self.map,
         })
+    }
+
+    // Keep proof metadata in a private custom section only. The canonical
+    // builder enables used(compiler), so the linker can drop the data segment.
+    // The section may concatenate records from multiple generated modules.
+    fn participant_records(&mut self, signature: [u8; 32]) {
+        if !self.nodes.iter().any(|(_, node)| node["Type"] == "Remote") {
+            return;
+        }
+        self.add(
+            format!(
+                r#"#[cfg(any(test, target_family="wasm"))]
+#[allow(dead_code)]
+const fn __takt_participant<const N:usize>(node:u32, contract:flow::ParticipantContract)->[u8;N] {{
+    let mut record = [0;N];
+    let (signature, tail) = record.split_at_mut(32);
+    signature.copy_from_slice(&{signature:?});
+    let (index, tail) = tail.split_at_mut(4);
+    index.copy_from_slice(&node.to_le_bytes());
+    let (tags, tail) = tail.split_at_mut(2);
+    tags[0] = match contract.safety {{ flow::Safety::ReadOnly=>0, flow::Safety::Idempotent=>1, flow::Safety::Reconcile=>2 }};
+    tags[1] = match contract.evidence {{ flow::Evidence::ReadOnly=>0, flow::Evidence::Receipt=>1, flow::Evidence::Reconcile=>2 }};
+    let (size, id) = tail.split_at_mut(4);
+    assert!(contract.id.len() <= u32::MAX as usize);
+    size.copy_from_slice(&(contract.id.len() as u32).to_le_bytes());
+    id.copy_from_slice(contract.id.as_bytes());
+    record
+}}"#
+            ),
+            "/Workflow",
+        );
+        for (id, (name, node)) in self.nodes.clone().into_iter().enumerate() {
+            if node["Type"] == "Remote" {
+                let contract = symbol(node["Contract"].as_str().unwrap());
+                self.add(
+                    format!(
+                        r#"#[cfg(any(test, target_family="wasm"))]
+#[cfg_attr(target_family="wasm", used(compiler), unsafe(link_section="icp:private cdk-rsx-takt-participants-v1"))]
+#[allow(dead_code)]
+static __TAKT_PARTICIPANT_{id}:[u8;42+{contract}.id.len()]=__takt_participant({id},{contract});"#
+                    ),
+                    &format!("/States/{}/Contract", pointer(name)),
+                );
+            }
+        }
     }
 
     fn node_references(&mut self) {
@@ -711,12 +755,18 @@ impl<'a> Emitter<'a> {
                 let packed = next
                     .map(|n| self.pack_input(n, "output"))
                     .unwrap_or_else(|| self.packed(target, "output"));
-                let prepare = if node.get("Call").is_some() {
-                    self.prepare_call(name, node, &path)?
+                let (prepare, source) = if node.get("Call").is_some() {
+                    (
+                        self.prepare_call(name, node, &path)?,
+                        format!("{path}/Call"),
+                    )
                 } else {
-                    "operation.prepare(context,value)".into()
+                    (
+                        "operation.prepare(context,value)".into(),
+                        format!("{path}/Operation"),
+                    )
                 };
-                self.add(format!("match {prepare} {{ flow::RemotePreparation::Request(request)=>flow::Step::Remote {{request,next:{}}}, flow::RemotePreparation::Reply(reply)=>flow::Step::RemoteReply {{reply:flow::map_reply(reply,|output|{{let output:{ty}=output; {packed}}}),next:{}}} }}",self.next(node),self.next(node)),&path);
+                self.add(format!("match {prepare} {{ flow::RemotePreparation::Request(request)=>flow::Step::Remote {{request,next:{}}}, flow::RemotePreparation::Reply(reply)=>flow::Step::RemoteReply {{reply:flow::map_reply(reply,|output|{{let output:{ty}=output; {packed}}}),next:{}}} }}",self.next(node),self.next(node)),&source);
             }
             "ScheduleWorkflow" => {
                 let child = self.value(
@@ -931,7 +981,7 @@ impl<'a> Emitter<'a> {
         self.add("fn send_error(&self,node:u32,error:cdk_rsx_reactor::wire::SendError)->Option<Error>{match node{","/States");
         for (id, (name, node)) in self.nodes.clone().into_iter().enumerate() {
             if let Some(reference) = node["Call"]["SendError"].as_str() {
-                let path = format!("/States/{name}/Call/SendError");
+                let path = format!("/States/{}/Call/SendError", pointer(name));
                 let call = self.call(
                     reference,
                     &[("error", "cdk_rsx_reactor::wire::SendError".into())],

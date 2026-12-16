@@ -1,0 +1,9 @@
+{
+  "kind": "deadline",
+  "slots": [0, 1],
+  "reserve": "reserve",
+  "approve": "approve",
+  "ticket": "ticket",
+  "occupants": "occupants",
+  "timer": "sweep_status"
+}

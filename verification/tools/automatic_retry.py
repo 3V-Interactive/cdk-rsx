@@ -47,7 +47,13 @@ def run(generator, jar, output):
         stage = Path(temp)
         for path in model.iterdir():
             (stage / path.name).write_bytes(path.read_bytes())
-        for name, (_, violation) in EXPECTED.items():
+        # A logical timeout leaves the Reactor address live. Even with budget
+        # left and no mutating effect, neither automatic nor manual admission
+        # may overwrite the pending request.
+        (stage / 'PendingRead.cfg').write_text(
+            'SPECIFICATION Spec\nCONSTANT Mode = "Safety"\nINVARIANT NeverPendingRead\n')
+        checks = {**EXPECTED, 'PendingRead': ('witness', 'NeverPendingRead')}
+        for name, (_, violation) in checks.items():
             cmd = ['java', f'-Djava.io.tmpdir={stage}', '-XX:+UseParallelGC', '-Xmx512m', '-cp', jar,
                    'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1', '-metadir', stage / name,
                    '-config', name + '.cfg', 'WorkflowData.tla']
@@ -60,6 +66,11 @@ def run(generator, jar, output):
                 tlc.require('Wake' in result['actions'] and 'Retry' in result['actions']
                             and 'phase = "Automatic"' in text and 'phase = "Issued"' in text,
                             'Missing automatic wake and retry')
+            if name == 'PendingRead':
+                tlc.require(result['actions'] == ['AddressTimeout', 'Wake', 'Retry']
+                            and all(s in text for s in ('safety = "ReadOnly"', 'phase = "Denied"',
+                                                        'retryAvailable = TRUE', 'pending = TRUE')),
+                            'Missing refused ReadOnly retry with a live address and remaining budget')
             results.append(result)
     tlc.require(all(identities[p.name] == tlc.digest(p.read_bytes()) for p in (generator, jar, FIXTURE)),
                 'Tool or fixture changed during the check')

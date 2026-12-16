@@ -88,3 +88,24 @@ let _:flow::Backoff=flow::Backoff { interval_millis:1,multiplier:2,max_delay_mil
 fn send(&self, context: flow::Context, value: <Progress as M::__takt_Progress::Request>::Payload) -> impl std::future::Future<Output=flow::Reply<<Progress as M::__takt_Progress::Result>::Payload,Error>>+'static;
 }
 pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 16384; settings.max_error_bytes = 1024; settings }
+#[cfg(any(test, target_family="wasm"))]
+#[allow(dead_code)]
+const fn __takt_participant<const N:usize>(node:u32, contract:flow::ParticipantContract)->[u8;N] {
+    let mut record = [0;N];
+    let (signature, tail) = record.split_at_mut(32);
+    signature.copy_from_slice(&[189, 80, 71, 163, 226, 183, 13, 70, 43, 117, 39, 119, 70, 87, 236, 121, 228, 181, 230, 186, 213, 203, 7, 66, 184, 131, 218, 96, 123, 33, 140, 244]);
+    let (index, tail) = tail.split_at_mut(4);
+    index.copy_from_slice(&node.to_le_bytes());
+    let (tags, tail) = tail.split_at_mut(2);
+    tags[0] = match contract.safety { flow::Safety::ReadOnly=>0, flow::Safety::Idempotent=>1, flow::Safety::Reconcile=>2 };
+    tags[1] = match contract.evidence { flow::Evidence::ReadOnly=>0, flow::Evidence::Receipt=>1, flow::Evidence::Reconcile=>2 };
+    let (size, id) = tail.split_at_mut(4);
+    assert!(contract.id.len() <= u32::MAX as usize);
+    size.copy_from_slice(&(contract.id.len() as u32).to_le_bytes());
+    id.copy_from_slice(contract.id.as_bytes());
+    record
+}
+#[cfg(any(test, target_family="wasm"))]
+#[cfg_attr(target_family="wasm", used(compiler), unsafe(link_section="icp:private cdk-rsx-takt-participants-v1"))]
+#[allow(dead_code)]
+static __TAKT_PARTICIPANT_0:[u8;42+R::contract.id.len()]=__takt_participant(0,R::contract);

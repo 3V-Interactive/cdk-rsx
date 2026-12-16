@@ -66,7 +66,7 @@ pub(super) fn check(
     }
 }
 
-// Read only the scalar fields of the generated projection. Preserve the
+// Read the projection fields and small sets of generated node ids. Preserve the
 // complete, potentially nested original state in the named TLC log.
 fn observe(block: &str, step: &mut Value) {
     for line in block.lines() {
@@ -83,6 +83,23 @@ fn observe(block: &str, step: &mut Value) {
                     | "pending"
                     | "hasExpiry"
                     | "retryAvailable"
+                    | "visit"
+                    | "priorEffects"
+                    | "attempt"
+                    | "used"
+                    | "transport"
+                    | "saved"
+                    | "issued"
+                    | "physical"
+                    | "uncertain"
+                    | "late"
+                    | "expired"
+                    | "retry"
+                    | "result"
+                    | "interleaved"
+                    | "route"
+                    | "committed"
+                    | "waited"
             )
         {
             step["state"][key] = match value {
@@ -149,6 +166,15 @@ fn classify(case: &Case, code: Option<i32>, output: &str) -> Result<Value> {
         ensure!(n == trace.len() + 1, "incomplete TLC trace");
         let mut step = json!({"step":n,"action":action.split([' ','>']).next()});
         observe(block, &mut step);
+        if let Some(fields) = step["state"].as_object() {
+            let previous: Option<&Value> = trace.last();
+            let changed: Vec<_> = fields
+                .iter()
+                .filter(|(k, v)| previous.is_none_or(|p| p["state"][*k] != **v))
+                .map(|(k, _)| k)
+                .collect();
+            step["changed"] = json!(changed);
+        }
         trace.push(step);
     }
     let status = match (code, case.expected_violation.as_deref()) {

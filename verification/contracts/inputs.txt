@@ -27,6 +27,7 @@ contracts/paused_consumer.rs
 tools/sdk_contracts.py
 proofs/takt-retry/cases.rs
 proofs/takt-retry/context.rs
+proofs/takt-retry/TaktManualGuard.tla
 tools/buddy_fragments.py
 tools/cbmc-nested-offset.patch
 tools/checkpoint_seal.py

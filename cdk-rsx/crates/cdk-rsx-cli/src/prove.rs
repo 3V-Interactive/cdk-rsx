@@ -1,6 +1,13 @@
 //! Rebuild a registered workflow projection and check it in an isolated TLC run.
 //! No receipt, Rust declaration or successful model check discharges a peer promise.
+mod bound;
+mod claims;
 mod inputs;
+mod installed;
+mod lifecycle;
+mod participant;
+mod producer;
+mod replay;
 mod tlc;
 
 use crate::{compat, receipt};
@@ -22,14 +29,30 @@ pub(crate) struct Options {
     #[arg(long)]
     build_manifest: PathBuf,
     /// Registered .takt.json in the selected canister.
-    #[arg(long)]
-    workflow: PathBuf,
+    #[arg(
+        long,
+        required_unless_present = "installed_scenario",
+        requires = "tlc_jar"
+    )]
+    workflow: Option<PathBuf>,
+    /// Run a build-pinned local PocketIC scenario without requiring a Takt workflow.
+    #[arg(long, conflicts_with_all = ["workflow", "tlc_jar", "invariants", "witness", "replay_scenario", "takt_producer"])]
+    installed_scenario: Option<PathBuf>,
+    /// Use a matching provisioned checkout to recheck the native Takt manual retry guarantee.
+    #[arg(long, requires = "workflow")]
+    takt_producer: Option<PathBuf>,
+    /// Run a build-pinned .mjs scenario on PocketIC against a generated trace.
+    #[arg(long, requires = "workflow")]
+    replay_scenario: Option<PathBuf>,
+    /// Select a named trace for --replay-scenario.
+    #[arg(long, requires = "replay_scenario")]
+    replay_case: Option<String>,
     /// Fresh directory for the model, proof inputs, logs and report.json.
     #[arg(long)]
     out_dir: PathBuf,
     /// Pinned TLA+ tools 1.7.4 jar.
     #[arg(long)]
-    tlc_jar: PathBuf,
+    tlc_jar: Option<PathBuf>,
     /// Application .tla module with adjacent .cfg in the build's sources.
     #[arg(long, requires = "witness")]
     invariants: Option<PathBuf>,
@@ -182,7 +205,11 @@ fn property_config<'a>(
         .get(1)
         .context("expected EXTENDS immediately after the module header")?;
     let (model, expected) = match base.as_str() {
-        "EXTENDS WorkflowData" => ("Safety", r#"SPECIFICATION Spec CONSTANT Mode = "Safety""#),
+        "EXTENDS WorkflowData" | "EXTENDS BoundWorkflow" => (
+            "BoundSafety",
+            r#"SPECIFICATION Spec CONSTANT Mode = "Safety""#,
+        ),
+        "EXTENDS WorkflowLifecycle" => ("Lifecycle", "SPECIFICATION Spec"),
         "EXTENDS DeliveryCluster" => (
             "DeliveryCluster",
             r#"SPECIFICATION Spec CONSTANTS Capacity = 4 Bug = "None""#,
@@ -192,7 +219,9 @@ fn property_config<'a>(
             "AsyncDelivery",
             r#"SPECIFICATION Spec CONSTANTS Bug = "None" CleanupCanTrap = TRUE"#,
         ),
-        _ => anyhow::bail!("extend WorkflowData, DeliveryCluster, CallTurns or AsyncDelivery"),
+        _ => anyhow::bail!(
+            "extend WorkflowLifecycle, WorkflowData, BoundWorkflow, DeliveryCluster, CallTurns or AsyncDelivery"
+        ),
     };
     let words: Vec<_> = text
         .lines()
@@ -242,23 +271,75 @@ fn app_cases(
     let contents = crate::preflight::verified_bytes(config)?;
     let text = std::str::from_utf8(&contents)?;
     let bytes = crate::preflight::verified_bytes(source)?;
-    let (base, claims) = property_config(std::str::from_utf8(&bytes)?, text, witness)?;
-    fs::write(dest, bytes)?;
-    fs::write(model.join("Application.cfg"), &contents)?;
+    let src = std::str::from_utf8(&bytes)?;
+    let (base, claims) = property_config(src, text, witness)?;
+    // Keep the familiar authoring name, but never let a property or witness
+    // range over modes that are hypothetical for the selected participant.
+    let src = if base == "BoundSafety" {
+        bind_extension(src)?
+    } else {
+        src.to_owned()
+    };
+    fs::write(dest, src)?;
+    let mut application_checks = Vec::new();
+    let prefix = text
+        .lines()
+        .flat_map(|line| line.split("\\*").next().unwrap().split_whitespace())
+        .take_while(|word| !matches!(*word, "INVARIANTS" | "INVARIANT"))
+        .collect::<Vec<_>>()
+        .join(" ");
+    for (index, name) in claims.iter().enumerate() {
+        let label = if index == 0 {
+            "Application".to_string()
+        } else {
+            format!("Application{}", index + 1)
+        };
+        fs::write(
+            model.join(format!("{label}.cfg")),
+            format!("{prefix}\nINVARIANT {name}\n"),
+        )?;
+        application_checks.push(json!({"name":name, "check":label}));
+        cases.push(Case::safety(&label, module));
+    }
     fs::write(
         model.join("Coverage.cfg"),
-        format!("{text}\nINVARIANT {witness}\n"),
+        format!("{prefix}\nINVARIANT {witness}\n"),
     )?;
-    cases.push(Case::safety("Application", module));
     cases.push(Case {
         kind: "witness".into(),
         expected_violation: Some(witness.clone()),
         ..Case::safety("Coverage", module)
     });
-    Ok(json!({"source":source,"config":config,"base":base,"invariants":claims,"witness":witness}))
+    Ok(
+        json!({"source":source,"config":config,"base":base,"invariants":claims,"claims":application_checks,"witness":witness}),
+    )
 }
 
-fn annotate_trace(row: &mut Value, workflow: &Value) -> Result<()> {
+fn bind_extension(source: &str) -> Result<String> {
+    let mut replaced = false;
+    let mut output = String::new();
+    for line in source.split_inclusive('\n') {
+        if matches!(
+            line.split("\\*").next().unwrap().trim(),
+            "EXTENDS WorkflowData" | "EXTENDS BoundWorkflow"
+        ) {
+            ensure!(!replaced, "ambiguous application model");
+            output.push_str(&line.replacen("EXTENDS WorkflowData", "EXTENDS BoundWorkflow", 1));
+            replaced = true;
+        } else {
+            output.push_str(line);
+        }
+    }
+    ensure!(replaced, "missing retry model extension");
+    Ok(output)
+}
+
+fn annotate_trace(
+    row: &mut Value,
+    workflow: &Value,
+    participants: &[Value],
+    lifecycle: bool,
+) -> Result<()> {
     let Some(steps) = row["trace"].as_array_mut() else {
         return Ok(());
     };
@@ -268,60 +349,131 @@ fn annotate_trace(row: &mut Value, workflow: &Value) -> Result<()> {
             .context("missing generated node in trace")?;
         let state = array(workflow, "states")?
             .iter()
-            .find(|state| state["id"] == id && state["kind"] == "Remote")
-            .context("trace refers to an unknown remote operation")?;
+            .find(|state| state["id"] == id && (lifecycle || state["kind"] == "Remote"))
+            .context("trace refers to an unknown operation")?;
         let bindings: Vec<_> = array(workflow, "obligations")?
             .iter()
-            .filter(|o| {
-                o["state"] == state["name"]
-                    && matches!(
-                        o["kind"].as_str(),
-                        Some("participant" | "operation" | "handler")
-                    )
-            })
-            .map(|o| &o["binding"])
+            .filter(|o| o["state"] == state["name"])
+            .filter_map(|o| o["binding"].as_str())
+            .collect::<BTreeSet<_>>()
+            .into_iter()
             .collect();
         step["source"] = json!({"document":workflow["document"],"workflow":workflow["workflow"]["id"],
-           "pointer":state["pointer"], "line":state["line"], "operation":state["operation"], "bindings":bindings});
+           "signature":workflow["workflow"]["signature"], "pointer":state["pointer"], "line":state["line"],
+           "operation":state["operation"], "bindings":bindings,"bindingKind":"declared",
+           "participant":participants.iter().find(|r| r["node"] == id)});
     }
     Ok(())
 }
 
-fn assumptions(workflow: &Value) -> Result<Vec<Value>> {
-    let mut rows = vec![
-        json!({"owner":"SDK","justification":"The models abstract the pinned IC rules and SDK. A refinement proof from this Wasm is outstanding.",
-            "claims":["implementation"],"status":"unresolved"}),
-        json!({"owner":"operator","justification":"Reconciliation requires truthful evidence about the exact operation key.",
-            "claims":["AsyncDelivery","implementation"],"status":"conditional"}),
-        json!({"owner":"application","justification":"Remote tasks start at an unknown outcome. Establish actual graph reachability and correspondence with any application module.",
-            "claims":["implementation"],"status":"unresolved"}),
-    ];
-    for obligation in array(workflow, "obligations")? {
-        let (owner, why) = match field(obligation, "kind")? {
-            "receipt-retention" => (
-                "peer",
-                "For Idempotent, retain the receipt and result for this key across all admitted retries, late deliveries and upgrades. A finite cache alone is insufficient.",
-            ),
-            "participant" => (
-                "peer",
-                "Show that the participant implements the declared safety mode and authenticates operation keys.",
-            ),
-            "expiry" => (
-                "application",
-                "Establish the saved deadline against peer retention and the latest possible delivery.",
-            ),
-            _ => (
-                "application",
-                "Prove the handwritten binding implements this transition under its caller preconditions.",
-            ),
-        };
-        rows.push(
-            json!({"owner":owner,"justification":why,"obligation":obligation,
-            "claims":if owner=="peer"{vec!["Safety","implementation"]}else{vec!["implementation"]},
-            "status":"unresolved"}),
+fn limitation(reason: impl Into<String>) -> Value {
+    json!({"pointer":"/States","reason":reason.into()})
+}
+
+fn run_cases(
+    cases: &[Case],
+    jar: &Path,
+    out: &Path,
+    timeout: u64,
+    app: &Value,
+    workflow: &Value,
+    participants: &[Value],
+) -> Result<Vec<Value>> {
+    let model = out.join("model");
+    let mut results = Vec::new();
+    let mut names = BTreeSet::new();
+    for case in cases {
+        ensure!(
+            identifier(&case.name) && names.insert(&case.name),
+            "invalid or duplicate check name"
         );
+        let generic = case.module == "WorkflowData";
+        let property = case.name.starts_with("Application") || case.name == "Coverage";
+        let retry = case.module == "BoundWorkflow" || (property && app["base"] == "BoundSafety");
+        let lifecycle =
+            case.module == "WorkflowLifecycle" || (property && app["base"] == "Lifecycle");
+        let scope = if generic {
+            "generic-policy"
+        } else if retry {
+            "compiled-policy"
+        } else if lifecycle {
+            "workflow"
+        } else if case.name == "TaktManualGuard" {
+            "manual-admission"
+        } else {
+            "shared-model"
+        };
+        let mut row = tlc::check(jar, &model, out, case, Duration::from_secs(timeout))
+            .unwrap_or_else(|e| json!({"status":"unresolved","reason":format!("{e:#}")}));
+        if generic || retry || lifecycle {
+            annotate_trace(&mut row, workflow, participants, lifecycle)?;
+        }
+        row["name"] = json!(case.name);
+        row["kind"] = json!(case.kind);
+        row["scope"] = json!(scope);
+        row["log"] = json!(format!("{}.log", case.name));
+        results.push(row);
     }
-    Ok(rows)
+    // A passing extension must traverse exactly the same state graph as its
+    // SDK base. A false property may legitimately terminate exploration early.
+    if let Some(base) = app["base"].as_str() {
+        let reference = results
+            .iter()
+            .find(|r| r["name"] == base)
+            .cloned()
+            .unwrap_or(Value::Null);
+        for row in results.iter_mut().filter(|r| {
+            r["name"]
+                .as_str()
+                .is_some_and(|s| s.starts_with("Application"))
+                && r["status"] == "bounded"
+        }) {
+            if reference["status"] != "bounded"
+                || ["distinct", "generated"]
+                    .iter()
+                    .any(|key| row[key] != reference[key])
+            {
+                row["status"] = json!("unresolved");
+                row["reason"] = json!("property module changed the checked state graph");
+            }
+        }
+    }
+    Ok(results)
+}
+
+fn qualify(
+    checkout: &Path,
+    build: &inputs::Build,
+    out: &Path,
+    participants: &[Value],
+    results: &[Value],
+    supported: bool,
+) -> Result<Value> {
+    let passed = |name: &str| {
+        results
+            .iter()
+            .find(|r| r["name"] == name && r["status"] == "bounded")
+    };
+    ensure!(
+        supported
+            && !participants.is_empty()
+            && passed("BoundSafety").is_some()
+            && passed("Lifecycle").is_some()
+            && participants
+                .iter()
+                .all(|p| passed(&format!("ReachRemote{}", p["node"])).is_some())
+            && passed("TaktManualGuard")
+                .is_some_and(|r| r["distinct"].as_u64() == Some(48 * participants.len() as u64)),
+        "manual admission requires a supported caller, successful bound safety and full guard coverage"
+    );
+    producer::check(
+        checkout,
+        &build.takt_source()?,
+        &out.join("verification"),
+        &out.join("model"),
+        participants,
+        &out.join("producer"),
+    )
 }
 
 pub(crate) fn run(options: Options) -> Result<ExitCode> {
@@ -330,11 +482,14 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
         .as_deref()
         .map(compat::load_document)
         .transpose()?;
-    let jar = receipt::record(&options.tlc_jar)?;
     let build = inputs::Build::load(&options)?;
     fs::create_dir(&options.out_dir)
         .context("use a fresh --out-dir under an existing directory")?;
     let out = options.out_dir.canonicalize()?;
+    if let Some(scenario) = &options.installed_scenario {
+        return installed::run(&options, scenario, &build, &out, previous);
+    }
+    let jar = receipt::record(options.tlc_jar.as_deref().context("missing TLC jar")?)?;
     let assets = inputs::export(&out)?;
     let sdk = out.join("verification");
     let pin: toml::Table =
@@ -343,12 +498,88 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
         pin["jar_sha256"].as_str() == Some(&jar.sha256),
         "wrong TLA+ tools jar"
     );
+    let selected = build.source(options.workflow.as_deref().context("missing workflow")?)?;
+    let canonical = &build.completed.manifest["canonicalBuild"];
+    if !array(canonical, "takt_workflows")?
+        .iter()
+        .any(|r| r["document"] == json!(selected.path))
+    {
+        let path = out.join("report.json");
+        let reason = "No Takt registration for this source in the selected build. For an installed reducer or timer use --installed-scenario.";
+        let report = json!({"schema":"cdk-rsx-app-proof-v2", "status":"unresolved",
+            "implementation":"unresolved","unconditional":false,"claims":[],"checks":[],
+            "inputs":{"build":build.completed.manifest_record,"workflow":selected},
+            "unsupported":[{"document":selected.path,"reason":reason}]});
+        receipt::write_json(&path, &report)?;
+        println!("unsupported  {reason}  {}", path.display());
+        return Ok(ExitCode::FAILURE);
+    }
     let (identity, workflow) = build.generate(&options, &out)?;
     let model = out.join("model");
     let mut cases = generated_cases(&workflow)?;
     let has_remote = !cases.is_empty();
+    let mut unsupported: Vec<Value> = array(&workflow, "unsupported")?
+        .iter()
+        .filter(|s| s["reason"] != "No remote operation for the retry model")
+        .cloned()
+        .collect();
+    let raw = crate::preflight::verified_bytes(build.completed.output("raw.wasm")?)?;
+    let participants = match participant::participants(&raw, &workflow) {
+        Ok(mut rows) => {
+            rows.sort_by_key(|r| r["node"].as_u64());
+            rows
+        }
+        Err(error) => {
+            unsupported.push(limitation(format!("compiled participants: {error:#}")));
+            vec![]
+        }
+    };
+    if has_remote && participants.is_empty() {
+        unsupported.push(limitation("no compiled participant for remote operations"));
+    }
+    bound::generate(&model, &participants, &mut cases)?;
     inputs::shared_models(&sdk, &model, &mut cases)?;
+    let graph = lifecycle::generate(&model, &workflow, &participants)?;
+    unsupported.extend(array(&graph, "unsupported")?.iter().cloned());
+    cases.extend(serde_json::from_value::<Vec<Case>>(
+        graph["checks"].clone(),
+    )?);
+    ensure!(
+        !unsupported.is_empty() || cases.iter().any(|c| c.name == "Lifecycle"),
+        "missing lifecycle checks"
+    );
+    let producer_root = options
+        .takt_producer
+        .as_ref()
+        .map(|p| p.canonicalize())
+        .transpose()?;
+    if producer_root.is_some() {
+        if participants.is_empty() {
+            unsupported.push(limitation(
+                "manual admission proof requires a compiled remote operation",
+            ));
+        } else {
+            producer::model(&sdk, &model)?;
+            cases.push(Case::safety("TaktManualGuard", "TaktManualGuard"));
+        }
+    }
     let app = app_cases(&options, &build, &model, &mut cases)?;
+    if let Some(base) = app["base"].as_str()
+        && !cases.iter().any(|c| c.name == base)
+    {
+        let why = if base == "BoundSafety" {
+            "Retry properties need a compiled remote task. Use EXTENDS WorkflowLifecycle for local states."
+        } else {
+            "The selected application model has no supported transition system."
+        };
+        unsupported.push(limitation(why));
+        cases.retain(|c| !c.name.starts_with("Application") && c.name != "Coverage");
+    }
+    let replay_inputs = options
+        .replay_scenario
+        .as_ref()
+        .map(|p| replay::inputs(p, &build, options.replay_case.as_deref()))
+        .transpose()?;
     let java = std::process::Command::new("java")
         .arg("-version")
         .output()
@@ -356,7 +587,8 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     ensure!(java.status.success(), "java -version failed");
     let files = inputs::hashes(&model)?;
     let inputs = json!({"build":identity,"application":app,"generated":files,"sdkProofInputs":assets,
-        "tlcSha256":jar.sha256,"java":String::from_utf8_lossy(&java.stderr), "checks":cases});
+        "tlcSha256":jar.sha256,"java":String::from_utf8_lossy(&java.stderr), "checks":cases,
+        "participants":participants,"producerCheckout":producer_root,"replay":replay_inputs});
     if let Some(old) = &previous {
         let prior = options
             .check
@@ -374,64 +606,97 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
             "stale proof inputs (build, workflow, application properties, SDK, target, tool or IC model)"
         );
     }
-    let mut results = Vec::new();
-    let mut names = BTreeSet::new();
-    for case in &cases {
-        ensure!(names.insert(&case.name), "duplicate check name");
-        let mut row = tlc::check(
-            &jar.path,
-            &model,
+    let results = run_cases(
+        &cases,
+        &jar.path,
+        &out,
+        options.timeout,
+        &app,
+        &workflow,
+        &participants,
+    )?;
+    let native = producer_root.as_deref().map(|root| {
+        qualify(
+            root,
+            &build,
             &out,
-            case,
-            Duration::from_secs(options.timeout),
+            &participants,
+            &results,
+            unsupported.is_empty(),
         )
-        .unwrap_or_else(|error| json!({"status":"unresolved","reason":format!("{error:#}")}));
-        if case.module == "WorkflowData"
-            || (matches!(case.name.as_str(), "Application" | "Coverage") && app["base"] == "Safety")
-        {
-            annotate_trace(&mut row, &workflow)?;
-        }
-        row["name"] = json!(case.name);
-        row["kind"] = json!(case.kind);
-        row["log"] = json!(format!("{}.log", case.name));
-
-        results.push(row);
-    }
+        .unwrap_or_else(|error| json!({"status":"unresolved","reason":format!("{error:#}")}))
+    });
+    let observed = if replay_inputs.is_some() {
+        replay::run(&build, &out, &inputs, &workflow, &results, options.timeout)
+            .unwrap_or_else(|error| json!({"status":"unresolved","reason":format!("{error:#}")}))
+    } else {
+        Value::Null
+    };
     build.verify()?;
     inputs::verify_export(&out)?;
     ensure!(
         jar == receipt::record(&jar.path)? && files == inputs::hashes(&model)?,
         "inputs changed while checking"
     );
-    // A passing extension must traverse exactly the same state graph as its
-    // SDK base. A false property may legitimately terminate exploration early.
-    if let Some(base) = app["base"].as_str() {
-        let reference = results
-            .iter()
-            .find(|r| r["name"] == base)
-            .context("missing application base")?
-            .clone();
-        for row in results
-            .iter_mut()
-            .filter(|r| r["name"] == "Application" && r["status"] == "bounded")
-        {
-            if reference["status"] != "bounded"
-                || ["distinct", "generated"]
-                    .iter()
-                    .any(|key| row[key] != reference[key])
+    let mut open = claims::assumptions(&workflow, &participants, &app)?;
+    if observed["status"] == "refuted" {
+        for row in &mut open {
+            if row["obligation"]["kind"] == "receipt-retention"
+                && row["participant"] == observed["source"]["participant"]
             {
-                row["status"] = json!("unresolved");
-                row["reason"] = json!("property module changed the checked state graph");
+                row["status"] = json!("refuted");
+                row["counterexample"] = json!("replay");
             }
         }
     }
+    let supported = unsupported.is_empty()
+        && results
+            .iter()
+            .filter(|r| {
+                r["scope"] == "workflow"
+                    && !r["name"]
+                        .as_str()
+                        .is_some_and(|s| s.starts_with("Application"))
+            })
+            .all(|r| r["status"] == "bounded");
+    let claims = claims::application(&app, &results, &open, supported)?;
+    let checked = unsupported.is_empty()
+        && results.iter().all(|r| r["status"] == "bounded")
+        && native.as_ref().is_none_or(|n| n["status"] == "bounded")
+        && (observed.is_null() || observed["status"] == "observed");
+    let status =
+        if results.iter().any(|r| r["status"] == "refuted") || observed["status"] == "refuted" {
+            "refuted"
+        } else if checked {
+            "conditional"
+        } else {
+            "unresolved"
+        };
+    let locations = array(&workflow, "states")?;
+    let contracts = compat::load_document(&sdk.join("contracts/sdk.json"))?;
+    let mut sdk_requirements:Vec<_>=contracts["contracts"].as_object().context("missing SDK contract families")?
+        .iter().map(|(family,spec)|json!({"family":family,"version":spec["version"],
+        "target":contracts["target"],"status":"unresolved","imported":false,"requires":spec["preconditions"],
+        "owner":"SDK producer and application caller","claims":["implementation"],
+        "justification":"Native scenario evidence requires fresh producer and caller checks and cannot establish a Wasm guarantee."})).collect();
+    if let Some(proof) = &native {
+        sdk_requirements.push(json!({"family":"takt-manual-admission","version":1,"target":"bounded native projection",
+            "status":proof["status"],"imported":proof["status"]=="bounded","claims":["TaktManualNoBlindRetry"],
+            "owner":"Takt producer and compiled participant","evidence":proof}));
+    }
+    let report = json!({"schema":"cdk-rsx-app-proof-v2","sdkContracts":sdk_requirements,"inputs":inputs,"workflow":workflow["workflow"],
+        "locations":locations,"checks":results,"assumptions":open,"unsupported":unsupported,"claims":claims,
+        "status":status,"implementation":"unresolved","unconditional":false,"replay":observed});
+    let path = out.join("report.json");
+    receipt::write_json(&path, &report)?;
     for row in &results {
         let detail = row["reason"]
             .as_str()
             .or_else(|| row["violation"].as_str())
             .unwrap_or_default();
         println!(
-            "{}  {}  {}  {}",
+            "{}  {}  {}  {}  {}",
+            field(row, "scope")?,
             field(row, "name")?,
             field(row, "kind")?,
             field(row, "status")?,
@@ -451,37 +716,14 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
             }
         }
     }
-    let open = assumptions(&workflow)?;
-    let unsupported = array(&workflow, "unsupported")?;
-    let checked =
-        has_remote && unsupported.is_empty() && results.iter().all(|r| r["status"] == "bounded");
-    let status = if results.iter().any(|r| r["status"] == "refuted") {
-        "refuted"
-    } else if checked {
-        "conditional"
-    } else {
-        "unresolved"
-    };
-    let locations: Vec<_> = array(&workflow, "states")?
-        .iter()
-        .filter(|s| s["kind"] == "Remote")
-        .collect();
-    let contracts = compat::load_document(&sdk.join("contracts/sdk.json"))?;
-    let sdk_requirements:Vec<_>=contracts["contracts"].as_object().context("missing SDK contract families")?
-        .iter().map(|(family,spec)|json!({"family":family,"version":spec["version"],
-        "target":contracts["target"],"status":"unresolved","imported":false,"requires":spec["preconditions"],
-        "owner":"SDK producer and application caller","claims":["implementation"],
-        "justification":"Native scenario evidence requires fresh producer and caller checks and cannot establish a Wasm guarantee."})).collect();
-    let report = json!({"schema":"cdk-rsx-app-proof-v1","sdkContracts":sdk_requirements,"inputs":inputs,"workflow":workflow["workflow"],
-        "locations":locations,"checks":results,"assumptions":open,"unsupported":unsupported,
-        "status":status,"implementation":"unresolved","unconditional":false});
-    let path = out.join("report.json");
-    receipt::write_json(&path, &report)?;
+    for claim in &claims {
+        println!("{}  {}", field(claim, "name")?, field(claim, "status")?);
+    }
     if options.explain {
-        for location in locations {
+        for row in &participants {
             println!(
-                "{}  {}  line {}",
-                workflow["document"], location["pointer"], location["line"]
+                "{}  {}  compiled {}  {}",
+                workflow["document"], row["pointer"], row["safety"], row["evidence"]
             );
         }
         for item in &open {
@@ -495,9 +737,18 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
                 item["claims"]
             );
         }
-        for item in unsupported {
-            println!("unsupported  {item}");
-        }
+    }
+    for item in &unsupported {
+        println!("unsupported  {item}");
+    }
+    if let Some(evidence) = native {
+        println!("native manual admission  {evidence}");
+    }
+    if !observed.is_null() {
+        println!(
+            "installed replay  {}  {}",
+            observed["status"], observed["reason"]
+        );
     }
     println!(
         "{status}  {}  no unconditional implementation proof",

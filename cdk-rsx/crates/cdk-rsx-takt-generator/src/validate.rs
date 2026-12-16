@@ -362,6 +362,15 @@ pub(crate) enum Reference {
     Symbol,
 }
 
+/// Native Call.Method selects a typed endpoint on the declared interface.
+pub(crate) fn native_method(call: &Value) -> Option<String> {
+    Some(format!(
+        "{}.{}",
+        call["Interface"].as_str()?,
+        call["Method"].as_str()?
+    ))
+}
+
 /// The validator and proof inventory must recognize the same reference fields.
 pub(crate) fn references(
     value: &Value,
@@ -382,9 +391,18 @@ pub(crate) fn references(
     };
     for (key, item) in values {
         let here = format!("{path}/{}", pointer(key));
-        if ["Operation", "Handler", "Call", "Dispatch"]
-            .iter()
-            .any(|field| values.contains_key(*field))
+        if key == "Method"
+            && let Some(method) = native_method(value)
+        {
+            visit(here, &method, Reference::Symbol);
+            continue;
+        }
+        // A state named Input is itself an object, even if another state is
+        // named Call. Only skip the checked progress tags inside a task.
+        if item.is_string()
+            && ["Operation", "Handler", "Call", "Dispatch"]
+                .iter()
+                .any(|field| values.contains_key(*field))
             && ["Input", "Output"].contains(&key.as_str())
         {
             continue;
@@ -441,7 +459,11 @@ pub(crate) fn references(
             let type_reference = path == "/Types"
                 && ["Data", "Error", "Memory", "Operations"].contains(&key.as_str())
                 || path == "/Inspection" && key == "StatusType"
-                || path == "/Receive" && key == "WireType";
+                || path == "/Receive" && key == "WireType"
+                || matches!(
+                    key.as_str(),
+                    "Interface" | "RequestType" | "ReplyType" | "ActionType"
+                );
             visit(
                 here,
                 item.as_str().unwrap(),

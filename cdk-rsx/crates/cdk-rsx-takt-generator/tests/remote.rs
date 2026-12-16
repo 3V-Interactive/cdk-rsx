@@ -1,8 +1,24 @@
 #![feature(arbitrary_self_types_pointers)]
 #![allow(dead_code, unused_variables)]
 use cdk_rsx_takt::{self as flow, Definition};
+mod support;
 mod generated {
     include!("fixtures/remote.rs");
+
+    #[test]
+    fn participant_record_uses_definition_and_compiled_contract() {
+        let record = &__TAKT_PARTICIPANT_0;
+        let signature = <Workflow<crate::operations::Operations> as flow::Definition>::SIGNATURE;
+        assert_eq!(record[..32], signature.unwrap());
+        assert_eq!(record[32..36], START.to_le_bytes());
+        assert_eq!(record[36..38], [0, 0]);
+        assert_eq!(record[38..42], 12u32.to_le_bytes());
+        assert_eq!(&record[42..], b"fixture.read");
+    }
+}
+const EXPIRES: u64 = 90_000_000_000;
+fn peer() -> flow::Principal {
+    flow::Principal::from_slice(&[2, 1])
 }
 mod memory {
     use cdk_rsx_collections::nyxus::NyxusData;
@@ -153,12 +169,12 @@ mod operations {
                 return flow::RemotePreparation::Reply(flow::Reply::Ok(12));
             }
             flow::RemotePreparation::Request(flow::Request {
-                canister: flow::Principal::management_canister(),
+                canister: peer(),
                 caller: flow::Principal::anonymous(),
                 route: "test.read".try_into().unwrap(),
                 reader_version: 1,
                 args: vec![*input as u8].try_into().unwrap(),
-                expires_at: Some(100_000_000),
+                expires_at: Some(EXPIRES),
                 transport: flow::Transport::Reactor,
                 priority: flow::Priority::Interactive,
             })
@@ -175,7 +191,7 @@ mod operations {
             }
         }
         fn safe_until(&self, _: &u64) -> Option<u64> {
-            Some(100_000_000)
+            Some(EXPIRES)
         }
     }
 }
@@ -212,7 +228,7 @@ fn remote_preparation_and_authoritative_reply_keep_concrete_types() {
     assert_eq!(w.operations.preparations.get(), 1);
     assert_eq!(
         w.safe_until(0, &memory::Progress::Request(7)),
-        Some(100_000_000)
+        Some(EXPIRES)
     );
     assert!(matches!(
         w.step(0, &memory::Progress::Request(0), &context()),
@@ -221,6 +237,57 @@ fn remote_preparation_and_authoritative_reply_keep_concrete_types() {
             next: Some(1)
         }
     ));
+}
+#[test]
+fn read_only_timeout_preserves_address_and_refuses_retry_with_remaining_budget() -> flow::Result<()>
+{
+    use flow::{BlockReason, Exhausted, Failure, Phase, Problem, Safety};
+    let w = workflow();
+    let policy = w.policy(generated::START);
+    assert_eq!(policy.safety, Safety::ReadOnly);
+    assert_eq!(policy.on_exhausted, Exhausted::Fail);
+    assert_eq!(policy.timeout_millis, 30_000);
+    assert_eq!(
+        w.retry_rule(generated::START, &Failure::Timeout)
+            .unwrap()
+            .1
+            .max_retries,
+        3
+    );
+    let timeout = policy.timeout_millis * 1_000_000;
+    let host = support::Harness::new()?;
+    host.with_reactor(
+        |_| memory::Error::Rejected,
+        |engine, reactor| {
+            reactor.add_peer(peer(), 0)?;
+            let id = engine
+                .send(&w, memory::Progress::Request(7), 0, 1)?
+                .unwrap();
+            let before = engine.snapshot(id)?.unwrap();
+            let saved = &before.nodes[0];
+            assert_eq!(saved.phase, Phase::Calling);
+            assert_eq!(saved.attempt, 1);
+            assert!(saved.external.is_some());
+            assert_eq!(saved.request.as_ref().unwrap().expires_at, Some(EXPIRES));
+            assert_eq!(saved.wake_at, Some(timeout));
+            assert!(engine.run_due(timeout)?);
+            for now in [timeout, timeout + 1] {
+                let after = engine.snapshot(id)?.unwrap();
+                let node = &after.nodes[0];
+                assert_eq!(node.phase, Phase::Blocked(BlockReason::Unknown));
+                assert!(!node.uncertain);
+                assert_eq!(node.wake_at, None);
+                assert_eq!(node.attempt, saved.attempt);
+                assert_eq!(node.operation_key, saved.operation_key);
+                assert_eq!(node.external, saved.external);
+                assert_eq!(node.request, saved.request);
+                assert_eq!(engine.retry_execution(id, now)?, Err(Problem::Pending));
+            }
+            assert_eq!(reactor.stats()?.outgoing, 1);
+            assert_eq!(w.operations.preparations.get(), 1);
+            Ok(())
+        },
+    )
 }
 #[test]
 fn query_profile_has_no_executable_operation_dependency() {

@@ -28,6 +28,7 @@ tar = "0.4"
 tempfile = "3"
 toml = "1.1"
 walkdir = "2"
+wasmparser = "=0.262.0"
 
 [build-dependencies]
 sha2 = "0.10"

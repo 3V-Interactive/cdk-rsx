@@ -1,7 +1,8 @@
 
-\* One unknown outcome for a selected Remote task. The first call may have
-\* committed. Keep that worst case for every mutating participant. Decisions
-\* vary by safety and optional expiry because both are Rust values. Time is
+\* One unknown outcome or outstanding-address timeout for a Remote task.
+\* The first call may have committed. Keep that worst case for every mutating
+\* participant. Generic checks vary safety. The CLI specializes AllowedModes
+\* with the compiled participant constants for application checks. Time is
 \* partitioned relative to the saved deadline. offer is the due time including
 \* backoff for an automatic retry, or now for a manual retry after blocking.
 CONSTANT Mode
@@ -11,6 +12,7 @@ After == 3
 Times == Before..After
 Remotes == {i \in 0..(Len(StateData) - 1) : StateData[i + 1].kind = "Remote"}
 Modes == {"Reconcile", "Idempotent", "ReadOnly"}
+AllowedModes(i) == Modes
 VARIABLES node, safety, hasExpiry, retryAvailable, pending, offer, phase,
           now, issuedAt, effects
 task == StateData[node + 1]
@@ -18,16 +20,25 @@ inputs == <<node, safety, hasExpiry, retryAvailable, pending, offer>>
 vars == <<inputs, phase, now, issuedAt, effects>>
 Init ==
     /\ node \in Remotes
-    /\ safety \in Modes
+    /\ safety \in AllowedModes(node)
     /\ hasExpiry \in (IF task.safeUntil = "" THEN {FALSE} ELSE BOOLEAN)
     \* Both a remaining and an exhausted budget, including opaque Rust rules.
     /\ retryAvailable \in (IF task.automatic = "disabled" THEN {FALSE} ELSE BOOLEAN)
-    /\ pending \in BOOLEAN
+    \* A prebuilt operation chooses its transport in Rust. Native recipes
+    \* and handlers cannot publish a Reactor address for this task.
+    /\ pending \in (IF task.transport \in {"Reactor", "Operation"} THEN BOOLEAN ELSE {FALSE})
     /\ offer \in Times
-    /\ phase = "Unknown"
+    /\ phase = (IF pending THEN "Calling" ELSE "Unknown")
     /\ now = Before
     /\ issuedAt = 0
     /\ effects = IF safety = "ReadOnly" THEN 0 ELSE 1
+
+\* wake_node blocks before consuming any retry rule. pending stands for
+\* the still-owned address and saved request. Both survive a manual refusal.
+AddressTimeout ==
+    /\ phase = "Calling" /\ pending
+    /\ phase' = "Blocked"
+    /\ UNCHANGED <<inputs, now, issuedAt, effects>>
 
 Expired(t) == safety = "Idempotent" /\ hasExpiry /\ t >= At
 CanSchedule ==
@@ -67,15 +78,16 @@ Deliver ==
     /\ phase' = "Delivered"
     /\ UNCHANGED <<inputs, issuedAt>>
 Terminal == phase \in {"Delivered", "Finished", "Denied"} /\ UNCHANGED vars
-Next == ResolveUnknown \/ Wake \/ Retry \/ Deliver \/ Terminal
+Next == AddressTimeout \/ ResolveUnknown \/ Wake \/ Retry \/ Deliver \/ Terminal
 Spec == Init /\ [][Next]_vars
 
 TypeOK ==
-    /\ node \in Remotes /\ task.id = node /\ safety \in Modes
+    /\ node \in Remotes /\ task.id = node /\ safety \in Modes /\ safety \in AllowedModes(node)
     /\ hasExpiry \in BOOLEAN /\ retryAvailable \in BOOLEAN /\ pending \in BOOLEAN
     /\ offer \in Times /\ now \in Times /\ issuedAt \in 0..After /\ effects \in 0..2
-    /\ phase \in {"Unknown", "RetryWait", "Blocked", "Finished", "Automatic",
+    /\ phase \in {"Calling", "Unknown", "RetryWait", "Blocked", "Finished", "Automatic",
                    "Manual", "Issued", "Denied", "Delivered"}
+PendingPreserved == pending => issuedAt = 0 /\ phase \in {"Calling", "Blocked", "Manual", "Denied"}
 NoBlindRetry == issuedAt # 0 => ~pending /\ safety # "Reconcile"
 NoExpiredSchedule == phase = "RetryWait" => ~Expired(offer)
 NoExpiredReplay == issuedAt # 0 => ~Expired(issuedAt)
@@ -83,6 +95,8 @@ SingleEffect == effects <= 1
 
 \* Negated coverage targets. The runner requires the named counterexample.
 NeverBlocked == ~(phase = "Denied" /\ safety = "Reconcile" /\ ~pending)
+NeverPendingRead == ~(pending /\ safety = "ReadOnly" /\ retryAvailable /\
+                      offer = Before /\ phase = "Denied")
 Timed == hasExpiry /\ safety = "Idempotent" /\ ~pending
 NeverBeforeExpiry == ~(Timed /\ phase = "Delivered" /\ issuedAt = Before /\ now = After)
 NeverAtExpiry == ~(Timed /\ phase = "Denied" /\ now = At)
