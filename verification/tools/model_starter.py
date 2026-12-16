@@ -59,10 +59,12 @@ def main():
                 and cases == [('Safety', 'bounded'), (witness, 'witness')],
                 f'Expected bounded safety and a reachable witness in {result}')
 
-    def compare(cwd, name, model, inputs, command, *, status='bounded', required=()):
+    def compare(cwd, name, model, inputs, command, *, status='bounded', required=(), min_states=None):
         destination = out / name
         flags = [arg for path in inputs for arg in ('--input', path)]
         flags += [arg for kind in required for arg in ('--require-outcome', kind)]
+        if min_states is not None:
+            flags += ['--min-states', str(min_states)]
         if status != 'bounded':
             print(f'Expecting {status} for {name}', flush=True)
         run = subprocess.run([cli, 'model', 'compare', '--model', model, '--tlc-jar', jar,
@@ -73,6 +75,7 @@ def main():
                 f'Expected {status} in {destination}')
         if status == 'bounded':
             require(report['requiredOutcomes'] == list(required), 'Required outcomes changed')
+            require(report['minStates'] == (min_states or 2), 'State coverage requirement changed')
             for path in inputs:
                 digest = hashlib.sha256((cwd / path).read_bytes()).hexdigest()
                 require(report['files'][str(cwd / path)] == digest,
@@ -93,7 +96,8 @@ def main():
     inputs = ['src/notices/mod.rs', 'proof/notices.rs', 'Cargo.lock']
     command = ['cargo', 'test', '--offline', '--locked', '--lib',
                'notice_correspondence', '--', '--ignored']
-    result = compare(app, 'matching', 'proof/NoticeRules.tla', inputs, command, required=['refusal'])
+    result = compare(app, 'matching', 'proof/NoticeRules.tla', inputs, command,
+                     required=['refusal'], min_states=4)
     require((result['states'], result['actions'], result['transitions']) == (4, 24, 96)
             and result['outcomes'] == {'commit': 12, 'refusal': 84}, 'Notice coverage changed')
 
@@ -105,7 +109,7 @@ def main():
     require(original.count(guard) == 1, 'Expected one duplicate notice guard')
     reducer.write_text(original.replace(guard, 'action.number < state.last_number'))
     bad = compare(mutated, 'mutant', 'proof/NoticeRules.tla', inputs, command,
-                  status='refuted', required=['refusal'])
+                  status='refuted', required=['refusal'], min_states=4)
     require(bad['counterexample'] == {
         'prefix': [[1, 0]], 'before': [1], 'action': [1, 0],
         'expected': {'kind': 'refusal', 'reply': [2], 'after': [1]},
@@ -129,7 +133,9 @@ mod graph {
     include!("sdk/verification/proofs/reducer-graph/reducer_graph.rs");
 }
 fn main() {
+    let locked = std::env::args().nth(1).as_deref() == Some("locked");
     graph::explore(|| 0, &[1], |a| vec![*a], |s| vec![*s], |s, _| {
+        if locked { return (graph::Outcome::Refusal, vec![]); }
         *s = 1 - *s;
         (graph::Outcome::Commit, vec![])
     })
@@ -142,6 +148,14 @@ fn main() {
                       status='unresolved', required=['refusal'])
     require(missing['reason'] == "Unreachable required outcomes: ['refusal']",
             'Expected missing refusal')
+    # A frozen account can deliberately refuse every update with no state change.
+    locked = (out / 'Toggle.tla').read_text().replace('MODULE Toggle', 'MODULE Locked')
+    (out / 'Locked.tla').write_text(locked.replace('"commit", state |-> 1-s', '"refusal", state |-> s'))
+    command = ['./toggle', 'locked']
+    compare(out, 'locked-default', 'Locked.tla', ['toggle.rs'], command, status='unresolved')
+    refusal = compare(out, 'locked-match', 'Locked.tla', ['toggle.rs'], command,
+                      min_states=1, required=['refusal'])
+    require(refusal['outcomes'] == {'refusal': 1}, 'Expected a single refused update')
     print('CLI model starter passed, including duplicate replay and unreachable refusal controls.')
 
 

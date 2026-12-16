@@ -98,7 +98,7 @@ def parse(lines):
     return Graph(initial, actions, edges)
 
 
-def model_graph(log, required=()):
+def model_graph(log, required=(), min_states=2):
     counts = re.findall(r'^(\d+) states generated, (\d+) distinct states found, '
                         r'(\d+) states left on queue\.$', log, re.M)
     require(len(counts) == 1 and 'Model checking completed. No error has been found.' in log
@@ -106,7 +106,8 @@ def model_graph(log, required=()):
     graph = parse(line[1:-1] for line in log.splitlines() if line.startswith('"RG|'))
     n = len(graph.paths())
     require(tuple(map(int, counts[0])) == (len(graph.edges) + 1, n, 0), 'Incomplete TLC census')
-    require(n > 1, 'Need a reachable state change')
+    require(min_states >= 1, 'Minimum state count must be positive')
+    require(n >= min_states, f'Reachable state count {n}, expected at least {min_states}')
     missing = set(required) - {edge.kind for edge in graph.edges.values()}
     require(not missing, f'Unreachable required outcomes: {sorted(missing)}')
     return graph
@@ -157,7 +158,7 @@ def execute(command, log, *, cwd=None, env=None):
     require(run.returncode == 0, f'Command exited {run.returncode}, see {log}')
 
 
-def check_model(model, modules, jar, out, required=()):
+def check_model(model, modules, jar, out, required=(), min_states=2):
     stage = out / 'model'
     stage.mkdir()
     kit, pin = app_kit.audit_source()
@@ -179,7 +180,7 @@ def check_model(model, modules, jar, out, required=()):
              '-cp', str(jar.resolve()), 'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1',
              '-metadir', 'states', '-config', 'ReducerGraph.cfg', 'ReducerGraph.tla'], log, cwd=stage,
             env={'PATH': os.environ['PATH']})
-    return model_graph(log.read_text(), required)
+    return model_graph(log.read_text(), required, min_states)
 
 
 def observe(command, out, tag, model, env):
@@ -237,7 +238,7 @@ def run(args, out, hashes):
     model_path = HERE / 'Bank.tla' if args.example else args.model
     command = args.native[1:] if args.native[:1] == ['--'] else args.native
     required = KINDS if args.example else sorted(set(args.require_outcome))
-    model = check_model(model_path, args.module, args.jar, out, required)
+    model = check_model(model_path, args.module, args.jar, out, required, args.min_states)
     env = dict(os.environ, CDK_RSX_GRAPH_HELPER=str(HELPER))
     if args.example:
         binary = out / 'bank'
@@ -262,7 +263,7 @@ def run(args, out, hashes):
                 states=len(model.edges) // len(model.actions), actions=len(model.actions),
                 transitions=len(model.edges), outcomes=Counter(e.kind for e in model.edges.values()),
                 graphSha256=model.fingerprint(), command=command, cwd=str(Path.cwd()),
-                files=hashes, controls=controls, requiredOutcomes=required,
+                files=hashes, controls=controls, requiredOutcomes=required, minStates=args.min_states,
                 scope='One replay prefix per projected state, finite supplied actions. Native command '
                       'and projection are trusted. No hidden state, purity or Wasm guarantee.')
 
@@ -277,10 +278,14 @@ def main():
                         help='Also hash this app file before and after the check. Repeatable.')
     parser.add_argument('--require-outcome', action='append', choices=KINDS, default=[],
                         help='Require this outcome to be reachable. Repeatable.')
+    parser.add_argument('--min-states', type=int, default=2,
+                        help='Minimum reachable state count. Use 1 for intentionally unchanged state.')
     parser.add_argument('--jar', '--tlc-jar', required=True, type=Path)
     parser.add_argument('--output', '--out-dir', required=True, type=Path)
     parser.add_argument('native', nargs=argparse.REMAINDER, help='-- <trusted native test command>')
     args = parser.parse_args()
+    if args.min_states < 1:
+        parser.error('--min-states must be positive')
     if args.example and (args.native or args.module or args.input):
         parser.error('--example owns the native command and inputs')
     if not args.example and (args.native[:1] != ['--'] or len(args.native) < 2):
@@ -301,8 +306,8 @@ def main():
     report.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
     if result['status'] != 'bounded':
         sys.exit(f"{result['status']}: {result['reason']} ({report})")
-    print(f"Bounded graph match: {result['states']} states, {result['actions']} actions, "
-          f"{result['transitions']} transitions, {dict(result['outcomes'])}. See {report}")
+    print(f"Bounded graph match with states={result['states']}, actions={result['actions']}, "
+          f"transitions={result['transitions']}, outcomes={dict(result['outcomes'])}. See {report}")
 
 
 if __name__ == '__main__':

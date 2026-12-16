@@ -60,10 +60,14 @@ vote and `<<2, voter>>` could mean revoke. Include the approval sets and
 counts for *both* motions when checking a change to just one.
 
 The four outcomes are `"commit"`, `"refusal"`, `"busy"` and `"trap"`. Only a
-commit may change modeled state. Every run must reach a state change.
+commit may change modeled state. The default `--min-states 2` requires a
+reachable state change. Raise the minimum to catch a shrinking exploration.
+For an intentionally frozen account use `--min-states 1 --require-outcome refusal`.
+Every declared action still has to match its reply and unchanged state.
 Use `--require-outcome refusal` for a fallible reducer. Repeat the flag for
 each other outcome that must occur. The packaged bank requires all four.
-An infallible reducer can omit the refusal requirement. An unexpected panic in Rust fails the run. Never catch a
+An infallible reducer can omit the refusal requirement. An unexpected panic
+in Rust fails the run. Never catch a
 native Store panic and continue on the damaged image.
 
 In a test module of the app crate, gate the helper behind a dedicated

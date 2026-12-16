@@ -1,0 +1,88 @@
+--- a/benches/rrt/canister/src/ledger/mod.rs
++++ b/benches/rrt/canister/src/ledger/mod.rs
+@@ -101,44 +101,52 @@
+     total: u64,
+     caller: Principal,
+ }
++/// Decide from only the work owner's borrowed state and this action.
++#[inline(always)]
++fn reduce(
++    state: &memory::v1::Data,
++    e: &Envelope<'_>,
++) -> core::result::Result<Plan, wire::BusinessError> {
++    use wire::BusinessError as Error;
++    if e.action.caller != state.owner {
++        return Err(Error::Unauthorized);
++    }
++    let Some(command) = &e.action.command else {
++        return Err(Error::Unauthorized);
++    };
++    let Some(units) = command.units.try_to_u64() else {
++        return Err(Error::InvalidUnits);
++    };
++    if !(1..=1_000_000).contains(&units) {
++        return Err(Error::InvalidUnits);
++    }
++    let Some(total) = state.total.checked_add(units) else {
++        return Err(Error::InvalidUnits);
++    };
++    let mut counts = state.counts;
++    let index = match command.kind {
++        wire::Kind::Open => 0,
++        wire::Kind::Reserve => 1,
++        wire::Kind::Deliver => 2,
++        wire::Kind::Close => 3,
++        wire::Kind::Audit => 4,
++    };
++    let Some(next) = counts[index].checked_add(1) else {
++        return Err(Error::InvalidUnits);
++    };
++    counts[index] = next;
++    Ok(Plan {
++        counts,
++        total,
++        caller: e.action.caller,
++    })
++}
+ impl<A: Access> Prepare<Envelope<'_>> for WorkView<'_, A> {
+     type Error = wire::BusinessError;
+     type Plan = Plan;
+     fn prepare(&self, e: &Envelope<'_>) -> Result<core::result::Result<Plan, Self::Error>> {
+-        use wire::BusinessError as Error;
+         let state = self.state.read()?;
+-        if e.action.caller != state.owner {
+-            return Ok(Err(Error::Unauthorized));
+-        }
+-        let Some(command) = &e.action.command else {
+-            return Ok(Err(Error::Unauthorized));
+-        };
+-        let Some(units) = command.units.try_to_u64() else {
+-            return Ok(Err(Error::InvalidUnits));
+-        };
+-        if !(1..=1_000_000).contains(&units) {
+-            return Ok(Err(Error::InvalidUnits));
+-        }
+-        let Some(total) = state.total.checked_add(units) else {
+-            return Ok(Err(Error::InvalidUnits));
+-        };
+-        let mut counts = state.counts;
+-        let index = match command.kind {
+-            wire::Kind::Open => 0,
+-            wire::Kind::Reserve => 1,
+-            wire::Kind::Deliver => 2,
+-            wire::Kind::Close => 3,
+-            wire::Kind::Audit => 4,
+-        };
+-        let Some(next) = counts[index].checked_add(1) else {
+-            return Ok(Err(Error::InvalidUnits));
+-        };
+-        counts[index] = next;
+-        Ok(Ok(Plan {
+-            counts,
+-            total,
+-            caller: e.action.caller,
+-        }))
++        Ok(reduce(&state, e))
+     }
+ }
+ impl Commit<Envelope<'_>> for WorkView<'_, Scope<'_>> {

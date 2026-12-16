@@ -17,7 +17,7 @@ cdk-rsx model check --model proof/Notices.tla --witness NeverPublished \
   --tlc-jar "$jar" --out-dir artifacts/design
 cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
   --input src/notices/mod.rs --input proof/notices.rs --input Cargo.lock \
-  --require-outcome refusal --out-dir artifacts/comparison -- \
+  --min-states 4 --require-outcome refusal --out-dir artifacts/comparison -- \
   cargo test --locked --lib notice_correspondence -- --ignored
 ```
 

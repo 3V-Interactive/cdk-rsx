@@ -46,7 +46,9 @@ method's `encodeRequest(args)`. Retry the same identity and check one effect.
 Use `cdk-rsx model compare --help` for finite native comparisons. The
 Rechain starter includes a runnable test. Reuse the design's rule module,
 exercise the actual reducer, and read independent projections of neighbors,
-index bits and history. Require relevant outcomes. Include a mutation in the
+index bits and history. Resolve the owner's route again through the public
+selector after dispatch. Check that the parent still exposes the updated
+record. Require relevant outcomes. Include a mutation in the
 write path. For other proof tools use `cdk-rsx model export kit` and supply
 an app-owned driver. Record limitations of the projection and any trusted
 adapters separately from installed results.

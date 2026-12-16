@@ -106,13 +106,20 @@ small record. Both versions use the same Nyxus fields, replay checks,
 publication listener and recorded actions. Keep the cleanup reducer and
 seven workflow graphs unchanged.
 
+For a second control, apply
+[`rechain-pure-plan.patch`](controls/rechain-pure-plan.patch) by itself to
+the default ledger. This version passes a read-only reference to a free
+decision function and returns the original compact plan. The application
+keeps its existing write path. No SDK registration or memory change is
+necessary. The application must check the binding, writes and intervening
+writers itself.
+
 Run the native checks below on both trees. Build and install each version
 fresh using the commands above. On the second build, pass
 `--reference-interface /absolute/path/to/first/build/reactor_cell.wire.json`
 to check the public Wire descriptor. Compare both complete audits, including
-work, latency and memory, after each lifecycle check passes. This control
-exercises `Value` on one record. Sparse map and set projections need their
-own measurements.
+work, latency and memory, after each lifecycle check passes. These controls
+exercise one record. Sparse map and set projections need their own measurements.
 
 ## Rechain storage comparison
 

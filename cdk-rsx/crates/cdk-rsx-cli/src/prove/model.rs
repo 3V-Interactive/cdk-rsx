@@ -55,6 +55,9 @@ pub(crate) enum Command {
         /// Require a reachable outcome such as a business refusal. Repeatable.
         #[arg(long, value_parser = ["commit", "refusal", "busy", "trap"])]
         require_outcome: Vec<String>,
+        /// Minimum reachable states. Use 1 for intentionally unchanged state.
+        #[arg(long, default_value_t = 2, value_parser = clap::value_parser!(u32).range(1..))]
+        min_states: u32,
         /// Native command and arguments, executed in the caller's working directory.
         #[arg(last = true, num_args = 1..)]
         native: Vec<OsString>,
@@ -148,10 +151,11 @@ pub(crate) fn run(command: Command) -> Result<()> {
             module,
             input,
             require_outcome,
+            min_states,
             native,
             example,
         } => {
-            let mut args = vec![];
+            let mut args = vec!["--min-states".into(), min_states.to_string().into()];
             for kind in require_outcome {
                 args.extend(["--require-outcome".into(), kind.into()]);
             }
@@ -213,6 +217,8 @@ mod tests {
         assert!(parse(&["--example"]).is_ok());
         assert!(parse(&["--example", "--", "test"]).is_err());
         assert!(parse(&["--model", "App.tla"]).is_err());
+        assert!(parse(&["--model", "App.tla", "--min-states", "0", "--", "test"]).is_err());
+        assert!(parse(&["--model", "App.tla", "--min-states", "1", "--", "test"]).is_ok());
         assert!(parse(&["--model", "App.tla", "--", "cargo", "test", "--offline"]).is_ok());
     }
 }

@@ -63,7 +63,7 @@ the following after resolving its dependencies.
 ```sh
 cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
   --input src/notices/mod.rs --input proof/notices.rs --input Cargo.lock \
-  --require-outcome refusal --out-dir artifacts/notice-graph -- \
+  --min-states 4 --require-outcome refusal --out-dir artifacts/notice-graph -- \
   cargo test --locked --lib notice_correspondence -- --ignored
 ```
 
@@ -71,7 +71,9 @@ The command after `--` is trusted app code. Supply any native test driver
 that writes the graph protocol. Use `--module` for additional TLA+ modules
 and `--input` for other files to hash before and after the check. Both
 options are repeatable. Require specific outcomes when your design depends on
-them. The default comparison requires a reachable state change. Inspect
+them. The default comparison requires a reachable state change. Set
+`--min-states` for the expected coverage, for example `--min-states 1
+--require-outcome refusal` for an account frozen against all updates. Inspect
 `report.json` for the normalized graph digest or first divergent operation.
 
 Keep the decision module independent of the TLA+ state variables so it can

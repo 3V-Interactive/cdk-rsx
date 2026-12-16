@@ -141,6 +141,22 @@ preparation generically for `A: Access` and commit only for a writable
 scope. Both paths use the same dispatch, history and admission rules.
 Measure the proposed optimization against matching installed work.
 
+For example, an app that changes only a few fields in a large record can
+return a small, owned `Plan` from a pure function. In its private
+`Prepare::prepare` method the only Store operation is the read.
+
+```rust,ignore
+fn prepare(&self, action: &Action) -> Result<core::result::Result<Plan, Refusal>> {
+    let data = self.memory.read()?;
+    Ok(reduce(&data, action))
+}
+```
+
+In this version the loan ends on return. Keep other writers away through
+commit, bind the plan to the intended owner and check the actual fields
+written by the application. Neither an owned plan nor a borrowed record
+requires copying the whole record.
+
 ### Check the whole transition
 
 The Rust types cannot exclude all side effects or guarantee faithful
@@ -150,6 +166,9 @@ and independent reads of unrelated data stay unchanged. Include refusals,
 history capacity, post-write traps and other writers such as callbacks,
 maintenance and listeners. If replay matters, verify the recorded action
 including any transformation reproduces the same decision.
+Read through the final public selector as well as the original binding.
+A sibling that changes a parent link can leave the old record correct
+while directing users to another record.
 
 The generated `--example rechain` app ships an editable TLA+ rule and a
 native comparison using the actual reducer. Extend its action set, replies

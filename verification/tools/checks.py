@@ -260,7 +260,8 @@ def descriptors(root=ROOT):
         ],
         'inputs': sorted(graph_inputs | {'cdk-rsx/crates/**', 'cdk-rsx/Cargo.toml',
                                          'cdk-rsx/Cargo.lock', 'cdk-rsx/vendor/ic-certification/**',
-                                         'tests/pocketic/strict-tick.mjs',
+                                         'tests/pocketic/strict-tick.mjs', 'tests/canisters/ashroot-probe/**',
+                                         'tests/pocketic/ashroot-scenario.mjs',
                                          'verification/contracts/**', 'verification/proofs/**'}),
         'rust': True, 'timeout': 900, 'paths': [jar],
     })

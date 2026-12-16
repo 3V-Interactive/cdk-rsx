@@ -135,6 +135,8 @@ class InputDescriptions(unittest.TestCase):
         self.assertTrue(set(graph['inputs']) <= set(starter['inputs']))
         self.assertIn('cdk-rsx-cli', starter['commands'][0])
         self.assertIn('verification/tools/model_starter.py', starter['commands'][1])
+        self.assertIn('tests/canisters/ashroot-probe/**', starter['inputs'])
+        self.assertIn('tests/pocketic/ashroot-scenario.mjs', starter['inputs'])
 
     def test_all_task_descriptions_use_the_existing_task_model(self):
         import importlib.util

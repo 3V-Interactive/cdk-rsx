@@ -106,6 +106,13 @@ class ReducerGraphTests(unittest.TestCase):
         extra = ['RG|step|<<2>>|<<1,0>>|commit|<<>>|<<2>>']
         stutter = [ROWS[0], ROWS[1], ROWS[2], ROWS[4], ROWS[4].replace('1,1', '1,0')]
         vacuous = log(stutter).replace('5 states', '3 states').replace('2 distinct', '1 distinct')
+        self.assertEqual(len(rg.model_graph(vacuous, ['refusal'], min_states=1).edges), 2)
+        with self.assertRaisesRegex(ValueError, 'Unreachable required outcomes'):
+            rg.model_graph(vacuous, ['commit'], min_states=1)
+        with self.assertRaisesRegex(ValueError, 'expected at least 3'):
+            rg.model_graph(log(), min_states=3)
+        with self.assertRaisesRegex(ValueError, 'must be positive'):
+            rg.model_graph(log(), min_states=0)
         total = log().replace('refusal', 'commit').replace('busy', 'commit').replace('trap', 'commit')
         self.assertEqual(len(rg.model_graph(total).edges), 4)
         with self.assertRaisesRegex(ValueError, 'Unreachable required outcomes'):
