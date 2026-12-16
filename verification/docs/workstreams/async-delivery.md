@@ -126,5 +126,6 @@ No fairness assumption requires an operator to resolve a blocked operation.
 These are finite [TLC model checks](https://lamport.azurewebsites.net/tla/tools.html).
 They establish no correspondence to compiled Rust or Wasm. They omit parallel
 workflows, actual resource limits, timers, upgrades and arbitrary peer code.
-The [downstream plan](../downstream-app-proofs.md) tracks workflow generation,
-source correspondence and PocketIC replay before app-level qualification.
+The [three-canister model](ic-protocol.md) covers competing operations,
+timers and upgrades. The [downstream checks](../downstream-app-proofs.md)
+include generated workflows and [installed replay](delivery-replay.md).

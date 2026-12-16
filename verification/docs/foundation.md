@@ -254,6 +254,12 @@ or migration-denial flags are introduced.
 
 ## What a downstream proof may consume
 
+The [SDK scenario contracts](workstreams/sdk-contracts.md) exercise one
+concrete native caller and name the evidence required for each family.
+[Application checks](downstream-app-proofs.md) report unresolved Rust and
+peer obligations. The [Takt Kani producer](workstreams/takt-retry.md) has
+its own scope and qualification identity.
+
 Authored negative labels bind their exact inventoried source assertion. A
 control deliberately failing an actual selected SDK assertion must retain its
 component's exact canonical source-site validation. Missing authored labels do

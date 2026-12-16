@@ -49,10 +49,11 @@ registry's default set, also available as `--suite pr`.
 | `fuzz` | Campaign runner tests and all registered smoke targets, with named regressions and 64 generated cases each at seed 42 |
 | `benchmark` | Affected Heavy16, crypto, compression and collection cost comparisons |
 | `proof` | Optional [Kani checks](../verification/README.md#checks-and-history) with positive harnesses and designated negative controls |
-| `tla` | Optional [TLA+ checks](../verification/docs/workstreams/async-delivery.md) for Reactor, two-canister delivery and an order app using pinned TLC |
+| `tla` | Optional [TLA+ checks](../verification/docs/workstreams/async-delivery.md) for Reactor, IC execution, three-canister delivery and order induction using pinned TLC |
+| `downstream` | Optional [SDK contract checks and installed delivery replay](../verification/docs/downstream-app-proofs.md) using the native compiler, pinned TLC and PocketIC |
 | `benchmark-full` | 13 optional suites awaiting a common comparison adapter; selecting one reports blocked |
 
-All suites above except `proof`, `tla` and `benchmark-full` belong to the default set.
+All suites above except `proof`, `tla`, `downstream` and `benchmark-full` belong to the default set.
 `--all` selects the registry, including its explicitly unsupported actions; it
 cannot currently produce a green result while `benchmark-full` adapters are
 missing. Other formal proof and long fuzz/performance campaigns retain their

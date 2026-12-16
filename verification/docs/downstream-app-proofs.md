@@ -1,9 +1,33 @@
-# TODO — Downstream application verification
+# Downstream application verification
 
 Developers should state business invariants and identify external dependencies.
 The SDK should supply the ICP execution rules, generate proof obligations and
 explain exactly which claims hold for the built application. No app author
 should have to assume what commits across an asynchronous call or a trap.
+
+## What an app can check
+
+Start with the [CLI guide and property example](../../cdk-rsx/crates/cdk-rsx-cli/README.md#check-a-takt-workflow-with-tlc).
+After building the app, select its workflow, state a business invariant and
+supply a negated reachability predicate. The SDK owns the transition system.
+A successful bounded run can still leave Rust handlers, peer behavior and
+reconciliation evidence unresolved. Read the report before relying on a claim.
+
+| Question | Check | Boundary |
+| --- | --- | --- |
+| Can the SDK publish a blind retry? | [Takt source harnesses](workstreams/takt-retry.md) and [generated policy model](../../cdk-rsx/crates/cdk-rsx-takt-generator/README.md) | One task with saved bytes and a selected policy. Rust predicates remain obligations. |
+| What survives a trap or an upgrade? | [IC rules and three-canister model](workstreams/ic-protocol.md) | Pinned spec correspondence with bounded operations, permits and symbolic funding. |
+| Does the implementation produce the same observations? | [PocketIC replay](workstreams/delivery-replay.md) | Committed checkpoints, including a real counterexample to permanent deduplication. |
+| Can a guarantee cross a package boundary? | [SDK contract inventory and caller](workstreams/sdk-contracts.md) | Exact producer and caller checks for their stated domains. No automatic native-to-Wasm import. |
+| Can an order ship without a confirmed payment? | [Initialization and preservation](workstreams/delivery-induction.md) | Arbitrary trace lengths for the specified finite order model. No claim about arbitrary apps or peer code. |
+
+Use the [test prerequisites](../../docs/testing.md) and [pinned TLC tool](workstreams/async-delivery.md#run-the-checks).
+Run `python3 -B tools/test.py run --suite tla --suite downstream` for the
+models, installed replay and native contracts. Run `--task proof:takt-retry`
+in a clean checkout with the provisioned Kani installation. The
+[packaged rehearsal](../../docs/building.md#qualify-the-packaged-proof-inputs)
+exercises a separate registry consumer. None of these commands publishes a
+release or upgrades a live canister.
 
 ## First milestone — one delivery between two canisters
 
@@ -17,22 +41,22 @@ trigger a second business operation before the first outcome is resolved.
   peer commit a delivery, then trap in the transport acknowledgement callback.
   Check rollback, cleanup and replay of the same frame with one peer effect.
   Separately check that an unknown business reply blocks a new Takt attempt.
-- [ ] Compare both traces with actual SDK executions. Distinguish a Reactor
+- [x] Compare both traces with actual SDK executions. Distinguish a Reactor
   acknowledgement trap from a native Takt callback trap in the
   [callback fixture](../../tests/pocketic/callback-safety.mjs). Feed Chat a
   malformed business reply and try a manual retry before reconciliation.
-- [ ] Reach both normal completion and the uncertain state. Exercise malformed
+- [x] Reach both normal completion and the uncertain state. Exercise malformed
   replies, interleaved updates, explicit reconciliation, upgrade refusal with
   active callbacks and a populated KEEP after draining.
 - [x] Require a model counterexample for blind retry and for treating
   transport acceptance as business confirmation.
-- [ ] Reproduce the blind retry control against the generated app model.
+- [x] Reproduce the blind retry control against the generated app model.
   Check the retention bound when the [receiver evicts receipts](../../tests/canisters/rrt-chat/src/chat/mod.rs).
-- [ ] Run the pilot from a separate consumer app with the packaged SDK.
+- [x] Run the pilot from a separate consumer app with the packaged SDK.
   Point each result back to `/States/DeliverRemote` and the relevant Rust
   binding. Require no app-authored assumptions about ICP behavior.
 
-## Work in dependency order
+## Implementation checklist
 
 ### 1. Model ICP execution centrally
 
@@ -40,69 +64,69 @@ trigger a second business operation before the first outcome is resolved.
   the optional `tla` suite. Check safety without fairness and progress with
   explicit scheduling assumptions. Require a progress counterexample when
   acknowledgement fairness is removed.
-- [ ] Pin the [System API](https://docs.internetcomputer.org/references/ic-interface-spec/canister-interface/)
+- [x] Pin the [System API](https://docs.internetcomputer.org/references/ic-interface-spec/canister-interface/)
   and [abstract behavior](https://docs.internetcomputer.org/references/ic-interface-spec/abstract-behavior/)
   revisions. Map each rule to an executable transition and an observable check.
-- [ ] Model message commit and rollback, immediate dispatch failure without a
+- [x] Model message commit and rollback, immediate dispatch failure without a
   callback, committed dispatch, intervening messages and reply or reject.
   Include a Rust future that completes immediately. Neither an `.await` nor
   closing a Store scope establishes an IC commit boundary.
-- [ ] Distinguish returned business errors, traps, cleanup success and cleanup
+- [x] Distinguish returned business errors, traps, cleanup success and cleanup
   traps. Include best-effort `SYS_UNKNOWN` with and without a peer effect.
   Cover timer recovery, resource exhaustion and synchronous upgrade rollback.
 
 ### 2. Export versioned SDK contracts
 
-- [ ] Define a machine-readable [contract](foundation.md#what-a-downstream-proof-may-consume)
+- [x] Define a machine-readable [contract](foundation.md#what-a-downstream-proof-may-consume)
   with source and tool identities, target, preconditions, guarantees, trusted
   dependencies, bounds and exclusions. Start with the call adapter, Executor,
   Store, Reactor and Takt. Extend to Wire, Rechain and memory engines.
-- [ ] Check the actual implementation against each contract. Revalidate the
+- [x] Check the actual implementation against each contract. Revalidate the
   producer and prove each caller precondition before importing a guarantee.
   Keep the [experimental contract stubbing path](composition.md) disabled for
   qualification until its instrumentation and admission gaps are resolved.
 
 ### 3. Generate obligations from Takt
 
-- [ ] Emit finite TLA+ data from the same validated representation as the
+- [x] Emit finite TLA+ data from the same validated representation as the
   Rust bindings. Preserve state order, JSON pointers, operation identities,
   retry and deadline policies. Keep app properties in a separate module.
   Test automatic retries on a graph that declares them.
-- [ ] Use the [locked generator and source maps](../../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md)
+- [x] Use the [locked generator and source maps](../../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md)
   to enumerate remote operations, retry rules, handlers and participant
   declarations. Flag unsupported Rust paths explicitly.
-- [ ] Require evidence for peer idempotency, including receipt retention
+- [x] Require evidence for peer idempotency, including receipt retention
   across the full retry window. Test immediately before, at and after expiry.
   A declared safety mode alone cannot establish peer behavior.
 
 ### 4. Compose the asynchronous lifecycle
 
-- [ ] Extend the [single-frame model](workstreams/async-delivery.md) to
+- [x] Extend the [single-frame model](workstreams/async-delivery.md) to
   competing operations and three canisters. Cover batching, lost acknowledgements,
   reordered business replies, shared permit limits, timers and upgrade admission.
   Track saved bytes per frame even when later transport batches regroup them.
-- [ ] Follow one operation from admission through dispatch, callback, cleanup,
+- [x] Follow one operation from admission through dispatch, callback, cleanup,
   retry or reconciliation and restore. Check exact saved bytes, ownership,
   scope release before suspension and separate logical and physical counts.
   Derive reachable states beyond the [current KEEP snapshots](workstreams/takt-keep.md).
 
 ### 5. Expose application invariants and diagnostics
 
-- [ ] Design a proposed `cdk-rsx prove` command with workflow selection and
+- [x] Implement `cdk-rsx prove` with workflow selection and
   `--explain`. Bind the invariant and generated obligations to the
   [build receipt](../../cdk-rsx/crates/cdk-rsx-cli/src/build.rs), locked SDK,
   features, compiler, target and Wasm hash.
-- [ ] Report each claim as proved, bounded, conditional, unresolved or
+- [x] Report each claim as proved, bounded, conditional, unresolved or
   refuted. Show each assumption’s owner, justification and dependent claims.
   Missing evidence, unsupported paths, timeouts and unreachable required
   cases must prevent an unconditional pass.
 
 ### 6. Replay counterexamples
 
-- [ ] Map model steps and state changes to canister, workflow, operation key
+- [x] Map model steps and state changes to canister, workflow, operation key
   and original JSON location. Reduce failing schedules while preserving the
   violated property. Check the same observable state after each replay step.
-- [ ] Translate reproducible traces into local PocketIC scenarios. Compare
+- [x] Translate reproducible traces into local PocketIC scenarios. Compare
   committed state, replies and resource counts with the model using the
   [callback](../../tests/pocketic/callback-safety.mjs) and
   [timer](../../tests/pocketic/lifecycle/timer-recovery.mjs) fixtures.
@@ -110,12 +134,34 @@ trigger a second business operation before the first outcome is resolved.
 
 ### 7. Distribute and recheck proofs
 
-- [ ] Publish matching contract manifests and reproducible proof inputs with
-  each qualified SDK release. Test a clean downstream install. Change the
+- [x] Package matching contract manifests and reproducible proof inputs in
+  the CLI for each qualified SDK release. Test a clean downstream install. Change the
   workflow, SDK, target and ICP model independently and reject stale evidence.
 
 ### 8. Extend beyond bounded histories
 
-- [ ] Prove initialization and preservation across every admitted transition
+- [x] Prove initialization and preservation across every admitted transition
   before claiming safety for arbitrary histories. State fairness, funding,
   wakeup and peer responsiveness requirements separately for progress.
+
+
+## What remains the app's responsibility
+
+No blanket guarantee follows from choosing `Reconcile` or `Idempotent`.
+The [Chat invariant](../contracts/chat/ChatDelivery.tla) checks the first
+mode after an unknown outcome. The installed peer suppresses a duplicate
+while the receipt is retained. A fresh execution with the same sender and
+nonce after eviction creates a second effect. A transport retry of the
+original frame has a different identity and deduplication rule.
+
+To rely on idempotency, bound receipt retention through the last possible
+delivery or prove durable duplicate suppression. To resolve an uncertain
+operation, tie the evidence to the exact key and the actual peer effect.
+An operator assertion, a successful transport acknowledgement or a declared
+Rust safety mode cannot discharge those obligations on its own.
+
+The implementation checklist describes the shipped checks and their stated
+scopes. Unbounded peer delivery, refinement of arbitrary compiled Wasm,
+trustworthy operator evidence and general verified Rust stubbing remain
+outside those scopes. Progress also needs the [explicit scheduling and
+environment assumptions](workstreams/delivery-induction.md).

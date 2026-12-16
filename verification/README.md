@@ -14,7 +14,7 @@ Start with these guides:
 | Current dependencies, checked contracts and remaining gaps | [Foundation map](docs/foundation.md) |
 | Current batch, plan and reviewed source identities | [Batch 14](docs/parallel-batch14.md) |
 | Cross-tool and downstream contract reuse | [Composition](docs/composition.md) |
-| Giving app developers reusable SDK proofs and ICP execution rules | [Downstream app verification TODO](docs/downstream-app-proofs.md) |
+| Giving app developers reusable SDK proofs and ICP execution rules | [Downstream app verification](docs/downstream-app-proofs.md) |
 | Checking multi-canister protocols and app invariants with TLA+ | [TLC suite and two-canister example](docs/workstreams/async-delivery.md) |
 | Confirmed implementation fixes | [Runtime-fix ledger](docs/runtime-fixes.md) |
 
@@ -27,6 +27,7 @@ Verification-tool test counts are not application correctness percentages.
 | Path | Keep in Git |
 | --- | --- |
 | `proofs/<component>/` | Active proof/specification source, controls and reproducible fixtures |
+| `contracts/` | Versioned SDK scenario contracts, the CLI proof inventory and consumer examples |
 | `tools/` | Runners, source inventories, admission checks and pinned configurations |
 | `../tests/verification/` | Unit tests for verification tools; these do not execute proofs |
 | `docs/` | Active contracts, scope specifications and reproduction guidance |
@@ -69,6 +70,7 @@ Select one pair of positive and negative checks with `--task` and its name.
 | `proof:migration-reuse` | [Hylix leaf release and reuse by a fixture mapper](docs/workstreams/migration-release.md) |
 | `proof:store-finalization` | [Two boxed record types and supplied storage](docs/workstreams/store-mixed-finalization.md) |
 | `proof:rechain-reader` | [One saved redirect and an acknowledged prefix of up to two actions](docs/workstreams/rechain-reader.md) |
+| `proof:takt-retry` | [Takt attempt admission, deadline, binding, saved bytes and reconciliation](docs/workstreams/takt-retry.md) |
 | `proof:takt-keep` | [Queued replies in two namespaces at the Reactor and Takt KEEP gate](docs/workstreams/takt-keep.md) |
 | `proof:platform-scratch` | [Four-byte scratch loans, disjoint ranges and restoration](docs/workstreams/platform-scratch.md) |
 

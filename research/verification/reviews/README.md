@@ -17,6 +17,7 @@ own notes rather than this table. Run output remains untracked.
 | [opus-admission-final-batch6-20261105.md](opus-admission-final-batch6-20261105.md) | Opus 5.5 bounded review: final host admission delta (batch 6) |
 | [minima-owner-runtime-batch7.md](minima-owner-runtime-batch7.md) | Independent Minima owner validation/runtime review |
 | [kani-backend-admission-batch7.md](kani-backend-admission-batch7.md) | Corrected Kani backend admission review |
+| [downstream-proof-boundaries-20261216.md](downstream-proof-boundaries-20261216.md) | Downstream proof boundaries, 16 December 2026 |
 | [contract-review-batch8.md](contract-review-batch8.md) | Final trusted-leaf admission repairs |
 | [composition-review-batch8.md](composition-review-batch8.md) | Final batch-eight composition admission |
 | [claude-foundation-repairs-batch5-20261105.md](claude-foundation-repairs-batch5-20261105.md) | Fifth-batch foundation repair reviews: Claude Fable 5.1 |
