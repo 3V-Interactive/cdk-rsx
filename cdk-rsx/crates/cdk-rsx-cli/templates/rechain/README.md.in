@@ -11,13 +11,15 @@ With Python 3.11 or newer, Java and the CLI's pinned TLA+ tools 1.7.4 JAR,
 set `jar` to the absolute JAR path. The design check can run before Rust.
 The graph check uses your app's Rust toolchain. Resolve dependencies once
 with `cdk-rsx lock` if the project does not have a lockfile yet.
+Use fresh sibling directories to keep unrelated outputs out of the source
+inventory. `--upgrade-from` still tracks the required predecessor files.
 
 ```sh
 cdk-rsx model check --model proof/Notices.tla --witness NeverPublished \
-  --tlc-jar "$jar" --out-dir artifacts/design
+  --tlc-jar "$jar" --out-dir ../@APP_NAME@-checks/design
 cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
   --input src/notices/mod.rs --input proof/notices.rs --input Cargo.lock \
-  --min-states 4 --require-outcome refusal --out-dir artifacts/comparison -- \
+  --min-states 4 --require-outcome refusal --out-dir ../@APP_NAME@-checks/comparison -- \
   cargo test --locked --lib notice_correspondence -- --ignored
 ```
 
@@ -36,12 +38,13 @@ Install Node.js 24 or newer and choose a local PocketIC executable. The
 reference version is PocketIC 16.1.0.
 
 ```sh
-cdk-rsx build
+cdk-rsx build --out-dir ../@APP_NAME@-v1
 npm ci --ignore-scripts --prefix test
+mkdir -p ../@APP_NAME@-checks
 POCKET_IC_BIN=/absolute/path/to/pocket-ic cdk-rsx upgrade rehearse \
-  --baseline artifacts/@APP_NAME@.manifest.json \
-  --candidate artifacts/@APP_NAME@.manifest.json \
-  --scenario test/rehearse.mjs --output artifacts/rechain-keep.json
+  --baseline ../@APP_NAME@-v1/@APP_NAME@.manifest.json \
+  --candidate ../@APP_NAME@-v1/@APP_NAME@.manifest.json \
+  --scenario test/rehearse.mjs --output ../@APP_NAME@-checks/rechain-keep.json
 ```
 
 Use a fresh output filename on each run. The scenario installs and populates
@@ -53,8 +56,8 @@ published tip.
 ## Rehearse a tagged addition
 
 This app starts as a prototype. Reinstall disposable canisters when changing
-their contracts. To exercise a production change locally, keep the first
-prepared artifact set as the baseline. Add this field to
+their contracts. To exercise a production change locally, preserve the
+original source, prepared artifacts and client as the baseline. Add this field to
 `ClosureNotice` in `src/history.rs` and bound the optional text to 128
 bytes alongside the other checks in `src/notices/mod.rs`.
 
@@ -63,11 +66,24 @@ bytes alongside the other checks in `src/notices/mod.rs`.
 pub(crate) detour: Option<String>,
 ```
 
-Build the candidate separately with `cdk-rsx build --out-dir artifacts/v2`.
-Repeat the rehearsal using the original baseline and
-`--candidate artifacts/v2/@APP_NAME@.manifest.json`. The scenario writes
-through both clients. It checks that the original client reads the notice
-that carries a detour, and that the candidate reads old records without it.
+Extend the action domain in `proof/NoticeRules.tla` and `proof/notices.rs`
+with absent, 128-byte and 129-byte detours. Include multibyte text to
+distinguish UTF-8 bytes from characters. With all three variants of each
+original action, the comparison should visit 4 states and 288 transitions.
+Rerun the design and comparison in fresh directories.
+
+```sh
+cdk-rsx build --locked --upgrade-from ../@APP_NAME@-v1/@APP_NAME@.manifest.json \
+  --out-dir ../@APP_NAME@-v2
+POCKET_IC_BIN=/absolute/path/to/pocket-ic cdk-rsx upgrade rehearse \
+  --baseline ../@APP_NAME@-v1/@APP_NAME@.manifest.json \
+  --candidate ../@APP_NAME@-v2/@APP_NAME@.manifest.json \
+  --scenario test/rehearse.mjs --output ../@APP_NAME@-checks/rechain-v2.json
+```
+
+The scenario writes through both clients. It checks that the original
+client reads the notice that carries a detour, and that the candidate
+reads old records without it.
 
 `src/root/` attaches the Rechain log, Reactor runtime and domain projection
 to one retained root. Install and restore bind those same children and

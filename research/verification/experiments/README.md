@@ -8,6 +8,7 @@ own notes rather than this table. Run output remains untracked.
 
 | Record | Recorded subject |
 | --- | --- |
+| [2026-12-16-pure-reducers](2026-12-16-pure-reducers/README.md) | What a pure Rechain decision makes easier to verify |
 | [2026-12-16-owner-rehearsals](2026-12-16-owner-rehearsals/README.md) | What an independent rule caught in four installed apps |
 | [2026-12-16-owner-proofs](2026-12-16-owner-proofs/README.md) | What private memory buys a downstream proof |
 | [2026-12-16-downstream-apps](2026-12-16-downstream-apps/README.md) | What a packaged SDK proof tells an app developer |
