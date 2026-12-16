@@ -10,19 +10,19 @@ assert.ok(artifactArg && outputArg && binaryArg, 'usage: callback-safety.mjs ART
 const artifact=resolve(artifactArg), output=resolve(outputArg), source=resolve(sourceArg), binary=resolve(binaryArg);
 assert.ok(output.startsWith(join(source,'tests/tmp/')));
 const load=relative=>import(pathToFileURL(join(source,relative)));
-const {createSession}=await load('tests/pocketic/session.mjs');
+const {createSession,pocketIcSha256}=await load('tests/pocketic/session.mjs');
 const {createWireActor,encodeWireInit}=await load('tests/pocketic/wire-client.mjs');
 const {verifyBuild}=await load('tests/pocketic/verify-build.mjs');
-const {manifest,filesChecked}=await verifyBuild(artifact+'.manifest.json');
+const {manifest,manifestSha256,filesChecked}=await verifyBuild(artifact+'.manifest.json',[],{requireCompletion:true});
 assert.equal(manifest.package,'rrt-callback-probe-canister');
 const iface=JSON.parse(await readFile(artifact+'.wire.json','utf8'));
 const wasm=await readFile(artifact+'.wasm');
 const init=encodeWireInit(iface,[]);
-const session=await createSession({stateDirectory: join(source, 'tests/tmp/pocketic-state'), binary,subnets:1});
-const {pic}=session, checks=[], rejections=[], snapshots={};
+await mkdir(output,{recursive:false});
+const session=await createSession({stateDirectory:'/tmp',binary,subnets:1});
+const {pic}=session, checks=[], rejections=[], snapshots={}, observations=[];
 const stringify=value=>JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n';
 const record=name=>{checks.push(name); console.log(name);};
-await mkdir(output,{recursive:false});
 console.log(JSON.stringify({owned_instance:pic.client.instancePath,server:process.env.RRT_PIC_SERVER_URL}));
 async function until(name,test) {
   for(let round=0;round<250;round++) {
@@ -62,6 +62,24 @@ async function blocked(cell,id) {
 }
 const identity=w=>({key:w.key,attempt:w.attempt,request:w.request,route:w.route,canister:w.canister,caller:w.caller,expires:w.expires});
 let sender,peer;
+// These are independent operations. A notification has a Reactor packet and
+// no Takt task. The held native call has no Reactor exchange to replay.
+async function observe(step, nativeId) {
+  const s=await sender.actor.state(), p=await peer.actor.state();
+  const resources={pending:s.pending,logical:s.logical,physical:s.physical,active:s.active,
+    permits:s.permits,callbackUnits:s.callback_units,sentinel:Number(s.sentinel)};
+  if(nativeId===undefined) {
+    observations.push({step,kind:'reactorAck',...resources,
+      effects:Number(p.deliveries-snapshots.beforeAck.deliveries),
+      prepared:Number(s.prepared),outgoing:Number(s.outgoing),packetHex:Buffer.from(s.packet).toString('hex'),
+      cleanups:Number(s.exchange_cleanups),decodedAcks:Number(s.decoded_acks-snapshots.beforeAck.decoded_acks)});
+  } else {
+    const w=await workflow(sender,nativeId);
+    observations.push({step,kind:'nativeTakt',...resources,effects:Number(calls(p,1n)),
+      execution:String(nativeId),status:w.status,phase:w.phase,attempts:w.attempt,uncertain:w.uncertain,
+      key:w.key.map(String),requestHex:Buffer.from(w.request).toString('hex')});
+  }
+}
 try {
   sender=await install(); peer=await install();
   await sender.actor.add_peer(peer.id); await peer.actor.add_peer(sender.id);
@@ -85,6 +103,7 @@ try {
   assert.equal(retried.definite_rejects,1n); assert.equal(retried.unknown_or_abandoned,0n);
   record('real reject reports DefiniteReject; retry reports ReplyReceived with a decoded ACK and dispatches the exact saved packet once');
 
+  snapshots.beforeAck={deliveries:(await peer.actor.state()).deliveries,decoded_acks:retried.decoded_acks};
   await control(sender,{exchange:true});
   await sender.actor.send(Uint8Array.of(21,22));
   await until('real acknowledgement trap cleanup',async()=>{
@@ -96,8 +115,10 @@ try {
   assert.equal(cleanup.permits,0);
   assert.equal(cleanup.unknown_or_abandoned,1n); assert.equal(cleanup.definite_rejects,1n);
   assert.equal(cleanup.reply_received,1n); assert.equal(cleanup.decoded_acks,1n);
+  await observe('ackCleanup');
   await rejectedKeep(sender,/requires drained addressed transport/);
   assert.deepEqual(await sender.actor.state(),cleanup);
+  await observe('ackKeepDenied');
   record('real Reactor callback trap rolls back mutation; cleanup reports UnknownOrAbandoned in a fresh frame and returns permits once');
   await control(sender); await pic.advanceTime(1_100);
   await until('original trapped-ack packet drains',async()=>(await sender.actor.state()).outgoing===0n);
@@ -108,6 +129,7 @@ try {
   assert.deepEqual(exchangeDone.packet,cleanup.packet);
   assert.equal((await peer.actor.state()).deliveries,2n);
   assert.deepEqual((await peer.actor.state()).delivered,Uint8Array.of(11,12,13,21,22));
+  await observe('ackReplay');
   record('pending transport KEEP rejects atomically; original retry later drains without duplicate dispatch');
 
   for(const [mode,name,payload] of [[1,'malformed ACK',[31,32]],[2,'ACK byte limit',[41,42]]]) {
@@ -157,8 +179,12 @@ try {
   assert.equal(calling.phase,'Calling'); assert.equal(calling.attempt,1);
   assert.equal(calling.uncertain,false);
   assert.deepEqual(calling.request,Uint8Array.of(1,0,0,0,0,0,0,0));
+  await observe('nativeCalling',native);
   await rejectedKeep(sender,/requires drained callbacks and executor tasks/);
   assert.deepEqual(await workflow(sender,native),calling);
+  assert.equal((await sender.actor.state()).physical,1);
+  assert.equal(calls(await peer.actor.state(),1n),1n);
+  await observe('nativeKeepDenied',native);
   record('live native callback KEEP rejects and preserves exact original Calling/request/deadline');
   await control(peer);
   await blocked(sender,native); await physicallyIdle(sender);
@@ -166,6 +192,7 @@ try {
   assert.deepEqual(identity(nativeBlocked),identity(calling));
   assert.equal((await sender.actor.state()).sentinel,0n);
   assert.equal(calls(await peer.actor.state(),1n),1n);
+  await observe('nativeBlocked',native);
   for(let n=0;n<8;n++) await pic.tick();
   assert.deepEqual(await workflow(sender,native),nativeBlocked);
   await rejectedKeep(sender,/requires full business and transport drain/);
@@ -178,7 +205,11 @@ try {
   record('capacity-one native slot is reusable while original uncertain request remains unchanged and unretried');
   await sender.actor.reconcile(native,101n); await succeeded(sender,native,101n); await physicallyIdle(sender);
   const beforeNativeKeep=await sender.actor.state(); assert.equal(beforeNativeKeep.pending,0);
+  const resolved=await workflow(sender,native);
+  await observe('nativeReconciled',native);
   await keep(sender); assert.deepEqual(await sender.actor.state(),beforeNativeKeep);
+  assert.deepEqual(await workflow(sender,native),resolved);
+  await observe('nativeKept',native);
   record('explicit original-operation reconciliation permits drained KEEP and preserved state');
 
   await control(peer,{hold:true});
@@ -216,13 +247,16 @@ try {
   assert.equal(calls(await peer.actor.state(),2n),2n);
   record('drained KEEP after callback recovery rebinds services and accepts a fresh real native operation');
   snapshots.final=await sender.actor.state(); snapshots.peer=await peer.actor.state();
-  await writeFile(join(output,'actual-ic.json'),stringify({checks,rejections,snapshots,
+  await writeFile(join(output,'actual-ic.json'),stringify({status:'PASS',checks,rejections,snapshots,observations,
     scope:'Actual RRT reply/reject callbacks, trap cleanup, ACK validation/retry, and CDK response-cap/cycle-preflight classification; excludes SYS_UNKNOWN timing, call_perform failure, pre-first-poll cancellation, delivery-tail bounds and application financial accounting',
-    source_commit:manifest.commit,wasm_sha256:manifest.wasmSha256,filesChecked,
+    source_commit:manifest.commit,wasm_sha256:manifest.wasmSha256,manifestSha256,filesChecked,
+    compiler:manifest.compiler,target:manifest.canonicalBuild.target,features:manifest.features,
+    sourceSha256:manifest.outputs.find(file=>file.path.endsWith('.source-before.json')).sha256,
+    serverSha256:process.env.RRT_PIC_SERVER_URL?null:await pocketIcSha256(binary),
     server:manifest.server,serverUrl:process.env.RRT_PIC_SERVER_URL,ownedInstance:pic.client.instancePath,
     runner_sha256:createHash('sha256').update(await readFile(import.meta.filename)).digest('hex')}));
 } catch(error) {
-  await writeFile(join(output,'failure.json'),stringify({error:String(error),stack:error.stack,checks,rejections,snapshots,
+  await writeFile(join(output,'failure.json'),stringify({error:String(error),stack:error.stack,checks,rejections,snapshots,observations,
     sender:sender?await sender.actor.state().catch(String):null,
     peer:peer?await peer.actor.state().catch(String):null}));
   throw error;

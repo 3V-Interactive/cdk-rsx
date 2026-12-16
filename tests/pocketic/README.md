@@ -157,3 +157,50 @@ The orchestration [arena](../canisters/rrt-arena-probe/README.md),
 [cold-migration](../canisters/rrt-cold-migration-probe/README.md) probes use the
 same canonical builder and this host package. RRT Heavy16's application-specific
 runner belongs to [benches/rrt](../../benches/rrt/README.md).
+
+## Rehearse Chat delivery and callback recovery
+
+The [Chat pilot](rrt-chat/delivery-pilot.mjs) installs the `delivery-pilot`
+image on two local shards. The receiver corrupts the business reply for
+sequence one after applying the real reducer. The sender consumes that reply
+through [DeliverRemote](../canisters/rrt-chat/src/workflows/send/operations.rs).
+The controller reads the peer's committed row and supplies it to the original
+blocked operation. The fixture trusts the controller to attest this row.
+The [pilot endpoints](../canisters/rrt-chat/src/workflows/send/pilot.rs) are
+absent from ordinary Chat builds.
+
+The report records the original execution, operation key, definition signature
+and saved request bytes. Completed tasks release the saved request. Their
+observations carry the last live attempt count and a null `requestHex`. The
+original client checks retained inputs, results and both message histories
+after a drained KEEP to `delivery-pilot-v2`, which returns ordinary replies.
+The receiver's 300-message direct window suppresses a new submission with
+the same sender and nonce until the receipt is evicted. The pilot counts
+distinct receiver sequences observed for that key across the run.
+
+[Callback safety](callback-safety.mjs) uses a separate pair of canisters.
+The `reactorAck` observations check the same notification packet before and
+after replay. The first snapshot observes both cleanup and a peer effect,
+without establishing their order within a round. The `nativeTakt` observations
+cover a held native call, KEEP refusal, mapper trap, cleanup and reconciliation.
+Each report includes an ordered `observations` array for replay checks.
+
+Run from the checkout after setting `POCKET_IC_BIN` and installing the host
+dependencies above. Use a fresh directory under `tests/tmp`.
+
+```sh
+source tools/env.sh
+mkdir -p tests/tmp
+run=$(mktemp -d "$PWD/tests/tmp/chat-pilot-XXXXXXXX")
+for image in delivery-pilot delivery-pilot-v2; do
+  python3 cdk-rsx/tools/build-app.py --manifest-path tests/canisters/rrt-chat/Cargo.toml \
+    --features "$image" --name "$image" --out-dir "$run/artifacts" --offline --locked || exit
+done
+node tests/pocketic/rrt-chat/delivery-pilot.mjs --artifact="$run/artifacts/delivery-pilot" \
+  --candidate="$run/artifacts/delivery-pilot-v2" --pocket-ic="$POCKET_IC_BIN" --result="$run/chat.json"
+python3 cdk-rsx/tools/build-app.py --manifest-path tests/canisters/rrt-callback-probe/Cargo.toml \
+  --name probe --out-dir "$run/artifacts" --offline --locked
+"$run/artifacts/probe.wasm-tool" wire-runtime-js "$run/runtime"
+CDK_RSX_WIRE_RUNTIME="$run/runtime/wire-runtime.mjs" node tests/pocketic/callback-safety.mjs \
+  "$run/artifacts/probe" "$run/callback" "$POCKET_IC_BIN"
+```

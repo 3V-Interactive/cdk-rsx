@@ -12,6 +12,8 @@ instruction-profile = ["cdk-rsx-reactor/instruction-profile"]
 addressed-keep = []
 addressed-keep-v2 = ["addressed-keep"]
 addressed-keep-restore-trap = ["addressed-keep-v2"]
+delivery-pilot = []
+delivery-pilot-v2 = ["delivery-pilot"]
 [dependencies]
 cdk-rsx-engine-nyxus.workspace = true
 cdk-rsx-memory-abi.workspace = true

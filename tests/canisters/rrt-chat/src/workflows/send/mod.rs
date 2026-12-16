@@ -1,5 +1,7 @@
 pub mod memory;
 pub mod operations;
+#[cfg(feature = "delivery-pilot")]
+pub(crate) mod pilot;
 pub mod rules;
 #[allow(dead_code, unused_variables)]
 pub mod generated {

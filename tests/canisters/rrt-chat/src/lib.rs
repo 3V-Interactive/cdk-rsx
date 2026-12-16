@@ -33,7 +33,7 @@ fn route(
     if route != endpoint.route {
         return Ok(Decision::Blocked);
     }
-    endpoint.dispatch(context, bytes, |context, input| {
+    let decision = endpoint.dispatch(context, bytes, |context, input| {
         let reject = |text: &str| Ok(Decision::Reply(wire::DeliverOutput::Err(text.into())));
         let Ok((home, object)) = cdk_rsx_dcid::decode_with_id(&input.sender) else {
             return reject("Invalid sender DCID");
@@ -86,7 +86,10 @@ fn route(
             Err(error) => wire::DeliverOutput::Err(format!("{error:?}")),
         };
         Ok(Decision::Reply(output))
-    })
+    })?;
+    #[cfg(feature = "delivery-pilot")]
+    let decision = workflows::send::pilot::business_reply(decision);
+    Ok(decision)
 }
 fn population(
     app: root::RootView<'_, cdk_rsx_store::Scope<'_>>,
