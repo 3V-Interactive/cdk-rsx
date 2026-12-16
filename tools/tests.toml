@@ -531,3 +531,22 @@ commands = [
   ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-takt-generator", "--bin", "takt-gen"],
   ["python3", "-B", "verification/tools/automatic_retry.py", "--generator", "{target}/{host}/debug/takt-gen", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/automatic-retry"]
 ]
+
+[[task]]
+id = "downstream:transaction-expiry"
+suite = "downstream"
+owner = "cdk-rsx-takt"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 1200
+dependencies = ["prepare:wire-runtime"]
+packages = ["tests/canisters/rrt-chat/Cargo.toml"]
+inputs = ["tests/pocketic/**", "cdk-rsx/tools/**", "verification/tools/delivery_replay.py", "benches/ci/config.json"]
+commands = [
+  ["python3", "-B", "verification/tools/delivery_replay.py", "preflight", "{pocketic}"],
+  ["cargo", "test", "--manifest-path", "tests/Cargo.toml", "--locked", "--offline", "--package", "rrt-chat-canister", "--features", "expiry-pilot", "--lib"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-chat/Cargo.toml", "--features", "expiry-pilot", "--name", "chat-expiry", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/rrt-chat/expiry-pilot.mjs", "--artifact={scratch}/artifacts/chat-expiry", "--pocket-ic={pocketic}", "--result={run}/chat-expiry.json"]
+]

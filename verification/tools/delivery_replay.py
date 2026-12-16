@@ -29,7 +29,8 @@ GRAPH = ROOT / 'tests/canisters/rrt-chat/src/workflows/send/send.takt.json'
 HISTORY = ROOT / 'tests/canisters/rrt-chat/src/chat/mod.rs'
 NATIVE = ROOT / 'tests/canisters/rrt-callback-probe/src/flow.rs'
 TIMERS = ROOT / 'tests/canisters/async-probe/src/timers.rs'
-SOURCES = (GRAPH, GRAPH.with_name('operations.rs'), GRAPH.with_name('rules.rs'), HISTORY, NATIVE, TIMERS)
+SOURCES = (GRAPH, GRAPH.with_name('operations.rs'), GRAPH.with_name('rules.rs'), HISTORY,
+           HISTORY.parents[1] / 'lib.rs', HISTORY.parents[1] / 'wire.rs', NATIVE, TIMERS)
 CHAT = ('ack', 'applied', 'malformed', 'retryDenied', 'keepDenied', 'interleaved',
         'reconciled', 'kept', 'fresh', 'retained', 'duplicate', 'evicted', 'redelivered')
 ACK = ('ackCleanup', 'ackKeepDenied', 'ackReplay')

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PROOFS = ROOT / 'verification/proofs/ic-protocol'
 MANIFEST = Path(__file__).with_suffix('.toml')
 # Refresh only after reviewing the rule ranges, source correspondence and model.
-REVIEWED = '57aa652910c8eef9ce863c88412306674e4e8bd4bc6d2413489425b0ae5abf28'
+REVIEWED = 'f2c84442aecda3b9c8d706f4deb84b90f8903d5f9a7082ae7e5a4bd3b4fe4abb'
 MODULES = ('CallTurns', 'DeliveryCluster')
 MUTANTS = {
     'CallTurns': dict(LeakLoan='NoEscapedLoan', ReadyCommits='LocalAtomicity',

@@ -31,7 +31,7 @@ migration_values minima_bulk minima_bytes minima_generations minima_mapping
 minima_pages minima_publication minima_wrappers nyxus_allocator_entry
 nyxus_histories nyxus_slabs packed_nodes platform_scratch rechain_reader shared_tail slab_embedding_native sdk_contracts
 slab_lifetime sparse_callbacks sparse_payload stable_authority store_childmap
-store_finalization takt_keep target_configs tree_deletion tree_migration tree_publication
+store_finalization takt_keep target_configs transaction_expiry tree_deletion tree_migration tree_publication
 wasm_authority working_set_coherence working_set_load'''.split()
 _LIST_SOURCES = '''ashroot_stable_rows generated_owners migration_commit
 native_callbacks nested_conversion retained_regions startup_admission
@@ -42,6 +42,7 @@ _SOURCE_GUARDS = {
     'ic-protocol': ('ic_protocol', 'audit_source'),
     'delivery-replay': ('delivery_replay', 'audit_source'),
     'delivery-induction': ('delivery_induction', 'audit_source'),
+    'transaction-expiry': ('transaction_expiry', 'audit_source'),
     'takt-retry': ('takt_retry', 'audit_source'),
     'async-delivery': ('async_delivery', 'audit_source'),
     'final-slab-return': ('final_slab_return', 'audit_source'),
@@ -218,6 +219,8 @@ def descriptors(root=ROOT):
          _component_inputs('ic-protocol', inventories)),
         ('delivery-induction', 'verification/tools/delivery_induction.py',
          _component_inputs('delivery-induction', inventories)),
+        ('transaction-expiry', 'verification/tools/transaction_expiry.py',
+         _component_inputs('transaction-expiry', inventories)),
         ('async-delivery', 'verification/tools/async_delivery.py',
          _component_inputs('async-delivery', inventories)),
     ):

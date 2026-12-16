@@ -15,8 +15,8 @@ operation = "ops.remote"
 file = "tests/canisters/rrt-chat/src/workflows/send/send.takt.json"
 sha256 = "3ef053469fdb41872172ebcfcc039855a661826ebe259bd0123bfe7adce198b4"
 binding = "tests/canisters/rrt-chat/src/workflows/send/operations.rs"
-bindingSha256 = "585434b5c94ff67c2c0288ea9a40382327fcd03fb36e6f9988a64742ba73c678"
-bindingLine = 85
+bindingSha256 = "5d5a617dae5d5a3fe9bfd62323d487ad82736f86b550998a4750513663ba31d0"
+bindingLine = 93
 
 # Hash raw UTF-8 bytes from the same commit, before site rendering.
 [spec]

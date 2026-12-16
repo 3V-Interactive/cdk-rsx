@@ -75,6 +75,14 @@ impl generated::Bindings for SendView<'_, Scope<'_>> {
             |_, _| Ok(()),
         )) {
             Ok(_) | Err(DispatchError::App(Rejection::Duplicate(_))) => Known::Ok(request.clone()),
+            // Delivery is already confirmed. Preserve its sequence even if
+            // the local mirror cannot accept a late or over-capacity write.
+            #[cfg(feature = "expiry-pilot")]
+            Err(rejection) => Known::Ok(M::Request {
+                failure: error(format!("{rejection:?}")),
+                ..request.clone()
+            }),
+            #[cfg(not(feature = "expiry-pilot"))]
             Err(rejection) => Known::Err(error(format!("{rejection:?}"))),
         }
     }
@@ -88,7 +96,14 @@ impl generated::Bindings for SendView<'_, Scope<'_>> {
 }
 pub struct Remote;
 impl flow::RemoteOperation<M::Progress, M::Error> for Remote {
+    #[cfg(not(feature = "expiry-pilot"))]
     const SAFETY: flow::Safety = flow::Safety::Reconcile;
+    #[cfg(feature = "expiry-pilot")]
+    const SAFETY: flow::Safety = flow::Safety::Idempotent;
+    #[cfg(feature = "expiry-pilot")]
+    fn safe_until(&self, input: &M::Request) -> Option<u64> {
+        Some(crate::chat::expires_at(input.timestamp).expect("admitted transaction"))
+    }
     type Input = M::Request;
     type Output = M::Request;
     fn input(&self) -> flow::Port<M::Progress, M::Request> {
@@ -113,10 +128,10 @@ impl flow::RemoteOperation<M::Progress, M::Error> for Remote {
         flow::RemotePreparation::Request(flow::Request {
             canister: r.destination,
             caller: r.caller,
-            route: "chat.deliver".try_into().unwrap(),
+            route: wire::DELIVER_ROUTE.try_into().unwrap(),
             reader_version: 1,
             args: bytes.try_into().expect("bounded request"),
-            expires_at: None,
+            expires_at: self.safe_until(r),
             priority: flow::Priority::Interactive,
             transport: flow::Transport::Reactor,
         })
@@ -135,6 +150,10 @@ impl flow::RemoteOperation<M::Progress, M::Error> for Remote {
                 }),
                 None => Reply::Unknown,
             },
+            // Refusal of a later attempt cannot resolve an earlier unknown.
+            #[cfg(feature = "expiry-pilot")]
+            Ok(wire::DeliverOutput::Err(message)) => Reply::Err(error(message)),
+            #[cfg(not(feature = "expiry-pilot"))]
             Ok(wire::DeliverOutput::Err(message)) => Reply::Resolved(Known::Err(error(message))),
             Err(_) => Reply::Unknown,
         }

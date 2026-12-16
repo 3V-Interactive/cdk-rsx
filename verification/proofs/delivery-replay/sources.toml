@@ -10,6 +10,8 @@ workflow_signature = "c22d35a2ca98b93db84b85562f6a2215e88abebebfdab8780e023aaba7
 "tests/canisters/rrt-callback-probe/src/flow.rs" = "af79630938cd93a4991c6551774b16ae3a7cf06b6c144a0d00f19911fc070043"
 "tests/canisters/async-probe/src/timers.rs" = "f3cf0c7740819d405793ff78e27b6a83129c6f77572690ecb30636be653c1ad5"
 
-"tests/canisters/rrt-chat/src/chat/mod.rs" = "0b596569cf683e3a955265719a774c38d1a34506a6ff2451e115b6f7b40c2c34"
-"tests/canisters/rrt-chat/src/workflows/send/operations.rs" = "585434b5c94ff67c2c0288ea9a40382327fcd03fb36e6f9988a64742ba73c678"
-"tests/canisters/rrt-chat/src/workflows/send/rules.rs" = "1faabb004a369dfde4f1b0fd65efbe8ac20e1fa659f5c0b578513c0d93b5a38d"
+"tests/canisters/rrt-chat/src/chat/mod.rs" = "7b245ef58597b70262362c4c396e1b28bf015b89bf118d1c15effab2c86f54c8"
+"tests/canisters/rrt-chat/src/workflows/send/operations.rs" = "5d5a617dae5d5a3fe9bfd62323d487ad82736f86b550998a4750513663ba31d0"
+"tests/canisters/rrt-chat/src/workflows/send/rules.rs" = "078dadfa4cbf730a5b7a27959b5f590f359c2a7f11b255056763d7065b0bf1ed"
+"tests/canisters/rrt-chat/src/lib.rs" = "096bbd6498531e48fad169bfda5a0483cf44870d74a94036a305cfb9cafaaa44"
+"tests/canisters/rrt-chat/src/wire.rs" = "cee5def45092c91a06cdbcadb5677a4cd5672b894fbd3e13848af7ac092819d1"

@@ -48,6 +48,11 @@ contract must have `imported: false`. On an eight-byte request the diagnostic
 is `length-matched-only`. The caller must still establish the key, time,
 resource and target conditions.
 
+The [expiry pilot](transaction-expiry.md) runs separately on fresh shards.
+It fixes a deadline in the transaction, protects live receipts under pressure
+and rejects a retry queued before expiry that arrives after eviction. Keep
+the original short-receipt case as a control for peers without that contract.
+
 ## Adapt the scenario
 
 Include the app-owned `.mjs` adapter, test package lock and TLA+ property

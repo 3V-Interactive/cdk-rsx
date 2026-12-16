@@ -13,6 +13,14 @@ pub fn copy(r: &M::Request) -> Option<M::Request> {
 pub fn done(r: &M::Request) -> Option<M::Request> {
     (!r.direct || r.sender == r.target).then(|| r.clone())
 }
+#[cfg(feature = "expiry-pilot")]
+#[allow(non_upper_case_globals)]
+pub const contract: flow::ParticipantContract = flow::ParticipantContract {
+    id: "chat.deliver.expiring.v1",
+    safety: flow::Safety::Idempotent,
+    evidence: flow::Evidence::Receipt,
+};
+#[cfg(not(feature = "expiry-pilot"))]
 #[allow(non_upper_case_globals)]
 pub const contract: flow::ParticipantContract = flow::ParticipantContract {
     id: "chat.deliver.v1",
@@ -34,6 +42,14 @@ pub fn failure(r: &M::Request) -> M::Error {
 pub type Status = crate::api::WorkflowStatus;
 pub fn status(snapshot: &flow::Snapshot<M::Progress, M::Error>) -> Status {
     match &snapshot.status {
+        #[cfg(feature = "expiry-pilot")]
+        flow::Status::Succeeded(M::Progress::Request(r)) if !r.failure.as_str().is_empty() => {
+            Status::DeliveredWithoutCopy {
+                target: r.target.into(),
+                sequence: r.sequence.into(),
+                reason: r.failure.as_str().into(),
+            }
+        }
         flow::Status::Succeeded(M::Progress::Request(r)) => Status::Done {
             target: r.target.into(),
             sequence: r.sequence.into(),

@@ -88,6 +88,8 @@ fn pilot_execution(id: u64) -> Option<Execution> {
             version: saved.version,
             signature: saved.signature.expect("generated definition").to_vec(),
             input: api::SendInput {
+                #[cfg(feature = "expiry-pilot")]
+                expires_at: crate::chat::expires_at(input.timestamp).expect("admitted transaction"),
                 sender: input.sender.into(),
                 target: input.target.into(),
                 nonce: input.nonce.into(),

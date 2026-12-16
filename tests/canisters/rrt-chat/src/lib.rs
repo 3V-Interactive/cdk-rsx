@@ -28,7 +28,7 @@ fn route(
     bytes: &[u8],
 ) -> Result<Decision<Vec<u8>>> {
     let endpoint = cdk_rsx_reactor::typed::Endpoint::<wire::DeliverInput, wire::DeliverOutput>::new(
-        "chat.deliver",
+        wire::DELIVER_ROUTE,
     );
     if route != endpoint.route {
         return Ok(Decision::Blocked);

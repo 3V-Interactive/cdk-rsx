@@ -178,6 +178,14 @@ The receiver's 300-message direct window suppresses a new submission with
 the same sender and nonce until the receipt is evicted. The pilot counts
 distinct receiver sequences observed for that key across the run.
 
+The [expiry pilot](rrt-chat/expiry-pilot.mjs) installs a separate pair of
+fresh `expiry-pilot` shards. Run `python3 -B tools/test.py run --task downstream:transaction-expiry`
+from the repository root with the usual [test prerequisites](../../docs/testing.md).
+It fills the direct history, retries while the receipt is live, then delays
+another retry past expiry and eviction. Only controller evidence resolves
+the earlier effect. The [model and scope](../../verification/docs/workstreams/transaction-expiry.md)
+describe the corresponding receiver checks and the separate TLC task.
+
 [Callback safety](callback-safety.mjs) uses a separate pair of canisters.
 The `reactorAck` observations check the same notification packet before and
 after replay. The first snapshot observes both cleanup and a peer effect,

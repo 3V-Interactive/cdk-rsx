@@ -104,7 +104,7 @@ class InputDescriptions(unittest.TestCase):
 
     def test_downstream_models_share_the_source_inventory(self):
         tasks = {task['id']: task for task in checks.descriptors()}
-        for name in ('delivery-induction', 'ic-protocol', 'async-delivery'):
+        for name in ('delivery-induction', 'ic-protocol', 'async-delivery', 'transaction-expiry'):
             task = tasks['tla:' + name]
             self.assertEqual(task['inputs'], tasks['proof-audit:' + name]['inputs'])
             self.assertIn('--jar', task['commands'][0])
