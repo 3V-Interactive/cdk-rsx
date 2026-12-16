@@ -15,7 +15,9 @@ reconciliation evidence unresolved. Read the report before relying on a claim.
 
 The [original packaged trials](../../research/verification/experiments/2026-12-16-downstream-apps/README.md)
 showed how two builds could pass the same checks with different installed
-behavior. Use the following scopes to tell what the application can rely on.
+behavior. The [follow-up trials](../../research/verification/experiments/2026-12-16-downstream-apps/recheck.md)
+caught three faulty Rust changes on PocketIC and a mismatch between Chat's
+saved request and the native proof fixture. Interpret the results by scope.
 
 * **Generated model.** The CLI binds remote modes to constants in the built
   Wasm. [WorkflowLifecycle](workstreams/workflow-lifecycle.md) starts at
@@ -24,7 +26,7 @@ behavior. Use the following scopes to tell what the application can rely on.
   choices in prebuilt operations are abstract.
 * **SDK evidence.** With [a matching Takt producer](workstreams/takt-retry.md#import-one-manual-admission-guarantee)
   the CLI rechecks one bounded native manual admission result against the
-  same finite guard as TLC. The report names every remaining precondition.
+  same finite guard as TLC. The report lists the remaining preconditions.
   Source matching alone imports no guarantee. The other contract families
   still require separate producer and caller proofs.
 * **Execution evidence.** The [installed checks](workstreams/installed-apps.md)
@@ -116,10 +118,17 @@ The open item tracks the remaining SDK implementation proofs.
   caller graph. Require a fresh Kani result, the intended counterexample
   for a broken guard and 48 distinct guard states per remote. The native
   theorem stops at admission to the ready queue.
+- [x] Compare an installed [replay](workstreams/application-replay.md)
+  with the native fixture's argument length. Refuse the combined import
+  when the request lies outside its domain, even after the task retires.
+  Length agreement leaves the other preconditions open.
 - [ ] Establish each [SDK contract](workstreams/sdk-contracts.md) on the
   consumer's target and prove its concrete caller preconditions. For Takt
   this still includes the runtime identity, actual saved request, resource
-  bounds and Wasm correspondence. Extend beyond the one-task harness before
+  bounds and Wasm correspondence. As a first case, cover the actual
+  37-byte Chat request through capture, block and refusal. Verify the
+  retained contents and available queue capacity on that path.
+  Extend beyond the one-task harness before
   claiming general orchestration correctness. Keep [experimental stubbing](composition.md)
   outside qualification until the instrumentation and admission gaps close.
 

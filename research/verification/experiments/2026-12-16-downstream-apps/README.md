@@ -1,5 +1,9 @@
 # What a packaged SDK proof tells an app developer
 
+This report describes the original SDK trials. The [follow-up](recheck.md)
+records the subsequent native Takt proof, installed checks and limits on
+applying that proof to a compiled application.
+
 Three independent agents built separate prototype canisters from the packaged
 templates using the app creation, build and test skills. Each wrote a business
 rule, installed the prepared Wasm on local PocketIC and tried to check the
