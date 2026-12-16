@@ -189,6 +189,8 @@ def archive_tools(source_root, commit, archive_directory, git_root, release_tag)
         shutil.copy2(source_root / ASHROOT / "Cargo.toml", ashroot_fixture / "Cargo.toml.in")
         shutil.copy2(source_root / release_docs.POCKETIC_HOST / "ashroot-scenario.mjs",
                      ashroot_fixture / "rehearse.mjs")
+        shutil.copy2(source_root / release_docs.POCKETIC_HOST / "strict-tick.mjs",
+                     output / CLI_PACKAGE / "assets/strict-tick.mjs")
     license_links = {output / member: materialize_licenses(output, output / member, release)
                      for member in workspace["members"]}
     for source, destination in release_docs.EXAMPLES.items():
@@ -819,6 +821,14 @@ def rehearse_cli(output, version, pocket_ic, env):
     for setting in ("RUSTUP_TOOLCHAIN", "RUSTC", "RUSTDOC", "CARGO_BUILD_TARGET"):
         app_env.pop(setting, None)
     assert shutil.which("python3", path=app_env["PATH"]) is None
+    def checked_report(path):
+        data = json.loads(path.read_text())
+        ticks = data["ticks"]
+        if not (data["status"] == "PASS" and ticks["submitted"] > 0
+                and ticks["completed"] == ticks["asynchronous"] <= ticks["submitted"]):
+            raise ValueError(f"incomplete local PocketIC run: {path}")
+        return data
+
     examples = {}
     guide = None
     for example in CLI_EXAMPLES:
@@ -854,6 +864,13 @@ def rehearse_cli(output, version, pocket_ic, env):
                 raise ValueError("CLI did not install the optional profiling skill")
         elif not (demo / f".agents/skills/cdk-rsx-{example}-evolution/SKILL.md").is_file():
             raise ValueError(f"CLI did not install the packaged {example} skill during scaffolding")
+        companion = {"ashroot": "examples/leaderboard.rs", "rechain": "docs/verify-history.mjs"}.get(example)
+        if companion:
+            package = f"cdk-rsx-{example}"
+            located = run(executable, "docs", package, companion, cwd=demo, env=app_env, capture=True).strip()
+            expected = output / "vendor" / f"{package}-{version}" / companion
+            if Path(located) != expected.resolve(strict=True):
+                raise ValueError(f"unexpected {example} companion file: {located}")
         if example == "takt":
             run(executable, "takt", "check", "src/workflows/permit/permit.takt.json", cwd=demo, env=app_env)
             run(executable, "takt", "check-project", cwd=demo, env=app_env)
@@ -877,8 +894,8 @@ def rehearse_cli(output, version, pocket_ic, env):
             fresh = results / "fresh.json"
             run(executable, "test", "--artifact", manifests["v1"], "--scenario", "test/rehearse.mjs",
                 "--output", fresh, cwd=demo, env=rehearsal_env)
-            fresh_result = json.loads(fresh.read_text())
-            if (fresh_result["status"] != "PASS" or not fresh_result["assertionsPassed"]
+            fresh_result = checked_report(fresh)
+            if (not fresh_result["assertionsPassed"]
                     or fresh_result["installedWasmSha256"] != digest(results / "v1/v1.wasm")):
                 raise ValueError(f"Quickstart fresh-install report did not verify the installed test: {fresh}")
         rehearse = (executable, "upgrade", "rehearse", "--baseline", manifests["v1"],
@@ -888,14 +905,14 @@ def rehearse_cli(output, version, pocket_ic, env):
         targets = {"quickstart": ("v1", "v1"), "ashroot": ("v2", "v3")}.get(example, ("v1",))
         run(*rehearse, *[arg for name in targets for arg in ("--candidate", manifests[name])],
             "--output", report, cwd=demo, env=rehearsal_env)
-        examples[example] = {"keep": json.loads(report.read_text())}
+        examples[example] = {"keep": checked_report(report)}
         if quickstart:
             examples[example]["fresh"] = fresh_result
         if example == "ashroot":
             report = results / "rollback.json"
             run(*rehearse, "--candidate", manifests["bad"], "--expect-rejection", "Unique { index: 3 }",
                 "--output", report, cwd=demo, env=app_env)
-            examples[example]["rollback"] = json.loads(report.read_text())
+            examples[example]["rollback"] = checked_report(report)
     write_json(output / "result.json", {"status": "PASS", "cli": str(executable), "cli_compiler": compiler,
                                       "guide": guide, "examples": examples})
 

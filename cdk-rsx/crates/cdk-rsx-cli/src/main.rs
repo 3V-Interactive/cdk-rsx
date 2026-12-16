@@ -47,9 +47,10 @@ enum Operation {
         #[arg(long)]
         offline: bool,
     },
-    /// Find a guide in the SDK package resolved by this application.
+    /// Print the path to a guide or example in the application's resolved package.
     Docs {
         package: String,
+        /// File relative to the package root, e.g. docs/verify-history.mjs (default README.md).
         guide: Option<PathBuf>,
         #[command(flatten)]
         features: cargo::Features,

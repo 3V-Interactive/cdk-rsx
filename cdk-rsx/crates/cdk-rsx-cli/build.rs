@@ -29,6 +29,17 @@ fn main() -> Result<()> {
     let mut hash = Sha256::new();
     word(&mut hash, b"cdk-rsx-cli-tool-recipe-v1");
     record(&mut hash, "Cargo.lock", &lock)?;
+    // The release tool stages the same tick adapter that the repository's
+    // PocketIC sessions use. In a checkout it lives outside this crate's tree.
+    let mut tick = root.join("assets/strict-tick.mjs");
+    if !tick.is_file() {
+        tick = root.join("../../../tests/pocketic/strict-tick.mjs");
+        record(&mut hash, "assets/strict-tick.mjs", &tick)?;
+    }
+    println!(
+        "cargo:rustc-env=CDK_RSX_STRICT_TICK={}",
+        tick.canonicalize()?.display()
+    );
     for key in [
         "HOST",
         "TARGET",
