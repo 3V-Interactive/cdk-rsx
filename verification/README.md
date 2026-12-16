@@ -14,6 +14,7 @@ Start with these guides:
 | Current dependencies, checked contracts and remaining gaps | [Foundation map](docs/foundation.md) |
 | Current batch, plan and reviewed source identities | [Batch 14](docs/parallel-batch14.md) |
 | Cross-tool and downstream contract reuse | [Composition](docs/composition.md) |
+| Giving app developers reusable SDK proofs and ICP execution rules | [Downstream app verification TODO](docs/downstream-app-proofs.md) |
 | Confirmed implementation fixes | [Runtime-fix ledger](docs/runtime-fixes.md) |
 
 A passing result applies to its declared source, target, assumptions and bounds.
