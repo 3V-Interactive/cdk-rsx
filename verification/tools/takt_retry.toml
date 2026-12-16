@@ -1,0 +1,22 @@
+[suites.takt-retry-positive]
+manual_admission = ["takt-retry/cases.rs::manual_admission"]
+automatic_admission = ["takt-retry/cases.rs::automatic_admission"]
+saved_retry = ["takt-retry/cases.rs::saved_retry"]
+reconcile = ["takt-retry/cases.rs::reconcile"]
+address_binding = ["takt-retry/cases.rs::address_binding"]
+
+[suites.takt-retry-manual-negative]
+negative_blind_replay = ["takt-retry/cases.rs::negative_blind_replay"]
+
+[suites.takt-retry-scheduled-negative]
+negative_inclusive_deadline = ["takt-retry/cases.rs::negative_inclusive_deadline"]
+
+[products]
+"cdk-rsx/crates/cdk-rsx-takt/src/engine.rs" = "8399d07de717a2064e470455f274d447c329dd0a3ef8b97795e1e20c69c18e5b"
+"cdk-rsx/crates/cdk-rsx-takt/src/types.rs" = "35e93412909d7e95655a24fcc57628a555d0c4c94416521887d82ab8b96cba9c"
+"cdk-rsx/crates/cdk-rsx-takt/src/memory/v1.rs" = "11d73eb67ac4c4bb1a03bda6d04a935b4e23549c28224d2eebb57fd93b16ddb7"
+"cdk-rsx/crates/cdk-rsx-takt/src/driver.rs" = "0b1cdf267a6380ea7910b8bf4b6a0270831f1df5582bb03671a623ab1d6b09f3"
+
+[files]
+"takt-retry/cases.rs" = "94795ce58a95f9e80096b359d790a6b114276094b1b33056bd6cb222fcd70693"
+"takt-retry/context.rs" = "a80a989b17d44b652d0a7141ae54f8a1e4b4a11d64dfb0bdf4202bfed7b1270c"
