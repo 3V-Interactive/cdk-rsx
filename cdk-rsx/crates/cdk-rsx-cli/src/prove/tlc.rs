@@ -1,0 +1,169 @@
+//! TLC is a subprocess. Keep generated traces and state databases out of its inputs.
+use super::{Case, identifier};
+use anyhow::{Context, Result, ensure};
+use serde_json::{Value, json};
+use std::{
+    fs::{self, File},
+    path::Path,
+    process::{Command, Stdio},
+    thread,
+    time::{Duration, Instant},
+};
+
+pub(super) fn check(
+    jar: &Path,
+    inputs: &Path,
+    output: &Path,
+    case: &Case,
+    timeout: Duration,
+) -> Result<Value> {
+    let scratch = tempfile::tempdir_in(output)?;
+    let dir = scratch.path();
+    for entry in fs::read_dir(inputs)? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "tla") {
+            fs::copy(&path, dir.join(path.file_name().unwrap()))?;
+        }
+    }
+    fs::copy(inputs.join(&case.config), dir.join("Check.cfg"))?;
+    let log = File::create(output.join(format!("{}.log", case.name)))?;
+    let mut child = Command::new("java")
+        .current_dir(dir)
+        .arg(format!("-Djava.io.tmpdir={}", dir.display()))
+        .args(["-XX:+UseParallelGC", "-Xmx512m", "-cp"])
+        .arg(jar)
+        .args([
+            "tlc2.TLC",
+            "-workers",
+            "1",
+            "-fp",
+            "0",
+            "-seed",
+            "1",
+            "-metadir",
+            "states",
+            "-config",
+            "Check.cfg",
+        ])
+        .arg(format!("{}.tla", case.module))
+        .stdin(Stdio::null())
+        .stderr(log.try_clone()?)
+        .stdout(log)
+        .spawn()
+        .context("start TLC with java")?;
+    let start = Instant::now();
+    loop {
+        if let Some(status) = child.try_wait()? {
+            let text = fs::read_to_string(output.join(format!("{}.log", case.name)))?;
+            return classify(case, status.code(), &text);
+        }
+        if start.elapsed() >= timeout {
+            let _ = child.kill();
+            child.wait()?;
+            anyhow::bail!("TLC exceeded {} seconds", timeout.as_secs());
+        }
+        thread::sleep(Duration::from_millis(40));
+    }
+}
+
+// A parser error, an unrelated counterexample and an unreachable witness
+// must all fail the check, even when the expected outcome is a violation.
+fn classify(case: &Case, code: Option<i32>, output: &str) -> Result<Value> {
+    let mut counts = output.lines().filter_map(|line| {
+        let (generated, tail) = line.split_once(" states generated, ")?;
+        let (distinct, queue) = tail.split_once(" distinct states found, ")?;
+        Some((
+            generated.parse::<u64>().ok()?,
+            distinct.parse::<u64>().ok()?,
+            queue
+                .strip_suffix(" states left on queue.")?
+                .parse::<u64>()
+                .ok()?,
+        ))
+    });
+    let (generated, distinct, queue) = counts.next().context("missing TLC state counts")?;
+    ensure!(
+        counts.next().is_none() && generated >= distinct && distinct > 0,
+        "invalid state counts"
+    );
+    let errors: Vec<_> = output
+        .lines()
+        .filter_map(|line| line.strip_prefix("Error: "))
+        .collect();
+    let violation = errors
+        .first()
+        .and_then(|line| line.strip_prefix("Invariant "))
+        .and_then(|s| s.strip_suffix(" is violated."))
+        .filter(|s| identifier(s));
+    let trace: Vec<_> = output
+        .lines()
+        .filter_map(|line| {
+            let (n, action) = line.strip_prefix("State ")?.split_once(": <")?;
+            Some(json!({"step":n.parse::<u64>().ok()?, "action":action.split([' ','>']).next()?}))
+        })
+        .collect();
+    let status = match (code, case.expected_violation.as_deref()) {
+        (Some(0), None)
+            if errors.is_empty()
+                && distinct > 1
+                && queue == 0
+                && output.contains("Model checking completed. No error has been found.") =>
+        {
+            "bounded"
+        }
+        (Some(12), expected)
+            if violation.is_some()
+                && errors.len() == 2
+                && errors[1] == "The behavior up to this point is:"
+                && !trace.is_empty() =>
+        {
+            if expected.is_none() {
+                "refuted"
+            } else if expected == violation && trace.len() > 1 {
+                "bounded"
+            } else {
+                anyhow::bail!("unexpected invariant or missing non-initial trace: {errors:?}");
+            }
+        }
+        (Some(0), Some(name)) => {
+            anyhow::bail!("required counterexample or witness was unreachable: {name}")
+        }
+        _ => anyhow::bail!("incomplete or unexpected TLC run (exit {code:?}): {errors:?}"),
+    };
+    Ok(
+        json!({"status":status, "generated":generated, "distinct":distinct,"remaining":queue,
+        "violation":violation,"trace":trace}),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const COUNTS: &str = "5 states generated, 3 distinct states found, 0 states left on queue.";
+    #[test]
+    fn checks_require_exhaustion_or_the_exact_witness() {
+        let pass = format!("Model checking completed. No error has been found.\n{COUNTS}");
+        let mut case = Case::safety("Example", "Example");
+        assert_eq!(
+            classify(&case, Some(0), &pass).unwrap()["status"],
+            "bounded"
+        );
+        assert!(classify(&case, Some(0), &pass.replace("0 states", "1 states")).is_err());
+        let bad = format!(
+            "Error: Invariant NeverSent is violated.\nError: The behavior up to this point is:\nState 1: <Initial predicate>\nState 2: <Send>\n{COUNTS}"
+        );
+        assert_eq!(
+            classify(&case, Some(12), &bad).unwrap()["status"],
+            "refuted"
+        );
+        case.expected_violation = Some("NeverSent".into());
+        assert_eq!(
+            classify(&case, Some(12), &bad).unwrap()["status"],
+            "bounded"
+        );
+        assert!(classify(&case, Some(0), &pass).is_err());
+        assert!(classify(&case, Some(12), &bad.replace("NeverSent", "Other")).is_err());
+        assert!(classify(&case, Some(12), &bad.replace("State 2", "Skipped")).is_err());
+        assert!(classify(&case, None, &bad).is_err());
+    }
+}

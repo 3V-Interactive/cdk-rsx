@@ -1,6 +1,7 @@
 //! Bind the CLI's tool recipe independently of its reviewed alias payload.
 
 mod ashroot_assets;
+mod proof_assets;
 
 use sha2::{Digest, Sha256};
 use std::{
@@ -28,6 +29,7 @@ fn main() -> Result<()> {
         .map_or(own_lock, |dir| dir.join("Cargo.lock"));
     let mut hash = Sha256::new();
     word(&mut hash, b"cdk-rsx-cli-tool-recipe-v1");
+    proof_assets::generate(&root, &mut hash)?;
     record(&mut hash, "Cargo.lock", &lock)?;
     // The release tool stages the same tick adapter that the repository's
     // PocketIC sessions use. In a checkout it lives outside this crate's tree.

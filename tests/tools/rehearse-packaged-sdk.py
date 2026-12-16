@@ -154,6 +154,23 @@ def verify_release_tag(repository, commit, tag, git_root):
         raise ValueError(f"release tag {tag} must point to checked-out commit {commit} at {repository}")
 
 
+def stage_proof_inputs(source_root, destination):
+    base = source_root / "verification"
+    inventory = Path("contracts/inputs.txt")
+    files = [inventory, *(Path(line) for line in (base / inventory).read_text().splitlines())]
+    if len(set(files)) != len(files):
+        raise ValueError("duplicate proof input")
+    for path in files:
+        if path.is_absolute() or ".." in path.parts or not path.parts:
+            raise ValueError(f"invalid proof input: {path}")
+        original = base / path
+        if original.resolve() != original or not original.is_file():
+            raise ValueError(f"missing regular proof input: {path}")
+        target = destination / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(original, target)
+
+
 def archive_tools(source_root, commit, archive_directory, git_root, release_tag):
     output = source_root / "cdk-rsx"
     workspace = tomllib.loads((output / "Cargo.toml").read_text())["workspace"]
@@ -169,6 +186,8 @@ def archive_tools(source_root, commit, archive_directory, git_root, release_tag)
     version = release["version"]
     cli_aliases = output / CLI_PACKAGE / "compat/approved-aliases.json"
     if cli_aliases.is_file():
+        if (output / CLI_PACKAGE / "proof_assets.rs").exists():
+            stage_proof_inputs(source_root, output / CLI_PACKAGE / "assets/proofs")
         cli_packages = tomllib.loads((cli_aliases.parent / "packages.toml").read_text())
         expected = {tomllib.loads((output / member / "Cargo.toml").read_text())["package"]["name"]: member
                     for member in workspace["members"]}
@@ -571,6 +590,9 @@ def export_tools(output, *, git_root=ROOT, release_tag=None):
     paths = ("cdk-rsx", release_docs.LICENSE_MAP, FIXTURE_WORKSPACE, POCKETIC_PIN, *release_docs.EXAMPLES,
              *(Path("docs") / guide for guide in release_docs.SHARED_GUIDES),
              *(release_docs.POCKETIC_HOST / name for name in HOST_FILES))
+    # Historical release fixtures need not have the verification tree.
+    if run("git", "ls-tree", "--name-only", commit, "verification", cwd=git_root, capture=True).strip():
+        paths += ("verification",)
     with tempfile.TemporaryDirectory(dir=output) as snapshot:
         source = Path(snapshot)
         with tempfile.TemporaryFile(dir=source) as tree:
@@ -585,7 +607,9 @@ def export_tools(output, *, git_root=ROOT, release_tag=None):
 
 
 def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_consumers=(), all_packages=False,
-             *, release_tag=None, cli=False, previous_public_packages=None):
+             *, release_tag=None, cli=False, previous_public_packages=None, downstream_proofs=None):
+    if downstream_proofs:
+        orchestration = True
     app, vendor = (output / name for name in ("consumer", "vendor"))
     consumers = []
     starter_manifests = {}
@@ -609,6 +633,9 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
             requested = create_app(app, release, versions, source_root / CHAT, "rrt-chat-canister",
                                    {"release-tripwire": ["cdk-rsx-reactor/tripwire"]},
                                    workspace_manifest=fixture_workspace)
+            if downstream_proofs:
+                requested = sorted(set(requested) | {"cdk-rsx-cli"})
+                shutil.copytree(sdk / CLI_PACKAGE / "assets/proofs/contracts/chat", app / "proof")
             artifact_name, features = "rrt-chat", []
         else:
             shutil.copytree(sdk / QUICKSTART_EXAMPLE, app)
@@ -635,7 +662,16 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
     env.pop("RUSTC_WRAPPER", None)
     env.pop("RUSTC_WORKSPACE_WRAPPER", None)
     env.setdefault("CARGO_BUILD_JOBS", "4")
-    if cli:
+    if downstream_proofs:
+        # Reuse only the provisioned toolchain. Package and consumer Cargo
+        # homes remain independent, including when staging from an offline seed.
+        env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME", str(ROOT / "cdk-rsx/.rustup"))
+        env["RUSTUP_AUTO_INSTALL"] = "0"
+        if os.environ.get("CARGO_HOME"):
+            seed = Path(os.environ["CARGO_HOME"]) / "registry"
+            if seed.is_dir():
+                shutil.copytree(seed, Path(env["CARGO_HOME"]) / "registry")
+    elif cli:
         run("rustup", "toolchain", "install", toolchain, "--profile", "minimal",
             "--component", "rust-src", "--no-self-update", cwd=output, env=env)
     else:
@@ -743,7 +779,7 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
         metadata = json.loads(run(cargo, "metadata", "--format-version", "1", "--offline", "--locked",
                                   *closure_features, cwd=consumer, env=env, capture=True))
         selected = check_consumer(metadata, locked, checksums, vendor,
-                                  complete=not (stage_consumers or all_packages or cli))
+                                  complete=not (stage_consumers or all_packages or cli or downstream_proofs))
         lock_sha256 = digest(lock)
         authoring = smoke_authoring(consumer, sdk, metadata, release["version"])
         if stage_consumers:
@@ -758,6 +794,9 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
     write_json(receipt, digest_groups)
     receipt.replace(output / "release-inputs.json")
     if stage_consumers or (all_packages and pocket_ic is None and not orchestration):
+        return
+    if downstream_proofs:
+        rehearse_proofs(output, release["version"], downstream_proofs, cargo, env)
         return
     if cli:
         rehearse_cli(output, release["version"], pocket_ic, env)
@@ -783,6 +822,78 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
         run("npm", "ci", "--ignore-scripts", cwd=host, env=node_env)
         run("node", host / "packaged-quickstart.mjs", f"--packaged={artifact / artifact_name}",
             f"--pocket-ic={pocket_ic}", f"--result={output / 'result.json'}", cwd=host)
+
+
+def rehearse_proofs(output, version, jar, cargo, env):
+    """Run the public commands from a new registry-only application."""
+    app = output / "consumer"
+    install = output / "installed"
+    run(cargo, "install", "--locked", "--offline", "--root", install,
+        "--version", f"={version}", "cdk-rsx-cli", cwd=output,
+        env=dict(env, CARGO_TARGET_DIR=str(output / "cli-target")))
+    cli = install / "bin/cdk-rsx"
+    artifacts = output / "artifacts"
+    run(cli, "build", "--name", "chat", "--locked", "--offline", "--out-dir", artifacts,
+        "--compatibility-package-archives", output / "package-target/package", cwd=app, env=env)
+    workflow = app / "src/workflows/send/send.takt.json"
+    command = [cli, "prove", "--build-manifest", artifacts / "chat.manifest.json",
+               "--workflow", workflow, "--invariants", app / "proof/ChatDelivery.tla",
+               "--witness", "NeverRefusedDelivery", "--offline", "--tlc-jar", jar]
+    first = output / "proof"
+    run(*command, "--bounded", "--explain", "--out-dir", first, cwd=app, env=env)
+    report = first / "report.json"
+    result = json.loads(report.read_bytes())
+    checks = {row["name"]: row for row in result["checks"]}
+    bindings = [r["obligation"] for r in result["assumptions"] if "obligation" in r]
+    if (result["status"] != "conditional" or result["unconditional"]
+            or result["implementation"] != "unresolved"
+            or checks["BlindRetry"]["violation"] != "NoBlindRetry"
+            or checks["ShortReceipt"]["violation"] != "SingleEffect"
+            or checks["Coverage"]["violation"] != "NeverRefusedDelivery"
+            or checks["Application"]["status"] != "bounded"
+            or not any(b["pointer"] == "/States/DeliverRemote/Operation"
+                       and b["binding"].endswith("::SendView::remote") for b in bindings)
+            or not any(b["kind"] == "receipt-retention" for b in bindings)):
+        raise ValueError("the packaged app did not establish the expected scoped results")
+    sdk = first / "verification"
+    run(sys.executable, "-B", sdk / "tools/sdk_contracts.py", "installed",
+        "--manifest-path", app / "Cargo.toml", "--output", output / "contracts", cwd=app, env=env)
+
+    # A conditional report must remain a failure in normal qualification mode.
+    strict = subprocess.run([*command, "--check", report, "--out-dir", output / "strict"], cwd=app, env=env)
+    if strict.returncode != 1 or json.loads((output / "strict/report.json").read_bytes()) != result:
+        raise ValueError("strict recheck unexpectedly qualified the application or drifted")
+    controls = []
+
+    def reject(name, path, replacement, expected):
+        before = path.read_bytes()
+        if before == replacement:
+            raise ValueError(f"{name} control did not change its subject")
+        try:
+            path.write_bytes(replacement)
+            attempt = subprocess.run([*command, "--check", report, "--bounded", "--out-dir", output / name],
+                                     cwd=app, env=env, text=True, capture_output=True)
+            if attempt.returncode == 0 or expected not in attempt.stderr:
+                raise ValueError(f"{name}: expected {expected}, got {attempt.stderr[-1000:]}")
+            controls.append(name)
+        finally:
+            path.write_bytes(before)
+
+    for name, path in (("workflow", workflow), ("lock", app / "Cargo.lock"),
+                       ("invariant", app / "proof/ChatDelivery.tla"),
+                       ("sdk", output / f"vendor/cdk-rsx-takt-{version}/src/lib.rs"),
+                       ("binding", app / "src/workflows/send/rules.rs")):
+        reject(name, path, path.read_bytes() + b"\n", "build source changed")
+    for name in ("target", "ic-model"):
+        stale = json.loads(report.read_bytes())
+        if name == "target":
+            stale["inputs"]["build"]["target"] = "wasm32-unknown-unknown"
+        else:
+            stale["inputs"]["sdkProofInputs"]["proofs/ic-protocol/ICRules.tla"] = "0" * 64
+        reject(name, report, json.dumps(stale).encode(), "stale proof inputs")
+    write_json(output / "result.json", {"status": "PASS", "scope": "packaged downstream rehearsal",
+               "manifest": digest(artifacts / "chat.manifest.json"), "report": digest(report),
+               "rejected": controls, "implementation": result["implementation"]})
 
 
 def rehearse_cli(output, version, pocket_ic, env):
@@ -930,6 +1041,8 @@ def main():
     parser.add_argument("--release-tag", metavar="TAG",
                         help="require the manifest repository to advertise TAG at the checked-out commit")
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--downstream-proofs", type=Path, metavar="TLC_JAR",
+                       help="install the CLI and check a separate Chat app against the staged registry")
     modes.add_argument("--cli", action="store_true", help="install the staged Rust CLI and rehearse its examples")
     modes.add_argument("--mixed-ashroot", action="store_true", help="rehearse the mixed-engine Ashroot probe")
     modes.add_argument("--orchestration", action="store_true", help="package and build the Chat canister")
@@ -946,13 +1059,14 @@ def main():
             print(archive)
     else:
         if args.pocket_ic is None and (args.mixed_ashroot or args.cli or not (
-            args.orchestration or args.stage_consumers or args.all_packages
+            args.orchestration or args.stage_consumers or args.all_packages or args.downstream_proofs
         )):
             parser.error("--pocket-ic is required for installed rehearsals")
         pocket_ic = args.pocket_ic.resolve(strict=True) if args.pocket_ic else None
         consumers = [path.resolve(strict=True) for path in args.stage_consumers or ()]
         rehearse(args.output.resolve(), pocket_ic, args.mixed_ashroot, args.orchestration, consumers,
                  args.all_packages, release_tag=args.release_tag, cli=args.cli,
+                 downstream_proofs=args.downstream_proofs.resolve(strict=True) if args.downstream_proofs else None,
                  previous_public_packages=(args.previous_public_packages.resolve(strict=True)
                                            if args.previous_public_packages else None))
 

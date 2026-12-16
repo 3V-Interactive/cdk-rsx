@@ -102,7 +102,7 @@ pub(crate) fn run(options: Options) -> Result<()> {
     Ok(())
 }
 
-fn generator_package<'a>(metadata: &'a Value, app: &Value) -> Result<&'a Value> {
+pub(crate) fn generator_package<'a>(metadata: &'a Value, app: &Value) -> Result<&'a Value> {
     let nodes = metadata["resolve"]["nodes"]
         .as_array()
         .context("missing Cargo resolve graph")?;
@@ -136,7 +136,7 @@ fn generator_package<'a>(metadata: &'a Value, app: &Value) -> Result<&'a Value> 
     Ok(package)
 }
 
-fn generator(
+pub(crate) fn generator(
     compiler: &cargo::Compiler,
     directory: &Path,
     metadata: &Value,

@@ -1,0 +1,481 @@
+{
+  "schemaVersion": 1,
+  "target": "x86_64-unknown-linux-gnu",
+  "toolchain": {
+    "channel": "nightly-2026-10-15",
+    "rustc": "7df81381d027710708209f36b98d11b1c88f8d2e",
+    "cargo": "3960fa69bb617e3d93c4ddc087c1b32bf12ad907"
+  },
+  "trust": [
+    "Pinned Rust and Cargo toolchain, native standard library and host linker",
+    "Cargo locked dependencies, unmodified registry cache, build scripts and native test harness"
+  ],
+  "exclusions": [
+    "No contract instrumentation or stubbing",
+    "No Wasm, replica or downstream application theorem",
+    "No arbitrary-input or arbitrary-history guarantee from scenarios"
+  ],
+  "contracts": {
+    "call-adapter": {
+      "version": 1,
+      "evidence": "native-scenarios",
+      "producers": [
+        {
+          "package": "cdk-rsx",
+          "target": "lib",
+          "tests": [
+            "call::rejection_origin_tests::paused_calls_are_refused_before_the_native_system_api_is_needed",
+            "call::rejection_origin_tests::cleanup_is_not_inferred_from_the_reject_code_or_message",
+            "call::rejection_origin_tests::cleanup_origin_survives_call_error_conversion_and_clone"
+          ]
+        }
+      ],
+      "preconditions": [
+        "Fresh native context, dispatch paused, no outstanding callbacks, bounded wait or oneway to anonymous principal and paused_target.",
+        "The cleanup-origin cases construct a local cleanup and a distinct ordinary rejection with matching code and message."
+      ],
+      "guarantees": [
+        "First poll returns a clean DispatchPaused rejection without immediate retry or callback reservation. The oneway path is also rejected.",
+        "Clone and conversion preserve explicit cleanup origin. Matching code and text alone do not set it."
+      ],
+      "trust": [
+        "Executor thread-local dispatch switch",
+        "Locally constructed rejection values"
+      ],
+      "bounds": [
+        "One poll and one oneway attempt",
+        "One pair of rejection origins"
+      ],
+      "exclusions": [
+        "Actual IC dispatch or cleanup",
+        "Unpaused requests",
+        "Peer effects"
+      ],
+      "consumer": {
+        "file": "paused_consumer.rs",
+        "test": "guarded_paused_dispatch",
+        "clause": "First poll of bounded_wait with the dispatch switch paused in a drained context.",
+        "preconditions": [
+          "Fresh test thread with zero callbacks",
+          "Dispatch is paused immediately before first poll",
+          "Anonymous principal, paused_target and bounded wait fixed by construction"
+        ],
+        "domain": "Both switch values with zero pending callbacks. The unpaused branch must decline the import."
+      }
+    },
+    "executor": {
+      "version": 1,
+      "evidence": "native-scenarios",
+      "producers": [
+        {
+          "package": "cdk-rsx-executor",
+          "target": "lib",
+          "tests": [
+            "machinery::tests::recovery_cancels_query_tasks_with_fence_and_retains_other_callback_handles"
+          ]
+        }
+      ],
+      "preconditions": [
+        "One protected query waiter, a recovery callback, a late query callback and a separate update handle."
+      ],
+      "guarantees": [
+        "Recovery cancels the waiter under query and recovery fences. A late wake cannot poll it again. The other handles retain their contexts until consumed."
+      ],
+      "trust": [
+        "Native thread-local context",
+        "Test signal and wake implementation"
+      ],
+      "bounds": [
+        "One query, one update, three callback handles"
+      ],
+      "exclusions": [
+        "IC scheduling",
+        "Other task populations",
+        "Eventual callback arrival"
+      ]
+    },
+    "store": {
+      "version": 1,
+      "evidence": "native-scenarios",
+      "producers": [
+        {
+          "package": "cdk-rsx-store",
+          "target": "lib",
+          "tests": [
+            "tests::read_only_aliases_exclude_nested_root_frames_and_keep_the_loan_fence",
+            "tests::write_frame_keeps_both_directions_of_dynamic_alias_rejection"
+          ]
+        }
+      ],
+      "preconditions": [
+        "Installed native fixture with a single selected root record and two aliases in one synchronous frame."
+      ],
+      "guarantees": [
+        "Root reentry fails while reads are live. Conflicting reads and writes fail in either direction. The quiescence check succeeds after scope exit."
+      ],
+      "trust": [
+        "Native fixture installation",
+        "Rust ownership and unwind semantics"
+      ],
+      "bounds": [
+        "One record and two simultaneous readers"
+      ],
+      "exclusions": [
+        "Persistent rollback",
+        "Loans across suspension",
+        "Arbitrary data graphs"
+      ]
+    },
+    "reactor": {
+      "version": 1,
+      "evidence": "native-scenarios",
+      "producers": [
+        {
+          "package": "cdk-rsx-reactor",
+          "target": "lib",
+          "tests": [
+            "tests::shorter_lost_ack_retry_does_not_lower_cursor_or_repeat_effects",
+            "tests::admitted_reply_commits_once_and_keeps_exact_bytes_after_ack_loss"
+          ]
+        }
+      ],
+      "preconditions": [
+        "Registered peers on the interactive stream with unchanged identities and ordered frames.",
+        "The reply case uses the 1024-byte batch limit and a retained request."
+      ],
+      "guarantees": [
+        "A shorter retransmission cannot repeat the drained effects. Repeated request delivery and lost acknowledgement preserve one reply effect and its bytes."
+      ],
+      "trust": [
+        "Native peer fixture and in-process delivery",
+        "Store frame finalization"
+      ],
+      "bounds": [
+        "Frames 1 through 5 in the cursor case",
+        "One request and one reply in the replay case"
+      ],
+      "exclusions": [
+        "Peer business idempotency",
+        "Receipt eviction",
+        "Network delivery or fairness"
+      ]
+    },
+    "takt": {
+      "version": 1,
+      "evidence": "native-scenarios",
+      "producers": [
+        {
+          "package": "cdk-rsx-takt",
+          "target": "engine",
+          "tests": [
+            "timeout_keeps_physical_slot_until_callback_exits",
+            "retry_keeps_exact_request_and_operation_key",
+            "ordinary_rejection_cannot_erase_prior_uncertainty"
+          ]
+        }
+      ],
+      "preconditions": [
+        "Default native engine and runtime settings. The remote test flow declares Idempotent. Retry cases use one or two configured retries."
+      ],
+      "guarantees": [
+        "Timeout leaves zero logical calls and one physical call until the unique exit. Repeated exit cannot free another slot.",
+        "The second attempt preserves saved request and operation key. An ordinary rejection after an unknown result leaves the task uncertain and blocked."
+      ],
+      "trust": [
+        "Fixture-defined flow and retry rule",
+        "Test clock",
+        "Synthetic outcomes and physical exits"
+      ],
+      "bounds": [
+        "One operation per case",
+        "At most two attempts observed per operation"
+      ],
+      "exclusions": [
+        "Generated application retry policy",
+        "Reconcile safety",
+        "Remote idempotency",
+        "Timer service"
+      ]
+    },
+    "wire": {
+      "version": 1,
+      "evidence": "native-scenarios",
+      "producers": [
+        {
+          "package": "cdk-rsx-wire",
+          "target": "schema",
+          "tests": [
+            "public_budgets_reject_trailing_and_oversized_values"
+          ]
+        }
+      ],
+      "preconditions": [
+        "Limits of 3 bytes, 128 allocation bytes, 20 nodes and depth 4. Use the fixed byte and value vectors in the schema test."
+      ],
+      "guarantees": [
+        "The oversized vector cannot be encoded. Decoding the trailing u64 and the over-budget vector input fails."
+      ],
+      "trust": [
+        "Pinned ic-wire and Serde implementations"
+      ],
+      "bounds": [
+        "Three fixed vectors"
+      ],
+      "exclusions": [
+        "All malformed encodings",
+        "Other budgets",
+        "Allocation or CPU bounds beyond the tested results"
+      ]
+    },
+    "rechain": {
+      "version": 1,
+      "evidence": "native-scenarios",
+      "producers": [
+        {
+          "package": "cdk-rsx-rechain",
+          "target": "lib",
+          "tests": [
+            "tests::replay_returns_original_even_after_admission_expiry",
+            "tests::replay_capacity_rejection_and_expired_prefix_pruning_survive_reopen"
+          ]
+        }
+      ],
+      "preconditions": [
+        "ReplayBusiness fixture on the same recorded chain with a retained operation identity. The capacity case uses its own bounded replay table."
+      ],
+      "guarantees": [
+        "A replay after admission expiry reports the original record without a second effect. The capacity and pruning case observes the retained state on reopen."
+      ],
+      "trust": [
+        "Fixture envelope and reducer",
+        "Native retained store"
+      ],
+      "bounds": [
+        "Receipt times 10 and 21 for the duplicate",
+        "One bounded pruning fixture"
+      ],
+      "exclusions": [
+        "Evicted receipts",
+        "Arbitrary retention windows",
+        "Certification or archive delivery"
+      ]
+    },
+    "memory-engines": {
+      "version": 1,
+      "evidence": "native-scenarios",
+      "producers": [
+        {
+          "package": "cdk-rsx-engine-nyxus",
+          "target": "allocator",
+          "tests": [
+            "in_place_zeroed_growth_and_failed_growth_keep_existing_bytes"
+          ]
+        },
+        {
+          "package": "cdk-rsx-engine-hylix",
+          "target": "working_set",
+          "tests": [
+            "ordinary_error_flushes_and_panic_discards_working_buffers"
+          ]
+        },
+        {
+          "package": "cdk-rsx-engine-minima",
+          "target": "foundation",
+          "tests": [
+            "drop_returns_only_owned_whole_blocks_and_reuse_is_zeroed"
+          ]
+        }
+      ],
+      "preconditions": [
+        "Nyxus owns an aligned nine-byte allocation. Hylix uses one non-evicted dirty row. Minima owns disjoint collections on a fresh arena."
+      ],
+      "guarantees": [
+        "Nyxus preserves the prefix and zeroes growth to 16 bytes, then preserves data on refused growth.",
+        "Hylix publishes a returned business error write and discards a buffered panic write.",
+        "Minima invalidates the dropped identity, zeroes the replacement prefix and preserves the surviving collection."
+      ],
+      "trust": [
+        "Native allocator and unwind behavior",
+        "Instrumented in-memory storage"
+      ],
+      "bounds": [
+        "One growth and refusal",
+        "One 8-byte row",
+        "Two collections, 32 sampled bytes per prefix"
+      ],
+      "exclusions": [
+        "IC stable memory rollback",
+        "General pointer or ownership safety",
+        "Evicted dirty buffers"
+      ]
+    }
+  },
+  "packages": {
+    "cdk-rsx": {
+      "version": "0.1.5",
+      "sourceSha256": "250f5aa69b1adaa092bd66d11a033c58601b22b22eeeb585f868a508ad6abbf3",
+      "manifestSha256": "17e34fed92b208b36526b08a221d913995d2b7d97bb7ca42d31050af978fe133"
+    },
+    "cdk-rsx-collections": {
+      "version": "0.1.5",
+      "sourceSha256": "b7bfd8c7962b8461d0ea10d28771221759094a8b6f04b41d15baf597c875cf0b",
+      "manifestSha256": "b6f1704c43e15dee8aa1ebe322236f33e6aacccfaeb5202cf460755b3d42cb9f"
+    },
+    "cdk-rsx-collections-derive": {
+      "version": "0.1.5",
+      "sourceSha256": "d19967f0a4c938a37bca84d36dd2a1d41a2c84bf28fcfe7c546cd4db0d41d20f",
+      "manifestSha256": "bdc1f0b1b5151bf3c2a3074f9739f0291c320fd77d0a7b0245d8d2c67ca573d8"
+    },
+    "cdk-rsx-compat": {
+      "version": "0.1.5",
+      "sourceSha256": "f8b4b598e13a0375df962f4fc5bec4cc1b5ac0cbd06c5f76e408b55fd288be00",
+      "manifestSha256": "66f6490ac6ad8fe799afe08a3ca5460286630289e4bb784466e66b8ed83ed4a5"
+    },
+    "cdk-rsx-compression-lz4": {
+      "version": "0.1.0",
+      "sourceSha256": "e4075cfd016c8bb3aa81fda503377f707b3c0d4bcd542e9c76cc1128163a604d",
+      "manifestSha256": "342d405973ab95ac76a91772f6b375f6411a189d3468d953f3386475b9569a11"
+    },
+    "cdk-rsx-const-sha256": {
+      "version": "0.1.5",
+      "sourceSha256": "cfeea34eefb70ea6f652270f9ffb52d4d481585fe809767921b537c01f7edce3",
+      "manifestSha256": "4588ee49bc61ae08a8378551e17e88bd3186c96c20b66513ec18b9f0e719da14"
+    },
+    "cdk-rsx-crypto-blake3": {
+      "version": "1.8.8",
+      "sourceSha256": "e4f1314a9629bdf33217c167c38b0fed431688b078b0015c998a68040575f67b",
+      "manifestSha256": "5d6a4666526fb3b2459120d3879b15b5f6037ddec91c43b47b793e8e6efd1399"
+    },
+    "cdk-rsx-crypto-hash": {
+      "version": "0.1.2",
+      "sourceSha256": "bcb41aad42f4e007380375788a783b45f3c870b3037631ae2f7e15725ee83526",
+      "manifestSha256": "8dd268d46277b908f2690477b498331e34c9780d45d85c52ad8d14b8a3f7e318"
+    },
+    "cdk-rsx-engine-hylix": {
+      "version": "0.1.5",
+      "sourceSha256": "39c7af5733a951470d329b903fd374e1904cafe48225607dcb5d0e5096833de8",
+      "manifestSha256": "4fc9acbbfa273ec562837d787d4039848491bb207ea2ebc8e0baef3a25c50c12"
+    },
+    "cdk-rsx-engine-hylix-derive": {
+      "version": "0.1.5",
+      "sourceSha256": "df25f77ed9de41be39ac145d77d0dccd96525043a8a3e04579c02fe75ce3246b",
+      "manifestSha256": "6b9515b813b86b487d95d50673aa6590c23be999287a0c41ee23492510b34e49"
+    },
+    "cdk-rsx-engine-minima": {
+      "version": "0.1.5",
+      "sourceSha256": "e11116b1ffca1d0a6793adb6a17e4717af6e58bca0c298a47f94cfb5c4ef10b3",
+      "manifestSha256": "68d7458aef9c9ab57ccfcfdfe7b2d297e8f265edd2389b20802b5f95150e8385"
+    },
+    "cdk-rsx-engine-nyxus": {
+      "version": "0.1.5",
+      "sourceSha256": "a05e9d4bd35f81d237cc3545ff232ba1a2a8129ed61f8fe35e6a24dbac592b41",
+      "manifestSha256": "0c149ef50cf6cf7e4df2ff5872bb111ac51506f6308b5bd758c4b9e1d6309d97"
+    },
+    "cdk-rsx-engine-nyxus-derive": {
+      "version": "0.1.5",
+      "sourceSha256": "4c55fa19ab12a992864effdecabd0fd37c7fd1349226d06f3eb1256315eeb1f5",
+      "manifestSha256": "8bb290af78eb03af537ba5be3091442216b847b275f6292ba771d6d9649401ee"
+    },
+    "cdk-rsx-executor": {
+      "version": "0.1.5",
+      "sourceSha256": "8df926863ff416c6e78fb007e5a82561d2c1a8c517834aa2aa54ab9613839de2",
+      "manifestSha256": "fb58a2df7dbbeaf3ed398b1c68b319393e86527bb926722648f079e8bd69ffb7"
+    },
+    "cdk-rsx-macros": {
+      "version": "0.1.5",
+      "sourceSha256": "e1492ef39b58b922f7d54841caeebe9e491f946af772603f905562a283bd5771",
+      "manifestSha256": "952ce91abcf760bdb09ed7b0847c8efe1861b8f093a31359eabfd91af2420bfd"
+    },
+    "cdk-rsx-memory-abi": {
+      "version": "0.1.5",
+      "sourceSha256": "e84d8924db385ca50f78d20d84f73a1a8190744823cae093c394098e2be9e9d9",
+      "manifestSha256": "62800bfc8a1922608ffdee29b86e7fad8be34e1dd506700641bcbdab35ee5ff5"
+    },
+    "cdk-rsx-memory-abi-derive": {
+      "version": "0.1.5",
+      "sourceSha256": "1768ad1a9c3d0df9692d3ec75e96f2f7177e3422a31f2dfc7c0011e377d09cd6",
+      "manifestSha256": "1e4bc5b1ca739e5c61e64481b5951b24e6962454c38fb2a326c533106c079a7d"
+    },
+    "cdk-rsx-page-profile": {
+      "version": "0.1.5",
+      "sourceSha256": "eb1b3483e637e134a1d63ca48c1a627b491fb9c0714ae1ff98cc64edfa1aa833",
+      "manifestSha256": "b9aa7e21c131df92c20d727d955d1afaa39224a467e0bf8e71355174abd94538"
+    },
+    "cdk-rsx-platform": {
+      "version": "0.1.5",
+      "sourceSha256": "7b28ad0580a071c9fce00ee8e38db033db6b40822b4e6dd819c15f3dde94ffbb",
+      "manifestSha256": "b602059ca0fcd27c4697725526e2e617f0e62d44e357cdba57b374ec11aca60d"
+    },
+    "cdk-rsx-reactor": {
+      "version": "0.1.5",
+      "sourceSha256": "837abc4307185117500cec11375309413e067f90754dd93345d2fa3fcdc0c0f9",
+      "manifestSha256": "0015c2c94495b888c64c94488c3868499fdf47cf550751a35592087bb05b1bc9"
+    },
+    "cdk-rsx-rechain": {
+      "version": "0.1.5",
+      "sourceSha256": "6b6d920b768416ce5261ec658e3f4d68022ee89ef5f0c3e8be51a80980618f30",
+      "manifestSha256": "5cde34ce4518fcf0e8ea7221d60c59e41491be64f4edef5b56febe21ecfa2105"
+    },
+    "cdk-rsx-source-policy": {
+      "version": "0.1.5",
+      "sourceSha256": "1b1559071a4c9c254d8de8d4ffea17ecb77dc386e6092edda1c68b9879e21692",
+      "manifestSha256": "0fa62341a84addfbe1b5013572cd8d60909fb5ffc009a3f8e39d522686fa6d44"
+    },
+    "cdk-rsx-store": {
+      "version": "0.1.5",
+      "sourceSha256": "66db0944abc42d3be48a65f31d097133628fa731af5fcb81d48bac0139cb7dd0",
+      "manifestSha256": "18068b3876d81e0fcc7979d939fcaae0ef558fffcc7da497b3d57a2e333cef54"
+    },
+    "cdk-rsx-store-derive": {
+      "version": "0.1.5",
+      "sourceSha256": "e8f61859121675d80bae65d884cc93b1e206f92295713553e9ce75be37383702",
+      "manifestSha256": "02269b9f8a7f9f1a4e4783cecc916c700101c0e72211c5d9d98ab0667b73397d"
+    },
+    "cdk-rsx-sys": {
+      "version": "0.1.5",
+      "sourceSha256": "a8503426555a1e065aca7e053e32ed967da29f658a1814f4c0ae1e52f3899d33",
+      "manifestSha256": "26018ea7455758352ccc554c3ace8cb4c90a1856216aa8a5a2042acdca01ccea"
+    },
+    "cdk-rsx-takt": {
+      "version": "0.1.5",
+      "sourceSha256": "5f58b6a0a929efceab24bd50195288e18e482e15cdecbb0e0c61fc91c087e432",
+      "manifestSha256": "d1b874279e4f0c686ccdea7d73eff291665ea3c79a367f89f433bec2537be5c7"
+    },
+    "cdk-rsx-takt-derive": {
+      "version": "0.1.5",
+      "sourceSha256": "976fb31c4f142c420ee86a67734bcd17e9bdbd83e1aa3cb1947d2e05d4e76667",
+      "manifestSha256": "d7b37272d6f9c8a788c85fbce09e8a9d35827c644f90ec6cc25a905de49afe55"
+    },
+    "cdk-rsx-timers": {
+      "version": "0.1.5",
+      "sourceSha256": "09c120a6b2d64fbc14ed2dd4a8f216bce4783608faa18e5276c17b409ff250a8",
+      "manifestSha256": "177b42ae86d2d09e38c20a87cfd7a89ffa2a83078c7676b71b5126e1e018b424"
+    },
+    "cdk-rsx-tripwire": {
+      "version": "0.1.5",
+      "sourceSha256": "382f7168a37af09121539e7e97e7adabe6818bada8b4d91d4e1b4113fd31bcb6",
+      "manifestSha256": "88a04498799065156d462c3c2cd637f290efb2afda58264bed32eaf89a269c3e"
+    },
+    "cdk-rsx-tripwire-derive": {
+      "version": "0.1.5",
+      "sourceSha256": "6d10063c043e757432f8f7ea7a1b90c9599ec605b5e120bf15eff8bfdf7fe899",
+      "manifestSha256": "8c3950b3a37c87b113dc7624c36db4266fe33ceaa67ea1e22c6984c71563052f"
+    },
+    "cdk-rsx-wire": {
+      "version": "0.1.5",
+      "sourceSha256": "ec7b2924c660b9abd1381e6e34aa9d0c134dd8ac332eed56327130954f5634f9",
+      "manifestSha256": "7a3a6ce02f5f46c2806aa9f5f4bfa775abefeb5675664a26640f8bc001e0275e"
+    },
+    "ic-certification": {
+      "version": "3.2.0",
+      "sourceSha256": "3d77a525329b01e249ccc523c8cd41c76cd87d808e681e4ad2784ddd7ccf0fb4",
+      "manifestSha256": "6fcb3e9ddd97c66f107aea7ceadd7ab9a73eddc9ed7ae0cbc78fe7fd3628251d"
+    },
+    "lz4_flex": {
+      "version": "0.14.0",
+      "sourceSha256": "13f87e07a779f905aabe0d1e47fd25abd4ed36d50f6e5e8a5666ebe0d24e7790",
+      "manifestSha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
+    }
+  },
+  "sdkSha256": "ceb505e068dc23a371baeca05842ea4515868d8277cb44600af57e3ab950ae18"
+}

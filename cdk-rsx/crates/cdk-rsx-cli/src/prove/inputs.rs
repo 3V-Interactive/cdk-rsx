@@ -1,0 +1,234 @@
+use super::{Options, array, field};
+use crate::{cargo, compat, preflight, receipt, takt};
+use anyhow::{Context, Result, ensure};
+use serde_json::{Value, json};
+use std::{
+    collections::BTreeMap,
+    fs,
+    path::{Path, PathBuf},
+};
+
+include!(concat!(env!("OUT_DIR"), "/proof-inputs.rs"));
+
+pub(super) fn export(out: &Path) -> Result<Value> {
+    let mut files = BTreeMap::new();
+    for &(relative, bytes) in PROOF_INPUTS {
+        let path = out.join("verification").join(relative);
+        fs::create_dir_all(path.parent().unwrap())?;
+        fs::write(&path, bytes)?;
+        files.insert(relative, receipt::hash_bytes(bytes));
+    }
+    Ok(json!(files))
+}
+
+pub(super) fn hashes(dir: &Path) -> Result<Value> {
+    let mut files = BTreeMap::new();
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        ensure!(entry.file_type()?.is_file(), "non-file model input");
+        let name = entry
+            .file_name()
+            .into_string()
+            .map_err(|_| anyhow::anyhow!("invalid input name"))?;
+        files.insert(name, receipt::record(&entry.path())?.sha256);
+    }
+    Ok(json!(files))
+}
+
+pub(super) struct Build {
+    completed: preflight::CompletedOutputs,
+    sources: Vec<receipt::FileRecord>,
+    metadata: Value,
+    compiler: cargo::Compiler,
+    excluded: Vec<PathBuf>,
+}
+
+impl Build {
+    pub fn load(options: &Options) -> Result<Self> {
+        let completed = preflight::artifact(&options.build_manifest, true)?.completed;
+        let build = &completed.manifest["canonicalBuild"];
+        let compiler = cargo::Compiler::select(options.offline)?;
+        ensure!(
+            build["toolchain"] == crate::TOOLCHAIN
+                && build["compiler_path"] == json!(compiler.rustc)
+                && build["host"] == compiler.host
+                && build["wasm_tool_sha256"] == receipt::record(&std::env::current_exe()?)?.sha256,
+            "use the compiler and CLI that built this Wasm"
+        );
+        let manifest = Path::new(field(build, "manifest_path")?);
+        let features: Vec<String> = serde_json::from_value(build["feature_options"].clone())?;
+        let metadata = compiler.metadata(manifest, &features, None, true)?;
+        let mut excluded: Vec<PathBuf> =
+            serde_json::from_value(build["generated_directories"].clone())?;
+        excluded.push(PathBuf::from(field(&metadata, "target_directory")?).canonicalize()?);
+        excluded.push(compiler.home.clone());
+        let provenance = &build["compatibility"];
+        let archives = array(provenance, "sdk_packages")?
+            .first()
+            .and_then(|row| row["archive"]["path"].as_str())
+            .and_then(|p| Path::new(p).parent());
+        let registry = provenance["local_registry"]["path"].as_str().map(Path::new);
+        let flags: Vec<String> = serde_json::from_value(build["rustflags"].clone())?;
+        let admission = compat::prepare(
+            &metadata,
+            field(build, "target")?,
+            &flags,
+            &compiler,
+            archives,
+            None,
+            registry,
+            &excluded,
+        )?;
+        ensure!(
+            admission.context == provenance["context"]
+                && admission.context_inputs == provenance["context_inputs"]
+                && admission.tooling_inputs == provenance["tooling"]["inputs"]
+                && admission.package_records == provenance["sdk_packages"]
+                && admission.aliases == provenance["aliases"],
+            "stale compiler, CLI, SDK packages, features or target"
+        );
+        let sources = serde_json::from_value(completed.manifest["sources"].clone())?;
+        let this = Self {
+            completed,
+            sources,
+            metadata,
+            compiler,
+            excluded,
+        };
+        this.verify()?;
+        Ok(this)
+    }
+
+    pub fn verify(&self) -> Result<()> {
+        // Re-enumerate as well as re-hashing. Added files can affect build scripts.
+        let extra: Vec<_> = self.sources.iter().map(|r| r.path.clone()).collect();
+        receipt::verify_snapshot(
+            &self.sources,
+            &receipt::snapshot(&self.metadata, &self.excluded, &extra)?,
+        )?;
+        let current = preflight::artifact(&self.completed.manifest_record.path, true)?;
+        ensure!(
+            current.completed.manifest_record == self.completed.manifest_record,
+            "build changed during proof"
+        );
+        Ok(())
+    }
+
+    pub fn source(&self, path: &Path) -> Result<&receipt::FileRecord> {
+        let path = path.canonicalize()?;
+        self.sources
+            .iter()
+            .find(|r| r.path == path)
+            .with_context(|| {
+                format!(
+                    "{} missing from build sources, rebuild with --source-file if needed",
+                    path.display()
+                )
+            })
+    }
+
+    pub fn generate(&self, options: &Options, out: &Path) -> Result<(Value, Value)> {
+        let build = &self.completed.manifest["canonicalBuild"];
+        let manifest = Path::new(field(build, "manifest_path")?);
+        let (app, _) =
+            cargo::app_library(&self.metadata, manifest, Some(field(build, "package")?))?;
+        let directory = Path::new(field(app, "manifest_path")?)
+            .parent()
+            .context("missing app directory")?;
+        let document = self.source(&options.workflow)?;
+        let relative = document
+            .path
+            .strip_prefix(directory)
+            .context("workflow must be in the built app")?;
+        let mut registrations = array(build, "takt_workflows")?
+            .iter()
+            .filter(|r| r["document"] == json!(document.path));
+        let registration = registrations
+            .next()
+            .context("workflow was not registered by the selected Wasm build")?;
+        ensure!(
+            registrations.next().is_none(),
+            "ambiguous workflow registration"
+        );
+        let package = takt::generator_package(&self.metadata, app)?;
+        // A locked checksum only identifies a registry archive. Check the actual
+        // unpacked generator as well before executing it.
+        let generator_manifest = Path::new(field(package, "manifest_path")?);
+        self.source(generator_manifest)?;
+        if !package["source"].is_null() {
+            ensure!(
+                array(&build["compatibility"], "sdk_packages")?
+                    .iter()
+                    .any(|entry| entry["name"] == package["name"]
+                        && entry["root"] == json!(generator_manifest.parent())),
+                "supply the generator archive at build time with --compatibility-package-archives"
+            );
+        }
+        let generator = takt::generator(
+            &self.compiler,
+            directory,
+            &self.metadata,
+            package,
+            options.offline,
+        )?;
+        let tool = receipt::record(&generator)?;
+        let bindings = out.join("bindings.json");
+        receipt::write_json(&bindings, &json!({"modules":registration["bindings"]}))?;
+        let inputs = out.join("model");
+        let result = self
+            .compiler
+            .command(&generator, directory)
+            .arg("proof")
+            .arg(relative)
+            .arg(&inputs)
+            .arg("--scope")
+            .arg(field(registration, "scope")?)
+            .arg("--bindings")
+            .arg(bindings)
+            .status()?;
+        ensure!(
+            result.success() && tool == receipt::record(&generator)?,
+            "locked Takt proof generation failed or tool changed"
+        );
+        let workflow = compat::load_document(&inputs.join("workflow.json"))?;
+        validate_correspondence(registration, &workflow, relative)?;
+        let compatibility = &build["compatibility"];
+        let identity = json!({
+            "manifest": self.completed.manifest_record, "package":app["name"],
+            "sourceClosureSha256":receipt::hash_bytes(&compat::canonical_bytes(&self.completed.manifest["sources"])),
+            "target":build["target"], "compiler":self.compiler.version, "features":build["features"],
+            "toolchain":build["toolchain"], "cliSha256":build["wasm_tool_sha256"],
+            "lock": self.source(&Path::new(field(&self.metadata,"workspace_root")?).join("Cargo.lock"))?,
+            "sdkPackages":compatibility["sdk_packages"], "buildContext":compatibility["context"],
+            "tooling":compatibility["tooling"]["sha256"], "rawWasmSha256":build["raw_wasm_sha256"],
+            "wasmSha256":self.completed.output("wasm")?.sha256,
+            "registration": registration, "workflow": document, "generator":tool
+        });
+        Ok((identity, workflow))
+    }
+}
+
+fn validate_correspondence(registration: &Value, workflow: &Value, relative: &Path) -> Result<()> {
+    ensure!(
+        workflow["schema"] == "cdk-rsx-takt-proof-v1"
+            && workflow["document"] == json!(relative)
+            && registration["bindings"].is_object()
+            && registration["bindings"] == workflow["bindings"]
+            && field(registration, "scope")? == field(workflow, "scope")?,
+        "workflow registration mismatch"
+    );
+    for (registered, generated) in [
+        ("source_hash", "sourceBlake3"),
+        ("code_hash", "rustBlake3"),
+        ("map_hash", "mapBlake3"),
+    ] {
+        let digest = field(registration, registered)?;
+        ensure!(
+            digest.len() == 64
+                && digest.bytes().all(|b| b.is_ascii_hexdigit())
+                && digest == field(workflow, generated)?,
+            "workflow {generated} differs from the Wasm build"
+        );
+    }
+    Ok(())
+}

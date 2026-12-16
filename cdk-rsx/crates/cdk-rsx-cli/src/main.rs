@@ -10,6 +10,7 @@ mod compat_registry;
 mod preflight;
 mod profile;
 mod project;
+mod prove;
 mod receipt;
 mod rehearse;
 mod skills;
@@ -38,6 +39,8 @@ enum Operation {
     },
     /// Prepare installable Wasm, matching IC Wire clients, and build receipts.
     Build(build::Options),
+    /// Check a built Takt workflow and separate application properties with TLC.
+    Prove(prove::Options),
     /// Test a fresh local PocketIC install through the generated IC Wire client.
     Test(rehearse::TestOptions),
     /// Refresh Cargo.lock after editing dependencies, using the SDK's pinned Cargo.
@@ -160,6 +163,7 @@ fn run(operation: Operation) -> Result<ExitCode> {
                 .context("project created. To retry, run `cdk-rsx skills sync` there with the same `--agent` value")?;
             }
         }
+        Operation::Prove(options) => return prove::run(options),
         Operation::Build(options) => build::build(options)?,
         Operation::Test(options) => rehearse::test(options)?,
         Operation::Lock {
