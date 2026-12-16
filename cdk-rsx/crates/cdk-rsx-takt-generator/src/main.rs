@@ -8,10 +8,42 @@ use std::{
     process::{Command, ExitCode, Stdio},
 };
 
-const USAGE: &str = "usage: takt-gen check DOCUMENT.takt.json | takt-gen generate DOCUMENT.takt.json RUST-BINDINGS.json OUTPUT.rs | takt-gen scaffold DOCUMENT.takt.json [--scope crate::workflows::name] | takt-gen check-project --manifest-path Cargo.toml [-- CARGO-CHECK-ARGS...]";
+const USAGE: &str = "usage: takt-gen check DOCUMENT.takt.json | takt-gen generate DOCUMENT.takt.json RUST-BINDINGS.json OUTPUT.rs | takt-gen proof DOCUMENT.takt.json OUTPUT-DIR [--scope crate::workflows::name] [--bindings RUST-BINDINGS.json] | takt-gen scaffold DOCUMENT.takt.json [--scope crate::workflows::name] | takt-gen check-project --manifest-path Cargo.toml [-- CARGO-CHECK-ARGS...]";
 
 fn read(path: &Path) -> Result<String, String> {
     fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))
+}
+
+fn proof(args: &[String]) -> Result<(), String> {
+    let [document, output, options @ ..] = args else {
+        return Err(USAGE.into());
+    };
+    let document = Path::new(document);
+    let source = read(document)?;
+    let mut workflow = Workflow::new(document, &source);
+    let mut scope = None;
+    let mut bindings = None;
+    for option in options.chunks(2) {
+        match option {
+            [flag, path] if flag == "--scope" && scope.is_none() => scope = Some(path),
+            [flag, path] if flag == "--bindings" && bindings.is_none() => bindings = Some(path),
+            _ => return Err(USAGE.into()),
+        }
+    }
+    if let Some(scope) = scope {
+        workflow = workflow.scope(scope);
+    }
+    if let Some(path) = bindings {
+        let bindings: RustBindings = serde_json::from_str(&read(Path::new(path))?)
+            .map_err(|error| format!("{path}: {error}"))?;
+        for (alias, target) in bindings.modules {
+            workflow = workflow.module(alias, target);
+        }
+    }
+    let proof = workflow.proof().map_err(|error| error.to_string())?;
+    cdk_rsx_takt_generator::write_proof(Path::new(output), &proof)
+        .map_err(|error| format!("{output}: {error}"))?;
+    Ok(())
 }
 
 fn scaffold(args: &[String]) -> Result<(), String> {
@@ -141,6 +173,7 @@ fn run() -> Result<(), String> {
                 output.display()
             );
         }
+        [command, rest @ ..] if command == "proof" => proof(rest)?,
         [command, rest @ ..] if command == "check-project" => check_project(rest)?,
         [command, rest @ ..] if command == "scaffold" => scaffold(rest)?,
         // Machine interface used by the SDK CLI on failed Cargo builds.

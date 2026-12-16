@@ -57,6 +57,13 @@ impl<'a> Workflow<'a> {
     /// Resolve the graph's module paths without reading files or writing output.
     pub fn bindings(&self) -> Result<RustBindings, WorkflowError> {
         let document = check(self.source).map_err(|error| self.error(error))?;
+        self.bindings_for(&document)
+    }
+
+    pub(crate) fn bindings_for(
+        &self,
+        document: &serde_json::Value,
+    ) -> Result<RustBindings, WorkflowError> {
         let scope = self.rust_scope()?;
         let modules = document["Modules"].as_object().unwrap();
         let mut bindings = self.overrides.clone();
@@ -220,18 +227,29 @@ pub fn write_workflows<'a>(
                 ))
                 .into());
         }
-        let generated = workflow.generate()?;
-        prepared.push((
-            workflow,
-            output.as_ref().join(format!("{name}.rs")),
-            generated,
-        ));
+        let bindings = workflow.bindings()?;
+        let generated =
+            crate::generate(workflow.source(), &bindings).map_err(|error| workflow.error(error))?;
+        prepared.push((workflow, scope, name, bindings, generated));
     }
     let mut outputs = Vec::with_capacity(prepared.len());
-    for (workflow, path, generated) in prepared {
+    for (workflow, scope, name, bindings, generated) in prepared {
+        let path = output.as_ref().join(format!("{name}.rs"));
         println!("cargo::rerun-if-changed={}", workflow.document.display());
         crate::write_generated(&path, &generated)?;
-        crate::diagnostics::write_source(&path, workflow.document(), workflow.source())?;
+        let descriptor =
+            crate::diagnostics::write_descriptor(&path, workflow.document(), workflow.source())?;
+        // Cargo replays this exact registration in build-script-executed even on
+        // cache hits. OUT_DIR may also contain abandoned registrations.
+        let mut registration = serde_json::to_value(descriptor)?;
+        registration["scope"] = scope.into();
+        registration["bindings"] = serde_json::to_value(bindings.modules)?;
+        let key = name
+            .replace('%', "%25")
+            .replace('=', "%3D")
+            .replace('\r', "%0D")
+            .replace('\n', "%0A");
+        println!("cargo::rustc-env=CDK_RSX_TAKT_REGISTRATION_{key}={registration}");
         outputs.push(path);
     }
     Ok(outputs)

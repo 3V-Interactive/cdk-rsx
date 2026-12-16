@@ -1,5 +1,7 @@
 mod inspection;
+mod proof;
 use crate::{Diagnostic, Error, check, failure, pointer, validate::array};
+pub use proof::{Proof, write_proof};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -37,6 +39,39 @@ pub struct Generated {
 pub fn generate(source: &str, bindings: &RustBindings) -> Result<Generated, Error> {
     let doc = check(source)?;
     Emitter::new(&doc, bindings)?.emit()
+}
+
+/// Resolve graph overrides in one place. A Rust policy supplies any unset fields
+/// at run time, so those fields cannot be materialized as JSON defaults.
+struct TaskSettings<'a> {
+    timeout: Option<u64>,
+    call: Option<u64>,
+    exhausted: Option<&'a str>,
+    rules: Option<&'a Value>,
+}
+
+fn task_settings<'a>(node: &'a Value, defaults: &'a Value) -> TaskSettings<'a> {
+    let get = |field: &str| node.get(field).or_else(|| defaults.get(field));
+    let literal = !defaults.is_string();
+    TaskSettings {
+        timeout: get("TimeoutMillis")
+            .and_then(Value::as_u64)
+            .or(literal.then_some(30_000)),
+        call: get("CallTimeoutMillis")
+            .and_then(Value::as_u64)
+            .or(literal.then_some(10_000)),
+        exhausted: get("OnExhausted")
+            .and_then(Value::as_str)
+            .or(literal.then_some("Fail")),
+        rules: get("Retry"),
+    }
+}
+
+fn backoff_limits(value: &Value) -> (u64, u64) {
+    (
+        value["Backoff"].as_u64().unwrap_or(2),
+        value["MaxRetries"].as_u64().unwrap_or(3),
+    )
 }
 
 struct Emitter<'a> {
@@ -1047,8 +1082,7 @@ impl<'a> Emitter<'a> {
         if let Some(reference) = value.as_str() {
             return self.value(reference, "flow::Backoff", path);
         }
-        let multiplier = value["Backoff"].as_u64().unwrap_or(2);
-        let retries = value["MaxRetries"].as_u64().unwrap_or(3);
+        let (multiplier, retries) = backoff_limits(value);
         if multiplier > u32::MAX as u64 || retries > u32::MAX as u64 {
             return Err(failure(
                 path,
@@ -1073,21 +1107,12 @@ impl<'a> Emitter<'a> {
                 continue;
             }
             let defaults = &self.doc["Defaults"];
-            let timeout = node
-                .get("TimeoutMillis")
-                .or_else(|| defaults.get("TimeoutMillis"))
-                .and_then(Value::as_u64)
-                .unwrap_or(30_000);
-            let call = node
-                .get("CallTimeoutMillis")
-                .or_else(|| defaults.get("CallTimeoutMillis"))
-                .and_then(Value::as_u64)
-                .unwrap_or(10_000);
-            let exhausted = node
-                .get("OnExhausted")
-                .or_else(|| defaults.get("OnExhausted"))
-                .and_then(Value::as_str)
-                .unwrap_or("Fail");
+            let TaskSettings {
+                timeout,
+                call,
+                exhausted,
+                ..
+            } = task_settings(node, defaults);
             let safety = if node["Type"] == "Remote" {
                 format!(
                     "{}.safety",
@@ -1103,19 +1128,21 @@ impl<'a> Emitter<'a> {
             if let Some(reference) = defaults.as_str() {
                 let policy = self.value(reference, "flow::Policy<Error>", "/Defaults")?;
                 let mut changes = format!("let mut policy=({policy}).task;policy.safety={safety};");
-                if node.get("TimeoutMillis").is_some() {
+                if let Some(timeout) = timeout {
                     changes.push_str(&format!("policy.timeout_millis={timeout};"));
                 }
-                if node.get("CallTimeoutMillis").is_some() {
+                if let Some(call) = call {
                     changes.push_str(&format!("policy.call_timeout_millis={call};"));
                 }
-                if node.get("OnExhausted").is_some() {
+                if let Some(exhausted) = exhausted {
                     changes.push_str(&format!(
                         "policy.on_exhausted=flow::Exhausted::{exhausted};"
                     ));
                 }
                 self.add(format!("{id}=>{{{changes}policy}},"), "/Defaults");
             } else {
+                let (timeout, call, exhausted) =
+                    (timeout.unwrap(), call.unwrap(), exhausted.unwrap());
                 self.add(format!("{id} => flow::TaskPolicy {{ safety:{safety}, timeout_millis:{timeout},call_timeout_millis:{call},on_exhausted:flow::Exhausted::{exhausted} }},"),&format!("/States/{}/TimeoutMillis",pointer(name)));
             }
         }
@@ -1195,9 +1222,7 @@ impl<'a> Emitter<'a> {
             {
                 continue;
             }
-            let rules = node
-                .get("Retry")
-                .or_else(|| self.doc["Defaults"].get("Retry"));
+            let rules = task_settings(node, &self.doc["Defaults"]).rules;
             let path = format!("/States/{}/Retry", pointer(name));
             self.add(format!("{id} => {{"), &path);
             if node.get("Retry").is_none() {

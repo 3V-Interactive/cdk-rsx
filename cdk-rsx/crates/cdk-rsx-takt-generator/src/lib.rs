@@ -10,7 +10,7 @@ mod registration;
 mod scaffold;
 mod validate;
 
-pub use emit::{Generated, RustBindings, SourceLine, generate};
+pub use emit::{Generated, Proof, RustBindings, SourceLine, generate, write_proof};
 pub use parse::parse;
 pub use registration::{Workflow, WorkflowError, build_workflows, write_workflows};
 pub use scaffold::{Scaffold, ScaffoldReport};

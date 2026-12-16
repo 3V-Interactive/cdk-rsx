@@ -31,6 +31,44 @@ files and leaves complete schemas and adapter choices to the author.
 See [Takt authoring](../cdk-rsx-takt/docs/authoring.md) for commands, file roles
 and compiler-check boundaries, and [RRT](../../../docs/orchestration.md) for lifecycle guidance.
 
+## Export workflow proof inputs
+
+Run the app's locked generator from the package directory. Choose a new or
+empty directory for each export.
+
+```sh
+takt-gen proof src/workflows/send/send.takt.json target/send-proof
+```
+
+Mirror any build script overrides with `--scope crate::workflows::send` and
+`--bindings bindings.json`. The latter accepts a RustBindings object such as
+`{"modules":{"R":"crate::shared::rules"}}`. Tools can also call
+`Workflow::proof()` followed by `write_proof(directory, &proof)`.
+
+* `workflow.json` maps zero-based node IDs and obligations to JSON pointers,
+  one-based source positions and Rust paths. Its BLAKE3 digests cover the
+  source, Rust output and generated line map. Match all three and the module
+  bindings against the active Cargo build's `CDK_RSX_TAKT_REGISTRATION_*`
+  entry. Old registrations can remain on disk after a build script changes.
+* `WorkflowData.tla` contains ordered states, edges and policies. In TLA+
+  strings, percent, double quote, backslash, control and non-ASCII bytes use
+  `%HH` escapes. Durations and retry counts use decimal strings. Import the
+  module from a separate app specification to add app invariants.
+* Each `checks` entry names a TLC configuration. The safety check must finish
+  without errors. A witness or mutant must violate its exact named invariant.
+  An unreachable witness leaves the requested coverage open.
+
+The finite model starts at an unknown remote outcome and checks one retry
+decision. It considers all participant safety modes and possible Rust expiry
+values. It uses the first rule for an unknown outcome and distinguishes an
+available budget from an exhausted one. The model varies the due time and
+actual wake around the expiry boundary. It does not evaluate Rust predicates,
+derive entry reachability, calculate absolute backoff times or execute peers.
+Opaque policy values appear under `unsupported`. A peer claiming idempotency
+must preserve the same operation identity and receipt through the last
+possible delivery, including a request sent just before expiry and delivered
+later. Supply evidence for those obligations separately.
+
 ## License
 
 This crate is available under the [ICP3V License](../../LICENSE-ICP3V.md).

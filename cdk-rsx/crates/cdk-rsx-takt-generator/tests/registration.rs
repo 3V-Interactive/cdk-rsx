@@ -248,3 +248,52 @@ fn batch_writes_graph_maps_and_original_source_descriptors() {
     let descriptor = fs::read_to_string(output.join("local.rs.source.json")).unwrap();
     assert!(descriptor.contains("local.takt.json"));
 }
+
+#[test]
+fn proof_cli_matches_build_registration_and_refuses_to_mix_outputs() {
+    let temporary = Temporary::new();
+    let source = include_str!("fixtures/remote.takt.json");
+    let document = temporary.graph("send.takt.json", source);
+    let output = temporary.0.join("generated");
+    let bindings = temporary.graph(
+        "bindings.json",
+        r#"{"modules":{"R":"crate::shared::rules"}}"#,
+    );
+    let registration = Workflow::new(&document, source)
+        .scope("crate::delivery")
+        .module("R", "crate::shared::rules");
+    write_workflows(&output, [registration.clone()]).unwrap();
+    let read = |file: PathBuf| serde_json::from_slice::<Value>(&fs::read(file).unwrap()).unwrap();
+    let descriptor = read(output.join("send.rs.source.json"));
+    let proof = temporary.0.join("proof");
+    let command = || {
+        std::process::Command::new(env!("CARGO_BIN_EXE_takt-gen"))
+            .arg("proof")
+            .arg(&document)
+            .arg(&proof)
+            .args(["--scope", "crate::delivery", "--bindings"])
+            .arg(&bindings)
+            .output()
+            .unwrap()
+    };
+    let result = command();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let manifest = read(proof.join("workflow.json"));
+    assert_eq!(manifest, registration.proof().unwrap().manifest);
+    assert_eq!(manifest["sourceBlake3"], descriptor["source_hash"]);
+    assert_eq!(manifest["rustBlake3"], descriptor["code_hash"]);
+    assert_eq!(manifest["mapBlake3"], descriptor["map_hash"]);
+    assert_eq!(manifest["bindings"]["R"], "crate::shared::rules");
+    assert!(proof.join("WorkflowData.tla").is_file());
+    for check in manifest["checks"].as_array().unwrap() {
+        let config = fs::read_to_string(proof.join(check["config"].as_str().unwrap())).unwrap();
+        if let Some(invariant) = check["expectedViolation"].as_str() {
+            assert!(config.lines().any(|line| line.trim() == invariant));
+        }
+    }
+    assert!(!command().status.success());
+}
