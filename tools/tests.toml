@@ -491,3 +491,29 @@ suite = "benchmark-full"
 packages = ["benches/protocols/tripwire-storage/Cargo.toml"]
 inputs = ["benches/protocols/tripwire-storage/**"]
 commands = []
+
+# Opt in to both installed execution and TLC. Run each fixture on the same
+# worker and retain the reducer's comparison alongside the host observations.
+[[task]]
+id = "downstream:replay"
+suite = "downstream"
+owner = "cdk-rsx-takt"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 2400
+dependencies = ["prepare:wire-runtime"]
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
+packages = ["tests/canisters/rrt-chat/Cargo.toml", "tests/canisters/rrt-callback-probe/Cargo.toml", "tests/canisters/async-probe/Cargo.toml"]
+inputs = ["verification/proofs/**", "verification/tools/**", "tests/pocketic/**", "cdk-rsx/tools/**"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-chat/Cargo.toml", "--features", "delivery-pilot", "--name", "chat-pilot-v1", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-chat/Cargo.toml", "--features", "delivery-pilot-v2", "--name", "chat-pilot-v2", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/rrt-chat/delivery-pilot.mjs", "--artifact={scratch}/artifacts/chat-pilot-v1", "--candidate={scratch}/artifacts/chat-pilot-v2", "--pocket-ic={pocketic}", "--result={run}/chat-pilot.json"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-callback-probe/Cargo.toml", "--name", "probe", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/callback-safety.mjs", "{scratch}/artifacts/probe", "{scratch}/callback", "{pocketic}"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/async-probe/Cargo.toml", "--name", "timer", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/lifecycle/timer-recovery.mjs", "{scratch}/artifacts/timer", "{pocketic}", "{run}/timer.json"],
+  ["python3", "-B", "verification/tools/delivery_replay.py", "--chat", "{run}/chat-pilot.json", "--callback", "{scratch}/callback/actual-ic.json", "--timer", "{run}/timer.json", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/delivery-replay"]
+]

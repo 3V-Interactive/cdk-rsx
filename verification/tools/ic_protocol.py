@@ -146,10 +146,13 @@ def context(module, action, before, state):
         result = {'Entry': state['path'], 'Handle': state['phase'], 'Peer': state['response'],
                   'Expire': state['response'], 'LateCommit': state['response'],
                   'SystemReject': state['response']}.get(action)
-        if action == 'DeclineSelfCall' or (action == 'TopUp' and before['phase'] == 'backoff'):
-            fixture = 'tests/pocketic/lifecycle/timer-recovery.mjs#L262-L283'
-        if action == 'TimerCallback':
-            fixture = 'tests/pocketic/lifecycle/timer-recovery.mjs#L320-L331'
+        timer = 'tests/pocketic/lifecycle/timer-recovery.mjs#observations.'
+        if action == 'DeclineSelfCall':
+            fixture = timer + 'declined'
+        elif action == 'TopUp' and before['phase'] == 'backoff':
+            fixture = timer + 'funded'
+        elif action == 'TimerCallback':
+            fixture = timer + ('serialTrap' if state['started'] == 1 else 'serialResume')
         return actor, keys, result, fixture
     if action in ('Admit', 'Deadline', 'Complete', 'Apply', 'QueueReply'):
         field = {'Apply': 'effects', 'QueueReply': 'inbox'}.get(action, 'jobs')
@@ -170,8 +173,9 @@ def context(module, action, before, state):
         if action == 'Finish':
             retry = state['retry'][peer - 1]
             result = retry[0] if retry else 'ack'
-            if result == 'trap' and len(keys) == 1 and state['effects'][keys[0] - 1] == 1:
-                fixture = 'tests/pocketic/callback-safety.mjs#L88-L111'
+            if (result == 'trap' and len(keys) == 1 and state['units'] == 0
+                    and state['effects'][keys[0] - 1] == 1):
+                fixture = 'tests/pocketic/callback-safety.mjs#observations.ackCleanup'
     else:
         require(action in ('Pause', 'Upgrade', 'Resume'), f'Unmapped action {action}')
         keys = [i for i, owner in enumerate(before['watches'], 1) if owner]
@@ -256,6 +260,7 @@ def run(jar, output, spec_source=None):
         verify_spec(manifest['spec'], spec_source)
     example = manifest['example']
     summary = dict(schema=1, scope='finite protocol models only', jarSha256=manifest['jar_sha256'],
+                   pocketICScope='fixture observation references only, no execution or schedule equivalence',
                    spec=manifest['spec'], specBytesVerified=bool(spec_source),
                    exampleFilesVerified=all((ROOT / example[k]).is_file() for k in ('file', 'binding')),
                    sourceSha256=manifest['files'], rules=manifest['rules'],

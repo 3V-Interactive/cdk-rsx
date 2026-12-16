@@ -1,0 +1,103 @@
+"""Admission, trace reduction and host correspondence without running TLC or PocketIC."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import checks
+import delivery_replay as runner
+
+
+def chat_state(attempts=1):
+    blocked = attempts == 1
+    return [1, False, 'blocked' if blocked else 'calling', attempts, not blocked, blocked,
+            1, 1, 1, int(not blocked), 0, 0, 0, 0, int(not blocked), 0, 1, 1, 0, 1, 0, 1, 0]
+
+
+class DeliveryReplay(unittest.TestCase):
+    def test_registered_source_and_changed_projection(self):
+        checks.audit('delivery-replay')
+        self.assertIn('verification/proofs/delivery-replay/Replay.tla', runner.audit_source())
+        with tempfile.TemporaryDirectory() as d:
+            manifest = Path(d) / 'changed.toml'
+            manifest.write_text(runner.MANIFEST.read_text().replace('Replay.tla', 'Other.tla'))
+            with patch.object(runner, 'MANIFEST', manifest):
+                with self.assertRaisesRegex(ValueError, 'review replay'):
+                    runner.audit_source()
+
+    def test_fresh_output_and_pinned_jar(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'other.jar'
+            path.write_bytes(b'wrong')
+            with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+                runner.run({}, path, Path(d) / 'untouched')
+            self.assertFalse((Path(d) / 'untouched').exists())
+
+    def test_trace_admits_only_complete_ordered_states(self):
+        text = ('State 1: <Initial predicate>\n/\\ pc = 0\n/\\ view = <<>>\n'
+                'State 2: <Next line 8>\n/\\ pc = 2\n/\\ view = << 1,\n TRUE, "ok" >>\n')
+        self.assertEqual(runner.trace(text, ['one', 'two']), [('two', [1, True, 'ok'])])
+        for bad in [text.replace('pc = 0', 'pc = 2'), text.replace('pc = 2', 'pc = 1'),
+                    text.replace('State 2:', 'State 4:'), text.replace('view', 'wrong'),
+                    text + '/\\ pc = 2\n']:
+            with self.assertRaises(ValueError):
+                runner.trace(bad, ['one', 'two'])
+
+    def test_reduction_preserves_fault_and_installed_prefix(self):
+        full = [(s, chat_state(2 if s == 'retryDenied' else 1)) for s in runner.CONTROL]
+        reduced = full[:3] + full[-1:]
+        actual = full[:3] + [('retryDenied', chat_state())]
+        traces = {'BlindRetry': full, 'Reduce': reduced}
+        result = runner.reduction(traces, actual)
+        self.assertEqual(len(result['reduced']), 4)
+        self.assertEqual(result['installedError'], 'UnsafeRetry')
+        for bad in (full, reduced[1:], actual,
+                    [(reduced[0][0], chat_state(2))] + reduced[1:]):
+            with self.assertRaises(ValueError):
+                runner.reduction({**traces, 'Reduce': bad}, actual)
+
+    def test_exact_wire_image_and_retired_task(self):
+        reports = {'chat': {'operation': {'requestHex': '00af'}},
+                   'callback': {'snapshots': {'exchangeCleanup': {'packet': {'0': 0, '1': 255}}}}}
+        for step in runner.ACK:
+            expected = {}
+            runner.bind_inputs(step, expected, reports)
+            self.assertEqual(expected, {'kind': 'reactorAck', 'packetHex': '00ff'})
+        for step, pending in [('malformed', 1), ('reconciled', 0)]:
+            expected = {'pending': pending}
+            runner.bind_inputs(step, expected, reports)
+            self.assertEqual(expected['requestHex'], '00af' if pending else None)
+        with self.assertRaises(ValueError):
+            runner.raw_bytes({'0': 1, '2': 2})
+
+    def test_every_observable_is_checked_at_its_own_step(self):
+        examples = [
+            ('malformed', chat_state(), 'requestHex', 'ff'),
+            ('ackReplay', [0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 1, 1], 'effects', 2),
+            ('nativeBlocked', [1, 0, 0, 0, 0, 0, 0, 1, 'Running', 'Blocked(Unknown)', 1, True],
+             'physical', 1),
+            ('serialTrap', [0, 0, 0, 1, 0], 'counts', [0, 0, 0, 1, 1]),
+        ]
+        for step, vector, field, bad in examples:
+            with self.subTest(step=step):
+                reports = {'chat': {'operation': {'requestHex': '00af'}},
+                           'callback': {'snapshots': {'exchangeCleanup': {'packet': {'0': 0}}}},
+                           'timer': {'observations': [{'source': 'a', 'peer': 'b'}] * 8}}
+                row = runner.visible(step, vector)
+                runner.bind_inputs(step, row, reports)
+                row['step'] = step
+                runner.check_step(reports, step, vector, row)
+                row[field] = bad
+                with self.assertRaisesRegex(ValueError, f'{step}.{field}'):
+                    runner.check_step(reports, step, vector, row)
+
+    def test_duplicate_keys_and_boolean_disguised_as_count_are_refused(self):
+        with self.assertRaisesRegex(ValueError, 'duplicate JSON key'):
+            json.loads('{"pending":1,"pending":0}', object_pairs_hook=runner.unique)
+        with self.assertRaises(ValueError):
+            runner.same([False], [0], 'count')
+
+
+if __name__ == '__main__':
+    unittest.main()

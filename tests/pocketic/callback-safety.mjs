@@ -248,6 +248,7 @@ try {
   record('drained KEEP after callback recovery rebinds services and accepts a fresh real native operation');
   snapshots.final=await sender.actor.state(); snapshots.peer=await peer.actor.state();
   await writeFile(join(output,'actual-ic.json'),stringify({status:'PASS',checks,rejections,snapshots,observations,
+    source:sender.id.toText(),peer:peer.id.toText(),
     scope:'Actual RRT reply/reject callbacks, trap cleanup, ACK validation/retry, and CDK response-cap/cycle-preflight classification; excludes SYS_UNKNOWN timing, call_perform failure, pre-first-poll cancellation, delivery-tail bounds and application financial accounting',
     source_commit:manifest.commit,wasm_sha256:manifest.wasmSha256,manifestSha256,filesChecked,
     compiler:manifest.compiler,target:manifest.canonicalBuild.target,features:manifest.features,

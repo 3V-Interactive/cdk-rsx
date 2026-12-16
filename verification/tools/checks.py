@@ -23,13 +23,13 @@ PROOFS = ROOT / 'verification/proofs'
 # These existing functions were reviewed as path inventories. In particular,
 # minima_bytes.sources() is a generator and is deliberately absent here.
 _INPUTS = '''allocation_facade allocator_return ashroot_adapters ashroot_integrity async_delivery
-ashroot_rebuild_owner ashroot_schema_integrity buddy_owned engine_copy
+ashroot_rebuild_owner ashroot_schema_integrity buddy_owned delivery_induction delivery_replay engine_copy ic_protocol takt_retry
 executor_registry final_slab_return hylix_cache hylix_cache_coalescing
 hylix_coalescing hylix_coherence hylix_flush hylix_histories hylix_pool
 hylix_publication index_delta migration_builder migration_reuse migration_shape
 migration_values minima_bulk minima_bytes minima_generations minima_mapping
 minima_pages minima_publication minima_wrappers nyxus_allocator_entry
-nyxus_histories nyxus_slabs packed_nodes platform_scratch rechain_reader shared_tail slab_embedding_native
+nyxus_histories nyxus_slabs packed_nodes platform_scratch rechain_reader shared_tail slab_embedding_native sdk_contracts
 slab_lifetime sparse_callbacks sparse_payload stable_authority store_childmap
 store_finalization takt_keep target_configs tree_deletion tree_migration tree_publication
 wasm_authority working_set_coherence working_set_load'''.split()
@@ -39,6 +39,10 @@ store_bindings store_children store_completion store_conversion store_dirty
 store_frame store_loans store_records store_retirement tripwire_window'''.split()
 _SOURCE_GUARDS = {
     'allocator-return': ('allocator_return', 'audit_source'),
+    'ic-protocol': ('ic_protocol', 'audit_source'),
+    'delivery-replay': ('delivery_replay', 'audit_source'),
+    'delivery-induction': ('delivery_induction', 'audit_source'),
+    'takt-retry': ('takt_retry', 'audit_source'),
     'async-delivery': ('async_delivery', 'audit_source'),
     'final-slab-return': ('final_slab_return', 'audit_source'),
     'minima-bytes': ('minima_bytes', 'audit_source'),
@@ -154,6 +158,15 @@ def descriptors(root=ROOT):
         'commands': [['python3', '-B', 'verification/tools/checks.py', 'audit', component]],
         'inputs': _component_inputs(component, inventories), 'timeout': 180,
     } for component in components(root)]
+    # These are native scenarios with explicit caller obligations. They must
+    # never share a Kani result label or silently qualify a Wasm artifact.
+    tasks.append({
+        'id': 'downstream:sdk-contracts', 'suite': 'downstream',
+        'commands': [['python3', '-B', 'verification/tools/sdk_contracts.py', 'check',
+                      '--output', '{run}/sdk-contracts']],
+        'inputs': sorted({*_COMMON, 'verification/contracts/**', *inventories['sdk_contracts'][1]}),
+        'rust': True, 'timeout': 1200,
+    })
     # One task owns the sequential CLI actions that share .kani-runner.lock.
     # Kani's equality action already requires its designated negative control.
     kani = _module('kani')
@@ -184,6 +197,7 @@ def descriptors(root=ROOT):
         ('migration-reuse', ('release', 'release-negative', 'mapper', 'mapper-negative')),
         ('store-finalization', ('mixed', 'mixed-negative')),
         ('rechain-reader', ('all',)),
+        ('takt-retry', ('all',)),
         ('takt-keep', ('all',)),
         ('platform-scratch', ('all',)),
     ):
@@ -200,6 +214,10 @@ def descriptors(root=ROOT):
     reactor = 'cdk-rsx/crates/cdk-rsx-reactor/spec'
     for name, runner, inputs in (
         ('reactor', reactor + '/check.py', [reactor + '/**']),
+        ('ic-protocol', 'verification/tools/ic_protocol.py',
+         _component_inputs('ic-protocol', inventories)),
+        ('delivery-induction', 'verification/tools/delivery_induction.py',
+         _component_inputs('delivery-induction', inventories)),
         ('async-delivery', 'verification/tools/async_delivery.py',
          _component_inputs('async-delivery', inventories)),
     ):

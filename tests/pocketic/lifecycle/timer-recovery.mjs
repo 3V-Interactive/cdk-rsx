@@ -1,22 +1,38 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {readFile, writeFile} from 'node:fs/promises';
 import {gzipSync} from 'node:zlib';
 import {test, after} from 'node:test';
 import {IDL} from '@icp-sdk/core/candid';
 import {Principal} from '@icp-sdk/core/principal';
-import {createSession} from '../session.mjs';
+import {createSession, pocketIcSha256} from '../session.mjs';
 import {createWireActor, encodeWireArgs, encodeWireInit} from '../wire-client.mjs';
 import {verifyBuild} from '../verify-build.mjs';
 import {readRawTrace} from '../native-memory-trace.mjs';
 
-const [stem, binary] = process.argv.slice(2);
-const {manifest} = await verifyBuild(`${stem}.manifest.json`);
+const [stem, binary, resultFile] = process.argv.slice(2);
+const {manifest, manifestSha256} = await verifyBuild(`${stem}.manifest.json`);
 assert.equal(manifest.package, 'async-probe-canister');
 const iface = JSON.parse(await readFile(`${stem}.wire.json`, 'utf8'));
 const wasm = gzipSync(await readFile(`${stem}.wasm`));
 const arg = encodeWireInit(iface, []);
+const observations = [];
+const observe = (step, id, fields) => observations.push({step, source: id.toText(), ...fields});
+const counts = values => values.map(Number);
+const serverSha256 = resultFile && !process.env.RRT_PIC_SERVER_URL ? await pocketIcSha256(binary) : null;
 const {pic, shutdown} = await createSession({binary, subnets: 1});
-after(shutdown);
+after(async () => {
+  await shutdown();
+  if (!resultFile) return;
+  assert.equal(observations.length, 8, 'incomplete timer replay fixture');
+  const report = {
+    status: 'PASS', scope: 'starved one-shot and serial timer callback recovery',
+    source_commit: manifest.commit, wasm_sha256: manifest.wasmSha256, manifestSha256,
+    runner_sha256: createHash('sha256').update(await readFile(import.meta.filename)).digest('hex'),
+    serverSha256, intervalMillis: interval, starvedRetryMillis: starvedRetry, observations,
+  };
+  await writeFile(resultFile, JSON.stringify(report, null, 2) + '\n', {flag: 'wx'});
+});
 
 const cycles = 100_000_000_000_000;
 const topUp = 10_000_000_000_000;
@@ -270,20 +286,32 @@ test('a due timer that cannot dispatch backs off and retains its one-shot across
   let rows = await executions(id);
   assert.ok(rows.every(isHook), `a declined enqueue must have no timer executor or callback: ${describe(rows)}`);
   assert.equal(rows.length, 1, 'the hook must not run again in every round while it cannot dispatch');
+  const declined = step => observe(step, id, {
+    hooks: rows.filter(isHook).length, executors: rows.filter(isExecutor).length,
+    rejects: rows.filter(isReject).length,
+  });
+  declined('declined');
   // Each later attempt waits for the retry delay and stays out of the log.
   await advance(starvedRetry);
   rows = await executions(id);
   assert.ok(rows.every(isHook) && rows.length === 2, `expected one retry of the hook: ${describe(rows)}`);
+  declined('declinedAgain');
   const lines = await logs(id);
   assert.deepEqual(lines, [starvedLog], 'the SDK liquid-balance gate declines before call_perform');
   await pic.addCycles(id, topUp);
   await advance(0);
-  assert.equal((await actor.timer_counts())[0], 0n, 'a deposit cannot run Wasm before the retry is due');
+  const funded = await actor.timer_counts();
+  assert.equal(funded[0], 0n, 'a deposit cannot run Wasm before the retry is due');
+  observe('funded', id, {counts: counts(funded)});
   await advance(starvedRetry);
   await stopTrace(id);
-  assert.equal((await actor.timer_counts())[0], 1n);
+  const fired = await actor.timer_counts();
+  assert.equal(fired[0], 1n);
+  observe('fired', id, {counts: counts(fired)});
   await advance(interval);
-  assert.equal((await actor.timer_counts())[0], 1n);
+  const quiet = await actor.timer_counts();
+  assert.equal(quiet[0], 1n);
+  observe('quiet', id, {counts: counts(quiet)});
 });
 
 test('ordinary stop and start keep the pending one-shot and interval timers', async () => {
@@ -321,13 +349,18 @@ test('serial timers resume their own cadence after a real callback trap', async 
   const {id, actor} = await install();
   const peer = await install();
   await actor.timer_serial_with_trap_after_await(peer.id, BigInt(interval));
+  const checkSerial = async (step, expected) => {
+    const values = await actor.timer_counts();
+    assert.deepEqual(values.slice(3), expected);
+    observe(step, id, {peer: peer.id.toText(), counts: counts(values)});
+  };
   await advance(interval);
-  assert.deepEqual((await actor.timer_counts()).slice(3), [1n, 0n]);
+  await checkSerial('serialTrap', [1n, 0n]);
   await actor.timer_allow_completion();
   await advance(interval);
-  assert.deepEqual((await actor.timer_counts()).slice(3), [2n, 1n]);
+  await checkSerial('serialResume', [2n, 1n]);
   await advance(interval);
-  assert.deepEqual((await actor.timer_counts()).slice(3), [3n, 2n]);
+  await checkSerial('serialNext', [3n, 2n]);
   await pic.stopCanister({canisterId: id});
 });
 

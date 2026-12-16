@@ -1,0 +1,15 @@
+# Signature from the locked Takt generator using the conventional Chat registration.
+workflow_signature = "c22d35a2ca98b93db84b85562f6a2215e88abebebfdab8780e023aaba7f9beb5"
+
+[files]
+"verification/proofs/delivery-replay/Replay.tla" = "b2c11a4963bf7928dab88565843dafe0c4dbeb3d6e51a8c5cd8d1305680b511e"
+"verification/proofs/ic-protocol/ICRules.tla" = "a35d02b1b9fc6cba696c8efae88213f4a98bf4e0d8552e35a174fda84d3ebfa7"
+"verification/proofs/async-delivery/ReactorFrame.tla" = "1af43a7f0ca3c66ea59509221fc7e129bb460da9ea96fa0541e33275216a07cf"
+"verification/proofs/async-delivery/TaktRemote.tla" = "399d3ff3885e8745c3249c0dde5efdc099ef794a8fddd999ada2f4912a25f975"
+"tests/canisters/rrt-chat/src/workflows/send/send.takt.json" = "3ef053469fdb41872172ebcfcc039855a661826ebe259bd0123bfe7adce198b4"
+"tests/canisters/rrt-callback-probe/src/flow.rs" = "af79630938cd93a4991c6551774b16ae3a7cf06b6c144a0d00f19911fc070043"
+"tests/canisters/async-probe/src/timers.rs" = "f3cf0c7740819d405793ff78e27b6a83129c6f77572690ecb30636be653c1ad5"
+
+"tests/canisters/rrt-chat/src/chat/mod.rs" = "0b596569cf683e3a955265719a774c38d1a34506a6ff2451e115b6f7b40c2c34"
+"tests/canisters/rrt-chat/src/workflows/send/operations.rs" = "585434b5c94ff67c2c0288ea9a40382327fcd03fb36e6f9988a64742ba73c678"
+"tests/canisters/rrt-chat/src/workflows/send/rules.rs" = "1faabb004a369dfde4f1b0fd65efbe8ac20e1fa659f5c0b578513c0d93b5a38d"

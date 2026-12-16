@@ -13,9 +13,9 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 SDK = ROOT / 'cdk-rsx'
-MANIFEST = ROOT / 'verification/contracts/sdk.json'
+MANIFEST = Path(__file__).resolve().parents[1] / 'contracts/sdk.json'
 CALLER = MANIFEST.with_name('paused_consumer.rs')
-MANIFEST_SHA256 = 'e97ecee1a6dcc8e4b89d1d7ca69bd9061c6b0c61802952a8aa086fb57e909263'
+MANIFEST_SHA256 = '8104dd0b527a9562377df361ac1e5323d910c11ad3002f19ef3ec0b2048b03d7'
 FAMILIES = ('call-adapter', 'executor', 'store', 'reactor', 'takt', 'wire', 'rechain', 'memory-engines')
 SPECIAL = {'ic-certification': 'vendor/ic-certification',
            'cdk-rsx-crypto-hash': 'crates/crypto/hash',
@@ -48,7 +48,8 @@ def product_files(root):
     for tree in ('src', 'c'):
         for path in (root / tree).rglob('*'):
             require(not path.is_symlink(), f'Symlinked source input {path}')
-            if path.is_file() and path.suffix != '.md':
+            # Cargo drops the BLAKE3 C directory's Git ignore metadata.
+            if path.is_file() and path.suffix != '.md' and path != root / 'c/.gitignore':
                 paths.append(path)
     require(paths and (root / 'src/lib.rs').is_file(), f'Incomplete crate source at {root}')
     return sorted(paths)
@@ -63,12 +64,16 @@ def read_manifest():
     spec = json.loads(MANIFEST.read_text())
     require(spec['schemaVersion'] == 1 and set(spec['contracts']) == set(FAMILIES),
             'Unsupported SDK contract inventory')
+    require(set(spec['reviewedUpstream']) == {'ic-certification', 'lz4_flex'},
+            'Unreviewed upstream dependency inventory')
     for name, contract in spec['contracts'].items():
         require(contract['version'] == 1 and contract['evidence'] == 'native-scenarios'
                 and all(contract[key] for key in ('preconditions', 'guarantees', 'trust', 'bounds',
                                                    'exclusions', 'producers')), f'Incomplete contract {name}')
         for producer in contract['producers']:
             tests = producer['tests']
+            require(producer['package'] not in spec['reviewedUpstream'],
+                    'Upstream alternatives cannot serve as contract producers')
             require(tests and len(set(tests)) == len(tests), f'Missing or duplicate {name} case')
     return spec
 
@@ -153,6 +158,31 @@ def check_toolchain(spec):
                 f'Wrong {name} toolchain or target. Source tools/env.sh first')
 
 
+def installed_identity(spec, pkg, metadata):
+    name = pkg['name']
+    native = spec['packages'][name]
+    root = Path(pkg['manifest_path']).parent
+    upstream = spec['reviewedUpstream'].get(name)
+    pin = native
+    row = dict(origin=pkg['source'] or 'path', status='matched-source-only')
+    if upstream and pkg['source'] is not None:
+        # Cargo metadata has the resolved identity but omits the archive
+        # checksum. Bind it to the same entry in the consuming workspace lock.
+        lock = Path(metadata['workspace_root']) / 'Cargo.lock'
+        checksums = [p.get('checksum') for p in tomllib.loads(lock.read_text())['package']
+                     if p['name'] == name and p['version'] == pkg['version']
+                     and p.get('source') == pkg['source']]
+        require(pkg['source'] == upstream['source'] and checksums == [upstream['checksum']],
+                'Unreviewed upstream identity or checksum: ' + name)
+        pin = upstream
+        row.update(status='reviewed-upstream-non-importable', checksum=pin['checksum'],
+                   nativeSourceSha256=native['sourceSha256'])
+    require(pkg['version'] == pin['version'] and sources(root) == pin['sourceSha256']
+            and (not upstream or sha(root / 'Cargo.toml') == pin['manifestSha256']),
+            'Installed source or version drift: ' + name)
+    return dict(row, version=pkg['version'], sourceSha256=pin['sourceSha256'])
+
+
 def installed_packages(spec, metadata, manifest, required=()):
     """Verify only sources reachable from the selected consumer package."""
     packages = {p['id']: p for p in metadata['packages']}
@@ -170,13 +200,8 @@ def installed_packages(spec, metadata, manifest, required=()):
         name = pkg['name']
         if name not in spec['packages']:
             continue
-        pin = spec['packages'][name]
         require(name not in matched, 'Multiple resolved SDK packages for ' + name)
-        require(pkg['version'] == pin['version']
-                and sources(Path(pkg['manifest_path']).parent) == pin['sourceSha256'],
-                'Installed source or version drift: ' + name)
-        matched[name] = dict(version=pkg['version'], sourceSha256=pin['sourceSha256'],
-                             origin=pkg['source'] or 'path')
+        matched[name] = installed_identity(spec, pkg, metadata)
     statuses = {}
     for family, contract in spec['contracts'].items():
         needed = {p['package'] for p in contract['producers']}
@@ -186,7 +211,10 @@ def installed_packages(spec, metadata, manifest, required=()):
         require(family not in required or not missing, f"{family}: missing {', '.join(missing)}")
         statuses[family] = dict(status=status, present=found, missing=missing)
     require(any(row['present'] for row in statuses.values()), 'No covered SDK component in application')
-    return dict(packages=matched, contracts=statuses)
+    differences = {name: spec['reviewedUpstream'][name]['difference'] for name, row in matched.items()
+                   if row['status'] == 'reviewed-upstream-non-importable'}
+    return dict(packages=matched, contracts=statuses, dependencyDifferences=differences,
+                importable=False, scope='producer sources only, no transitive equivalence')
 
 
 def verify_tests(text, tests):

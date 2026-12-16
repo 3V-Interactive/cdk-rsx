@@ -343,7 +343,7 @@
     },
     "cdk-rsx-crypto-blake3": {
       "version": "1.8.8",
-      "sourceSha256": "e4f1314a9629bdf33217c167c38b0fed431688b078b0015c998a68040575f67b",
+      "sourceSha256": "00d872da727fa13eb86beec00321f3cb1183e2793489e8defdf49024e113bf47",
       "manifestSha256": "5d6a4666526fb3b2459120d3879b15b5f6037ddec91c43b47b793e8e6efd1399"
     },
     "cdk-rsx-crypto-hash": {
@@ -477,5 +477,23 @@
       "manifestSha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
     }
   },
-  "sdkSha256": "ceb505e068dc23a371baeca05842ea4515868d8277cb44600af57e3ab950ae18"
+  "sdkSha256": "c1ba42ab3d6403b2caeb76e8dacc3057de16f981357600f51eea8bc49185d717",
+  "reviewedUpstream": {
+    "ic-certification": {
+      "version": "3.2.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "checksum": "754e3037360152de7e5f2bd0ccf51db8864b6a03c5a2b4ffc6a65286c0e2ffa7",
+      "manifestSha256": "e77ad9a53ce8182f5dc485e092569f3b3e3bc98a3476c140fd11f35e1338fdd1",
+      "sourceSha256": "c90a1d91d915dd8d6ab2f4220c31b6f163e67b7749f7875a7bd0593b441de6ab",
+      "difference": "Upstream hash_tree uses sha2 instead of the SDK crypto hash backend and omits the SDK backend vectors."
+    },
+    "lz4_flex": {
+      "version": "0.14.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "checksum": "ecbdfe44b1bd960b68170b417450a628c43f7cf56bb3c5317e61cb230ee7f226",
+      "manifestSha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2",
+      "sourceSha256": "5fb78aa98e5d2701b337da57cd3ce9589e7ec3ac212ed16c08887709164725f6",
+      "difference": "Upstream block compression omits the SDK SIMD match helper and uses a different safe-encode match loop."
+    }
+  }
 }

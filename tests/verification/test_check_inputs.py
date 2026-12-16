@@ -80,7 +80,7 @@ class InputDescriptions(unittest.TestCase):
     def test_new_proofs_use_component_inputs_and_strict_controls(self):
         tasks = {task['id']: task for task in checks.descriptors()}
         for component, actions in {
-            'rechain-reader': ['all'], 'takt-keep': ['all'], 'platform-scratch': ['all'],
+            'rechain-reader': ['all'], 'takt-keep': ['all'], 'takt-retry': ['all'], 'platform-scratch': ['all'],
             'migration-reuse': ['release', 'release-negative', 'mapper', 'mapper-negative'],
             'store-finalization': ['mixed', 'mixed-negative'],
         }.items():
@@ -93,6 +93,22 @@ class InputDescriptions(unittest.TestCase):
                 self.assertEqual([cmd[-1] for cmd in task['commands']], actions)
                 self.assertIn('verification/tools/' + component.replace('-', '_') + '.py',
                               task['inputs'])
+
+    def test_sdk_scenarios_use_the_native_compiler(self):
+        tasks = {task['id']: task for task in checks.descriptors()}
+        task = tasks['downstream:sdk-contracts']
+        self.assertTrue(task['rust'])
+        self.assertIn('verification/contracts/sdk.json', task['inputs'])
+        self.assertIn('cdk-rsx/crates/cdk-rsx-takt/src/engine.rs', task['inputs'])
+        self.assertIn('check', task['commands'][0])
+
+    def test_downstream_models_share_the_source_inventory(self):
+        tasks = {task['id']: task for task in checks.descriptors()}
+        for name in ('delivery-induction', 'ic-protocol', 'async-delivery'):
+            task = tasks['tla:' + name]
+            self.assertEqual(task['inputs'], tasks['proof-audit:' + name]['inputs'])
+            self.assertIn('--jar', task['commands'][0])
+            self.assertIn('verification/tools/' + name.replace('-', '_') + '.py', task['inputs'])
 
     def test_all_task_descriptions_use_the_existing_task_model(self):
         import importlib.util
