@@ -159,6 +159,63 @@ fn generated_cases(workflow: &Value) -> Result<Vec<Case>> {
     Ok(cases)
 }
 
+// Named predicates are application-owned. The selected model owns all choices
+// about initialization, transitions, constraints and safety constants.
+fn property_name(name: &str) -> bool {
+    identifier(name) && name.bytes().any(|b| b.is_ascii_lowercase())
+}
+
+fn property_config<'a>(
+    source: &str,
+    text: &'a str,
+    witness: &str,
+) -> Result<(&'static str, Vec<&'a str>)> {
+    let code = |s: &str| {
+        s.lines()
+            .map(|line| line.split("\\*").next().unwrap().trim())
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    let lines = code(source);
+    let base = lines
+        .get(1)
+        .context("expected EXTENDS immediately after the module header")?;
+    let (model, expected) = match base.as_str() {
+        "EXTENDS WorkflowData" => ("Safety", r#"SPECIFICATION Spec CONSTANT Mode = "Safety""#),
+        "EXTENDS DeliveryCluster" => (
+            "DeliveryCluster",
+            r#"SPECIFICATION Spec CONSTANTS Capacity = 4 Bug = "None""#,
+        ),
+        "EXTENDS CallTurns" => ("CallTurns", r#"SPECIFICATION Spec CONSTANT Bug = "None""#),
+        "EXTENDS AsyncDelivery" => (
+            "AsyncDelivery",
+            r#"SPECIFICATION Spec CONSTANTS Bug = "None" CleanupCanTrap = TRUE"#,
+        ),
+        _ => anyhow::bail!("extend WorkflowData, DeliveryCluster, CallTurns or AsyncDelivery"),
+    };
+    let words: Vec<_> = text
+        .lines()
+        .flat_map(|line| line.split("\\*").next().unwrap().split_whitespace())
+        .collect();
+    let prefix: Vec<_> = expected.split_whitespace().collect();
+    let rest = words
+        .strip_prefix(prefix.as_slice())
+        .with_context(|| format!("use the SDK safety config: {expected}"))?;
+    let Some((&("INVARIANTS" | "INVARIANT"), claims)) = rest.split_first() else {
+        anyhow::bail!("only named INVARIANTS are allowed after the SDK safety config");
+    };
+    ensure!(
+        !claims.is_empty()
+            && claims.iter().all(|w| property_name(w))
+            && property_name(witness)
+            && !claims.contains(&witness)
+            && claims.iter().collect::<BTreeSet<_>>().len() == claims.len(),
+        "use distinct named invariants and a negated witness, each containing a lowercase letter"
+    );
+    Ok((model, claims.to_vec()))
+}
+
 fn app_cases(
     options: &Options,
     build: &inputs::Build,
@@ -184,22 +241,9 @@ fn app_cases(
     let config = build.source(&path.with_extension("cfg"))?;
     let contents = crate::preflight::verified_bytes(config)?;
     let text = std::str::from_utf8(&contents)?;
-    let words: Vec<_> = text
-        .lines()
-        .flat_map(|line| line.split("\\*").next().unwrap().split_whitespace())
-        .collect();
-    let claims = words
-        .iter()
-        .position(|w| matches!(*w, "INVARIANT" | "INVARIANTS"))
-        .map(|i| &words[i + 1..])
-        .context("end the application config with INVARIANTS and property names")?;
-    ensure!(
-        !claims.is_empty()
-            && claims.iter().all(|w| identifier(w))
-            && !claims.contains(&witness.as_str()),
-        "application needs named invariants and a separate negated witness"
-    );
-    fs::write(dest, crate::preflight::verified_bytes(source)?)?;
+    let bytes = crate::preflight::verified_bytes(source)?;
+    let (base, claims) = property_config(std::str::from_utf8(&bytes)?, text, witness)?;
+    fs::write(dest, bytes)?;
     fs::write(model.join("Application.cfg"), &contents)?;
     fs::write(
         model.join("Coverage.cfg"),
@@ -211,7 +255,36 @@ fn app_cases(
         expected_violation: Some(witness.clone()),
         ..Case::safety("Coverage", module)
     });
-    Ok(json!({"source":source,"config":config,"invariants":claims,"witness":witness}))
+    Ok(json!({"source":source,"config":config,"base":base,"invariants":claims,"witness":witness}))
+}
+
+fn annotate_trace(row: &mut Value, workflow: &Value) -> Result<()> {
+    let Some(steps) = row["trace"].as_array_mut() else {
+        return Ok(());
+    };
+    for step in steps {
+        let id = step["state"]["node"]
+            .as_u64()
+            .context("missing generated node in trace")?;
+        let state = array(workflow, "states")?
+            .iter()
+            .find(|state| state["id"] == id && state["kind"] == "Remote")
+            .context("trace refers to an unknown remote operation")?;
+        let bindings: Vec<_> = array(workflow, "obligations")?
+            .iter()
+            .filter(|o| {
+                o["state"] == state["name"]
+                    && matches!(
+                        o["kind"].as_str(),
+                        Some("participant" | "operation" | "handler")
+                    )
+            })
+            .map(|o| &o["binding"])
+            .collect();
+        step["source"] = json!({"document":workflow["document"],"workflow":workflow["workflow"]["id"],
+           "pointer":state["pointer"], "line":state["line"], "operation":state["operation"], "bindings":bindings});
+    }
+    Ok(())
 }
 
 fn assumptions(workflow: &Value) -> Result<Vec<Value>> {
@@ -274,29 +347,7 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     let model = out.join("model");
     let mut cases = generated_cases(&workflow)?;
     let has_remote = !cases.is_empty();
-    for (folder, modules) in [
-        (
-            "async-delivery",
-            &["ICCall", "ReactorFrame", "TaktRemote", "AsyncDelivery"][..],
-        ),
-        (
-            "ic-protocol",
-            &["ICRules", "CallTurns", "DeliveryCluster"][..],
-        ),
-    ] {
-        for name in modules {
-            let path = sdk.join("proofs").join(folder);
-            fs::copy(
-                path.join(format!("{name}.tla")),
-                model.join(format!("{name}.tla")),
-            )?;
-            let config = format!("{name}.cfg");
-            if path.join(&config).is_file() {
-                fs::copy(path.join(&config), model.join(&config))?;
-                cases.push(Case::safety(name, name));
-            }
-        }
-    }
+    inputs::shared_models(&sdk, &model, &mut cases)?;
     let app = app_cases(&options, &build, &model, &mut cases)?;
     let java = std::process::Command::new("java")
         .arg("-version")
@@ -307,6 +358,17 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     let inputs = json!({"build":identity,"application":app,"generated":files,"sdkProofInputs":assets,
         "tlcSha256":jar.sha256,"java":String::from_utf8_lossy(&java.stderr), "checks":cases});
     if let Some(old) = &previous {
+        let prior = options
+            .check
+            .as_ref()
+            .unwrap()
+            .parent()
+            .context("missing proof directory")?;
+        inputs::verify_export(prior)?;
+        ensure!(
+            inputs::hashes(&prior.join("model"))? == files,
+            "stale proof inputs: model or properties changed"
+        );
         ensure!(
             old["inputs"] == inputs,
             "stale proof inputs (build, workflow, application properties, SDK, target, tool or IC model)"
@@ -324,22 +386,71 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
             Duration::from_secs(options.timeout),
         )
         .unwrap_or_else(|error| json!({"status":"unresolved","reason":format!("{error:#}")}));
+        if case.module == "WorkflowData"
+            || (matches!(case.name.as_str(), "Application" | "Coverage") && app["base"] == "Safety")
+        {
+            annotate_trace(&mut row, &workflow)?;
+        }
         row["name"] = json!(case.name);
         row["kind"] = json!(case.kind);
         row["log"] = json!(format!("{}.log", case.name));
-        println!(
-            "{}  {}  {}",
-            case.name,
-            field(&row, "status")?,
-            row["reason"].as_str().unwrap_or_default()
-        );
+
         results.push(row);
     }
     build.verify()?;
+    inputs::verify_export(&out)?;
     ensure!(
         jar == receipt::record(&jar.path)? && files == inputs::hashes(&model)?,
         "inputs changed while checking"
     );
+    // A passing extension must traverse exactly the same state graph as its
+    // SDK base. A false property may legitimately terminate exploration early.
+    if let Some(base) = app["base"].as_str() {
+        let reference = results
+            .iter()
+            .find(|r| r["name"] == base)
+            .context("missing application base")?
+            .clone();
+        for row in results
+            .iter_mut()
+            .filter(|r| r["name"] == "Application" && r["status"] == "bounded")
+        {
+            if reference["status"] != "bounded"
+                || ["distinct", "generated"]
+                    .iter()
+                    .any(|key| row[key] != reference[key])
+            {
+                row["status"] = json!("unresolved");
+                row["reason"] = json!("property module changed the checked state graph");
+            }
+        }
+    }
+    for row in &results {
+        let detail = row["reason"]
+            .as_str()
+            .or_else(|| row["violation"].as_str())
+            .unwrap_or_default();
+        println!(
+            "{}  {}  {}  {}",
+            field(row, "name")?,
+            field(row, "kind")?,
+            field(row, "status")?,
+            detail
+        );
+        if options.explain
+            && let Some(trace) = row["trace"].as_array()
+        {
+            for step in trace {
+                println!(
+                    "  {}  {}  {}  {}",
+                    step["step"],
+                    step["action"].as_str().unwrap_or(""),
+                    step["source"]["pointer"].as_str().unwrap_or(""),
+                    step["state"]["phase"].as_str().unwrap_or("")
+                );
+            }
+        }
+    }
     let open = assumptions(&workflow)?;
     let unsupported = array(&workflow, "unsupported")?;
     let checked =
@@ -355,7 +466,13 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
         .iter()
         .filter(|s| s["kind"] == "Remote")
         .collect();
-    let report = json!({"schema":"cdk-rsx-app-proof-v1","inputs":inputs,"workflow":workflow["workflow"],
+    let contracts = compat::load_document(&sdk.join("contracts/sdk.json"))?;
+    let sdk_requirements:Vec<_>=contracts["contracts"].as_object().context("missing SDK contract families")?
+        .iter().map(|(family,spec)|json!({"family":family,"version":spec["version"],
+        "target":contracts["target"],"status":"unresolved","imported":false,"requires":spec["preconditions"],
+        "owner":"SDK producer and application caller","claims":["implementation"],
+        "justification":"Native scenario evidence requires fresh producer and caller checks and cannot establish a Wasm guarantee."})).collect();
+    let report = json!({"schema":"cdk-rsx-app-proof-v1","sdkContracts":sdk_requirements,"inputs":inputs,"workflow":workflow["workflow"],
         "locations":locations,"checks":results,"assumptions":open,"unsupported":unsupported,
         "status":status,"implementation":"unresolved","unconditional":false});
     let path = out.join("report.json");
@@ -371,10 +488,10 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
             let o = &item["obligation"];
             println!(
                 "{}  {}  {}  {}  {}",
-                item["owner"],
+                field(item, "owner")?,
                 o["pointer"].as_str().unwrap_or(""),
                 o["binding"].as_str().unwrap_or(""),
-                item["justification"],
+                field(item, "justification")?,
                 item["claims"]
             );
         }
@@ -399,6 +516,17 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn standalone_specs_and_constraints_cannot_narrow_the_property_search() {
+        let src = "---- MODULE App ----\nEXTENDS WorkflowData\nOk == TRUE";
+        let cfg = r#"SPECIFICATION Spec CONSTANT Mode = "Safety" INVARIANTS Ok"#;
+        assert!(property_config(src, cfg, "NeverSent").is_ok());
+        assert!(property_config(src, &cfg.replace("Spec", "Other"), "NeverSent").is_err());
+        assert!(property_config(src, &format!("{cfg} CONSTRAINT Limit"), "NeverSent").is_err());
+        assert!(property_config(src, cfg, "Ok").is_err());
+        assert!(property_config("---- MODULE App ----", cfg, "NeverSent").is_err());
+    }
+
     #[test]
     fn only_selected_package_registrations_count() {
         let event = json!({"package_id":"app","reason":"build-script-executed",

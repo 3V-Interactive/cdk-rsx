@@ -66,9 +66,60 @@ pub(super) fn check(
     }
 }
 
+// Read only the scalar fields of the generated projection. Preserve the
+// complete, potentially nested original state in the named TLC log.
+fn observe(block: &str, step: &mut Value) {
+    for line in block.lines() {
+        if let Some((key, value)) = line.strip_prefix("/\\ ").and_then(|s| s.split_once(" = "))
+            && matches!(
+                key,
+                "node"
+                    | "phase"
+                    | "safety"
+                    | "effects"
+                    | "issuedAt"
+                    | "now"
+                    | "offer"
+                    | "pending"
+                    | "hasExpiry"
+                    | "retryAvailable"
+            )
+        {
+            step["state"][key] = match value {
+                "TRUE" => json!(true),
+                "FALSE" => json!(false),
+                _ => serde_json::from_str(value).unwrap_or_else(|_| json!(value)),
+            };
+        }
+    }
+}
+
 // A parser error, an unrelated counterexample and an unreachable witness
 // must all fail the check, even when the expected outcome is a violation.
 fn classify(case: &Case, code: Option<i32>, output: &str) -> Result<Value> {
+    let errors: Vec<_> = output
+        .lines()
+        .filter_map(|line| line.strip_prefix("Error: "))
+        .collect();
+    // TLC terminates during initialization before printing its usual state
+    // census. This is a genuine refutation, but never a reachability witness.
+    if let [error] = errors.as_slice()
+        && let Some(name) = error
+            .strip_prefix("Invariant ")
+            .and_then(|s| s.strip_suffix(" is violated by the initial state:"))
+        && identifier(name)
+        && code == Some(12)
+        && output.contains("Finished in ")
+        && output.lines().any(|line| line.starts_with("/\\ "))
+    {
+        ensure!(
+            case.expected_violation.is_none(),
+            "required non-initial witness"
+        );
+        let mut initial = json!({"step":1,"action":"Init"});
+        observe(output, &mut initial);
+        return Ok(json!({"status":"refuted","violation":name,"trace":[initial]}));
+    }
     let mut counts = output.lines().filter_map(|line| {
         let (generated, tail) = line.split_once(" states generated, ")?;
         let (distinct, queue) = tail.split_once(" distinct states found, ")?;
@@ -86,22 +137,20 @@ fn classify(case: &Case, code: Option<i32>, output: &str) -> Result<Value> {
         counts.next().is_none() && generated >= distinct && distinct > 0,
         "invalid state counts"
     );
-    let errors: Vec<_> = output
-        .lines()
-        .filter_map(|line| line.strip_prefix("Error: "))
-        .collect();
     let violation = errors
         .first()
         .and_then(|line| line.strip_prefix("Invariant "))
         .and_then(|s| s.strip_suffix(" is violated."))
         .filter(|s| identifier(s));
-    let trace: Vec<_> = output
-        .lines()
-        .filter_map(|line| {
-            let (n, action) = line.strip_prefix("State ")?.split_once(": <")?;
-            Some(json!({"step":n.parse::<u64>().ok()?, "action":action.split([' ','>']).next()?}))
-        })
-        .collect();
+    let mut trace = Vec::new();
+    for block in output.split("\nState ").skip(1) {
+        let (n, action) = block.split_once(": <").context("invalid TLC trace")?;
+        let n = n.parse::<usize>()?;
+        ensure!(n == trace.len() + 1, "incomplete TLC trace");
+        let mut step = json!({"step":n,"action":action.split([' ','>']).next()});
+        observe(block, &mut step);
+        trace.push(step);
+    }
     let status = match (code, case.expected_violation.as_deref()) {
         (Some(0), None)
             if errors.is_empty()
@@ -140,6 +189,17 @@ fn classify(case: &Case, code: Option<i32>, output: &str) -> Result<Value> {
 mod tests {
     use super::*;
     const COUNTS: &str = "5 states generated, 3 distinct states found, 0 states left on queue.";
+    #[test]
+    fn false_initial_property_refutes_but_cannot_witness() {
+        let text = "Error: Invariant Wrong is violated by the initial state:\n/\\ node = 2\nFinished in 01s";
+        let mut case = Case::safety("Application", "Chat");
+        let result = classify(&case, Some(12), text).unwrap();
+        assert_eq!(result["status"], "refuted");
+        assert_eq!(result["trace"][0]["state"]["node"], 2);
+        case.expected_violation = Some("Wrong".into());
+        assert!(classify(&case, Some(12), text).is_err());
+    }
+
     #[test]
     fn checks_require_exhaustion_or_the_exact_witness() {
         let pass = format!("Model checking completed. No error has been found.\n{COUNTS}");

@@ -259,6 +259,31 @@ The example reports are under `examples` in `result.json`. Exact crate
 checksums are in `release-inputs.json`.
 [Packaged SDK workflow](../.github/workflows/tools-quickstart.yml)
 
+## Qualify the packaged proof inputs
+
+For each release, run the proof rehearsal from the committed candidate with
+Node.js 24, Python 3.11 or newer, Java 21 and the
+[verified TLC JAR](../verification/docs/workstreams/async-delivery.md#run-the-checks).
+The release tool embeds the [listed inputs](../verification/contracts/inputs.txt)
+in the staged CLI archive. It installs that CLI and builds a separate Chat app
+against the staged registry. The rehearsal publishes no crates and deploys
+no canister.
+
+```sh
+bash cdk-rsx/tools/wasm-retain/setup.sh
+export RUSTUP_AUTO_INSTALL=0
+source tools/env.sh
+stage=$(mktemp -d /tmp/rsx-proofs.XXXXXXXX)
+python3 tests/tools/rehearse-packaged-sdk.py \
+  --downstream-proofs cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar \
+  --output "$stage/run"
+```
+
+Match the archive hashes in `release-inputs.json` to the release candidate.
+A passing `result.json` covers the packaged checks and rejection of stale
+inputs. Chat's bounded result in `proof/report.json` remains conditional.
+The `contracts/summary.json` report identifies matching installed SDK sources.
+
 ## Publish the Cargo release
 
 Before tagging or uploading, obtain a passing

@@ -850,14 +850,25 @@ def rehearse_proofs(output, version, jar, cargo, env):
             or checks["BlindRetry"]["violation"] != "NoBlindRetry"
             or checks["ShortReceipt"]["violation"] != "SingleEffect"
             or checks["Coverage"]["violation"] != "NeverRefusedDelivery"
-            or checks["Application"]["status"] != "bounded"
+            or any(checks[name]["status"] != "bounded" for name in
+                   ("Application", "Safety", "CallTurns", "DeliveryCluster", "AsyncDelivery"))
+            or any(row["imported"] for row in result["sdkContracts"])
+            or any(step["source"]["pointer"] != "/States/DeliverRemote"
+                   for step in checks["BlindRetry"]["trace"])
             or not any(b["pointer"] == "/States/DeliverRemote/Operation"
                        and b["binding"].endswith("::SendView::remote") for b in bindings)
             or not any(b["kind"] == "receipt-retention" for b in bindings)):
         raise ValueError("the packaged app did not establish the expected scoped results")
     sdk = first / "verification"
     run(sys.executable, "-B", sdk / "tools/sdk_contracts.py", "installed",
-        "--manifest-path", app / "Cargo.toml", "--output", output / "contracts", cwd=app, env=env)
+        "--manifest-path", app / "Cargo.toml", "--output", output / "contracts",
+        "--contract", "takt", "--contract", "reactor", "--contract", "store", cwd=app, env=env)
+    installed = json.loads((output / "contracts/summary.json").read_bytes())
+    if (installed["importable"] or "ic-certification" not in installed["dependencyDifferences"]
+            or not all(installed["contracts"][name]["status"] == "matched-source-only"
+                       for name in ("takt", "reactor", "store"))):
+        raise ValueError("the packaged app failed to match the required orchestration sources")
+    run(*command, "--check", report, "--bounded", "--out-dir", output / "rechecked", cwd=app, env=env)
 
     # A conditional report must remain a failure in normal qualification mode.
     strict = subprocess.run([*command, "--check", report, "--out-dir", output / "strict"], cwd=app, env=env)
@@ -884,13 +895,25 @@ def rehearse_proofs(output, version, jar, cargo, env):
                        ("sdk", output / f"vendor/cdk-rsx-takt-{version}/src/lib.rs"),
                        ("binding", app / "src/workflows/send/rules.rs")):
         reject(name, path, path.read_bytes() + b"\n", "build source changed")
-    for name in ("target", "ic-model"):
-        stale = json.loads(report.read_bytes())
-        if name == "target":
-            stale["inputs"]["build"]["target"] = "wasm32-unknown-unknown"
-        else:
-            stale["inputs"]["sdkProofInputs"]["proofs/ic-protocol/ICRules.tla"] = "0" * 64
-        reject(name, report, json.dumps(stale).encode(), "stale proof inputs")
+    rules = sdk / "proofs/ic-protocol/ICRules.tla"
+    reject("ic-model", rules, rules.read_bytes().replace(b"returns /\\ fits", b"returns"), "stale proof inputs")
+    wrong = json.loads(report.read_bytes())
+    wrong["checks"][0]["distinct"] += 1
+    reject("modified-result", report, json.dumps(wrong).encode(), "claims or results differ")
+
+    # Rebuild a second real artifact. A different target must invalidate the
+    # first report even though its graph, property and source versions agree.
+    alternate = output / "alternate"
+    run(cli, "build", "--name", "chat32", "--wasm-target", "wasm32-unknown-unknown",
+        "--locked", "--offline", "--out-dir", alternate, "--compatibility-package-archives",
+        output / "package-target/package", cwd=app, env=env)
+    other = list(command)
+    other[other.index("--build-manifest") + 1] = alternate / "chat32.manifest.json"
+    changed = subprocess.run([*other, "--check", report, "--bounded", "--out-dir", output / "target-check"],
+                             cwd=app, env=env, text=True, capture_output=True)
+    if changed.returncode == 0 or "stale proof inputs" not in changed.stderr:
+        raise ValueError(f"target change did not invalidate the proof: {changed.stderr[-1000:]}")
+    controls.append("target")
     write_json(output / "result.json", {"status": "PASS", "scope": "packaged downstream rehearsal",
                "manifest": digest(artifacts / "chat.manifest.json"), "report": digest(report),
                "rejected": controls, "implementation": result["implementation"]})

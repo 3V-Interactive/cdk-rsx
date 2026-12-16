@@ -232,3 +232,77 @@ fn validate_correspondence(registration: &Value, workflow: &Value, relative: &Pa
     }
     Ok(())
 }
+
+pub(super) fn verify_export(out: &Path) -> Result<()> {
+    for &(relative, bytes) in PROOF_INPUTS {
+        ensure!(
+            fs::read(out.join("verification").join(relative))? == bytes,
+            "stale proof inputs: {relative} differs from the CLI"
+        );
+    }
+    Ok(())
+}
+
+pub(super) fn shared_models(sdk: &Path, model: &Path, cases: &mut Vec<super::Case>) -> Result<()> {
+    for (folder, inventory, modules, checks) in [
+        (
+            "async-delivery",
+            "async_delivery",
+            &["ICCall", "ReactorFrame", "TaktRemote", "AsyncDelivery"][..],
+            &["AsyncDelivery"][..],
+        ),
+        (
+            "ic-protocol",
+            "ic_protocol",
+            &["ICRules", "CallTurns", "DeliveryCluster"][..],
+            &["CallTurns", "DeliveryCluster"][..],
+        ),
+    ] {
+        let pins: toml::Table = toml::from_str(&fs::read_to_string(
+            sdk.join(format!("tools/{inventory}.toml")),
+        )?)?;
+        let project = |name: String| -> Result<()> {
+            let path = sdk.join("proofs").join(folder).join(&name);
+            let bytes = fs::read(&path).with_context(|| format!("required model file {name}"))?;
+            let digest = receipt::hash_bytes(&bytes);
+            ensure!(
+                pins["files"].get(&name).and_then(toml::Value::as_str) == Some(&digest),
+                "unreviewed model input {name}"
+            );
+            fs::write(model.join(name), bytes)?;
+            Ok(())
+        };
+        for module in modules {
+            project(format!("{module}.tla"))?;
+        }
+        for module in checks {
+            project(format!("{module}.cfg"))?;
+            cases.push(super::Case::safety(module, module));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn sdk_configs_cannot_be_dropped_or_edited() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        export(root).unwrap();
+        let sdk = root.join("verification");
+        let mut cases = Vec::new();
+        shared_models(&sdk, root, &mut cases).unwrap();
+        assert_eq!(
+            cases.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(),
+            ["AsyncDelivery", "CallTurns", "DeliveryCluster"]
+        );
+        let file = sdk.join("proofs/ic-protocol/CallTurns.cfg");
+        fs::write(&file, b"SPECIFICATION Spec").unwrap();
+        assert!(verify_export(root).is_err());
+        assert!(shared_models(&sdk, root, &mut cases).is_err());
+        fs::remove_file(file).unwrap();
+        assert!(shared_models(&sdk, root, &mut cases).is_err());
+    }
+}
