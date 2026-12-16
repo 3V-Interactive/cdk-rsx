@@ -1,10 +1,9 @@
-//! Native application exercising the production selector, dispatch, plan and
-//! write path. Both engines consume the same action in separate Store frames.
+//! A private ledger on each engine. Both owners use the same decision and
+//! apply functions with their actual map and set, in separate Store frames.
 use super::{ACTORS, Arena, N, Projection, VALUES, VecMemory, cell, hylix, key, nyxus};
 use cdk_rsx_rechain::{
     Chain, ChainConfig, DispatchError, Limits, ReadContext, Runtime, TransactionRange, block,
-    memory,
-    reducer::{Keys, pure},
+    memory, reducer::pure,
 };
 use cdk_rsx_store::{Store, binding, hylix as stable};
 use std::io::Write;
@@ -41,34 +40,92 @@ impl Chain for Transfers {
     const ID: u8 = 0;
 }
 
-type Selected = (Keys<u64, 2>, Keys<u64, 2>);
-type Accounts = ([Option<u64>; 2], [bool; 2]);
-
-fn select(&(from, to, _): &Transfer) -> Result<Selected, &'static str> {
-    let pair = Keys::new([from, to]).ok_or("SameAccount")?;
-    Ok((pair, pair))
-}
-
 fn funded(slot: Option<u64>) -> bool {
     slot.unwrap_or_default() > 0
 }
 
-fn decide((rows, members): Accounts, tx: &Transfer) -> Result<Accounts, &'static str> {
-    assert_eq!(members, rows.map(funded), "inconsistent funded index");
-    let amount = tx.2;
-    if amount == 0 {
-        return Err("Zero");
-    }
-    let from = rows[0]
-        .unwrap_or_default()
-        .checked_sub(amount)
-        .ok_or("Insufficient")?;
-    let to = rows[1]
-        .unwrap_or_default()
-        .checked_add(amount)
-        .ok_or("Overflow")?;
-    Ok(([(from > 0).then_some(from), Some(to)], [from > 0, true]))
+// A move-only application plan. No collection or Store binding escapes decide.
+struct Plan {
+    from: u64,
+    to: u64,
+    remaining: u64,
+    credited: u64,
+    newly_funded: bool,
 }
+
+macro_rules! ledger {
+    ($name:ident, $engine:ident) => {
+        mod $name {
+            use super::*;
+
+            type Data = ($engine::Map<u64, u64>, $engine::Set<u64>);
+
+            pub(super) fn decide(
+                (rows, members): &Data,
+                &(from, to, amount): &Transfer,
+            ) -> Result<Plan, &'static str> {
+                if from == to {
+                    return Err("SameAccount");
+                }
+                if amount == 0 {
+                    return Err("Zero");
+                }
+                let balance = |id| {
+                    let slot = rows.get(&id).as_deref().copied();
+                    assert_eq!(
+                        members.contains(&id),
+                        funded(slot),
+                        "inconsistent funded index"
+                    );
+                    slot.unwrap_or_default()
+                };
+                let remaining = balance(from).checked_sub(amount).ok_or("Insufficient")?;
+                let prior = balance(to);
+                let credited = prior.checked_add(amount).ok_or("Overflow")?;
+                Ok(Plan {
+                    from,
+                    to,
+                    remaining,
+                    credited,
+                    newly_funded: prior == 0,
+                })
+            }
+
+            fn write_rows((rows, _): &mut Data, plan: &Plan) {
+                if plan.remaining == 0 {
+                    rows.remove(&plan.from);
+                } else {
+                    *rows.get_mut(&plan.from).expect("admitted debit") = plan.remaining;
+                }
+                rows.insert(plan.to, plan.credited);
+            }
+
+            pub(super) fn apply(data: &mut Data, plan: Plan) {
+                write_rows(data, &plan);
+                if plan.remaining == 0 {
+                    data.1.remove(&plan.from);
+                }
+                if plan.newly_funded {
+                    data.1.insert(plan.to);
+                }
+            }
+
+            // Controls alter one side of the actual decision/apply boundary.
+            pub(super) fn reversed(
+                data: &Data,
+                &(from, to, amount): &Transfer,
+            ) -> Result<Plan, &'static str> {
+                decide(data, &(to, from, amount))
+            }
+            pub(super) fn stale(data: &mut Data, plan: Plan) {
+                write_rows(data, &plan);
+            }
+        }
+    };
+}
+
+ledger!(heap_book, nyxus);
+ledger!(stable_book, hylix);
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Fault {
@@ -78,17 +135,14 @@ enum Fault {
     RefusalWrite,
 }
 
-fn reversed(&(from, to, amount): &Transfer) -> Result<Selected, &'static str> {
-    select(&(to, from, amount))
-}
-
-fn stale(before: Accounts, tx: &Transfer) -> Result<Accounts, &'static str> {
-    Ok((decide(before, tx)?.0, before.1))
+enum Route {
+    Store,
+    Rechain,
 }
 
 type Observation = (&'static str, Projection);
 
-fn dispatch(before: Projection, action: Transfer, fault: Fault) -> [Observation; 2] {
+fn execute(before: Projection, action: Transfer, fault: Fault, route: Route) -> [Observation; 2] {
     let configs = [ChainConfig::of::<Transfers>(
         "tx",
         "transfers",
@@ -171,7 +225,7 @@ fn dispatch(before: Projection, action: Transfer, fault: Fault) -> [Observation;
     };
     let mut height = 0;
     macro_rules! send {
-        ($owner:expr, $tx:expr) => {{
+        ($owner:expr, $book:ident, $tx:expr) => {{
             actor
                 .with(|scope, _| {
                     let view = $owner.view(scope);
@@ -180,19 +234,26 @@ fn dispatch(before: Projection, action: Transfer, fault: Fault) -> [Observation;
                         // checker that observes only the two selected accounts.
                         view.write()?.0.insert(key(ACTORS[2]), 1);
                     }
-                    let reducer = pure::<Transfers, _, _, _>(
-                        view,
+                    let decide: fn(&_, &Transfer) -> Result<Plan, &'static str> =
                         if fault == Fault::Reversed {
-                            reversed
+                            $book::reversed
                         } else {
-                            select
-                        },
-                        if fault == Fault::StaleIndex {
-                            stale
-                        } else {
-                            decide
-                        },
-                    );
+                            $book::decide
+                        };
+                    let apply: fn(&mut _, Plan) = if fault == Fault::StaleIndex {
+                        $book::stale
+                    } else {
+                        $book::apply
+                    };
+                    if let Route::Store = route {
+                        // The same domain logic runs on an independent unlogged
+                        // installation. Its colocated history must stay empty.
+                        return Ok(match view.transition(&$tx, decide, apply)? {
+                            Ok(()) => "Sent",
+                            Err(reason) => reason,
+                        });
+                    }
+                    let reducer = pure::<Transfers, _, _, _>(view, decide, apply);
                     let result = service
                         .view(scope)
                         .dispatch::<Transfers, _>(&$tx, &reducer, 0, |_, _| Ok(()))
@@ -211,24 +272,24 @@ fn dispatch(before: Projection, action: Transfer, fault: Fault) -> [Observation;
         }};
     }
     assert_eq!(read(height), (before, before));
-    let heap_status = send!(heap, action);
+    let heap_status = send!(heap, heap_book, action);
     let (heap_after, untouched) = read(height);
     assert_eq!(untouched, before);
-    let stable_status = send!(disk, action);
+    let stable_status = send!(disk, stable_book, action);
     let (unchanged, stable_after) = read(height);
     assert_eq!(unchanged, heap_after);
     assert_eq!(heap_status, stable_status);
     if fault == Fault::None && heap_status == "Sent" {
-        // A second real dispatch reads the modified trees in a new frame.
+        // A second transition reads the modified trees in a new frame.
         // The inverse restores balances, but canonicalizes a stored zero.
         let mut restored = before;
         let dst = ACTORS.into_iter().find(|&i| key(i) == action.1).unwrap();
         if restored.rows[dst] == Some(0) {
             restored.rows[dst] = None;
         }
-        assert_eq!(send!(heap, back), "Sent");
+        assert_eq!(send!(heap, heap_book, back), "Sent");
         assert_eq!(read(height), (restored, stable_after));
-        assert_eq!(send!(disk, back), "Sent");
+        assert_eq!(send!(disk, stable_book, back), "Sent");
         assert_eq!(read(height), (restored, restored));
     }
     [(heap_status, heap_after), (stable_status, stable_after)]
@@ -254,7 +315,13 @@ fn transfer() {
     });
     let mut run = |before: Projection, busy: bool, action: Transfer, fault: Fault| {
         let (src, dst, amount) = action;
-        for (file, (status, after)) in files.iter_mut().zip(dispatch(before, action, fault)) {
+        let recorded = execute(before, action, fault, Route::Rechain);
+        let plain = execute(before, action, fault, Route::Store);
+        assert_eq!(
+            recorded, plain,
+            "different outcomes for {action:?} {fault:?}"
+        );
+        for (file, (status, after)) in files.iter_mut().zip(recorded) {
             for i in 0..N {
                 if !ACTORS.contains(&i) {
                     assert_eq!(

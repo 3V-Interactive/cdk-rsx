@@ -3,10 +3,7 @@ pub mod memory;
 
 use crate::history::{ClosureNotice, RoadClosures};
 use cdk_rsx_reactor::Result;
-use cdk_rsx_rechain::{
-    DispatchResult,
-    reducer::{Value, pure},
-};
+use cdk_rsx_rechain::{DispatchResult, reducer::pure};
 use cdk_rsx_store::{Access, Detached, Scope};
 use memory::current as Mem;
 
@@ -34,7 +31,7 @@ fn initial() -> Mem::Data {
 }
 
 // All business decisions depend only on this private value and the action.
-fn reduce(state: Mem::Data, action: &ClosureNotice) -> std::result::Result<Mem::Data, Refusal> {
+fn decide(state: &Mem::Data, action: &ClosureNotice) -> std::result::Result<u64, Refusal> {
     if action.number == 0
         || action.road.trim().is_empty()
         || action.road.len() > 96
@@ -46,9 +43,11 @@ fn reduce(state: Mem::Data, action: &ClosureNotice) -> std::result::Result<Mem::
     if action.number <= state.last_number {
         return Err(Refusal::NumberAlreadyUsed);
     }
-    Ok(Mem::Data {
-        last_number: action.number,
-    })
+    Ok(action.number)
+}
+
+fn apply(state: &mut Mem::Data, number: u64) {
+    state.last_number = number;
 }
 
 impl View<'_, Scope<'_>> {
@@ -57,7 +56,7 @@ impl View<'_, Scope<'_>> {
         history: cdk_rsx_rechain::View<'_, Scope<'_>>,
         notice: &ClosureNotice,
     ) -> Result<DispatchResult<Refusal>> {
-        let reducer = pure::<RoadClosures, _, _, _>(self.memory, |_| Ok(Value), reduce);
+        let reducer = pure::<RoadClosures, _, _, _>(self.memory, decide, apply);
         history.dispatch::<RoadClosures, _>(notice, &reducer, 0, |_, _| Ok(()))
     }
 }

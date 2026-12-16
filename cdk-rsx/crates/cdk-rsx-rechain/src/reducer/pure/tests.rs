@@ -8,14 +8,14 @@ use cdk_rsx_store::{Actor, Store, binding::Memory};
 use std::rc::Rc;
 
 #[cdk_rsx_store::memory(
-    owner = crate::reducer::replacement::tests,
+    owner = crate::reducer::pure::tests,
     data = (Map<u8, u64>, u64),
     key = TABLE_KEY
 )]
 struct Table;
 
 cdk_rsx_store::module_memory! {
-    owner = crate::reducer::replacement::tests,
+    owner = crate::reducer::pure::tests,
     data = u64,
     dependencies = [];
     struct Owner;
@@ -77,7 +77,7 @@ fn fixture(max_local_records: u64) -> (Actor<Owner>, Rc<Runtime>) {
     (actor, runtime)
 }
 
-fn add(value: u64, tx: &Transfer) -> Decision<u64, &'static str> {
+fn add(value: &u64, tx: &Transfer) -> Decision<u64, &'static str> {
     if tx.0 == tx.1 {
         return Err("same account");
     }
@@ -85,14 +85,15 @@ fn add(value: u64, tx: &Transfer) -> Decision<u64, &'static str> {
 }
 
 #[test]
-fn replacement_dispatch_preserves_rejections_and_records_exact_action() {
+fn transition_dispatch_preserves_rejections_and_records_exact_action() {
     let (actor, service) = fixture(1);
     let send = |tx: &Transfer, delivery: bool| {
         let mut observed = None;
         let result = actor
             .with(|scope, root| {
                 let owner = Memory::bind(root, &KEY);
-                let reducer = pure::<Transfers, _, _, _>(owner.view(scope), |_| Ok(Value), add);
+                let reducer =
+                    pure::<Transfers, _, _, _>(owner.view(scope), add, |v, next| *v = next);
                 Ok(service
                     .view(scope)
                     .dispatch::<Transfers, _>(tx, &reducer, 0, |_, id| {
@@ -139,7 +140,7 @@ fn replacement_dispatch_preserves_rejections_and_records_exact_action() {
     actor
         .read(|scope, root| {
             let owner = Memory::bind(root, &KEY);
-            let query = pure::<Transfers, _, _, _>(owner.view(scope), |_| Ok(Value), add);
+            let query = pure::<Transfers, _, _, _>(owner.view(scope), add, |v, next| *v = next);
             assert!(query.prepare(&action).unwrap().is_ok());
             let blocks = service
                 .view(scope)
@@ -173,16 +174,16 @@ fn replacement_dispatch_preserves_rejections_and_records_exact_action() {
 }
 
 #[test]
-fn replacement_blocks_interference_and_rejects_wrong_chain() {
+fn transition_blocks_interference_and_rejects_wrong_chain() {
     let (actor, _) = fixture(1);
     actor
         .with(|scope, root| {
             let owner = Memory::bind(root, &KEY);
-            let reducer = pure::<Transfers, _, _, _>(owner.view(scope), |_| Ok(Value), add);
+            let reducer = pure::<Transfers, _, _, _>(owner.view(scope), add, |v, next| *v = next);
             let prepare = || reducer.prepare(&Transfer(2, 3, 7)).unwrap().unwrap();
             assert!(matches!(
                 reducer.commit(prepare(), 0, &CommitToken { chain: 1 }),
-                Err(Error::Corrupt("wrong chain for Rechain replacement"))
+                Err(Error::Corrupt("wrong chain for Rechain transition"))
             ));
             assert_eq!(*root.read(scope, &KEY)?, 5);
             let prepared = prepare();
@@ -213,22 +214,46 @@ fn pair_dispatch_checks_keys_rows_summary_and_neighbors() {
         })
         .unwrap();
     let tx = Transfer(9, 2, 9);
-    let select = |tx: &Transfer| {
-        Keys::new([tx.0, tx.1])
-            .map(|keys| (keys, Value))
-            .ok_or("same account")
+    // A compact plan need not be Copy. Only the owner knows its layout.
+    struct Move {
+        debit: (u8, u64),
+        credit: (u8, u64),
+        count: u64,
+    }
+    let decide = |(rows, count): &(Map<u8, u64>, u64), tx: &Transfer| {
+        if tx.0 == tx.1 {
+            return Err("same account");
+        }
+        let debit = rows
+            .get(&tx.0)
+            .copied()
+            .unwrap_or_default()
+            .checked_sub(tx.2)
+            .ok_or("insufficient")?;
+        let credit = rows
+            .get(&tx.1)
+            .copied()
+            .unwrap_or_default()
+            .checked_add(tx.2)
+            .ok_or("overflow")?;
+        Ok(Move {
+            debit: (tx.0, debit),
+            credit: (tx.1, credit),
+            count: count.checked_add(1).ok_or("overflow")?,
+        })
     };
-    assert_eq!(select(&tx).unwrap().0.into_keys(), [9, 2]);
     actor
         .with(|scope, _| {
             let memory = table.view(scope);
-            let reducer = pure::<Transfers, _, _, _>(memory, select, |([from, to], count), tx| {
-                let debit = from
-                    .unwrap_or_default()
-                    .checked_sub(tx.2)
-                    .ok_or("insufficient")?;
-                let credit = to.unwrap_or_default().checked_add(tx.2).ok_or("overflow")?;
-                Ok(([(debit > 0).then_some(debit), Some(credit)], count + 1))
+            let reducer = pure::<Transfers, _, _, _>(memory, decide, |(rows, count), plan| {
+                let (from, balance) = plan.debit;
+                if balance == 0 {
+                    rows.remove(&from);
+                } else {
+                    rows.insert(from, balance);
+                }
+                rows.insert(plan.credit.0, plan.credit.1);
+                *count = plan.count;
             });
             let dispatch = |tx: &Transfer| {
                 service
@@ -272,8 +297,8 @@ fn pair_dispatch_checks_keys_rows_summary_and_neighbors() {
             let memory = table.view(scope);
             let reducer = pure::<Transfers, _, _, _>(
                 memory,
-                |tx| Keys::new([tx.0, tx.1]).map(|keys| (keys, Value)).ok_or(()),
-                |_, _| Ok(([None, None], 0)),
+                |_, _| Ok::<_, ()>(0),
+                |(_, count), next| *count = next,
             );
             let prepare = || reducer.prepare(&tx).unwrap().unwrap();
             let prepared = prepare();
@@ -299,23 +324,8 @@ fn pair_dispatch_checks_keys_rows_summary_and_neighbors() {
         .unwrap();
 }
 
-// An app-defined selection can use a domain-specific representation. Here
-// one row is visible, the summary and all other keys are outside the write set.
-struct Balance(u8);
-
-impl Projection<(Map<u8, u64>, u64)> for Balance {
-    type State = Option<u64>;
-    fn snapshot(&self, data: &(Map<u8, u64>, u64)) -> Self::State {
-        data.0.get(&self.0).copied()
-    }
-    fn apply(&self, data: &mut (Map<u8, u64>, u64), _: Self::State, after: Self::State) {
-        data.0
-            .insert(self.0, after.expect("balance must be present"));
-    }
-}
-
 #[test]
-fn pure_dispatch_combines_custom_and_builtin_owners() {
+fn dispatch_combines_scalar_and_table_owners() {
     let (actor, service) = fixture(2);
     actor
         .with(|scope, root| {
@@ -329,13 +339,15 @@ fn pure_dispatch_combines_custom_and_builtin_owners() {
             );
             let memory = table.view(scope);
             let reducers = (
-                pure::<Transfers, _, _, _>(owner.view(scope), |_| Ok(Value), add),
+                pure::<Transfers, _, _, _>(owner.view(scope), add, |v, next| *v = next),
                 pure::<Transfers, _, _, _>(
                     memory,
-                    |tx| Ok(Balance(tx.0)),
-                    |before, tx| {
-                        let current = before.ok_or("absent")?;
-                        Ok(Some(current.checked_sub(tx.2).ok_or("insufficient")?))
+                    |(rows, _), tx| {
+                        let current = rows.get(&tx.0).ok_or("absent")?;
+                        Ok((tx.0, current.checked_sub(tx.2).ok_or("insufficient")?))
+                    },
+                    |(rows, _), (key, balance)| {
+                        *rows.get_mut(&key).expect("prepared row") = balance;
                     },
                 ),
             );
@@ -367,22 +379,42 @@ fn pure_dispatch_combines_custom_and_builtin_owners() {
 }
 
 #[test]
-fn sparse_projection_keeps_absence_distinct_from_zero_and_skips_unrelated_fields() {
-    use cdk_rsx_collections::nyxus::Set;
-    assert!(Keys::new([2, 9, 2]).is_none());
-    let keys = Keys::new([9, 2, 4]).unwrap();
-    let projection = (keys, keys, Skip);
-    let mut data: (Map<i32, u64>, Set<i32>, Vec<u8>) = (
-        [(9, 0), (4, 1), (8, 99)].into_iter().collect(),
-        [4, 8].into_iter().collect(),
-        vec![7],
-    );
-    let before = projection.snapshot(&data);
-    assert_eq!(before, ([Some(0), None, Some(1)], [false, false, true], ()));
-    let after = ([Some(0), Some(1), None], [false, true, false], ());
-    projection.apply(&mut data, before, after);
-    assert_eq!(projection.snapshot(&data), after);
-    assert_eq!(data.0, [(9, 0), (2, 1), (8, 99)].into_iter().collect());
-    assert_eq!(data.1, [2, 8].into_iter().collect());
-    assert_eq!(data.2, [7]);
+fn transition_uses_original_function_and_native_range_without_copying_table() {
+    let (actor, service) = fixture(2);
+    actor
+        .with(|scope, root| {
+            let table = Memory::bind(
+                root.children(scope, &KEY)?
+                    .accounts
+                    .reference(scope)?
+                    .unwrap(),
+                &TABLE_KEY,
+            );
+            let view = table.view(scope);
+            // Select the highest eligible key by native reverse range and update
+            // just that entry. Store and Rechain use the same domain functions.
+            let decide = |(rows, _): &(Map<u8, u64>, u64), tx: &Transfer| {
+                let (&key, &value) = rows.range(..=tx.0).next_back().ok_or("no eligible key")?;
+                Ok((key, value.checked_sub(tx.2).ok_or("insufficient")?))
+            };
+            let apply = |(rows, _): &mut (Map<u8, u64>, u64), (key, value)| {
+                *rows.get_mut(&key).unwrap() = value;
+            };
+            assert_eq!(
+                view.transition(&Transfer(3, 0, 9), decide, apply)?,
+                Err("no eligible key")
+            );
+            assert_eq!(view.transition(&Transfer(8, 0, 17), decide, apply)?, Ok(()));
+            assert_eq!(service.view(scope).stats(0).unwrap().unwrap().next_index, 0);
+            let action = Transfer(9, 0, 5);
+            let reducer = pure::<Transfers, _, _, _>(view, decide, apply);
+            let plan = reducer.prepare(&action).unwrap().unwrap();
+            let other =
+                pure::<Transfers, _, _, _>(view, decide, |_, _| panic!("substituted apply"));
+            other.commit(plan, 0, &CommitToken { chain: 0 }).unwrap();
+            assert_eq!(*view.read()?, ([(4, 0), (9, 10)].into_iter().collect(), 3));
+            assert!(!view.read()?.0.contains_key(&8));
+            Ok(())
+        })
+        .unwrap();
 }

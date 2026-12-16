@@ -327,6 +327,44 @@ cdk-rsx/Cargo.toml -p cdk-rsx-ashroot --example treasury --features hylix`.
 Each owner keeps its key private; rollback follows the IC execution, not database membership. This native
 example checks business preflight and successful writes, not IC rollback.
 
+## Check inserts before admission
+
+When a reducer or ordinary module must return a business rejection before
+its first write, let the private table owner check the complete group.
+Two individually valid rows can claim the same unique key.
+
+```rust,ignore
+let players = [(4, first), (5, second)];
+board.check_inserts::<Players>(scope, &players, 8)?;
+// Finish all other checks here. A Rechain owner can now admit the action.
+board.atomic(scope, |board, scope| {
+    for (id, player) in players {
+        board.insert::<Players>(scope, id, player)?;
+    }
+    Ok(())
+});
+```
+
+`check_inserts` accepts read or write access. It borrows the inputs, including
+scoped Hylix owners. Choose an application work bound for `max_items`.
+Exceeding it returns `Error::Limit` without checking a prefix. A single row
+uses scalar index preparation. Larger groups retain primary IDs and typed
+index deltas in temporary memory proportional to the row count.
+
+The check covers validation, primary IDs, index projections, unique keys
+against storage and each other, and outgoing foreign references. A parent
+in the same table can already exist, be the row itself, or appear earlier
+in the slice. Parents in other tables must already exist. Custom indexes
+must uphold the [batch contract](#custom-index-capabilities). If a custom
+constraint depends on intermediate states, the owner must also establish
+that each insert in order is admissible.
+
+One check covers one table. Group all inserts that share constraints under
+one owner. Independent calls reserve nothing, even inside one action. Keep
+the inputs and relevant state unchanged through admission, then perform the
+ordinary checked inserts in order. Never carry the plan across an await.
+An unexpected write failure after admission must trap the whole IC execution.
+
 ## Foreign keys and bounded deletion
 
 A foreign projector returns `Some(primary_id)` for a reference and `None` for a

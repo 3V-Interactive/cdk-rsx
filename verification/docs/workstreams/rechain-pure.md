@@ -1,69 +1,87 @@
-# Rechain pure reducer plans
+# Store transitions and Rechain plans
 
-Can another reducer install a prepared transfer into a different owner of the
-same type? The [Kani harness](../../proofs/rechain-pure/harnesses.rs) gives
-a plan to a second wrapper on purpose. It checks both owners by reading
-their complete records independently of the projection.
+Can another reducer install a prepared transfer into a different owner or
+change how the transfer is applied? The [Kani harness](../../proofs/rechain-pure/harnesses.rs)
+gives the plan to a second wrapper with a different write function.
 
 ```rust
-let reducer = pure::<Transfers, _, _, _>(view(&source), select, reduce);
-let wrapper = pure::<Transfers, _, _, _>(view(&neighbor), select, reduce);
+let reducer = pure::<Transfers, _, _, _>(view(&source), decide, apply);
+let wrapper = pure::<Transfers, _, _, _>(view(&neighbor), decide, wrong_apply);
 let plan = reducer.prepare(&tx).unwrap().unwrap();
 wrapper.commit(plan, 0, &CommitToken { chain: Transfers::ID }).unwrap();
 ```
 
-This is an SDK test. Only dispatch constructs the token in an application.
-The [fixture](../../proofs/rechain-pure/fixture.rs) transfers an unsigned byte
-between the first and third fields. The selector returns
-`(Value, Skip, Value)`. The decision receives just the balances and action.
-The proof computes the expected result separately with 16-bit arithmetic.
+Only dispatch constructs this token in applications. The SDK test can exercise
+the commit boundary directly. The [fixture](../../proofs/rechain-pure/fixture.rs)
+transfers an unsigned byte between the first and third fields of a private
+record. A non-`Copy` plan holds the two new balances. An independent owner
+starts from the same record and runs the same decision and write through
+Store's ordinary `transition` method, without a chain or log.
 
 ## Checked scope
 
-The native64 harness checks one synchronous preparation and at most one
-commit, with unwind bound 6 and unwinding checks enabled. Both three-byte
-records, the transfer amount, authorization bit and chain ID are symbolic.
+The native64 harnesses cover one synchronous action each with unwind bound 6
+and unwinding checks enabled.
 
-- A busy owner blocks the snapshot. Selection can still refuse an unauthorized
-  action. With no writer, preparation preserves both records and returns
-  exactly the expected refusal for missing authorization, zero amount,
-  insufficient funds or overflow.
+### Transfer, binding and interference
+
+In `bound_transfer`, both three-byte records, the transfer amount,
+authorization bit and chain ID are symbolic. The expected balances and
+refusal order use separate 16-bit arithmetic.
+
+- An existing writer blocks both paths before any business decision.
+  With no writer, both paths give the same refusal for missing authorization,
+  zero amount, insufficient funds or overflow. A refusal leaves all records
+  intact. Rechain preparation leaves its owner untouched even on acceptance.
 - A live plan permits a second reader and prevents a competing writer on its
-  owner. The other owner remains writable. Abandoning the plan releases its
+  owner. The neighbor remains writable. Abandoning the plan releases its
   loan without applying a transfer.
 - A wrong chain or another reader still holding the source prevents
-  installation. Both records retain their initial values. Once all readers
-  leave, a writer can borrow the source again.
-- Otherwise the transfer debits and credits exactly the requested amount.
-  The skipped field and every field of the other owner stay unchanged.
-  One cover reaches a debit of the entire balance and a credit to 255.
+  installation. Both source and neighbor retain their initial values.
+  Once all readers leave, a writer can borrow the source again.
+- Otherwise the original owner reaches exactly the same state as the
+  unlogged owner. The middle field and every field of the neighbor stay
+  unchanged. The receiving wrapper's write function would change the
+  middle field. One cover reaches a debit of the entire balance and a
+  credit to 255.
 
-The [runner](../../tools/rechain_pure.py) stages the SDK
-[reducer traits](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer.rs),
-[pure adapter](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer/replacement.rs)
-and [projections](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer/replacement/projection.rs).
-It retains the Store owner macro invocation and the actual tuple, `Value`
-and `Skip` implementations. It omits Hylix wiring, scalar marker
-implementations and collection adapters. The [manifest](../../tools/rechain_pure.toml)
-pins the complete input files, including omitted regions. Review changes
-before updating the hashes. Each run compares staged sources with a fresh
+### Nested owners
+
+In `nested_owners`, the SDK prepares a tuple shaped like
+`(parent, (first, last))`. The three independent records each have two
+possible initial values. For a transfer of one unit, the parent and last
+child can lack funds and the first child can overflow. The harness checks
+all eight combinations for left-to-right refusal order and unchanged state
+during preparation. It checks that refusing even the last child releases
+every earlier loan. If all three accept, the plans protect every record
+through admission and the harness checks the three final records and
+release of all loans after commit.
+
+## Source and application boundaries
+
+The [runner](../../tools/rechain_pure.py) stages the complete
+[Rechain adapter](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer/pure.rs)
+and [tuple implementations](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer.rs).
+It stages the [Store transition](../../../cdk-rsx/crates/cdk-rsx-store/src/binding/transition.rs)
+including the ordinary owner macro invocation. Only the Hylix import and
+macro invocation are omitted for the positive proof. The
+[manifest](../../tools/rechain_pure.toml) pins the full inputs, including
+the omitted regions. Each run compares staged sources with a fresh
 reconstruction and requires every registered assertion and cover.
 
-## What an application still needs to check
+The fixture supplies independent `RefCell` bindings and minimal Store, chain
+and error types. The loan result depends on all writes respecting that same
+borrow. Shared backing, interior mutation, aliasing between children, parent
+attachment changes, actual Store accounting and persistent storage remain
+outside the proof. Nested tuples exercise preparation and successful commit.
+They establish no rollback guarantee after a failing write. Dispatch,
+history, IC traps, async execution and Wasm correspondence require separate
+evidence.
 
-The fixture supplies two independent `RefCell` bindings and minimal Store,
-chain and error types. The loan result depends on all writes respecting
-that same borrow. It does not cover shared backing stores, aliases that
-bypass the loan, interior mutation, Store scope accounting or persistence.
-Dispatch, multi-reducer atomicity, IC traps, async execution and Wasm
-correspondence remain separate obligations.
-
-For a custom projection, use the application's actual selector, reducer
-and projection, then check complete records or independent lookups before
-and after installation. Include a neighboring owner, skipped fields and
-untouched keys. Check that refusing, dropping a plan and failing installation
-leave state intact. Exercise real backing storage and reopening separately.
-The guarantees here apply only to the fixture and its selected SDK paths.
+Check each application's own decision and write with independent selectors.
+Include neighboring fields and owners, resolve the route from the parent
+again after dispatch, and verify that unlogged state cannot change replayed
+results. Exercise real backing storage and reopening separately.
 
 ## Reproduction
 
@@ -75,8 +93,9 @@ python3 -B verification/tools/checks.py audit rechain-pure
 python3 -B verification/tools/rechain_pure.py all
 ```
 
-The first two commands check source and tooling. The last runs the positive
-proof and the `redirect-negative` control in separate directories. The control
-changes only `plan.owner.install` to `self.owner.install`. Both owners start
-with identical bytes. The control must fail exactly the registered
+The first two commands check source and tooling. The last runs both positive
+harnesses and the `redirect-negative` control in separate suite directories.
+Only the control exposes the prepared owner's field to the receiving wrapper
+and substitutes its binding immediately before commit. Both owners start with
+identical bytes. The control must fail exactly the registered
 `NEGATIVE_CONTROL_RECHAIN_REDIRECT` assertion.

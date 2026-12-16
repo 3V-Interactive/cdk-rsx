@@ -1,8 +1,8 @@
 //! Pure preparation followed by dispatch-authorized mutation.
 use cdk_rsx_reactor::Result;
 
-mod replacement;
-pub use replacement::{HylixPlain, Keys, Projection, Pure, Skip, Value, pure};
+mod pure;
+pub use pure::{Pure, pure};
 
 /// Only Rechain dispatch can construct this authority. Reducer implementations
 /// require it for their commit method; application code exposes selectors and

@@ -1,32 +1,23 @@
-diff --git a/benches/rrt/canister/src/ledger/memory/v1.rs b/benches/rrt/canister/src/ledger/memory/v1.rs
-index c212bc1..a4becd5 100644
---- a/benches/rrt/canister/src/ledger/memory/v1.rs
-+++ b/benches/rrt/canister/src/ledger/memory/v1.rs
-@@ -3,5 +3,5 @@ use cdk_rsx::Principal;
- use cdk_rsx_collections::nyxus::NyxusData;
- #[repr(C)]
--#[derive(NyxusData)]
-+#[derive(NyxusData, Clone, Copy, PartialEq, Eq)]
- pub struct Data {
-     pub(in crate::ledger) owner: Principal,
-diff --git a/benches/rrt/canister/src/ledger/mod.rs b/benches/rrt/canister/src/ledger/mod.rs
-index e0052d3..a9ae613 100644
 --- a/benches/rrt/canister/src/ledger/mod.rs
 +++ b/benches/rrt/canister/src/ledger/mod.rs
-@@ -13,4 +13,5 @@ use cdk_rsx_rechain::{
+@@ -12,6 +12,7 @@
+ use cdk_rsx_rechain::{
      Commit, CommitToken, Prepare,
      idempotency::{Idempotency, Identify, ReplayError, Request},
-+    reducer::{Value, pure},
++    reducer::pure,
  };
  use std::rc::Rc;
-@@ -97,58 +98,40 @@ impl Work {
+ pub struct Business<'a>(std::marker::PhantomData<&'a ()>);
+@@ -96,60 +97,55 @@
+         }
      }
  }
 -pub struct Plan {
--    counts: [u64; 5],
--    total: u64,
--    caller: Principal,
--}
++struct Plan {
+     counts: [u64; 5],
+     total: u64,
+     caller: Principal,
+ }
 -impl<A: Access> Prepare<Envelope<'_>> for WorkView<'_, A> {
 -    type Error = wire::BusinessError;
 -    type Plan = Plan;
@@ -65,15 +56,7 @@ index e0052d3..a9ae613 100644
 -            total,
 -            caller: e.action.caller,
 -        }))
-+/// Update the work owner from its own value and the original action.
-+fn reduce(
-+    mut state: memory::v1::Data,
-+    e: &Envelope<'_>,
-+) -> core::result::Result<memory::v1::Data, wire::BusinessError> {
-+    use wire::BusinessError as Error;
-+    if e.action.caller != state.owner {
-+        return Err(Error::Unauthorized);
-     }
+-    }
 -}
 -impl Commit<Envelope<'_>> for WorkView<'_, Scope<'_>> {
 -    fn commit(&self, plan: Plan, _: u64, _: &CommitToken) -> Result<()> {
@@ -83,6 +66,16 @@ index e0052d3..a9ae613 100644
 -        state.has_last_caller = true;
 -        state.last_caller = plan.caller;
 -        Ok(())
+-    }
++/// Decide from this owner's borrowed record and the submitted action.
++fn decide(
++    state: &memory::v1::Data,
++    e: &Envelope<'_>,
++) -> core::result::Result<Plan, wire::BusinessError> {
++    use wire::BusinessError as Error;
++    if e.action.caller != state.owner {
++        return Err(Error::Unauthorized);
++    }
 +    let Some(command) = &e.action.command else {
 +        return Err(Error::Unauthorized);
 +    };
@@ -91,10 +84,11 @@ index e0052d3..a9ae613 100644
 +    };
 +    if !(1..=1_000_000).contains(&units) {
 +        return Err(Error::InvalidUnits);
-     }
++    }
 +    let Some(total) = state.total.checked_add(units) else {
 +        return Err(Error::InvalidUnits);
 +    };
++    let mut counts = state.counts;
 +    let index = match command.kind {
 +        wire::Kind::Open => 0,
 +        wire::Kind::Reserve => 1,
@@ -102,24 +96,42 @@ index e0052d3..a9ae613 100644
 +        wire::Kind::Close => 3,
 +        wire::Kind::Audit => 4,
 +    };
-+    let Some(next) = state.counts[index].checked_add(1) else {
++    let Some(next) = counts[index].checked_add(1) else {
 +        return Err(Error::InvalidUnits);
 +    };
-+    state.counts[index] = next;
-+    state.total = total;
++    counts[index] = next;
++    Ok(Plan {
++        counts,
++        total,
++        caller: e.action.caller,
++    })
++}
++fn apply(state: &mut memory::v1::Data, plan: Plan) {
++    state.counts = plan.counts;
++    state.total = plan.total;
 +    state.has_last_caller = true;
-+    state.last_caller = e.action.caller;
-+    Ok(state)
++    state.last_caller = plan.caller;
  }
  pub struct Commands {
-@@ -244,5 +227,9 @@ impl CommandsView<'_, Scope<'_>> {
-                     .replay
-                     .view(self.access)
+     chain: Rc<cdk_rsx_rechain::Runtime>,
+@@ -233,17 +229,15 @@
+             now,
+             identity,
+         };
++        let work = self.commands.work.view(self.access);
++        let reducer = pure::<Business, _, _, _>(work.state, decide, apply);
+         let result = self
+             .commands
+             .chain
+             .view(self.access)
+             .dispatch::<Business, _>(
+                 &envelope,
+-                &self
+-                    .commands
+-                    .replay
+-                    .view(self.access)
 -                    .with(self.commands.work.view(self.access)),
-+                    .with(pure::<Business, _, _, _>(
-+                        self.commands.work.view(self.access).state,
-+                        |_| Ok(Value),
-+                        reduce,
-+                    )),
++                &self.commands.replay.view(self.access).with(reducer),
                  now,
                  |envelope, block| {
+                     let command = envelope.action.command.as_ref().expect("business action");

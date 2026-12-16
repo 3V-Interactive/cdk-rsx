@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check Rechain pure plan ownership and loan lifetime on a two-binding fixture."""
+"""Check Store and Rechain plan binding, loan lifetime and nested refusal."""
 import argparse
 import hashlib
 import json
@@ -16,22 +16,26 @@ import run_receipt
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/rechain-pure'
-SDK = ROOT / 'cdk-rsx/crates/cdk-rsx-rechain/src'
-ADAPTER = 'reducer/replacement.rs'
-PROJECTION = 'reducer/replacement/projection.rs'
-SOURCES = ('reducer.rs', ADAPTER, PROJECTION)
+SDK = ROOT / 'cdk-rsx/crates'
+ADAPTER = 'reducer/pure.rs'
+TRANSITION = 'binding/transition.rs'
+SOURCES = {
+    'reducer.rs': 'cdk-rsx-rechain/src/reducer.rs',
+    ADAPTER: 'cdk-rsx-rechain/src/' + ADAPTER,
+    TRANSITION: 'cdk-rsx-store/src/' + TRANSITION,
+}
 MANIFEST = Path(__file__).with_suffix('.toml')
-SUITES = {'proof': {'bound_transfer'}, 'redirect-negative': {'redirected_plan'}}
+SUITES = {'proof': {'bound_transfer', 'nested_owners'}, 'redirect-negative': {'redirected_plan'}}
 NEGATIVES = {'redirect-negative': 'NEGATIVE_CONTROL_RECHAIN_REDIRECT'}
-SCOPE = ('Native64 pure prepare/commit with two RefCell bindings, a three-byte '
-         'Value/Skip/Value transfer, an optional competing reader and one write attempt. '
-         'Excludes real Store, persistence, dispatch, collections, Hylix and IC behavior.')
+SCOPE = ('Native64 Store transition and Rechain prepare/commit on three-byte RefCell owners. '
+         'One transfer with a competing loan and wrapper, or three nested reducers. '
+         'Excludes real Store backing, persistence, dispatch, collections, Hylix and IC behavior.')
 PREFIX = 'rechain-pure-'
 
 
 def inputs():
     return tuple(dict.fromkeys((
-        Path(__file__), MANIFEST, *(SDK / name for name in SOURCES), *sorted(PROOFS.glob('*.rs')),
+        Path(__file__), MANIFEST, *(SDK / name for name in SOURCES.values()), *sorted(PROOFS.glob('*.rs')),
         Path(kani.__file__), Path(kani.buddy_fragments.__file__), Path(checkpoint_seal.__file__),
         *kani.kani_install.INPUTS, *kani.kani_obligations.INPUTS,
         *recorded_process.INPUTS, *run_receipt.INPUTS,
@@ -52,22 +56,24 @@ def replace_once(source, old, new=''):
 def staged_sources(suite):
     kani.require(suite in SUITES, 'Unknown pure reducer suite')
     pins = tomllib.loads(MANIFEST.read_text())['sdk']
-    sources = {name: (SDK / name).read_bytes() for name in SOURCES}
-    kani.require({name: hashlib.sha256(data).hexdigest() for name, data in sources.items()} == pins,
+    sources = {name: (SDK / path).read_bytes() for name, path in SOURCES.items()}
+    kani.require({SOURCES[name]: hashlib.sha256(data).hexdigest() for name, data in sources.items()} == pins,
                  'Rechain reducer source changed since adapter review')
 
-    # Drop only dependencies outside this monomorphization. Keep the actual Store
-    # owner macro invocation, tuple implementations, and plan/commit code intact.
-    adapter = replace_once(sources[ADAPTER].decode(), 'use store::hylix;')
-    adapter = replace_once(adapter, 'owners!(hylix, HylixData, Read, Plain);')
+    # Keep both the direct Store method and the Rechain tuple impls. The
+    # RefCell fixture supplies only the ordinary memory view, not Hylix.
+    transition = replace_once(sources[TRANSITION].decode(), 'Scope, hylix};', 'Scope};')
+    transition = replace_once(transition, 'owners!(hylix, HylixData, Read);')
     if suite == 'redirect-negative':
-        adapter = replace_once(adapter, 'plan.owner.install(', 'self.owner.install(')
-    sources[ADAPTER] = adapter.encode()
-    projection = replace_once(sources[PROJECTION].decode(), 'use cdk_rsx_collections::{hylix, nyxus};')
-    start, end = 'macro_rules! plain {', 'macro_rules! tuple {'
-    kani.require(projection.count(start) == projection.count(end) == 1 and
-                 projection.index(start) < projection.index(end), 'Unexpected projection boundaries')
-    sources[PROJECTION] = (projection[:projection.index(start)] + projection[projection.index(end):]).encode()
+        # Expose only the owner to this mutant so the receiving wrapper
+        # can redirect it. Keep the loan and actual commit body intact.
+        transition = replace_once(transition, '    owner: B,\n    lease: B::Lease,',
+                                  '    pub(crate) owner: B,\n    lease: B::Lease,')
+        sources[ADAPTER] = replace_once(
+            sources[ADAPTER].decode(), 'Ok(plan.prepared.commit()?)',
+            'let mut prepared = plan.prepared; prepared.owner = self.owner; Ok(prepared.commit()?)'
+        ).encode()
+    sources[TRANSITION] = transition.encode()
     fixture = (PROOFS / 'fixture.rs').read_text()
     sources['main.rs'] = (fixture + '\ninclude!(' + json.dumps(str(PROOFS / 'harnesses.rs')) + ');\n').encode()
     return sources

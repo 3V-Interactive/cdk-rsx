@@ -102,10 +102,14 @@ effect. See [Wire](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md) and [status](st
 Use a thunk for caller checks, cross-owner reads, I/O, dispatch and response
 construction. A selector reads its owner's private state. A reducer consumes
 only that owner's state and the action, with no external reads or writes.
-[Rechain's pure adapter](../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
-accepts SDK projections or an application-defined projection over an existing
-layout. Use the lower-level traits for specialized plans. Check every
-writer and include unrelated rows in the observed frame.
+Use [one decision and write pair](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md#decide-and-apply-a-private-change)
+over the real data. Local changes can use Store directly.
+[Rechain](../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
+coordinates nested private reducers in a single dispatch when history is
+needed. Include an Ashroot owner as a child and let it check its own
+constraints before any writes. Check every writer and include unrelated
+rows in the observed frame. An unlogged setting must never silently
+change what a recorded action means.
 
 [Design the protocol](../verification/docs/workstreams/app-kit.md) before
 building. Reuse its reducer rules for a

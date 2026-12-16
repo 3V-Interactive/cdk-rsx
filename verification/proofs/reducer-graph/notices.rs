@@ -1,5 +1,5 @@
-// Loaded inside the notices owner in a native test. The decision is the
-// production function. The model separately defines the expected result.
+// Loaded inside the notices owner in a native test. Use both production
+// functions. The model separately defines the expected result.
 use super::*;
 mod graph {
     include!("reducer_graph.rs");
@@ -31,9 +31,9 @@ fn notice_correspondence() {
                 road,
                 reason,
             };
-            match reduce(*state, &action) {
+            match decide(state, &action) {
                 Ok(next) => {
-                    *state = next;
+                    apply(state, next);
                     (Commit, vec![0])
                 }
                 Err(Refusal::InvalidNotice) => (Denied, vec![1]),

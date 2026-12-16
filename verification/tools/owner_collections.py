@@ -16,19 +16,19 @@ from sdk_contracts import require, sha
 ROOT = Path(__file__).resolve().parents[2]
 PROOF = Path(__file__).resolve().parents[1] / 'proofs/owner-collections'
 FILES = {
-    'Ledger.smt2': '6a0349e10ee5b6bb8cde249b1869e05bbedbb3df0362cede3310e1d574382cc0',
-    'OwnerCollections.smt2': '112b1e0fc531e80d85ce7e2a163b27ad82d224372e13effd1978e559d9339cc7',
-    'claims.smt2': '6a75f92a5b80f2b2bb3d8e5d3ced9877f568013cb00b5cd27d4b2b729d919ac2',
-    'ledger.rs': 'f84048e8b271fd779fc0d9a0426018cabfbaff478bcae7018ea62334acaded43',
+    'Ledger.smt2': '8571363219ab07cb0777ce100ec69901da3195e1cd208d934171b45396a07822',
+    'OwnerCollections.smt2': 'd3ae6d37542a04e96aa59ec30e93e2e44cb2f9567bb6e7cb31a601143c9cc2ad',
+    'claims.smt2': 'd6b0a9e0a0d003ff90e8f9840c97a05eb08ce5b55c791c9130c31d0a00608f05',
+    'ledger.rs': '043ce038d61bfa67f5be06eaa4135745f982de2b06caba1a12ca9065a168416e',
     'native.rs': 'aba7a56ba07186082284d3bec20c01b359790d1057ae0b8ce0dbf9cf5456dab2',
 }
 VERSION = 'Z3 version 4.15.4 - 64 bit'
 PRODUCER_Z3 = '83c45d593a796f35d053a2e6830e8f56f6068e2b9311ca933d423a05eb372037'
 LAWS = ('Refusal', 'Frame', 'Map', 'Membership', 'PrefixBase', 'PrefixStep',
         'RankBase', 'RankStep', 'Transfer', 'PairInstall', 'LedgerAdmission', 'LedgerRefusals',
-        'LedgerFrame', 'LedgerIndex', 'LedgerBalances', 'LedgerProjection', 'LedgerSupply', 'LedgerRoundTrip')
+        'LedgerFrame', 'LedgerIndex', 'LedgerBalances', 'LedgerPair', 'LedgerPlan', 'LedgerSupply', 'LedgerRoundTrip')
 COVERS = ('CanTransfer', 'CanRefuse', 'CanInsert', 'CanEdit', 'CanRemove', 'CanMark', 'CanUnmark',
-          'CanMove', 'CanOverflow', 'CanClearStoredZero')
+          'CanMove', 'CanOverflow', 'CanClearStoredZero', 'CanKeepMembership')
 # One exact change and one designated counterexample query per control.
 CONTROLS = {
     'writable-refusal': ('Refusal', '(ite (not allow) b', '(ite false b'),
@@ -40,7 +40,9 @@ CONTROLS = {
     'negative-size': ('RankBase', '(ite (ocHas b i) 1 0)', '(ite (ocHas b i) (- 1) 0)'),
     'extra-credit': ('Transfer', '(+ (ocBalance debit j) amount)', '(+ (ocBalance debit j) amount 1)'),
     'write-alias': ('PairInstall', '(and accepted (distinct src dst))', 'accepted'),
-    'swap-slots': ('LedgerProjection', '(ocWriteRow b src x) dst y', '(ocWriteRow b src y) dst x'),
+    'swap-slots': ('LedgerPair', '(ocWriteRow b src x) dst y', '(ocWriteRow b src y) dst x'),
+    'wrong-edit': ('LedgerPlan', '(OCEdit remaining)', '(OCEdit credited)'),
+    'skip-stored-zero': ('LedgerPlan', '(= (ocBalance b j) 0)', '(not (ocHas b j))'),
     'skip-overflow': ('LedgerAdmission', '(ocU64 (+ (ocBalance b dst) units))', 'true'),
     'wrong-denial': ('LedgerRefusals', '(= src dst) SameAccount', '(= src dst) Zero'),
     'keep-spent': ('LedgerBalances', '(ite (= v 0) OCRemove (OCPut v))', '(OCPut v)'),
@@ -145,9 +147,10 @@ def observation_query(text):
 AMOUNTS = ('0', '1', str(2**64 - 2), MAX)
 STATUSES = ('Sent', 'SameAccount', 'Zero', 'Insufficient', 'Overflow')
 LEDGER_FAULTS = {
-    'Reversed': ('1', '1', 'empty', '1', 'Sent'),
-    'StaleIndex': ('1', 'empty', 'empty', '1', 'Sent'),
-    'RefusalWrite': ('1', 'empty', 'empty', '0', 'Zero'),
+    # Pin the intended bad poststate. An unrelated mismatch must not count.
+    'Reversed': ('1', '1', 'empty', '1', 'Sent', '2', 'empty', 'empty', 'true', 'false', 'false'),
+    'StaleIndex': ('1', 'empty', 'empty', '1', 'Sent', 'empty', '1', 'empty', 'true', 'false', 'false'),
+    'RefusalWrite': ('1', 'empty', 'empty', '0', 'Zero', '1', 'empty', '1', 'true', 'false', 'false'),
 }
 # An independent prestate constructor avoids using the write under test to
 # specify the initial ledger. Preserve the distinction between absent and zero.
@@ -192,7 +195,8 @@ def ledger_queries(text):
             remaining.remove(case)
             outcomes[reply] += 1
         else:
-            require(fault not in faults and LEDGER_FAULTS.get(fault) == (x, y, z, units, reply)
+            actual = (x, y, z, units, reply, xx, yy, zz, mx, my, mz)
+            require(fault not in faults and LEDGER_FAULTS.get(fault) == actual
                     and (busy, src, dst) == ('true', *KEYS[:2]), f'Unexpected ledger control {line}')
         term = (f'(matches {slot(x)} {slot(y)} {slot(z)} {src} {dst} {units} {reply} '
                 f'{ledger_slot(xx)} {ledger_slot(yy)} {ledger_slot(zz)} {mx} {my} {mz})')
@@ -246,6 +250,7 @@ def check_native(solver, output, library, spec):
         queries, stats = ledger_queries(observations.read_text())
         solve(solver, output, f'{engine}-ledger', library + LEDGER_OBSERVE, queries)
         stats['observationsSha256'] = sha(observations)
+        stats['routes'] = ['Rechain', 'Store']
         reports[engine] = dict(steps=55296, pointProjections=len(rows.splitlines()), ledger=stats,
                                observationsSha256=sha(output / f'{engine}.txt'))
     sdk.check_toolchain(spec)

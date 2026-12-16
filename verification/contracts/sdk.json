@@ -240,25 +240,25 @@
             "tests::all_reducers_prepare_before_any_commit_and_listener",
             "tests::rejecting_second_reducer_leaves_everything_unchanged",
             "tests::storage_full_rejects_before_business_commit",
-            "reducer::replacement::tests::replacement_dispatch_preserves_rejections_and_records_exact_action",
-            "reducer::replacement::tests::replacement_blocks_interference_and_rejects_wrong_chain",
-            "reducer::replacement::tests::pair_dispatch_checks_keys_rows_summary_and_neighbors",
-            "reducer::replacement::tests::pure_dispatch_combines_custom_and_builtin_owners",
-            "reducer::replacement::tests::sparse_projection_keeps_absence_distinct_from_zero_and_skips_unrelated_fields"
+            "reducer::pure::tests::transition_dispatch_preserves_rejections_and_records_exact_action",
+            "reducer::pure::tests::transition_blocks_interference_and_rejects_wrong_chain",
+            "reducer::pure::tests::pair_dispatch_checks_keys_rows_summary_and_neighbors",
+            "reducer::pure::tests::dispatch_combines_scalar_and_table_owners",
+            "reducer::pure::tests::transition_uses_original_function_and_native_range_without_copying_table"
           ]
         }
       ],
       "preconditions": [
         "ReplayBusiness fixture on the same recorded chain with a retained operation identity. The capacity case uses its own bounded replay table.",
         "Two cell reducers and one recorded action, or one reducer on a chain with one record of capacity.",
-        "Pure decision over plain values with faithful equality, stable ordering, and deterministic selection and storage operations. The custom adapter is the tested Balance projection."
+        "Decisions and writes use only private data and the supplied action or plan. Owners have stable bindings and no shared mutable aliases."
       ],
       "guarantees": [
         "A replay after admission expiry reports the original record without a second effect. The capacity and pruning case observes the retained state on reopen.",
         "Both prepares precede both commits and the listener. Second-reducer rejection leaves both values and next index unchanged. StorageFull preserves the first committed value and index.",
-        "The replacement fixture preserves its value and index on business refusal, transform failure and StorageFull. Acceptance writes the expected value and records the exact action. The wrong chain is rejected. A live plan blocks competing writes until it is dropped.",
+        "The scalar fixture preserves its value and index on business refusal, transform failure and StorageFull. Acceptance writes the expected value and records the exact action. The wrong chain is rejected. A live plan blocks competing writes until it is dropped.",
         "Two selected Nyxus rows and a counter follow the plan on insert, replacement and removal. The unselected row is unchanged. Duplicate keys and insufficient funds are rejected. Overlapping plans block the write.",
-        "A second owner refusal preserves both owners. Accepted custom changes touch one selected balance. A sparse Map and Set example preserves a skipped field and distinguishes absence from zero."
+        "A second owner refusal preserves both owners. Direct and recorded decisions support native range search and distinguish absence from zero. A receiving wrapper cannot change the prepared write function."
       ],
       "trust": [
         "Fixture envelope and reducer",
@@ -278,7 +278,7 @@
         "Side effects in arbitrary prepare or listener implementations",
         "IC rollback on a commit or listener trap",
         "Arbitrary decision logic, unobserved aliases and writers, plan substitution by custom wrappers, general transform equivalence and trap rollback",
-        "Arbitrary app-defined projections, hidden side effects and unobserved writers"
+        "Arbitrary application invariants, parent routing changes and unobserved writers"
       ]
     },
     "memory-engines": {
@@ -477,7 +477,7 @@
     },
     "cdk-rsx-rechain": {
       "version": "0.1.5",
-      "sourceSha256": "1dbb5614331bbfcd945efa151827e95eb9da3e5a43e02c202d01a3fa34bbf296",
+      "sourceSha256": "c2b7bda44a8229a318148705cf9529b9bcc7982a6d7360bbe2389d35c423e09e",
       "manifestSha256": "5cde34ce4518fcf0e8ea7221d60c59e41491be64f4edef5b56febe21ecfa2105"
     },
     "cdk-rsx-source-policy": {
@@ -487,7 +487,7 @@
     },
     "cdk-rsx-store": {
       "version": "0.1.5",
-      "sourceSha256": "66db0944abc42d3be48a65f31d097133628fa731af5fcb81d48bac0139cb7dd0",
+      "sourceSha256": "c9072a4a8d5406e77fe61105da962f5ddf2dabb5bbbe6432207b4f81b1936c3c",
       "manifestSha256": "18068b3876d81e0fcc7979d939fcaae0ef558fffcc7da497b3d57a2e333cef54"
     },
     "cdk-rsx-store-derive": {
@@ -541,7 +541,7 @@
       "manifestSha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
     }
   },
-  "sdkSha256": "a933e37a468a3ffeb820d464bd53b746096c88a707de33663e19e2c3d0d345bd",
+  "sdkSha256": "fc7805bb2e24b0d35900d8df48c18a14ac4bcf45924b1199224c303d2fd3da2e",
   "reviewedUpstream": {
     "ic-certification": {
       "version": "3.2.0",

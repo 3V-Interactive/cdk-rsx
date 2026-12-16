@@ -7,6 +7,8 @@
 
 use crate::{Access, Children, Data, DataMut, MemoryKey, ModuleMemory, ModuleRef, Result, Scope};
 
+pub mod transition;
+
 mod actor_type {
     pub trait Sealed {}
     impl<M: crate::ModuleMemory> Sealed for crate::Actor<M> {}

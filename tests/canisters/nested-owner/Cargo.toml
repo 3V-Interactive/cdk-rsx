@@ -1,0 +1,20 @@
+[package]
+name = "nested-owner-canister"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cdk-rsx.workspace = true
+cdk-rsx-ashroot = { path = "../../../cdk-rsx/crates/cdk-rsx-ashroot" }
+cdk-rsx-engine-nyxus.workspace = true
+cdk-rsx-memory-abi.workspace = true
+cdk-rsx-reactor.workspace = true
+cdk-rsx-rechain.workspace = true
+cdk-rsx-source-policy = { path = "../../../cdk-rsx/crates/cdk-rsx-source-policy" }
+cdk-rsx-store.workspace = true

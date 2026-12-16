@@ -2,10 +2,13 @@
 
 ## 0.1.5 (unreleased)
 
-- [Rechain pure reducers](../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
-  accept private record, map, set and application-defined projections.
-  Use `pure` with `Value` or `Keys` in place of the prototype `replace` and
-  `replace_pair` helpers. Existing `Prepare` and `Commit` implementations still work.
+- [Private transitions](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md#decide-and-apply-a-private-change)
+  use one decision and write pair for unlogged Store updates and
+  [Rechain dispatch](../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write).
+  Replace experimental projections with `pure(view, decide, apply)` and
+  read the owner's collections directly. Ashroot's `check_inserts` checks
+  a bounded group of inserts before admission.
+
 - [Design and compare](../cdk-rsx/crates/cdk-rsx-cli/README.md#design-an-app-before-building)
   finite TLA+ models with `cdk-rsx model`. The Rechain starter includes
   a runnable comparison of its Rust reducer with the same design rules.

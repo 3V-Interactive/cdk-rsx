@@ -21,12 +21,12 @@ describe what each application still has to establish.
 | Full record, retained read loan | 94,860,497,622 | +0.05260% | 365,477,774,244 | 2,436,678 |
 | Borrowed record, compact plan | 94,810,212,822 | -0.00044% | 365,377,204,644 | 2,435,110 |
 
-The [full-record control](../../../benches/rrt/controls/rechain-pure.patch)
+The historical full-record control
 derives value traits, selects `Value` and returns the complete new record.
 The guarded implementation prevents intervening writes through the same
 Store binding. It releases the read loan before taking the write loan and
 avoids the second snapshot. An unchanged field can still cost work to copy.
-The [compact-plan control](../../../benches/rrt/controls/rechain-pure-plan.patch)
+The historical compact-plan control
 passes a reference to the private record and the action to an ordinary
 function. The original `Commit` writes its result. This path relies on the
 application to keep the owner and routing stable through admission.
@@ -65,7 +65,15 @@ measurements for each hot operation with the actual retained population.
 
 ## Source and reproduction
 
-Use the [benchmark recipe](../../../benches/rrt/README.md#rechain-reducer-comparison)
+Both controls are retired. Retrieve their original patches from the unified
+repository and use the benchmark recipe at the measured revision.
+
+```sh
+git show c7f0a77d6aad710cf67ca87c64c4dd316c727c6b:benches/rrt/controls/rechain-pure.patch > "$scratch/full-record.patch"
+git show 5dcd64e5790be4dd83a6a69f8c2756fbd04f3f48:benches/rrt/controls/rechain-pure-plan.patch > "$scratch/compact-plan.patch"
+```
+
+Run the [Heavy16 workload](../../../benches/rrt/README.md)
 with the pinned compiler, one private target per worker and the same
 PocketIC 16.1.0 server, SHA-256
 `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`.

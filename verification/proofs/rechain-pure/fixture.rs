@@ -1,4 +1,4 @@
-//! Two writable bindings with ordinary Rust runtime borrow checking.
+//! Independent writable bindings with ordinary Rust runtime borrow checking.
 //! Store scope accounting, persistent data and dispatch are outside this fixture.
 extern crate self as cdk_rsx_reactor;
 extern crate self as cdk_rsx_store;
@@ -6,8 +6,8 @@ extern crate self as cdk_rsx_store;
 use std::cell::{Ref, RefCell, RefMut};
 use std::marker::PhantomData;
 
-mod reducer;
-use reducer::{Commit, CommitToken, Prepare, Skip, Value, pure};
+pub mod reducer;
+use reducer::{Commit, CommitToken, Prepare, pure};
 
 #[derive(Debug)]
 pub enum Error {
@@ -30,6 +30,7 @@ pub type Data<'a, T> = Ref<'a, T>;
 
 pub mod binding {
     use super::*;
+    pub mod transition;
 
     pub struct MemoryView<'a, A: Access, M: ModuleMemory>(
         pub &'a RefCell<M::Data>,
@@ -54,7 +55,6 @@ pub mod binding {
 }
 
 type Row = (u8, u8, u8);
-type Balances = (u8, (), u8);
 struct Table;
 impl ModuleMemory for Table {
     type Data = Row;
@@ -74,17 +74,31 @@ impl Chain for Transfers {
     const ID: u8 = 7;
 }
 
-fn select(tx: &Tx) -> core::result::Result<(Value, Skip, Value), u8> {
-    if tx.authorized {
-        Ok((Value, Skip, Value))
-    } else {
-        Err(1)
-    }
+// An owned, deliberately non-Copy plan carries only the affected fields.
+struct Transfer {
+    debit: u8,
+    credit: u8,
 }
 
-fn reduce((from, (), to): Balances, tx: &Tx) -> core::result::Result<Balances, u8> {
+fn decide(row: &Row, tx: &Tx) -> core::result::Result<Transfer, u8> {
+    if !tx.authorized {
+        return Err(1);
+    }
     if tx.amount == 0 {
         return Err(2);
     }
-    Ok((from.checked_sub(tx.amount).ok_or(3)?, (), to.checked_add(tx.amount).ok_or(4)?))
+    Ok(Transfer {
+        debit: row.0.checked_sub(tx.amount).ok_or(3)?,
+        credit: row.2.checked_add(tx.amount).ok_or(4)?,
+    })
+}
+
+fn apply(row: &mut Row, plan: Transfer) {
+    row.0 = plan.debit;
+    row.2 = plan.credit;
+}
+
+// Receiving a plan must not let a wrapper substitute its own write function.
+fn wrong_apply(row: &mut Row, _: Transfer) {
+    row.1 ^= 1;
 }

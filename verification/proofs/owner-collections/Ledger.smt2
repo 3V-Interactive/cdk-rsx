@@ -21,3 +21,12 @@
     (ocFund (ocFund b src (- (ocBalance b src) units))
             dst (+ (ocBalance b dst) units))
     b))
+
+; A direct plan uses an edit for a partial debit. Touch the funded set only
+; for an exhausted source and a newly funded destination, including stored zero.
+(define-fun ocApplyPlan ((b OCBook) (src Int) (dst Int) (remaining Int)
+                         (credited Int) (newlyFunded Bool)) OCBook
+  (let ((debit (ocApply b src (ite (= remaining 0) OCRemove (OCEdit remaining)) true)))
+    (let ((rows (ocApply debit dst (OCPut credited) true)))
+      (let ((unmarked (ocApply rows src OCLeave (= remaining 0))))
+        (ocApply unmarked dst OCJoin newlyFunded)))))

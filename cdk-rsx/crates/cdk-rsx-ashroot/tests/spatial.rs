@@ -219,6 +219,17 @@ fn independent_spatial_capability_tracks_crud_and_preflight_rejections() {
             .unwrap(),
         Err(Error::Unique { index: 1 })
     );
+    actor
+        .read(|scope, _| {
+            let rows = [(5, point(2, 2, 5, 0)), (4, point(4, 0, 4, 0))];
+            assert_eq!(
+                db.check_inserts::<Points>(scope, &rows, 2),
+                Err(Error::InvalidKey)
+            );
+            assert!(!db.contains_key::<Points>(scope, 5).unwrap());
+            Ok(())
+        })
+        .unwrap();
     assert_eq!(
         actor
             .with(|scope, _| Ok(db.insert::<Points>(scope, 4, point(4, 0, 4, 0))))

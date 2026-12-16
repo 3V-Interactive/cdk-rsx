@@ -107,17 +107,17 @@ direct writes via that memory binding. A concrete `Scope` view can write.
 The caller still has to show that preparation is read-only, that commit
 installs the validated plan and that other writers preserve its invariant.
 
-The [pure adapters](../../../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
-give the selector the action and the decision only owned values and a borrowed action. Five
-[native cases](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer/replacement/tests.rs)
+The [private transition adapter](../../../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
+passes a reference to the real owner data and the action to the decision.
+Five [native cases](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer/pure/tests.rs)
 check recording and rejection, overlapping loans and wrong chains, two
-selected Nyxus rows with a third untouched row, a custom projection and
-sparse map and set changes. The [bounded plan proof](rechain-pure.md)
-uses a separate model of the Store loans. Noncapturing functions
-can still use global state. Custom wrappers, listeners, transform semantics
-and unrelated writers remain caller obligations. Use the
-[installed owner profile](installed-apps.md#check-a-private-owner) to check
-a projected application schedule and [collection laws](owner-collections.md)
+Nyxus rows with a third untouched row, mixed owners, native reverse range
+search and retention of the prepared write function. The
+[bounded plan proof](rechain-pure.md) models the Store loans with
+`RefCell`. Noncapturing functions can still use global state. Custom
+wrappers, listeners, transform semantics and unrelated writers remain caller
+obligations. Use the [installed owner profile](installed-apps.md#check-a-private-owner)
+to check a projected application schedule and [collection laws](owner-collections.md)
 for independent logical reasoning.
 
 No scenario enables a general consumer import. An app needing

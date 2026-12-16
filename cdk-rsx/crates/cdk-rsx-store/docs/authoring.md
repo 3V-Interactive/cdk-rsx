@@ -305,6 +305,36 @@ and acquire a fresh scope in the continuation. Validate business rejections
 before mutation: returned errors still finalize write scopes, while traps rely
 on IC rollback.
 
+### Decide and apply a private change
+
+A transient service can change its own persistent data without a history.
+Use the same decision and write functions on a Nyxus or Hylix memory view.
+
+```rust,ignore
+fn decide(_: &Mem::Data, compact: &bool) -> Result<bool, Refusal> {
+    Ok(*compact)
+}
+fn apply(data: &mut Mem::Data, compact: bool) {
+    data.compact = compact;
+}
+
+// In the owner's write scope. The inner result carries a business refusal.
+let decision = self.memory.transition(&compact, decide, apply)?;
+```
+
+Read only the action and private data. A plan may carry a scalar or the few
+rows selected by a native range search. Retire displaced Hylix values.
+Use [`binding::transition::prepare`](../src/binding/transition.rs) to coordinate
+several owners locally. Prepare each once, handle all refusals first, then
+consume the plans with `commit()`. Trap on an unexpected error after the
+first mutation. Each plan retains its read loan until commit or drop. Keep
+parent links stable, exclude shared mutable aliases and never carry a plan
+across an await.
+
+For replayable changes use Rechain's `reducer::pure(view, decide, apply)`
+and dispatch from the authorized service. An unlogged writer must preserve
+the invariants and replay of the recorded state.
+
 ### Bind transient service fields
 
 Keep the score map in `Mem::Data` and reusable scratch on `Scores`. Declare

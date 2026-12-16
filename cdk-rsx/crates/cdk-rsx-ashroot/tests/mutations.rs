@@ -148,6 +148,97 @@ mod native {
     }
 
     #[test]
+    fn check_inserts_coordinates_one_owner_without_publishing_a_prefix() {
+        let (actor, db) = root::install();
+        actor
+            .with(|scope, _| {
+                db.insert::<Parents>(scope, 1, Parent { note: 99 }).unwrap();
+                db.insert::<Rows>(scope, 7, row(100, 0)).unwrap();
+                Ok(())
+            })
+            .unwrap();
+        let before = snapshot(&actor, &db);
+        let linked = |rank, parent| Row {
+            parent,
+            has_parent: true,
+            ..row(rank, 9)
+        };
+        let good = [(2, linked(20, 1)), (3, linked(30, 1))];
+        actor
+            .read(|scope, _| {
+                let check = |rows: &[(u64, Row)]| db.check_inserts::<Rows>(scope, rows, 2);
+                assert_eq!(db.check_inserts::<Rows>(scope, &[], 0), Ok(()));
+                assert_eq!(db.check_inserts::<Rows>(scope, &good, 1), Err(Error::Limit));
+                assert_eq!(check(&good), Ok(()));
+                assert_eq!(check(&[(7, row(20, 0))]), Err(Error::DuplicatePrimary));
+                assert_eq!(
+                    check(&[(2, row(20, 0)), (2, row(30, 0))]),
+                    Err(Error::DuplicatePrimary)
+                );
+                assert_eq!(
+                    check(&[(2, row(20, 0)), (3, row(100, 0))]),
+                    Err(Error::Unique { index: 0 })
+                );
+                assert_eq!(
+                    check(&[(2, row(20, 0)), (3, row(1001, 0))]),
+                    Err(Error::InvalidKey)
+                );
+                // Same numeric ID in the proposed child table cannot satisfy a foreign parent.
+                assert_eq!(
+                    check(&[(2, row(20, 0)), (3, linked(30, 2))]),
+                    Err(Error::MissingParent { table: 1 })
+                );
+                let conflict = [(2, row(20, 0)), (3, row(20, 1))];
+                assert_eq!(check(&conflict[..1]), Ok(()));
+                assert_eq!(check(&conflict[1..]), Ok(()));
+                assert_eq!(check(&conflict), Err(Error::Unique { index: 0 }));
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(snapshot(&actor, &db), before);
+        actor
+            .with(|scope, _| {
+                db.check_inserts::<Rows>(scope, &good, 2).unwrap();
+                for (id, value) in good {
+                    db.insert::<Rows>(scope, id, value).unwrap();
+                }
+                assert_eq!(
+                    db.remove::<Parents>(scope, 1, Limits::default()),
+                    Err(Error::Restricted { table: 0 })
+                );
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(
+            snapshot(&actor, &db),
+            [
+                (2, 20, 1, true, 9),
+                (3, 30, 1, true, 9),
+                (7, 100, 0, false, 0)
+            ]
+        );
+    }
+
+    #[test]
+    fn check_inserts_does_not_authorize_a_stale_plan() {
+        let (actor, db) = root::install();
+        actor
+            .with(|scope, _| {
+                let rows = [(1, row(10, 0))];
+                db.check_inserts::<Rows>(scope, &rows, 1).unwrap();
+                db.insert::<Rows>(scope, 2, row(10, 1)).unwrap();
+                let [(id, input)] = rows;
+                assert_eq!(
+                    db.insert::<Rows>(scope, id, input),
+                    Err(Error::Unique { index: 0 })
+                );
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(snapshot(&actor, &db), [(2, 10, 0, false, 1)]);
+    }
+
+    #[test]
     fn upsert_and_owned_update_reject_before_changes_and_call_factory_once() {
         let (actor, db) = root::install();
         let calls = Cell::new(0);
@@ -695,6 +786,32 @@ mod stable {
             .values()
             .filter(|len| **len == bytes)
             .count()
+    }
+
+    #[test]
+    fn check_inserts_borrows_stable_inputs_on_success_and_refusal() {
+        let (actor, db, ledger) = root::install();
+        actor
+            .with(|scope, _| {
+                ownership::scope(|owners| {
+                    let pair = [(1, row(owners, 10, 1153)), (2, row(owners, 10, 1459))];
+                    assert_eq!(
+                        db.check_inserts::<Rows>(scope, &pair, 2),
+                        Err(Error::Unique { index: 0 })
+                    );
+                    assert_eq!(payload_count(&ledger, 1153), 1);
+                    assert_eq!(payload_count(&ledger, 1459), 1);
+                    assert!(!db.contains_key::<Rows>(scope, 1).unwrap());
+                    db.check_inserts::<Rows>(scope, &pair[..1], 1).unwrap();
+                    let [(id, first), second] = pair;
+                    db.insert::<Rows>(scope, id, first).unwrap();
+                    drop(second);
+                });
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(payload_count(&ledger, 1153), 1);
+        assert_eq!(payload_count(&ledger, 1459), 0);
     }
 
     #[test]

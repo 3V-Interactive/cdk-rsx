@@ -18,8 +18,8 @@ class OwnerCollections(unittest.TestCase):
         for package in ('cdk-rsx-collections', 'cdk-rsx-engine-nyxus', 'cdk-rsx-engine-hylix',
                         'cdk-rsx-platform', 'cdk-rsx-store', 'cdk-rsx-rechain'):
             self.assertIn(owner.sdk.package_dir(package) / 'src/lib.rs', inventory)
-        self.assertIn(owner.sdk.package_dir('cdk-rsx-rechain') / 'src/reducer/replacement/projection.rs',
-                      inventory)
+        self.assertIn(owner.sdk.package_dir('cdk-rsx-rechain') / 'src/reducer/pure.rs', inventory)
+        self.assertIn(owner.sdk.package_dir('cdk-rsx-store') / 'src/binding/transition.rs', inventory)
         sha = owner.sha
         for name in owner.FILES:
             artifact = owner.PROOF / name
@@ -38,7 +38,9 @@ class OwnerCollections(unittest.TestCase):
         self.assertEqual(primary[3], library + claims)
         self.assertEqual(primary[4], [(f'(not {law})', 'unsat') for law in owner.LAWS]
                          + [(cover, 'sat') for cover in owner.COVERS])
-        self.assertEqual((len(owner.LAWS), len(owner.COVERS), len(controls)), (18, 10, 15))
+        self.assertEqual((len(owner.LAWS), len(owner.COVERS), len(controls)), (19, 11, 17))
+        self.assertIn('LedgerPlan', owner.LAWS)
+        self.assertIn('CanKeepMembership', owner.COVERS)
         for _, _, name, altered, queries in controls:
             law, old, new = owner.CONTROLS[name]
             self.assertIn(law, owner.LAWS)
@@ -126,7 +128,8 @@ class OwnerCollections(unittest.TestCase):
         self.assertEqual([answer for term, answer in queries], ['unsat', 'sat', 'sat', 'sat'])
         self.assertIn('Sent OCEmpty (OCValue 0) (OCValue 1) false false true', queries[0][0])
         self.assertIn('Zero (OCValue 1) OCEmpty (OCValue 1) true false false', queries[3][0])
-        for extra in ([], [mutations[0]], [mutations[2].replace('Zero', 'Sent')]):
+        for extra in ([], [mutations[0]], [mutations[2].replace('Zero', 'Sent')],
+                      [mutations[2].replace('Zero 1 empty 1', 'Zero 1 empty 2')]):
             with self.assertRaises(ValueError):
                 owner.ledger_queries('\n'.join(mutations[:2] + extra + rows))
         for first in ('', rows[1], rows[0].replace('Sent', 'invalid'),

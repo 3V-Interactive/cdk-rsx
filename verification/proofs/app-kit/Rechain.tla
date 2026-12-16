@@ -23,6 +23,14 @@ LOCAL Prepare(memory, owners, action, Reduce(_, _, _)) ==
                  "Rechain requires distinct owners with private memory")
        THEN Visit(1, memory) ELSE Refuse("InvalidOwners")
 
+\* A Store transition applies the same owner rules without consuming a
+\* record or sequence number. Concatenate child sequences in dispatch order.
+Transition(memory, owners, action, Reduce(_, _, _), trap) ==
+    LET plan == Prepare(memory, owners, action, Reduce)
+    IN IF ~plan.ok THEN [kind |-> "refusal", reason |-> plan.value, state |-> memory]
+       ELSE [kind |-> IF trap THEN "trap" ELSE "commit", reason |-> "",
+             state |-> IC!Commit(memory, plan.value, ~trap, TRUE)]
+
 \* A business refusal wins before history admission. A trap after mutation
 \* rolls back the complete local message, including history. Only this
 \* dispatch writes the modeled image during the turn.

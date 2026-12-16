@@ -1254,6 +1254,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a86d3146ed3995b5913c414f6664344b9617457320782e64f0bb44afd49d74"
 
 [[package]]
+name = "nested-owner-canister"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx",
+ "cdk-rsx-ashroot",
+ "cdk-rsx-engine-nyxus",
+ "cdk-rsx-memory-abi",
+ "cdk-rsx-reactor",
+ "cdk-rsx-rechain",
+ "cdk-rsx-source-policy",
+ "cdk-rsx-store",
+]
+
+[[package]]
 name = "num"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -237,12 +237,15 @@ the app and its expected patches, which motivated an independent owner law.
 - [x] Compare [all labeled transitions](workstreams/reducer-graph.md) in a
   finite model with a native command. Include typed refusals, destination
   states, witnesses and deliberately faulty implementations.
-- [x] Provide [read-only decision adapters](../../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
-  for private records and selected Nyxus or Hylix map and set entries.
-  Retain the checked binding and permit app-defined projections. Exercise
-  transform and full-history refusals, overlapping loans, key order, wrong
-  chains and compile failures. Check [single-use plans and owner binding](workstreams/rechain-pure.md)
+- [x] Share [private transitions](../../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
+  across Store and Rechain. Retain the checked binding and write function,
+  use native Nyxus or Hylix operations and exercise overlapping loans,
+  wrong chains and compile failures. Check [single-use plans and nested owners](workstreams/rechain-pure.md)
   against a bounded loan model.
+- [x] Compare a nested dispatch with an Ashroot child and a local preference
+  against a [finite design](workstreams/reducer-graph.md). Require a
+  counterexample when the unlogged value changes a recorded outcome.
+
 - [x] Compare exact recorded events and planned writes on an installed
   schedule. Check the observed steps against an independent TLA+ law.
   Require the law to reject a lost write even with a successful reply.

@@ -119,13 +119,18 @@
     (let ((left (- (ocBalance b k) amount)) (right (+ (ocBalance b j) amount)))
       (and (= (ocRead moved k) (ite (= left 0) OCEmpty (OCValue left)))
            (= (ocRead moved j) (OCValue right)) (ocU64 left) (ocU64 right)))))
-; The logical ledger changes one account at a time. The SDK projection
-; changes one field at a time and skips equal rows and membership bits.
-(define-fun LedgerProjection () Bool
+; Changing one account at a time agrees with changing both fields in order.
+(define-fun LedgerPair () Bool
   (=> validAction
     (let ((left (- (ocBalance b k) amount)) (right (+ (ocBalance b j) amount)))
       (= moved (ocPair b k j (ite (> left 0) (OCValue left) OCEmpty) (OCValue right)
                        (> left 0) true maySend)))))
+; The direct plan relies on coherent membership at the two affected keys.
+; Neither the edit nor the conditional set updates may change the result.
+(define-fun LedgerPlan () Bool
+  (=> (and validAction maySend (ocIndexed b k) (ocIndexed b j))
+    (= moved (ocApplyPlan b k j (- (ocBalance b k) amount)
+                         (+ (ocBalance b j) amount) (= (ocBalance b j) 0)))))
 (define-fun LedgerSupply () Bool
   (=> (and validAction maySend)
     (let ((mid (ocFund b k (- (ocBalance b k) amount))))
@@ -147,3 +152,6 @@
 (define-fun CanClearStoredZero () Bool
   (and validAction maySend (ocIndexed b k) (ocIndexed b j)
        (= (ocRead b j) (OCValue 0)) (not (ocHas (ocTransfer moved j k amount) j))))
+(define-fun CanKeepMembership () Bool
+  (and validAction maySend (ocIndexed b k) (ocIndexed b j)
+       (< amount (ocBalance b k)) (> (ocBalance b j) 0) (= (ocSet b) (ocSet moved))))

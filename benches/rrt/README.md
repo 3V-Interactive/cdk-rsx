@@ -82,7 +82,8 @@ Management memory snapshots happen outside the measured feeder/tail.
 
 Install pinned clients with `npm ci --ignore-scripts --prefix benches/rrt` and
 `npm ci --ignore-scripts --prefix tests/pocketic` from the repository root.
-Run `npm --prefix benches/rrt test` for host checks. `npm run correctness` runs actor
+After the build, export its `CDK_RSX_WIRE_RUNTIME` as shown above and run
+`npm --prefix benches/rrt test` for host checks. `npm run correctness` runs actor
 behavior tests against an explicitly selected artifact. Runtime scripts use Bun.
 The shared PicJS 0.16.1 adapter keeps owned instances under ignored `benches/rrt/tmp`;
 `RRT_PIC_SERVER_URL` selects an existing qualified server. For deep worktrees,
@@ -98,28 +99,23 @@ comparisons retain their own original formats and stated scope.
 ## Rechain reducer comparison
 
 The default ledger implements `Prepare` and `Commit` by hand. To measure
-the [pure reducer](controls/rechain-pure.patch), apply
-`git apply --index benches/rrt/controls/rechain-pure.patch` in a separate
-disposable checkout of the same revision. The control changes only the
-work owner's decision and dispatch binding and derives value traits on its
-small record. Both versions use the same Nyxus fields, replay checks,
-publication listener and recorded actions. Keep the cleanup reducer and
-seven workflow graphs unchanged.
+the [owner transition](controls/rechain-owner.patch), apply
+`git apply --index benches/rrt/controls/rechain-owner.patch` in a separate
+disposable checkout of the same revision. The control passes the owner's
+borrowed record and action to `decide`, then applies the same compact plan
+through `reducer::pure`. Both versions use the same Nyxus fields, replay
+checks, publication listener and recorded actions. Keep the maintenance
+reducer and seven workflow graphs unchanged.
 
-For a second control, apply
-[`rechain-pure-plan.patch`](controls/rechain-pure-plan.patch) by itself to
-the default ledger. This version passes a read-only reference to a free
-decision function and returns the original compact plan. The application
-keeps its existing write path. No SDK registration or memory change is
-necessary. The application must check the binding, writes and intervening
-writers itself.
-
-Run the native checks below on both trees. Build and install each version
-fresh using the commands above. On the second build, pass
+Run the Rust and Python checks below on both trees. Build and install each
+version fresh using the commands above. Unset `CDK_RSX_WIRE_RUNTIME` before
+switching builds so each artifact gets its own generated client. On the
+second build, pass
 `--reference-interface /absolute/path/to/first/build/reactor_cell.wire.json`
 to check the public Wire descriptor. Compare both complete audits, including
-work, latency and memory, after each lifecycle check passes. These controls
-exercise one record. Sparse map and set projections need their own measurements.
+work, latency and memory, after each lifecycle check passes. This workload
+updates one record. Benchmark multi-owner dispatch and indexed writes
+separately with the application's actual population.
 
 ## Rechain storage comparison
 

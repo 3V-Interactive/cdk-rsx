@@ -9,7 +9,7 @@ The mathematical results apply to the logical operations. The native checks
 cover the specific inputs described below. An application still has to connect
 its own Rust operations, decisions and installed behavior to this model.
 
-## Use the projection
+## Use the logical model
 
 Use the repository's `verification/` directory or the `verification/` directory
 exported in a workflow or installed proof's output. Run this command from that directory
@@ -39,13 +39,10 @@ refusal after a write in application code violates this model.
 
 ### Move a balance to a fresh key
 
-For [Rechain's `pure`](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer/replacement.rs)
-on `(Map<Account, Balance>, Summary)`, use
-`Ok((Keys::new([from, to]).ok_or(Refusal::SameAccount)?, Value))`
-to convert duplicate keys to a typed refusal. The decision
-receives two optional balances and the small summary. Model `None` with
-removal and `Some` with insertion or replacement. The following query moves
-the entire balance. It first checks that the inputs are possible, then asks
+For a decision on `(Map<Account, Balance>, Summary)`, reject `from == to`
+before reading the two balances. Model `remove` with `OCEmpty` and `insert`
+with `OCValue`. The following query moves the entire balance without changing
+the set. It first checks that the inputs are possible, then asks
 whether any such move can retain the source row, lose the destination amount,
 change membership or alter the aggregate totals. Expect `sat`, then `unsat`.
 
@@ -75,42 +72,58 @@ For an owner with a cached summary, also check that the plan writes exactly
 writer that can bypass this decision, including timers and lifecycle code.
 Separate authorization, replay, dispatch, trap and peer obligations remain.
 
-### Select a balance map and its funded-account set
+### Update a balance map and its funded-account set
 
-The [ledger fixture](../../proofs/owner-collections/ledger.rs) uses one
-decision with two different Store bindings. Each private owner holds a
-`(Map<u64, u64>, Set<u64>)`. Both projections select the source first and
-the destination second. The decision has no access to the Store binding.
+The [ledger fixture](../../proofs/owner-collections/ledger.rs) gives each
+private owner a `(Map<u64, u64>, Set<u64>)`. The owner supplies two functions.
+`decide` reads the real collections and returns a move-only plan or a refusal.
+`apply` consumes the plan and updates the same collections. Neither receives
+a Store binding or another owner's memory.
 
 ```rust
 type Transfer = (u64, u64, u64);
-type Selected = (Keys<u64, 2>, Keys<u64, 2>);
-type Accounts = ([Option<u64>; 2], [bool; 2]);
-
-fn select(&(from, to, _): &Transfer) -> Result<Selected, &'static str> {
-    let pair = Keys::new([from, to]).ok_or("SameAccount")?;
-    Ok((pair, pair))
+struct Plan {
+    from: u64,
+    to: u64,
+    remaining: u64,
+    credited: u64,
+    newly_funded: bool,
 }
+
+// For an owner whose changes must be recorded, pass this reducer to dispatch.
+let reducer = pure::<Transfers, _, _, _>(view, decide, apply);
+
+// For a separate, unlogged owner with the same rules.
+let outcome = other_view.transition(&action, decide, apply)?;
 ```
 
-In the owner, pass `pure::<Transfers, _, _, _>(view, select, decide)` to
-dispatch. The decision returns new `Accounts` or refuses zero, insufficient
-funds or overflow. It removes depleted accounts and maintains the set of
-strictly positive balances. A transfer followed by the inverse restores
-every balance and membership. If the destination originally held a stored
-zero, the inverse removes that row. The count of stored rows can change.
+Use [Rechain dispatch](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer/pure.rs)
+for a recorded owner. Keep its writes behind that authority. The unlogged
+[Store transition](../../../cdk-rsx/crates/cdk-rsx-store/src/binding/transition.rs)
+lets an independent owner use the same domain rules without a log entry.
+
+The decision rejects equal accounts, zero amount, insufficient funds and
+overflow in that order. On success, `apply` edits a partial debit with
+`get_mut`, removes a depleted row and inserts the credit. Only an exhausted
+source leaves the set. A destination joins when its prior balance is zero,
+including an existing row storing zero. These scalar values need no extra
+retirement on Hylix. A transfer followed by the inverse restores every
+balance and membership. If the destination originally held a stored zero,
+the inverse removes that row. The count of stored rows can change.
 
 Use `ocWriteRow` and `ocWriteMember` to specify a sparse change. For two
 keys in the same order in both collections, `ocPair` takes the original
 book, both keys, two replacement slots, two membership bits and a Boolean
 admission decision. The [ledger model](../../proofs/owner-collections/Ledger.smt2)
-instead specifies each account's business change with `ocFund`. Z3 checks
-that these two orders give the same final logical book. Adapt the business
-rule when zero rows have a different meaning or a denial takes precedence.
+specifies each account's business change with `ocFund`. Z3 compares this
+specification to both `ocPair` and the optimized edits in `ocApplyPlan`.
+The latter comparison requires a consistent funded index at both accounts.
+Adapt the business rule when zero rows have a different meaning or a denial
+takes precedence.
 
 ## What the laws establish
 
-The [18 propositions](../../proofs/owner-collections/claims.smt2) use
+The [19 propositions](../../proofs/owner-collections/claims.smt2) use
 arbitrary arrays and keys. Z3 checks that each negation is unsatisfiable.
 The first four check refusal, preservation of every other key, map behavior
 and membership behavior. A point update leaves the other collection intact.
@@ -128,17 +141,18 @@ edits of existing rows with an explicit credit bound.
 
 `PairInstall` compares the conditional point writes to simultaneous array
 updates for arbitrary slots and membership bits. Duplicate keys and refusals
-must preserve both arrays. The eight ledger propositions check admission,
+must preserve both arrays. The nine ledger propositions check admission,
 refusal precedence, every other key, the funded index, exact rows, agreement
-with `ocPair`, total supply and the inverse transfer. The balance proof uses
-the unsigned input bounds. The index and inverse claims require consistent
-initial membership at the keys where they use it.
+with `ocPair` and `ocApplyPlan`, total supply and the inverse transfer.
+The balance proof uses the unsigned input bounds. The index, plan and inverse
+claims require consistent initial membership at the keys where they use it.
 
-Ten satisfiable witnesses exercise the operations, including a full-width
-transfer, overflow and the distinction between an absent row and a stored
-zero. Each of 15 mutations must yield a counterexample to its designated
-law. Examples include a write through duplicate keys, reversed slots,
-ignoring overflow and claiming exact row restoration.
+Eleven satisfiable witnesses exercise the operations, including a full-width
+transfer, a partial debit with unchanged membership, overflow and the
+distinction between an absent row and a stored zero. Each of 17 mutations
+must yield a counterexample to its designated law. Examples include a write
+through duplicate keys, a wrong partial debit, failure to index a funded
+stored zero, ignoring overflow and claiming exact row restoration.
 
 ## Compare both storage engines
 
@@ -179,27 +193,29 @@ point observations **per engine** against `ocApply` and `ocReply`, leaving
 the other keys symbolic. A changed observed value on refusal must make
 that comparison fail.
 
-### Compare real Rechain dispatch to the ledger model
+### Compare Rechain and unlogged Store transitions to the ledger model
 
 The same native consumer links Store and Rechain from the pinned workspace,
 including its local `ic-certification` override. It seeds two independent
 owners on a single actor, then dispatches the same request separately to
-each. Each run uses four possible slots at three keys, the corresponding
+each. A fresh installation repeats the request through the unlogged Store
+path. Each run uses four possible slots at three keys, the corresponding
 funded membership, both neighbor populations, all nine ordered key pairs
 and amounts 0, 1, `u64::MAX - 1` and `u64::MAX`. This yields 4,608 requests
-per engine. Each success triggers an inverse dispatch in a fresh frame.
+per engine per path. Each success triggers an inverse transfer in a fresh frame.
 
-After each dispatch, including refusals and inverse transfers, native reads
+After each transition, including refusals and inverse transfers, native reads
 check the sibling owner, lengths, all 43 candidate keys, ordered iteration
-and the exact recorded action payloads. The checker verifies the full case
-inventory before comparing the first request's observed result and all
+and either the exact recorded action payloads or an empty history. Both paths
+must agree on the result and complete poststate. The checker verifies the
+full case inventory before comparing the first request's observed result and all
 three variable rows and memberships to `ocStatus` and `ocTransfer` in Z3.
 The native inverse check compares the entire book against the normalized
 prestate described in `LedgerRoundTrip`. Only the single-operation Hylix
 fixture reopens the arena.
 
 The runner also requires three independent mismatches on each engine.
-Reversing the selector with equal starting balances moves funds in the
+Reversing two equally funded accounts in the decision moves funds in the
 wrong direction while conserving supply. Keeping the old set makes the
 balances correct and the index stale. Writing a bystander's balance before
 a refused dispatch leaves history unchanged. Look under
@@ -210,6 +226,6 @@ Successful allocation, the compiler, the standard library, the solver and
 the host memory provider remain trusted. This check covers native `u64`
 ordering and values, two seeded tree shapes per logical state and the
 specified operations. General B-tree refinement, arbitrary histories, other
-comparators and custom projections, allocator correctness, authorization,
+comparators and application-specific plans, allocator correctness, authorization,
 Wasm, rollback and upgrades remain open. The separate [packed-node proof](packed-nodes-batch11.md)
 covers selected byte movements with different codec widths.

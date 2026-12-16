@@ -30,151 +30,81 @@ timestamp or observed version, have the thunk bind it in the action. Validate
 the version against the owner that can enforce it. A caller-supplied field
 by itself conveys no authority.
 
-Use [`reducer::pure`](src/reducer/replacement.rs) in an owner service. The
-first function selects the relevant part of this owner's data from the action.
-The second computes a new value or refuses. Both are noncapturing functions.
-For a small `Copy + Eq` record the selector can simply return `Value`.
+Use [`reducer::pure`](src/reducer/pure.rs) in the private service. Give it
+two ordinary functions. `decide` reads the real data and returns an owned
+change or a typed refusal. `apply` installs exactly that change. For example,
+a Nyxus owner can search its B-tree from the high end of a price range.
 
 ```rust,ignore
-use cdk_rsx_rechain::reducer::{Value, pure};
+use cdk_rsx_rechain::reducer::pure;
 
-fn reduce(mut state: Mem::Data, tx: &Transfer) -> Result<Mem::Data, Refusal> {
-    state.total = state.total.checked_add(tx.amount).ok_or(Refusal::Overflow)?;
-    Ok(state)
+fn decide(data: &Mem::Data, bid: &Bid) -> Result<(u64, u64), Refusal> {
+    let (&price, &volume) = data.levels.range(..=bid.limit).next_back()
+        .ok_or(Refusal::NoLevel)?;
+    let left = volume.checked_sub(bid.amount).ok_or(Refusal::Insufficient)?;
+    Ok((price, left))
 }
 
-// Inside a method on the owner's writable service view.
-let reducer = pure::<Transfers, _, _, _>(self.memory, |_| Ok(Value), reduce);
-history.dispatch::<Transfers, _>(tx, &reducer, 0, |_, _| Ok(()))
-```
-
-The opaque plan retains a read loan on the original binding through the
-decision and admission. No loan reaches the decision function. Dispatch
-prepares every participating reducer before committing any of them. After
-admission the adapter checks the chain ID, releases its read loan and takes
-the same owner's write loan with no application code in between. Refusing
-or dropping the plan releases its loan. Use one reducer per owner in the
-intended refusal order. Overlapping plans on one owner block the write,
-even on disjoint keys, and cause dispatch to trap. Combine those selections.
-
-### Select bounded parts of a collection
-
-For an owner with `Data = (Map<u64, u64>, Set<u64>, u64)`, one action
-might update two balances, their funded membership and a sequence. Use
-`cdk_rsx_collections::nyxus` or `cdk_rsx_collections::hylix` according to
-the memory declaration. Keep the existing layout for installed owners.
-
-```rust,ignore
-use cdk_rsx_rechain::reducer::{Keys, Value, pure};
-
-type Pair = Keys<u64, 2>;
-type State = ([Option<u64>; 2], [bool; 2], u64);
-
-fn select(tx: &Transfer) -> Result<(Pair, Pair, Value), Refusal> {
-    let keys = Keys::new([tx.from, tx.to]).ok_or(Refusal::SameAccount)?;
-    Ok((keys, keys, Value))
+fn apply(data: &mut Mem::Data, (price, left): (u64, u64)) {
+    *data.levels.get_mut(&price).expect("prepared level") = left;
 }
 
-// The owner supplies fn reduce(State, &Transfer) -> Result<State, Refusal>.
-let reducer = pure::<Transfers, _, _, _>(self.memory, select, reduce);
+// Inside the service's synchronous write method.
+let levels = pure::<Book, _, _, _>(self.memory, decide, apply);
+history.dispatch::<Book, _>(bid, &levels, 0, |_, _| Ok(()))
 ```
 
-| Selection | Decision input and output |
-| --- | --- |
-| `Value` | One owned record or field |
-| `Keys::new([k1, …])` on a map | Array of optional values. Returning `None` removes the entry. A stored zero is present. |
-| The same keys on a set | Array of membership flags |
-| `Skip` | Unit. No field access by that projection |
-| Tuple of selections | Corresponding tuple of values, nestable with up to eight fields per tuple |
+The owner chooses its native operations, iteration bounds and plan type.
+A scalar, a pair of rows or a bounded list of updates all work. The adapter
+does no implicit copying of the table or tracking of changed keys.
+Retire displaced Hylix values as required by the storage type.
 
-The adapter looks up just the selected keys and writes changed rows.
-Use small key counts.
-Duplicate detection compares each key to earlier keys using `Ord`.
-A selection refusal precedes the decision. Check caller authorization
-earlier in the thunk or selection when it must take precedence.
-Test the actual order with `keys.into_keys()`.
+### Compose private children
 
-Nyxus supports plain `Copy + Eq` snapshots. Hylix also requires
-`reducer::HylixPlain` for snapshots and built-in key selections. Integers,
-booleans, principals, unit and combinations of options, arrays and tuples
-are supported. Implement the marker on an application type only when all
-fields have independent value semantics and require no retirement. Storage
-traits still apply to persisted data. A stable handle can have a copyable
-representation while still requiring explicit retirement.
+Let each child construct its reducer behind a service method. Dispatch
+once with a nested tuple such as `&(serial, (totals, directory))`. The same
+action reaches each child. Rechain prepares left to right, stops on the
+first refusal and commits only after every decision and history admission
+succeeds. The tuple shares a refusal type. A parent coordinates the
+participants without reading their private data inside its own decision.
 
-### Adapt an existing layout or optimize a hot path
+The Store plan retains the original binding, read loan, change and write
+function. Dispatch checks the chain, releases the loan and takes the write
+loan on that binding. Dropping a refused plan releases its loan. Include
+each owner once. Overlapping read loans can block a write and trap even
+when the keys differ. Combine changes to the same owner in one plan.
 
-Implement [`Projection<Data>`](src/reducer/replacement/projection.rs) on
-a private application type. There is no SDK registration step. This example
-keeps a named record, uses the standard map projection on one field and
-leaves every other field alone.
+For a child backed by a specialized service, implement the existing
+[`Prepare` and `Commit` traits](src/reducer.rs) privately. An Ashroot
+owner can check all proposed inserts for one table with `check_inserts`
+during preparation, map constraint failures to typed refusals, then use
+the checked writer in order. The check reserves nothing. Keep the table
+and parent routing stable, verify the chain token and trap on unexpected
+commit failures. Never recursively dispatch from a reducer.
 
-```rust,ignore
-use cdk_rsx_rechain::reducer::{Keys, Projection};
+### Keep local settings independent of replay
 
-struct Accounts(Keys<u64, 2>);
-
-impl Projection<Mem::Data> for Accounts {
-    type State = [Option<u64>; 2];
-
-    fn snapshot(&self, data: &Mem::Data) -> Self::State {
-        self.0.snapshot(&data.balances)
-    }
-
-    fn apply(&self, data: &mut Mem::Data, before: Self::State, after: Self::State) {
-        self.0.apply(&mut data.balances, before, after);
-    }
-}
-```
-
-Return `Accounts` from the action selection function. A nested structure
-can project only a few votes or counters. Keep persistent owners in place.
-The owner's read loan must protect everything selected. Shared cells and
-interior mutation can bypass it. Use a separate protocol with explicit
-validation for that kind of storage. The loan protects the record only.
-Keep parent links stable during dispatch and verify any listener that
-can detach or replace an owner.
-
-For a streaming algorithm, variable-size plan or specialized storage update,
-implement [`Prepare` and `Commit`](src/reducer.rs) directly. Implement
-preparation generically for `A: Access` and commit only for a writable
-scope. Both paths use the same dispatch, history and admission rules.
-Measure the proposed optimization against matching installed work.
-
-For example, an app that changes only a few fields in a large record can
-return a small, owned `Plan` from a pure function. In its private
-`Prepare::prepare` method the only Store operation is the read.
-
-```rust,ignore
-fn prepare(&self, action: &Action) -> Result<core::result::Result<Plan, Refusal>> {
-    let data = self.memory.read()?;
-    Ok(reduce(&data, action))
-}
-```
-
-In this version the loan ends on return. Keep other writers away through
-commit, bind the plan to the intended owner and check the actual fields
-written by the application. Neither an owned plan nor a borrowed record
-requires copying the whole record.
+A private service can use Store's `self.memory.transition(&action, decide, apply)`
+for an unlogged change such as a display preference. Keep all writers of
+replayable state behind the chain. Replay should reconstruct the recorded
+state even when the preference differs. If the choice affects a recorded
+decision, bind it into the action and enforce its authority in the thunk.
+A chain configured without recording still runs its dispatch protocol.
 
 ### Check the whole transition
 
-The Rust types cannot exclude all side effects or guarantee faithful
-equality, ordering and custom storage logic. Check that the selected values
-match the intended action, application of the plan realizes the decision
-and independent reads of unrelated data stay unchanged. Include refusals,
-history capacity, post-write traps and other writers such as callbacks,
-maintenance and listeners. If replay matters, verify the recorded action
-including any transformation reproduces the same decision.
-Read through the final public selector as well as the original binding.
-A sibling that changes a parent link can leave the old record correct
-while directing users to another record.
+Noncapturing functions exclude captured services. Rust still permits global
+reads, interior mutation, side effects in destructors and unrelated writers.
+Test the decision and the installed change together. Read affected and
+unrelated values through the final public selector, including child links
+and indexes. Check refusals, post-write traps, history capacity and replay
+from the actual recorded payload. Keep every loan in one synchronous turn.
 
 The generated `--example rechain` app ships an editable TLA+ rule and a
 native comparison using the actual reducer. Extend its action set, replies
-and independent readback for your app. A finite match only covers the
-supplied observations. The [crate tests](src/reducer/replacement/tests.rs)
-also exercise competing loans, mixed owners and typed refusals.
+and independent readback for your app. A finite match covers only the
+supplied observations. The [crate tests](src/reducer/pure/tests.rs) exercise
+native range search, competing loans, mixed owners and typed refusals.
 
 ## Record and read hooks
 
