@@ -34,9 +34,10 @@ function checkProjection(actual, records, compact) {
 }
 
 function payloadCodec(image) {
-  // The fixture uses the default public record containing the entire action.
+  // The default public record is the single publish argument, framed as a payload.
+  const {request} = image.descriptor.methods.find(method => method.name === 'publish');
   return image.createPayloadCodec({
-    schema: {k: 'extension-tuple', items: [{k: 'ref', name: 'ClosureNotice'}], extensions: []},
+    schema: request,
     bytes: 1024, nodes: 4096, depth: 8,
   }, image.descriptor.types);
 }

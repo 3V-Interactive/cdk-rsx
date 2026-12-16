@@ -32,6 +32,40 @@ return the wrong error. Read `result/report.json` for the first differing
 input and its prefix in each variant. A compiler failure cannot satisfy
 a negative control.
 
+## Check nested private owners
+
+The [road register](../../../tests/canisters/nested-owner/README.md)
+dispatches one notice to a serial counter and two private children.
+One child counts closures. The other maintains an Ashroot table with a
+unique road and a required zone. A local display preference lives with
+the count and has its own unlogged Store transition.
+
+Run both tasks with the [prepared harness](../../../docs/testing.md).
+
+```sh
+python3 tools/test.py run --task tla:nested-owner --task downstream:nested-owner \
+  --cargo-home tmp/dependencies
+```
+
+The [finite model](../../proofs/nested-owner/Nested.tla) tries three
+serials, two roads, two valid zones, one missing zone and both settings.
+Its 20 actions at each of 74 reachable states produce 220 commits and
+1,260 refusals. The [native test](../../proofs/nested-owner/nested.rs)
+reopens child links and reads the serial, count, preference, rows, both
+indexes and original recorded actions. It compares all of them and the
+reply on each step. The [runner](../../tools/nested_owner.py) also changes
+one line of the private counter in a disposable copy. Enabling compact
+display and then publishing the first notice must expose a count of two
+where the model expects one. The history cannot explain this difference.
+
+The [installed scenario](../../../tests/pocketic/nested-owner/rehearse.mjs)
+separately checks refusal order, rollback after a listener trap, certified
+tips and the 64-record limit. It replays nine original payloads on a
+fresh canister, where compact display stays off. A same-image KEEP on the
+source preserves the setting. The two chains have different identities.
+This tests selected executions and does not establish a general theorem
+about Ashroot, migration, arbitrary writers or native to Wasm translation.
+
 ## Bind an application
 
 Start with the same pure reducer operators you use in your
@@ -101,9 +135,9 @@ Supply the five app-specific pieces shown above. `fresh_owner()` creates a
 fresh native instance. `actions()` generates the input domain independently
 of TLC. `label(&action)` and `readback(&owner)` return `Vec<i32>`. The last
 closure calls the implementation and encodes its actual reply. Use the
-application's own result type. For a custom Rechain projection, call
-dispatch and read selectors that include unrelated entries. Reusing the
-projection's own snapshot as the sole oracle can hide a wrong-key write.
+application's own result type. Exercise the real dispatch or local Store
+transition. Read selectors that include unrelated entries. Deriving the
+expected result from the reducer's own plan can hide a wrong-key write.
 
 ```sh
 cdk-rsx model compare --model proof/Votes.tla --tlc-jar "$jar" \

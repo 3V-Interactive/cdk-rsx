@@ -99,6 +99,21 @@ A successful dispatch changes all participating owners and appends exactly
 one action. A listener trap discards the entire local change. Only
 `"refusal"` carries the application reason. Other kinds use the empty string.
 
+For nested private services, concatenate the child sequences in preparation
+order. For example, `Owners == <<"serial">> \o <<"count", "directory">>`
+models the Rust tuple `(serial, (count, directory))`. Each name must refer
+to a distinct owner. A child can represent several related Ashroot tables
+in one slice if that service enforces their joint invariants.
+
+Use `R!Transition(memory, owners, action, Reduce, trap)` for a synchronous
+Store change without a chain. It runs the same owner decisions and returns
+the new memory in `state`. Keep local-only fields outside the replay image.
+Include them in the complete observed state so the checker can explore
+their effect on future calls. The [nested example](reducer-graph.md#check-nested-private-owners)
+models the count and the display preference separately even though the
+implementation stores both in one private record. The app must check that
+the two writers preserve each other's fields.
+
 * Check `R!Frame(before, Owners, action, result)` against the **actual**
   resulting image, including other writers. It checks refusal and trap
   atomicity, preservation of unrelated owners and history extension.

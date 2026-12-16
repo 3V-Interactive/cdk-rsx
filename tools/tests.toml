@@ -492,6 +492,25 @@ packages = ["benches/protocols/tripwire-storage/Cargo.toml"]
 inputs = ["benches/protocols/tripwire-storage/**"]
 commands = []
 
+# Replay the original payloads on a second installation and reopen populated
+# private children on the original instance. This is a same-image KEEP.
+[[task]]
+id = "downstream:nested-owner"
+suite = "downstream"
+owner = "cdk-rsx-rechain"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 1800
+packages = ["tests/canisters/nested-owner/Cargo.toml", "cdk-rsx/crates/cdk-rsx-cli/Cargo.toml"]
+inputs = ["verification/contracts/**", "verification/proofs/**", "verification/tools/**", "tests/pocketic/**", "cdk-rsx/tools/**"]
+commands = [
+  ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-cli"],
+  ["{target}/{host}/debug/cdk-rsx", "build", "--manifest-path", "tests/canisters/nested-owner/Cargo.toml", "--name", "nested-owner", "--out-dir", "{scratch}/artifacts", "--source-file", "tests/pocketic/package-lock.json", "--source-file", "tests/pocketic/nested-owner/rehearse.mjs", "--source-file", "tests/pocketic/generated-artifact.mjs", "--source-file", "tests/pocketic/rechain-verification.mjs", "--offline", "--locked"],
+  ["{target}/{host}/debug/cdk-rsx", "upgrade", "rehearse", "--baseline", "{scratch}/artifacts/nested-owner.manifest.json", "--candidate", "{scratch}/artifacts/nested-owner.manifest.json", "--scenario", "tests/pocketic/nested-owner/rehearse.mjs", "--pocket-ic", "{pocketic}", "--output", "{run}/nested-owner-keep.json"]
+]
+
 # Exercise the packaged driver on a private map, then rebuild the evidence
 # on a new PocketIC instance. Both proofs use the same prepared image.
 [[task]]

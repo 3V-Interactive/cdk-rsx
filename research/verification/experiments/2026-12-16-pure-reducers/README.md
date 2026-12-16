@@ -8,16 +8,20 @@ writer passed the decision check and failed the owner check. This distinction
 matters when choosing what to test. The [matched Heavy16 comparison](../../../benchmarks/heavy16/bench-2026-12-16-rechain-pure.md)
 measures the cost of copying a record and using a compact plan.
 
-## Where an app can specialize
+## Applying the findings
+
+The experimental projection adapters and disposable apps were retired.
+The [current API](../../../../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
+reads private data directly and carries an owned change through admission.
+The measurements below retain their original source identities.
 
 1. Keep authentication, cross-owner reads and workflow coordination in the
    thunk. Put authoritative inputs into the action. Recheck mutable facts
    after an await.
-2. Start with [a private projection](../../../../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write).
-   `Value` copies a small record. `Keys` reads selected map rows and set
-   memberships. An app can implement `Projection` for its own layout, or
-   use `Prepare` and `Commit` with its own compact plan. The SDK requires
-   no registry of application layouts.
+2. Read the owner's native collections in the decision function. Return
+   the smallest plan that captures the intended write. Check the effect
+   through independent selectors. The former `Value`, `Keys` and custom
+   `Projection` variants below were controls for these experiments.
 3. Put decision rules in a [TLA+ module](../../../../verification/docs/workstreams/app-kit.md)
    that both the protocol and [finite graph](../../../../verification/docs/workstreams/reducer-graph.md)
    can use. Run the real selector and dispatch when checking the whole owner.

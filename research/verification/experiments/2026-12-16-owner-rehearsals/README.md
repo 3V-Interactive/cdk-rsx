@@ -23,7 +23,7 @@ No upgrade or external deployment was attempted.
 
 ### Decide from an owned snapshot
 
-The payroll used [Rechain replacement reducers](../../../../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
+The payroll used experimental Rechain replacement reducers
 for a small record and for two selected Nyxus rows with a summary. Both
 decisions ran over 594,542,592 cases each. Those cases covered 36 ways to
 split seven credits between three accounts, seven heights, four caller
@@ -35,7 +35,7 @@ four and zero, with one recorded action. A smaller transfer could then
 use the same sequence.
 
 A private key pair initially forced the native proof to reconstruct the
-selected keys. A reversed selector escaped that proof. The SDK now exposes
+selected keys. A reversed selector escaped that proof. The prototype exposed
 the actual selection order through `KeyPair::into_keys()` while keeping the
 constructor checked. The selector mutation then failed in the native test.
 The decision receives no writable view, and direct dispatch uses the saved
@@ -107,9 +107,12 @@ duplicate returning the original receipt without a second effect.
 
 ## Evidence and bounds
 
-The disposable sources, scripts and notes are in the ignored
+The disposable sources, scripts and notes were created in the ignored
 `playground/owner-round/` subdirectories `council`, `credits`, `swaps` and
-`tickets`. Use a fresh build for the actual paths. The maintained regression
+`tickets`. The payroll variants were retired with the replacement APIs.
+The current [ledger checks](../../../../verification/docs/workstreams/owner-collections.md)
+exercise one decision and write pair through Store and Rechain.
+The maintained installed regression
 is the [private scores fixture](../../../../tests/pocketic/owner-scores.json)
 with its [independent rule](../../../../tests/pocketic/verification/OwnerLaw.tla).
 Run `downstream:owner-installed`, `downstream:owner-collections` and

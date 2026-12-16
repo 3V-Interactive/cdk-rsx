@@ -130,6 +130,13 @@ class InputDescriptions(unittest.TestCase):
         self.assertIn('--example', graph['commands'][0])
         self.assertIn('verification/proofs/reducer-graph/**', graph['inputs'])
         self.assertTrue(set(tasks['tla:app-kit']['inputs']) <= set(graph['inputs']))
+        nested = tasks['tla:nested-owner']
+        self.assertTrue(nested['rust'])
+        self.assertTrue(set(graph['inputs']) <= set(nested['inputs']))
+        self.assertIn('verification/tools/nested_owner.py', nested['commands'][0])
+        for path in ('verification/proofs/nested-owner/**', 'tests/canisters/**',
+                     'tests/Cargo.lock', 'cdk-rsx/crates/**'):
+            self.assertIn(path, nested['inputs'])
         starter = tasks['tla:model-starter']
         self.assertTrue(starter['rust'])
         self.assertTrue(set(graph['inputs']) <= set(starter['inputs']))

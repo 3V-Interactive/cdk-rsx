@@ -251,6 +251,17 @@ def descriptors(root=ROOT):
         'rust': True, 'timeout': 600, 'paths': [jar],
     })
     tasks.append({
+        'id': 'tla:nested-owner', 'suite': 'tla',
+        'commands': [['python3', '-B', 'verification/tools/nested_owner.py',
+                      '--jar', jar, '--output', '{run}/tla-nested-owner']],
+        'inputs': sorted(graph_inputs | {'verification/tools/nested_owner.py',
+                                         'verification/proofs/nested-owner/**',
+                                         'tests/Cargo.toml', 'tests/Cargo.lock', 'tests/canisters/**',
+                                         'cdk-rsx/crates/**', 'cdk-rsx/vendor/**',
+                                         'cdk-rsx/Cargo.toml', 'cdk-rsx/Cargo.lock'}),
+        'rust': True, 'timeout': 900, 'paths': [jar],
+    })
+    tasks.append({
         'id': 'tla:model-starter', 'suite': 'tla',
         'commands': [
             ['cargo', 'build', '--offline', '--locked', '--manifest-path',
