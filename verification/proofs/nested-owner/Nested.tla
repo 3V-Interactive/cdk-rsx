@@ -21,6 +21,19 @@ Reduce(owner, data, a) ==
                   ELSE R!Accept(Append(data,a))
 
 Display(owner, before, a) == R!Accept(a[3])
+
+\* Separate kit checks. Apply the same domain rules without a chain.
+\* An absent zone refuses after the earlier owners have prepared. A trap
+\* must discard a real change, even when compact display is already on.
+LocalRollback(s) ==
+    LET m == s.chain.memory
+        bad == <<m.last+1, 1, 3>>
+        flip == <<0, 0, 1-s.compact>>
+    IN /\ R!Transition(m, Owners, bad, Reduce, FALSE) =
+            [kind |-> "refusal", reason |-> 2, state |-> m]
+       /\ R!Transition(s, <<"compact">>, flip, Display, TRUE) =
+            [kind |-> "trap", reason |-> "", state |-> s]
+
 GraphStep(s,a) ==
     IF a[1] = 0 THEN
         LET d == R!Transition(s, <<"compact">>, a, Display, FALSE)
@@ -33,6 +46,7 @@ GraphInvariant(s) ==
     LET m == s.chain.memory
         rows == m.directory
     IN /\ s.compact \in {0,1}
+       /\ LocalRollback(s)
        /\ R!Replays(Initial, Owners, Reduce, s.chain)
        /\ m.count = Len(rows)
        /\ m.last = IF rows = <<>> THEN 0 ELSE rows[Len(rows)][1]

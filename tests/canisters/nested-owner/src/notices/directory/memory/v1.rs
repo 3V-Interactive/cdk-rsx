@@ -20,4 +20,12 @@ cdk_rsx_ashroot::table! { unsafe pub Closures {
     indexes: cdk_rsx_ashroot::list![Foreign<ByZone, Zones, Restrict>, Unique<ByRoad>], policy: POLICY,
 }}
 cdk_rsx_ashroot::database! { pub Tables { key: u64, tables: [Zones, Closures], policy: POLICY } }
-pub type Memory = cdk_rsx_ashroot::Memory<Tables>;
+
+// The parent can attach the directory, but only the directory can open its tables.
+cdk_rsx_store::module_memory! {
+    owner = crate::notices::directory, data = (), dependencies = [];
+    pub struct Memory;
+    pub struct Children {
+        pub(in crate::notices::directory) tables: cdk_rsx_ashroot::Memory<Tables>,
+    }
+}

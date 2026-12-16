@@ -57,6 +57,13 @@ reply on each step. The [runner](../../tools/nested_owner.py) also changes
 one line of the private counter in a disposable copy. Enabling compact
 display and then publishing the first notice must expose a count of two
 where the model expects one. The history cannot explain this difference.
+Separate model checks at each state test that a late child refusal and
+a trap during a preference change preserve all local memory. Those
+two checks exercise the kit's unlogged rules only.
+The runner also tries to import the directory's private key into the
+parent. Only Rust's privacy diagnostic at that import passes the control.
+This tests the child slot boundary. It cannot detect every other writer
+that a service might expose.
 
 The [installed scenario](../../../tests/pocketic/nested-owner/rehearse.mjs)
 separately checks refusal order, rollback after a listener trap, certified

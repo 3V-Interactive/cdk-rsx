@@ -17,6 +17,27 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
+def check_private_key(app):
+    # Compile in the parent module so an unrelated failure cannot satisfy
+    # the test. The original, unchanged parent already compiled in compare().
+    parent = app / 'src/notices/mod.rs'
+    parent.write_text(parent.read_text() + '\nuse directory::memory::current::KEY as _;\n')
+    result = subprocess.run([
+        'cargo', 'test', '--locked', '--offline', '--lib', '--no-run',
+        '--manifest-path', app / 'Cargo.toml', '--message-format=json',
+    ], cwd=ROOT, text=True, capture_output=True)
+    messages = [json.loads(line) for line in result.stdout.splitlines()]
+    errors = [row['message'] for row in messages if row['reason'] == 'compiler-message'
+              and row['message']['level'] == 'error']
+    require(result.returncode == 101 and len(errors) == 1
+            and (errors[0].get('code') or {}).get('code') == 'E0603'
+            and '`KEY` is private' in errors[0]['message']
+            and any(span['is_primary'] and span['file_name'].endswith('src/notices/mod.rs')
+                    for span in errors[0]['spans']),
+            f'Expected only the private directory key error, saw {errors}\n{result.stderr[-2000:]}')
+    print('The parent cannot acquire the directory key.')
+
+
 def compare(root, jar, out, *, mutation=False):
     app = root / FIXTURE
     inputs = [Path(__file__), PROOF / 'nested.rs', root / 'tests/Cargo.toml',
@@ -59,7 +80,8 @@ def main():
         root = Path(directory)
         for name in ('cdk-rsx', 'verification'):
             (root / name).symlink_to(ROOT / name, target_is_directory=True)
-        shutil.copytree(ROOT / 'tests/canisters', root / 'tests/canisters')
+        shutil.copytree(ROOT / 'tests/canisters', root / 'tests/canisters',
+                        ignore=shutil.ignore_patterns('target', 'tmp', 'node_modules', '.git'))
         for name in ('Cargo.toml', 'Cargo.lock'):
             shutil.copyfile(ROOT / 'tests' / name, root / 'tests' / name)
         file = root / FIXTURE / 'src/notices/totals/mod.rs'
@@ -69,6 +91,8 @@ def main():
         file.write_text(source.replace(site, 'data.count.checked_add(if data.compact { 2 } else { 1 })'))
         print('Expecting a replay divergence after an unlogged preference change', flush=True)
         compare(root, jar, out / 'mutation', mutation=True)
+        file.write_text(source)
+        check_private_key(root / FIXTURE)
     print('Nested owner matched. The control changed only the recorded count after a local preference update.')
 
 

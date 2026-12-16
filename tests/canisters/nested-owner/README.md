@@ -4,8 +4,12 @@ This local test canister records each accepted closure as one Rechain action.
 The [parent](src/notices/mod.rs) advances the serial. Its [Store child](src/notices/totals/mod.rs)
 increments the count, and its [Ashroot child](src/notices/directory/mod.rs)
 inserts a row with a unique road and a required zone. Each owner prepares
-against its own memory. Ashroot checks the zone before road uniqueness and
-checks the insert again at commit.
+against its own memory. The directory's private Store key guards the
+Ashroot child slot. Its plan keeps the original database and scope through
+admission. Ashroot checks the zone before road uniqueness and checks the
+insert again at commit. A group with multiple conflicts can report a
+different first error than ordered scalar inserts. This example checks
+one row per notice.
 
 The Store child also holds a display preference. Changing it uses the same
 owner's unlogged transition. KEEP must preserve the preference. Replaying the
@@ -16,7 +20,8 @@ The [PocketIC scenario](../../pocketic/nested-owner/rehearse.mjs) checks those
 properties, listener trap rollback, application refusals, certified history
 and the 64-record limit. Its populated KEEP uses the same image on both sides.
 The [native harness](../../../verification/proofs/nested-owner/nested.rs)
-exercises the same reducer tree in a bounded exploration.
+exercises the same reducer tree in a bounded exploration. A separate
+compile check requires Rust to reject a parent import of the directory key.
 
 Run both tasks from the repository root with the [prepared harness](../../../docs/testing.md).
 

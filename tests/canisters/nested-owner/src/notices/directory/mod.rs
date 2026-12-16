@@ -6,7 +6,7 @@ use cdk_rsx_reactor::{Error, Result};
 use cdk_rsx_rechain::{Commit, CommitToken, Prepare};
 use cdk_rsx_store::{Access, Detached, ModuleRef, Scope};
 use core::ops::Bound::Unbounded;
-use memory::current::{ByRoad, ByZone, Closure, Closures, Memory, Tables, Zone, Zones};
+use memory::current::{ByRoad, ByZone, Closure, Closures, KEY, Memory, Tables, Zone, Zones};
 
 pub(super) struct Directory(Database<Tables>);
 
@@ -15,7 +15,8 @@ pub(super) struct Change<'a, A> {
     access: &'a A,
 }
 
-pub(super) struct Plan {
+pub(super) struct Plan<'a, A> {
+    owner: Change<'a, A>,
     id: u64,
     row: Closure,
 }
@@ -25,17 +26,28 @@ fn integrity(_: DbError) -> Error {
 }
 
 pub(super) fn create<'s>(scope: &Scope<'s>) -> cdk_rsx_ashroot::Result<Detached<'s, Memory>> {
+    let owner = scope.create(&KEY, ())?;
     let child = Database::<Tables>::create(scope, &Resources::default())?;
     let db = Database::bind(scope, child.reference(), Resources::default())?;
     for district in [1, 2] {
         db.insert::<Zones>(scope, district, Zone { district })?;
     }
-    Ok(child)
+    owner
+        .reference()
+        .children(scope, &KEY)?
+        .tables
+        .attach(scope, child)?;
+    Ok(owner)
 }
 
 impl Directory {
     pub(super) fn open(a: &impl Access, child: ModuleRef<Memory>) -> Result<Self> {
-        Database::bind(a, child, Resources::default())
+        let tables = child
+            .children(a, &KEY)?
+            .tables
+            .reference(a)?
+            .ok_or(Error::NotFound)?;
+        Database::bind(a, tables, Resources::default())
             .map(Self)
             .map_err(integrity)
     }
@@ -72,10 +84,10 @@ impl Directory {
     }
 }
 
-impl<A: Access> Prepare<ClosureNotice> for Change<'_, A> {
-    type Plan = Plan;
+impl<'a, A: Access> Prepare<ClosureNotice> for Change<'a, A> {
+    type Plan = Plan<'a, A>;
     type Error = Refusal;
-    fn prepare(&self, n: &ClosureNotice) -> Result<std::result::Result<Plan, Refusal>> {
+    fn prepare(&self, n: &ClosureNotice) -> Result<std::result::Result<Self::Plan, Refusal>> {
         let Ok(road) = Text::new(&n.road) else {
             return Ok(Err(Refusal::InvalidNotice));
         };
@@ -83,7 +95,11 @@ impl<A: Access> Prepare<ClosureNotice> for Change<'_, A> {
         match self.db.check_inserts::<Closures>(self.access, &rows, 1) {
             Ok(()) => {
                 let [(id, row)] = rows;
-                Ok(Ok(Plan { id, row }))
+                let owner = Change {
+                    db: self.db,
+                    access: self.access,
+                };
+                Ok(Ok(Plan { owner, id, row }))
             }
             Err(DbError::DuplicatePrimary) => Ok(Err(Refusal::NumberAlreadyUsed)),
             Err(DbError::MissingParent { .. }) => Ok(Err(Refusal::UnknownZone)),
@@ -94,13 +110,14 @@ impl<A: Access> Prepare<ClosureNotice> for Change<'_, A> {
 }
 
 impl Commit<ClosureNotice> for Change<'_, Scope<'_>> {
-    fn commit(&self, p: Plan, _: u64, auth: &CommitToken) -> Result<()> {
+    fn commit(&self, p: Self::Plan, _: u64, auth: &CommitToken) -> Result<()> {
         if auth.chain() != crate::history::CHAIN {
             return Err(Error::Corrupt("wrong chain"));
         }
         // Preflight reserves nothing. The only writer still uses the checked operation.
-        self.db
-            .insert::<Closures>(self.access, p.id, p.row)
+        p.owner
+            .db
+            .insert::<Closures>(p.owner.access, p.id, p.row)
             .map_err(integrity)
     }
 }
