@@ -8,6 +8,8 @@ type String = u64;
 type Result<T, E = Error> = std::result::Result<T, E>;
 type Outcome<T> = Result<Result<T, Problem>>;
 
+// SDK_MANUAL_GUARD
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Error {
     Corrupt(&'static str),
@@ -117,6 +119,7 @@ trait Definition {
 struct Graph {
     safety: Safety,
     until: Option<u64>,
+    has_rule: bool,
     rule: (u8, Backoff),
 }
 impl Definition for Graph {
@@ -136,7 +139,7 @@ impl Definition for Graph {
         self.until
     }
     fn retry_rule(&self, _: u32, _: &Failure<u8>) -> Option<(u8, Backoff)> {
-        Some(self.rule)
+        self.has_rule.then_some(self.rule)
     }
 }
 

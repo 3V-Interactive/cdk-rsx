@@ -14,6 +14,7 @@ fn graph(safety: Safety, until: Option<u64>) -> Graph {
     Graph {
         safety,
         until,
+        has_rule: true,
         rule: (
             0,
             Backoff {
@@ -247,6 +248,121 @@ fn manual_admission() {
     kani::cover!(
         admitted && mode == Safety::Idempotent && until.is_none(),
         "SDK admits idempotent retry without evidence deadline"
+    );
+}
+
+#[kani::proof]
+#[kani::unwind(6)]
+fn manual_refinement() {
+    let fixture = empty();
+    let mode = safety();
+    let pending = kani::any();
+    let until = kani::any::<Option<u64>>().map(|time| time.max(1));
+    let mut def = graph(mode, until);
+    // A live address blocks before rule selection. An unresolved mutation
+    // with no rule also blocks. An unaddressed read needs a selected,
+    // exhausted rule and Pause to reach a manual decision.
+    def.has_rule = (!pending && mode == Safety::ReadOnly) || kani::any();
+    def.rule.1.max_retries = if pending || mode == Safety::Reconcile {
+        1
+    } else {
+        0
+    };
+    let mut node = fixture.node.get();
+    node.step = kani::any();
+    fixture.node.set(node);
+    let transport = if pending || kani::any() {
+        Transport::Reactor
+    } else if kani::any() {
+        Transport::NativeQuery
+    } else {
+        Transport::NativeUpdate
+    };
+    let ticket = fixture.start(&def, request(transport));
+    let observed = if pending {
+        if fixture.attach_address(&ticket, ADDRESS).unwrap().is_err() {
+            panic!("initial address refused")
+        }
+        fixture.wake_at_deadline()
+    } else {
+        let at = fixture.receive_failure(&ticket, kani::any());
+        fixture.process_failure(&def, at);
+        at
+    };
+    let before = fixture.task();
+    assert!(
+        matches!(
+            fixture.node.get().phase,
+            Phase::Blocked(
+                BlockReason::Unknown | BlockReason::Timeout | BlockReason::RetryExhausted
+            )
+        ) && fixture.ready.get().is_none()
+            && before.key == KEY
+            && before.attempt == 1
+            && before.request.is_some()
+            && before.safety == mode
+            && before.uncertain == (mode != Safety::ReadOnly)
+            && before.external.into_option() == pending.then_some(ADDRESS)
+            && before.safe_until.into_option() == until,
+        "manual projection has the blocked first attempt and its exact policy"
+    );
+
+    // Shared with TaktManualGuard.Slot. The producer knows nothing about
+    // the downstream participant. It must close every row of the table.
+    let now = kani::any::<u64>().max(observed);
+    let bucket = match until {
+        None => 0,
+        Some(at) if now < at => 1,
+        Some(at) if now == at => 2,
+        Some(_) => 3,
+    };
+    let slot = (if pending { 4 } else { 0 }) + bucket;
+    let accepted = match mode {
+        Safety::ReadOnly => ACCEPT_READ_ONLY[slot],
+        Safety::Idempotent => ACCEPT_IDEMPOTENT[slot],
+        Safety::Reconcile => ACCEPT_RECONCILE[slot],
+    };
+    let decision = fixture.resume(KEY, now).unwrap();
+    let published = fixture.ready.get().is_some();
+    assert!(
+        decision.is_ok() == accepted && published == accepted,
+        "resume and ready publication implement the shared Manual decision"
+    );
+    assert!(
+        !published || (!pending && mode != Safety::Reconcile),
+        "NoBlindRetry holds at publication"
+    );
+    assert!(
+        !pending || (decision == Err(Problem::Pending) && fixture.task() == before),
+        "pending refusal preserves the address and saved request"
+    );
+    kani::cover!(
+        pending && mode == Safety::ReadOnly && def.has_rule && !published,
+        "live read timeout refused with remaining budget"
+    );
+    kani::cover!(
+        !pending && mode == Safety::ReadOnly && published,
+        "exhausted read admitted"
+    );
+    kani::cover!(
+        !pending && mode == Safety::Reconcile && !def.has_rule && !published,
+        "unresolved attempt without a retry rule refused"
+    );
+    kani::cover!(
+        mode == Safety::Idempotent && slot == 0 && published,
+        "absent deadline admitted"
+    );
+    kani::cover!(
+        mode == Safety::Idempotent && slot == 1 && published,
+        "before expiry admitted"
+    );
+    kani::cover!(
+        mode == Safety::Idempotent && slot == 2 && !published,
+        "at expiry refused"
+    );
+    kani::cover!(
+        mode == Safety::Idempotent && slot == 3 && !published,
+        "past expiry refused"
     );
 }
 

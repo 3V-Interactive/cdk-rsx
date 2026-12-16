@@ -1,12 +1,28 @@
 #!/usr/bin/env python3
 """Check bounded Takt retry, binding, reconciliation and saved-call transitions."""
 import argparse
+import contextlib
 import fcntl
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import tomllib
+
+# The downstream CLI invokes the authenticated script with -I -S -B and a
+# fresh pycache prefix. Never search the checkout for arbitrary modules,
+# packages, native extensions or bytecode during this invocation.
+if sys.flags.isolated and __name__ == '__main__':
+    class Support:
+        @staticmethod
+        def find_spec(name, path=None, target=None):
+            if name in {'checkpoint_seal', 'kani', 'run_receipt', 'rust_source', 'kani_install',
+                        'kani_obligations', 'proof_admission', 'buddy_fragments'}:
+                return importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + '.py'))
+
+    sys.meta_path.append(Support)
 
 import checkpoint_seal
 import kani
@@ -15,6 +31,7 @@ from rust_source import complete_item
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/takt-retry'
+GUARD = PROOFS / 'TaktManualGuard.tla'
 MANIFEST = Path(__file__).with_suffix('.toml')
 TAKT = ROOT / 'cdk-rsx/crates/cdk-rsx-takt/src'
 ENGINE, TYPES, MEMORY, DRIVER = PRODUCTS = tuple(
@@ -22,6 +39,7 @@ ENGINE, TYPES, MEMORY, DRIVER = PRODUCTS = tuple(
 SUITES = {
     'positive': ('manual_admission', 'automatic_admission', 'saved_retry', 'reconcile', 'address_binding'),
     'manual-negative': ('negative_blind_replay',),
+    'manual-refinement': ('manual_refinement',),
     'scheduled-negative': ('negative_inclusive_deadline',),
 }
 NEGATIVES = {
@@ -35,13 +53,26 @@ SCOPE = ('Native64, one remote task, one outstanding wake, one tracked native ca
 
 
 def inputs():
-    return sorted({*PRODUCTS, *PROOFS.glob('*.rs'), Path(__file__), MANIFEST,
+    return sorted({*PRODUCTS, *PROOFS.glob('*.rs'), GUARD, Path(__file__), MANIFEST,
                    Path(checkpoint_seal.__file__), Path(kani.__file__), Path(kani.buddy_fragments.__file__),
                    *kani.kani_install.INPUTS, *kani.kani_obligations.INPUTS, *run_receipt.INPUTS})
 
 
 def snapshot():
     return {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs()}
+
+
+def manual_guard(accepted):
+    names = {'ReadOnly': 'READ_ONLY', 'Idempotent': 'IDEMPOTENT', 'Reconcile': 'RECONCILE'}
+    kani.require(accepted.keys() == names.keys(), 'Takt manual safety modes changed')
+    declarations = []
+    for mode, name in names.items():
+        slots = accepted[mode]
+        kani.require(type(slots) is list and all(type(i) is int and i in range(8) for i in slots)
+                     and slots == sorted(set(slots)), 'Invalid Takt manual guard slots')
+        table = json.dumps([i in slots for i in range(8)])
+        declarations.append(f'const ACCEPT_{name}: [bool; 8] = {table};')
+    return '\n'.join(declarations)
 
 
 def fragments():
@@ -66,6 +97,7 @@ def fragments():
                  'impl<T> From<StoredOption<T>> for Option<T> {'):
         option += '\n' + complete_item(memory, item)
     return {
+        'MANUAL_GUARD': manual_guard(tomllib.loads(MANIFEST.read_text())['manual']['accept']),
         'OPTION': option,
         'ROWS': declarations(memory, (
             'pub struct Key {', 'pub enum Safety {', 'pub enum BlockReason {', 'pub enum Transport {',
@@ -119,7 +151,7 @@ def audit_source():
     kani.require(manifest['products'] == {str(p.relative_to(ROOT)): kani.sha(p) for p in PRODUCTS},
                  'Takt retry SDK source changed')
     kani.require(manifest['files'] == {str(p.relative_to(PROOFS.parent)): kani.sha(p)
-                                      for p in PROOFS.glob('*.rs')}, 'Takt retry fixture changed')
+                                      for p in (*PROOFS.glob('*.rs'), GUARD)}, 'Takt retry fixture changed')
     kani.require(set(manifest['suites']) == {'takt-retry-' + s for s in SUITES}, 'Takt retry suite changed')
     source()
     for suite, harnesses in SUITES.items():
@@ -194,12 +226,32 @@ def run(suite):
     return out, seal
 
 
+def compose():
+    """Run now, then recheck both original results before returning any claim."""
+    kani.require(Path(kani.git(ROOT, 'rev-parse', '--show-toplevel')) == ROOT, 'Wrong producer root')
+    checkout = run_receipt.checkout(ROOT)
+    with contextlib.redirect_stdout(sys.stderr):
+        runs = {suite: run(suite) for suite in ('manual-negative', 'manual-refinement')}
+    records = {}
+    for suite, (out, digest) in runs.items():
+        result = revalidate(out, suite, digest)
+        expected = 'EXPECTED_COUNTEREXAMPLE' if suite == 'manual-negative' else 'PASS'
+        kani.require(result['status'] == expected, 'Unqualified Takt manual proof')
+        records[suite] = {**result, 'output': str(out), 'sealSha256': digest}
+    kani.require(run_receipt.checkout(ROOT) == checkout, 'Takt producer changed between checks')
+    return {'commit': checkout['factory'], 'sdkTree': kani.git(ROOT, 'rev-parse', 'HEAD:cdk-rsx'),
+            'sources': snapshot(), 'tools': kani.kani_install.capture(kani.TEMP), 'runs': records}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('suite', choices=(*SUITES, 'all'))
+    parser.add_argument('suite', choices=(*SUITES, 'all', 'compose'))
     suite = parser.parse_args().suite
     with (kani.TEMP / '.takt-retry.lock').open('a') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        fcntl.flock(lock, fcntl.LOCK_EX | (fcntl.LOCK_NB if suite == 'compose' else 0))
+        if suite == 'compose':
+            print(json.dumps(compose()))
+            return
         for action in (SUITES if suite == 'all' else [suite]):
             run(action)
 
