@@ -256,7 +256,7 @@ fn manual_admission() {
 fn manual_refinement() {
     let fixture = empty();
     let mode = safety();
-    let pending = kani::any();
+    let pending: bool = kani::any();
     let until = kani::any::<Option<u64>>().map(|time| time.max(1));
     let mut def = graph(mode, until);
     // A live address blocks before rule selection. An unresolved mutation
