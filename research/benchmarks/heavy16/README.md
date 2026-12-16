@@ -1,6 +1,9 @@
 # Heavy16 evidence
 
-The [pure reducer comparison](bench-2026-12-16-rechain-pure.md) measures full-record and compact-plan decisions on the same ledger workload.
+The [owner transition comparison](bench-2026-12-16-owner-transition.md)
+measures the current Rechain adapter and the direct ledger on the same SDK.
+The [earlier prototypes](bench-2026-12-16-rechain-pure.md) compared full-record
+and compact-plan decisions.
 
 The [IC Wire 0.34.10 comparison](bench-2026-12-15-wire-03410.md) measures
 the default Nyxus workload alongside the [full-frame checks](../bench-2026-12-15-wire-dense.md)

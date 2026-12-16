@@ -6,7 +6,8 @@ or take an immutable borrow and return only the changed fields. The
 borrowed version saved 414,000 instructions across 27,600 dispatches, an
 average of 15 per dispatch. That difference is small enough to treat the
 cost as flat for this workload. Copying the whole record added 0.05260%.
-Keep the existing default and select the adapter per owner. The [verification
+These prototypes have since been replaced by the
+[shared owner transition](bench-2026-12-16-owner-transition.md). The [verification
 rehearsals](../../verification/experiments/2026-12-16-pure-reducers/README.md)
 describe what each application still has to establish.
 
