@@ -1,6 +1,6 @@
 [package]
 name = "cdk-rsx-crypto-lean-xmss"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version.workspace = true
 repository.workspace = true
@@ -12,4 +12,4 @@ description = "Experimental leanXMSS verification for the pinned leanVM paramete
 wasm-simd = ["cdk-rsx-crypto-hash/wasm-simd"]
 
 [dependencies]
-cdk-rsx-crypto-hash = { version = "=0.1.1", path = "../hash", default-features = false }
+cdk-rsx-crypto-hash = { version = "=0.1.2", path = "../hash", default-features = false }

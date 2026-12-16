@@ -54,6 +54,19 @@ field inside an evolving DTO. For example, a field
 `refusal: Fixed<Option<Refusal>>` can wrap a regular SDK DTO and take the
 values `Fixed(None)` or `Fixed(Some(refusal))`.
 
+A DTO that implements both `WireType` and `ic_wire::Wire` can appear in
+both layouts, even within one method. For example, a query with an ordinary
+`item: Shared` argument and `evolve_reply` on a `Shared` reply adds an inner
+extension block only on the reply. The generated client follows the layout
+of each argument and reply independently.
+
+A recursive Serde DTO such as `Tree { children: Vec<Tree> }` can be used
+as `Fixed<Tree>` or `Fixed<Vec<Tree>>`. The `WireType` derive supplies named
+references for recursive fields. For a hand-written recursive `WireType`,
+use `registry.define_wire_type::<Self>(...)` so the generator can resolve
+references inside a fixed container. Encoded values still have to fit the
+[endpoint limits](guide.md#limits-and-owned-values), including depth.
+
 ```rust
 #[derive(ic_wire::Wire)]
 struct GetPost {

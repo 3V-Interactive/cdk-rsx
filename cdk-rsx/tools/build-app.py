@@ -259,6 +259,30 @@ def record(path, *, published=None):
             "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
 
+def inherited_manifests(manifest):
+    """Pin these local workspace manifests without archiving unrelated siblings."""
+    def inherits(table):
+        return (table.get("workspace") is True
+                or any(inherits(value) for value in table.values() if isinstance(value, dict)))
+
+    for directory in manifest.parents:
+        candidate = directory / "Cargo.toml"
+        if candidate != manifest and not candidate.is_file():
+            continue
+        document = tomllib.loads(candidate.read_text(encoding="utf-8-sig"))
+        package = document.get("package", document.get("project", {}))
+        if "workspace" in document or "workspace" in package:
+            if candidate != manifest:
+                yield candidate.resolve()
+            if "workspace" in package:
+                yield (directory / package["workspace"] / "Cargo.toml").resolve(strict=True)
+            return
+        package.pop("metadata", None)
+        if candidate == manifest and not inherits(document):
+            return
+    raise ValueError(f"cannot locate workspace inherited by {manifest}")
+
+
 def generated_directories(metadata, directories):
     """Exclude declared outputs without hiding Cargo or canonical builder inputs."""
     roots = sorted({Path(path).resolve() for path in directories})
@@ -273,6 +297,8 @@ def generated_directories(metadata, directories):
         for package in document["packages"]:
             manifest = Path(package["manifest_path"]).resolve()
             files.add(manifest)
+            if package.get("source") is None:
+                files.update(inherited_manifests(manifest))
             source_roots.add(manifest.parent / "src")
             for target in package["targets"]:
                 source = Path(target["src_path"]).resolve()
@@ -320,7 +346,10 @@ def source_snapshot(metadata, *, output, target, cargo_home, extra_files=(), gen
         for package in document["packages"]:
             if package.get("source") is not None and not debug_sources:
                 continue
-            root = Path(package["manifest_path"]).resolve().parent
+            manifest = Path(package["manifest_path"]).resolve()
+            if package.get("source") is None:
+                files.update(inherited_manifests(manifest))
+            root = manifest.parent
             for current, directories, names in os.walk(root):
                 current = Path(current)
                 directories[:] = sorted(name for name in directories
@@ -503,6 +532,8 @@ def build(args):
     name = args.name or package["name"]
     if not name or name in (".", "..") or Path(name).name != name or "/" in name or "\\" in name:
         raise ValueError("--name must be a filename stem without directory separators")
+    if any(char in name for char in "#?%\t\r\n"):
+        raise ValueError("--name must be a Wire filename stem without #, ?, %, tabs or line breaks")
     common = [
         "--manifest-path", manifest, "--package", package["name"], "--lib", "--release",
         *feature_options, *cargo_options,

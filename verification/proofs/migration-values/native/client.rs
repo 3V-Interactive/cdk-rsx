@@ -1,5 +1,5 @@
 // The runner prepends an include of the complete production hylix_named.rs.
-// Its three existing tests execute under the same fresh native artifact.
+// All named-record tests execute under the same fresh native artifact.
 #[derive(cdk_rsx_engine_hylix::Codec,cdk_rsx_engine_hylix::HylixValue,OwnedRecord)]
 struct MigrationOld {count:u64,child:Shared<Blob>,obsolete:Blob}
 #[derive(cdk_rsx_engine_hylix::Codec,cdk_rsx_engine_hylix::HylixValue,OwnedRecord)]

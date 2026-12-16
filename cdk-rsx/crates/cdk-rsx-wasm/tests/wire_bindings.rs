@@ -18,7 +18,7 @@ fn selecting_runtime_import_preserves_serde_labels() {
 }
 
 #[test]
-fn cli_escapes_apostrophe_bearing_output_stems() {
+fn cli_rejects_url_delimiters_and_escapes_apostrophes_in_output_stems() {
     let directory = std::env::temp_dir().join(format!(
         "cdk-rsx-wire-quotes-{}-{}",
         std::process::id(),
@@ -38,6 +38,17 @@ fn cli_escapes_apostrophe_bearing_output_stems() {
         .unwrap(),
     )
     .unwrap();
+    for stem in ["build#123", "build?123", "build%23", "build\t123"] {
+        let rejected = std::process::Command::new(env!("CARGO_BIN_EXE_cdk-rsx-wasm"))
+            .arg("wire-bindings")
+            .arg(&interface)
+            .arg(directory.join(format!("{stem}.wire.ts")))
+            .output()
+            .unwrap();
+        assert!(!rejected.status.success(), "{stem:?}");
+        assert!(String::from_utf8_lossy(&rejected.stderr).contains("Wire filename stem"));
+        assert_eq!(std::fs::read_dir(&directory).unwrap().count(), 1);
+    }
     let result = std::process::Command::new(env!("CARGO_BIN_EXE_cdk-rsx-wasm"))
         .arg("wire-bindings")
         .arg(&interface)
@@ -49,8 +60,11 @@ fn cli_escapes_apostrophe_bearing_output_stems() {
         "{}",
         String::from_utf8_lossy(&result.stderr)
     );
+    let client = std::fs::read_to_string(directory.join("team's.wire.ts")).unwrap();
     let adapter = std::fs::read_to_string(directory.join("team's.wire.runtime.mts")).unwrap();
-    let codec_exists = directory.join("team's.wire.codec.mts").is_file();
+    let codec = std::fs::read_to_string(directory.join("team's.wire.codec.mts")).unwrap();
+    cdk_rsx_wasm::command(&["wire-runtime".into(), directory.to_str().unwrap().into()]).unwrap();
+    let generic = std::fs::read_to_string(directory.join("wire-codec.mts")).unwrap();
     std::fs::remove_dir_all(&directory).unwrap();
     let prefix = "import {createPayloadCodec as upstreamPayloadCodec, WireError} from ";
     let import = adapter
@@ -58,8 +72,10 @@ fn cli_escapes_apostrophe_bearing_output_stems() {
         .find_map(|line| line.strip_prefix(prefix))
         .unwrap();
     let module: String = serde_json::from_str(import.strip_suffix(';').unwrap()).unwrap();
+    assert!(client.contains(r#"from "./team's.wire.runtime.mjs""#));
     assert_eq!(module, "./team's.wire.codec.mjs");
-    assert!(codec_exists);
+    assert_eq!(codec, cdk_rsx_wire::typescript::codec_runtime());
+    assert_eq!(generic, codec);
 }
 
 #[cfg(unix)]

@@ -75,6 +75,8 @@ and check `cdk_rsx::api::msg_caller()` in that method's guard.
 ```js
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { IDL } from '@icp-sdk/core/candid'
 import { Principal } from '@icp-sdk/core/principal'
 
 async function installPeer(pic, sender, canisterId, stem, args) {
@@ -88,6 +90,17 @@ async function installPeer(pic, sender, canisterId, stem, args) {
   }, types)
   const wasm = await readFile(file('wasm'))
   await pic.installCode({ sender, canisterId, wasm, arg: constructor.encode(args) })
+
+  // Only the IC management method uses Candid. Peer calls use IC Wire.
+  const reply = await pic.updateCall({
+    canisterId: Principal.managementCanister(), sender, method: 'canister_status',
+    targetSubnetId: await pic.getCanisterSubnetId(canisterId),
+    arg: IDL.encode([IDL.Record({ canister_id: IDL.Principal })], [{ canister_id: canisterId }]),
+  })
+  const [status] = IDL.decode(
+    [IDL.Record({ module_hash: IDL.Opt(IDL.Vec(IDL.Nat8)) })], new Uint8Array(reply),
+  )
+  assert.deepEqual(Buffer.from(status.module_hash[0]), createHash('sha256').update(wasm).digest())
 
   return async (actor, name, ...values) => {
     const method = wire[name]
@@ -155,10 +168,12 @@ cdk-rsx test --artifact desk/artifacts/desk.manifest.json \
 Check for `"status": "PASS"` and `"assertionsPassed": true`. The CLI
 stops its PocketIC server on success or failure. Choose a fresh report
 path for each run. The report's installed hash covers the desk. The
-separate `verify` command checks the depot's build files.
+separate `verify` command checks the depot's build files. The scenario also
+checks the installed depot's module hash against the exact Wasm it sent.
 
 This test exercises an unavailable peer and immediate replay of a target.
 It does not simulate a lost reply after a remote commit. For a reservation
 or other distinct effect, bind the caller and request ID to the original
 payload and result at the peer. On uncertainty keep the same identity and
-exact saved request bytes.
+exact saved request bytes. For a fixed-slot peer, see **Save the bytes of a
+typed peer request** in `cdk-rsx docs cdk-rsx-wire docs/guide.md`.

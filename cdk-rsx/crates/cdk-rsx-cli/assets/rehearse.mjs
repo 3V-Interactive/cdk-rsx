@@ -1,11 +1,10 @@
-import assert from 'node:assert/strict';
+// The CLI prepends strict-tick.mjs, including its assert and delay imports.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {createReadStream} from 'node:fs';
 import {mkdir, mkdtemp, open, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {basename, join} from 'node:path';
-import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {PocketIc} from '@dfinity/pic';
 import {IDL} from '@icp-sdk/core/candid';
@@ -129,6 +128,15 @@ try {
   const candidates = await Promise.all((input.steps ?? []).map(({image}, index) => loadImage(join(directory, `candidate-${index}`), image)));
   pocketIcDirectory = await makePocketIcDirectory(directory);
   const pic = await startPocketIc(input.binary.path, pocketIcDirectory);
+  // Cold installs can return 202 before a tick completes with JSON null.
+  // Accept that result without resubmitting the tick or repeating the wait.
+  const ticks = {submitted: 0, asynchronous: 0, completed: 0};
+  report.ticks = ticks;
+  installSingleSubmissionTick(pic, event => {
+    if (event.kind === 'tick-post') ++ticks.submitted;
+    if (event.kind === 'tick-accepted' && event.status === 202) ++ticks.asynchronous;
+    if (event.kind === 'tick-result') ++ticks.completed;
+  });
   const sender = Principal.selfAuthenticating(Uint8Array.of(1));
   const canisterId = await pic.createCanister({sender, controllers: [sender], cycles: 100_000_000_000_000n});
   const callAs = (actor, image, name, ...args) => {

@@ -1,4 +1,4 @@
-product_sha256 = "2df5dfee95d8ab406b762f5feeda7ef1ca10a9d0499bb93f056dfe1fc2173d94"
+product_sha256 = "51e319b92ed4f96e6fac2888cd7e773d426dba98a3bcfd621dd289482afa6d45"
 native_shell_sha256 = "5178ed04b78760053783059f0411ed1fe716c66cf6e96c80600a66b45d525963"
 native_tests = ["borrowed_owned_keys_and_shared_variable_payloads_move_without_edge_changes", "removal_write_errors_trap_and_whole_image_rollback_restores_owners", "set_zero_value_planes_match_model_during_random_deletion_and_reopen", "wide_capacity_three_equal_shared_images_preserve_each_edge", "zero_value_owning_keys_split_rebalance_and_retire"]
 
@@ -32,7 +32,7 @@ native_tests = ["borrowed_owned_keys_and_shared_variable_payloads_move_without_e
 [proof_files]
 "contracts.toml" = "d1b4096f500fd6697a06f8706ce1a4399d22d01d8a791a886a25eab780bd713c"
 "logic.rs" = "fe8089842d3f34e78ef03602dee5f00573c610d9ee736e9184ed46cf8f38740f"
-"native/Cargo.lock" = "b4b12a1b25f5115d1a57235572ff7158ac210664e6e95dac20343764379bd741"
+"native/Cargo.lock" = "2e44f1ac5a8b0d0a9c13dc4c86cf95192677d9de282a5b2782f7009b9d82b72d"
 "native/Cargo.toml" = "d6e3a9785d82b70221ae1eb128ec4d2508a0a3d3b0f359df21fd9958b3626144"
 "native/owning.rs" = "3ad18eb80bfcadf4a1b578ea27347f3fbd4bcced70d66a49bdf761dc2cae3189"
 "owners.rs" = "d23eccad22a2e7e88e6a1f6df568a59ccd85dec55b7d5ddceebc4db2b6799768"

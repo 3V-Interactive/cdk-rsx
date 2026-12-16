@@ -192,6 +192,13 @@ the installed skills and a local PocketIC server. A separate large-upload
 exercise used the Claude skills directory. The [rehearsal report](wave-15-sdk-014/overview.md)
 records first attempts, upgrade checks and where agents had to read package source.
 
+## Wave 16 packaged SDK 0.1.5
+
+Seven agents built and tested seven new apps. Two more exercises checked
+the improvements to the packaged guides. The [rehearsal report](wave-16-sdk-015/overview.md)
+covers the extra PocketIC round, the revised skills and two follow-up
+tests of admission and upgrade behavior.
+
 ## Source baseline
 
 Inspected 28 November 2026 at unified repository commit

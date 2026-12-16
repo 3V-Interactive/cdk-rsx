@@ -21,10 +21,10 @@ Shared DTO crates can use this crate without depending on the IC runtime.
 `Nat` and `Int` have canonical minimal magnitudes, numeric ordering and checked
 conversions. Principal is the direct `ic_principal` type with its byte encoding.
 
-Host TypeScript generation uses the official upstream runtime plus the SDK's
-semantic adapter for Principal, Nat and Int. `createMethodCodec` composes bounded
-request/response payload codecs; standalone `createPayloadCodec` takes
-`{schema, bytes, nodes, depth}`. Serialization and parsing stay upstream. The
+Host TypeScript generation uses IC Wire's codec with an SDK opt-in for
+non-finite Rust floats and a semantic adapter for Principal, Nat and Int.
+`createMethodCodec` composes bounded request/response payload codecs.
+Standalone `createPayloadCodec` takes `{schema, bytes, nodes, depth}`. The
 artifact tool exports `.runtime.mts` and `.codec.mts`; the canonical builder
 uses Node 24 or newer to transform them into `.mjs`, without a stored JavaScript codec
 copy. See [building](../../../docs/building.md) for generated artifact names.

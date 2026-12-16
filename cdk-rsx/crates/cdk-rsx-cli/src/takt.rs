@@ -16,12 +16,8 @@ pub(crate) struct Options {
     manifest_path: PathBuf,
     #[arg(short = 'p', long, global = true)]
     package: Option<String>,
-    #[arg(short = 'F', long, global = true)]
-    features: Vec<String>,
-    #[arg(long, global = true)]
-    all_features: bool,
-    #[arg(long, global = true)]
-    no_default_features: bool,
+    #[command(flatten)]
+    features: cargo::Features,
     #[arg(long, global = true)]
     offline: bool,
     #[command(subcommand)]
@@ -49,11 +45,7 @@ pub(crate) fn run(options: Options) -> Result<()> {
         .with_context(|| format!("open Takt app manifest {}", options.manifest_path.display()))?;
     let compiler = cargo::Compiler::select(options.offline)?;
     compiler.prepare_lock(&manifest, false, options.offline)?;
-    let features = cargo::feature_flags(
-        options.features,
-        options.all_features,
-        options.no_default_features,
-    );
+    let features = options.features.flags();
     if !options.offline {
         compiler.fetch(&manifest, None)?;
     }

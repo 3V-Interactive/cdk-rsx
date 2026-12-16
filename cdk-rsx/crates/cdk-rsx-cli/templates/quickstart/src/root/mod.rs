@@ -37,7 +37,7 @@ fn install(count: u32) -> Result<()> {
         root.reference()
             .children(scope, &Mem::KEY)?
             .counter
-            .attach(scope, counter::memory::create(scope, count)?)?;
+            .attach(scope, counter::create(scope, count)?)?;
         Ok(root)
     })?;
     save(App::bind(actor)?);

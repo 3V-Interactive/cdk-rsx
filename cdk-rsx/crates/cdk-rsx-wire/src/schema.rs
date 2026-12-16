@@ -1,4 +1,5 @@
 //! Native-only reflection for the actual Serde/Postcard representation.
+use ic_wire::typescript::{GenerationError, SchemaContext};
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 pub type Schema = serde_json::Value;
@@ -22,24 +23,99 @@ pub trait WireType {
     fn wire_type(registry: &mut Registry) -> Schema;
 }
 
-/// A build-time type registry. Placeholder registration permits recursive DTOs.
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+enum Definition {
+    Fixed(&'static str),
+    Evolving(&'static str),
+}
+
+type Projection = fn(&mut SchemaContext) -> Result<Schema, GenerationError>;
+
+/// A build-time type registry. Reserving names before fields permits recursive DTOs.
 #[derive(Default)]
 pub struct Registry {
     pub types: BTreeMap<String, Schema>,
-    names: BTreeMap<&'static str, String>,
+    names: BTreeMap<Definition, String>,
+    next: usize,
+    pub(crate) recursive: BTreeMap<String, Projection>,
 }
 impl Registry {
     pub fn define<T: ?Sized>(&mut self, build: impl FnOnce(&mut Self) -> Schema) -> Schema {
-        let rust_name = std::any::type_name::<T>();
-        if let Some(name) = self.names.get(rust_name) {
+        self.define_as(Definition::Fixed(std::any::type_name::<T>()), |r, _| {
+            build(r)
+        })
+    }
+
+    /// Like `define`, with a typed projection for recursive fields in `Fixed<T>`.
+    pub fn define_wire_type<T: WireType + ?Sized>(
+        &mut self,
+        build: impl FnOnce(&mut Self) -> Schema,
+    ) -> Schema {
+        let key = Definition::Fixed(std::any::type_name::<T>());
+        if let Some(name) = self.names.get(&key)
+            && !self.types.contains_key(name)
+        {
+            // A reference to a definition still being built closes a cycle.
+            // Box is transparent to WireType and lets T be unsized.
+            self.recursive.insert(
+                name.clone(),
+                SchemaContext::describe::<crate::evolve::Fixed<Box<T>>>,
+            );
+        }
+        self.define_as(key, |r, _| build(r))
+    }
+
+    fn next_name(&mut self) -> String {
+        let name = format!("Type{}", self.next);
+        self.next += 1;
+        name
+    }
+
+    fn define_as(
+        &mut self,
+        key: Definition,
+        build: impl FnOnce(&mut Self, &str) -> Schema,
+    ) -> Schema {
+        if let Some(name) = self.names.get(&key) {
             return json!({"k":"ref", "name":name});
         }
-        let name = format!("Type{}", self.names.len());
-        self.names.insert(rust_name, name.clone());
-        self.types.insert(name.clone(), json!({"k":"unit"}));
-        let schema = build(self);
+        let name = self.next_name();
+        self.names.insert(key, name.clone());
+        let schema = build(self, &name);
         self.types.insert(name.clone(), schema);
         json!({"k":"ref", "name":name})
+    }
+
+    pub(crate) fn define_evolving<T>(
+        &mut self,
+        build: impl FnOnce() -> BTreeMap<String, Schema>,
+    ) -> Schema {
+        self.define_as(
+            Definition::Evolving(std::any::type_name::<T>()),
+            |r, name| {
+                let mut types = build();
+                let mut root = types.remove("Value").expect("evolving Wire schema root");
+                if types.is_empty() {
+                    return root;
+                }
+                // The upstream named collector gives Value an alias. Reserve every
+                // local name before rewriting references, including back edges.
+                let target = root["name"]
+                    .as_str()
+                    .expect("named Wire schema root")
+                    .to_owned();
+                root = types.remove(&target).expect("named Wire schema definition");
+                let mut names: BTreeMap<_, _> =
+                    types.keys().map(|k| (k.clone(), r.next_name())).collect();
+                names.insert(target, name.to_owned());
+                rewrite_refs(&mut root, &names);
+                for (key, mut value) in types {
+                    rewrite_refs(&mut value, &names);
+                    r.types.insert(names[&key].clone(), value);
+                }
+                root
+            },
+        )
     }
 
     /// Share exactly equal generated definitions after collecting all schemas.
@@ -49,7 +125,7 @@ impl Registry {
         let mut definitions: BTreeMap<String, String> = BTreeMap::new();
         let mut aliases = BTreeMap::new();
         // Registration order preserves established names when payloads are added.
-        for index in 0..self.names.len() {
+        for index in 0..self.next {
             let name = format!("Type{index}");
             let Some(schema) = self.types.get(&name) else {
                 continue;
@@ -138,8 +214,16 @@ scalar!(i16, "i", 16);
 scalar!(i32, "i", 32);
 scalar!(i64, "i", 64);
 scalar!(i128, "i", 128);
-scalar!(f32, "float", 32);
-scalar!(f64, "float", 64);
+impl WireType for f32 {
+    fn wire_type(_: &mut Registry) -> Schema {
+        json!({"k":"float","bits":32,"allowNonFinite":true})
+    }
+}
+impl WireType for f64 {
+    fn wire_type(_: &mut Registry) -> Schema {
+        json!({"k":"float","bits":64,"allowNonFinite":true})
+    }
+}
 impl WireType for ic_principal::Principal {
     fn wire_type(_: &mut Registry) -> Schema {
         json!({"k":"principal"})
@@ -243,7 +327,7 @@ macro_rules! byte_leaf { ($($ty:ty),*) => { $(impl WireBytesType for $ty {
 byte_leaf!([u8], Vec<u8>, serde_bytes::Bytes, serde_bytes::ByteBuf);
 impl<const N: usize> WireBytesType for [u8; N] {
     fn wire_bytes_type(_: &mut Registry) -> Schema {
-        json!({"k":"bytes","max":N})
+        json!({"k":"bytes","min":N,"max":N})
     }
 }
 impl<T: WireBytesType + ?Sized> WireBytesType for &T {

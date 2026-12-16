@@ -25,6 +25,8 @@ see the [Chat fixture](../../../../tests/canisters/rrt-chat/README.md) in the
 SDK source.
 
 A graph with a timed `Wait` also needs a driver, even when it has no peers.
+See [Schedule a local wait](timed-wait.md) for graph syntax, binding order
+and a deadline check through KEEP.
 Bind a Reactor owner and runtime, then attach the driver with the generated
 workflow's `DefinitionFactory`. Rebind it on restore before arming the
 scheduler. [Local-wait runtime](../../../../tests/canisters/rrt-pending-local-probe/src/runtime.rs) ·

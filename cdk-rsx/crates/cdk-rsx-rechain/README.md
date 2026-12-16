@@ -19,7 +19,8 @@ generated readers for the original record bytes.
 A chain declares `Action`, `CONTRACT`, `record` and `read`. The defaults record the
 canonical ICWire action and allow original reads. Custom hooks declare explicit
 schema, record-hook and read-hook identifiers in `RecordContract`. These are
-application-selected semantic identities; they are not automatic source hashes.
+application-selected semantic identities. See [Pin your own record contract](docs/verify-history.md#pin-your-own-record-contract)
+for the identity defaults and a matching test client.
 `ChainConfig::with_domain(source, genesis)` binds a deployment and
 `with_hook_data(bytes)` supplies bounded immutable, nonsecret record configuration.
 Saved configuration is checked when binding. After the first action or key
@@ -84,7 +85,10 @@ running its application callback; `Restricted` or `Redacted` records do not adva
 its cursor. The application decodes the stored record schema and uses reducers
 that can replay it without external authentication or omitted private material.
 A callback acknowledges a leading prefix, and cursor/hash advance by exactly that
-acknowledgement. Hosts own polling, backoff, authenticated transports and draining
+acknowledgement. On the next poll, Reader resumes a saved archive range if it
+covers the cursor. If the range starts later, Reader asks the source for the
+missing prefix first, even with a budget of one request per poll.
+Hosts own polling, backoff, authenticated transports and draining
 physical calls on upgrade. Reader does not create a scheduler or detached future.
 
 ## Direct stable recording
@@ -94,11 +98,14 @@ own stable memory from their first commit. A local-only chain needs no
 transfer coordinator. See the [complete root](../../../tests/canisters/rechain-stable-probe/src/root/mod.rs)
 and [installed test](../../../tests/canisters/rechain-stable-probe/README.md).
 
-1. Give the actor Store one Hylix arena. Format it on install and open it
+1. [Give the actor Store one Hylix arena](../cdk-rsx-store/docs/authoring.md#attach-the-hylix-arena).
+   Format it on install and open it
    after a KEEP upgrade. Share that provider with the actor's other Hylix
    owners. Never format an existing arena during restore.
-2. Declare a child of type `cdk_rsx_rechain::stable::Memory`. Attach the
-   ticket returned by `stable::new(scope, &configs)?` in the install frame.
+2. In the frozen parent, declare the child with its exact version,
+   `cdk_rsx_rechain::stable::memory::v1::Memory`. Active code can use the
+   `stable::Memory` alias. Attach the ticket returned by
+   `stable::new(scope, &configs)?` in the install frame.
    The owner attaches and manages its private Nyxus child.
 3. At startup bind the attached reference with
    `Runtime::bind_stable(access, history, &configs)?` or

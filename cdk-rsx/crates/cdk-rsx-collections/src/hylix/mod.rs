@@ -20,7 +20,7 @@ pub mod transform;
 
 pub use cdk_rsx_collections_derive::OwnedRecord;
 pub use cdk_rsx_engine_hylix::{Codec, HylixValue};
-pub use map::{Iter as MapIter, Key, Map, Range as MapRange, Set};
+pub use map::{Iter as MapIter, Key, KeyRangeBounds, Map, Range as MapRange, Set};
 pub use sequence::{Queue, Vec};
 pub use shared::{Blob, Cell, Shared, SharedSnapshot};
 pub use shared_cell::{SharedCell, SharedCellIdentity, SharedCellSnapshot};

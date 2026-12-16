@@ -28,6 +28,80 @@ test('SDK domain scalar byte goldens and canonical constraints', () => {
   rejected(() => principal.encode(new Uint8Array(30)),'value');
 });
 
+test('Serde byte arrays keep their prefix and enforce the exact length on both paths', () => {
+  const field = {k:'bytes',min:2,max:2}, bytes = Uint8Array.of(1,8);
+  const fixed = codec(field);
+  assert.deepEqual(fixed.encode(bytes),Uint8Array.of(2,1,8,0));
+  assert.deepEqual(fixed.decode(Uint8Array.of(2,1,8,0)),bytes);
+  for (const length of [0,1,3]) {
+    const invalid = new Uint8Array(length);
+    rejected(() => fixed.encode(invalid),length > 2 ? 'limit' : 'value');
+    rejected(() => fixed.decode(Uint8Array.of(length,...invalid,0)),length > 2 ? 'limit' : 'malformed');
+  }
+  const mixed = codec({k:'tuple',items:[{k:'nat'},field]});
+  assert.deepEqual(mixed.decode(mixed.encode([3n,bytes])),[3n,bytes]);
+  rejected(() => mixed.encode([3n,Uint8Array.of(8)]),'value');
+  rejected(() => mixed.decode(Uint8Array.of(1,3,1,8,0)),'malformed');
+  assert.deepEqual(codec({k:'bytes',max:2}).encode(Uint8Array.of(8)),Uint8Array.of(1,8,0));
+  assert.deepEqual(codec({k:'bytes',min:0,max:0}).encode(new Uint8Array()),Uint8Array.of(0,0));
+});
+
+test('plain floats accept IEEE values within the original scalar budgets', () => {
+  for (const [bits, infinity, subnormal] of [
+    [32,[0,0,128,127],2 ** -149], [64,[0,0,0,0,0,0,240,127],Number.MIN_VALUE],
+  ]) {
+    const schema = {k:'float',bits,allowNonFinite:true};
+    const exact = {bytes:bits / 8 + 1,nodes:2,depth:2};
+    const plain = codec(schema,{},{},exact);
+    const frame = Uint8Array.of(...infinity,0);
+    assert.deepEqual(plain.encode(Infinity),frame);
+    assert.equal(plain.decode(frame),Infinity);
+    const nan = frame.slice();
+    nan[0] = 1; // A non-canonical NaN payload from a Rust producer.
+    assert.ok(Number.isNaN(plain.decode(nan)));
+    for (const value of [0,-0,1.25,subnormal,Infinity,-Infinity,NaN]) {
+      assert.equal(plain.decode(plain.encode(value)),value);
+    }
+    rejected(() => plain.encode('Infinity'),'value');
+    if (bits === 32) rejected(() => plain.encode(0.1),'value');
+    rejected(() => plain.decode(frame.subarray(0,-1)),'malformed');
+    for (const key of ['bytes','nodes','depth']) {
+      const short = codec(schema,{},{},{...exact,[key]:exact[key] - 1});
+      rejected(() => short.encode(Infinity),'limit');
+      rejected(() => short.decode(frame),'limit');
+    }
+    const mixed = codec({k:'tuple',items:[{k:'nat'},{k:'ref',name:'Plain'}]},{Plain:schema});
+    assert.deepEqual(mixed.decode(mixed.encode([3n,-Infinity])),[3n,-Infinity]);
+    const finite = codec({k:'float',bits});
+    assert.equal(finite.decode(plain.encode(-0)),-0);
+    for (const value of [Infinity,-Infinity,NaN]) {
+      rejected(() => finite.encode(value),'value');
+      rejected(() => finite.decode(plain.encode(value)),'malformed');
+    }
+    const packed = codec({k:'packed',word:'finite-f' + bits});
+    const ArrayType = bits === 32 ? Float32Array : Float64Array;
+    rejected(() => packed.encode(ArrayType.of(Infinity)),'value');
+    rejected(() => packed.decode(Uint8Array.of(infinity.length,...infinity,0)),'malformed');
+  }
+});
+
+test('non-finite float support requires unbounded plain float metadata', () => {
+  const plain = {k:'float',bits:32,allowNonFinite:true};
+  for (const schema of [{...plain,bits:16},{...plain,min:0},{...plain,max:1},
+    {...plain,allowNonFinite:1},{...plain,k:'i'},
+    Object.assign(Object.create({allowNonFinite:true}),{k:'float',bits:32})]) {
+    rejected(() => codec(schema),'value');
+  }
+  const bounded = codec({k:'float',bits:32,min:0,max:1});
+  rejected(() => bounded.encode(2),'value');
+  rejected(() => bounded.decode(codec(plain).encode(NaN)),'malformed');
+  const prototype = {};
+  const finite = codec(Object.assign(Object.create(prototype),{k:'float',bits:32}));
+  prototype.allowNonFinite = true;
+  rejected(() => finite.encode(NaN),'value');
+  rejected(() => finite.decode(codec(plain).encode(Infinity)),'malformed');
+});
+
 test('method and constructor payloads have sparse roots', () => {
   const request = tuple([{k:'principal'},{k:'nat'}]);
   const method = createMethodCodec({request,response:tuple([{k:'int'}]),requestBytes:128,responseBytes:128,

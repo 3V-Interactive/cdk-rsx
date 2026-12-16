@@ -18,9 +18,9 @@ simd = [
 ]
 
 [dependencies]
-cdk-rsx-crypto-lean-sphincs = "=0.1.0"
-cdk-rsx-crypto-lean-xmss = "=0.1.0"
-cdk-rsx-crypto-mldsa = "=0.1.0"
-cdk-rsx-crypto-slhdsa = "=0.1.0"
+cdk-rsx-crypto-lean-sphincs = "=0.1.1"
+cdk-rsx-crypto-lean-xmss = "=0.1.1"
+cdk-rsx-crypto-mldsa = "=0.1.1"
+cdk-rsx-crypto-slhdsa = "=0.1.1"
 cdk-rsx-crypto-xwing = "=0.1.0"
-cdk-rsx-platform = "=0.1.4"
+cdk-rsx-platform = "=0.1.5"

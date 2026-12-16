@@ -261,12 +261,69 @@ decodes a fixed reply slot. For nested evolving parameters or replies, use
 peer execution, not a clean rejection authorizing a replacement effect.
 Raw calls preserve exact supplied bytes, including required management messages.
 
+### Save the bytes of a typed peer request
+
+For a fixed-slot method such as `deposit(id: u64, image: ByteBuf)`, the
+bytes that `Call::with_args_with_limits(&(id, image), limits)` would send
+are the **payload** returned by `wire::encode(&(id, image), limits)`. The
+payload already includes the sparse root. The IC supplies the method name.
+For one parameter use `&(value,)`, including when the value is a tuple.
+Encoding explicitly lets you handle a size error before recording an intent.
+
+```rust
+use cdk_rsx::{Principal, call::Call, wire::{self, Limits, bytes::ByteBuf}};
+
+fn prepare(id: u64, image: ByteBuf, limits: Limits) -> Result<Vec<u8>, wire::Error> {
+    wire::encode(&(id, image), limits)
+}
+
+async fn send_saved(peer: Principal, exact: Vec<u8>, reply: Limits) -> Option<bool> {
+    Call::bounded_wait(peer, "deposit")
+        .take_raw_args(exact)
+        .with_response_limits(reply)
+        .await.ok()?
+        .wire::<bool>().ok()
+}
+```
+
+Save the destination, method, operation ID and encoded bytes in the owner
+before the first send. End the Store scope and pass an owned copy to
+`send_saved`. Here `deposit` returns a fixed `bool`. On `None` keep the
+operation unresolved. A retry sends the saved bytes to a peer that deduplicates
+the operation by caller and ID and checks the payload. Passing the bytes to
+`with_arg` would encode them again as a new argument. For evolving slots use
+the [evolving peer recipe](evolution.md) to prepare the original bytes.
+
+For requests that survive KEEP, declare the Wire policy on the owner that
+interprets those bytes. For example, an outbox with its DTO and encoding
+helpers in `src/outbox/request.rs` can include them in its existing
+`src/outbox/memory/v1.rs` declaration.
+
+```rust
+#[cdk_rsx_store::memory(
+    owner = crate::outbox,
+    sources = [include_str!("../request.rs")],
+    dependencies = [cdk_rsx::wire::WIRE_POLICY]
+)]
+pub struct Memory;
+```
+
+Keep the peer's argument schema and method meaning pinned too. Include
+other serialization helpers in the owner's source closure if needed.
+Before changing them, rehearse a pending retry under the successor.
+See the [Store upgrade rules](../../cdk-rsx-store/docs/upgrades.md).
+
+In an installed test, compare the saved bytes with the generated method's
+`encodeRequest([id, image])` and check that two deliveries produce one effect.
+See the [two-canister test](../../cdk-rsx/docs/peer-testing.md) for installing both peers.
+
 The root declaration's native `wire_interface()` generates `.wire.json`.
 `cdk-rsx build` links its generated descriptor symbol independently of
 the enclosing module's name or visibility, embeds it in `icp:public cdk-rsx:wire`,
 validates methods/modes against exports, and publishes `.wire.ts` plus
 application-named runtime files. The `.wire.runtime.mts` file is the SDK semantic
-adapter; `.wire.codec.mts` is the official published TypeScript runtime. Node 24 or newer
+adapter. The SDK generates `.wire.codec.mts` from the pinned IC Wire runtime
+with an [opt-in for non-finite floats](#client-numbers-and-byte-buffers). Node 24 or newer
 transforms both into the corresponding `.mjs` modules, which the generated
 bindings import. No `.did` is generated
 for our canisters. Tools that need the generic Wire codec without an application
@@ -279,8 +336,8 @@ to the matching `.mts` sources for type checking.
 
 The SDK adapter projects Principal, Nat and Int semantic values into upstream
 schemas and composes request/response payload codecs as
-`createMethodCodec(method, types, checks)`. All byte serialization and parsing
-run in the official runtime. `createPayloadCodec({schema, bytes, nodes, depth},
+`createMethodCodec(method, types, checks)`. The codec module handles byte
+serialization and parsing. `createPayloadCodec({schema, bytes, nodes, depth},
 types, checks)` is the separate standalone payload API, with `encode` and
 `decode` methods. Its schema identifies the sparse top-level tuple or record.
 Named payload registration emits a schema entry in the descriptor's `types`
@@ -311,17 +368,40 @@ assert.deepEqual(
 );
 ```
 
-The official JavaScript runtime enforces its encoded-byte, node and depth
+The generated JavaScript runtime enforces its encoded-byte, node and depth
 limits. Those limits do not model native allocation accounting or JavaScript
-heap usage. An unannotated Rust `Vec<u8>` produces a list whose JavaScript
-value is a number array. A byte-buffer schema uses `Uint8Array`. Use
-`cdk_rsx::wire::bytes::ByteBuf` or annotate a field with
-`#[serde(with = "cdk_rsx::wire::bytes")]` for an opaque payload.
+heap usage.
 Codec construction freezes its metadata, top-level registry and reachable
 schema nodes, arrays and field descriptors for the codec's whole lifetime.
 Metadata must use own data properties; accessors reject. Construct a
 new codec with new metadata to change a contract. Payload values are not frozen.
 Custom validators remain trusted consumer code.
+
+### Client numbers and byte buffers
+
+Plain Rust `f32` and `f64` use JavaScript `number`, including signed zero,
+both infinities and NaN. A finite `f32` input must already fit exactly.
+Use `Math.fround` when you intend to round it. JavaScript may change NaN
+payload bits. Retain the original bytes for exact replay.
+
+The SDK marks plain floats with `allowNonFinite: true` in the descriptor.
+The [generator](../src/typescript.rs) extends IC Wire's two scalar checks
+for this flag. The byte order, width and traversal budgets stay the same.
+Float schemas without this flag remain finite-only, including earlier
+clients, IC Wire's `FiniteF32` and `FiniteF64`, and packed finite words.
+Regenerate clients before sending non-finite values.
+
+An unannotated Rust `Vec<u8>` produces a list whose JavaScript value is a
+number array. For an opaque `Uint8Array` payload, use
+`cdk_rsx::wire::bytes::ByteBuf` or annotate the field with
+`#[serde(with = "cdk_rsx::wire::bytes")]` or `#[serde(with = "serde_bytes")]`.
+For a newtype enum variant, place the adapter on the variant or its sole field.
+The Serde adapter writes a length prefix. On `[u8; N]`, both the client
+and Rust require exactly `N` bytes. A plain `[u8; N]` uses a number array
+without a length prefix. The derive rejects `#[wire(bytes)]` on its own
+because that attribute cannot change Serde's encoding. A recognized byte
+adapter determines the schema directly and cannot be combined with
+`#[wire(as = ...)]`.
 
 ## Explicit controlled frames
 
@@ -329,7 +409,8 @@ Custom validators remain trusted consumer code.
 performance format for fixed areas and lazy IC argument reads. Use it in
 explicit performance experiments that read selected parts of a large message.
 
-`wire::encode`/`decode` are unframed and accept explicit `Limits`.
+`wire::encode`/`decode` handle the ordinary sparse-root payload with
+explicit `Limits`. Here “unframed” means there is no additional method envelope.
 `encode_request`/`decode_request` and response counterparts add/check the existing
 11-byte `IW`, method ID, direction envelope for controlled peer protocols.
 Authentication and durable effect identity remain application responsibilities.

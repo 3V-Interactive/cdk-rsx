@@ -218,11 +218,11 @@ pub(crate) fn docs(metadata: &Value, package: &str, guide: Option<&Path>) -> Res
     let root = package_directory(resolved_package(metadata, package)?)?;
     let guide = guide.unwrap_or(Path::new("README.md"));
     ensure!(
-        guide
-            .components()
-            .all(|part| matches!(part, Component::Normal(_)))
-            && guide.extension().is_some_and(|ext| ext == "md"),
-        "use a Markdown path relative to the crate, such as docs/guide.md"
+        !guide.as_os_str().is_empty()
+            && guide
+                .components()
+                .all(|part| matches!(part, Component::Normal(_))),
+        "use a file path relative to the crate, such as docs/guide.md"
     );
     let path = root
         .join(guide)
@@ -230,7 +230,7 @@ pub(crate) fn docs(metadata: &Value, package: &str, guide: Option<&Path>) -> Res
         .with_context(|| format!("{package} does not ship {}", guide.display()))?;
     ensure!(
         path.starts_with(&root) && path.is_file(),
-        "guide must be a file in {package}"
+        "expected a file in {package}"
     );
     Ok(path)
 }
@@ -239,6 +239,38 @@ pub(crate) fn docs(metadata: &Value, package: &str, guide: Option<&Path>) -> Res
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn docs_locates_shipped_examples_in_the_resolved_package() -> Result<()> {
+        let directory = tempfile::tempdir()?;
+        let sdk = directory.path().join("sdk");
+        let metadata = json!({
+            "packages": [{
+                "id": "sdk", "name": "cdk-rsx", "version": "0.1.5",
+                "manifest_path": sdk.join("Cargo.toml"),
+            }],
+            "resolve": {"nodes": [{"id": "sdk"}]},
+        });
+        let locate = |path: &str| docs(&metadata, "cdk-rsx@0.1.5", Some(Path::new(path)));
+        for file in ["examples/leaderboard.rs", "docs/verify-history.mjs"] {
+            let path = sdk.join(file);
+            fs::create_dir_all(path.parent().unwrap())?;
+            fs::write(&path, "example")?;
+            assert_eq!(locate(file)?, path.canonicalize()?);
+            assert!(docs(&metadata, "cdk-rsx@0.1.4", Some(Path::new(file))).is_err());
+            assert!(locate(path.to_str().unwrap()).is_err());
+        }
+        fs::write(directory.path().join("outside.rs"), "outside")?;
+        for name in ["", "docs", "missing.rs", "../outside.rs"] {
+            assert!(locate(name).is_err(), "{name}");
+        }
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink("../outside.rs", sdk.join("link.rs"))?;
+            assert!(locate("link.rs").is_err());
+        }
+        Ok(())
+    }
 
     #[test]
     fn existing_files_survive_scaffolding_and_skill_reinstall() -> Result<()> {

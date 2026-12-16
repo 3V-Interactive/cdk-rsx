@@ -39,6 +39,34 @@ impl<T: HylixValue + Ord> Key<T> for T {
     }
 }
 
+/// Bounds that a read-only iterator can discard without losing a stable owner.
+/// Standard ranges accept borrowed keys, copied keys or no endpoints. For a
+/// custom `RangeBounds<K>`, pass `(bounds.start_bound(), bounds.end_bound())`
+/// to borrow its endpoints, or implement this trait if it owns no resources.
+pub trait KeyRangeBounds<K>: RangeBounds<K> {}
+
+impl<K> KeyRangeBounds<K> for core::ops::RangeFull {}
+impl<'a, K> KeyRangeBounds<K> for (Bound<&'a K>, Bound<&'a K>) {}
+impl<K: Copy> KeyRangeBounds<K> for (Bound<K>, Bound<K>) {}
+
+macro_rules! key_ranges {
+    ($($module:ident::$range:ident),* $(,)?) => {$(
+        impl<K> KeyRangeBounds<K> for core::$module::$range<&K> {}
+        impl<K: Copy> KeyRangeBounds<K> for core::$module::$range<K> {}
+    )*};
+}
+key_ranges!(
+    ops::Range,
+    ops::RangeInclusive,
+    ops::RangeFrom,
+    ops::RangeTo,
+    ops::RangeToInclusive,
+    range::Range,
+    range::RangeInclusive,
+    range::RangeFrom,
+    range::RangeToInclusive,
+);
+
 /// A unique owning B-tree carrier. Its root and count are part of its owner's
 /// fixed record and change through that owner's write guard.
 pub struct Map<K: HylixValue, V: HylixValue> {
@@ -931,7 +959,15 @@ impl<K: Key<K>, V: HylixValue> Map<K, V> {
             Ok(removed)
         }))
     }
-    pub fn range<R: RangeBounds<K>>(&self, bounds: R) -> Range<'_, K, V, R> {
+    /// Iterate over entries in order. Borrow owning endpoints with `&low..&high`.
+    ///
+    /// ```compile_fail,E0277
+    /// use cdk_rsx_collections::hylix::{Map, String};
+    /// fn scan(map: &Map<String, u64>, low: String, high: String) {
+    ///     map.range(low..high).count();
+    /// }
+    /// ```
+    pub fn range<R: KeyRangeBounds<K>>(&self, bounds: R) -> Range<'_, K, V, R> {
         Range {
             inner: Iter::seek(self, bounds.start_bound()),
             bounds,
@@ -941,7 +977,16 @@ impl<K: Key<K>, V: HylixValue> Map<K, V> {
     /// Traverse selected keys without decoding or validating their values.
     /// Node headers, search keys and child identities retain the ordinary
     /// range checks. Explicit value reads validate value codec bytes.
-    pub fn range_keys<R: RangeBounds<K>>(&self, bounds: R) -> impl Iterator<Item = Read<'_, K>> {
+    /// Borrow owning endpoints as in [`Map::range`].
+    ///
+    /// ```compile_fail,E0277
+    /// use cdk_rsx_collections::hylix::{Map, String};
+    /// use core::ops::Bound::{Included, Unbounded};
+    /// fn scan(map: &Map<String, u64>, low: String) {
+    ///     map.range_keys((Included(low), Unbounded)).count();
+    /// }
+    /// ```
+    pub fn range_keys<R: KeyRangeBounds<K>>(&self, bounds: R) -> impl Iterator<Item = Read<'_, K>> {
         KeyRange {
             inner: KeyIter::seek(self, bounds.start_bound()),
             bounds,
@@ -1286,7 +1331,15 @@ impl<T: Key<T>> Set<T> {
     pub fn pop_first(&mut self) -> Option<T> {
         self.values.pop_first().map(|(key, ())| key)
     }
-    pub fn range<R: RangeBounds<T>>(&self, bounds: R) -> impl Iterator<Item = Read<'_, T>> {
+    /// Iterate over keys in order. Borrow owning endpoints as in [`Map::range`].
+    ///
+    /// ```compile_fail,E0277
+    /// use cdk_rsx_collections::hylix::{Set, String};
+    /// fn scan(set: &Set<String>, high: String) {
+    ///     set.range(..=high).count();
+    /// }
+    /// ```
+    pub fn range<R: KeyRangeBounds<T>>(&self, bounds: R) -> impl Iterator<Item = Read<'_, T>> {
         self.values.range(bounds).map(|(key, _)| key)
     }
 }

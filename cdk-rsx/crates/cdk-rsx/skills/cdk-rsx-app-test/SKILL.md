@@ -10,6 +10,10 @@ client locally**. It explains how to select a compatible PocketIC executable.
 Start from the closest packaged example's test in **Runnable examples**.
 Use the linked fixtures for larger lifecycle or old-client rehearsals.
 For a second canister, follow `cdk-rsx docs cdk-rsx docs/peer-testing.md`.
+Check the installed module hash for each canister. The CLI report covers
+the primary image. The peer guide checks the other image in the scenario.
+If the caller retains a request, compare its bytes to the generated peer
+method's `encodeRequest(args)`. Retry the same identity and check one effect.
 
 1. Install the prepared Wasm for the intended target with the generated
    constructor codec. Use the generated client, its matching runtime, and
@@ -18,6 +22,8 @@ For a second canister, follow `cdk-rsx docs cdk-rsx docs/peer-testing.md`.
 2. Populate state through normal app operations. For changed requests or
    replies, check the largest legal values and a full page with a follow-up
    cursor when applicable. Assert decoded values as well as successful calls.
+   For key-based cursors, also delete the last row of the previous page
+   and continue the scan from its saved key.
    Send a raw test frame to the local canister when the generated client
    would refuse it before sending. Use an authorized caller to reach the
    decoder. See **Test a rejected Wire request** and **Rehearse a maximum-size
@@ -26,9 +32,13 @@ For a second canister, follow `cdk-rsx docs cdk-rsx docs/peer-testing.md`.
    or an explicit rehearsal, freeze the original prepared image, receipts,
    and client. Populate that image before installing the candidate with KEEP.
    Check supported original-client reads, fresh writes, and rollback of a
-   rejected upgrade. Follow **Build a supported KEEP candidate** in the
+   rejected upgrade. For a paused dispatcher, check automatic resume after
+   success and the saved pause on rejection. Read a status query backed
+   by `cdk_rsx::dispatch::is_paused()` before manually resuming dispatch. Follow **Build a supported KEEP candidate** in the
    consumer guide and use `cdk-rsx-app-evolution` for the affected contracts.
 4. Record the artifact and PocketIC identities and which cases passed.
+   Use one driver for PocketIC rounds. For slow installations check the
+   report's asynchronous and completed tick counts in the consumer guide.
    Use focused native tests for pure logic and host tests for codecs.
    When changing the SDK itself, use the checkout's `docs/testing.md` to
    select affected suites with `python3 tools/test.py`.

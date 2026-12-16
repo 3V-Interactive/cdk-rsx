@@ -150,7 +150,11 @@ impl Runner {
             .args([
                 "--input-type=module",
                 "--eval",
-                include_str!("../assets/rehearse.mjs"),
+                concat!(
+                    include_str!(env!("CDK_RSX_STRICT_TICK")),
+                    "\n",
+                    include_str!("../assets/rehearse.mjs"),
+                ),
                 "--",
             ])
             .arg(input.path())

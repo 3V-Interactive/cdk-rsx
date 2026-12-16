@@ -6,6 +6,10 @@ attendance, hours and the submitted site plan. Anyone can use the ID to read
 the staffing and site plan requirements for the latest 128 decisions, each
 available for up to 24 hours.
 
+For a second, fresh app that schedules review after a one-minute wait,
+open `cdk-rsx docs cdk-rsx-takt docs/timed-wait.md`. Its example covers
+eight pending deadlines across a populated KEEP.
+
 ## Build and rehearse locally
 
 Install Node.js 24 or newer and choose a compatible local PocketIC executable.

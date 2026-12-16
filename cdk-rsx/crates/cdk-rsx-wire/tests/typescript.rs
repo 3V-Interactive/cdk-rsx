@@ -166,17 +166,91 @@ fn identifiers_modes_and_domains_remain_checked() {
 }
 
 #[test]
-fn own_property_aliases_and_runtime_sources_use_the_upstream_boundary() {
+fn json_bindings_preserve_own_property_aliases_and_cannot_shadow_the_parser() {
     let types = BTreeMap::from([("__proto__".into(), json!({"k":"principal"}))]);
     let output = typescript::generate_payload_registry(
         &types,
-        &[],
+        &[
+            json!({"name":"JSON","schema":{"k":"ref","name":"__proto__"},
+            "bytes":128,"nodes":16,"depth":8}),
+        ],
         "./runtime.mjs",
         &BTreeMap::new(),
         |_| {},
     )
     .unwrap();
-    assert!(output.contains("const $types = JSON.parse("));
+    assert!(output.contains("const $types = globalThis.JSON.parse("));
+    assert!(output.contains("export const JSON = "));
+    let method = |name| {
+        typescript::generate_method_registry(
+            &types,
+            &[json!({"name":name,"mode":"query",
+            "request":{"k":"extension-tuple","items":[],"extensions":[]},
+            "response":{"k":"extension-tuple","items":[{"k":"u","bits":8}],"extensions":[]},
+            "requestBytes":1,"responseBytes":2,"requestNodes":8,"responseNodes":8,
+            "requestDepth":4,"responseDepth":4})],
+            "./runtime.mjs",
+            &BTreeMap::new(),
+            |_| {},
+        )
+    };
+    assert_eq!(method("globalThis"), Err(GenerationError::Schema));
+    let method = method("JSON").unwrap();
+    assert!(method.contains("const $types = globalThis.JSON.parse("));
+    assert!(method.contains("export const JSON = "));
+}
+
+#[test]
+fn plain_rust_floats_use_the_full_domain_and_one_little_endian_word() {
+    use cdk_rsx_wire::{DEFAULT_LIMITS, Registry, WireType, encode};
+
+    let mut registry = Registry::default();
+    for (schema, bits) in [
+        (f32::wire_type(&mut registry), 32),
+        (f64::wire_type(&mut registry), 64),
+    ] {
+        assert_eq!(
+            schema,
+            json!({"k":"float","bits":bits,"allowNonFinite":true})
+        );
+        typescript::validate_payload_schema(&registry.types, &schema).unwrap();
+    }
+    // The generated runtime test reads these bytes, including NaNs with payloads.
+    for (value, word) in [
+        (f32::INFINITY, [0, 0, 128, 127]),
+        (f32::from_bits(0x7f80_0001), [1, 0, 128, 127]),
+    ] {
+        assert_eq!(
+            encode(&value, DEFAULT_LIMITS).unwrap(),
+            [&word[..], &[0]].concat()
+        );
+    }
+    for (value, word) in [
+        (f64::INFINITY, [0, 0, 0, 0, 0, 0, 240, 127]),
+        (
+            f64::from_bits(0x7ff0_0000_0000_0001),
+            [1, 0, 0, 0, 0, 0, 240, 127],
+        ),
+    ] {
+        assert_eq!(
+            encode(&value, DEFAULT_LIMITS).unwrap(),
+            [&word[..], &[0]].concat()
+        );
+    }
+    for schema in [
+        json!({"k":"i","bits":32,"allowNonFinite":true}),
+        json!({"k":"float","bits":32,"allowNonFinite":1}),
+        json!({"k":"float","bits":32,"allowNonFinite":true,"min":0}),
+        json!({"k":"float","bits":32,"allowNonFinite":true,"max":1}),
+    ] {
+        assert_eq!(
+            typescript::validate_payload_schema(&registry.types, &schema),
+            Err(GenerationError::Schema)
+        );
+    }
     assert!(typescript::RUNTIME.contains("from './wire-codec.mjs'"));
     assert!(typescript::UPSTREAM_RUNTIME.contains("export function createPayloadCodec"));
+    assert_eq!(typescript::UPSTREAM_RUNTIME, ic_wire::typescript::RUNTIME);
+    assert!(!typescript::UPSTREAM_RUNTIME.contains("allowNonFinite"));
+    assert!(typescript::codec_runtime().contains("allowNonFinite"));
 }

@@ -189,6 +189,8 @@ def archive_tools(source_root, commit, archive_directory, git_root, release_tag)
         shutil.copy2(source_root / ASHROOT / "Cargo.toml", ashroot_fixture / "Cargo.toml.in")
         shutil.copy2(source_root / release_docs.POCKETIC_HOST / "ashroot-scenario.mjs",
                      ashroot_fixture / "rehearse.mjs")
+        shutil.copy2(source_root / release_docs.POCKETIC_HOST / "strict-tick.mjs",
+                     output / CLI_PACKAGE / "assets/strict-tick.mjs")
     license_links = {output / member: materialize_licenses(output, output / member, release)
                      for member in workspace["members"]}
     for source, destination in release_docs.EXAMPLES.items():
@@ -225,6 +227,17 @@ def archive_tools(source_root, commit, archive_directory, git_root, release_tag)
         bundle.extractall(check, filter="data")
         release_docs.check(Path(check) / f"cdk-rsx-{version}")
     return archive, release, versions
+
+
+def dependency_sections(manifest):
+    """Keep target selectors identical in staged applications and their vendor inputs."""
+    groups = [("", manifest)]
+    groups.extend((f"target.{json.dumps(target)}.", group)
+                  for target, group in manifest.get("target", {}).items())
+    for prefix, group in groups:
+        for section in ("dependencies", "build-dependencies"):
+            if entries := group.get(section):
+                yield prefix + section, entries
 
 
 def create_app(output, release, versions, fixture_directory, name, extra_features=None, *,
@@ -274,14 +287,8 @@ def create_app(output, release, versions, fixture_directory, name, extra_feature
             declaration = ", ".join(f"{key} = {json.dumps(value)}" for key, value in registry.items())
             yield f"{dependency} = {{ {declaration} }}\n"
 
-    groups = [("", fixture)]
-    groups.extend((f"target.{json.dumps(target)}.", options)
-                  for target, options in fixture.get("target", {}).items())
-    dependency_sections = []
-    for prefix, group in groups:
-        for section in ("dependencies", "build-dependencies"):
-            if entries := group.get(section):
-                dependency_sections.append(f"\n[{prefix}{section}]\n" + "".join(registry_dependencies(entries)))
+    dependencies = [f"\n[{section}]\n" + "".join(registry_dependencies(entries))
+                    for section, entries in dependency_sections(fixture)]
     binaries = "".join("\n[[bin]]\n" + "".join(f"{key} = {json.dumps(value)}\n" for key, value in entry.items())
                        for entry in fixture.get("bin", []))
     features = fixture.get("features", {}) | (extra_features or {})
@@ -295,7 +302,7 @@ def create_app(output, release, versions, fixture_directory, name, extra_feature
         'publish = false\n\n[workspace]\n\n[lib]\ncrate-type = ["cdylib", "rlib"]\n'
         + binaries
         + ("\n[features]\n" + feature_declarations if features else "")
-        + "".join(dependency_sections)
+        + "".join(dependencies)
         + ("\n[profile.release]\n" + release_profile if profile else "")
     )
     return sorted(requested)
@@ -362,10 +369,10 @@ def registry_inputs(cargo, project, requirements, env):
 def external_requirements(manifest, versions):
     return {
         section: {
-            name: options for name, options in manifest.get(section, {}).items()
+            name: options for name, options in entries.items()
             if (options.get("package", name) if isinstance(options, dict) else name) not in versions
         }
-        for section in ("dependencies", "build-dependencies")
+        for section, entries in dependency_sections(manifest)
     }
 
 
@@ -814,6 +821,14 @@ def rehearse_cli(output, version, pocket_ic, env):
     for setting in ("RUSTUP_TOOLCHAIN", "RUSTC", "RUSTDOC", "CARGO_BUILD_TARGET"):
         app_env.pop(setting, None)
     assert shutil.which("python3", path=app_env["PATH"]) is None
+    def checked_report(path):
+        data = json.loads(path.read_text())
+        ticks = data["ticks"]
+        if not (data["status"] == "PASS" and ticks["submitted"] > 0
+                and ticks["completed"] == ticks["asynchronous"] <= ticks["submitted"]):
+            raise ValueError(f"incomplete local PocketIC run: {path}")
+        return data
+
     examples = {}
     guide = None
     for example in CLI_EXAMPLES:
@@ -849,7 +864,17 @@ def rehearse_cli(output, version, pocket_ic, env):
                 raise ValueError("CLI did not install the optional profiling skill")
         elif not (demo / f".agents/skills/cdk-rsx-{example}-evolution/SKILL.md").is_file():
             raise ValueError(f"CLI did not install the packaged {example} skill during scaffolding")
+        companion = {"ashroot": "examples/leaderboard.rs", "rechain": "docs/verify-history.mjs"}.get(example)
+        if companion:
+            package = f"cdk-rsx-{example}"
+            located = run(executable, "docs", package, companion, cwd=demo, env=app_env, capture=True).strip()
+            expected = output / "vendor" / f"{package}-{version}" / companion
+            if Path(located) != expected.resolve(strict=True):
+                raise ValueError(f"unexpected {example} companion file: {located}")
         if example == "takt":
+            patch = run(executable, "docs", "cdk-rsx-takt", "docs/timed-wait.patch",
+                        cwd=demo, env=app_env, capture=True).strip()
+            run("git", "apply", "--check", "-p1", patch, cwd=demo, env=app_env)
             run(executable, "takt", "check", "src/workflows/permit/permit.takt.json", cwd=demo, env=app_env)
             run(executable, "takt", "check-project", cwd=demo, env=app_env)
         images = [("v1", "mixed"), ("v2", "mixed,v2"), ("v3", "mixed,v3"),
@@ -872,24 +897,25 @@ def rehearse_cli(output, version, pocket_ic, env):
             fresh = results / "fresh.json"
             run(executable, "test", "--artifact", manifests["v1"], "--scenario", "test/rehearse.mjs",
                 "--output", fresh, cwd=demo, env=rehearsal_env)
-            fresh_result = json.loads(fresh.read_text())
-            if (fresh_result["status"] != "PASS" or not fresh_result["assertionsPassed"]
+            fresh_result = checked_report(fresh)
+            if (not fresh_result["assertionsPassed"]
                     or fresh_result["installedWasmSha256"] != digest(results / "v1/v1.wasm")):
                 raise ValueError(f"Quickstart fresh-install report did not verify the installed test: {fresh}")
         rehearse = (executable, "upgrade", "rehearse", "--baseline", manifests["v1"],
                     "--scenario", "test/rehearse.mjs")
         report = results / "keep.json"
-        targets = ("v2", "v3") if example == "ashroot" else ("v1",)
+        # The second Quickstart hop must retain the first hop's fresh write.
+        targets = {"quickstart": ("v1", "v1"), "ashroot": ("v2", "v3")}.get(example, ("v1",))
         run(*rehearse, *[arg for name in targets for arg in ("--candidate", manifests[name])],
             "--output", report, cwd=demo, env=rehearsal_env)
-        examples[example] = {"keep": json.loads(report.read_text())}
+        examples[example] = {"keep": checked_report(report)}
         if quickstart:
             examples[example]["fresh"] = fresh_result
         if example == "ashroot":
             report = results / "rollback.json"
             run(*rehearse, "--candidate", manifests["bad"], "--expect-rejection", "Unique { index: 3 }",
                 "--output", report, cwd=demo, env=app_env)
-            examples[example]["rollback"] = json.loads(report.read_text())
+            examples[example]["rollback"] = checked_report(report)
     write_json(output / "result.json", {"status": "PASS", "cli": str(executable), "cli_compiler": compiler,
                                       "guide": guide, "examples": examples})
 

@@ -47,10 +47,13 @@ enum Operation {
         #[arg(long)]
         offline: bool,
     },
-    /// Find a guide in the SDK package resolved by this application.
+    /// Print the path to a guide or example in the application's resolved package.
     Docs {
         package: String,
+        /// File relative to the package root, e.g. docs/verify-history.mjs (default README.md).
         guide: Option<PathBuf>,
+        #[command(flatten)]
+        features: cargo::Features,
         #[arg(long, default_value = "Cargo.toml")]
         manifest_path: PathBuf,
         #[arg(long)]
@@ -92,6 +95,8 @@ enum Operation {
 enum SkillOperation {
     Install {
         name: String,
+        #[command(flatten)]
+        features: cargo::Features,
         #[arg(long, value_enum)]
         agent: project::Agent,
         #[arg(long, default_value = "Cargo.toml")]
@@ -107,12 +112,8 @@ enum SkillOperation {
         manifest_path: PathBuf,
         #[arg(short, long)]
         package: Option<String>,
-        #[arg(short = 'F', long)]
-        features: Vec<String>,
-        #[arg(long)]
-        all_features: bool,
-        #[arg(long)]
-        no_default_features: bool,
+        #[command(flatten)]
+        features: cargo::Features,
         #[arg(long, default_value = build::WASM64, value_parser = [build::WASM64, build::WASM32])]
         wasm_target: String,
         #[arg(long)]
@@ -168,10 +169,11 @@ fn run(operation: Operation) -> Result<ExitCode> {
         Operation::Docs {
             package,
             guide,
+            features,
             manifest_path,
             offline,
         } => {
-            let metadata = cargo::project_metadata(&manifest_path, offline)?;
+            let metadata = cargo::project_metadata(&manifest_path, features, offline)?;
             let path = project::docs(&metadata, &package, guide.as_deref())?;
             println!("{}", path.display());
         }
@@ -179,13 +181,14 @@ fn run(operation: Operation) -> Result<ExitCode> {
             command:
                 SkillOperation::Install {
                     name,
+                    features,
                     agent,
                     manifest_path,
                     offline,
                 },
         } => {
             let manifest = manifest_path.canonicalize()?;
-            let metadata = cargo::project_metadata(&manifest, offline)?;
+            let metadata = cargo::project_metadata(&manifest, features, offline)?;
             let root = manifest.parent().unwrap();
             let path = project::install_skill(&metadata, root, &name, agent)?;
             println!("{}", path.display());
@@ -221,17 +224,14 @@ fn run(operation: Operation) -> Result<ExitCode> {
                     manifest_path,
                     package,
                     features,
-                    all_features,
-                    no_default_features,
                     wasm_target,
                     offline,
                 },
         } => {
-            let flags = cargo::feature_flags(features, all_features, no_default_features);
             skills::sync(
                 &manifest_path,
                 package.as_deref(),
-                &flags,
+                &features.flags(),
                 &wasm_target,
                 agent,
                 offline,

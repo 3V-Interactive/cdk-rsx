@@ -27,8 +27,8 @@ the canister, and reads back the count of 143. Use a fresh
 ## Rehearse a KEEP upgrade
 
 To exercise retention on the populated counter, use the same prepared image
-as both baseline and candidate. The rehearsal checks the retained count and
-verifies a fresh write after KEEP.
+as both baseline and candidate. Repeat `--candidate` to rehearse additional
+upgrades. Each step checks the retained count and adds 2 for the next step.
 
 ```sh
 cdk-rsx upgrade rehearse \

@@ -9,8 +9,9 @@ Start in prototype mode. Choose one user journey, who can perform it, and an
 observable refusal. Start with one canister and add a peer for a distinct
 authority or delivery boundary.
 
-Use `cdk-rsx new PATH` for a new app. See **Runnable examples** in the
-consumer guide for the Ashroot, Takt, and Rechain starters. The generated
+Use `cdk-rsx new PATH --agent codex` for Codex or `--agent claude` for Claude.
+Select `--example ashroot`, `--example takt` or `--example rechain` when the feature
+needs tables, workflows or certified history. The generated
 README shows the first build and local test. In an existing app, use
 `cdk-rsx docs cdk-rsx docs/consumer.md` to find the resolved release's guide.
 
@@ -19,6 +20,9 @@ README shows the first build and local test. In an existing app, use
    dependencies and **Bind services once, borrow access per call** for read and write scopes.
    For scratch, providers or timers, see **Bind transient service fields**
    in `cdk-rsx docs cdk-rsx-store docs/authoring.md`.
+   For stable data see **Attach the Hylix arena** there. For client cursors
+   see **Continue a read-only page after a text key** in
+   `cdk-rsx docs cdk-rsx-collections docs/guide.md`.
    Follow the owner-folder conventions for versioned constructors and exact
    child slots. Use the smallest set of SDK components the feature needs.
 2. Default to bounded IC Wire for app and peer methods. Set business bounds
@@ -26,12 +30,16 @@ README shows the first build and local test. In an existing app, use
    for signed ingress overhead and cross-subnet method names. Test any
    tighter request or reply limits in a realistic populated simulation.
    See **Limits and owned values** in the Wire guide.
+   For a peer retry, use **Save the bytes of a typed peer request** there
+   and bind the operation ID to its caller, payload and result.
    For raw or typed guards, see Endpoint guards in the facade README.
 3. Run `cdk-rsx build` and install the prepared Wasm locally. Use the
    generated client and its matching runtime to exercise the flow, the refusal,
    and retained readback. Seed realistic data that exercises the largest legal
    request and reply. Include full pages and populated optional fields when
-   the app exposes them. Record which build and installed checks ran.
+   the app exposes them. When a job needs several log entries to finish,
+   test admission near capacity with other jobs already in progress.
+   Record which build and installed checks ran.
 
 Change prototype contracts in place and reinstall disposable state. Use
 `cdk-rsx-app-evolution` when planning a supported baseline or working with

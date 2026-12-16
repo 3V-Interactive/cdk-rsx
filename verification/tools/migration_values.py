@@ -137,6 +137,7 @@ NATIVE_TESTS=(
  'named_v1_to_v2_moves_shared_children_and_retires_dropped_fields',
  'caught_partial_named_conversion_and_forgotten_field_owners_reject_the_frame',
  'named_generics_defaults_self_bounds_and_empty_records_move_without_plain_bound',
+ 'recursive_records_round_trip_and_retire_their_complete_tree',
  'migration_large_field_relation_and_every_nested_identity',
  'migration_general_map_filters_and_last_collision_wins',
  'migration_general_map_injective_keys_preserve_all_rows',
@@ -230,7 +231,7 @@ def native():
    child=subprocess.run(command,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,timeout=90)
   records.append({'name':name,'command':command,'returncode':child.returncode})
   (out/f'test-{i}.process.json').write_text(json.dumps(records[-1])+'\n');unchanged()
-  kani.require(child.returncode==0 and '1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out' in (out/f'test-{i}.stdout').read_text(),'Actual SDK native test failed: '+name)
+  kani.require(child.returncode==0 and f'1 passed; 0 failed; 0 ignored; 0 measured; {len(NATIVE_TESTS)-1} filtered out' in (out/f'test-{i}.stdout').read_text(),'Actual SDK native test failed: '+name)
   sealed.update({f'test-{i}'+suffix:kani.sha(out/(f'test-{i}'+suffix)) for suffix in ('.stdout','.stderr','.process.json')})
  unchanged()
  (out/'process.json').write_text(json.dumps({'resolve_exit':resolved.returncode,'metadata_exit':meta.returncode,'build_exit':built.returncode,'list_exit':listing.returncode,'binary':str(binary),'binary_sha256':binary_hash,'tests':records},indent=2)+'\n')
@@ -285,7 +286,7 @@ def audit(out,expected_seal):
   listed={line.removesuffix(': test') for line in (out/'test-list.stdout').read_text().splitlines() if line.endswith(': test')}
   kani.require(listed==set(NATIVE_TESTS),'Native listed test inventory changed')
   for i,child in enumerate(process['tests']):
-   kani.require(json.loads((out/f'test-{i}.process.json').read_text())==child and type(child['returncode']) is int and child['returncode']==0 and child['command']==[str(binary),'--exact',NATIVE_TESTS[i],'--test-threads=1','--format=terse'] and '1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out' in (out/f'test-{i}.stdout').read_text(),'Native actual test exit or assertion cohort changed')
+   kani.require(json.loads((out/f'test-{i}.process.json').read_text())==child and type(child['returncode']) is int and child['returncode']==0 and child['command']==[str(binary),'--exact',NATIVE_TESTS[i],'--test-threads=1','--format=terse'] and f'1 passed; 0 failed; 0 ignored; 0 measured; {len(NATIVE_TESTS)-1} filtered out' in (out/f'test-{i}.stdout').read_text(),'Native actual test exit or assertion cohort changed')
   kani.require(sealed['status']=='FINITE_NATIVE_PASS','Native audited status changed')
   native_provenance(out,data['compiler'],data['cargo'],environment_sources,data['environment'],graph,dependencies,env)
  else:raise RuntimeError('Unknown migration sealed suite')

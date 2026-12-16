@@ -264,7 +264,8 @@ impl View<'_, Scope<'_>> {
 For a Hylix owner, add `binding = cdk_rsx_store::hylix::binding` to the
 `#[cdk_rsx::service(...)]` attribute. This gives `read()` and `write()` the
 encoded record view for that owner. Create it with `hylix::create` under an
-attached stable-memory provider. [Hylix counter service](../../../../tests/canisters/hylix-quickstart/src/counter/mod.rs) ·
+attached stable-memory provider. See [Attach the Hylix arena](#attach-the-hylix-arena).
+[Hylix counter service](../../../../tests/canisters/hylix-quickstart/src/counter/mod.rs) ·
 [Hylix Quickstart](../../../../tests/canisters/hylix-quickstart/README.md)
 
 Bind from a `ModuleRef` once during startup. Share services through their public
@@ -477,6 +478,46 @@ roots use `transients = [CACHE]`. See [upgrades](upgrades.md) for lifecycle rule
 [runtime memory](../../../../docs/runtime-memory.md) for transient lifetimes and
 [Store construction](../src/backend.rs) for the
 installation and reopening APIs.
+
+### Attach the Hylix arena
+
+When any child uses Hylix, including direct stable Rechain history, attach
+one arena to the actor's Store **before** installing or opening the root.
+Use direct dependencies on `cdk-rsx-engine-hylix` and `cdk-rsx-platform`
+at the app's SDK version. These snippets assume the app owns the whole
+stable address space. A second owner needs a shared partitioning design.
+
+In the install hook, replace the starter's Store initialization with the
+following setup. Keep the existing root creation and child attachment code.
+
+```rust
+use cdk_rsx_engine_hylix::{Arena, HYLIX_POLICY};
+use cdk_rsx_store::Store;
+
+#[cfg(target_family = "wasm")]
+let (store, bytes) = (Store::initialize()?, unsafe {
+    // SAFETY: this is the only provider for this canister's stable memory.
+    cdk_rsx_platform::StableMemory::acquire()
+});
+#[cfg(not(target_family = "wasm"))]
+let (store, bytes) = (Store::default(), cdk_rsx_platform::VecMemory::new());
+let arena = Arena::format(bytes, HYLIX_POLICY).map_err(|_| cdk_rsx_store::Error::Hylix)?;
+let store = store.with_hylix(arena)?;
+```
+
+In the Wasm branch of the restore hook, open the same arena with the same
+contract before calling `store.open`. Reuse the imports above.
+
+```rust
+// SAFETY: startup admitted the retained Store and teardown released the provider.
+let (store, bytes) = unsafe { (Store::reopen()?, cdk_rsx_platform::StableMemory::acquire()) };
+let arena = Arena::open(bytes, HYLIX_POLICY).map_err(|_| cdk_rsx_store::Error::Hylix)?;
+let store = store.with_hylix(arena)?;
+```
+
+Propagate an open failure. Formatting here would discard retained data.
+Keep an existing owner's arena contract and use the same Store for all
+Hylix children. For query cursors see [read-only pages](../../cdk-rsx-collections/docs/guide.md#continue-a-read-only-page-after-a-text-key).
 
 ## Keep endpoint data typed
 

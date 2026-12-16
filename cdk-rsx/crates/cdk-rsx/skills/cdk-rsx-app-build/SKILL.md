@@ -15,7 +15,11 @@ in root `docs/building.md`.
    With `--upgrade-from`, compare the predecessor's `canonicalBuild.features`
    and `canonicalBuild.feature_options` with the app's current defaults and flags.
 2. Run `cdk-rsx build`. After editing dependencies, run `cdk-rsx lock`
-   and review the lockfile diff. Once dependencies are cached, use
+   and review the lockfile diff. Sync the matching library skills with
+   `cdk-rsx skills sync --agent codex` (or `--agent claude`) before
+   freezing sources. Find examples and helpers
+   with `cdk-rsx docs PACKAGE relative/path` using the app's build features.
+   Once dependencies are cached, use
    `cdk-rsx build --offline --locked`. Use a fresh output directory for
    each artifact you will retain. Keep growing logs and build caches
    outside the source snapshot. For a snapshot error, inspect the first

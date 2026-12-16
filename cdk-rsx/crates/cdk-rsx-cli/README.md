@@ -13,5 +13,10 @@ The host CLI also builds with stable Rust 1.100 or newer. Run
 [Agent quickstart](../cdk-rsx/docs/consumer.md#agent-quickstart) ·
 [Build compatibility](../../../docs/compatibility.md)
 
+For an optional dependency, pass the same Cargo features to `docs`,
+`skills sync` or `skills install` as to `build`. For example, if the
+`workflow` feature enables Takt, run
+`cdk-rsx docs --features workflow cdk-rsx-takt docs/authoring.md`.
+
 For host tools that use the generic IC Wire codec, `cdk-rsx tool wire-runtime-js`
 exposes the [Wire runtime exporter](../cdk-rsx-wasm/README.md).
