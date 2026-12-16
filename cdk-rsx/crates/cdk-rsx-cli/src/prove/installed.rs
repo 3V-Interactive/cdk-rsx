@@ -1,5 +1,8 @@
 //! Finite observations of a fresh installation. The app maps its Wire fields
 //! to a fixed schedule. It cannot provide a successful test report as input.
+mod law;
+mod owner;
+
 use super::{Options, array, field, inputs};
 use crate::{compat, preflight, receipt};
 use anyhow::{Context, Result, bail, ensure};
@@ -235,7 +238,15 @@ fn profile(spec: &Value) -> Result<Profile> {
                 ],
             )
         }
-        other => bail!("unsupported installed scenario {other:?}, use append-once or deadline"),
+        "owner" => {
+            return Ok(Profile {
+                schedule: &[],
+                claims: &[],
+            });
+        }
+        other => {
+            bail!("unsupported installed scenario {other:?}, use owner, append-once or deadline")
+        }
     };
     for key in spec.as_object().unwrap().keys() {
         ensure!(
@@ -286,8 +297,13 @@ pub(super) fn host(dir: &Path) -> Result<Value> {
 fn driver(profile: &Profile, spec: &Value) -> Result<String> {
     // JSON.parse preserves object keys and prevents any source interpolation.
     Ok(format!(
-        "{}\nconst spec = JSON.parse({});\nconst schedule = {};\n",
+        "{}\n{}\nconst spec = JSON.parse({});\nconst schedule = {};\n",
         include_str!("installed.mjs"),
+        if spec["kind"] == "owner" {
+            include_str!("installed/owner.mjs")
+        } else {
+            ""
+        },
         serde_json::to_string(&spec.to_string())?,
         serde_json::to_string(profile.schedule)?
     ))
@@ -312,8 +328,7 @@ fn evaluate(profile: &Profile, trace: &Value, wasm: &str) -> Result<Vec<Value>> 
             && steps.len() == profile.schedule.len(),
         "unexpected installed image or incomplete schedule"
     );
-    let mut counts = BTreeMap::new();
-    let mut failures = BTreeMap::new();
+    let mut results = Comparisons::default();
     // The model advances on allowed operations regardless of the actual
     // replies. An erroneous refusal cannot silently narrow later coverage.
     let mut issued = [false; 2];
@@ -324,14 +339,8 @@ fn evaluate(profile: &Profile, trace: &Value, wasm: &str) -> Result<Vec<Value>> 
             step["action"] == json!(action) && step["actor"] == actor(action.0),
             "unexpected actor or action at checkpoint {n}"
         );
-        let mut compare = |name: &'static str, expected: &Value, actual: &Value| {
-            *counts.entry(name).or_insert(0usize) += 1;
-            if actual != expected {
-                failures
-                    .entry(name)
-                    .or_insert_with(|| json!({"step":n,"expected":expected,"actual":actual}));
-            }
-        };
+        let mut compare =
+            |name, expected: &Value, actual: &Value| results.compare(n, name, expected, actual);
         let checks = &step["checks"];
         let required = if profile.schedule == LEDGER {
             let reply = &step["request"]["reply"];
@@ -379,13 +388,45 @@ fn evaluate(profile: &Profile, trace: &Value, wasm: &str) -> Result<Vec<Value>> 
             compare(name, expected, actual);
         }
     }
-    Ok(profile.claims.iter().map(|name| {
-        let count = counts.get(name).copied().unwrap_or_default();
-        let failure = failures.get(name);
-        let status = if failure.is_some() {"refuted"} else if count > 0 {"conditional"} else {"unresolved"};
-        json!({"id":name,"name":name, "status":status,"observationStatus":if status == "conditional" {"bounded"} else {status}, "scope":"installed", "observations":count, "firstFailure":failure,
-            "assumptions":["adapter","installation"]})
-    }).collect())
+    Ok(results.claims(profile.claims))
+}
+
+#[derive(Default)]
+struct Comparisons {
+    counts: BTreeMap<&'static str, usize>,
+    failures: BTreeMap<&'static str, Value>,
+}
+
+impl Comparisons {
+    fn compare(&mut self, step: usize, name: &'static str, expected: &Value, actual: &Value) {
+        *self.counts.entry(name).or_default() += 1;
+        if actual != expected {
+            self.failures
+                .entry(name)
+                .or_insert_with(|| json!({"step":step,"expected":expected,"actual":actual}));
+        }
+    }
+
+    fn claims(&self, names: &[&str]) -> Vec<Value> {
+        names
+            .iter()
+            .map(|name| {
+                let count = self.counts.get(name).copied().unwrap_or_default();
+                let failure = self.failures.get(name);
+                let status = if failure.is_some() {
+                    "refuted"
+                } else if count > 0 {
+                    "conditional"
+                } else {
+                    "unresolved"
+                };
+                json!({"id":name,"name":name, "status":status,
+                "observationStatus":if status == "conditional" {"bounded"} else {status},
+                "scope":"installed", "observations":count, "firstFailure":failure,
+                "assumptions":["adapter","installation"]})
+            })
+            .collect()
+    }
 }
 
 pub(super) fn run(
@@ -406,14 +447,27 @@ pub(super) fn run(
             "sourceClosureSha256":receipt::hash_bytes(&compat::canonical_bytes(&manifest["sources"])),
             "buildContext":canonical["compatibility"]["context"],"sdkPackages":canonical["compatibility"]["sdk_packages"],
             "wasmSha256":wasm},
-        "scenario":source,"timeoutSeconds":options.timeout,
+        "scenario":source,"timeoutSeconds":options.timeout,"sdkProofInputs":inputs::export(out)?,
     });
     let mut observations = Value::Null;
     let mut names = Vec::new();
     let mut attempt = || -> Result<Vec<Value>> {
         let spec = compat::parse_document(&preflight::verified_bytes(source)?)?;
         let profile = profile(&spec)?;
-        names.extend(profile.claims.iter().copied());
+        if spec["kind"] == "owner" {
+            let image = preflight::verified_bytes(build.completed.output("wasm")?)?;
+            inputs["writers"] = owner::inventory(&image)?;
+            names = owner::validate(&spec, &mut inputs["writers"])?;
+        } else {
+            names.extend(profile.claims.iter().copied());
+        }
+        if options.owner_law.is_some() {
+            ensure!(
+                spec["kind"] == "owner",
+                "--owner-law requires the owner profile"
+            );
+            inputs["ownerLaw"] = law::binding(options, build, out)?;
+        }
         let binary = binary()?;
         let script = driver(&profile, &spec)?;
         fs::write(out.join("installed.mjs"), &script)?;
@@ -428,6 +482,13 @@ pub(super) fn run(
                 .as_deref()
                 .and_then(Path::parent)
                 .context("missing proof directory")?;
+            inputs::verify_export(prior)?;
+            if options.owner_law.is_some() {
+                ensure!(
+                    inputs::hashes(&prior.join("owner-model"))? == old["ownerLaw"]["generated"],
+                    "stale installed owner model"
+                );
+            }
             let old_runner = receipt::record(&prior.join("installed.mjs"))?;
             ensure!(
                 old["inputs"] == inputs && old_runner.sha256 == runner.sha256,
@@ -456,9 +517,13 @@ pub(super) fn run(
             inputs["node"] == host(dir)?,
             "Node.js or its installed dependencies changed during execution"
         );
-        evaluate(&profile, &observations, wasm)
+        if spec["kind"] == "owner" {
+            owner::evaluate(&spec, &names, &observations, wasm)
+        } else {
+            evaluate(&profile, &observations, wasm)
+        }
     };
-    let (claims, unsupported) = match attempt() {
+    let (mut claims, mut unsupported) = match attempt() {
         Ok(claims) => (claims, vec![]),
         Err(error) => {
             let reason = format!("{error:#}");
@@ -473,6 +538,32 @@ pub(super) fn run(
             (unresolved, vec![reason])
         }
     };
+    let mut law_report = Value::Null;
+    if options.owner_law.is_some() && unsupported.is_empty() {
+        let spec = compat::parse_document(&preflight::verified_bytes(source)?)?;
+        match law::check(
+            &spec,
+            &observations,
+            &inputs["ownerLaw"],
+            out,
+            options.timeout,
+        ) {
+            Ok((claim, report)) => {
+                claims.push(claim);
+                law_report = report;
+            }
+            Err(error) => {
+                eprintln!("unresolved owner law  {error:#}");
+                unsupported.push(format!("{error:#}"));
+                claims.push(
+                    json!({"name":"OwnerLaw","id":"OwnerLaw","status":"unresolved",
+                    "scope":"installed","assumptions":["adapter","installation","law"]}),
+                );
+            }
+        }
+        names.push("OwnerLaw");
+    }
+    inputs::verify_export(out)?;
     build.verify()?;
     let checked = !claims.is_empty() && claims.iter().all(|claim| claim["status"] == "conditional");
     let status = if claims.iter().any(|claim| claim["status"] == "refuted") {
@@ -482,7 +573,7 @@ pub(super) fn run(
     } else {
         "unresolved"
     };
-    let assumptions = json!([
+    let mut assumptions = json!([
         {"id":"adapter","owner":"application","claims":names,"status":"conditional",
          "justification":"The selected Wire methods, roles and field mappings must faithfully expose committed application state."},
         {"id":"installation","owner":"SDK","claims":names,"status":"conditional",
@@ -490,7 +581,20 @@ pub(super) fn run(
         {"id":"coverage","owner":"application","claims":["implementation"],"status":"unresolved",
          "justification":"Other inputs, histories, deployments and schedules are outside this finite installation."}
     ]);
-    let report = json!({"schema":"cdk-rsx-app-proof-v2","scope":"installed","inputs":inputs,"claims":claims,
+    if inputs.get("writers").is_some() {
+        assumptions[0]["justification"] = json!(
+            "The application's expected decisions, patches and events are the oracle. The selected queries must faithfully expose committed state."
+        );
+        assumptions[2]["justification"] = json!(
+            "The writer inventory covers exported updates only. Excluded methods, callbacks, timers, upgrades, unobserved state and other inputs or schedules remain unresolved."
+        );
+    }
+    if options.owner_law.is_some() {
+        assumptions.as_array_mut().unwrap().push(json!({"id":"law","owner":"application",
+            "claims":["OwnerLaw"],"status":"conditional",
+            "justification":"The independent Initial and Step predicates must express the intended rule. Only the observed calls and lost-write controls are checked."}));
+    }
+    let report = json!({"schema":"cdk-rsx-app-proof-v2", "ownerLaw":law_report,"scope":"installed","inputs":inputs,"claims":claims,
         "observations":observations,"assumptions":assumptions,"unsupported":unsupported,
         "status":status,"implementation":"unresolved","unconditional":false});
     let path = out.join("report.json");
@@ -504,8 +608,12 @@ pub(super) fn run(
         );
         let failure = &claim["firstFailure"];
         if let Some(n) = failure["step"].as_u64() {
-            let step = &observations["steps"][n as usize - 1];
-            println!("  checkpoint {n}  {}  {}", step["action"], step["actor"]);
+            if n == 0 {
+                println!("  initial state");
+            } else {
+                let step = &observations["steps"][n as usize - 1];
+                println!("  checkpoint {n}  {}  {}", step["action"], step["actor"]);
+            }
             if options.explain {
                 println!(
                     "  expected  {}  observed  {}",
@@ -515,6 +623,15 @@ pub(super) fn run(
         }
     }
     if options.explain {
+        if let Some(writers) = inputs.get("writers") {
+            println!("  exported updates  {}", writers["updates"]);
+            println!("  lifecycle  {}", writers["lifecycle"]);
+            if let Some(excluded) = writers["excludedUpdates"].as_object() {
+                for (method, reason) in excluded {
+                    println!("  excluded  {method}  {reason}");
+                }
+            }
+        }
         println!(
             "{}  Wasm {wasm}  canister {}",
             source.path.display(),

@@ -36,8 +36,11 @@ pub(crate) struct Options {
     )]
     workflow: Option<PathBuf>,
     /// Run a build-pinned local PocketIC scenario without requiring a Takt workflow.
-    #[arg(long, conflicts_with_all = ["workflow", "tlc_jar", "invariants", "witness", "replay_scenario", "takt_producer"])]
+    #[arg(long, conflicts_with_all = ["workflow", "invariants", "witness", "replay_scenario", "takt_producer"])]
     installed_scenario: Option<PathBuf>,
+    /// Check an installed owner trace against a build-pinned OwnerLaw.tla.
+    #[arg(long, requires_all = ["installed_scenario", "tlc_jar"])]
+    owner_law: Option<PathBuf>,
     /// Use a matching provisioned checkout to recheck the native Takt manual retry guarantee.
     #[arg(long, requires = "workflow")]
     takt_producer: Option<PathBuf>,
@@ -509,6 +512,10 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
         .context("use a fresh --out-dir under an existing directory")?;
     let out = options.out_dir.canonicalize()?;
     if let Some(scenario) = &options.installed_scenario {
+        ensure!(
+            options.tlc_jar.is_none() || options.owner_law.is_some(),
+            "installed scenarios use --tlc-jar only with --owner-law"
+        );
         return installed::run(&options, scenario, &build, &out, previous);
     }
     let jar = receipt::record(options.tlc_jar.as_deref().context("missing TLC jar")?)?;

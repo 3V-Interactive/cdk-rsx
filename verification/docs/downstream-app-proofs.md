@@ -30,7 +30,7 @@ saved request and the native proof fixture. Interpret the results by scope.
   Source matching alone imports no guarantee. The other contract families
   still require separate producer and caller proofs.
 * **Execution evidence.** The [installed checks](workstreams/installed-apps.md)
-  compare reducer histories or deadline guards in PocketIC. The
+  compare projected owner writes, histories and deadline guards in PocketIC. The
   [manual retry adapter](workstreams/application-replay.md) exercises the
   selected counterexample on a fresh pair of canisters. Samples can refute
   implementation assumptions. Passing samples cannot prove them for all inputs.
@@ -41,6 +41,8 @@ saved request and the native proof fixture. Interpret the results by scope.
 | What survives a trap or an upgrade? | [IC rules and three-canister model](workstreams/ic-protocol.md) | Pinned spec correspondence with bounded operations, permits and symbolic funding. |
 | Does the implementation produce the same observations? | [PocketIC replay](workstreams/delivery-replay.md) | Committed checkpoints, including a real counterexample to permanent deduplication. |
 | Can an expired retry safely outlive its receipt? | [Transaction expiry](workstreams/transaction-expiry.md) | One immutable transaction in a finite FIFO model, plus a separate 300-slot installed test. The original effect can remain unknown. |
+| Did this installed owner follow its rule? | [Owner scenarios and TLA+ replay](workstreams/installed-apps.md#check-a-private-owner) | Named queries, exported updates and a finite schedule. Hidden writes remain open. |
+| Does a map edit preserve other keys? | [Map and Set laws](workstreams/owner-collections.md) | Symbolic projection plus separate bounded native comparisons on Nyxus and Hylix. |
 | Can a guarantee cross a package boundary? | [SDK contract inventory and caller](workstreams/sdk-contracts.md) | Exact producer and caller checks for their stated domains. No automatic native-to-Wasm import. |
 | Can an order ship without a confirmed payment? | [Initialization and preservation](workstreams/delivery-induction.md) | Arbitrary trace lengths for the specified finite order model. No claim about arbitrary apps or peer code. |
 
@@ -217,24 +219,34 @@ through a separate endpoint. Use those cases as acceptance checks.
 - [x] Check [native Rechain ordering and Nyxus point updates](workstreams/sdk-contracts.md)
   in selected SDK scenarios and a separate consumer. Keep the bounded tests
   distinct from reusable implementation theorems.
-- [ ] Give each owner a logical view of the state needed for its invariant.
-  Identify every writer, including initialization, maintenance, timers and
-  upgrade conversion. Prove that actions on one key leave other keys and
-  unrelated modules unchanged. Expose facts through the owner without
-  publishing its memory key or raw data.
-- [ ] Require a read-only preparation view and check all callbacks before
-  admission. Reject a writable specialization that mutates on a business
-  refusal. Cover the full-history and record-transform refusal paths too.
-- [ ] Check that commit implements exactly the validated plan and the
-  recorded action. A one-unit change to a wallet write must fail even when
-  the pure quote function is unchanged. Check trap rollback separately.
-- [ ] Prove the concrete map and set operations used by those adapters.
-  Cover replacement, removal, membership, length, order, preservation of
-  other keys and mutation through guards. Bind the allocator, key ordering,
-  engine and target. Require separate proofs for Nyxus and Hylix.
+- [x] Bind a [logical projection](workstreams/installed-apps.md#check-a-private-owner)
+  to a prepared image. Check initial values, explicit update inventory,
+  observed neighbors, ordinary refusals, exact replays, rejections,
+  traps and sums across selected calls.
+- [x] Provide [read-only decision adapters](../../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
+  for small Nyxus records and two map rows plus a summary. Seal the
+  planned writes. Exercise transform and full-history refusals, stale
+  plans, key order, wrong chains and compile failures.
+- [x] Compare exact recorded events and planned writes on an installed
+  schedule. Check the observed steps against an independent TLA+ law.
+  Require the law to reject a lost write even with a successful reply.
+- [x] Prove [logical Map and Set laws](workstreams/owner-collections.md)
+  and compare separate bounded native operations on Nyxus and Hylix.
+  Include guarded edits, replacement, removal, membership, length,
+  order and neighboring keys. Export the definitions to downstream apps.
+- [ ] Identify every internal writer, including initialization, maintenance,
+  callbacks, timers and upgrade conversion. Prove the frame across all
+  reachable keys and modules, including writes outside direct dispatch.
+- [ ] Prove the full reducer path, including aliases, user callbacks,
+  record transforms and listeners. Establish exact plan refinement for
+  arbitrary admitted states and IC rollback beyond sampled executions.
+- [ ] Prove the concrete map and set implementations for arbitrary
+  histories. Bind the allocator, key ordering, engine and target. Require
+  separate proofs for Nyxus and Hylix before importing a container law.
 - [ ] Generate application obligations for authorization, replay, conservation,
-  vote eligibility and settlement from the actual entry points. Bind the model
-  to installed writes and real peer evidence before qualifying a composed claim.
+  vote eligibility and settlement from the actual entry points. Bind every
+  reachable transition to the implementation and real peer evidence before
+  qualifying a composed claim.
 
 ## What remains the app's responsibility
 

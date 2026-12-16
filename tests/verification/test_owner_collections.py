@@ -1,0 +1,107 @@
+"""Owner projection inventories and result admission. No compiler or solver runs."""
+import itertools
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import owner_collections as owner
+
+
+class OwnerCollections(unittest.TestCase):
+    def test_inventory_and_tamper_detection(self):
+        spec = owner.audit_source()
+        self.assertIn('cdk-rsx-collections', spec['packages'])
+        inventory = set(owner.inputs())
+        for package in ('cdk-rsx-collections', 'cdk-rsx-engine-nyxus', 'cdk-rsx-engine-hylix',
+                        'cdk-rsx-platform'):
+            self.assertIn(owner.sdk.package_dir(package) / 'src/lib.rs', inventory)
+        sha = owner.sha
+        for name in owner.FILES:
+            artifact = owner.PROOF / name
+            self.assertIn(artifact, inventory)
+            with self.subTest(name=name), patch.object(owner, 'sha', lambda p: '' if p == artifact else sha(p)):
+                with self.assertRaisesRegex(ValueError, 'Unreviewed owner proof'):
+                    owner.reviewed()
+
+    def test_independent_laws_covers_and_controls(self):
+        library, claims = owner.reviewed()
+        self.assertNotIn('(assert ', library + claims)
+        self.assertNotIn('(check-sat)', library + claims)
+        with patch.object(owner, 'solve') as solve:
+            owner.check_model({}, None, library, claims)
+        primary, *controls = [call.args for call in solve.call_args_list]
+        self.assertEqual(primary[3], library + claims)
+        self.assertEqual(primary[4], [(f'(not {law})', 'unsat') for law in owner.LAWS]
+                         + [(cover, 'sat') for cover in owner.COVERS])
+        self.assertEqual((len(owner.LAWS), len(owner.COVERS), len(controls)), (9, 7, 7))
+        for _, _, name, altered, queries in controls:
+            law, old, new = owner.CONTROLS[name]
+            self.assertIn(law, owner.LAWS)
+            self.assertNotEqual(altered, primary[3])
+            self.assertEqual(altered, primary[3].replace(old, new))
+            self.assertEqual(queries, [(f'(not {law})', 'sat')])
+
+    def test_solver_answer_order_exit_and_population(self):
+        with tempfile.TemporaryDirectory() as temp:
+            def check(text, code=0):
+                result = subprocess.CompletedProcess([], code, stdout=text)
+                with patch.object(owner.subprocess, 'run', return_value=result):
+                    owner.solve(dict(path='z3'), Path(temp), 'example', '',
+                                [('false', 'unsat'), ('true', 'sat')])
+
+            check('unsat\nsat\n')
+            for text in ('sat\nunsat\n', 'unsat\n', 'unsat\nunknown\n',
+                         'unsat\nsat\nsat\n', '(error)\nunsat\nsat\n'):
+                with self.subTest(text=text), self.assertRaisesRegex(ValueError, 'solver result'):
+                    check(text)
+            with self.assertRaisesRegex(ValueError, 'solver result'):
+                check('unsat\nsat\n', 1)
+
+    def test_solver_pin(self):
+        with patch.object(owner.shutil, 'which', return_value='/z3'), \
+                patch.object(owner.subprocess, 'check_output', return_value=owner.VERSION) as version, \
+                patch.object(owner, 'sha', return_value='other-build'):
+            self.assertEqual(owner.solver_identity(False)['sha256'], 'other-build')
+            with self.assertRaisesRegex(ValueError, 'binary'):
+                owner.solver_identity(True)
+            version.return_value = 'unreviewed'
+            with self.assertRaisesRegex(ValueError, 'version'):
+                owner.solver_identity(False)
+
+    def test_observation_census_and_typed_inputs(self):
+        # The parser checks shape only. The solver receives the actual outcome,
+        # even if it is inconsistent with the action or changes on refusal.
+        rows = [f'{k} {op} {allowed} {x} {b} refused {x} {b}'
+                for k, op, allowed, x, b in itertools.product(owner.KEYS, range(9), owner.BOOL,
+                                                               owner.SLOTS, owner.BOOL)]
+        query = owner.observation_query('\n'.join(rows))
+        self.assertEqual(query.count('(agrees '), 432)
+        self.assertIn('(agrees 0 (OCEdit 1) false OCEmpty false OCRefused OCEmpty false)', query)
+        changed = ['0 0 true empty true 0 1 false', *rows[1:]]
+        self.assertIn('(OCOld (OCValue 0)) (OCValue 1) false)', owner.observation_query('\n'.join(changed)))
+        for replacement in ('', rows[1], '0 9 true empty true refused empty true',
+                            '0 0 true empty true refused -1 true', '0 0 true empty true bogus empty true',
+                            '0 0 true empty true refused empty (check-sat)'):
+            with self.subTest(line=replacement), self.assertRaises(ValueError):
+                owner.observation_query('\n'.join([*rows[1:], replacement]))
+
+    def test_no_stale_success_and_no_import(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(owner, 'solver_identity', return_value={}), \
+                patch.object(owner, 'check_model', return_value={}), \
+                patch.object(owner, 'check_native') as native, patch('builtins.print'):
+            output = Path(tmp) / 'result'
+            owner.run('model', output)
+            native.assert_not_called()
+            report = json.loads((output / 'summary.json').read_text())
+            self.assertFalse(report['importable'])
+            self.assertNotIn('native', report)
+            with self.assertRaises(FileExistsError):
+                owner.run('model', output)
+            with patch.object(owner.sdk, 'audit_source', side_effect=[{}, {'changed': True}]), \
+                    self.assertRaisesRegex(ValueError, 'SDK inputs changed'):
+                owner.run('check', Path(tmp) / 'drift')
+            self.assertFalse((Path(tmp) / 'drift/summary.json').exists())

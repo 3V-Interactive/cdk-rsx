@@ -26,7 +26,14 @@ function expand(template, values) {
   return template;
 }
 
-export function args() {
+export function args(ctx) {
+  if (spec.kind === 'owner') {
+    actors.controller = ctx.sender;
+    const values = wireValue(spec.args ?? [null]);
+    const codec = ctx.image.constructor;
+    assert.deepEqual(observed(codec.decode(codec.encode(values))), observed(values), 'lossy constructor arguments');
+    return values;
+  }
   return expand(spec.args ?? [null], {
     $primary: actors.primary.toUint8Array(), $alternate: actors.alternate.toUint8Array(),
   });
@@ -38,6 +45,30 @@ function client({baseline, callAs}, mode) {
     assert.equal(wire?.mode, mode, 'expected ' + mode + ' method ' + method);
     return callAs(actors[role], baseline, method, ...values);
   };
+}
+
+// Read every block, including unexpected appends, at each checkpoint.
+async function history(query, canisterId, method, {chain, fixedPage} = {}) {
+  const blocks = [];
+  let length;
+  do {
+    const {ok: page} = await query('guest', method, BigInt(blocks.length), ...fixedPage ? [] : [8]);
+    chain ??= page.chain;
+    assert.equal(page.chain, chain);
+    length ??= page.log_length;
+    assert(length <= 64n && page.log_length === length);
+    assert.equal(page.blocks.length, Math.min(8, Number(length) - blocks.length));
+    for (const {id, block} of page.blocks) {
+      assert.equal(id, BigInt(blocks.length));
+      assert.equal(block.header.context.index, id);
+      assert.equal(block.header.context.chain, chain);
+      assert.deepEqual(Uint8Array.from(block.header.context.source), canisterId.toUint8Array());
+      assert.equal(block.disclosure.tag, 'Original');
+      const payload = block.disclosure.value.payload;
+      blocks.push({digest: hash(stringify(block)), payload: Buffer.from(payload).toString('hex')});
+    }
+  } while (BigInt(blocks.length) < length);
+  return blocks;
 }
 
 async function ledger(ctx, log) {
@@ -70,24 +101,7 @@ async function ledger(ctx, log) {
   async function snapshot() {
     const rows = [];
     for (const key of keys) rows.push(await query('guest', spec.projection, key));
-    // The schedule can append at most four records on the good path. Read
-    // the whole log, including unexpected appends, on every checkpoint.
-    const blocks = [];
-    let length;
-    do {
-      const {ok: page} = await query('guest', spec.history, BigInt(blocks.length), 8);
-      length ??= page.log_length;
-      assert(length <= 64n && page.log_length === length);
-      assert.equal(page.blocks.length, Math.min(8, Number(length) - blocks.length));
-      for (const {id, block} of page.blocks) {
-        assert.equal(id, BigInt(blocks.length));
-        assert.equal(block.header.context.index, id);
-        assert.deepEqual(Uint8Array.from(block.header.context.source), canisterId.toUint8Array());
-        assert.equal(block.disclosure.tag, 'Original');
-        const payload = block.disclosure.value.payload;
-        blocks.push({digest: hash(stringify(block)), payload: Buffer.from(payload).toString('hex')});
-      }
-    } while (BigInt(blocks.length) < length);
+    const blocks = await history(query, canisterId, spec.history);
     return {rows, blocks};
   }
 
@@ -207,6 +221,7 @@ export async function seed(ctx) {
   const log = (role, operation, key, request, checks) => {
     steps.push({action: [role, operation, key], actor: actors[role].toText(), request, checks});
   };
+  if (spec.kind === 'owner') return owner(ctx);
   if (spec.kind === 'append-once') await ledger(ctx, log);
   else await deadline(ctx, log);
   await writeFile(process.env.CDK_RSX_OBSERVATIONS, stringify({

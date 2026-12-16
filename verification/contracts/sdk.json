@@ -239,17 +239,23 @@
             "tests::replay_capacity_rejection_and_expired_prefix_pruning_survive_reopen",
             "tests::all_reducers_prepare_before_any_commit_and_listener",
             "tests::rejecting_second_reducer_leaves_everything_unchanged",
-            "tests::storage_full_rejects_before_business_commit"
+            "tests::storage_full_rejects_before_business_commit",
+            "reducer::replacement::tests::replacement_dispatch_preserves_rejections_and_records_exact_action",
+            "reducer::replacement::tests::replacement_rejects_stale_or_wrong_chain",
+            "reducer::replacement::tests::pair_dispatch_checks_keys_rows_summary_and_neighbors"
           ]
         }
       ],
       "preconditions": [
         "ReplayBusiness fixture on the same recorded chain with a retained operation identity. The capacity case uses its own bounded replay table.",
-        "Two cell reducers and one recorded action, or one reducer on a chain with one record of capacity."
+        "Two cell reducers and one recorded action, or one reducer on a chain with one record of capacity.",
+        "Direct replacement reducer with plain values, faithful equality, stable ordering and noncapturing decision and selection functions without side effects."
       ],
       "guarantees": [
         "A replay after admission expiry reports the original record without a second effect. The capacity and pruning case observes the retained state on reopen.",
-        "Both prepares precede both commits and the listener. Second-reducer rejection leaves both values and next index unchanged. StorageFull preserves the first committed value and index."
+        "Both prepares precede both commits and the listener. Second-reducer rejection leaves both values and next index unchanged. StorageFull preserves the first committed value and index.",
+        "The replacement fixture preserves its value and index on business refusal, transform failure and StorageFull. Acceptance writes the expected value and records the exact action. Wrong chain and stale snapshots are rejected.",
+        "Two selected Nyxus rows and a counter follow the plan on insert, replacement and removal. The unselected row is unchanged. Duplicate keys, insufficient funds and stale snapshots are rejected."
       ],
       "trust": [
         "Fixture envelope and reducer",
@@ -259,14 +265,16 @@
       "bounds": [
         "Receipt times 10 and 21 for the duplicate",
         "One bounded pruning fixture",
-        "Two native cell reducers, one listener and at most two dispatches per ordering or capacity case"
+        "Two native cell reducers, one listener and at most two dispatches per ordering or capacity case",
+        "One scalar owner with one record of capacity and one two-key Nyxus owner with a third key and two accepted transfers"
       ],
       "exclusions": [
         "Evicted receipts",
         "Arbitrary retention windows",
         "Certification or archive delivery",
         "Side effects in arbitrary prepare or listener implementations",
-        "IC rollback on a commit or listener trap"
+        "IC rollback on a commit or listener trap",
+        "Arbitrary decision logic, unobserved aliases and writers, plan substitution by custom wrappers, general transform equivalence and trap rollback"
       ]
     },
     "memory-engines": {
@@ -465,7 +473,7 @@
     },
     "cdk-rsx-rechain": {
       "version": "0.1.5",
-      "sourceSha256": "6b6d920b768416ce5261ec658e3f4d68022ee89ef5f0c3e8be51a80980618f30",
+      "sourceSha256": "c6ee0817a2e66d3def0656d6949831ef3bc69babeb8c17c56b65733bea2146ae",
       "manifestSha256": "5cde34ce4518fcf0e8ea7221d60c59e41491be64f4edef5b56febe21ecfa2105"
     },
     "cdk-rsx-source-policy": {
@@ -529,7 +537,7 @@
       "manifestSha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
     }
   },
-  "sdkSha256": "3a0129aa764ea7c78937308183648cb35586f4daea66a2c56e5d89616d665629",
+  "sdkSha256": "b1a49e538897a9621baddd618780a1527b0c97a56f7cd6b857689f8c4c7c7563",
   "reviewedUpstream": {
     "ic-certification": {
       "version": "3.2.0",

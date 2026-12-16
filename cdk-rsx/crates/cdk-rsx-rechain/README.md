@@ -14,6 +14,72 @@ populated history and a second run with a tagged payload addition. The
 starter includes the shared Reactor lifecycle, a synchronous reducer, and
 generated readers for the original record bytes.
 
+## Keep the decision separate from the write
+
+For a small private Nyxus record, use [`reducer::replace`](src/reducer/replacement.rs).
+Write a function `decide(before: Mem::Data, tx: &Transfer) -> Result<Mem::Data, Refusal>`
+using the ordinary Rust `Result`. The record must implement `Copy + Eq`.
+Pass the function to Rechain inside the owner's service method.
+
+```rust,ignore
+impl View<'_, cdk_rsx_store::Scope<'_>> {
+    pub(crate) fn transfer(
+        &self,
+        history: cdk_rsx_rechain::View<'_, cdk_rsx_store::Scope<'_>>,
+        tx: &Transfer,
+    ) -> cdk_rsx_reactor::Result<cdk_rsx_rechain::DispatchResult<Refusal>> {
+        let reducer = cdk_rsx_rechain::reducer::replace::<Transfers, _, _, _>(
+            self.memory, decide,
+        );
+        history.dispatch::<Transfers, _>(tx, &reducer, 0, |_, _| Ok(()))
+    }
+}
+```
+
+For a transfer between two rows, an owner can declare its Nyxus `Data` as
+`(Map<Account, Balance>, Summary)`. Use `()` for an empty summary. Keys
+must be `Copy + Ord`, values and summary `Copy + Eq`. Replace the reducer
+construction above with the following code.
+
+```rust,ignore
+use cdk_rsx_rechain::reducer::{KeyPair, replace_pair};
+let reducer = replace_pair::<Transfers, _, _, _, _, _, _>(
+    self.memory,
+    |tx| KeyPair::new(tx.from, tx.to).ok_or(Refusal::SameAccount),
+    decide_pair,
+);
+```
+
+The selector sees only the action. Its refusal takes precedence over any
+check in `decide_pair`. If authorization must happen first, authenticate the
+caller before dispatch or check the trusted caller in the selector. The
+decision takes `([Option<Balance>; 2], Summary)` and `&Transfer`, then returns
+the replacement pair and summary or a refusal. Selection order determines
+row order. `None` means absence, including removal of an existing row.
+In decision tests, invoke the actual selector and use `pair.into_keys()`
+to check debit and credit order against the action independently.
+The [native tests](src/reducer/replacement/tests.rs) exercise both forms
+with actual Store bindings, history and rejection paths.
+
+Both adapters copy the observed values under a read guard, release the
+guard and call a function that cannot capture the service view. Rechain
+keeps the accepted values and selected keys in an opaque plan. After
+admission it checks the chain ID and compares the current projection to
+the original values, then applies the plan directly. A mismatch goes down
+the dispatch trap path. No scan of unrelated map keys is required.
+
+Keep the reducer private and pass it directly to the matching chain's
+dispatch. The plan type identifies an owner type and chain, but custom
+wrappers could exchange plans between instances of the same type. Audit
+the decision, selector and equality or ordering implementations for
+determinism. Exclude globals, interior mutation and writable aliases in
+the action or copied values. Check every other writer, including other
+reducers, hooks, listeners, callbacks and ordinary endpoints. If replay
+matters, enable recording and verify that the persisted action, including
+any transform, reproduces the same decision. These adapters constrain
+the write path. Business invariants and IC rollback still need their own
+checks.
+
 ## Record and read hooks
 
 A chain declares `Action`, `CONTRACT`, `record` and `read`. The defaults record the

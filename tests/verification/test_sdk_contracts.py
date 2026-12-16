@@ -12,7 +12,7 @@ class Contracts(unittest.TestCase):
         spec = sdk.audit_source()
         self.assertEqual(len(spec['contracts']), 9)
         self.assertEqual(sum(len(prod['tests']) for contract in spec['contracts'].values()
-                             for prod in contract['producers']), 22)
+                             for prod in contract['producers']), 25)
         self.assertNotIn('cdk-rsx-cli', spec['packages'])
         self.assertNotIn('cdk-rsx-takt-generator', spec['packages'])
         self.assertEqual(spec['target'], 'x86_64-unknown-linux-gnu')

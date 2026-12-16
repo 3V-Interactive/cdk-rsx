@@ -29,7 +29,7 @@ hylix_coalescing hylix_coherence hylix_flush hylix_histories hylix_pool
 hylix_publication index_delta migration_builder migration_reuse migration_shape
 migration_values minima_bulk minima_bytes minima_generations minima_mapping
 minima_pages minima_publication minima_wrappers nyxus_allocator_entry
-nyxus_histories nyxus_slabs packed_nodes platform_scratch rechain_reader shared_tail slab_embedding_native sdk_contracts
+nyxus_histories nyxus_slabs owner_collections packed_nodes platform_scratch rechain_reader shared_tail slab_embedding_native sdk_contracts
 slab_lifetime sparse_callbacks sparse_payload stable_authority store_childmap
 store_finalization takt_keep target_configs transaction_expiry tree_deletion tree_migration tree_publication
 wasm_authority working_set_coherence working_set_load'''.split()
@@ -42,6 +42,7 @@ _SOURCE_GUARDS = {
     'ic-protocol': ('ic_protocol', 'audit_source'),
     'delivery-replay': ('delivery_replay', 'audit_source'),
     'delivery-induction': ('delivery_induction', 'audit_source'),
+    'owner-collections': ('owner_collections', 'audit_source'),
     'transaction-expiry': ('transaction_expiry', 'audit_source'),
     'takt-retry': ('takt_retry', 'audit_source'),
     'async-delivery': ('async_delivery', 'audit_source'),
@@ -167,6 +168,13 @@ def descriptors(root=ROOT):
                       '--output', '{run}/sdk-contracts']],
         'inputs': sorted({*_COMMON, 'verification/contracts/**', *inventories['sdk_contracts'][1]}),
         'rust': True, 'timeout': 1200,
+    })
+    tasks.append({
+        'id': 'downstream:owner-collections', 'suite': 'downstream',
+        'commands': [['python3', '-B', 'verification/tools/owner_collections.py', 'check',
+                      '--output', '{run}/owner-collections']],
+        'inputs': _component_inputs('owner-collections', inventories),
+        'rust': True, 'timeout': 600,
     })
     # One task owns the sequential CLI actions that share .kani-runner.lock.
     # Kani's equality action already requires its designated negative control.

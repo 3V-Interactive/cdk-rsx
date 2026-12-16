@@ -1,0 +1,22 @@
+{
+  "kind": "owner",
+  "args": [["$int:1", 23]],
+  "projection": {
+    "seed": {"method": "get", "args": ["$int:1"]},
+    "other": {"method": "get", "args": ["$int:7"]},
+    "count": {"method": "count", "args": []}
+  },
+  "initial": {"seed": {"some": 23}, "other": null, "count": "$int:1"},
+  "excludedUpdates": {
+    "<cdk-rsx internal> timer_executor": "SDK timer delivery. The scores owner registers no timers.",
+    "set_dispatch_paused": "The controller switch manages transport. The scores owner sends no requests."
+  },
+  "steps": [
+    {"actor": "guest", "method": "put", "args": ["$int:1", 42], "outcome": "reject", "reject": "controller required"},
+    {"actor": "controller", "method": "remove", "args": ["$int:7"], "outcome": "refuse", "reply": false},
+    {"actor": "controller", "method": "put", "args": ["$int:7", 99], "outcome": "commit", "reply": null, "patch": {"other": {"some": 99}, "count": "$int:2"}},
+    {"actor": "controller", "method": "put", "args": ["$int:1", 17], "outcome": "commit", "reply": null, "patch": {"seed": {"some": 17}}},
+    {"actor": "controller", "method": "remove", "args": ["$int:7"], "outcome": "commit", "reply": true, "patch": {"other": null, "count": "$int:1"}},
+    {"actor": "controller", "method": "remove", "args": ["$int:7"], "outcome": "refuse", "reply": false, "advanceMs": 5}
+  ]
+}

@@ -163,8 +163,8 @@ a delayed retry arrives.
 
 For a fresh installation without a Takt graph, use `--installed-scenario`.
 This mode requires the local test dependencies and `POCKET_IC_BIN` from
-[the local client guide](#try-the-generated-client-locally). It accepts two
-specific Wire interfaces. Store the JSON next to `test/package-lock.json`
+[the local client guide](#try-the-generated-client-locally). It accepts a custom owner schedule
+or either of two fixed Wire interfaces. Store the JSON next to `test/package-lock.json`
 before building. For a two-slot booking app, the following `test/timer.json`
 maps two updates and three queries.
 
@@ -191,6 +191,58 @@ Strict mode returns nonzero while implementation obligations remain.
 `--bounded` accepts a complete finite check. A failed comparison, missing
 witness, unsupported selection or stale input still fails. Use
 `--check PATH_TO_REPORT` with a fresh `--out-dir` to repeat the run.
+
+### Check a private owner
+
+Use `--installed-scenario test/owner.json` to exercise your own updates.
+The following example targets the generated quickstart counter. The
+controller can increment the counter. Zero is a normal refusal, while a
+guest request fails the controller guard.
+
+```json
+{
+  "kind": "owner",
+  "args": [7],
+  "projection": {"total": {"method": "count", "args": []}},
+  "initial": {"total": 7},
+  "excludedUpdates": {
+    "set_dispatch_paused": "The counter sends no messages.",
+    "<cdk-rsx internal> timer_executor": "The counter registers no timers."
+  },
+  "steps": [
+    {"actor":"guest","method":"increment","args":[1],"outcome":"reject","reject":"controller required"},
+    {"actor":"controller","method":"increment","args":[1],"outcome":"commit","reply":true,"patch":{"total":8}},
+    {"actor":"controller","method":"increment","args":[0],"outcome":"refuse","reply":false}
+  ]
+}
+```
+
+Name every update exported by the prepared Wasm. Exercise at least one
+commit per method or give an explicit exclusion reason. Use `--explain`
+to see the actual inventory. For a multi-row projection, include an
+unchanged neighbor on at least one commit. Write only changed query
+results in each patch. For a transfer, add a group such as
+`"conserve":{"credits":["/alice","/bob","/fees"]}` to check the initial
+sum throughout the run, independently of the expected patches.
+
+Use `$int:42` for a Wire bigint and `$primary`, `$alternate`, `$guest` or
+`$controller` for principal bytes. A step can also use `$actor`.
+Specify the exact reply, including unit variant values such as
+`{"err":{"tag":"Unauthorized","value":null}}`. A deliberate canister trap
+uses `"outcome":"trap"` and a `trap` substring. A guard rejection uses
+`reject`. Both require unchanged observed state. For Rechain, add
+`"history":{"method":"history_page","eventType":"Transfer","chain":0}`
+and the expected `event` on each commit. Use `"fixedPage":true` in
+`history` for a start-only query with a fixed page of eight.
+
+The CLI exports the reusable map and set model in
+`verification/proofs/owner-collections/OwnerCollections.smt2` under the
+proof output. Recheck its laws separately with Z3 4.15.4 and
+`python3 -B verification/tools/owner_collections.py model --output /tmp/owner-laws`
+from that output directory. Choose a fresh output path.
+Your queries and expected transitions are still application obligations.
+Only the supplied schedule and observed projection are checked. Hidden
+writers, peers, callbacks and upgrades need separate evidence.
 
 ## Build a supported KEEP candidate
 

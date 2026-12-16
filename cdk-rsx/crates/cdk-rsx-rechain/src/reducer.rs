@@ -1,6 +1,9 @@
 //! Pure preparation followed by dispatch-authorized mutation.
 use cdk_rsx_reactor::Result;
 
+mod replacement;
+pub use replacement::{KeyPair, PairReplacement, Replacement, replace, replace_pair};
+
 /// Only Rechain dispatch can construct this authority. Reducer implementations
 /// require it for their commit method; application code exposes selectors and
 /// dispatch, never its concrete reducers or prepared plans.

@@ -50,7 +50,7 @@ registry's default set, also available as `--suite pr`.
 | `benchmark` | Affected Heavy16, crypto, compression and collection cost comparisons |
 | `proof` | Optional [Kani checks](../verification/README.md#checks-and-history) with positive harnesses and designated negative controls |
 | `tla` | Optional [TLA+ checks](../verification/docs/workstreams/async-delivery.md) for Reactor, IC execution, three-canister delivery and order induction using pinned TLC |
-| `downstream` | Optional [SDK contract checks and installed delivery replay](../verification/docs/downstream-app-proofs.md) using the native compiler, pinned TLC and PocketIC |
+| `downstream` | Optional [SDK contract checks and installed delivery replay](../verification/docs/downstream-app-proofs.md) using the native compiler, pinned TLC, [Z3 4.15.4](../verification/docs/workstreams/owner-collections.md) and PocketIC |
 | `benchmark-full` | 13 optional suites awaiting a common comparison adapter; selecting one reports blocked |
 
 All suites above except `proof`, `tla`, `downstream` and `benchmark-full` belong to the default set.

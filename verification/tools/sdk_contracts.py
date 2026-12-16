@@ -20,7 +20,7 @@ CALLERS = {
     'call-adapter': ('paused-consumer', CALLER, ('cdk-rsx',)),
     'collections': ('collections-consumer', COLLECTIONS_CALLER, ('cdk-rsx', 'cdk-rsx-collections')),
 }
-MANIFEST_SHA256 = '7d837217070169f59736c972e9a820169c5155e553a5fc48a04633b771d7ced4'
+MANIFEST_SHA256 = '059cad693d52e773315f12401e8c98c9d811e8a71788112e701887ec56dc5500'
 FAMILIES = ('call-adapter', 'executor', 'store', 'reactor', 'takt', 'wire', 'rechain', 'collections', 'memory-engines')
 SPECIAL = {'ic-certification': 'vendor/ic-certification',
            'cdk-rsx-crypto-hash': 'crates/crypto/hash',
@@ -249,14 +249,10 @@ def run_cases(producer, manifest, target, env, output):
     print(f"{name}: {len(producer['tests'])} checked", flush=True)
 
 
-def check_caller(spec, env, stage, output, family):
+def stage_caller(spec, env, output, project, name, fixture, dependencies):
     # Compile a real dependent crate. Seed resolution with the producer lock,
     # then reject any dependency outside its pinned name/version/checksum set.
-    name, fixture, dependencies = CALLERS[family]
-    project = stage / name
     project.mkdir()
-    caller = spec['contracts'][family]['consumer']
-    require(caller['file'] == fixture.name, 'Unexpected consumer source')
     source = project / 'lib.rs'
     shutil.copyfile(fixture, source)
     manifest = project / 'Cargo.toml'
@@ -273,9 +269,18 @@ def check_caller(spec, env, stage, output, family):
     for pkg in tomllib.loads(lock.read_text())['package']:
         require(identity(pkg) == (name, '0.0.0', None, None) or identity(pkg) in allowed,
                 'Caller dependencies differ from producer lock: ' + pkg['name'])
+    return manifest
+
+
+def check_caller(spec, env, stage, output, family):
+    name, fixture, dependencies = CALLERS[family]
+    caller = spec['contracts'][family]['consumer']
+    require(caller['file'] == fixture.name, 'Unexpected consumer source')
+    project = stage / name
+    manifest = stage_caller(spec, env, output, project, name, fixture, dependencies)
     run_cases(dict(package=name, target='lib', tests=[caller['test']]),
               manifest, spec['target'], env, output)
-    require(sha(source) == sha(fixture), 'Caller changed during execution')
+    require(sha(project / 'lib.rs') == sha(fixture), 'Caller changed during execution')
 
 
 def run(selected, output):

@@ -492,6 +492,28 @@ packages = ["benches/protocols/tripwire-storage/Cargo.toml"]
 inputs = ["benches/protocols/tripwire-storage/**"]
 commands = []
 
+# Exercise the packaged driver on a private map, then rebuild the evidence
+# on a new PocketIC instance. Both proofs use the same prepared image.
+[[task]]
+id = "downstream:owner-installed"
+suite = "downstream"
+owner = "cdk-rsx-cli"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 1200
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
+packages = ["tests/canisters/quickstart/Cargo.toml", "cdk-rsx/crates/cdk-rsx-cli/Cargo.toml"]
+inputs = ["verification/contracts/**", "verification/proofs/**", "verification/tools/**", "tests/pocketic/**", "cdk-rsx/tools/**"]
+commands = [
+  ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-cli"],
+  ["{target}/{host}/debug/cdk-rsx", "build", "--manifest-path", "tests/canisters/quickstart/Cargo.toml", "--name", "scores", "--out-dir", "{scratch}/artifacts", "--source-file", "tests/pocketic/package-lock.json", "--source-file", "tests/pocketic/owner-scores.json", "--source-file", "tests/pocketic/verification/OwnerLaw.tla", "--offline", "--locked"],
+  ["{target}/{host}/debug/cdk-rsx", "prove", "--build-manifest", "{scratch}/artifacts/scores.manifest.json", "--installed-scenario", "tests/pocketic/owner-scores.json", "--owner-law", "tests/pocketic/verification/OwnerLaw.tla", "--tlc-jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--offline", "--explain", "--bounded", "--out-dir", "{run}/owner-installed"],
+  ["{target}/{host}/debug/cdk-rsx", "prove", "--build-manifest", "{scratch}/artifacts/scores.manifest.json", "--installed-scenario", "tests/pocketic/owner-scores.json", "--owner-law", "tests/pocketic/verification/OwnerLaw.tla", "--tlc-jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--offline", "--explain", "--bounded", "--check", "{run}/owner-installed/report.json", "--out-dir", "{run}/owner-recheck"],
+  ["python3", "-B", "{run}/owner-installed/verification/tools/owner_collections.py", "model", "--output", "{run}/owner-exported-laws"]
+]
+
 # Opt in to both installed execution and TLC. Run each fixture on the same
 # worker and retain the reducer's comparison alongside the host observations.
 [[task]]

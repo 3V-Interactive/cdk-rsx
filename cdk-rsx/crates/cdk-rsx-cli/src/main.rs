@@ -39,7 +39,7 @@ enum Operation {
     },
     /// Prepare installable Wasm, matching IC Wire clients, and build receipts.
     Build(build::Options),
-    /// Check a built Takt workflow and separate application properties with TLC.
+    /// Check a built Takt workflow or an installed application and its owner rules.
     Prove(prove::Options),
     /// Test a fresh local PocketIC install through the generated IC Wire client.
     Test(rehearse::TestOptions),

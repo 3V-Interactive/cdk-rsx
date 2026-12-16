@@ -107,6 +107,17 @@ direct writes via that memory binding. A concrete `Scope` view can write.
 The caller still has to show that preparation is read-only, that commit
 installs the validated plan and that other writers preserve its invariant.
 
+The [replacement adapters](../../../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
+give the selector and decision owned values and a borrowed action. Three
+[native cases](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer/replacement/tests.rs)
+check exact recording and rejection, stale plans and wrong chains, and two
+selected Nyxus rows with a third untouched row. Noncapturing functions
+can still use global state. Custom wrappers, listeners, transform semantics
+and unrelated writers remain caller obligations. Use the
+[installed owner profile](installed-apps.md#check-a-private-owner) to check
+a projected application schedule and [collection laws](owner-collections.md)
+for independent logical reasoning.
+
 No scenario enables a general consumer import. An app needing
 stronger claims must provide a source-linked producer with adequate coverage
 and discharge every caller precondition under the same model and target.
@@ -132,7 +143,7 @@ python3 -B verification/tools/sdk_contracts.py check \
 
 Select `--contract collections` for just its producer and consumer. Selection
 is repeatable. Other families get the status `not-selected`. A complete run
-requires 22 named SDK tests across eleven packages and two separate callers.
+requires 25 named SDK tests across eleven packages and two separate callers.
 The runner accepts only exact passing test names and counts. A changed source
 or tool, zero tests, ignored cases, build failure or failed caller prevents a
 success summary. Local logs and summaries are disposable evidence.
