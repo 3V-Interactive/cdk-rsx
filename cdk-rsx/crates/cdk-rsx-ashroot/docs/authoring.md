@@ -53,6 +53,13 @@ An owning Nyxus row can instead derive `NyxusData`; Hylix owning rows use their
 real scoped constructors. Neither kind needs `Clone`. `projection!` captures its
 inline body; its dependencies capture external helpers and configuration.
 Write the `table!` fields in the order shown, with `backend` before `position`.
+When the service lives outside `memory::v1`, put visibility **after**
+`unsafe` in the macro, for example `unsafe pub Players { ... }`. Use
+`pub ByScore for Players` in `projection!`, `pub struct Player` in
+`record!`, and mark only the fields the service needs. The owner module
+still controls access to the database. For a complete public table declaration,
+locate the packaged example with
+`cdk-rsx docs cdk-rsx-ashroot examples/treasury/wallet/memory/v1.rs`.
 An optional `validate: |row| ...` after `policy` returns
 `cdk_rsx_ashroot::Result<()>`. The macro emits the candidate-validation method
 and captures the inline body alongside the supplied table policy. External

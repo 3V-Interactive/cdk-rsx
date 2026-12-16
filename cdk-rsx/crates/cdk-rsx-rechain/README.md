@@ -97,7 +97,8 @@ own stable memory from their first commit. A local-only chain needs no
 transfer coordinator. See the [complete root](../../../tests/canisters/rechain-stable-probe/src/root/mod.rs)
 and [installed test](../../../tests/canisters/rechain-stable-probe/README.md).
 
-1. Give the actor Store one Hylix arena. Format it on install and open it
+1. [Give the actor Store one Hylix arena](../cdk-rsx-store/docs/authoring.md#attach-the-hylix-arena).
+   Format it on install and open it
    after a KEEP upgrade. Share that provider with the actor's other Hylix
    owners. Never format an existing arena during restore.
 2. Declare a child of type `cdk_rsx_rechain::stable::Memory`. Attach the

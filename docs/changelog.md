@@ -12,9 +12,11 @@
 - Regenerate Wire clients to pick up corrected fixed and evolving type
   metadata, recursive types, exact byte lengths and plain floating-point
   values. Pair byte metadata with a [Serde byte adapter](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#client-numbers-and-byte-buffers).
-- Build verification tracks inherited workspace manifests. The CLI can
-  open docs for selected optional dependencies. Builders reject artifact
+- Build verification tracks inherited workspace manifests. The CLI locates
+  guides and companion files for selected optional dependencies. Builders reject artifact
   names that would break generated client imports.
+- Local tests and KEEP rehearsals now accept PocketIC's completed asynchronous
+  tick on slow installs. The CLI polls the accepted round without resubmitting it.
 - The Nyxus graph compiles on wasm32. The SDK's BLAKE3 package 1.8.8
   fixes subtree reset and the maximum length split while retaining the
   upstream 1.8.7 algorithm.

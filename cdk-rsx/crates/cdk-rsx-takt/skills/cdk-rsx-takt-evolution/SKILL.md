@@ -11,6 +11,8 @@ venue desk with `cdk-rsx new venue-desk --example takt` and use its README.
 For a prototype with multiple routes and a typed refusal, see **Branch with
 ordered Choice selectors** in `cdk-rsx docs cdk-rsx-takt docs/authoring.md`.
 For pending work, choose a supported checkpoint from the evolution guide.
+For a timed `Wait`, use `cdk-rsx docs cdk-rsx-takt docs/timed-wait.md`
+to bind the driver and test the saved deadline across KEEP.
 For addressed Reactor calls, follow **Keep a queued Reactor reply**.
 
 Confirm the app phase using the app evolution workflow. Inspect each saved

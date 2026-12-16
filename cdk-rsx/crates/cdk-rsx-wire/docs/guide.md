@@ -261,6 +261,43 @@ decodes a fixed reply slot. For nested evolving parameters or replies, use
 peer execution, not a clean rejection authorizing a replacement effect.
 Raw calls preserve exact supplied bytes, including required management messages.
 
+### Save the bytes of a typed peer request
+
+For a fixed-slot method such as `deposit(id: u64, image: ByteBuf)`, the
+bytes that `Call::with_args_with_limits(&(id, image), limits)` would send
+are the **payload** returned by `wire::encode(&(id, image), limits)`. The
+payload already includes the sparse root. The IC supplies the method name.
+For one parameter use `&(value,)`, including when the value is a tuple.
+Encoding explicitly lets you handle a size error before recording an intent.
+
+```rust
+use cdk_rsx::{Principal, call::Call, wire::{self, Limits, bytes::ByteBuf}};
+
+fn prepare(id: u64, image: ByteBuf, limits: Limits) -> Result<Vec<u8>, wire::Error> {
+    wire::encode(&(id, image), limits)
+}
+
+async fn send_saved(peer: Principal, exact: Vec<u8>, reply: Limits) -> Option<bool> {
+    Call::bounded_wait(peer, "deposit")
+        .take_raw_args(exact)
+        .with_response_limits(reply)
+        .await.ok()?
+        .wire::<bool>().ok()
+}
+```
+
+Save the destination, method, operation ID and encoded bytes in the owner
+before the first send. End the Store scope and pass an owned copy to
+`send_saved`. Here `deposit` returns a fixed `bool`. On `None` keep the
+operation unresolved. A retry sends the saved bytes to a peer that deduplicates
+the operation by caller and ID and checks the payload. Passing the bytes to
+`with_arg` would encode them again as a new argument. For evolving slots use
+the [evolving peer recipe](evolution.md) to prepare the original bytes.
+
+In an installed test, compare the saved bytes with the generated method's
+`encodeRequest([id, image])` and check that two deliveries produce one effect.
+See the [two-canister test](../../cdk-rsx/docs/peer-testing.md) for installing both peers.
+
 The root declaration's native `wire_interface()` generates `.wire.json`.
 `cdk-rsx build` links its generated descriptor symbol independently of
 the enclosing module's name or visibility, embeds it in `icp:public cdk-rsx:wire`,
@@ -353,7 +390,8 @@ adapter determines the schema directly and cannot be combined with
 performance format for fixed areas and lazy IC argument reads. Use it in
 explicit performance experiments that read selected parts of a large message.
 
-`wire::encode`/`decode` are unframed and accept explicit `Limits`.
+`wire::encode`/`decode` handle the ordinary sparse-root payload with
+explicit `Limits`. Here “unframed” means there is no additional method envelope.
 `encode_request`/`decode_request` and response counterparts add/check the existing
 11-byte `IW`, method ID, direction envelope for controlled peer protocols.
 Authentication and durable effect identity remain application responsibilities.

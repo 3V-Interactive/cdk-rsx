@@ -14,7 +14,9 @@ changing V2.
 
 - Retain the old row, projection, comparator, relationship, backend, and
   policy inputs. Keep the target action list, bounds, and mapping in the new
-  owner memory version. The parent converter delegates to that owner.
+  owner memory version. The parent converter delegates to that owner. For
+  table visibility and ordering see the declarations in
+  `cdk-rsx docs cdk-rsx-ashroot examples/treasury/wallet/memory/v1.rs`.
 - Reopen the database when its contract is unchanged. For a schema change,
   specify an action for each target table. Use `Reindex` for retained tables
   whose primary key, row, and backend types stay the same, including when a

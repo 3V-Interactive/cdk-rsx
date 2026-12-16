@@ -48,7 +48,9 @@ Ashroot migrations, and an SDK package qualification suite.
    switch, callback counts and owner checks. Rehearse manual resume, failed KEEP
    preserving the pause, and automatic resume after success where dispatch
    matters. Check retained state, changed behavior, and a fresh write. Exercise
-   rejection or rollback for memory changes.
+   rejection or rollback for memory changes. For an expected rejection,
+   use `context.expectedRejection` in `seed` to choose a conflicting population.
+   In `rollback`, check the original client can still read and write.
 
 When delegating a rehearsal, name the supported baseline and the contracts
 under test. Keep production obligations within that rehearsal. Record the

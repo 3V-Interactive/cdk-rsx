@@ -161,4 +161,5 @@ This test exercises an unavailable peer and immediate replay of a target.
 It does not simulate a lost reply after a remote commit. For a reservation
 or other distinct effect, bind the caller and request ID to the original
 payload and result at the peer. On uncertainty keep the same identity and
-exact saved request bytes.
+exact saved request bytes. For a fixed-slot peer, see **Save the bytes of a
+typed peer request** in `cdk-rsx docs cdk-rsx-wire docs/guide.md`.

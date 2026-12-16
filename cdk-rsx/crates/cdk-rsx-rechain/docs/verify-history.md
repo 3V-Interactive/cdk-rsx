@@ -18,8 +18,7 @@ cdk-rsx new road-closures --example rechain
 cd road-closures
 cdk-rsx build
 npm install --prefix test --ignore-scripts --save-exact @noble/hashes@1.8.0
-guide=$(cdk-rsx docs cdk-rsx-rechain docs/verify-history.md)
-cp "$(dirname "$guide")/verify-history.mjs" test/
+cp "$(cdk-rsx docs cdk-rsx-rechain docs/verify-history.mjs)" test/
 ```
 
 In `test/rehearse.mjs`, replace the `assertTip` function with the following

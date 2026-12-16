@@ -83,6 +83,14 @@ and assertions in `seed`, and export `args(context)` if your constructor takes
 a non-unit value. Choose a fresh report path for each run. To exercise retained
 state after an upgrade, use the [KEEP rehearsal](#rehearse-locally-with-an-app-scenario).
 
+Keep the starter's pinned test client. The CLI submits each requested PocketIC
+tick once. Slow installs can return HTTP 202 and finish with a JSON `null`
+result. The report's `ticks.submitted` counts all submissions. Compare
+`ticks.asynchronous` with `ticks.completed` for the subset that required polling.
+Await calls that advance rounds sequentially. A busy server (HTTP 409) or
+an ambiguous submission stops the test. For explicit concurrency, submit
+ingress messages first and drive their rounds from a single loop.
+
 Quickstart's `increment(0)` returns `false`. A malformed frame traps before
 the handler runs. The test sends raw bytes through PocketIC as the controller
 to reach the decoder and checks that the count stays unchanged. See
@@ -187,7 +195,10 @@ POCKET_IC_BIN=/absolute/path/to/pocket-ic cdk-rsx upgrade rehearse \
 The runner starts an isolated PocketIC instance, verifies artifacts, and
 checks the installed module. In your scenario export:
 
-- `seed({ baseline, call })` to populate V1 and return expected app state.
+- `seed({ baseline, call, expectedRejection })` to populate V1 and return
+  expected app state. The runner passes the requested trap substring in
+  `expectedRejection` for a rejection test. Use its presence to select a
+  conflicting population for the same pair of builds.
 - `verify({ baseline, previous, current, step, state, call })` to check
   state and fresh writes after each upgrade. Use
   `call(image, method, ...args)` to select the original or successor
@@ -201,6 +212,14 @@ Export `rollback({ baseline, state, call })` to check the original app state
 and make a fresh write. The runner compares the installed module and stable
 memory across the rejected upgrade. It can verify the saved V1 artifacts after
 the app's source changes.
+
+For example, use the same schema change twice to add a unique index.
+Seed distinct values in the ordinary run, then use a second fresh run with
+`--expect-rejection` and seed two rows that share the proposed unique key.
+In `rollback`, read both rows through the original client and exercise a
+write that V1 still allows. The Ashroot starter uses `expectedRejection`
+in `test/rehearse.mjs` to choose the seed population for its separate
+unique-index candidate.
 
 The same context supplies `callAs(sender, image, method, ...args)` for access
 checks and `pic`, `canisterId`, and the controller `sender` for direct local
@@ -242,13 +261,18 @@ edits for review.
 
 Run `cdk-rsx docs PACKAGE` from the application directory after fetching its
 locked dependencies. It prints the absolute path of the resolved package's
-README. To locate another file, supply its relative path within that crate.
+README. To locate a shipped guide, example or test helper, supply the file's
+path relative to the package root. The command prints a path. Open it to
+read the file, or copy a helper into your own test directory before editing.
 Use `PACKAGE@VERSION` to select among resolved versions of the same name.
-The crate directory also holds its shipped source files.
+Pass the same feature flags as the build for optional dependencies.
 
 ```sh
 cdk-rsx docs cdk-rsx docs/consumer.md
 cdk-rsx docs cdk-rsx-store docs/authoring.md
+# In the corresponding Ashroot or Rechain starter
+cdk-rsx docs cdk-rsx-ashroot examples/leaderboard.rs
+cdk-rsx docs cdk-rsx-rechain docs/verify-history.mjs
 ```
 
 | Task | Package | File |
@@ -257,6 +281,7 @@ cdk-rsx docs cdk-rsx-store docs/authoring.md
 | Declare roots, memory owners, scoped services and transient fields | `cdk-rsx-store` | `docs/authoring.md` |
 | Test a pair of canisters in one PocketIC instance | `cdk-rsx` | `docs/peer-testing.md` |
 | Open or convert an installed memory contract | `cdk-rsx-store` | `docs/upgrades.md` |
+| Page through stable keys with a client cursor | `cdk-rsx-collections` | `docs/guide.md` |
 | Restore timed work | `cdk-rsx-timers` | `README.md` |
 | Bound public and peer calls | `cdk-rsx-wire` | `docs/guide.md` |
 | Add Wire fields or cases | `cdk-rsx-wire` | `docs/evolution.md` |

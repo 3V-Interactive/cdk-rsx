@@ -125,6 +125,45 @@ For arbitrary `R: core::ops::RangeBounds<K>`, take `bounds: &R` and pass
 `(bounds.start_bound(), bounds.end_bound())`. Custom `Copy` key codecs that
 represent stable resources still require explicit ownership management.
 
+### Continue a read-only page after a text key
+
+A `Map<hylix::String, V>` supports point lookup with `&str`. Its range
+endpoints use the stored key type. A read-only query cannot allocate a
+temporary stable string to seek from a client cursor. For short identifiers
+with a fixed byte bound, an inline key makes the cursor independent of the
+old row. Choose the representation when defining the table.
+
+```rust
+use cdk_rsx_collections::hylix::Map;
+use core::ops::Bound::{Excluded, Unbounded};
+
+type Code = [u8; 24];
+
+fn key(text: &str) -> Option<Code> {
+    if text.is_empty() || text.len() > 24 || text.as_bytes().contains(&0) {
+        return None;
+    }
+    let mut code = [0; 24];
+    code[..text.len()].copy_from_slice(text.as_bytes());
+    Some(code)
+}
+
+fn page(map: &Map<Code, u64>, after: Option<Code>) -> (Vec<Code>, Option<Code>) {
+    let bounds = (after.map_or(Unbounded, Excluded), Unbounded);
+    let mut keys = map.range_keys(bounds).map(|k| *k);
+    let rows: Vec<_> = keys.by_ref().take(16).collect();
+    let next = keys.next().and_then(|_| rows.last().copied());
+    (rows, next)
+}
+```
+
+Validate inserts and incoming text cursors with the same `key` function.
+Reject an invalid cursor before calling `page`. Reserving zero for padding
+keeps prefixes ordered (`A` before `AA`) and prevents aliases. Continue
+after the last **returned** key, even if it has since been deleted. Each
+call reads the current map. Changes before the cursor require a new scan.
+For an existing table, changing its key representation requires migration.
+
 `Map::range_keys(bounds)` streams borrowed keys without decoding or validating
 their values. It retains checked node headers, allocation identities, key order
 and range bounds. Use ordinary `range`, `keys` or explicit value reads when

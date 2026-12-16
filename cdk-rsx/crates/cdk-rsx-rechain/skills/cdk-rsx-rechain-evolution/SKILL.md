@@ -11,6 +11,10 @@ road closure register in the guide. For mixed archive history, follow
 the Rechain archive reader fixture linked from the same guide.
 For a complete local certificate, witness and block verification example,
 see `cdk-rsx docs cdk-rsx-rechain docs/verify-history.md`.
+Locate its test module with `cdk-rsx docs cdk-rsx-rechain docs/verify-history.mjs`.
+For direct stable recording on a fresh owner, see **Attach the Hylix arena**
+in `cdk-rsx docs cdk-rsx-store docs/authoring.md`. Preserve the existing
+owner's storage mode when rehearsing an upgrade.
 
 Confirm the app phase using the app evolution workflow. Identify the public
 record format, archive/read policy, supported projections and authoritative
