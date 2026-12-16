@@ -65,6 +65,11 @@ after documentation moves. Summarize failures and findings in concise notes befo
 removing experiment worktrees. Never delete another process's server, viewer, live state or leases.
 Use at most five active subagents across the team, including nested agents.
 
+For a maintainer-led SDK bug hunt through release-candidate review, use
+[`$cdk-rsx-maintainer`](.agents/skills/cdk-rsx-maintainer/SKILL.md).
+This repository-only skill coordinates independent reproduction, packaged app
+trials, performance comparisons, upgrade evidence and the pull request.
+
 ## SDK release compatibility
 
 Before the first public SDK release, replace superseded APIs and formats in

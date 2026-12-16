@@ -1,0 +1,52 @@
+# Candidate and playground procedure
+
+## Assemble the package set
+
+Check the [packaging guide](../../../../docs/building.md#rehearse-the-cargo-installed-examples) and [packager](../../../../tests/tools/rehearse-packaged-sdk.py). For a planned version change, reconcile workspace inheritance, independently versioned crates, renamed dependencies, precise local and registry pins, consumer locks, CLI examples and the changelog. Keep unrelated dependency upgrades out. Compare with the last published roster by package name, version and checksum. Never replace published bytes under an existing version.
+
+Use a clean committed candidate. The packager exports Git HEAD. Set these inputs before running the commands.
+
+- Set `STOCK_PIC` to the absolute path of the host-compatible stock PocketIC. Verify the archive hash against the [packaged example workflow](../../../../.github/workflows/tools-quickstart.yml). Check `"$STOCK_PIC" --version` in the rehearsal shell. On a host loader mismatch, try the same binary without `LD_LIBRARY_PATH`. Start in a fresh shell with stable Rust available for CLI installation. Use the repository's pinned nightly for canisters.
+- Set `EVIDENCE_ROOT` to an existing durable directory **outside** the checkout for release evidence. Use the temporary default only for disposable trials.
+- Set `PREVIOUS` to the verified previous public package roster, a JSON document with `sdk_packages` entries for name, version and SHA-256. For a development trial without that roster, omit the flag and label the result trial-only. Leave `--release-tag` for the actual published tag check.
+
+```bash
+set -euo pipefail
+SKILL="$PWD/.agents/skills/cdk-rsx-maintainer"
+REV=$(git rev-parse HEAD)
+git rev-parse HEAD:cdk-rsx
+test -z "$(git status --porcelain)"
+KIT=$(mktemp -d "${EVIDENCE_ROOT:-/tmp}/rsx-candidate.XXXXXXXX")
+STAGE="$KIT/staged"
+python3 tests/tools/rehearse-packaged-sdk.py --cli --all-packages \
+  --previous-public-packages "$PREVIOUS" --pocket-ic "$STOCK_PIC" --output "$STAGE"
+LAB=$(python3 "$SKILL/scripts/prepare_lab.py" --stage "$STAGE" \
+  --pocket-ic "$STOCK_PIC" --revision "$REV" parcels permits ledger)
+printf '%s\n' "$LAB"
+```
+
+The setup step can fetch dependencies. Check its exit status and `result.json` as well as `release-inputs.json`. A receipt can predate an example failure. The `--cli` example workflow can pass with a subset of the crates. For a release kit require the full workspace roster and verify `previous_public_packages_sha256` against the previous public roster file.
+
+[prepare_lab.py](../scripts/prepare_lab.py) accepts a trusted local stage. It checks the commit (HEAD by default), workspace roster, archive hashes, bundled tools digest, CLI version, Cargo mirror and SDK vendor files. It writes `inputs.json`, a private environment and a note starter per project in a **fresh** ignored `playground/` directory. It does not certify upgrades. Pass the original revision explicitly only when replaying that kit. Treat the stage as read-only. Source each project's environment in a fresh Bash shell. Check the pinned nightly and rust-src are available. Cap build jobs to fit the combined CPU and memory budget. Each agent has its own Cargo home, target, npm cache and temporary directory.
+
+## Give different assignments
+
+Select briefs that exercise different contracts. Require a real domain change to the starter. For example, assign a parcel intake service with two canister IDs and saved image retries, a permit queue with timed Takt decisions and capacity refusals, and an inventory ledger with Rechain history and independent certificate checks. In a second wave assign a populated Ashroot V1 → V2 with a conflicting unique index and a Hylix catalog with deleted cursors on both widths. Vary domains and scale to the defects. Stop prior agents before reusing team capacity.
+
+Copy this brief per agent, filling in project, acceptance cases, limits and phase. Supply the actual absolute paths. Give new builders the [creation skill](../../cdk-rsx-app-create/SKILL.md) and evolution agents the [maintenance skill](../../cdk-rsx-app-evolution/SKILL.md) and [evolution guide](../../../../docs/evolution.md). Point them to the corresponding **staged** guides under `vendor/cdk-rsx-<version>/skills/` and the extracted bundle's `docs/`. Use fresh context so prior solutions do not coach the exercise.
+
+> You own only the assigned project and its private cache. Source the supplied env.sh in every Bash shell. Build the assigned prototype locally with synthetic data. For an explicit evolution exercise simulate production locally, freeze V1 source, locks, clients, Wasm and manifest before starting V2, then preserve them. No remote actions, shared edits, commits or extra agents.
+>
+> Start NOTES.md now. Follow the provided skills and repository instructions. Run `cdk-rsx new app --agent codex` with the assigned example if needed. Read the installed skills and the guide found with `cdk-rsx docs --offline cdk-rsx docs/consumer.md`. Use the staged CLI and registry packages. No SDK checkout dependencies, local patches or kit edits. Record each time source inspection or outside help is needed.
+>
+> Keep Cargo offline. Use `npm ci --ignore-scripts --prefix test` for locked host dependencies in your private npm cache. Build inside the app with `cdk-rsx build --offline --locked --compatibility-package-archives "$ARCHIVES" --out-dir "$L/build-1"`. Use fresh paths on each attempt. Run `cdk-rsx verify` on the manifest and exercise the generated client against local PocketIC. Check the user journey, realistic limits, a refusal, unchanged state on rejection, recovery and a fresh write. Use the supported installed test or upgrade scenario for your phase. Check pause state before any manual resume. Shut down only servers you started.
+>
+> Record UTC milestones, attempts including first failures, exact diagnostics, expected results, workarounds, skills, missing examples, assistance, evidence paths and untested behavior. Leave source, locks, scenarios, a replay command accepting a fresh output directory and all relevant manifests and reports. Flag material blockers while you work.
+
+## Review and retest
+
+Read every note and inspect assertions before accepting a green run. Check generated clients, installed module hashes, dependency sources and checksums, and that reported data really survives the tested boundary. Read past happy paths. Can every admitted operation finish at capacity? Can an older client fail to decode a committed reply? Did the test distinguish application refusal, local frame rejection and replica trap? Verify versioned rollback retained original state and subsequent writes.
+
+Prioritize repeatable friction, severe single failures and guidance that caused agents to inspect implementation internals. Reproduce it, fix the closest maintained source and exercise the exact published instructions. Keep a short mapping from observation to change to independent replay. Preserve original attempts. If package contents change, stage a new kit, copy only authored sources to fresh projects, regenerate candidate locks and installed skills, and compare the replay. Never rewrite a frozen predecessor. Even equal version strings can refer to different trial archives. Record rescued attempts separately from first-try success.
+
+For a real example see the [packaged app trials and follow-up checks](../../../../research/experiments/2026-11-28-ai-agent-app-trials/wave-16-sdk-015/overview.md).

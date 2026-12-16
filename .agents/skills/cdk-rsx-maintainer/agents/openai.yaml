@@ -1,0 +1,4 @@
+interface:
+  display_name: "CDK RSX Maintainer"
+  short_description: "Find and fix SDK bugs, rehearse upgrades and prepare a PR"
+  default_prompt: "Use $cdk-rsx-maintainer to run the SDK maintenance cycle and prepare a pull request with measured regressions, upgrade evidence and guidance for developers."
