@@ -119,6 +119,22 @@ clock for repeatability and advances it by less than a day. It checks
 before and after the deadline at millisecond resolution. It does not force
 equality at a specific nanosecond or simultaneous ingress.
 
+## Exercise a failure
+
+Use separate disposable copies of the app for these controls. Keep the
+adapter unchanged, rebuild each copy, and point the command at its own
+manifest. For the example mappings, require the following failures.
+
+| Deliberate change | First counterexample |
+| --- | --- |
+| Accept cancellation of any existing row, even an already cancelled one | At update 16 the primary inspector cancels the first key again. `NoRepeatCancellation` and `ReducerDecision` fail. |
+| Have the recording hook increment the event key while committing the original row | At update 5 the first issuance breaks `SingleMatchingEvent` and `RetainedProjection`. |
+| Pass zero to the approval deadline guard instead of the current time | At checkpoint 3 `DeadlineGuard` sees approval after the deadline. The second slot stays booked at checkpoint 4. |
+
+Inspect the refuted claim and its `firstFailure` in `report.json`. A build
+error, missing comparison or failed installation cannot serve as a successful
+negative control.
+
 ## Interpret the result
 
 A successful sample reports `observationStatus: bounded` and a conditional
