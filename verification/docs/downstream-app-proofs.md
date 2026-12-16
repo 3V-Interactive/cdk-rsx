@@ -13,6 +13,14 @@ supply a negated reachability predicate. The SDK owns the transition system.
 A successful bounded run can still leave Rust handlers, peer behavior and
 reconciliation evidence unresolved. Read the report before relying on a claim.
 
+**The CLI currently imports no SDK implementation guarantees.** It checks
+the identity of the build, generates a retry model and runs TLC. The SDK's
+Rust proofs and native scenarios run separately. The [packaged app trials](../../research/verification/experiments/2026-12-16-downstream-apps/README.md)
+found identical model results for builds with different installed behavior.
+In particular, the retry model selects a remote state and a safety mode
+after an unknown outcome. Reaching that model state does not establish that
+the app can take the route or uses the selected mode.
+
 | Question | Check | Boundary |
 | --- | --- | --- |
 | Can the SDK publish a blind retry? | [Takt source harnesses](workstreams/takt-retry.md) and [generated policy model](../../cdk-rsx/crates/cdk-rsx-takt-generator/README.md) | One task with saved bytes and a selected policy. Rust predicates remain obligations. |
@@ -65,6 +73,11 @@ trigger a second business operation before the first outcome is resolved.
 
 ## Implementation checklist
 
+Checked items apply to the named models and fixtures. Open items identify
+where an app still needs a connection to its own code or evidence. Start
+with the pending timeout and participant mode checks in section 3 before
+using model traces as application witnesses.
+
 ### 1. Model ICP execution centrally
 
 - [x] Register the existing Reactor models and a reusable TLA+ example in
@@ -88,10 +101,15 @@ trigger a second business operation before the first outcome is resolved.
   with source and tool identities, target, preconditions, guarantees, trusted
   dependencies, bounds and exclusions. Start with the call adapter, Executor,
   Store, Reactor and Takt. Extend to Wire, Rechain and memory engines.
-- [x] Check the actual implementation against each contract. Revalidate the
+- [ ] Check the actual implementation against each contract. Revalidate the
   producer and prove each caller precondition before importing a guarantee.
   Keep the [experimental contract stubbing path](composition.md) disabled for
   qualification until its instrumentation and admission gaps are resolved.
+  The [scenario checker](workstreams/sdk-contracts.md) currently matches
+  installed sources. Its example caller covers one paused dispatch case.
+  Start with one Takt retry guarantee, require the matching producer run
+  and show that each concrete transition satisfies the model under the
+  caller's actual policy, target, request and resource bounds.
 
 ### 3. Generate obligations from Takt
 
@@ -99,12 +117,20 @@ trigger a second business operation before the first outcome is resolved.
   Rust bindings. Preserve state order, JSON pointers, operation identities,
   retry and deadline policies. Keep app properties in a separate module.
   Test automatic retries on a graph that declares them.
-- [x] Use the [locked generator and source maps](../../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md)
+- [ ] Use the [locked generator and source maps](../../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md)
   to enumerate remote operations, retry rules, handlers and participant
-  declarations. Flag unsupported Rust paths explicitly.
-- [x] Require evidence for peer idempotency, including receipt retention
+  declarations. Flag unsupported Rust paths explicitly. Distinguish the
+  declared operations type from the actual implementation of `Bindings`.
+  Keep generic policy tests separate from witnesses for the installed
+  participant. A Reconcile witness must require a reachable Reconcile task.
+- [ ] Represent a logical timeout with an outstanding Reactor address.
+  Check the ReadOnly case with a remaining budget against the engine.
+  Preserve the blocked request and refuse retry while the address is live.
+- [ ] Require evidence for peer idempotency, including receipt retention
   across the full retry window. Test immediately before, at and after expiry.
-  A declared safety mode alone cannot establish peer behavior.
+  Also test capacity eviction before the last retry arrives. The current
+  model assumes duplicate suppression on delivery. Require a producer
+  guarantee or leave every dependent application property conditional.
 
 ### 4. Compose the asynchronous lifecycle
 
@@ -116,6 +142,11 @@ trigger a second business operation before the first outcome is resolved.
   retry or reconciliation and restore. Check exact saved bytes, ownership,
   scope release before suspension and separate logical and physical counts.
   Derive reachable states beyond the [current KEEP snapshots](workstreams/takt-keep.md).
+- [ ] Connect the generated workflow to the lifecycle model. Start from
+  `StartAt`, follow the actual branches, waits and replies, and expose
+  committed application changes. Check that the selected app's successful
+  and refused outcomes are reachable. The shared protocol examples run
+  independently of the generated retry checks today.
 
 ### 5. Expose application invariants and diagnostics
 
@@ -123,16 +154,25 @@ trigger a second business operation before the first outcome is resolved.
   `--explain`. Bind the invariant and generated obligations to the
   [build receipt](../../cdk-rsx/crates/cdk-rsx-cli/src/build.rs), locked SDK,
   features, compiler, target and Wasm hash.
-- [x] Report each claim as proved, bounded, conditional, unresolved or
+- [ ] Report each claim as proved, bounded, conditional, unresolved or
   refuted. Show each assumption’s owner, justification and dependent claims.
   Missing evidence, unsupported paths, timeouts and unreachable required
-  cases must prevent an unconditional pass.
+  cases must prevent an unconditional pass. The current report groups
+  application invariants into one result. Map obligations such as receipt
+  retention to every named invariant that relies on them.
+- [ ] Support local Takt workflows and Rechain applications. Give unsupported
+  selections a structured report even when no remote task exists. Check
+  timer guards against the installed workflow and expose the correspondence
+  between a reducer, recorded events and its retained projection.
 
 ### 6. Replay counterexamples
 
-- [x] Map model steps and state changes to canister, workflow, operation key
+- [ ] Map model steps and state changes to canister, workflow, operation key
   and original JSON location. Reduce failing schedules while preserving the
   violated property. Check the same observable state after each replay step.
+  The [delivery replay](workstreams/delivery-replay.md) handles authored
+  fixture schedules. Connect a downstream application's own counterexample
+  to its installed clients and expected observations.
 - [x] Translate reproducible traces into local PocketIC scenarios. Compare
   committed state, replies and resource counts with the model using the
   [callback](../../tests/pocketic/callback-safety.mjs) and
@@ -148,7 +188,8 @@ trigger a second business operation before the first outcome is resolved.
 ### 8. Extend beyond bounded histories
 
 - [x] Prove initialization and preservation across every admitted transition
-  before claiming safety for arbitrary histories. State fairness, funding,
+  of the [single-operation Order model](workstreams/delivery-induction.md)
+  before claiming safety for arbitrary histories of that model. State fairness, funding,
   wakeup and peer responsiveness requirements separately for progress.
 
 
@@ -167,8 +208,7 @@ operation, tie the evidence to the exact key and the actual peer effect.
 An operator assertion, a successful transport acknowledgement or a declared
 Rust safety mode cannot discharge those obligations on its own.
 
-The implementation checklist describes the shipped checks and their stated
-scopes. Unbounded peer delivery, refinement of arbitrary compiled Wasm,
+Unbounded peer delivery, refinement of arbitrary compiled Wasm,
 trustworthy operator evidence and general verified Rust stubbing remain
 outside those scopes. Progress also needs the [explicit scheduling and
 environment assumptions](workstreams/delivery-induction.md).
