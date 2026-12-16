@@ -1,0 +1,20 @@
+# Parent 1 refers to itself. Child 2 and grandchild 3 refer to earlier rows.
+07 01 01 01 00 00 00 00 41
+07 02 05 01 00 01 00 00 82
+07 03 38 00 00 00 02 01 c3
+# The same parent after the child must fail, even when both fit the limit.
+07 02 05 01 00 01 00 00 42
+07 01 01 01 00 00 00 00 81
+07 03 38 00 00 00 02 01 83
+# Actually store the parent. Two planned rows share a composite unique key.
+00 01 01 01 00 00 00 00 01
+07 02 38 00 00 00 01 01 42
+07 03 38 00 00 00 01 01 82
+07 04 28 00 00 00 01 00 c4
+# Missing parent, grouped pair rejection, zero cap, then real child and cascade.
+07 02 01 03 00 00 00 00 42
+00 02 28 00 00 00 01 00 02
+07 02 28 00 00 00 01 00 42
+07 03 00 00 00 00 00 00 03
+00 02 01 01 00 00 00 00 02
+03 01 00 00 00 00 00 00 00

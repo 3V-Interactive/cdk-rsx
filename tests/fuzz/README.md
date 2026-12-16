@@ -71,8 +71,8 @@ format or command change from silently turning a regression into a no-op.
 | `store_tree` | Native Store ChildMap/ChildSlot ownership | Independent live tree and destructor ledger, moves, retirement, stale bindings and ancestor-cycle refusal |
 | `store_frames` | Buffered Hylix module records in Store frames | Independent rows/owners, repeated writes/reads, projected fields, aliases, dirty orphan retirement and read-only behavior |
 | `store_migration` | Fixed V1/V2/V3 owner-local Store conversion | Independent nested state, retained identities, opaque attachment transfer, ownership/filtering and admission checks |
-| `ashroot_mutations` | Matched Nyxus/Hylix/Minima table mutations | Complete primary/index BTreeMap oracle after every operation and refusal, including bounded-prefix batches |
-| `ashroot_relations` | Cascade, Restrict and SetNull with nullable uniqueness | Independent closure/final-candidate oracle, grouped validity, refusal preservation and exact index state |
+| `ashroot_mutations` | Matched Nyxus/Hylix/Minima table mutations | Complete primary/index BTreeMap oracle, bounded-prefix batches, read-only insert checks and allocation ledgers |
+| `ashroot_relations` | Cascade, Restrict and SetNull with nullable uniqueness | Independent closure/final-candidate oracle, ordered insert checks, grouped validity, refusal preservation and exact index state |
 | `ashroot_migration` | Actual V1→V2→V3 table conversions | Independent row/index/edge oracle, moved native and stable owners, removed-table retirement and source refusals |
 | `wire` | Bounded Wire frames | Independent sparse-root encoder, evolving V1/V2 fields, malformed frames, separate decoding and re-encoding node budgets |
 | `wire_types` | Wire decoding of endpoint-shaped types, including Nyxus containers and `DEFAULT_LIMITS` argument tuples | A valid Shape request with an independent method ID, wrong direction and identity, round trips, integer forms and byte limits |
@@ -87,6 +87,14 @@ format or command change from silently turning a regression into a no-op.
 | `rechain_reader` | Store-backed Reader and a finite source with one archive interval | Contiguous delivery, exact acknowledged cursor and parent hash, reversed responses, archive failure, supersession, partial or zero acknowledgement, reopen and fair drain |
 | `takt_calls` | Two workflow namespaces and a shared Reactor | Retry bytes and operation keys, physical callback accounting, duplicate addresses and replies, queued-reply admission, Store reopen and watch reconstruction |
 | `scratch` | Public Platform scratch loans | Independent zeroed byte model, islands and bridging writes, empty and misaligned ranges, 127–129 byte lengths, page crossings and reentry |
+
+The two Ashroot mutation and relationship targets also use consecutive query
+or audit records to propose up to three inserts. Each step compares the
+bounded group with sequential inserts into a copy of the model, then checks
+all stored rows and indexes against the unchanged live model. Replay
+[cross-engine conflicts](seeds/ashroot_mutations/check_inserts.hex) and
+[ordered parent references](seeds/ashroot_relations/check_inserts.hex) with
+the corresponding target.
 
 The Reader checks progress only during the final responsive polls with full
 acknowledgements. Its history has at most 12 rows and 24 input-directed polls.

@@ -4,6 +4,8 @@
 //! insert,replace,upsert,remove,remove_many(id,a,b),clear_table,clear_all,audit.
 //! flags bits0..4 enable the five references; bit5 requires the nullable pair
 //! to have equal presence. code bit7 requests zero limits on delete/clear.
+//! Consecutive audits also propose inserts in groups of up to three. Each
+//! checks the group so far with the top two code bits as its length limit.
 //! Oracle computes complete closure/final candidates. If simultaneous final
 //! candidates violate both validity and uniqueness, only those two causes are
 //! accepted (their discovery order is not part of the public contract).
@@ -286,6 +288,7 @@ fn audit(actor: &Actor<root::Memory>, db: &Database<App>, rows: &BTreeMap<u64, R
 pub fn run(data: &[u8]) {
     let (actor, db) = root::install();
     let mut rows = BTreeMap::new();
+    let mut proposed = Vec::new();
     let mut input = Input::new(data);
     for _ in 0..MAX_STEPS.min(64) {
         let Some(op) = input.next() else { break };
@@ -311,6 +314,9 @@ pub fn run(data: &[u8]) {
             code: u64::from(code % 8),
             pair: flags & 32 != 0,
         };
+        if op % 8 != 7 || proposed.len() == 3 {
+            proposed.clear();
+        }
         match op % 8 {
             mode @ 0..=2 => {
                 let mut next = rows.clone();
@@ -378,7 +384,14 @@ pub fn run(data: &[u8]) {
                     rows.clear();
                 }
             }
-            _ => {}
+            _ => {
+                proposed.push((id, row));
+                let max = usize::from(code >> 6);
+                let actual = actor
+                    .read(|s, _| Ok(db.check_inserts::<Nodes>(s, &proposed, max)))
+                    .unwrap();
+                support::assert_insert_check(&rows, &proposed, max, put, actual);
+            }
         }
         audit(&actor, &db, &rows);
     }

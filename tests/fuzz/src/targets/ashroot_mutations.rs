@@ -4,6 +4,8 @@
 //! clear_table,primary query,clear_all,index query. Batch arg%3 selects mode,
 //! tail%4 max inputs; remove/clear arg bit0 selects zero limits. Update arg bit0
 //! refuses inside the factory. Keys have16 ordinary values plus u64::MAX.
+//! Consecutive queries also propose inserts in groups of up to three. Each
+//! query checks the group so far with tail%4 as the whole-group limit.
 //! All primary/index data are recomputed after every step, including refusals.
 use super::ashroot_support::{self as support, POLICY};
 use crate::{MAX_STEPS, input::Input};
@@ -305,6 +307,7 @@ pub fn run(data: &[u8]) {
     let (actor, db) = root::install(store, &resources);
     let mut input = Input::new(data);
     let mut model = BTreeMap::<u64, Row>::new();
+    let mut proposed = Vec::new();
     for _ in 0..MAX_STEPS.min(64) {
         let Some(op) = input.next() else { break };
         let raw = input.byte();
@@ -321,6 +324,9 @@ pub fn run(data: &[u8]) {
             unique: u64::from(code % 16),
             active: active & 1 != 0,
         };
+        if !matches!(op % 10, 7 | 9) || proposed.len() == 3 {
+            proposed.clear();
+        }
         match op % 10 {
             mode @ 0..=2 => {
                 let mut next = model.clone();
@@ -494,7 +500,30 @@ pub fn run(data: &[u8]) {
                     model.clear();
                 }
             }
-            _ => {}
+            _ => {
+                proposed.push((id, row));
+                let max = tail as usize % 4;
+                let live = ledger.borrow().clone();
+                let blocks = minima.allocated_blocks();
+                // Constructing Hylix input owners requires a write frame.
+                // Only the borrowed inputs reach the three read-only checks.
+                actor
+                    .with(|s, _| {
+                        Ok(ownership::scope(|o| {
+                            let stable: Vec<_> = proposed
+                                .iter()
+                                .map(|&(id, row)| (id, row.into_stable(o)))
+                                .collect();
+                            let actual = db.check_inserts::<Native>(s, &proposed, max);
+                            assert_eq!(db.check_inserts::<Stable>(s, &stable, max), actual);
+                            assert_eq!(db.check_inserts::<Hybrid>(s, &proposed, max), actual);
+                            support::assert_insert_check(&model, &proposed, max, put, actual);
+                        }))
+                    })
+                    .unwrap();
+                assert_eq!(*ledger.borrow(), live);
+                assert_eq!(minima.allocated_blocks(), blocks);
+            }
         }
         actor
             .read(|s, _| {
