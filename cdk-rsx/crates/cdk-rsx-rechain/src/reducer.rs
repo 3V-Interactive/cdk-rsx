@@ -2,7 +2,7 @@
 use cdk_rsx_reactor::Result;
 
 mod replacement;
-pub use replacement::{KeyPair, PairReplacement, Replacement, replace, replace_pair};
+pub use replacement::{HylixPlain, Keys, Projection, Pure, Skip, Value, pure};
 
 /// Only Rechain dispatch can construct this authority. Reducer implementations
 /// require it for their commit method; application code exposes selectors and
@@ -21,13 +21,13 @@ impl CommitToken {
 }
 
 /// Implement on a service view with `A: Access`, so preparation has no write
-/// capability. Read only its own memory, the action and immutable configuration.
+/// capability. Read only its own memory and the action. Bind trusted external facts in the thunk.
 pub trait Prepare<Action> {
     type Error;
     type Plan;
     fn prepare(&self, action: &Action) -> Result<core::result::Result<Self::Plan, Self::Error>>;
 }
-/// Implement separately with `A: MutAccess`. Expected rejections belong to
+/// Implement separately for the writable `Scope`. Expected rejections belong to
 /// `prepare`; a storage/invariant failure here must abort the IC execution.
 pub trait Commit<Action>: Prepare<Action> {
     fn commit(&self, plan: Self::Plan, block: u64, authority: &CommitToken) -> Result<()>;

@@ -80,7 +80,8 @@ class InputDescriptions(unittest.TestCase):
     def test_new_proofs_use_component_inputs_and_strict_controls(self):
         tasks = {task['id']: task for task in checks.descriptors()}
         for component, actions in {
-            'rechain-reader': ['all'], 'takt-keep': ['all'], 'takt-retry': ['all'], 'platform-scratch': ['all'],
+            'rechain-reader': ['all'], 'rechain-pure': ['all'],
+            'takt-keep': ['all'], 'takt-retry': ['all'], 'platform-scratch': ['all'],
             'migration-reuse': ['release', 'release-negative', 'mapper', 'mapper-negative'],
             'store-finalization': ['mixed', 'mixed-negative'],
         }.items():
@@ -116,11 +117,24 @@ class InputDescriptions(unittest.TestCase):
 
     def test_downstream_models_share_the_source_inventory(self):
         tasks = {task['id']: task for task in checks.descriptors()}
-        for name in ('delivery-induction', 'ic-protocol', 'async-delivery', 'transaction-expiry'):
+        for name in ('delivery-induction', 'ic-protocol', 'async-delivery', 'transaction-expiry', 'app-kit'):
             task = tasks['tla:' + name]
             self.assertEqual(task['inputs'], tasks['proof-audit:' + name]['inputs'])
             self.assertIn('--jar', task['commands'][0])
             self.assertIn('verification/tools/' + name.replace('-', '_') + '.py', task['inputs'])
+
+    def test_graph_uses_kit_and_a_real_native_command(self):
+        tasks = {task['id']: task for task in checks.descriptors()}
+        graph = tasks['tla:reducer-graph']
+        self.assertTrue(graph['rust'])
+        self.assertIn('--example', graph['commands'][0])
+        self.assertIn('verification/proofs/reducer-graph/**', graph['inputs'])
+        self.assertTrue(set(tasks['tla:app-kit']['inputs']) <= set(graph['inputs']))
+        starter = tasks['tla:model-starter']
+        self.assertTrue(starter['rust'])
+        self.assertTrue(set(graph['inputs']) <= set(starter['inputs']))
+        self.assertIn('cdk-rsx-cli', starter['commands'][0])
+        self.assertIn('verification/tools/model_starter.py', starter['commands'][1])
 
     def test_all_task_descriptions_use_the_existing_task_model(self):
         import importlib.util

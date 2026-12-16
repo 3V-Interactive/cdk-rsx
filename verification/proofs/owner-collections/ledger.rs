@@ -1,0 +1,301 @@
+//! Native application exercising the production selector, dispatch, plan and
+//! write path. Both engines consume the same action in separate Store frames.
+use super::{ACTORS, Arena, N, Projection, VALUES, VecMemory, cell, hylix, key, nyxus};
+use cdk_rsx_rechain::{
+    Chain, ChainConfig, DispatchError, Limits, ReadContext, Runtime, TransactionRange, block,
+    memory,
+    reducer::{Keys, pure},
+};
+use cdk_rsx_store::{Store, binding, hylix as stable};
+use std::io::Write;
+
+#[cdk_rsx_store::memory(
+    owner = crate::ledger,
+    data = (nyxus::Map<u64, u64>, nyxus::Set<u64>),
+    key = HEAP
+)]
+struct Heap;
+#[cdk_rsx_store::memory(
+    owner = crate::ledger,
+    hylix,
+    data = (hylix::Map<u64, u64>, hylix::Set<u64>),
+    key = STABLE
+)]
+struct Stable;
+cdk_rsx_store::module_memory! {
+    owner = crate::ledger,
+    data = (),
+    dependencies = [];
+    struct Root;
+    struct Children {
+        history: memory::Memory,
+        heap: Heap,
+        stable: Stable,
+    }
+}
+
+struct Transfers;
+type Transfer = (u64, u64, u64);
+impl Chain for Transfers {
+    type Action = Transfer;
+    const ID: u8 = 0;
+}
+
+type Selected = (Keys<u64, 2>, Keys<u64, 2>);
+type Accounts = ([Option<u64>; 2], [bool; 2]);
+
+fn select(&(from, to, _): &Transfer) -> Result<Selected, &'static str> {
+    let pair = Keys::new([from, to]).ok_or("SameAccount")?;
+    Ok((pair, pair))
+}
+
+fn funded(slot: Option<u64>) -> bool {
+    slot.unwrap_or_default() > 0
+}
+
+fn decide((rows, members): Accounts, tx: &Transfer) -> Result<Accounts, &'static str> {
+    assert_eq!(members, rows.map(funded), "inconsistent funded index");
+    let amount = tx.2;
+    if amount == 0 {
+        return Err("Zero");
+    }
+    let from = rows[0]
+        .unwrap_or_default()
+        .checked_sub(amount)
+        .ok_or("Insufficient")?;
+    let to = rows[1]
+        .unwrap_or_default()
+        .checked_add(amount)
+        .ok_or("Overflow")?;
+    Ok(([(from > 0).then_some(from), Some(to)], [from > 0, true]))
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Fault {
+    None,
+    Reversed,
+    StaleIndex,
+    RefusalWrite,
+}
+
+fn reversed(&(from, to, amount): &Transfer) -> Result<Selected, &'static str> {
+    select(&(to, from, amount))
+}
+
+fn stale(before: Accounts, tx: &Transfer) -> Result<Accounts, &'static str> {
+    Ok((decide(before, tx)?.0, before.1))
+}
+
+type Observation = (&'static str, Projection);
+
+fn dispatch(before: Projection, action: Transfer, fault: Fault) -> [Observation; 2] {
+    let configs = [ChainConfig::of::<Transfers>(
+        "tx",
+        "transfers",
+        Limits::default(),
+    )];
+    let arena = Arena::format(VecMemory::new(), cdk_rsx_engine_hylix::HYLIX_POLICY).unwrap();
+    let actor = Store::default()
+        .with_hylix(arena)
+        .unwrap()
+        .install(&KEY, |scope| {
+            let root = scope.create(&KEY, ())?;
+            let children = root.reference().children(scope, &KEY)?;
+            children
+                .history
+                .attach(scope, memory::new(scope, &configs).unwrap())?;
+            let (mut rows, mut members) = (nyxus::Map::new(), nyxus::Set::new());
+            seed!(rows, members, before);
+            children
+                .heap
+                .attach(scope, scope.create(&HEAP, (rows, members))?)?;
+            let (mut rows, mut members) = (hylix::Map::new(), hylix::Set::new());
+            seed!(rows, members, before);
+            children
+                .stable
+                .attach(scope, stable::create(scope, &STABLE, (rows, members))?)?;
+            Ok(root)
+        })
+        .unwrap();
+    let (heap, disk, service) = actor
+        .read(|scope, root| {
+            let children = root.children(scope, &KEY)?;
+            let history = children.history.reference(scope)?.unwrap();
+            Ok((
+                binding::Memory::bind(children.heap.reference(scope)?.unwrap(), &HEAP),
+                stable::binding::Memory::bind(children.stable.reference(scope)?.unwrap(), &STABLE),
+                Runtime::bind(scope, history, &configs).unwrap(),
+            ))
+        })
+        .unwrap();
+
+    let back = (action.1, action.0, action.2);
+    let read = |expected: u64| {
+        actor
+            .read(|scope, _| {
+                let stats = service.view(scope).stats(0).unwrap().unwrap();
+                assert_eq!(
+                    (stats.next_index, stats.local_records),
+                    (expected, expected)
+                );
+                let history = service
+                    .view(scope)
+                    .get_blocks(
+                        0,
+                        &[TransactionRange {
+                            start: 0,
+                            length: 4,
+                        }],
+                        &ReadContext {
+                            caller: configs[0].source,
+                            now_ns: 0,
+                        },
+                    )
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(history.log_length, expected);
+                assert_eq!(history.blocks.len() as u64, expected);
+                for (id, saved) in history.blocks.into_iter().enumerate() {
+                    let request = if id < 2 { action } else { back };
+                    assert_eq!(saved.id, id as u64);
+                    assert_eq!(
+                        saved.block.into_original().unwrap().payload,
+                        block::encode(&request).unwrap()
+                    );
+                }
+                let h = heap.view(scope).read()?;
+                let s = disk.view(scope).read()?;
+                Ok((project!(h.0, h.1), project!(s.0, s.1)))
+            })
+            .unwrap()
+    };
+    let mut height = 0;
+    macro_rules! send {
+        ($owner:expr, $tx:expr) => {{
+            actor
+                .with(|scope, _| {
+                    let view = $owner.view(scope);
+                    if fault == Fault::RefusalWrite {
+                        // A bypassing writer on a different row, invisible to a
+                        // checker that observes only the two selected accounts.
+                        view.write()?.0.insert(key(ACTORS[2]), 1);
+                    }
+                    let reducer = pure::<Transfers, _, _, _>(
+                        view,
+                        if fault == Fault::Reversed {
+                            reversed
+                        } else {
+                            select
+                        },
+                        if fault == Fault::StaleIndex {
+                            stale
+                        } else {
+                            decide
+                        },
+                    );
+                    let result = service
+                        .view(scope)
+                        .dispatch::<Transfers, _>(&$tx, &reducer, 0, |_, _| Ok(()))
+                        .unwrap();
+                    Ok(match result {
+                        Ok(block) => {
+                            assert_eq!(block, height);
+                            height += 1;
+                            "Sent"
+                        }
+                        Err(DispatchError::App(reason)) => reason,
+                        Err(other) => panic!("unexpected admission failure: {other:?}"),
+                    })
+                })
+                .unwrap()
+        }};
+    }
+    assert_eq!(read(height), (before, before));
+    let heap_status = send!(heap, action);
+    let (heap_after, untouched) = read(height);
+    assert_eq!(untouched, before);
+    let stable_status = send!(disk, action);
+    let (unchanged, stable_after) = read(height);
+    assert_eq!(unchanged, heap_after);
+    assert_eq!(heap_status, stable_status);
+    if fault == Fault::None && heap_status == "Sent" {
+        // A second real dispatch reads the modified trees in a new frame.
+        // The inverse restores balances, but canonicalizes a stored zero.
+        let mut restored = before;
+        let dst = ACTORS.into_iter().find(|&i| key(i) == action.1).unwrap();
+        if restored.rows[dst] == Some(0) {
+            restored.rows[dst] = None;
+        }
+        assert_eq!(send!(heap, back), "Sent");
+        assert_eq!(read(height), (restored, stable_after));
+        assert_eq!(send!(disk, back), "Sent");
+        assert_eq!(read(height), (restored, restored));
+    }
+    [(heap_status, heap_after), (stable_status, stable_after)]
+}
+
+fn seed_state(mut state: usize, busy: bool) -> Projection {
+    let mut before = Projection::seed(0, busy);
+    for i in ACTORS {
+        before.rows[i] = VALUES[state % 4];
+        before.members[i] = funded(before.rows[i]);
+        state /= 4;
+    }
+    before
+}
+
+#[test]
+fn transfer() {
+    let out = std::path::PathBuf::from(std::env::var_os("OWNER_OBSERVATIONS").unwrap());
+    let mut files = ["nyxus", "hylix"].map(|name| {
+        std::io::BufWriter::new(
+            std::fs::File::create(out.join(format!("{name}-ledger.txt"))).unwrap(),
+        )
+    });
+    let mut run = |before: Projection, busy: bool, action: Transfer, fault: Fault| {
+        let (src, dst, amount) = action;
+        for (file, (status, after)) in files.iter_mut().zip(dispatch(before, action, fault)) {
+            for i in 0..N {
+                if !ACTORS.contains(&i) {
+                    assert_eq!(
+                        (after.rows[i], after.members[i]),
+                        (before.rows[i], before.members[i])
+                    );
+                }
+            }
+            let rows = |p: Projection| ACTORS.map(|i| cell(p.rows[i])).join(" ");
+            let members = ACTORS.map(|i| after.members[i].to_string()).join(" ");
+            writeln!(
+                file,
+                "{fault:?} {busy} {} {src} {dst} {amount} {status} {} {members}",
+                rows(before),
+                rows(after)
+            )
+            .unwrap();
+        }
+    };
+    for busy in [false, true] {
+        for state in 0..4usize.pow(3) {
+            for src in ACTORS.map(key) {
+                for dst in ACTORS.map(key) {
+                    for amount in [0, 1, u64::MAX - 1, u64::MAX] {
+                        run(
+                            seed_state(state, busy),
+                            busy,
+                            (src, dst, amount),
+                            Fault::None,
+                        );
+                    }
+                }
+            }
+        }
+    }
+    let [a, b, _] = ACTORS.map(key);
+    // Equal balances let a reversed transfer conserve supply and still succeed.
+    run(seed_state(10, true), true, (a, b, 1), Fault::Reversed);
+    run(seed_state(2, true), true, (a, b, 1), Fault::StaleIndex);
+    run(seed_state(2, true), true, (a, b, 0), Fault::RefusalWrite);
+    for file in &mut files {
+        file.flush().unwrap();
+    }
+}

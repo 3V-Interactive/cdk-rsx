@@ -5,6 +5,31 @@ publish a numbered notice. Anyone can page through the exact recorded notices
 and fetch the certified history tip. A synchronous reducer tracks the last
 issued number and refuses repeats.
 
+## Check the design and reducer
+
+With Python 3.11 or newer, Java and the CLI's pinned TLA+ tools 1.7.4 JAR,
+set `jar` to the absolute JAR path. The design check can run before Rust.
+The graph check uses your app's Rust toolchain. Resolve dependencies once
+with `cdk-rsx lock` if the project does not have a lockfile yet.
+
+```sh
+cdk-rsx model check --model proof/Notices.tla --witness NeverPublished \
+  --tlc-jar "$jar" --out-dir artifacts/design
+cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
+  --input src/notices/mod.rs --input proof/notices.rs --input Cargo.lock \
+  --require-outcome refusal --out-dir artifacts/comparison -- \
+  cargo test --locked --lib notice_correspondence -- --ignored
+```
+
+The design and graph use the same `NoticeRules.tla`. The graph compares
+96 transitions of the actual decision, including blank text, byte limits,
+duplicate numbers and typed refusals. Change `<=` to `<` in the reducer
+and rerun into a new directory to see the repeated-number counterexample.
+Restore the rule. Extend both the independent model and native inputs as
+the protocol changes. Update the notice constructor in `proof/notices.rs`
+when adding a field. This check covers the decision. Test guards, history,
+writes and upgrades with the installed client below.
+
 ## Build and test locally
 
 Install Node.js 24 or newer and choose a local PocketIC executable. The

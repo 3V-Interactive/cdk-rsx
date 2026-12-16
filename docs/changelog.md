@@ -2,6 +2,13 @@
 
 ## 0.1.5 (unreleased)
 
+- [Rechain pure reducers](../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
+  accept private record, map, set and application-defined projections.
+  Use `pure` with `Value` or `Keys` in place of the prototype `replace` and
+  `replace_pair` helpers. Existing `Prepare` and `Commit` implementations still work.
+- [Design and compare](../cdk-rsx/crates/cdk-rsx-cli/README.md#design-an-app-before-building)
+  finite TLA+ models with `cdk-rsx model`. The Rechain starter includes
+  a runnable comparison of its Rust reducer with the same design rules.
 - [Rechain](../cdk-rsx/crates/cdk-rsx-rechain/README.md#direct-stable-recording)
   can record blocks directly in stable memory for a fresh owner.
   Existing owners should keep their storage mode. Reader now resumes at

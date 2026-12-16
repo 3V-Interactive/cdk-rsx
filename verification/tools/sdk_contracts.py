@@ -20,7 +20,7 @@ CALLERS = {
     'call-adapter': ('paused-consumer', CALLER, ('cdk-rsx',)),
     'collections': ('collections-consumer', COLLECTIONS_CALLER, ('cdk-rsx', 'cdk-rsx-collections')),
 }
-MANIFEST_SHA256 = '059cad693d52e773315f12401e8c98c9d811e8a71788112e701887ec56dc5500'
+MANIFEST_SHA256 = 'bc505db42cb96bef5b2009c63bac32a157425ec1f49eee5c1995d610c31239f3'
 FAMILIES = ('call-adapter', 'executor', 'store', 'reactor', 'takt', 'wire', 'rechain', 'collections', 'memory-engines')
 SPECIAL = {'ic-certification': 'vendor/ic-certification',
            'cdk-rsx-crypto-hash': 'crates/crypto/hash',
@@ -249,7 +249,7 @@ def run_cases(producer, manifest, target, env, output):
     print(f"{name}: {len(producer['tests'])} checked", flush=True)
 
 
-def stage_caller(spec, env, output, project, name, fixture, dependencies):
+def stage_caller(spec, env, output, project, name, fixture, dependencies, *, patches=()):
     # Compile a real dependent crate. Seed resolution with the producer lock,
     # then reject any dependency outside its pinned name/version/checksum set.
     project.mkdir()
@@ -258,6 +258,11 @@ def stage_caller(spec, env, output, project, name, fixture, dependencies):
     manifest = project / 'Cargo.toml'
     paths = ''.join(f'[dependencies.{dep}]\npath={json.dumps(str(package_dir(dep)))}\n'
                     for dep in dependencies)
+    # A standalone consumer does not inherit the SDK workspace's path overrides.
+    # Use the same reviewed producer packages, checked against the lock below.
+    for dep in patches:
+        require(dep in spec['packages'], f'Unreviewed caller patch: {dep}')
+        paths += f'[patch.crates-io.{dep}]\npath={json.dumps(str(package_dir(dep)))}\n'
     manifest.write_text(f'[workspace]\n[package]\nname="{name}"\nversion="0.0.0"\nedition="2024"\n'
                         '[lib]\npath="lib.rs"\n[profile.test]\ndebug=0\nincremental=false\n' + paths)
     lock = project / 'Cargo.lock'

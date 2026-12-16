@@ -43,6 +43,14 @@ method's `encodeRequest(args)`. Retry the same identity and check one effect.
    When changing the SDK itself, use the checkout's `docs/testing.md` to
    select affected suites with `python3 tools/test.py`.
 
+Use `cdk-rsx model compare --help` for finite native comparisons. The
+Rechain starter includes a runnable test. Reuse the design's rule module,
+exercise the actual reducer, and read independent projections of neighbors,
+index bits and history. Require relevant outcomes. Include a mutation in the
+write path. For other proof tools use `cdk-rsx model export kit` and supply
+an app-owned driver. Record limitations of the projection and any trusted
+adapters separately from installed results.
+
 For business invariants, see **Check a workflow or installed business rule**
 in `cdk-rsx docs cdk-rsx docs/consumer.md`. Include the property, configuration
 and any installed scenario in the original build. Require a witness for the

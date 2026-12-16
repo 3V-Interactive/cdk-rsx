@@ -95,6 +95,25 @@ Simulated throughput is not a mainnet prediction. Grown linear-memory capacity
 is not live payload or resident RAM. Historical controlled source, receipts and
 comparisons retain their own original formats and stated scope.
 
+## Rechain reducer comparison
+
+The default ledger implements `Prepare` and `Commit` by hand. To measure
+the [pure reducer](controls/rechain-pure.patch), apply
+`git apply --index benches/rrt/controls/rechain-pure.patch` in a separate
+disposable checkout of the same revision. The control changes only the
+work owner's decision and dispatch binding and derives value traits on its
+small record. Both versions use the same Nyxus fields, replay checks,
+publication listener and recorded actions. Keep the cleanup reducer and
+seven workflow graphs unchanged.
+
+Run the native checks below on both trees. Build and install each version
+fresh using the commands above. On the second build, pass
+`--reference-interface /absolute/path/to/first/build/reactor_cell.wire.json`
+to check the public Wire descriptor. Compare both complete audits, including
+work, latency and memory, after each lifecycle check passes. This control
+exercises `Value` on one record. Sparse map and set projections need their
+own measurements.
+
 ## Rechain storage comparison
 
 The standard workload retains history in Nyxus. For a fresh direct Hylix

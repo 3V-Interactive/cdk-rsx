@@ -22,14 +22,14 @@ PROOFS = ROOT / 'verification/proofs'
 
 # These existing functions were reviewed as path inventories. In particular,
 # minima_bytes.sources() is a generator and is deliberately absent here.
-_INPUTS = '''allocation_facade allocator_return ashroot_adapters ashroot_integrity async_delivery
+_INPUTS = '''allocation_facade allocator_return app_kit ashroot_adapters ashroot_integrity async_delivery
 ashroot_rebuild_owner ashroot_schema_integrity buddy_owned delivery_induction delivery_replay engine_copy ic_protocol takt_retry
 executor_registry final_slab_return hylix_cache hylix_cache_coalescing
 hylix_coalescing hylix_coherence hylix_flush hylix_histories hylix_pool
 hylix_publication index_delta migration_builder migration_reuse migration_shape
 migration_values minima_bulk minima_bytes minima_generations minima_mapping
 minima_pages minima_publication minima_wrappers nyxus_allocator_entry
-nyxus_histories nyxus_slabs owner_collections packed_nodes platform_scratch rechain_reader shared_tail slab_embedding_native sdk_contracts
+nyxus_histories nyxus_slabs owner_collections packed_nodes platform_scratch rechain_pure rechain_reader shared_tail slab_embedding_native sdk_contracts
 slab_lifetime sparse_callbacks sparse_payload stable_authority store_childmap
 store_finalization takt_keep target_configs transaction_expiry tree_deletion tree_migration tree_publication
 wasm_authority working_set_coherence working_set_load'''.split()
@@ -45,6 +45,7 @@ _SOURCE_GUARDS = {
     'owner-collections': ('owner_collections', 'audit_source'),
     'transaction-expiry': ('transaction_expiry', 'audit_source'),
     'takt-retry': ('takt_retry', 'audit_source'),
+    'app-kit': ('app_kit', 'audit_source'),
     'async-delivery': ('async_delivery', 'audit_source'),
     'final-slab-return': ('final_slab_return', 'audit_source'),
     'minima-bytes': ('minima_bytes', 'audit_source'),
@@ -57,6 +58,7 @@ _SOURCE_GUARDS = {
     'tree-publication': ('tree_publication', 'audit_proofs'),
     'platform-scratch': ('platform_scratch', 'audit_source'),
     'rechain-reader': ('rechain_reader', 'audit_source'),
+    'rechain-pure': ('rechain_pure', 'audit_source'),
     'takt-keep': ('takt_keep', 'audit_source'),
 }
 _COMMON = ['verification/tools/**', 'tests/verification/**']
@@ -206,6 +208,7 @@ def descriptors(root=ROOT):
         ('migration-reuse', ('release', 'release-negative', 'mapper', 'mapper-negative')),
         ('store-finalization', ('mixed', 'mixed-negative')),
         ('rechain-reader', ('all',)),
+        ('rechain-pure', ('all',)),
         ('takt-retry', ('all',)),
         ('takt-keep', ('all',)),
         ('platform-scratch', ('all',)),
@@ -222,6 +225,7 @@ def descriptors(root=ROOT):
     jar = 'cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar'
     reactor = 'cdk-rsx/crates/cdk-rsx-reactor/spec'
     for name, runner, inputs in (
+        ('app-kit', 'verification/tools/app_kit.py', _component_inputs('app-kit', inventories)),
         ('reactor', reactor + '/check.py', [reactor + '/**']),
         ('ic-protocol', 'verification/tools/ic_protocol.py',
          _component_inputs('ic-protocol', inventories)),
@@ -237,6 +241,29 @@ def descriptors(root=ROOT):
             'commands': [['python3', '-B', runner, '--jar', jar, '--output', '{run}/tla-' + name]],
             'inputs': inputs, 'timeout': 600, 'paths': [jar],
         })
+    graph_inputs = {'verification/proofs/reducer-graph/**',
+                    *_component_inputs('app-kit', inventories)}
+    tasks.append({
+        'id': 'tla:reducer-graph', 'suite': 'tla',
+        'commands': [['python3', '-B', 'verification/tools/reducer_graph.py', '--example',
+                      '--jar', jar, '--output', '{run}/tla-reducer-graph']],
+        'inputs': sorted(graph_inputs),
+        'rust': True, 'timeout': 600, 'paths': [jar],
+    })
+    tasks.append({
+        'id': 'tla:model-starter', 'suite': 'tla',
+        'commands': [
+            ['cargo', 'build', '--offline', '--locked', '--manifest-path',
+             'cdk-rsx/Cargo.toml', '-p', 'cdk-rsx-cli'],
+            ['python3', '-B', 'verification/tools/model_starter.py', '--cli',
+             '{target}/{host}/debug/cdk-rsx', '--jar', jar, '--output', '{run}/tla-model-starter'],
+        ],
+        'inputs': sorted(graph_inputs | {'cdk-rsx/crates/**', 'cdk-rsx/Cargo.toml',
+                                         'cdk-rsx/Cargo.lock', 'cdk-rsx/vendor/ic-certification/**',
+                                         'tests/pocketic/strict-tick.mjs',
+                                         'verification/contracts/**', 'verification/proofs/**'}),
+        'rust': True, 'timeout': 900, 'paths': [jar],
+    })
     return tasks
 
 

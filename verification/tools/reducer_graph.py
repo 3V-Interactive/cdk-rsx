@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""Compare a finite TLC transition graph with freshly observed native reducer edges."""
+import argparse
+from collections import Counter, deque
+from dataclasses import asdict, dataclass
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import subprocess
+import sys
+
+import app_kit
+
+PROOFS = Path(__file__).resolve().parents[1] / 'proofs'
+HERE = PROOFS / 'reducer-graph'
+HELPER = HERE / 'reducer_graph.rs'
+KINDS = ('commit', 'refusal', 'trap', 'busy')
+Vector = tuple[int, ...]
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def vector(raw):
+    require(re.fullmatch(r'<<(?:-?[0-9]+(?:, *-?[0-9]+)*)?>>', raw), f'Invalid tuple {raw!r}')
+    row = tuple(map(int, raw[2:-2].split(','))) if raw != '<<>>' else ()
+    require(all(-(2**31) <= x < 2**31 for x in row), 'Coordinate outside i32')
+    return row
+
+
+@dataclass(frozen=True)
+class Edge:
+    kind: str
+    reply: Vector
+    after: Vector
+
+
+@dataclass
+class Graph:
+    initial: Vector
+    actions: set[Vector]
+    edges: dict[tuple[Vector, Vector], Edge]
+
+    def fingerprint(self):
+        """Stable across exploration order and fresh-run challenges."""
+        h = hashlib.sha256()
+        h.update(json.dumps(self.initial).encode())
+        for key, edge in sorted(self.edges.items()):
+            h.update(json.dumps([key, edge.kind, edge.reply, edge.after]).encode())
+        return h.hexdigest()
+
+    def paths(self):
+        """One shortest input prefix per state. Check totality and exclude unreachable rows."""
+        reached = {self.initial: ()}
+        queue = deque([self.initial])
+        actions = sorted(self.actions)
+        while queue:
+            s = queue.popleft()
+            for a in actions:
+                edge = self.edges.get((s, a))
+                require(edge is not None, f'Missing transition from {s} for {a}')
+                require(edge.kind == 'commit' or edge.after == s, f'{edge.kind} changed {s} for {a}')
+                if edge.after not in reached:
+                    reached[edge.after] = (*reached[s], a)
+                    queue.append(edge.after)
+        require(len(self.edges) == len(reached) * len(actions), 'Unreachable graph edges')
+        return reached
+
+
+def parse(lines):
+    initial, actions, edges, count = None, set(), {}, None
+    for line in lines:
+        match line.split('|'):
+            case ['RG', 'initial', row, n] if initial is None and n.isascii() and n.isdigit():
+                initial, count = vector(row), int(n)
+            case ['RG', 'action', raw]:
+                a = vector(raw)
+                require(a and a not in actions, f'Empty or duplicate action label {a}')
+                actions.add(a)
+            case ['RG', 'step', before, label, kind, reply, after] if kind in KINDS:
+                key = vector(before), vector(label)
+                require(key[0] and after != '<<>>', 'Empty state projection')
+                require(key not in edges, f'Duplicate transition or aliased projection {key}')
+                edges[key] = Edge(kind, vector(reply), vector(after))
+            case _:
+                raise ValueError(f'Unexpected graph record {line!r}')
+    require(initial and actions and count == len(actions), 'Missing initial state or action census')
+    require(all(a in actions for _, a in edges), 'Undeclared input')
+    return Graph(initial, actions, edges)
+
+
+def model_graph(log, required=()):
+    counts = re.findall(r'^(\d+) states generated, (\d+) distinct states found, '
+                        r'(\d+) states left on queue\.$', log, re.M)
+    require(len(counts) == 1 and 'Model checking completed. No error has been found.' in log
+            and not re.search(r'^Error:', log, re.M), 'Missing successful TLC search')
+    graph = parse(line[1:-1] for line in log.splitlines() if line.startswith('"RG|'))
+    n = len(graph.paths())
+    require(tuple(map(int, counts[0])) == (len(graph.edges) + 1, n, 0), 'Incomplete TLC census')
+    require(n > 1, 'Need a reachable state change')
+    missing = set(required) - {edge.kind for edge in graph.edges.values()}
+    require(not missing, f'Unreachable required outcomes: {sorted(missing)}')
+    return graph
+
+
+def native_graph(data, nonce):
+    rows = data.splitlines()
+    require(len(rows) >= 2 and rows.pop(0) == f'RG|begin|{nonce}', 'Missing or stale native output')
+    end = rows.pop()
+    require(end in (f'RG|end|{nonce}', f'RG|overflow|{nonce}'), 'Incomplete native output')
+    return parse(rows), end == f'RG|overflow|{nonce}'
+
+
+class Mismatch(ValueError):
+    """The model and native graph disagree on a concrete observation."""
+
+    def __init__(self, message, **details):
+        super().__init__(message)
+        self.details = details
+
+
+def compare(model, actual, overflow=False):
+    if model.initial != actual.initial:
+        raise Mismatch(f'Initial state differs: expected {model.initial}, observed {actual.initial}',
+                       expectedInitial=model.initial, observedInitial=actual.initial)
+    require(model.actions == actual.actions,
+            f'Action domain differs: missing {sorted(model.actions - actual.actions)}, '
+            f'extra {sorted(actual.actions - model.actions)}')
+    # Compare complete edge values before checking closure. A runaway concrete
+    # state space still gives a counterexample at the first new projection.
+    for state, prefix in model.paths().items():
+        for action in sorted(model.actions):
+            want = model.edges[state, action]
+            got = actual.edges.get((state, action))
+            if got is not None and got != want:
+                raise Mismatch(f'After {prefix}, at {state} for action {action}: '
+                               f'expected {want}, observed {got}', prefix=prefix, before=state,
+                               action=action, expected=asdict(want), observed=asdict(got))
+    require(not overflow, 'Native state count exceeded model')
+    actual.paths()
+    require(model.edges == actual.edges, 'Edge census differs')
+
+
+def execute(command, log, *, cwd=None, env=None):
+    with log.open('xb') as stream:
+        run = subprocess.run(command, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT,
+                             timeout=600)
+    require(run.returncode == 0, f'Command exited {run.returncode}, see {log}')
+
+
+def check_model(model, modules, jar, out, required=()):
+    stage = out / 'model'
+    stage.mkdir()
+    kit, pin = app_kit.audit_source()
+    require(digest(jar) == pin, 'Expected the pinned TLC jar')
+    for name, body in kit.items():
+        if name not in app_kit.EXAMPLE:
+            (stage / name).write_bytes(body)
+    wrapper = (HERE / 'ReducerGraph.tla').read_text()
+    (stage / 'ReducerGraph.tla').write_text(wrapper.replace('RG_APP_MODULE', model.stem))
+    (stage / 'ReducerGraph.cfg').write_text('INIT Init\nNEXT Next\nINVARIANT Invariant\n')
+    for source in (model, *modules):
+        target = stage / source.name
+        require(re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*\.tla', source.name)
+                and source.stem not in app_kit.STANDARD and not source.is_symlink()
+                and not target.exists(), f'Invalid or duplicate module {source}')
+        target.write_bytes(source.read_bytes())
+    log = out / 'tlc.log'
+    execute(['java', '-XX:+UseParallelGC', '-Xmx512m', f'-Djava.io.tmpdir={stage}',
+             '-cp', str(jar.resolve()), 'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1',
+             '-metadir', 'states', '-config', 'ReducerGraph.cfg', 'ReducerGraph.tla'], log, cwd=stage,
+            env={'PATH': os.environ['PATH']})
+    return model_graph(log.read_text(), required)
+
+
+def observe(command, out, tag, model, env):
+    nonce = secrets.token_hex(16)
+    path = out / f'{tag}.graph'
+    try:
+        execute(command, out / f'{tag}.log', env=dict(
+            env, CDK_RSX_GRAPH_OUT=str(path), CDK_RSX_GRAPH_NONCE=nonce,
+            CDK_RSX_GRAPH_LIMIT=str(len(model.edges) // len(model.actions))))
+    except (ValueError, subprocess.SubprocessError) as error:
+        # An application assertion can fire on the *next* call after a bad
+        # write. Surface earlier complete observations, without admitting
+        # partial results as either a successful check or a negative control.
+        if path.is_file() and not path.is_symlink():
+            try:
+                rows = path.read_text().splitlines()
+                if rows and rows[0] == f'RG|begin|{nonce}':
+                    compare(model, parse(row for row in rows[1:] if not row.startswith('RG|end|')))
+            except Mismatch as mismatch:
+                raise ValueError(f'{error}. Partial native graph: {mismatch}') from error
+            except (OSError, ValueError):
+                pass
+        raise
+    require(path.is_file() and not path.is_symlink(), f'No fresh native graph from {tag}')
+    return native_graph(path.read_text(), nonce)
+
+
+def source_hashes(args):
+    # CLI exports live in a fresh temporary directory for each invocation.
+    # Identify packaged inputs by their inventory names, and preserve the
+    # actual resolved locations of caller-selected files.
+    bundled = [Path(__file__), HELPER, HERE / 'ReducerGraph.tla', *app_kit.inputs()]
+    if args.example:
+        bundled.extend([HERE / 'Bank.tla', HERE / 'bank.rs'])
+    external = [args.jar] if args.example else [args.jar, args.model, *args.module, *args.input]
+    seen = set()
+    for path in external:
+        require(path.is_file() and path.resolve() not in seen, f'Missing or duplicate input {path}')
+        seen.add(path.resolve())
+    return {
+        **{p.resolve().relative_to(PROOFS.parents[1]).as_posix(): digest(p) for p in bundled},
+        **{str(p.resolve()): digest(p) for p in external},
+    }
+
+
+def check(args, out):
+    hashes = source_hashes(args)
+    try:
+        return run(args, out, hashes)
+    finally:
+        require(hashes == source_hashes(args), 'Input changed during check')
+
+
+def run(args, out, hashes):
+    model_path = HERE / 'Bank.tla' if args.example else args.model
+    command = args.native[1:] if args.native[:1] == ['--'] else args.native
+    required = KINDS if args.example else sorted(set(args.require_outcome))
+    model = check_model(model_path, args.module, args.jar, out, required)
+    env = dict(os.environ, CDK_RSX_GRAPH_HELPER=str(HELPER))
+    if args.example:
+        binary = out / 'bank'
+        execute(['rustc', '--edition=2024', str(HERE / 'bank.rs'), '-o', str(binary)],
+                out / 'rustc.log', env=env)
+        command = [str(binary)]
+    compare(model, *observe(command, out, 'native', model, env))
+    controls = {}
+    if args.example:
+        # Require a counterexample at the intended transition. An arbitrary
+        # mismatch or a compiler failure is not a successful control.
+        for fault, amount in [('credit', 1), ('refusal', 0), ('label', 1), ('reply', 4)]:
+            try:
+                compare(model, *observe([*command, fault], out, fault, model, env))
+            except Mismatch as error:
+                require(error.details.get('action') == (amount, 0)
+                        and error.details['before'] == model.initial, f'Unexpected control {fault}')
+                controls[fault] = error.details
+            else:
+                raise ValueError(f'Accepted faulty native variant {fault}')
+    return dict(schema=1, status='bounded', claim='projected reducer graph equality', importable=False,
+                states=len(model.edges) // len(model.actions), actions=len(model.actions),
+                transitions=len(model.edges), outcomes=Counter(e.kind for e in model.edges.values()),
+                graphSha256=model.fingerprint(), command=command, cwd=str(Path.cwd()),
+                files=hashes, controls=controls, requiredOutcomes=required,
+                scope='One replay prefix per projected state, finite supplied actions. Native command '
+                      'and projection are trusted. No hidden state, purity or Wasm guarantee.')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--model', type=Path)
+    source.add_argument('--example', action='store_true')
+    parser.add_argument('--module', action='append', type=Path, default=[])
+    parser.add_argument('--input', action='append', type=Path, default=[],
+                        help='Also hash this app file before and after the check. Repeatable.')
+    parser.add_argument('--require-outcome', action='append', choices=KINDS, default=[],
+                        help='Require this outcome to be reachable. Repeatable.')
+    parser.add_argument('--jar', '--tlc-jar', required=True, type=Path)
+    parser.add_argument('--output', '--out-dir', required=True, type=Path)
+    parser.add_argument('native', nargs=argparse.REMAINDER, help='-- <trusted native test command>')
+    args = parser.parse_args()
+    if args.example and (args.native or args.module or args.input):
+        parser.error('--example owns the native command and inputs')
+    if not args.example and (args.native[:1] != ['--'] or len(args.native) < 2):
+        parser.error('Supply -- <trusted native test command>')
+    out = args.output.resolve()
+    try:
+        out.mkdir(parents=True, exist_ok=False)
+    except OSError as error:
+        parser.error(str(error))
+    try:
+        result = check(args, out)
+    except (ValueError, OSError, subprocess.SubprocessError) as error:
+        result = dict(schema=1, status='refuted' if isinstance(error, Mismatch) else 'unresolved',
+                      importable=False, reason=str(error))
+        if isinstance(error, Mismatch):
+            result['counterexample'] = error.details
+    report = out / 'report.json'
+    report.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+    if result['status'] != 'bounded':
+        sys.exit(f"{result['status']}: {result['reason']} ({report})")
+    print(f"Bounded graph match: {result['states']} states, {result['actions']} actions, "
+          f"{result['transitions']} transitions, {dict(result['outcomes'])}. See {report}")
+
+
+if __name__ == '__main__':
+    main()

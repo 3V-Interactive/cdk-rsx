@@ -1,0 +1,9 @@
+# Recheck these modules together when the protocol abstractions change.
+async_delivery = "462f10858bc07c000883755bce8ff109d1c8752248c3734855c954793230d6db"
+ic_protocol = "f2c84442aecda3b9c8d706f4deb84b90f8903d5f9a7082ae7e5a4bd3b4fe4abb"
+
+[files]
+"Market.cfg" = "3f8196cb8c63ed5554d52bcce5673f4432d22e07c9a1dac49b67e48e98af4bf7"
+"Market.tla" = "0ce8a49f42d5d51f54ddcdbfded5b11866f932952e0be630ab97317cdf7bef49"
+"MarketReducers.tla" = "fff0852b50a5d21c544652b0662bfa2ef7bc701ecf890868eb5cc5da023bc517"
+"Rechain.tla" = "ff06a7a33938c5e14e6dc70852344c11a21310c1366f16753e0bd263e5a51ff6"

@@ -16,15 +16,19 @@ from sdk_contracts import require, sha
 ROOT = Path(__file__).resolve().parents[2]
 PROOF = Path(__file__).resolve().parents[1] / 'proofs/owner-collections'
 FILES = {
-    'OwnerCollections.smt2': '92bf0c0ff6140e7c7667fef33d53037fb1b45e06f67f49afce995282bc31f4d4',
-    'claims.smt2': '1fa3a333e1cf698ebab8e56997d24cf33a8bf7a29c91d89b79237fba5dcb3cec',
-    'native.rs': '14e9c8167a1126dfc16a7bb0e48828a4cfce62f2ed267dd3349a579626e367ac',
+    'Ledger.smt2': '6a0349e10ee5b6bb8cde249b1869e05bbedbb3df0362cede3310e1d574382cc0',
+    'OwnerCollections.smt2': '112b1e0fc531e80d85ce7e2a163b27ad82d224372e13effd1978e559d9339cc7',
+    'claims.smt2': '6a75f92a5b80f2b2bb3d8e5d3ced9877f568013cb00b5cd27d4b2b729d919ac2',
+    'ledger.rs': 'f84048e8b271fd779fc0d9a0426018cabfbaff478bcae7018ea62334acaded43',
+    'native.rs': 'aba7a56ba07186082284d3bec20c01b359790d1057ae0b8ce0dbf9cf5456dab2',
 }
 VERSION = 'Z3 version 4.15.4 - 64 bit'
 PRODUCER_Z3 = '83c45d593a796f35d053a2e6830e8f56f6068e2b9311ca933d423a05eb372037'
 LAWS = ('Refusal', 'Frame', 'Map', 'Membership', 'PrefixBase', 'PrefixStep',
-        'RankBase', 'RankStep', 'Transfer')
-COVERS = ('CanTransfer', 'CanRefuse', 'CanInsert', 'CanEdit', 'CanRemove', 'CanMark', 'CanUnmark')
+        'RankBase', 'RankStep', 'Transfer', 'PairInstall', 'LedgerAdmission', 'LedgerRefusals',
+        'LedgerFrame', 'LedgerIndex', 'LedgerBalances', 'LedgerProjection', 'LedgerSupply', 'LedgerRoundTrip')
+COVERS = ('CanTransfer', 'CanRefuse', 'CanInsert', 'CanEdit', 'CanRemove', 'CanMark', 'CanUnmark',
+          'CanMove', 'CanOverflow', 'CanClearStoredZero')
 # One exact change and one designated counterexample query per control.
 CONTROLS = {
     'writable-refusal': ('Refusal', '(ite (not allow) b', '(ite false b'),
@@ -35,6 +39,15 @@ CONTROLS = {
     'inclusive-rank': ('PrefixStep', '(< k n)', '(<= k n)'),
     'negative-size': ('RankBase', '(ite (ocHas b i) 1 0)', '(ite (ocHas b i) (- 1) 0)'),
     'extra-credit': ('Transfer', '(+ (ocBalance debit j) amount)', '(+ (ocBalance debit j) amount 1)'),
+    'write-alias': ('PairInstall', '(and accepted (distinct src dst))', 'accepted'),
+    'swap-slots': ('LedgerProjection', '(ocWriteRow b src x) dst y', '(ocWriteRow b src y) dst x'),
+    'skip-overflow': ('LedgerAdmission', '(ocU64 (+ (ocBalance b dst) units))', 'true'),
+    'wrong-denial': ('LedgerRefusals', '(= src dst) SameAccount', '(= src dst) Zero'),
+    'keep-spent': ('LedgerBalances', '(ite (= v 0) OCRemove (OCPut v))', '(OCPut v)'),
+    'stale-index': ('LedgerIndex', '(ite (= v 0) OCLeave OCJoin)', 'OCJoin'),
+    'overpay': ('LedgerSupply', 'dst (+ (ocBalance b dst) units))', 'dst (+ (ocBalance b dst) units 1))'),
+    'claim-slot-equality': ('LedgerRoundTrip',
+                            '(ite (= (ocRead b j) (OCValue 0)) (ocApply b j OCRemove true) b)', 'b'),
 }
 
 
@@ -46,7 +59,8 @@ def reviewed():
     for name, expected in FILES.items():
         path = PROOF / name
         require(not path.is_symlink() and sha(path) == expected, f'Unreviewed owner proof input {name}')
-    return (PROOF / 'OwnerCollections.smt2').read_text(), (PROOF / 'claims.smt2').read_text()
+    library = (PROOF / 'OwnerCollections.smt2').read_text() + (PROOF / 'Ledger.smt2').read_text()
+    return library, (PROOF / 'claims.smt2').read_text()
 
 
 def audit_source():
@@ -128,6 +142,74 @@ def observation_query(text):
     return '(not (and\n' + '\n'.join(terms) + '))'
 
 
+AMOUNTS = ('0', '1', str(2**64 - 2), MAX)
+STATUSES = ('Sent', 'SameAccount', 'Zero', 'Insufficient', 'Overflow')
+LEDGER_FAULTS = {
+    'Reversed': ('1', '1', 'empty', '1', 'Sent'),
+    'StaleIndex': ('1', 'empty', 'empty', '1', 'Sent'),
+    'RefusalWrite': ('1', 'empty', 'empty', '0', 'Zero'),
+}
+# An independent prestate constructor avoids using the write under test to
+# specify the initial ledger. Preserve the distinction between absent and zero.
+LEDGER_OBSERVE = f"""
+(declare-const background OCBook)
+(define-fun seed ((b OCBook) (k Int) (s OCSlot)) OCBook
+  (OCBookOf (store (ocMap b) k s)
+            (store (ocSet b) k (and (distinct s OCEmpty) (> (ocAmount s) 0)))))
+(define-fun matches ((x OCSlot) (y OCSlot) (z OCSlot)
+                     (src Int) (dst Int) (units Int) (reply OCStatus)
+                     (xx OCSlot) (yy OCSlot) (zz OCSlot)
+                     (mx Bool) (my Bool) (mz Bool)) Bool
+  (let ((b (seed (seed (seed background {KEYS[0]} x) {KEYS[1]} y) {KEYS[2]} z)))
+    (let ((a (ocTransfer b src dst units)))
+      (and (= reply (ocStatus b src dst units))
+           (= xx (ocRead a {KEYS[0]})) (= mx (ocMember a {KEYS[0]}))
+           (= yy (ocRead a {KEYS[1]})) (= my (ocMember a {KEYS[1]}))
+           (= zz (ocRead a {KEYS[2]})) (= mz (ocMember a {KEYS[2]}))))))
+"""
+
+
+def ledger_slot(value):
+    if value == 'empty':
+        return 'OCEmpty'
+    require(len(value) <= 20 and value.isascii() and value.isdecimal() and
+            str(int(value)) == value and int(value) <= int(MAX), 'Invalid ledger value')
+    return f'(OCValue {value})'
+
+
+def ledger_queries(text):
+    remaining = set(itertools.product(BOOL, SLOTS, SLOTS, SLOTS, KEYS, KEYS, AMOUNTS))
+    count = len(remaining)
+    faults, terms = {}, set()
+    outcomes = dict.fromkeys(STATUSES, 0)
+    for line in text.splitlines():
+        fault, busy, x, y, z, src, dst, units, reply, xx, yy, zz, mx, my, mz = line.split()
+        case = (busy, x, y, z, src, dst, units)
+        require(reply in STATUSES and all(flag in BOOL for flag in (mx, my, mz)),
+                f'Invalid ledger observation {line}')
+        if fault == 'None':
+            require(case in remaining, f'Unexpected or duplicate ledger case {line}')
+            remaining.remove(case)
+            outcomes[reply] += 1
+        else:
+            require(fault not in faults and LEDGER_FAULTS.get(fault) == (x, y, z, units, reply)
+                    and (busy, src, dst) == ('true', *KEYS[:2]), f'Unexpected ledger control {line}')
+        term = (f'(matches {slot(x)} {slot(y)} {slot(z)} {src} {dst} {units} {reply} '
+                f'{ledger_slot(xx)} {ledger_slot(yy)} {ledger_slot(zz)} {mx} {my} {mz})')
+        if fault == 'None':
+            terms.add(term)
+        else:
+            faults[fault] = term
+    require(not remaining and faults.keys() == LEDGER_FAULTS.keys(), 'Incomplete ledger census')
+    require(all(outcomes.values()), 'Ledger outcome was never observed')
+    # Collapse identical observations only. A difference between sparse and
+    # populated owners leaves both terms in the conjunction and is checked.
+    queries = [('(not (and\n' + '\n'.join(sorted(terms)) + '))', 'unsat')]
+    queries.extend((f'(not {faults[name]})', 'sat') for name in LEDGER_FAULTS)
+    return queries, dict(cases=count, outcomes=outcomes, projections=len(terms),
+                         inverseTransfers=outcomes['Sent'], counterexamples=list(LEDGER_FAULTS))
+
+
 def check_native(solver, output, library, spec):
     sdk.check_toolchain(spec)
     name = 'owner-collections-native'
@@ -141,12 +223,16 @@ def check_native(solver, output, library, spec):
                     key.startswith(('CARGO_TARGET_', 'CARGO_PROFILE_')) and key != 'CARGO_TARGET_DIR'):
                 env.pop(key)
         manifest = sdk.stage_caller(spec, env, output, stage / name, name, PROOF / 'native.rs',
-                                    ('cdk-rsx-collections', 'cdk-rsx-engine-hylix', 'cdk-rsx-platform'))
+                                    ('cdk-rsx-collections', 'cdk-rsx-engine-hylix', 'cdk-rsx-platform',
+                                     'cdk-rsx-store', 'cdk-rsx-rechain'), patches=('ic-certification',))
+        ledger = manifest.with_name('ledger.rs')
+        shutil.copyfile(PROOF / 'ledger.rs', ledger)
         lock = manifest.with_name('Cargo.lock')
         resolution = sha(lock)
-        sdk.run_cases(dict(package=name, target='lib', tests=['nyxus_owner', 'hylix_owner']),
+        sdk.run_cases(dict(package=name, target='lib', tests=['nyxus_owner', 'hylix_owner', 'ledger::transfer']),
                       manifest, spec['target'], env, output)
-        require(sha(lock) == resolution and sha(manifest.with_name('lib.rs')) == FILES['native.rs'],
+        require(sha(lock) == resolution and sha(manifest.with_name('lib.rs')) == FILES['native.rs']
+                and sha(ledger) == FILES['ledger.rs'],
                 'Native consumer changed during execution')
     reports = {}
     for engine in ('nyxus', 'hylix'):
@@ -156,7 +242,11 @@ def check_native(solver, output, library, spec):
         altered = rows.replace(old, '0 0 false 0 false refused 1 false')
         solve(solver, output, engine, library + OBSERVE, [
             (observation_query(rows), 'unsat'), (observation_query(altered), 'sat')])
-        reports[engine] = dict(steps=55296, pointProjections=len(rows.splitlines()),
+        observations = output / f'{engine}-ledger.txt'
+        queries, stats = ledger_queries(observations.read_text())
+        solve(solver, output, f'{engine}-ledger', library + LEDGER_OBSERVE, queries)
+        stats['observationsSha256'] = sha(observations)
+        reports[engine] = dict(steps=55296, pointProjections=len(rows.splitlines()), ledger=stats,
                                observationsSha256=sha(output / f'{engine}.txt'))
     sdk.check_toolchain(spec)
     return dict(engines=reports, target=spec['target'], toolchain=spec['toolchain'],

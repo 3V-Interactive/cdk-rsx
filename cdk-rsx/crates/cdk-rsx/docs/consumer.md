@@ -109,6 +109,15 @@ For a unit constructor, use `constructor.encode([null])`.
 
 For an install or upgrade on ICP, use the [ICP CLI deployment guide](deployment.md).
 
+## Design before building
+
+Try `cdk-rsx model init proof` and `cdk-rsx model check --help` for a
+two-canister design. The `--example rechain` app has a smaller model and a
+native `model compare` test of its pure decision. Choose your own model,
+projection, command and finite domain. Use `cdk-rsx model export kit`
+to reuse the SDK's modules with an app-specific driver. State which inputs,
+outcomes, callers and other writers you actually checked.
+
 ## Check a workflow or installed business rule
 
 For a registered Takt workflow, write a property and a reachability witness

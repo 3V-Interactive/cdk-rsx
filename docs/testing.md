@@ -49,7 +49,7 @@ registry's default set, also available as `--suite pr`.
 | `fuzz` | Campaign runner tests and all registered smoke targets, with named regressions and 64 generated cases each at seed 42 |
 | `benchmark` | Affected Heavy16, crypto, compression and collection cost comparisons |
 | `proof` | Optional [Kani checks](../verification/README.md#checks-and-history) with positive harnesses and designated negative controls |
-| `tla` | Optional [TLA+ checks](../verification/docs/workstreams/async-delivery.md) for Reactor, IC execution, three-canister delivery and order induction using pinned TLC |
+| `tla` | Optional [TLA+ checks](../verification/docs/workstreams/async-delivery.md) for Reactor, IC execution, delivery and order induction, the [design kit](../verification/docs/workstreams/app-kit.md), [native reducer comparisons](../verification/docs/workstreams/reducer-graph.md) and generated Rechain starter using pinned TLC |
 | `downstream` | Optional [SDK contract checks and installed delivery replay](../verification/docs/downstream-app-proofs.md) using the native compiler, pinned TLC, [Z3 4.15.4](../verification/docs/workstreams/owner-collections.md) and PocketIC |
 | `benchmark-full` | 13 optional suites awaiting a common comparison adapter; selecting one reports blocked |
 

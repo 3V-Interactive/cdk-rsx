@@ -5,6 +5,7 @@ mod claims;
 mod inputs;
 mod installed;
 mod lifecycle;
+pub(crate) mod model;
 mod participant;
 mod producer;
 mod replay;

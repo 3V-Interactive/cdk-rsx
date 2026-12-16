@@ -10,6 +10,13 @@ use std::{
 
 include!(concat!(env!("OUT_DIR"), "/proof-inputs.rs"));
 
+pub(super) fn asset(name: &str) -> Result<&'static [u8]> {
+    PROOF_INPUTS
+        .iter()
+        .find_map(|&(path, bytes)| (path == name).then_some(bytes))
+        .with_context(|| format!("missing packaged proof input {name}"))
+}
+
 pub(super) fn export(out: &Path) -> Result<Value> {
     let mut files = BTreeMap::new();
     for &(relative, bytes) in PROOF_INPUTS {

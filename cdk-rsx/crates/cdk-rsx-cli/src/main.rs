@@ -39,6 +39,11 @@ enum Operation {
     },
     /// Prepare installable Wasm, matching IC Wire clients, and build receipts.
     Build(build::Options),
+    /// Design an app before building and compare it with native Rust.
+    Model {
+        #[command(subcommand)]
+        command: prove::model::Command,
+    },
     /// Check a built Takt workflow or an installed application and its owner rules.
     Prove(prove::Options),
     /// Test a fresh local PocketIC install through the generated IC Wire client.
@@ -163,6 +168,7 @@ fn run(operation: Operation) -> Result<ExitCode> {
                 .context("project created. To retry, run `cdk-rsx skills sync` there with the same `--agent` value")?;
             }
         }
+        Operation::Model { command } => prove::model::run(command)?,
         Operation::Prove(options) => return prove::run(options),
         Operation::Build(options) => build::build(options)?,
         Operation::Test(options) => rehearse::test(options)?,

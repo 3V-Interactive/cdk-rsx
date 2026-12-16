@@ -1,0 +1,14 @@
+[sdk]
+"reducer.rs" = "0dac997d4186b3a82e0815256dda0a638dfd55a083de2b11bc997c9eb112cbf3"
+"reducer/replacement.rs" = "16804dae26ff9d1c483cd39555d5bd7b066e4065ca823607d2f5221c0f11e74d"
+"reducer/replacement/projection.rs" = "a9b688756bc9bbb469890d58e133d74b1418b25947bc56312d1f50d9b5ea09b6"
+
+[files]
+"rechain-pure/fixture.rs" = "b2bbeaa6e6d91e518aea39baa2edfc8226d50e407c7bcddbdf5b6cb0d38e67a7"
+"rechain-pure/harnesses.rs" = "58c5ef2c6fb06dac289c92965ff3cb58637184521d2b405091b7ef68c71d477d"
+
+[suites.rechain-pure-proof]
+bound_transfer = ["rechain-pure/harnesses.rs::bound_transfer"]
+
+[suites.rechain-pure-redirect-negative]
+redirected_plan = ["rechain-pure/harnesses.rs::redirected_plan"]

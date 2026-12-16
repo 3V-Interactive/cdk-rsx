@@ -7,7 +7,14 @@ should have to assume what commits across an asynchronous call or a trap.
 
 ## What an app can check
 
-Start with the [CLI guide and property example](../../cdk-rsx/crates/cdk-rsx-cli/README.md#check-a-takt-workflow-with-tlc).
+Use [the application kit](workstreams/app-kit.md) before building. The
+[CLI model commands](../../cdk-rsx/crates/cdk-rsx-cli/README.md#design-an-app-before-building)
+ship the execution models. Reuse the same decision operators for
+[native correspondence](workstreams/reducer-graph.md). For a specialized
+protocol, export the library and write app-specific checks without changing
+the SDK. Each result needs its own scope and evidence.
+
+For a compiled workflow, use the [CLI guide and property example](../../cdk-rsx/crates/cdk-rsx-cli/README.md#check-a-takt-workflow-with-tlc).
 After building the app, select its workflow, state a business invariant and
 supply a negated reachability predicate. The SDK owns the transition system.
 A successful bounded run can still leave Rust handlers, peer behavior and
@@ -225,10 +232,17 @@ the app and its expected patches, which motivated an independent owner law.
   to a prepared image. Check initial values, explicit update inventory,
   observed neighbors, ordinary refusals, exact replays, rejections,
   traps and sums across selected calls.
+- [x] Explore a [multi-canister design](workstreams/app-kit.md) without a Rust
+  build. Model distinct owners, admission, rollback and replay.
+- [x] Compare [all labeled transitions](workstreams/reducer-graph.md) in a
+  finite model with a native command. Include typed refusals, destination
+  states, witnesses and deliberately faulty implementations.
 - [x] Provide [read-only decision adapters](../../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
-  for small Nyxus records and two map rows plus a summary. Seal the
-  planned writes. Exercise transform and full-history refusals, stale
-  plans, key order, wrong chains and compile failures.
+  for private records and selected Nyxus or Hylix map and set entries.
+  Retain the checked binding and permit app-defined projections. Exercise
+  transform and full-history refusals, overlapping loans, key order, wrong
+  chains and compile failures. Check [single-use plans and owner binding](workstreams/rechain-pure.md)
+  against a bounded loan model.
 - [x] Compare exact recorded events and planned writes on an installed
   schedule. Check the observed steps against an independent TLA+ law.
   Require the law to reject a lost write even with a successful reply.

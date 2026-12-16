@@ -107,11 +107,13 @@ direct writes via that memory binding. A concrete `Scope` view can write.
 The caller still has to show that preparation is read-only, that commit
 installs the validated plan and that other writers preserve its invariant.
 
-The [replacement adapters](../../../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
-give the selector and decision owned values and a borrowed action. Three
+The [pure adapters](../../../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
+give the selector the action and the decision only owned values and a borrowed action. Five
 [native cases](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer/replacement/tests.rs)
-check exact recording and rejection, stale plans and wrong chains, and two
-selected Nyxus rows with a third untouched row. Noncapturing functions
+check recording and rejection, overlapping loans and wrong chains, two
+selected Nyxus rows with a third untouched row, a custom projection and
+sparse map and set changes. The [bounded plan proof](rechain-pure.md)
+uses a separate model of the Store loans. Noncapturing functions
 can still use global state. Custom wrappers, listeners, transform semantics
 and unrelated writers remain caller obligations. Use the
 [installed owner profile](installed-apps.md#check-a-private-owner) to check
@@ -143,7 +145,7 @@ python3 -B verification/tools/sdk_contracts.py check \
 
 Select `--contract collections` for just its producer and consumer. Selection
 is repeatable. Other families get the status `not-selected`. A complete run
-requires 25 named SDK tests across eleven packages and two separate callers.
+requires 27 named SDK tests across eleven packages and two separate callers.
 The runner accepts only exact passing test names and counts. A changed source
 or tool, zero tests, ignored cases, build failure or failed caller prevents a
 success summary. Local logs and summaries are disposable evidence.

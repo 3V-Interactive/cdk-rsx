@@ -156,6 +156,9 @@ pub(crate) fn new(path: &Path, toolchain: &str, example: Example) -> Result<()> 
     let name = package_name(path)?;
     populate_directory(path, |staging| {
         write_support(staging, toolchain)?;
+        if matches!(example, Example::Rechain) {
+            crate::prove::model::notice_example(staging)?;
+        }
         for (relative, text) in files {
             let target = staging.join(relative);
             fs::create_dir_all(target.parent().expect("template file has a parent"))?;

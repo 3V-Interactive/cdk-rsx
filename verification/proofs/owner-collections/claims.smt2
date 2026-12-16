@@ -75,3 +75,75 @@
   (and allow (= op OCJoin) (not (ocMember b k)) (ocMember a k)))
 (define-fun CanUnmark () Bool
   (and allow (= op OCLeave) (ocMember b k) (not (ocMember a k))))
+
+; Two distinct keys selected in the same order for map and set.
+; Full array equality covers all unrelated keys, including absent entries.
+(declare-const leftSlot OCSlot)
+(declare-const rightSlot OCSlot)
+(declare-const leftMark Bool)
+(declare-const rightMark Bool)
+(define-fun PairInstall () Bool
+  (= (ocPair b k j leftSlot rightSlot leftMark rightMark allow)
+     (ite (and allow (distinct k j))
+       (OCBookOf (store (store (ocMap b) k leftSlot) j rightSlot)
+                 (store (store (ocSet b) k leftMark) j rightMark)) b)))
+
+; A sparse balance map and its funded-account index, written together.
+; Prove an arbitrary two-key change by composing the single-key prefix laws.
+(define-fun validAction () Bool
+  (and (ocU64 k) (ocU64 j) (ocU64 amount)
+       (ocU64 (ocBalance b k)) (ocU64 (ocBalance b j))))
+(define-fun moved () OCBook (ocTransfer b k j amount))
+(define-fun sent () Bool (= (ocStatus b k j amount) Sent))
+(define-fun maySend () Bool
+  (and (distinct k j) (<= 1 amount (ocBalance b k))
+       (<= amount (- maxU64 (ocBalance b j)))))
+(define-fun LedgerAdmission () Bool
+  (=> validAction (and (= sent maySend) (=> (not maySend) (= moved b)))))
+(define-fun LedgerRefusals () Bool
+  (=> validAction
+    (let ((status (ocStatus b k j amount)))
+      (and (= (= status SameAccount) (= k j))
+           (= (= status Zero) (and (distinct k j) (= amount 0)))
+           (= (= status Insufficient) (and (distinct k j) (> amount (ocBalance b k))))
+           (= (= status Overflow)
+              (and (distinct k j) (<= 1 amount (ocBalance b k))
+                   (> amount (- maxU64 (ocBalance b j)))))))))
+(define-fun LedgerFrame () Bool
+  (=> (and (distinct n k) (distinct n j))
+      (and (= (ocRead moved n) (ocRead b n)) (= (ocMember moved n) (ocMember b n)))))
+(define-fun LedgerIndex () Bool
+  (=> (and validAction (ocIndexed b n)) (ocIndexed moved n)))
+(define-fun LedgerBalances () Bool
+  (=> (and validAction maySend)
+    (let ((left (- (ocBalance b k) amount)) (right (+ (ocBalance b j) amount)))
+      (and (= (ocRead moved k) (ite (= left 0) OCEmpty (OCValue left)))
+           (= (ocRead moved j) (OCValue right)) (ocU64 left) (ocU64 right)))))
+; The logical ledger changes one account at a time. The SDK projection
+; changes one field at a time and skips equal rows and membership bits.
+(define-fun LedgerProjection () Bool
+  (=> validAction
+    (let ((left (- (ocBalance b k) amount)) (right (+ (ocBalance b j) amount)))
+      (= moved (ocPair b k j (ite (> left 0) (OCValue left) OCEmpty) (OCValue right)
+                       (> left 0) true maySend)))))
+(define-fun LedgerSupply () Bool
+  (=> (and validAction maySend)
+    (let ((mid (ocFund b k (- (ocBalance b k) amount))))
+      (= (ocSum (ocAdjust (ocAdjust p b mid k (+ maxU64 1)) mid moved j (+ maxU64 1)))
+         (ocSum p)))))
+; Spending the whole credit removes the row. In particular, if the
+; destination started as a stored zero it ends as a missing row.
+(define-fun LedgerRoundTrip () Bool
+  (=> (and validAction maySend (ocIndexed b k) (ocIndexed b j))
+      (and (= (ocStatus moved j k amount) Sent)
+           (= (ocTransfer moved j k amount)
+              (ite (= (ocRead b j) (OCValue 0)) (ocApply b j OCRemove true) b)))))
+(define-fun CanMove () Bool
+  (and validAction (ocIndexed b k) (ocIndexed b j) sent
+       (= amount maxU64) (not (ocHas b j)) (not (ocHas moved k)) (ocMember moved j)))
+(define-fun CanOverflow () Bool
+  (and validAction (distinct k j) (= amount 1) (= (ocBalance b j) maxU64)
+       (= (ocStatus b k j amount) Overflow)))
+(define-fun CanClearStoredZero () Bool
+  (and validAction maySend (ocIndexed b k) (ocIndexed b j)
+       (= (ocRead b j) (OCValue 0)) (not (ocHas (ocTransfer moved j k amount) j))))

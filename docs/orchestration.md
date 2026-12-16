@@ -97,6 +97,21 @@ Saved retry bytes and operation identities remain unchanged across transport
 retries. A timeout does not cancel a physical call or authorize a replacement
 effect. See [Wire](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md) and [status](status.md) for protocol and support limits.
 
+## Actions and private reducers
+
+Use a thunk for caller checks, cross-owner reads, I/O, dispatch and response
+construction. A selector reads its owner's private state. A reducer consumes
+only that owner's state and the action, with no external reads or writes.
+[Rechain's pure adapter](../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
+accepts SDK projections or an application-defined projection over an existing
+layout. Use the lower-level traits for specialized plans. Check every
+writer and include unrelated rows in the observed frame.
+
+[Design the protocol](../verification/docs/workstreams/app-kit.md) before
+building. Reuse its reducer rules for a
+[finite native comparison](../verification/docs/workstreams/reducer-graph.md).
+Check each canister's commit separately across asynchronous boundaries.
+
 ## History replay and archives
 
 [Rechain](../cdk-rsx/crates/cdk-rsx-rechain/README.md) provides optional

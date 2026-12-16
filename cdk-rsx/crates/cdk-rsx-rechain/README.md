@@ -16,69 +16,146 @@ generated readers for the original record bytes.
 
 ## Keep the decision separate from the write
 
-For a small private Nyxus record, use [`reducer::replace`](src/reducer/replacement.rs).
-Write a function `decide(before: Mem::Data, tx: &Transfer) -> Result<Mem::Data, Refusal>`
-using the ordinary Rust `Result`. The record must implement `Copy + Eq`.
-Pass the function to Rechain inside the owner's service method.
+A **thunk** is ordinary application code. It authenticates the caller, reads
+one or more owners through read-only selectors, makes decisions, dispatches
+actions, starts workflows and returns responses. Keep service access in the
+thunk. Release all views before an await. After a wait, check that a reply
+belongs to the right operation and revalidate any facts that can go stale.
+
+A **reducer** is a deterministic transition over the action and its own
+private memory. It may refuse. It cannot consult another owner, even through
+a read-only selector. Keep system calls, globals, other services, I/O and
+dispatch out of the reducer and its helpers. If the decision needs a caller,
+timestamp or observed version, have the thunk bind it in the action. Validate
+the version against the owner that can enforce it. A caller-supplied field
+by itself conveys no authority.
+
+Use [`reducer::pure`](src/reducer/replacement.rs) in an owner service. The
+first function selects the relevant part of this owner's data from the action.
+The second computes a new value or refuses. Both are noncapturing functions.
+For a small `Copy + Eq` record the selector can simply return `Value`.
 
 ```rust,ignore
-impl View<'_, cdk_rsx_store::Scope<'_>> {
-    pub(crate) fn transfer(
-        &self,
-        history: cdk_rsx_rechain::View<'_, cdk_rsx_store::Scope<'_>>,
-        tx: &Transfer,
-    ) -> cdk_rsx_reactor::Result<cdk_rsx_rechain::DispatchResult<Refusal>> {
-        let reducer = cdk_rsx_rechain::reducer::replace::<Transfers, _, _, _>(
-            self.memory, decide,
-        );
-        history.dispatch::<Transfers, _>(tx, &reducer, 0, |_, _| Ok(()))
+use cdk_rsx_rechain::reducer::{Value, pure};
+
+fn reduce(mut state: Mem::Data, tx: &Transfer) -> Result<Mem::Data, Refusal> {
+    state.total = state.total.checked_add(tx.amount).ok_or(Refusal::Overflow)?;
+    Ok(state)
+}
+
+// Inside a method on the owner's writable service view.
+let reducer = pure::<Transfers, _, _, _>(self.memory, |_| Ok(Value), reduce);
+history.dispatch::<Transfers, _>(tx, &reducer, 0, |_, _| Ok(()))
+```
+
+The opaque plan retains a read loan on the original binding through the
+decision and admission. No loan reaches the decision function. Dispatch
+prepares every participating reducer before committing any of them. After
+admission the adapter checks the chain ID, releases its read loan and takes
+the same owner's write loan with no application code in between. Refusing
+or dropping the plan releases its loan. Use one reducer per owner in the
+intended refusal order. Overlapping plans on one owner block the write,
+even on disjoint keys, and cause dispatch to trap. Combine those selections.
+
+### Select bounded parts of a collection
+
+For an owner with `Data = (Map<u64, u64>, Set<u64>, u64)`, one action
+might update two balances, their funded membership and a sequence. Use
+`cdk_rsx_collections::nyxus` or `cdk_rsx_collections::hylix` according to
+the memory declaration. Keep the existing layout for installed owners.
+
+```rust,ignore
+use cdk_rsx_rechain::reducer::{Keys, Value, pure};
+
+type Pair = Keys<u64, 2>;
+type State = ([Option<u64>; 2], [bool; 2], u64);
+
+fn select(tx: &Transfer) -> Result<(Pair, Pair, Value), Refusal> {
+    let keys = Keys::new([tx.from, tx.to]).ok_or(Refusal::SameAccount)?;
+    Ok((keys, keys, Value))
+}
+
+// The owner supplies fn reduce(State, &Transfer) -> Result<State, Refusal>.
+let reducer = pure::<Transfers, _, _, _>(self.memory, select, reduce);
+```
+
+| Selection | Decision input and output |
+| --- | --- |
+| `Value` | One owned record or field |
+| `Keys::new([k1, …])` on a map | Array of optional values. Returning `None` removes the entry. A stored zero is present. |
+| The same keys on a set | Array of membership flags |
+| `Skip` | Unit. No field access by that projection |
+| Tuple of selections | Corresponding tuple of values, nestable with up to eight fields per tuple |
+
+The adapter looks up just the selected keys and writes changed rows.
+Use small key counts.
+Duplicate detection compares each key to earlier keys using `Ord`.
+A selection refusal precedes the decision. Check caller authorization
+earlier in the thunk or selection when it must take precedence.
+Test the actual order with `keys.into_keys()`.
+
+Nyxus supports plain `Copy + Eq` snapshots. Hylix also requires
+`reducer::HylixPlain` for snapshots and built-in key selections. Integers,
+booleans, principals, unit and combinations of options, arrays and tuples
+are supported. Implement the marker on an application type only when all
+fields have independent value semantics and require no retirement. Storage
+traits still apply to persisted data. A stable handle can have a copyable
+representation while still requiring explicit retirement.
+
+### Adapt an existing layout or optimize a hot path
+
+Implement [`Projection<Data>`](src/reducer/replacement/projection.rs) on
+a private application type. There is no SDK registration step. This example
+keeps a named record, uses the standard map projection on one field and
+leaves every other field alone.
+
+```rust,ignore
+use cdk_rsx_rechain::reducer::{Keys, Projection};
+
+struct Accounts(Keys<u64, 2>);
+
+impl Projection<Mem::Data> for Accounts {
+    type State = [Option<u64>; 2];
+
+    fn snapshot(&self, data: &Mem::Data) -> Self::State {
+        self.0.snapshot(&data.balances)
+    }
+
+    fn apply(&self, data: &mut Mem::Data, before: Self::State, after: Self::State) {
+        self.0.apply(&mut data.balances, before, after);
     }
 }
 ```
 
-For a transfer between two rows, an owner can declare its Nyxus `Data` as
-`(Map<Account, Balance>, Summary)`. Use `()` for an empty summary. Keys
-must be `Copy + Ord`, values and summary `Copy + Eq`. Replace the reducer
-construction above with the following code.
+Return `Accounts` from the action selection function. A nested structure
+can project only a few votes or counters. Keep persistent owners in place.
+The owner's read loan must protect everything selected. Shared cells and
+interior mutation can bypass it. Use a separate protocol with explicit
+validation for that kind of storage. The loan protects the record only.
+Keep parent links stable during dispatch and verify any listener that
+can detach or replace an owner.
 
-```rust,ignore
-use cdk_rsx_rechain::reducer::{KeyPair, replace_pair};
-let reducer = replace_pair::<Transfers, _, _, _, _, _, _>(
-    self.memory,
-    |tx| KeyPair::new(tx.from, tx.to).ok_or(Refusal::SameAccount),
-    decide_pair,
-);
-```
+For a streaming algorithm, variable-size plan or specialized storage update,
+implement [`Prepare` and `Commit`](src/reducer.rs) directly. Implement
+preparation generically for `A: Access` and commit only for a writable
+scope. Both paths use the same dispatch, history and admission rules.
+Measure the proposed optimization against matching installed work.
 
-The selector sees only the action. Its refusal takes precedence over any
-check in `decide_pair`. If authorization must happen first, authenticate the
-caller before dispatch or check the trusted caller in the selector. The
-decision takes `([Option<Balance>; 2], Summary)` and `&Transfer`, then returns
-the replacement pair and summary or a refusal. Selection order determines
-row order. `None` means absence, including removal of an existing row.
-In decision tests, invoke the actual selector and use `pair.into_keys()`
-to check debit and credit order against the action independently.
-The [native tests](src/reducer/replacement/tests.rs) exercise both forms
-with actual Store bindings, history and rejection paths.
+### Check the whole transition
 
-Both adapters copy the observed values under a read guard, release the
-guard and call a function that cannot capture the service view. Rechain
-keeps the accepted values and selected keys in an opaque plan. After
-admission it checks the chain ID and compares the current projection to
-the original values, then applies the plan directly. A mismatch goes down
-the dispatch trap path. No scan of unrelated map keys is required.
+The Rust types cannot exclude all side effects or guarantee faithful
+equality, ordering and custom storage logic. Check that the selected values
+match the intended action, application of the plan realizes the decision
+and independent reads of unrelated data stay unchanged. Include refusals,
+history capacity, post-write traps and other writers such as callbacks,
+maintenance and listeners. If replay matters, verify the recorded action
+including any transformation reproduces the same decision.
 
-Keep the reducer private and pass it directly to the matching chain's
-dispatch. The plan type identifies an owner type and chain, but custom
-wrappers could exchange plans between instances of the same type. Audit
-the decision, selector and equality or ordering implementations for
-determinism. Exclude globals, interior mutation and writable aliases in
-the action or copied values. Check every other writer, including other
-reducers, hooks, listeners, callbacks and ordinary endpoints. If replay
-matters, enable recording and verify that the persisted action, including
-any transform, reproduces the same decision. These adapters constrain
-the write path. Business invariants and IC rollback still need their own
-checks.
+The generated `--example rechain` app ships an editable TLA+ rule and a
+native comparison using the actual reducer. Extend its action set, replies
+and independent readback for your app. A finite match only covers the
+supplied observations. The [crate tests](src/reducer/replacement/tests.rs)
+also exercise competing loans, mixed owners and typed refusals.
 
 ## Record and read hooks
 

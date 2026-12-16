@@ -15,6 +15,18 @@ needs tables, workflows or certified history. The generated
 README shows the first build and local test. In an existing app, use
 `cdk-rsx docs cdk-rsx docs/consumer.md` to find the resolved release's guide.
 
+For protocols with multiple owners or asynchronous effects, try
+`cdk-rsx model init proof` before building. Edit the model, require a
+reachable success and try a deliberately wrong decision. Use
+`cdk-rsx model export kit` to run a different driver or compose your own
+protocol. Keep app-specific extensions with the app.
+
+For Rechain, put authentication, selectors across owners and workflow
+coordination in the thunk. Each reducer sees only its action and private
+memory. Start with `reducer::pure`. Implement `Projection` for an existing
+layout or use `Prepare` and `Commit` for a specialized plan. Verify the
+actual storage writes as well as the decision.
+
 1. Start from the generated typed root. In the Store authoring
    guide, use **Declare the record** for the derive's direct
    dependencies and **Bind services once, borrow access per call** for read and write scopes.

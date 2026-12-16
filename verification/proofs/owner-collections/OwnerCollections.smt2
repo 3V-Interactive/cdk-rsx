@@ -44,3 +44,17 @@
 ; prefix after a point update at k. At n=2^64 this covers every u64 key.
 (define-fun ocAdjust ((p OCTotals) (b OCBook) (a OCBook) (k Int) (n Int)) OCTotals
   (ite (< k n) (ocPlus p (ocDelta b a k)) p))
+
+; Rechain (Keys, Keys) on (Map, Set), selecting the same ordered pair in
+; both fields. Skip equal projections, apply selected rows before membership.
+(define-fun ocWriteRow ((b OCBook) (k Int) (slot OCSlot)) OCBook
+  (ite (= slot (ocRead b k)) b
+    (ocApply b k (ite (= slot OCEmpty) OCRemove (OCPut (ocAmount slot))) true)))
+(define-fun ocWriteMember ((b OCBook) (k Int) (member Bool)) OCBook
+  (ite (= member (ocMember b k)) b (ocApply b k (ite member OCJoin OCLeave) true)))
+(define-fun ocPair ((b OCBook) (src Int) (dst Int) (x OCSlot) (y OCSlot)
+                    (mx Bool) (my Bool) (accepted Bool)) OCBook
+  (ite (and accepted (distinct src dst))
+    (let ((rows (ocWriteRow (ocWriteRow b src x) dst y)))
+      (ocWriteMember (ocWriteMember rows src mx) dst my))
+    b))

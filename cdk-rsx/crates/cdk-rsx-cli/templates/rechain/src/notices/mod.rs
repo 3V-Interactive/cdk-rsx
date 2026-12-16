@@ -1,9 +1,12 @@
 //! Validate public notices and retain the last issued number.
 pub mod memory;
 
-use crate::history::ClosureNotice;
+use crate::history::{ClosureNotice, RoadClosures};
 use cdk_rsx_reactor::Result;
-use cdk_rsx_rechain::{Commit, CommitToken, Prepare};
+use cdk_rsx_rechain::{
+    DispatchResult,
+    reducer::{Value, pure},
+};
 use cdk_rsx_store::{Access, Detached, Scope};
 use memory::current as Mem;
 
@@ -11,7 +14,7 @@ use memory::current as Mem;
 pub(crate) struct Notices;
 
 pub(crate) fn create<'s>(scope: &Scope<'s>) -> cdk_rsx_store::Result<Detached<'s, Mem::Memory>> {
-    scope.create(&Mem::KEY, Mem::Data { last_number: 0 })
+    scope.create(&Mem::KEY, initial())
 }
 
 #[derive(cdk_rsx::WireType, serde::Serialize, serde::Deserialize)]
@@ -26,29 +29,39 @@ impl<A: Access> View<'_, A> {
     }
 }
 
-impl<A: Access> Prepare<ClosureNotice> for View<'_, A> {
-    type Error = Refusal;
-    type Plan = u64;
+fn initial() -> Mem::Data {
+    Mem::Data { last_number: 0 }
+}
 
-    fn prepare(&self, action: &ClosureNotice) -> Result<std::result::Result<u64, Refusal>> {
-        if action.number == 0
-            || action.road.trim().is_empty()
-            || action.road.len() > 96
-            || action.reason.trim().is_empty()
-            || action.reason.len() > 512
-        {
-            return Ok(Err(Refusal::InvalidNotice));
-        }
-        if action.number <= self.last_number()? {
-            return Ok(Err(Refusal::NumberAlreadyUsed));
-        }
-        Ok(Ok(action.number))
+// All business decisions depend only on this private value and the action.
+fn reduce(state: Mem::Data, action: &ClosureNotice) -> std::result::Result<Mem::Data, Refusal> {
+    if action.number == 0
+        || action.road.trim().is_empty()
+        || action.road.len() > 96
+        || action.reason.trim().is_empty()
+        || action.reason.len() > 512
+    {
+        return Err(Refusal::InvalidNotice);
+    }
+    if action.number <= state.last_number {
+        return Err(Refusal::NumberAlreadyUsed);
+    }
+    Ok(Mem::Data {
+        last_number: action.number,
+    })
+}
+
+impl View<'_, Scope<'_>> {
+    pub(crate) fn publish(
+        &self,
+        history: cdk_rsx_rechain::View<'_, Scope<'_>>,
+        notice: &ClosureNotice,
+    ) -> Result<DispatchResult<Refusal>> {
+        let reducer = pure::<RoadClosures, _, _, _>(self.memory, |_| Ok(Value), reduce);
+        history.dispatch::<RoadClosures, _>(notice, &reducer, 0, |_, _| Ok(()))
     }
 }
 
-impl Commit<ClosureNotice> for View<'_, Scope<'_>> {
-    fn commit(&self, number: u64, _block: u64, _authority: &CommitToken) -> Result<()> {
-        self.memory.write()?.last_number = number;
-        Ok(())
-    }
-}
+#[cfg(test)]
+#[path = "../../proof/notices.rs"]
+mod correspondence;

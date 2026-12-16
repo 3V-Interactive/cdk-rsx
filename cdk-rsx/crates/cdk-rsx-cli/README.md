@@ -21,6 +21,66 @@ For an optional dependency, pass the same Cargo features to `docs`,
 For host tools that use the generic IC Wire codec, `cdk-rsx tool wire-runtime-js`
 exposes the [Wire runtime exporter](../cdk-rsx-wasm/README.md).
 
+## Design an app before building
+
+The model commands run without an app manifest, a canister installation or
+a network connection. Use Python 3.11 or newer, Java and the pinned TLC JAR
+below. Set `jar` to an absolute path and use a fresh output directory per run.
+
+```sh
+cdk-rsx model init proof
+cdk-rsx model check --model proof/Market.tla --tlc-jar "$jar" \
+  --witness NeverSettled --witness NeverRolledBack --out-dir market-run
+```
+
+Edit the stock and sale rules in `MarketReducers.tla`. The top-level model
+adds the caller, a payment peer, interleavings, refusal, rollback and
+reconciliation. Try releasing a sale on the transport ACK and inspect the
+counterexample. Keep a witness that requires success to be reachable.
+
+Use the [application kit](../../../verification/docs/workstreams/app-kit.md)
+to compose your own protocol. The shared modules are available on the
+checker's library path. For a different configuration, proof strategy, or
+an optimization experiment, run `cdk-rsx model export kit`. Use the TLA+
+modules under `kit/verification/proofs` and the scripts under
+`kit/verification/tools` from your own driver. You can instantiate a smaller
+model, add actions and assumptions explicitly, or run TLC directly.
+Keep app-specific checks in the app. Preserve the inputs and identify which
+results came from a custom tool.
+
+## Compare a reducer with its model
+
+Use the [graph comparison](../../../verification/docs/workstreams/reducer-graph.md)
+to check every observed outcome, reply and destination for a supplied
+finite action set. Start with `cdk-rsx model compare --example --tlc-jar
+"$jar" --out-dir bank-run` to exercise a bank model, a native Rust program
+and four deliberately faulty variants. This example needs Rust on PATH.
+
+The `--example rechain` starter includes a second comparison. Its native
+test invokes the same reducer as the application. From that project, run
+the following after resolving its dependencies.
+
+```sh
+cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
+  --input src/notices/mod.rs --input proof/notices.rs --input Cargo.lock \
+  --require-outcome refusal --out-dir artifacts/notice-graph -- \
+  cargo test --locked --lib notice_correspondence -- --ignored
+```
+
+The command after `--` is trusted app code. Supply any native test driver
+that writes the graph protocol. Use `--module` for additional TLA+ modules
+and `--input` for other files to hash before and after the check. Both
+options are repeatable. Require specific outcomes when your design depends on
+them. The default comparison requires a reachable state change. Inspect
+`report.json` for the normalized graph digest or first divergent operation.
+
+Keep the decision module independent of the TLA+ state variables so it can
+be reused by the design and graph checks. Include custom writes, secondary
+indexes and unrelated keys in independent readbacks when checking an
+entire owner. Results cover the finite projection and chosen native command.
+For compiled workflow bindings and installed evidence continue with
+`cdk-rsx prove`.
+
 ## Check a Takt workflow with TLC
 
 Use `cdk-rsx prove` on a completed build to check retry policy, compare

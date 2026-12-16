@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Exercise the CLI's bundled TLA+ kit and generated Rechain app offline."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tomllib
+
+ROOT = Path(__file__).resolve().parents[2]
+SDK = ROOT / 'cdk-rsx'
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def local_dependencies(app):
+    # Keep the generated version constraints. Resolve only the app's slice of
+    # the SDK lockfile, using the same offline Cargo seed as the CLI build.
+    manifest = app / 'Cargo.toml'
+    deps = tomllib.loads(manifest.read_text())['dependencies']
+    patches = {name: SDK / 'crates' / name for name in deps if name.startswith('cdk-rsx')}
+    patches['ic-certification'] = SDK / 'vendor/ic-certification'
+    with manifest.open('a') as stream:
+        print('\n[patch.crates-io]', file=stream)
+        for name, path in patches.items():
+            print(f'{name} = {{ path = {json.dumps(str(path))} }}', file=stream)
+    shutil.copyfile(SDK / 'Cargo.lock', app / 'Cargo.lock')
+    metadata = subprocess.check_output(['cargo', 'metadata', '--offline', '--format-version', '1'],
+                                       cwd=app)
+    for package in json.loads(metadata)['packages']:
+        if package['name'] in patches:
+            require(Path(package['manifest_path']).parent == patches[package['name']],
+                    f"Expected a local dependency for {package['name']}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cli', type=Path, required=True)
+    parser.add_argument('--jar', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    cli, jar, out = args.cli.resolve(), args.jar.resolve(), args.output.resolve()
+    out.mkdir(parents=True, exist_ok=False)
+    os.environ['CARGO_NET_OFFLINE'] = 'true'
+    os.environ['RUSTUP_AUTO_INSTALL'] = '0'
+
+    def design(cwd, model, witness):
+        result = out / Path(model).stem
+        subprocess.run([cli, 'model', 'check', '--model', model, '--witness', witness,
+                        '--tlc-jar', jar, '--out-dir', result], cwd=cwd, check=True)
+        report = json.loads((result / 'summary.json').read_text())
+        cases = [(row['case'], row['outcome']) for row in report['results']]
+        require(report['importable'] is False
+                and cases == [('Safety', 'bounded'), (witness, 'witness')],
+                f'Expected bounded safety and a reachable witness in {result}')
+
+    def compare(cwd, name, model, inputs, command, *, status='bounded', required=()):
+        destination = out / name
+        flags = [arg for path in inputs for arg in ('--input', path)]
+        flags += [arg for kind in required for arg in ('--require-outcome', kind)]
+        if status != 'bounded':
+            print(f'Expecting {status} for {name}', flush=True)
+        run = subprocess.run([cli, 'model', 'compare', '--model', model, '--tlc-jar', jar,
+                              '--out-dir', destination, *flags, '--', *command], cwd=cwd)
+        report = json.loads((destination / 'report.json').read_text())
+        require(report['status'] == status and report['importable'] is False
+                and (run.returncode == 0) == (status == 'bounded'),
+                f'Expected {status} in {destination}')
+        if status == 'bounded':
+            require(report['requiredOutcomes'] == list(required), 'Required outcomes changed')
+            for path in inputs:
+                digest = hashlib.sha256((cwd / path).read_bytes()).hexdigest()
+                require(report['files'][str(cwd / path)] == digest,
+                        f'Missing or stale input digest for {path}')
+        return report
+
+    subprocess.run([cli, 'model', 'init', 'design'], cwd=out, check=True)
+    design(out, 'design/Market.tla', 'NeverSettled')
+    subprocess.run([cli, 'model', 'export', 'sdk'], cwd=out, check=True)
+    subprocess.run([cli, 'new', 'road', '--example', 'rechain'], cwd=out, check=True)
+    app = out / 'road'
+    for name in ('NoticeRules.tla', 'Notices.tla', 'Notices.cfg', 'notices.rs', 'reducer_graph.rs'):
+        source = Path('verification/proofs/reducer-graph') / name
+        require((app / 'proof' / name).read_bytes() == (out / 'sdk' / source).read_bytes()
+                == (ROOT / source).read_bytes(), f'Stale packaged starter file {name}')
+    design(app, 'proof/Notices.tla', 'NeverPublished')
+    local_dependencies(app)
+    inputs = ['src/notices/mod.rs', 'proof/notices.rs', 'Cargo.lock']
+    command = ['cargo', 'test', '--offline', '--locked', '--lib',
+               'notice_correspondence', '--', '--ignored']
+    result = compare(app, 'matching', 'proof/NoticeRules.tla', inputs, command, required=['refusal'])
+    require((result['states'], result['actions'], result['transitions']) == (4, 24, 96)
+            and result['outcomes'] == {'commit': 12, 'refusal': 84}, 'Notice coverage changed')
+
+    # Same state before and after the replay. Only the outcome and reply expose the bug.
+    mutated = shutil.copytree(app, out / 'road-mutant', ignore=shutil.ignore_patterns('target'))
+    reducer = mutated / inputs[0]
+    original = reducer.read_text()
+    guard = 'action.number <= state.last_number'
+    require(original.count(guard) == 1, 'Expected one duplicate notice guard')
+    reducer.write_text(original.replace(guard, 'action.number < state.last_number'))
+    bad = compare(mutated, 'mutant', 'proof/NoticeRules.tla', inputs, command,
+                  status='refuted', required=['refusal'])
+    require(bad['counterexample'] == {
+        'prefix': [[1, 0]], 'before': [1], 'action': [1, 0],
+        'expected': {'kind': 'refusal', 'reply': [2], 'after': [1]},
+        'observed': {'kind': 'commit', 'reply': [0], 'after': [1]},
+    }, 'Expected the duplicate notice counterexample')
+
+    # An app can supply its own native driver and an infallible action domain.
+    (out / 'Toggle.tla').write_text(r"""-------------------- MODULE Toggle --------------------
+EXTENDS Naturals
+GraphInitial == 0
+GraphActions == {1}
+GraphLabel(a) == <<a>>
+GraphProject(s) == <<s>>
+GraphInvariant(s) == s \in 0..1
+GraphResult(r) == <<>>
+GraphStep(s, a) == [kind |-> "commit", state |-> 1-s]
+======================================================
+""")
+    (out / 'toggle.rs').write_text("""#[allow(dead_code)]
+mod graph {
+    include!("sdk/verification/proofs/reducer-graph/reducer_graph.rs");
+}
+fn main() {
+    graph::explore(|| 0, &[1], |a| vec![*a], |s| vec![*s], |s, _| {
+        *s = 1 - *s;
+        (graph::Outcome::Commit, vec![])
+    })
+}
+""")
+    subprocess.run(['rustc', '--edition=2024', 'toggle.rs'], cwd=out, check=True)
+    toggle = compare(out, 'toggle-match', 'Toggle.tla', ['toggle.rs'], ['./toggle'])
+    require(toggle['outcomes'] == {'commit': 2}, 'Expected two infallible transitions')
+    missing = compare(out, 'unreachable', 'Toggle.tla', ['toggle.rs'], ['./toggle'],
+                      status='unresolved', required=['refusal'])
+    require(missing['reason'] == "Unreachable required outcomes: ['refusal']",
+            'Expected missing refusal')
+    print('CLI model starter passed, including duplicate replay and unreachable refusal controls.')
+
+
+if __name__ == '__main__':
+    main()

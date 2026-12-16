@@ -16,8 +16,10 @@ class OwnerCollections(unittest.TestCase):
         self.assertIn('cdk-rsx-collections', spec['packages'])
         inventory = set(owner.inputs())
         for package in ('cdk-rsx-collections', 'cdk-rsx-engine-nyxus', 'cdk-rsx-engine-hylix',
-                        'cdk-rsx-platform'):
+                        'cdk-rsx-platform', 'cdk-rsx-store', 'cdk-rsx-rechain'):
             self.assertIn(owner.sdk.package_dir(package) / 'src/lib.rs', inventory)
+        self.assertIn(owner.sdk.package_dir('cdk-rsx-rechain') / 'src/reducer/replacement/projection.rs',
+                      inventory)
         sha = owner.sha
         for name in owner.FILES:
             artifact = owner.PROOF / name
@@ -36,7 +38,7 @@ class OwnerCollections(unittest.TestCase):
         self.assertEqual(primary[3], library + claims)
         self.assertEqual(primary[4], [(f'(not {law})', 'unsat') for law in owner.LAWS]
                          + [(cover, 'sat') for cover in owner.COVERS])
-        self.assertEqual((len(owner.LAWS), len(owner.COVERS), len(controls)), (9, 7, 7))
+        self.assertEqual((len(owner.LAWS), len(owner.COVERS), len(controls)), (18, 10, 15))
         for _, _, name, altered, queries in controls:
             law, old, new = owner.CONTROLS[name]
             self.assertIn(law, owner.LAWS)
@@ -105,3 +107,31 @@ class OwnerCollections(unittest.TestCase):
                     self.assertRaisesRegex(ValueError, 'SDK inputs changed'):
                 owner.run('check', Path(tmp) / 'drift')
             self.assertFalse((Path(tmp) / 'drift/summary.json').exists())
+
+    def test_ledger_inventory_and_bystander_reach_the_solver(self):
+        # Build a shape-only census. Results are deliberately inconsistent.
+        # The solver must see each of them, including all three bystander slots.
+        a, b, _ = owner.KEYS
+        mutations = [
+            f'Reversed true 1 1 empty {a} {b} 1 Sent 2 empty empty true false false',
+            f'StaleIndex true 1 empty empty {a} {b} 1 Sent empty 1 empty true false false',
+            f'RefusalWrite true 1 empty empty {a} {b} 0 Zero 1 empty 1 true false false',
+        ]
+        inputs = itertools.product(owner.BOOL, owner.SLOTS, owner.SLOTS, owner.SLOTS,
+                                   owner.KEYS, owner.KEYS, owner.AMOUNTS)
+        rows = [f'None {" ".join(key)} {status} empty 0 1 false false true'
+                for key, status in zip(inputs, itertools.cycle(owner.STATUSES))]
+        queries, stats = owner.ledger_queries('\n'.join(rows + mutations))
+        self.assertEqual(stats['cases'], 4608)
+        self.assertEqual([answer for term, answer in queries], ['unsat', 'sat', 'sat', 'sat'])
+        self.assertIn('Sent OCEmpty (OCValue 0) (OCValue 1) false false true', queries[0][0])
+        self.assertIn('Zero (OCValue 1) OCEmpty (OCValue 1) true false false', queries[3][0])
+        for extra in ([], [mutations[0]], [mutations[2].replace('Zero', 'Sent')]):
+            with self.assertRaises(ValueError):
+                owner.ledger_queries('\n'.join(mutations[:2] + extra + rows))
+        for first in ('', rows[1], rows[0].replace('Sent', 'invalid'),
+                      rows[0].replace('Sent empty', 'Sent 18446744073709551616'),
+                      rows[0].replace('0 1 false', '0 01 false'),
+                      rows[0].replace('false true', 'false (check-sat)')):
+            with self.subTest(first=first), self.assertRaises(ValueError):
+                owner.ledger_queries('\n'.join([first, *rows[1:], *mutations]))

@@ -241,21 +241,24 @@
             "tests::rejecting_second_reducer_leaves_everything_unchanged",
             "tests::storage_full_rejects_before_business_commit",
             "reducer::replacement::tests::replacement_dispatch_preserves_rejections_and_records_exact_action",
-            "reducer::replacement::tests::replacement_rejects_stale_or_wrong_chain",
-            "reducer::replacement::tests::pair_dispatch_checks_keys_rows_summary_and_neighbors"
+            "reducer::replacement::tests::replacement_blocks_interference_and_rejects_wrong_chain",
+            "reducer::replacement::tests::pair_dispatch_checks_keys_rows_summary_and_neighbors",
+            "reducer::replacement::tests::pure_dispatch_combines_custom_and_builtin_owners",
+            "reducer::replacement::tests::sparse_projection_keeps_absence_distinct_from_zero_and_skips_unrelated_fields"
           ]
         }
       ],
       "preconditions": [
         "ReplayBusiness fixture on the same recorded chain with a retained operation identity. The capacity case uses its own bounded replay table.",
         "Two cell reducers and one recorded action, or one reducer on a chain with one record of capacity.",
-        "Direct replacement reducer with plain values, faithful equality, stable ordering and noncapturing decision and selection functions without side effects."
+        "Pure decision over plain values with faithful equality, stable ordering, and deterministic selection and storage operations. The custom adapter is the tested Balance projection."
       ],
       "guarantees": [
         "A replay after admission expiry reports the original record without a second effect. The capacity and pruning case observes the retained state on reopen.",
         "Both prepares precede both commits and the listener. Second-reducer rejection leaves both values and next index unchanged. StorageFull preserves the first committed value and index.",
-        "The replacement fixture preserves its value and index on business refusal, transform failure and StorageFull. Acceptance writes the expected value and records the exact action. Wrong chain and stale snapshots are rejected.",
-        "Two selected Nyxus rows and a counter follow the plan on insert, replacement and removal. The unselected row is unchanged. Duplicate keys, insufficient funds and stale snapshots are rejected."
+        "The replacement fixture preserves its value and index on business refusal, transform failure and StorageFull. Acceptance writes the expected value and records the exact action. The wrong chain is rejected. A live plan blocks competing writes until it is dropped.",
+        "Two selected Nyxus rows and a counter follow the plan on insert, replacement and removal. The unselected row is unchanged. Duplicate keys and insufficient funds are rejected. Overlapping plans block the write.",
+        "A second owner refusal preserves both owners. Accepted custom changes touch one selected balance. A sparse Map and Set example preserves a skipped field and distinguishes absence from zero."
       ],
       "trust": [
         "Fixture envelope and reducer",
@@ -274,7 +277,8 @@
         "Certification or archive delivery",
         "Side effects in arbitrary prepare or listener implementations",
         "IC rollback on a commit or listener trap",
-        "Arbitrary decision logic, unobserved aliases and writers, plan substitution by custom wrappers, general transform equivalence and trap rollback"
+        "Arbitrary decision logic, unobserved aliases and writers, plan substitution by custom wrappers, general transform equivalence and trap rollback",
+        "Arbitrary app-defined projections, hidden side effects and unobserved writers"
       ]
     },
     "memory-engines": {
@@ -473,7 +477,7 @@
     },
     "cdk-rsx-rechain": {
       "version": "0.1.5",
-      "sourceSha256": "c6ee0817a2e66d3def0656d6949831ef3bc69babeb8c17c56b65733bea2146ae",
+      "sourceSha256": "1dbb5614331bbfcd945efa151827e95eb9da3e5a43e02c202d01a3fa34bbf296",
       "manifestSha256": "5cde34ce4518fcf0e8ea7221d60c59e41491be64f4edef5b56febe21ecfa2105"
     },
     "cdk-rsx-source-policy": {
@@ -537,7 +541,7 @@
       "manifestSha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
     }
   },
-  "sdkSha256": "b1a49e538897a9621baddd618780a1527b0c97a56f7cd6b857689f8c4c7c7563",
+  "sdkSha256": "a933e37a468a3ffeb820d464bd53b746096c88a707de33663e19e2c3d0d345bd",
   "reviewedUpstream": {
     "ic-certification": {
       "version": "3.2.0",

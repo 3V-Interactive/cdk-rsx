@@ -70,6 +70,7 @@ Select one pair of positive and negative checks with `--task` and its name.
 | `proof:migration-reuse` | [Hylix leaf release and reuse by a fixture mapper](docs/workstreams/migration-release.md) |
 | `proof:store-finalization` | [Two boxed record types and supplied storage](docs/workstreams/store-mixed-finalization.md) |
 | `proof:rechain-reader` | [One saved redirect and an acknowledged prefix of up to two actions](docs/workstreams/rechain-reader.md) |
+| `proof:rechain-pure` | [Pure plans, competing loans and original owner binding](docs/workstreams/rechain-pure.md) |
 | `proof:takt-retry` | [Takt attempt admission, deadline, binding, saved bytes and reconciliation](docs/workstreams/takt-retry.md) |
 | `proof:takt-keep` | [Queued replies in two namespaces at the Reactor and Takt KEEP gate](docs/workstreams/takt-keep.md) |
 | `proof:platform-scratch` | [Four-byte scratch loans, disjoint ranges and restoration](docs/workstreams/platform-scratch.md) |

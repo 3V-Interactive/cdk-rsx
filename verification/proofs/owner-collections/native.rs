@@ -99,6 +99,47 @@ impl Projection {
     }
 }
 
+macro_rules! seed {
+    ($rows:expr, $members:expr, $before:expr) => {{
+        let p = $before;
+        for i in (0..N).rev() {
+            if let Some(value) = p.rows[i] {
+                assert_eq!($rows.insert(key(i), value), None);
+            }
+            if p.members[i] {
+                assert!($members.insert(key(i)));
+            }
+        }
+    }};
+}
+
+macro_rules! project {
+    ($rows:expr, $members:expr) => {{
+        let rows = &$rows;
+        let members = &$members;
+        let p = Projection {
+            rows: std::array::from_fn(|i| rows.get(&key(i)).as_deref().copied()),
+            members: std::array::from_fn(|i| members.contains(&key(i))),
+        };
+        assert_eq!(rows.len(), p.rows.iter().flatten().count());
+        assert_eq!(members.len(), p.members.iter().filter(|&&b| b).count());
+        assert!(
+            rows.iter()
+                .map(|(k, v)| (*k, *v))
+                .eq((0..N).filter_map(|i| p.rows[i].map(|v| (key(i), v))))
+        );
+        assert!(
+            members
+                .iter()
+                .map(|k| *k)
+                .eq((0..N).filter(|&i| p.members[i]).map(key))
+        );
+        p
+    }};
+}
+
+mod ledger;
+
 // The SDK backends expose the same point operations. Actual reads use
 // independent iterators as well as direct lookups at all 43 candidate keys.
 macro_rules! owner {
@@ -111,14 +152,7 @@ macro_rules! owner {
 
         impl Owner {
             fn seed(&mut self, p: Projection) {
-                for i in (0..N).rev() {
-                    if let Some(value) = p.rows[i] {
-                        assert_eq!(self.rows.insert(key(i), value), None);
-                    }
-                    if p.members[i] {
-                        assert!(self.members.insert(key(i)));
-                    }
-                }
+                seed!(self.rows, self.members, p);
             }
 
             fn run(&mut self, calls: &[Call]) -> Reply {
@@ -152,25 +186,7 @@ macro_rules! owner {
             }
 
             fn read(&self) -> Projection {
-                let p = Projection {
-                    rows: std::array::from_fn(|i| self.rows.get(&key(i)).as_deref().copied()),
-                    members: std::array::from_fn(|i| self.members.contains(&key(i))),
-                };
-                assert_eq!(self.rows.len(), p.rows.iter().flatten().count());
-                assert_eq!(self.members.len(), p.members.iter().filter(|&&b| b).count());
-                assert!(
-                    self.rows
-                        .iter()
-                        .map(|(k, v)| (*k, *v))
-                        .eq((0..N).filter_map(|i| p.rows[i].map(|v| (key(i), v))))
-                );
-                assert!(
-                    self.members
-                        .iter()
-                        .map(|k| *k)
-                        .eq((0..N).filter(|&i| p.members[i]).map(key))
-                );
-                p
+                project!(self.rows, self.members)
             }
         }
     };

@@ -1,0 +1,109 @@
+"""Source, staging and result controls for the design-first TLA+ runner."""
+import contextlib
+from io import StringIO
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import app_kit as kit
+import checks
+
+
+class AppKit(unittest.TestCase):
+    def setUp(self):
+        run = tempfile.TemporaryDirectory()
+        self.addCleanup(run.cleanup)
+        self.path = Path(run.name)
+        self.model = self.path / 'Market.tla'
+        for name in kit.EXAMPLE:
+            shutil.copyfile(kit.PROOFS / name, self.path / name)
+
+    def test_inventory_and_obligations(self):
+        checks.audit('app-kit')
+        files, _ = kit.audit_source()
+        cfg = files['Market.cfg'].decode()
+        rows = {name: (text, fail) for name, text, fail in kit.cases(cfg, kit.WITNESSES, True)}
+        self.assertEqual(len(rows), 15)
+        self.assertEqual(rows['Safety'], (cfg, None))
+        for name in kit.WITNESSES:
+            self.assertEqual(rows[name], (cfg + f'\nINVARIANT {name}\n', name))
+        for name, target in kit.CONTROLS.items():
+            self.assertEqual(rows[name][0].replace(f'"{name}"', '"None"'), cfg)
+            self.assertEqual(rows[name][1], target)
+        for name in kit.PREFLIGHT:
+            self.assertNotEqual(kit.sources(files, name), kit.sources(files, 'Safety'))
+
+    def test_no_stale_sdk_or_shadow_modules(self):
+        modules, _, name, _ = kit.design(self.model, None)
+        self.assertEqual(name, 'Market')
+        for file in ('ICCall.tla', 'Rechain.tla', 'MarketReducers.tla'):
+            self.assertIn(file, modules)
+        for name in ('Rechain', 'ICRules', 'TaktRemote', 'TLC', 'Sequences', 'DeliveryCluster'):
+            path = self.path / (name + '.tla')
+            path.write_text(f'---- MODULE {name} ----\n====\n')
+            with self.assertRaisesRegex(ValueError, 'shadows'):
+                kit.design(self.model, None)
+            path.unlink()
+        (self.path / 'Alias.tla').write_text(self.model.read_text())
+        with self.assertRaisesRegex(ValueError, 'disagree'):
+            kit.design(self.model, None)
+        lib = self.path / 'app-kit'
+        shutil.copytree(kit.PROOFS, lib)
+        (lib / 'Rechain.tla').write_text('---- MODULE Rechain ----\n====\n')
+        with patch.object(kit, 'PROOFS', lib), self.assertRaisesRegex(ValueError, 'inventory'):
+            kit.audit_source()
+
+    def test_configuration_scope(self):
+        cfg = 'INIT Start NEXT Step\nCONSTANTS Orders = {1, 2} Crash = TRUE\nINVARIANTS Paid Once'
+        self.assertEqual(kit.configuration(cfg + '\nPROPERTY Live'), (['Paid', 'Once'], ['Live']))
+        for unexpected in ('\nCONSTRAINT Small', '\nCHECK_DEADLOCK FALSE', '\nSYMMETRY Swap',
+                           '\nVIEW One', '\nACTION_CONSTRAINT Cheap', '\nPaid'):
+            with self.assertRaises(ValueError):
+                kit.configuration(cfg + unexpected)
+        for bad in (cfg.replace('Paid Once', ''), cfg.replace('= TRUE', '<- FALSE')):
+            with self.assertRaises(ValueError):
+                kit.configuration(bad)
+        for names in (['Paid'], ['Never../wrong'], ['NeverSold'] * 2):
+            with self.assertRaises(ValueError):
+                list(kit.cases(cfg, names, False))
+
+    def test_design_must_survive_execution_unchanged(self):
+        jar = self.path / 'stub.jar'
+        jar.write_bytes(b'fake verifier')
+        output = self.path / 'run'
+        files, _ = kit.audit_source()
+        with patch.object(kit.subprocess, 'run') as executor, self.assertRaisesRegex(ValueError, 'jar'):
+            kit.run(jar, output, self.model)
+        executor.assert_not_called()
+
+        def fake(cmd, **kwargs):
+            self.model.write_text(self.model.read_text() + '\n')
+            kwargs['stdout'].write('Model checking completed. No error has been found.\n'
+                                   '9 states generated, 6 distinct states found, 0 states left on queue.\n')
+            return subprocess.CompletedProcess(cmd, 0)
+
+        with (patch.object(kit, 'audit_source', return_value=(files, kit.digest(jar.read_bytes()))),
+              patch.object(kit.subprocess, 'run', side_effect=fake),
+              contextlib.redirect_stdout(StringIO()),
+              self.assertRaisesRegex(ValueError, 'changed during execution')):
+            kit.run(jar, output, self.model)
+        self.assertFalse((output / 'summary.json').exists())
+
+    def test_designated_preflight_failures_only(self):
+        hidden = ('*** Errors: 1\nline 13, col 1 to line 16, col 76 of module Market\n'
+                  'Level error: assumptions must be level 0 (Constant), but this one has level 1.\n'
+                  'Error: Parsing or semantic analysis failed.\n')
+        wrong = 'Error: Assumption line 13, col 8 to line 16, col 73 of module Market is false.\n'
+        for name, rc, log in [('HiddenRead', 150, hidden), ('WrongRefusal', 10, wrong)]:
+            kit.check_preflight(name, rc, log)
+            for code, text in [(0, log), (rc, log.replace('Market', 'Other')),
+                               (rc, log + 'Error: Another error\n')]:
+                with self.assertRaises(ValueError):
+                    kit.check_preflight(name, code, text)
+
+
+if __name__ == '__main__':
+    unittest.main()

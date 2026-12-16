@@ -1,0 +1,180 @@
+# Design an application in TLA+ before writing Rust
+
+Start with two canisters. A payment peer charges one order. A marketplace
+reserves stock and records the sale only after confirmation. A timeout,
+late delivery, trapped callback or rejected reservation can happen along
+the way. Design the business rules and explore those schedules before
+creating a Cargo project.
+
+## Run the first model
+
+Use Python 3.11 or newer, Java and the [pinned TLC JAR](async-delivery.md#run-the-checks).
+Set `jar` to its absolute path. From a new directory, run the following.
+
+```sh
+cdk-rsx model init proof
+cdk-rsx model check --model proof/Market.tla --tlc-jar "$jar" \
+  --witness NeverSettled --witness NeverRolledBack --out-dir result
+```
+
+The app owns all three editable files.
+
+| File | What to change |
+| --- | --- |
+| [MarketReducers.tla](../../proofs/app-kit/MarketReducers.tla) | Private initial memory and pure reducers for inventory and sales |
+| [Market.tla](../../proofs/app-kit/Market.tla) | The thunk, interleavings, invariants and negated reachability questions |
+| [Market.cfg](../../proofs/app-kit/Market.cfg) | Constants and the properties to check |
+
+The full safety search visits 1,088 distinct states. A witness is a separate
+search for a counterexample to a predicate such as `NeverSettled == ~Sold`.
+This requires a successful sale to be reachable. A model that refuses every
+order could otherwise satisfy payment safety. Inspect `Safety.log`,
+`NeverSettled.log`, `NeverRolledBack.log` and `summary.json` in the output.
+A missing witness fails the run. Each invocation needs a fresh output directory.
+
+To test a bad design, change `Fault = "None"` to `Fault = "ShipOnAck"`
+in your configuration and run the same check with another output directory.
+Read the counterexample in `Safety.log`. The peer stores the request and
+acknowledges transport. The shop can now reserve a unit while the payment
+is still queued. Restore `Fault = "None"` and try `--witness NeverReconciledSale`
+to see settlement after an undecodable reply and explicit reconciliation.
+
+## Choose a boundary
+
+Use only the modules your design needs. The kit supplies the following
+ordinary TLA+ modules on the model search path.
+
+| Need | Starting point |
+| --- | --- |
+| Synchronous reducers in one canister | `R == INSTANCE Rechain` |
+| One admitted, immutable payment over a shared frame | `EXTENDS AsyncDelivery` supplies `Init`, `Next`, `vars` and callback accounting |
+| Different scheduling or more than one operation | Instantiate [ICCall](../../proofs/async-delivery/ICCall.tla), [ReactorFrame](../../proofs/async-delivery/ReactorFrame.tla) and [TaktRemote](../../proofs/async-delivery/TaktRemote.tla) over your own records |
+| Entry, suspension, callback, cleanup and timer boundaries | [ICRules](../../proofs/ic-protocol/ICRules.tla) supplies commit and rollback operators. [CallTurns](../../proofs/ic-protocol/CallTurns.tla) shows a complete example. |
+| Three canisters, pending replies, permit accounting and KEEP | [DeliveryCluster](../../proofs/ic-protocol/DeliveryCluster.tla) and its [scope](ic-protocol.md#add-an-application-property-to-the-cluster) |
+
+For a different protocol, declare your own records indexed by canister or
+operation key. Supply your own enabled actions, peer policy and transaction
+identity. For example, an app can add a separate peer decision for each
+key, use `IC!Commit` from `IC == INSTANCE ICRules` to commit only that peer's
+local changes and preserve the other canisters with `UNCHANGED`. A callback
+trap cannot rewind the peer. Keep every observer's knowledge explicit.
+The shop can inspect the local Takt task. Only the invariant and the trusted
+reconciliation abstraction can inspect the peer's effect in this example.
+
+To add local state to `AsyncDelivery`, initialize it alongside `Init`. Combine
+`Next /\ UNCHANGED localVars` with local actions that preserve `vars`. If a
+protocol action and a local write must commit together, compose their
+relations into **one** step. Splitting them lets the model interleave a
+second request between them.
+
+## Model a pure reducer
+
+[Rechain](../../proofs/app-kit/Rechain.tla) accepts any collection of private
+slices in a finite function or record. A slice can be a number, a set, a map
+or an app-defined nested record. The example uses an ordered owner sequence.
+Each call receives the name of its owner, that owner's old slice and the
+same immutable action. The local thunk builds the action.
+
+```tla
+R == INSTANCE Rechain
+Owners == <<"stock", "orders">>
+Memory == [stock |-> 2, orders |-> {}, neighbor |-> 7]
+
+Reduce(owner, mine, a) ==
+    CASE owner = "stock" ->
+           IF mine < a.qty THEN R!Refuse("SoldOut")
+           ELSE R!Accept(mine - a.qty)
+      [] owner = "orders" ->
+           IF a.id \in mine THEN R!Refuse("Duplicate")
+           ELSE R!Accept(mine \cup {a.id})
+
+Settle(before, action, space, trap) ==
+    R!Dispatch(before, Owners, action, Reduce, space, trap)
+```
+
+Use `EXTENDS Naturals` for arithmetic. Start with `R!Start(Memory)`. The
+result has `kind`, `reason` and `state`. The first refusal in owner order
+stops preparation. If all accept, a failed admission produces `"busy"`.
+A successful dispatch changes all participating owners and appends exactly
+one action. A listener trap discards the entire local change. Only
+`"refusal"` carries the application reason. Other kinds use the empty string.
+
+* Check `R!Frame(before, Owners, action, result)` against the **actual**
+  resulting image, including other writers. It checks refusal and trap
+  atomicity, preservation of unrelated owners and history extension.
+* State a separate invariant about unselected rows **within** an owner and
+  the joint effect of the action. The kit cannot infer what quantity an
+  order should reserve.
+* Check `R!Replays(Memory, Owners, Reduce, current)` for a chain retaining
+  all original actions in order. Supply your own reconstruction for
+  transformed records, pruning or checkpoints.
+* Keep reducers in a module without state variables. The starter also
+  places a concrete guest refusal in a top-level `ASSUME`. The TLA+ front
+  end requires that expression, including the called reducer, to have
+  constant level. Reading a hidden protocol variable there fails semantic
+  analysis. TLC evaluates the exact example before state exploration and
+  stops on a wrong result. This check covers the supplied call in the
+  model. It cannot establish Rust purity, exclude nondeterministic helper
+  operators or check actors the model omits.
+
+## Bring your own model or checker
+
+Replace the example entirely if desired. Set `--model` to the top-level
+`.tla` file. The runner stages adjacent application `.tla` files and the
+shared library in an isolated directory. Give files simple matching module
+names. Keep standard and SDK module names reserved. The adjacent `.cfg` is
+the default. Use `--config` for another set of bounds. Supply
+`SPECIFICATION` or `INIT` and `NEXT`, optional `CONSTANTS` with literal
+natural numbers, booleans, simple strings or finite sets of them, then
+`INVARIANTS` and optionally `PROPERTIES`. Use a separate `Never…` predicate
+for each witness. The runner requires more than one distinct state and a
+nonempty path to each witness. It runs one worker with a 512 MiB Java
+heap and a 120-second limit per search. State any fairness and funding
+assumptions in your specification when checking progress. See
+[the progress example](async-delivery.md).
+
+For an advanced configuration, a different proof tool or a custom library,
+export the ordinary source modules and use them directly. No SDK source
+edits or Rust build are required. For example, on Linux or macOS with
+the app files above and an absolute JAR path, run the following.
+
+```sh
+cdk-rsx model export kit
+lib="$PWD/kit/verification/proofs"
+run=$(mktemp -d)
+(
+  cd proof
+  java -Djava.io.tmpdir="$run" -XX:+UseParallelGC -Xmx512m \
+    -DTLA-Library="$lib/app-kit:$lib/ic-protocol:$lib/async-delivery" \
+    -cp "$jar" tlc2.TLC -workers 1 -fp 0 -seed 1 \
+    -metadir "$run/states" -config Market.cfg Market.tla
+)
+```
+
+Add your own modules in `proof/` or extend the library path. You can model
+alternative storage, build a custom workflow interpreter, use symmetry
+reduction or drive your own schedule explorer. Review the resolved module
+paths and document any changes or state constraints. Raw tool runs have
+their own scope and skip the kit's inventory and report checks.
+
+## Keep the design connected to implementation
+
+Use the same business operators in the [native graph comparison](reducer-graph.md).
+Check the [generated Takt lifecycle](workflow-lifecycle.md) for the actual
+workflow. Test [installed state transitions](installed-apps.md#check-a-private-owner)
+for the surrounding endpoints, callbacks and rollback. Include other methods
+that can mutate the same rows.
+
+The design check covers bounded models. It does not import a Rust or Wasm
+guarantee. The starter fixes one admitted Reconcile operation, one immutable
+frame, an honest reply or reconciliation, a retained receipt, one recorded
+local chain and two units of stock. It omits arbitrary handlers, payload
+verification, exact time, multiple conflicting purchases, upgrades and
+unbounded progress. See the [transport assumptions](async-delivery.md#what-the-model-checks).
+A timeout alone cannot rule out a committed payment.
+
+In this repository, run `python3 -B tools/test.py run --task tla:app-kit --output tmp/kit-run`
+with a fresh directory. The [runner](../../tools/app_kit.py) requires a full
+search, six reachable outcomes, six designated counterexamples and two
+preflight failures. The preflight controls introduce a hidden variable read
+and change the expected guest refusal. Neither should reach initialization.
