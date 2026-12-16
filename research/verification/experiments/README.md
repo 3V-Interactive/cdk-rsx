@@ -8,6 +8,7 @@ own notes rather than this table. Run output remains untracked.
 
 | Record | Recorded subject |
 | --- | --- |
+| [2026-12-16-owner-proofs](2026-12-16-owner-proofs/README.md) | What private memory buys a downstream proof |
 | [2026-12-16-downstream-apps](2026-12-16-downstream-apps/README.md) | What a packaged SDK proof tells an app developer |
 | [2026-11-07-risk-priorities](2026-11-07-risk-priorities/README.md) | Risk-focused verification research after batch 11 |
 | [2026-11-07-after-batch12-risk-priorities](2026-11-07-after-batch12-risk-priorities/README.md) | Runtime risk priorities after batch 12 |
