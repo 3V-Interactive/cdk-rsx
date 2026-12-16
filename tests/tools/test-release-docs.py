@@ -45,6 +45,24 @@ class ReleaseCrates(unittest.TestCase):
         output.write_text(content)
         return output
 
+    def test_proof_rehearsal_keeps_host_and_pocketic_library_paths_separate(self):
+        rehearse = STAGER["rehearse_proofs"]
+        (self.root / "consumer/proof").mkdir(parents=True)
+        for override in (None, "/server/lib"):
+            env = {"LD_LIBRARY_PATH": "/compiler/lib"}
+            if override is not None:
+                env["POCKET_IC_LIBRARY_PATH"] = override
+            with self.subTest(override=override), mock.patch.dict(
+                rehearse.__globals__, run=mock.Mock(), stage_retry_variant=mock.Mock()
+            ), mock.patch.object(subprocess, "run", side_effect=InterruptedError) as invoke:
+                # Stop at the first public prove invocation, before starting TLC.
+                with self.assertRaises(InterruptedError):
+                    rehearse(self.root, "0.1.5", self.root / "tools.jar", "cargo", env, self.root / "pocket-ic")
+                actual = invoke.call_args.kwargs["env"]
+                self.assertEqual(actual["POCKET_IC_BIN"], str(self.root / "pocket-ic"))
+                self.assertEqual(actual["LD_LIBRARY_PATH"], "/compiler/lib")
+                self.assertEqual(actual.get("POCKET_IC_LIBRARY_PATH"), override)
+
     def test_target_dependencies_also_seed_the_offline_vendor_set(self):
         manifest = tomllib.loads("""
             [target.'cfg(not(target_family = "wasm"))'.dependencies]

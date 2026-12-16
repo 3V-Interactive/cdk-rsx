@@ -508,6 +508,7 @@ paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
 packages = ["tests/canisters/rrt-chat/Cargo.toml", "tests/canisters/rrt-callback-probe/Cargo.toml", "tests/canisters/async-probe/Cargo.toml"]
 inputs = ["verification/proofs/**", "verification/tools/**", "tests/pocketic/**", "cdk-rsx/tools/**"]
 commands = [
+  ["python3", "-B", "verification/tools/delivery_replay.py", "preflight", "{pocketic}"],
   ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-chat/Cargo.toml", "--features", "delivery-pilot", "--name", "chat-pilot-v1", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
   ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-chat/Cargo.toml", "--features", "delivery-pilot-v2", "--name", "chat-pilot-v2", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
   ["node", "tests/pocketic/rrt-chat/delivery-pilot.mjs", "--artifact={scratch}/artifacts/chat-pilot-v1", "--candidate={scratch}/artifacts/chat-pilot-v2", "--pocket-ic={pocketic}", "--result={run}/chat-pilot.json"],

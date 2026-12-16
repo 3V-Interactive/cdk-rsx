@@ -1,7 +1,7 @@
 //! Translate a shortest TLC counterexample into observable manual-retry
 //! checkpoints. An application adapter supplies Wire calls and observations,
 //! never a verdict. A model-internal step need not be a separate IC turn.
-use super::{array, field, inputs, installed};
+use super::{array, field, inputs, installed, producer};
 use crate::{compat, receipt};
 use anyhow::{Context, Result, ensure};
 use serde_json::{Value, json};
@@ -219,8 +219,21 @@ fn validate(plan: &Value, observed: &Value, workflow: &Value) -> Result<Value> {
     } else {
         ("observed", "One peer effect in the observed schedule", None)
     };
+    // The adapter exposes the original saved arguments, even if the terminal
+    // task released its copy. Compare only after validating every live copy.
+    let bytes = field(op, "requestHex")?.len() / 2;
+    let width = producer::ARGUMENT_BYTES;
+    let request = json!({
+        "claim":"TaktManualNoBlindRetry", "observedBytes":bytes, "fixtureBytes":width,
+        "status":if bytes == width { "length-matched-only" } else { "outside-fixture" },
+        "reason":if bytes == width {
+            "The saved argument length matches. Key, timing, resources and Wasm correspondence remain open."
+        } else {
+            "The native fixture uses an exact array length. Its result cannot cover this saved request."
+        }
+    });
     Ok(
-        json!({"status":status,"reason":reason,"failedProperty":failed,
+        json!({"status":status,"reason":reason,"failedProperty":failed,"nativeRequest":request,
         "case":plan["case"],"violation":plan["violation"],"operation":op,"source":source,
         "observations":rows,"comparison":comparison,"retention":observed["retention"],
         "limits":"The application adapter maps Wire observations. The selected no-deadline policy is an adapter precondition. Saved policy expiry is not exposed by the snapshot. No general retention or intra-turn ordering guarantee follows from this sample."}),
@@ -329,5 +342,30 @@ mod tests {
         }
         data["observations"].as_array_mut().unwrap().pop();
         assert!(validate(&plan, &data, &workflow).is_err());
+    }
+
+    #[test]
+    fn compare_the_entire_saved_request_even_after_retirement() {
+        for bytes in [7, 8, 37] {
+            let (plan, mut data, workflow) = example("Idempotent", true, true);
+            let args = json!("01".repeat(bytes));
+            data["operation"]["requestHex"] = args.clone();
+            for row in &mut data["observations"].as_array_mut().unwrap()[..3] {
+                row["requestHex"] = args.clone();
+            }
+            let result = validate(&plan, &data, &workflow).unwrap();
+            assert_eq!(result["status"], "refuted");
+            let request = &result["nativeRequest"];
+            assert_eq!(request["observedBytes"], bytes);
+            assert_eq!(request["fixtureBytes"], 8);
+            assert_eq!(
+                request["status"],
+                if bytes == 8 {
+                    "length-matched-only"
+                } else {
+                    "outside-fixture"
+                }
+            );
+        }
     }
 }

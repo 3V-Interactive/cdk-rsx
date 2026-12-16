@@ -34,6 +34,20 @@ the saved Takt policy deadline. Transport expiry, logical timeout and the
 retry policy deadline have different meanings. The compiled-policy tests
 separately partition time before, at and after a possible deadline.
 
+The installed Chat request has 37 argument bytes. Compare this with the
+[native Takt fixture](takt-retry.md#import-one-manual-admission-guarantee)
+in `replay.nativeRequest`. Its two eight-byte arrays represent the original
+and saved arguments. Neither truncating Chat's request nor padding a shorter
+one preserves the contract. The comparison uses the original bytes even
+when the final observation has retired the task.
+
+Add `--takt-producer "$checkout"` to a Reconcile replay to exercise this
+boundary. Expect the producer's own evidence to be bounded, the installed
+refusal to be observed and the combined result to be unresolved. The native
+contract must have `imported: false`. On an eight-byte request the diagnostic
+is `length-matched-only`. The caller must still establish the key, time,
+resource and target conditions.
+
 ## Adapt the scenario
 
 Include the app-owned `.mjs` adapter, test package lock and TLA+ property

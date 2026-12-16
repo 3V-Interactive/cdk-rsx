@@ -9,6 +9,14 @@ PocketIC instances. Each instance has its own canister IDs and history.
 python3 -B tools/test.py run --task downstream:replay
 ```
 
+Before building, the runner compares `POCKET_IC_BIN` with the
+[repository pin](../../../benches/ci/config.json) and checks that the
+server can start with `--version`. PocketIC uses its own libraries by
+default. Set `POCKET_IC_LIBRARY_PATH` only if the selected server requires
+a separate library path. Each recorded execution still has to match the
+pin. The [application adapter](application-replay.md) checks the related
+case of a second attempt on the same blocked execution.
+
 Open `delivery-replay/report.json` in the run directory. Each checkpoint gives a
 host action, the observed state, changed fields and an identity to look up in
 `identities`. A successful comparison means all 29 checkpoints agree. Read

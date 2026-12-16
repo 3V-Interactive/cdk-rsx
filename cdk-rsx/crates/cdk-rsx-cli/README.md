@@ -149,6 +149,14 @@ in TLC for every compiled participant. The bounded native result is under
 attempt, deadlines and available slots. `appliedToImplementation` remains
 false because the Wasm and actual caller state require separate refinement.
 
+When a replay supplies saved arguments, inspect `replay.nativeRequest`.
+The native harness uses exactly eight argument bytes. A shorter or longer
+request is outside this fixture. Combining `--takt-producer` and
+`--replay-scenario` then leaves the contract unimported and exits nonzero,
+even with `--bounded`. A length match alone cannot establish the remaining
+caller preconditions. A replay without the producer still reports the
+comparison and checks the installed behavior independently.
+
 ### Compare an installed execution
 
 Use `--installed-scenario test/timer.json` or an append-once ledger mapping

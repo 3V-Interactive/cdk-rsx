@@ -956,8 +956,6 @@ NeverRefused == ~(phase = "Denied" /\ ~pending)
     cli = install / "bin/cdk-rsx"
     if pocket_ic:
         env = dict(env, POCKET_IC_BIN=str(pocket_ic), npm_config_cache=str(output / "npm-cache"))
-        if "LD_LIBRARY_PATH" in env:
-            env.setdefault("POCKET_IC_LIBRARY_PATH", env["LD_LIBRARY_PATH"])
         for consumer in (app, variant):
             run("npm", "ci", "--ignore-scripts", "--prefix", "test", cwd=consumer, env=env)
 
@@ -1089,6 +1087,11 @@ NeverRefused == ~(phase = "Denied" /\ ~pending)
             replay_report = check(consumer, [*args, "--replay-scenario", "test/replay-chat.mjs"],
                                   f"replay-{label}", status, code)
             replay = replay_report["replay"]
+            request = replay["nativeRequest"]
+            if (request["status"] != "outside-fixture" or request["fixtureBytes"] != 8
+                    or request["observedBytes"] != len(bytes.fromhex(replay["operation"]["requestHex"]))
+                    or request["observedBytes"] != 37):
+                raise ValueError(f"{label}: expected the full 37-byte Chat request outside the native fixture")
             if effects == 2 and (replay["failedProperty"] != "SingleEffect" or
                     any(c["status"] != "unresolved" or not c["refutedAssumptions"]
                         for c in replay_report["claims"])):

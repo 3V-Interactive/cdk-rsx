@@ -442,6 +442,16 @@ fn run_cases(
     Ok(results)
 }
 
+// A producer run is evidence about its own domain. A requested replay
+// supplies additional caller facts, so an unmapped or out-of-domain request
+// must prevent importing that result for the combined check.
+fn native_admitted(proof: &Value, replay: &Value) -> bool {
+    proof["status"] == "bounded"
+        && (replay.is_null()
+            || (replay["status"] == "observed"
+                && replay["nativeRequest"]["status"] == "length-matched-only"))
+}
+
 fn qualify(
     checkout: &Path,
     build: &inputs::Build,
@@ -680,7 +690,9 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     let claims = claims::application(&app, &results, &open, supported)?;
     let checked = unsupported.is_empty()
         && results.iter().all(|r| r["status"] == "bounded")
-        && native.as_ref().is_none_or(|n| n["status"] == "bounded")
+        && native
+            .as_ref()
+            .is_none_or(|n| native_admitted(n, &observed))
         && (observed.is_null() || observed["status"] == "observed");
     let status =
         if results.iter().any(|r| r["status"] == "refuted") || observed["status"] == "refuted" {
@@ -698,8 +710,9 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
         "owner":"SDK producer and application caller","claims":["implementation"],
         "justification":"Native scenario evidence requires fresh producer and caller checks and cannot establish a Wasm guarantee."})).collect();
     if let Some(proof) = &native {
+        let imported = native_admitted(proof, &observed);
         sdk_requirements.push(json!({"family":"takt-manual-admission","version":1,"target":"bounded native projection",
-            "status":proof["status"],"imported":proof["status"]=="bounded","appliedToImplementation":false,
+            "status":if imported {"bounded"} else {"unresolved"},"imported":imported,"appliedToImplementation":false,
             "scope":"native-manual-guard","claims":["TaktManualNoBlindRetry"],
             "owner":"Takt producer and compiled participant","evidence":proof}));
     }
@@ -768,6 +781,15 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
             "installed replay  {}  {}",
             observed["status"], observed["reason"]
         );
+        let request = &observed["nativeRequest"];
+        if !request.is_null() {
+            println!(
+                "saved arguments  {} bytes  native fixture  {} bytes  {}",
+                request["observedBytes"],
+                request["fixtureBytes"],
+                field(request, "reason")?
+            );
+        }
     }
     println!(
         "{status}  {}  no unconditional implementation proof",
@@ -786,6 +808,21 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn observed_request_can_exclude_a_successful_native_result() {
+        let proof = json!({"status":"bounded"});
+        assert!(native_admitted(&proof, &Value::Null));
+        let mut replay = json!({"status":"observed"});
+        assert!(!native_admitted(&proof, &replay));
+        replay["nativeRequest"] = json!({"status":"outside-fixture"});
+        assert!(!native_admitted(&proof, &replay));
+        replay["nativeRequest"]["status"] = json!("length-matched-only");
+        assert!(native_admitted(&proof, &replay));
+        assert!(!native_admitted(&json!({"status":"unresolved"}), &replay));
+        replay["status"] = json!("refuted");
+        assert!(!native_admitted(&proof, &replay));
+    }
     #[test]
     fn standalone_specs_and_constraints_cannot_narrow_the_property_search() {
         let src = "---- MODULE App ----\nEXTENDS WorkflowData\nOk == TRUE";

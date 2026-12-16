@@ -1,5 +1,6 @@
 """Admission, trace reduction and host correspondence without running TLC or PocketIC."""
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -16,6 +17,23 @@ def chat_state(attempts=1):
 
 
 class DeliveryReplay(unittest.TestCase):
+    def test_preflight_uses_the_host_library_selection_and_checks_hash_first(self):
+        with tempfile.TemporaryDirectory() as d:
+            binary, pin = Path(d) / 'server', Path(d) / 'pin'
+            binary.write_bytes(b'local stub')
+            pin.write_text(json.dumps({'pocketIcSha256': runner.digest(binary.read_bytes())}))
+            with patch.object(runner, 'PINS', pin), patch.object(runner.subprocess, 'run') as invoke, \
+                    patch.dict(os.environ, {'LD_LIBRARY_PATH': 'host'}, clear=True):
+                runner.preflight(binary)
+                self.assertNotIn('LD_LIBRARY_PATH', invoke.call_args.kwargs['env'])
+                os.environ['POCKET_IC_LIBRARY_PATH'] = 'server'
+                runner.preflight(binary)
+                self.assertEqual(invoke.call_args.kwargs['env']['LD_LIBRARY_PATH'], 'server')
+                binary.write_bytes(b'another build')
+                with self.assertRaisesRegex(ValueError, 'PocketIC binary'):
+                    runner.preflight(binary)
+                self.assertEqual(invoke.call_count, 2)
+
     def test_registered_source_and_changed_projection(self):
         checks.audit('delivery-replay')
         self.assertIn('verification/proofs/delivery-replay/Replay.tla', runner.audit_source())

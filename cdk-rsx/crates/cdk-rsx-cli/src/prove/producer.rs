@@ -9,6 +9,9 @@ use std::{collections::BTreeMap, fs, path::Path, process::Command};
 const GUARD: &str = "TaktManualGuard.tla";
 const MANIFEST: &str = "tools/takt_retry.toml";
 const TAKT: &str = "cdk-rsx/crates/cdk-rsx-takt";
+// Both the input and the retained value in context.rs are fixed arrays.
+// This is an exact width, not an upper bound or a prefix of a longer call.
+pub(super) const ARGUMENT_BYTES: usize = 8;
 
 // Compare the entire runner closure with embedded bytes *before* executing
 // any checkout code. The returned source census must agree exactly, too.
@@ -279,7 +282,7 @@ pub(super) fn check(
         "caller":{"participants":remotes, "takt":takt, "checks":["BoundSafety","TaktManualGuard"],
                   "acceptedSlots":pinned["manual"]["accept"]},
         "producer":producer,
-        "bounds":{"target":"x86_64-unknown-linux-gnu","tasks":1,"attempt":1,"argumentBytes":8,
+        "bounds":{"target":"x86_64-unknown-linux-gnu","tasks":1,"attempt":1,"argumentBytes":ARGUMENT_BYTES,
                   "retrySlots":16,"readySlots":1,"physicalSlots":1,"unwind":6,
                   "precondition":"Running execution and matching key. First request at time zero with absent or positive deadline. Live address at timeout or unknown reply or timeout with no enabled retry. An unaddressed read needs an exhausted rule and Pause."},
         "trust":["Pinned verifier and native compiler", "One-row storage and capacity fixture", "Compiler-emitted participant metadata"],
@@ -335,6 +338,11 @@ mod tests {
         let out = tempfile::tempdir()?;
         inputs::export(out.path())?;
         let sdk = out.path().join("verification");
+        let context = fs::read_to_string(sdk.join("proofs/takt-retry/context.rs"))?;
+        assert!(context.contains(&format!("type Value = [u8; {ARGUMENT_BYTES}];")));
+        assert!(context.contains(&format!(
+            "struct SharedSlice<T>(pub [T; {ARGUMENT_BYTES}]);"
+        )));
         let dir = out.path().join("model");
         fs::create_dir(&dir)?;
         model(&sdk, &dir)?;

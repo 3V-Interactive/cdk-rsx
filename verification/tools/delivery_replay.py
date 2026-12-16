@@ -3,10 +3,13 @@
 import argparse
 import base64
 import binascii
+import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import tomllib
 
@@ -170,6 +173,19 @@ def raw_bytes(indexed):
     indices = range(len(indexed))
     same(sorted(map(int, indexed)), list(indices), 'byte positions')
     return bytes(indexed[str(i)] for i in indices)
+
+
+def preflight(binary):
+    # Fail before four Wasm builds. The host runners still check the binary
+    # actually used for each observation after these preliminary checks.
+    with binary.open('rb') as stream:
+        actual = hashlib.file_digest(stream, "sha256").hexdigest()
+    same(actual, json.loads(PINS.read_text())['pocketIcSha256'], 'PocketIC binary')
+    env = os.environ.copy()
+    env.pop('LD_LIBRARY_PATH', None)
+    if 'POCKET_IC_LIBRARY_PATH' in env:
+        env['LD_LIBRARY_PATH'] = env['POCKET_IC_LIBRARY_PATH']
+    subprocess.run([binary, '--version'], check=True, env=env, timeout=30)
 
 
 def validate_reports(reports):
@@ -404,6 +420,13 @@ def run(paths, jar, output):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    if sys.argv[1:2] == ['preflight']:
+        parser.add_argument('binary', type=Path)
+        try:
+            preflight(parser.parse_args(sys.argv[2:]).binary.resolve(strict=True))
+        except (ValueError, OSError, subprocess.SubprocessError) as error:
+            parser.exit(1, f'Delivery replay refused: {error}. Check POCKET_IC_BIN and POCKET_IC_LIBRARY_PATH.\n')
+        parser.exit()
     for key in (*SCENARIOS, 'jar', 'output'):
         parser.add_argument(f'--{key}', type=Path, required=True)
     args = parser.parse_args()
