@@ -1,0 +1,12 @@
+# TLC from the TLA+ tools 1.7.4 release, matching the Reactor runner.
+jar_sha256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+
+[files]
+"AsyncDelivery.cfg" = "8485f1051e49905f154d0974a02062eb9c5ee4de8e0a194d284caa04b71ce900"
+"AsyncDelivery.tla" = "a2ef1d24305e5b3442f42b966c679cfc216a888e3a0cf089a08dcd1fffa7ae0a"
+"ICCall.tla" = "f651e57757f8b38b5bf15d1eae7e497df2c2b8844150d708edad60795f73f13c"
+"Order.cfg" = "493fd0bc814545fa6dd91ab8dc800bb3e329384ec6728b3ed54a2fd2762b48f7"
+"Order.tla" = "0b8fd8869cc710a68e6b4131e3353a05bb7acb0638784b948f42980322bbf51e"
+"Progress.cfg" = "37dd6d03a49fd74723e3324c1143736f5ba4ace24def7ac3a8a2dc67fce36ec9"
+"ReactorFrame.tla" = "1af43a7f0ca3c66ea59509221fc7e129bb460da9ea96fa0541e33275216a07cf"
+"TaktRemote.tla" = "399d3ff3885e8745c3249c0dde5efdc099ef794a8fddd999ada2f4912a25f975"

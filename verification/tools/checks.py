@@ -22,7 +22,7 @@ PROOFS = ROOT / 'verification/proofs'
 
 # These existing functions were reviewed as path inventories. In particular,
 # minima_bytes.sources() is a generator and is deliberately absent here.
-_INPUTS = '''allocation_facade allocator_return ashroot_adapters ashroot_integrity
+_INPUTS = '''allocation_facade allocator_return ashroot_adapters ashroot_integrity async_delivery
 ashroot_rebuild_owner ashroot_schema_integrity buddy_owned engine_copy
 executor_registry final_slab_return hylix_cache hylix_cache_coalescing
 hylix_coalescing hylix_coherence hylix_flush hylix_histories hylix_pool
@@ -39,6 +39,7 @@ store_bindings store_children store_completion store_conversion store_dirty
 store_frame store_loans store_records store_retirement tripwire_window'''.split()
 _SOURCE_GUARDS = {
     'allocator-return': ('allocator_return', 'audit_source'),
+    'async-delivery': ('async_delivery', 'audit_source'),
     'final-slab-return': ('final_slab_return', 'audit_source'),
     'minima-bytes': ('minima_bytes', 'audit_source'),
     'migration-builder': ('migration_builder', 'audit_source'),
@@ -192,6 +193,20 @@ def descriptors(root=ROOT):
             'commands': [['python3', '-B', runner, action] for action in actions],
             'inputs': _component_inputs(component, inventories), 'timeout': 900,
             'clean_checkout': True, 'paths': tool_paths,
+        })
+    # Keep finite design models separate from source-linked Rust proofs.
+    # Supplying --jar prevents the original Reactor runner from downloading it.
+    jar = 'cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar'
+    reactor = 'cdk-rsx/crates/cdk-rsx-reactor/spec'
+    for name, runner, inputs in (
+        ('reactor', reactor + '/check.py', [reactor + '/**']),
+        ('async-delivery', 'verification/tools/async_delivery.py',
+         _component_inputs('async-delivery', inventories)),
+    ):
+        tasks.append({
+            'id': f'tla:{name}', 'suite': 'tla',
+            'commands': [['python3', '-B', runner, '--jar', jar, '--output', '{run}/tla-' + name]],
+            'inputs': inputs, 'timeout': 600, 'paths': [jar],
         })
     return tasks
 
