@@ -282,7 +282,8 @@ cdk-rsx docs cdk-rsx-rechain docs/verify-history.mjs
 | Test a pair of canisters in one PocketIC instance | `cdk-rsx` | `docs/peer-testing.md` |
 | Open or convert an installed memory contract | `cdk-rsx-store` | `docs/upgrades.md` |
 | Page through stable keys with a client cursor | `cdk-rsx-collections` | `docs/guide.md` |
-| Restore timed work | `cdk-rsx-timers` | `README.md` |
+| Keep a scheduled workflow and its deadline | `cdk-rsx-takt` | `docs/timed-wait.md` |
+| Restore timer registrations | `cdk-rsx-timers` | `README.md` |
 | Bound public and peer calls | `cdk-rsx-wire` | `docs/guide.md` |
 | Add Wire fields or cases | `cdk-rsx-wire` | `docs/evolution.md` |
 | Evolve tables and indexes | `cdk-rsx-ashroot` | `docs/authoring.md` |

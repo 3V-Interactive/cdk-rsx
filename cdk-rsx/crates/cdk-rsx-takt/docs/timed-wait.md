@@ -5,6 +5,36 @@ minute, persist the pending application and give the Takt driver a turn
 after its deadline. This recipe describes a fresh prototype. An installed
 workflow needs a [supported evolution plan](evolution.md).
 
+## Run the complete example
+
+Start in an empty directory with the matching 0.1.5 CLI. Set `POCKET_IC_BIN`
+to a local PocketIC executable and use Node.js 24 or newer. The
+[example patch](timed-wait.patch) changes a fresh venue starter and its
+test. It adds owners to the root, so keep it separate from installed apps.
+The second starter supplies a peerless Reactor host. Only the venue is built.
+
+```sh
+cdk-rsx new venue --example takt
+cdk-rsx new host --example rechain
+cd venue
+cp ../host/src/runtime.rs src/
+patch -p1 < "$(cdk-rsx docs cdk-rsx-takt docs/timed-wait.patch)"
+cdk-rsx takt check-project
+npm ci --ignore-scripts --prefix test
+cdk-rsx build
+manifest=artifacts/venue.manifest.json
+cdk-rsx verify "$manifest"
+cdk-rsx upgrade rehearse --baseline "$manifest" --candidate "$manifest" \
+  --scenario test/rehearse.mjs --output artifacts/waits.json
+```
+
+The test fills eight waiting slots, expects `Busy` for the ninth application,
+then lets the driver schedule every deadline. After KEEP it checks each
+execution ID, definition version and exact deadline, advances local time,
+reads the decisions and completes a fresh submission. See `src/root/mod.rs`
+for both lifecycle hooks and `src/workflows/permit/memory/v1.rs` for the
+source contract. The following sections explain the changes already applied.
+
 ## Define the deadline
 
 In the starter's `permit.takt.json`, add `"R": "./Rules"` to `Modules`,
@@ -113,11 +143,15 @@ PocketIC's **millisecond** clock.
 
 ```js
 const dueMs = Number((deadlineNs + 999_999n) / 1_000_000n);
-const remaining = dueMs - await pic.getTime();
+const remaining = dueMs - Math.floor(await pic.getTime());
 assert.ok(remaining > 0);
 await pic.advanceTime(remaining);
 await pic.tick();
 ```
+
+PocketIC can return fractional milliseconds. Round the clock down and
+the deadline up to whole milliseconds before advancing. Preserve the
+original nanosecond value for equality checks across KEEP.
 
 Bound the subsequent polling loop too. Assert completion once under the
 original ID, check the business effect and submit fresh work. On a

@@ -492,7 +492,7 @@ following setup. Keep the existing root creation and child attachment code.
 
 ```rust
 use cdk_rsx_engine_hylix::{Arena, HYLIX_POLICY};
-use cdk_rsx_store::{Error, Store};
+use cdk_rsx_store::Store;
 
 #[cfg(target_family = "wasm")]
 let (store, bytes) = (Store::initialize()?, unsafe {
@@ -501,7 +501,7 @@ let (store, bytes) = (Store::initialize()?, unsafe {
 });
 #[cfg(not(target_family = "wasm"))]
 let (store, bytes) = (Store::default(), cdk_rsx_platform::VecMemory::new());
-let arena = Arena::format(bytes, HYLIX_POLICY).map_err(|_| Error::Hylix)?;
+let arena = Arena::format(bytes, HYLIX_POLICY).map_err(|_| cdk_rsx_store::Error::Hylix)?;
 let store = store.with_hylix(arena)?;
 ```
 
@@ -511,7 +511,7 @@ contract before calling `store.open`. Reuse the imports above.
 ```rust
 // SAFETY: startup admitted the retained Store and teardown released the provider.
 let (store, bytes) = unsafe { (Store::reopen()?, cdk_rsx_platform::StableMemory::acquire()) };
-let arena = Arena::open(bytes, HYLIX_POLICY).map_err(|_| Error::Hylix)?;
+let arena = Arena::open(bytes, HYLIX_POLICY).map_err(|_| cdk_rsx_store::Error::Hylix)?;
 let store = store.with_hylix(arena)?;
 ```
 

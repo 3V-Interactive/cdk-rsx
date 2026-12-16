@@ -10,6 +10,8 @@ client locally**. It explains how to select a compatible PocketIC executable.
 Start from the closest packaged example's test in **Runnable examples**.
 Use the linked fixtures for larger lifecycle or old-client rehearsals.
 For a second canister, follow `cdk-rsx docs cdk-rsx docs/peer-testing.md`.
+Check the installed module hash for each canister. The CLI report covers
+the primary image. The peer guide checks the other image in the scenario.
 If the caller retains a request, compare its bytes to the generated peer
 method's `encodeRequest(args)`. Retry the same identity and check one effect.
 
@@ -30,7 +32,9 @@ method's `encodeRequest(args)`. Retry the same identity and check one effect.
    or an explicit rehearsal, freeze the original prepared image, receipts,
    and client. Populate that image before installing the candidate with KEEP.
    Check supported original-client reads, fresh writes, and rollback of a
-   rejected upgrade. Follow **Build a supported KEEP candidate** in the
+   rejected upgrade. For a paused dispatcher, check automatic resume after
+   success and the saved pause on rejection. Read a status query backed
+   by `cdk_rsx::dispatch::is_paused()` before manually resuming dispatch. Follow **Build a supported KEEP candidate** in the
    consumer guide and use `cdk-rsx-app-evolution` for the affected contracts.
 4. Record the artifact and PocketIC identities and which cases passed.
    Use one driver for PocketIC rounds. For slow installations check the

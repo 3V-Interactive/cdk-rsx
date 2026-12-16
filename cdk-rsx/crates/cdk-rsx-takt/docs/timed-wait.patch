@@ -1,0 +1,420 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index 41039b2..e5bc0ac 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -3,6 +3,7 @@
+ #![feature(arbitrary_self_types_pointers)]
+ 
+ mod root;
++mod runtime;
+ mod workflows;
+ 
+ use cdk_rsx_takt::{Error, Problem, Status};
+@@ -43,25 +44,38 @@ fn submit(application: VenueApplication) -> Result<u64, SubmitError> {
+     root::with(|app| {
+         let engine = app.permits();
+         let workflow = generated::Workflow::new(Operations);
+-        let id = match engine.send(&workflow, input, cdk_rsx::api::time(), 2)? {
++        let id = match engine.send(&workflow, input, cdk_rsx::api::time(), 0)? {
+             Ok(id) => id,
+             Err(Problem::Busy) => return Ok(Err(SubmitError::Busy)),
+             Err(Problem::PayloadTooLarge) => return Ok(Err(SubmitError::PayloadTooLarge)),
+             Err(_) => return Err(Error::InvalidInput("unexpected permit admission outcome")),
+         };
+-        // This local-only desk commits a decision in the submitting update.
+-        if !engine.snapshot(id)?.is_some_and(|snapshot| {
+-            matches!(
+-                snapshot.status,
+-                Status::Succeeded(Permit::Progress::Decision(_))
+-            )
+-        }) {
+-            return Err(Error::InvalidInput("permit workflow did not finish inline"));
+-        }
+         Ok(Ok(id))
+     })
+ }
+ 
++#[cdk_rsx::dto]
++pub struct Hold {
++    pub definition: u32,
++    pub deadline_ns: u64,
++}
++
++#[cdk_rsx::query]
++fn waiting(id: u64) -> Option<Hold> {
++    root::read(|app| {
++        let saved = app.permits().status(id, cdk_rsx::api::time())?;
++        Ok(saved.and_then(|saved| {
++            if !matches!(saved.status, Status::Running) {
++                return None;
++            }
++            Some(Hold {
++                definition: saved.version,
++                deadline_ns: saved.nodes.iter().find_map(|node| node.wake_at)?,
++            })
++        }))
++    })
++}
++
+ #[cdk_rsx::query]
+ fn decision(id: u64) -> Option<VenueDecision> {
+     root::read(|app| {
+diff --git a/src/root/memory/v1.rs b/src/root/memory/v1.rs
+index 9d45ada..cf66b36 100644
+--- a/src/root/memory/v1.rs
++++ b/src/root/memory/v1.rs
+@@ -4,6 +4,8 @@ cdk_rsx_store::module_memory! {
+     dependencies = [];
+     pub struct Memory;
+     pub struct Children {
++        pub(in crate::root) transport: cdk_rsx_reactor::memory::v1::RuntimeMemory,
++        pub(in crate::root) reactor: cdk_rsx_reactor::memory::v1::ReactorMemory,
+         pub(in crate::root) runtime: cdk_rsx_takt::memory::v1::RuntimeMemory,
+         pub(in crate::root) permits: crate::workflows::permit::memory::v1::Memory,
+     }
+diff --git a/src/root/mod.rs b/src/root/mod.rs
+index 22347e7..04bebeb 100644
+--- a/src/root/mod.rs
++++ b/src/root/mod.rs
+@@ -1,27 +1,55 @@
+ //! Bind the workflow service to the same owner on install and restore.
+ #[cdk_rsx::root(
+-    state = App, init = install, restore = reopen, shutdown = shutdown,
++    state = App, init = install, restore = reopen, check = check, shutdown = shutdown,
+     error = cdk_rsx_takt::Error, arguments = ()
+ )]
+ pub mod memory;
+ 
+-use crate::workflows::permit::{PermitEngine, generated, memory::v1 as Permit};
+-use cdk_rsx_reactor::scheduler::Scheduler;
++use crate::workflows::permit::{
++    PermitEngine, generated, memory::v1 as Permit, operations::Factory,
++};
++use cdk_rsx::Principal;
++use cdk_rsx_reactor::{self as reactor, Reactor, scheduler::Scheduler};
+ use cdk_rsx_store::{Actor, Error as StoreError, Store};
+ use cdk_rsx_takt::{Result, Runtime, Settings, memory::v1::RuntimeMemory};
+ use memory::current as Mem;
++use std::rc::Rc;
++
++const READER: u32 = 1;
++
++fn identity() -> Principal {
++    #[cfg(target_family = "wasm")]
++    return cdk_rsx::api::canister_self();
++    #[cfg(not(target_family = "wasm"))]
++    Principal::anonymous()
++}
+ 
+ #[cdk_rsx::service(actor = actor, error = cdk_rsx_takt::Error)]
+ pub(crate) struct App {
+     actor: Actor<Mem::Memory>,
+     #[service]
+-    permits: PermitEngine,
++    permits: Rc<PermitEngine>,
++    #[service]
++    reactor: Rc<Reactor>,
+ }
+ 
+ impl App {
+     fn bind(actor: Actor<Mem::Memory>) -> Result<Self> {
+-        let (runtime, permits) = actor.read(|scope, root| {
++        let settings = reactor::Settings::default();
++        let scheduler = Scheduler::new(settings.scheduler)?;
++        let (runtime, permits, reactor) = actor.read(|scope, root| {
+             let children = root.children(scope, &Mem::KEY)?;
++            let transport = children
++                .transport
++                .reference(scope)?
++                .ok_or(StoreError::NotInstalled)?;
++            let endpoint = children
++                .reactor
++                .reference(scope)?
++                .ok_or(StoreError::NotInstalled)?;
++            let reactor =
++                reactor::Runtime::bind(scope, transport, identity(), READER, scheduler.clone())
++                    .and_then(|runtime| Reactor::bind(scope, endpoint, settings, runtime));
+             Ok((
+                 children
+                     .runtime
+@@ -31,9 +59,10 @@ impl App {
+                     .permits
+                     .reference(scope)?
+                     .ok_or(StoreError::NotInstalled)?,
++                reactor,
+             ))
+         })?;
+-        let scheduler = Scheduler::new(Default::default())?;
++        let reactor = reactor?;
+         let runtime = Runtime::bind(runtime, Default::default(), scheduler)?;
+         let permits = PermitEngine::bind(
+             permits,
+@@ -47,7 +76,28 @@ impl App {
+             }),
+             runtime,
+         )?;
+-        Ok(Self::new(actor, permits))
++        let permits = Rc::new(permits);
++        let store = actor.store().clone();
++        cdk_rsx_takt::driver::attach(
++            store.clone(),
++            permits.clone(),
++            Factory,
++            reactor.clone(),
++            |_| Permit::NO_TRANSPORT,
++        )?;
++        let app = Self::new(actor, permits, reactor);
++        app.read(|view| {
++            view.permits()
++                .runtime_handle()
++                .check_local_upgrade(view.access)
++        })?;
++        #[cfg(target_family = "wasm")]
++        reactor::ic::start(
++            store,
++            Rc::new(crate::runtime::LocalHistory),
++            app.reactor.runtime_handle(),
++        );
++        Ok(app)
+     }
+ }
+ 
+@@ -60,6 +110,12 @@ fn install(_: ()) -> Result<()> {
+         let root = scope.create(&Mem::KEY, ())?;
+         {
+             let children = root.reference().children(scope, &Mem::KEY)?;
++            let transport = reactor::memory::new_runtime(scope, identity(), READER)
++                .expect("initialize Reactor runtime");
++            children.transport.attach(scope, transport)?;
++            let reactor =
++                reactor::memory::new(scope, Default::default()).expect("initialize Reactor");
++            children.reactor.attach(scope, reactor)?;
+             children
+                 .runtime
+                 .attach(scope, RuntimeMemory::create(scope)?)?;
+@@ -85,10 +141,21 @@ fn reopen() -> Result<()> {
+     Err(StoreError::NotInstalled.into())
+ }
+ 
++fn check() -> Result<()> {
++    read(|app| {
++        app.reactor().assert_drained()?;
++        app.permits()
++            .runtime_handle()
++            .check_local_upgrade(app.access)
++    });
++    Ok(())
++}
++
+ fn shutdown() -> Result<()> {
++    reactor::ic::shutdown()?;
+     with(|app| {
+-        let runtime = app.service.permits.runtime_handle();
+-        runtime.view(app.access).shutdown()?;
++        let runtime = app.permits().runtime_handle();
++        runtime.suspend_local_work(app.access)?;
+         runtime.scheduler().shutdown()
+     });
+     Ok(())
+diff --git a/src/workflows/permit/memory/v1.rs b/src/workflows/permit/memory/v1.rs
+index e7851ec..9c6f2a6 100644
+--- a/src/workflows/permit/memory/v1.rs
++++ b/src/workflows/permit/memory/v1.rs
+@@ -34,9 +34,22 @@ impl PayloadSize for Progress {
+     }
+ }
+ 
+-// SAFETY: this file owns every retained application payload and its field meaning.
++pub const NO_TRANSPORT: Error = 1;
++pub const SOURCE: [u8; 32] = semantic_source(
++    "venue/permit/v1",
++    &[
++        include_str!("v1.rs"),
++        include_str!("../permit.takt.json"),
++        include_str!("../rules.rs"),
++        include_str!("../operations.rs"),
++        include_str!("../mod.rs"),
++        include_str!("../../../root/mod.rs"), // Namespace, settings and driver configuration.
++    ],
++);
++
++// SAFETY: SOURCE pins the payloads and all rules for resuming a saved permit.
+ unsafe impl PayloadContract for Progress {
+-    const CONTRACT: [u8; 32] = semantic_source("venue/permit/v1", &[include_str!("v1.rs")]);
++    const CONTRACT: [u8; 32] = SOURCE;
+ }
+ 
+ pub type Error = u32;
+diff --git a/src/workflows/permit/mod.rs b/src/workflows/permit/mod.rs
+index 88dea34..860027a 100644
+--- a/src/workflows/permit/mod.rs
++++ b/src/workflows/permit/mod.rs
+@@ -1,5 +1,6 @@
+ pub mod memory;
+ pub mod operations;
++mod rules;
+ 
+ cdk_rsx_takt::workflow!("permit");
+ 
+diff --git a/src/workflows/permit/operations.rs b/src/workflows/permit/operations.rs
+index 6d9c368..e744b18 100644
+--- a/src/workflows/permit/operations.rs
++++ b/src/workflows/permit/operations.rs
+@@ -6,7 +6,24 @@ use cdk_rsx_takt::{Context, Known};
+ 
+ pub struct Operations;
+ 
++pub struct Factory;
++
++impl cdk_rsx_takt::DefinitionFactory for Factory {
++    type Data = super::memory::current::Progress;
++    type Error = Error;
++    type View<'a, 's>
++        = super::generated::Workflow<Operations>
++    where
++        's: 'a;
++
++    fn view<'a, 's>(&'a self, _: &'a cdk_rsx_store::Scope<'s>) -> Self::View<'a, 's> {
++        super::generated::Workflow::new(Operations)
++    }
++}
++
+ impl Bindings for Operations {
++    const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = Some(super::memory::current::SOURCE);
++
+     fn review(&self, _: &Context, input: &Application) -> Known<Decision, Error> {
+         Known::Ok(Decision {
+             requires_staffing: input.expected_guests > 100 || input.hours > 8,
+diff --git a/src/workflows/permit/permit.takt.json b/src/workflows/permit/permit.takt.json
+index 90cda68..9c1683c 100644
+--- a/src/workflows/permit/permit.takt.json
++++ b/src/workflows/permit/permit.takt.json
+@@ -1,11 +1,14 @@
+ {
+   "FormatVersion": 1,
+   "Workflow": {"Id": "venue.permit", "Version": 1},
+-  "Modules": {"M": "./memory/v1", "O": "./Operations"},
++  "Modules": {"M": "./memory/v1", "O": "./Operations", "R": "./Rules"},
+   "Types": {"Memory": "M.Memory", "Data": "M.Progress", "Error": "M.Error", "Operations": "O.Operations"},
+   "Progress": ["Application", "Decision"],
+-  "StartAt": "Review",
++  "StartAt": "Hold",
+   "States": {
++    "Hold": {
++      "Type": "Wait", "Input": "Application", "Delay": "R.window", "Next": "Review"
++    },
+     "Review": {
+       "Type": "Local",
+       "Handler": "ops.review",
+diff --git a/src/workflows/permit/rules.rs b/src/workflows/permit/rules.rs
+new file mode 100644
+index 0000000..17d00b4
+--- /dev/null
++++ b/src/workflows/permit/rules.rs
+@@ -0,0 +1,5 @@
++use super::memory::current::Application;
++
++pub fn window(_: &Application) -> cdk_rsx_takt::Delay {
++    cdk_rsx_takt::Delay::Millis(60_000)
++}
+diff --git a/test/rehearse.mjs b/test/rehearse.mjs
+index e022246..c91810b 100644
+--- a/test/rehearse.mjs
++++ b/test/rehearse.mjs
+@@ -15,37 +15,83 @@ async function submit(call, image, application) {
+   return id;
+ }
+ 
+-async function checkDecision(callAs, image, id, expected) {
+-  const result = await callAs(visitor, image, 'decision', id);
+-  assert.deepEqual({...result?.some}, expected);
++async function poll(pic, read) {
++  for (let i = 0; i < 16; i++) {
++    const value = await read();
++    if (value?.some) return value.some;
++    await pic.tick();
++  }
++  assert.fail('permit did not reach the expected state');
+ }
+ 
+-export async function seed({baseline, call, callAs}) {
++async function pause({call, pic, baseline}) {
++  for (let i = 0; i < 16; i++) {
++    const status = await call(baseline, 'set_dispatch_paused', true);
++    assert.ok(status.paused);
++    if (status.pending_call_callbacks === 0n && status.pending_timer_callbacks === 0) return;
++    await pic.tick();
++  }
++  assert.fail('callbacks still active');
++}
++
++export async function seed(ctx) {
++  const {baseline, call, callAs, pic} = ctx;
+   await assert.rejects(callAs(visitor, baseline, 'submit', cases[0][0]), /controller required/);
+   const refused = await call(baseline, 'submit', {...cases[0][0], hours: 0});
+   assert.equal(refused.err?.tag, 'InvalidApplication');
+   assert.equal(await callAs(visitor, baseline, 'decision', 1_000_000n), null);
+ 
++  await pause(ctx);
+   const retained = new Map();
+-  for (let i = 0; i < 24; i++) {
++  for (let i = 0; i < 8; i++) {
+     const [application, requires_staffing, requires_plan] = cases[i % cases.length];
+     const id = await submit(call, baseline, application);
+     assert.ok(!retained.has(id));
+     const expected = {definition: 1, requires_staffing, requires_plan};
+-    await checkDecision(callAs, baseline, id, expected);
+-    retained.set(id, expected);
++    assert.equal(await call(baseline, 'waiting', id), null); // Queued, no timer yet.
++    retained.set(id, {expected});
++  }
++  assert.equal((await call(baseline, 'submit', cases[3][0])).err.tag, 'Busy');
++  const start = Math.floor(await pic.getTime());
++  assert.equal((await call(baseline, 'set_dispatch_paused', false)).paused, false);
++  for (const [id, entry] of retained) {
++    entry.hold = await poll(pic, () => call(baseline, 'waiting', id));
++    assert.equal(entry.hold.definition, 1);
++    assert.ok(entry.hold.deadline_ns >= BigInt(start + 60_000) * 1_000_000n);
+   }
++  await pic.advanceTime(20_000);
++  await pause(ctx);
+   return retained;
+ }
+ 
+-export async function verify({baseline, current, state, call, callAs}) {
+-  for (const [id, expected] of state) {
+-    await checkDecision(callAs, baseline, id, expected);
+-    await checkDecision(callAs, current, id, expected);
++async function reachDeadline(pic, deadlineNs) {
++  const remaining = Number((deadlineNs + 999_999n) / 1_000_000n) - Math.floor(await pic.getTime());
++  assert.ok(remaining > 0);
++  await pic.advanceTime(remaining);
++  await pic.tick();
++}
++
++export async function verify({baseline, current, state, call, callAs, pic}) {
++  let last = 0n;
++  for (const [id, {hold}] of state) {
++    assert.deepEqual((await call(baseline, 'waiting', id)).some, hold);
++    assert.equal(await call(baseline, 'decision', id), null);
++    if (hold.deadline_ns > last) last = hold.deadline_ns;
++  }
++
++  // KEEP resumes the driver. Only advance the clock and issue queries.
++  await reachDeadline(pic, last);
++  for (const [id, {expected}] of state) {
++    const result = await poll(pic, () => callAs(visitor, baseline, 'decision', id));
++    assert.deepEqual({...result}, expected);
++    assert.equal(await call(current, 'waiting', id), null);
+   }
+   const [application, requires_staffing, requires_plan] = cases[3];
+   const id = await submit(call, current, application);
+   assert.ok(!state.has(id));
+-  await checkDecision(callAs, baseline, id, {definition: 1, requires_staffing, requires_plan});
+-  return `Checked ${state.size} retained permit decisions and a new submission`;
++  const hold = await poll(pic, () => call(current, 'waiting', id));
++  await reachDeadline(pic, hold.deadline_ns);
++  const result = await poll(pic, () => callAs(visitor, baseline, 'decision', id));
++  assert.deepEqual({...result}, {definition: 1, requires_staffing, requires_plan});
++  return `Checked ${state.size} retained waits and a new submission`;
+ }

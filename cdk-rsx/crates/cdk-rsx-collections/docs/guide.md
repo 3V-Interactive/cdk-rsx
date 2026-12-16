@@ -175,7 +175,11 @@ the actor frame. Replacing an owning field still needs retirement or transfer.
 Named `Codec` structs also expose typed `FIELDS` spans for projected access;
 projection retains the enclosing module borrow and does not infer ownership.
 See the [collection source](../src/hylix/mod.rs)
-and [ownership examples](../tests/hylix_ownership.rs).
+and [ownership examples](../tests/hylix_ownership.rs). For a named row with
+owned fields, open `cdk-rsx docs cdk-rsx-collections tests/hylix_named.rs`.
+In the [populated example](../tests/hylix_named.rs), `from_owned_fields`
+bundles the plain count, shared blob and owned blob inside the ownership
+scope. The same scope transfers the assembled row into the map with `insert`.
 
 ### Transfer owners explicitly
 

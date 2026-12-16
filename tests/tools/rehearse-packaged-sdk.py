@@ -872,6 +872,9 @@ def rehearse_cli(output, version, pocket_ic, env):
             if Path(located) != expected.resolve(strict=True):
                 raise ValueError(f"unexpected {example} companion file: {located}")
         if example == "takt":
+            patch = run(executable, "docs", "cdk-rsx-takt", "docs/timed-wait.patch",
+                        cwd=demo, env=app_env, capture=True).strip()
+            run("git", "apply", "--check", "-p1", patch, cwd=demo, env=app_env)
             run(executable, "takt", "check", "src/workflows/permit/permit.takt.json", cwd=demo, env=app_env)
             run(executable, "takt", "check-project", cwd=demo, env=app_env)
         images = [("v1", "mixed"), ("v2", "mixed,v2"), ("v3", "mixed,v3"),

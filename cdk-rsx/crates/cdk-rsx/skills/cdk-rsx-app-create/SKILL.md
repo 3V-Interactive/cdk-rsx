@@ -37,7 +37,9 @@ README shows the first build and local test. In an existing app, use
    generated client and its matching runtime to exercise the flow, the refusal,
    and retained readback. Seed realistic data that exercises the largest legal
    request and reply. Include full pages and populated optional fields when
-   the app exposes them. Record which build and installed checks ran.
+   the app exposes them. When a job needs several log entries to finish,
+   test admission near capacity with other jobs already in progress.
+   Record which build and installed checks ran.
 
 Change prototype contracts in place and reinstall disposable state. Use
 `cdk-rsx-app-evolution` when planning a supported baseline or working with

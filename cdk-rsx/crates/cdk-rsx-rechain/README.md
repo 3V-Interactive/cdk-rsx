@@ -19,7 +19,8 @@ generated readers for the original record bytes.
 A chain declares `Action`, `CONTRACT`, `record` and `read`. The defaults record the
 canonical ICWire action and allow original reads. Custom hooks declare explicit
 schema, record-hook and read-hook identifiers in `RecordContract`. These are
-application-selected semantic identities; they are not automatic source hashes.
+application-selected semantic identities. See [Pin your own record contract](docs/verify-history.md#pin-your-own-record-contract)
+for the identity defaults and a matching test client.
 `ChainConfig::with_domain(source, genesis)` binds a deployment and
 `with_hook_data(bytes)` supplies bounded immutable, nonsecret record configuration.
 Saved configuration is checked when binding. After the first action or key
@@ -101,8 +102,10 @@ and [installed test](../../../tests/canisters/rechain-stable-probe/README.md).
    Format it on install and open it
    after a KEEP upgrade. Share that provider with the actor's other Hylix
    owners. Never format an existing arena during restore.
-2. Declare a child of type `cdk_rsx_rechain::stable::Memory`. Attach the
-   ticket returned by `stable::new(scope, &configs)?` in the install frame.
+2. In the frozen parent, declare the child with its exact version,
+   `cdk_rsx_rechain::stable::memory::v1::Memory`. Active code can use the
+   `stable::Memory` alias. Attach the ticket returned by
+   `stable::new(scope, &configs)?` in the install frame.
    The owner attaches and manages its private Nyxus child.
 3. At startup bind the attached reference with
    `Runtime::bind_stable(access, history, &configs)?` or

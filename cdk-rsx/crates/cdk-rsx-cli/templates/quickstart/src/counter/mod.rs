@@ -1,9 +1,13 @@
 pub mod memory;
-use cdk_rsx_store::{Access, Result, Scope};
+use cdk_rsx_store::{Access, Detached, Result, Scope};
 use memory::current as Mem;
 
 #[cdk_rsx::service(memory = Mem, view = View)]
 pub(crate) struct Counter;
+
+pub(crate) fn create<'s>(scope: &Scope<'s>, count: u32) -> Result<Detached<'s, Mem::Memory>> {
+    scope.create(&Mem::KEY, Mem::Data { count })
+}
 
 impl<A: Access> View<'_, A> {
     pub(crate) fn count(&self) -> Result<u32> {

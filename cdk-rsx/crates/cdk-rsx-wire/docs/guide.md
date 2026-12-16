@@ -294,6 +294,25 @@ the operation by caller and ID and checks the payload. Passing the bytes to
 `with_arg` would encode them again as a new argument. For evolving slots use
 the [evolving peer recipe](evolution.md) to prepare the original bytes.
 
+For requests that survive KEEP, declare the Wire policy on the owner that
+interprets those bytes. For example, an outbox with its DTO and encoding
+helpers in `src/outbox/request.rs` can include them in its existing
+`src/outbox/memory/v1.rs` declaration.
+
+```rust
+#[cdk_rsx_store::memory(
+    owner = crate::outbox,
+    sources = [include_str!("../request.rs")],
+    dependencies = [cdk_rsx::wire::WIRE_POLICY]
+)]
+pub struct Memory;
+```
+
+Keep the peer's argument schema and method meaning pinned too. Include
+other serialization helpers in the owner's source closure if needed.
+Before changing them, rehearse a pending retry under the successor.
+See the [Store upgrade rules](../../cdk-rsx-store/docs/upgrades.md).
+
 In an installed test, compare the saved bytes with the generated method's
 `encodeRequest([id, image])` and check that two deliveries produce one effect.
 See the [two-canister test](../../cdk-rsx/docs/peer-testing.md) for installing both peers.

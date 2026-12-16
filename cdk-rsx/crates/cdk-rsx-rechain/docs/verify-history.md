@@ -86,8 +86,6 @@ Keep the index check.
    the same values. Missing or pruned required leaves fail verification.
 
 This example accepts one nonempty public chain of `Original` records.
-For another such app, pass its pinned identifiers as the fifth argument to
-`verifyHistory` and adapt the descriptor lookup to its page method.
 Empty and unrecorded chains have state bytes `00` and `01` respectively
 and lack both tip leaves.
 
@@ -96,3 +94,36 @@ guarantee that a road actually closed or that a separate `last_notice`
 query is correct. Replay verified records to check a projection. A redacted
 body cannot stand in for the original, even when its header and original
 commitment link to the tip.
+
+## Pin your own record contract
+
+The starter uses a custom record hook with ID `[0x62; 32]`. An app using
+`RecordContract::IDENTITY` gets `schema_id = [1; 32]`, `record_hook_id = [2; 32]`
+and `read_hook_id = [3; 32]`, with public commitments. These are repeated
+bytes. Override only the fields your chain actually changes.
+
+For example, suppose chain zero uses the canister ID as its source,
+`[0x72; 32]` as genesis and this contract in its `Chain` implementation.
+
+```rust
+const CONTRACT: RecordContract = RecordContract {
+    schema_id: [0x73; 32],
+    ..RecordContract::IDENTITY
+};
+```
+
+Pass a fifth argument to **every** verification, including negative tests.
+Pin these values from your trusted app configuration independently of the
+reply. Adjust the helper's `headerCodec` lookup if your page method or
+response layout differs from the starter.
+
+```js
+const expected = {
+  chain: 0,
+  genesis: new Uint8Array(32).fill(0x72),
+  schema_id: new Uint8Array(32).fill(0x73),
+  record_hook_id: new Uint8Array(32).fill(2),
+  read_hook_id: new Uint8Array(32).fill(3),
+};
+await verifyHistory(ctx, image, blocks, proof, expected);
+```

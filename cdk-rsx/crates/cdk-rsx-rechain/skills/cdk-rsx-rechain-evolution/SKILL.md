@@ -11,6 +11,8 @@ road closure register in the guide. For mixed archive history, follow
 the Rechain archive reader fixture linked from the same guide.
 For a complete local certificate, witness and block verification example,
 see `cdk-rsx docs cdk-rsx-rechain docs/verify-history.md`.
+For custom apps, follow **Pin your own record contract** in that guide.
+Check the chain, genesis, schema and hook IDs against the app's configuration.
 Locate its test module with `cdk-rsx docs cdk-rsx-rechain docs/verify-history.mjs`.
 For direct stable recording on a fresh owner, see **Attach the Hylix arena**
 in `cdk-rsx docs cdk-rsx-store docs/authoring.md`. Preserve the existing
