@@ -214,7 +214,9 @@ Open items track SDK implementation proofs and application-specific obligations.
 The [DAO, ledger, DEX and marketplace rehearsals](../../research/verification/experiments/2026-12-16-owner-proofs/README.md)
 showed how an application could pass a decision check while changing state
 on refusal, writing the wrong amount on commit or refunding a paid order
-through a separate endpoint. Use those cases as acceptance checks.
+through a separate endpoint. The [second round](../../research/verification/experiments/2026-12-16-owner-rehearsals/README.md)
+checked these cases on installed apps. It also exposed matching errors in
+the app and its expected patches, which motivated an independent owner law.
 
 - [x] Check [native Rechain ordering and Nyxus point updates](workstreams/sdk-contracts.md)
   in selected SDK scenarios and a separate consumer. Keep the bounded tests
