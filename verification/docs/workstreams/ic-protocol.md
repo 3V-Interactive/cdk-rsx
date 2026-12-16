@@ -45,6 +45,36 @@ for step in case["trace"]:
 PY
 ```
 
+## Add an application property to the cluster
+
+For example, check that a competing request cannot cause any operation's
+business effect to repeat. Put this in `proof/ClusterOrders.tla` in the
+consumer before building. The model supplies the identities, transitions,
+commit boundaries and resource accounting.
+
+```tla
+----------------------- MODULE ClusterOrders -----------------------
+EXTENDS DeliveryCluster
+AtMostOneDelivery == \A i \in Keys : effects[i] <= 1
+====================================================================
+```
+
+Use the shared safety constants in `proof/ClusterOrders.cfg`.
+
+```text
+SPECIFICATION Spec
+CONSTANTS Capacity = 4 Bug = "None"
+INVARIANTS AtMostOneDelivery
+```
+
+Follow the [CLI build and proof instructions](../../../cdk-rsx/crates/cdk-rsx-cli/README.md#check-a-takt-workflow-with-tlc)
+with `--invariants proof/ClusterOrders.tla --witness NeverFullCycle`. The
+witness requires completion after transport regrouping and a populated
+restore. Check the last state in `Coverage.log` and the full safety search
+in `Application.log`. Selecting a workflow also checks the generated retry
+rules independently. Show how the app's keys and peer effects correspond to
+these three modeled operations before applying the cluster result to it.
+
 ## Which rules are checked
 
 The [manifest](../../tools/ic_protocol.toml) pins the raw Markdown SHA-256

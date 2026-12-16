@@ -517,3 +517,16 @@ commands = [
   ["node", "tests/pocketic/lifecycle/timer-recovery.mjs", "{scratch}/artifacts/timer", "{pocketic}", "{run}/timer.json"],
   ["python3", "-B", "verification/tools/delivery_replay.py", "--chat", "{run}/chat-pilot.json", "--callback", "{scratch}/callback/actual-ic.json", "--timer", "{run}/timer.json", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/delivery-replay"]
 ]
+
+[[task]]
+id = "downstream:automatic-retry"
+suite = "downstream"
+owner = "cdk-rsx-takt-generator"
+rust = true
+timeout = 600
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
+inputs = ["verification/tools/automatic_retry.py", "verification/tools/async_delivery.*", "cdk-rsx/crates/cdk-rsx-takt-generator/**"]
+commands = [
+  ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-takt-generator", "--bin", "takt-gen"],
+  ["python3", "-B", "verification/tools/automatic_retry.py", "--generator", "{target}/{host}/debug/takt-gen", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/automatic-retry"]
+]

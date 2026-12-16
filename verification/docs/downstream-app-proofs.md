@@ -23,7 +23,14 @@ reconciliation evidence unresolved. Read the report before relying on a claim.
 
 Use the [test prerequisites](../../docs/testing.md) and [pinned TLC tool](workstreams/async-delivery.md#run-the-checks).
 Run `python3 -B tools/test.py run --suite tla --suite downstream` for the
-models, installed replay and native contracts. Run `--task proof:takt-retry`
+models, installed replay and native contracts. The
+[`downstream:automatic-retry` task](../tools/automatic_retry.py) checks the
+[automatic graph](../../cdk-rsx/crates/cdk-rsx-takt-generator/tests/fixtures/remote.takt.json)
+under a remaining and an exhausted retry budget. It requires an actual
+automatic wake and a counterexample to scheduling at expiry. For a property
+over multiple peers, see the [cluster extension](workstreams/ic-protocol.md#add-an-application-property-to-the-cluster).
+
+Run `--task proof:takt-retry`
 in a clean checkout with the provisioned Kani installation. The
 [packaged rehearsal](../../docs/building.md#qualify-the-packaged-proof-inputs)
 exercises a separate registry consumer. None of these commands publishes a

@@ -32,3 +32,33 @@ See the [checklist and reproduction commands](../../../verification/docs/downstr
 The [inductive result](../../../verification/docs/workstreams/delivery-induction.md)
 concerns the single-operation model. The implementation and installed checks
 retain separate assumptions and bounds.
+
+## Consumer controls
+
+The packaged rehearsal used the code at `2103903fa` with a separate Cargo
+home for the consumer. It rechecked Chat against the new registry packages
+and rejected independent changes to the workflow, lockfile, property, SDK
+code, Rust binding, IC rules and recorded state count. A real Wasm32 build
+also rejected the Wasm64 report. The generated blind-retry trace reached
+the original operation at node 2, `/States/DeliverRemote`, on step four.
+
+In separate checks with the installed command, a false initial invariant
+was refuted. Requiring an automatic retry from Chat produced an unreachable
+witness. A one-second TLC budget expired on the cluster. Both incomplete
+runs failed even in bounded mode. The [cluster extension](../../../verification/docs/workstreams/ic-protocol.md#add-an-application-property-to-the-cluster)
+had a 26-state completion witness and the same 43,931-state graph as the
+underlying model. The packaged Order induction runner passed all 12 cases.
+
+The clean integrated checkout at `497dc86e9` used the same SDK tree. Its
+Kani run passed the five Takt harnesses and observed the two designated
+failures. The bounded source results remain distinct from the installed
+consumer's conditional application report.
+
+For this rehearsal the registry contained 33 SDK archives. The consumer
+lock SHA-256 was `aaf05ebc3c43c081f16279b86e76b807ac1b825a81f62d428d102244fbc4d69b`.
+The SDK scenario source digest was
+`c1ba42ab3d6403b2caeb76e8dacc3057de16f981357600f51eea8bc49185d717`.
+The installed Chat V1 source snapshot SHA-256 was
+`3f72c15acc6e8a78ab46abd581d03432eccc5165de8ddcb3ab43d95dea963f8c`
+in the integrated checkout. That digest includes build-local paths and
+does not identify the packaged app or a future run.
