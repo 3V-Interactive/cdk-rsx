@@ -49,3 +49,21 @@ in path order was
 `52b89317d1f2c26339921670840a29b06625ccf4274c447251e5e79a1c532386`.
 This includes tracked and non-ignored untracked files. No Wasm cost or
 upgrade compatibility claim follows from the native tests.
+
+## Differential checks
+
+The [mutation](../../../../tests/fuzz/src/targets/ashroot_mutations.rs)
+and [relationship](../../../../tests/fuzz/src/targets/ashroot_relations.rs)
+streams now check proposed groups of up to three rows against sequential
+inserts on a disposable model. They audit the original state after both
+acceptance and refusal. Multiple conflicts can surface in a different
+order. In particular, a missing parent can precede a collision between
+two new unique keys, which the batch checks after per-row validation.
+The comparison therefore checks admission and the allowed refusal kinds.
+
+The tests committed in `d8e2f2ac0be91e0b3beca081661cb24d0b52fc81` used
+SDK tree `59ec4809b81fc2e9929eca7eb3e088faf4a261bd`. Both targets
+passed their new seeds and 17,408 generated cases each
+across two fixed seeds in optimized native builds. Migration passed a
+64-case smoke check. These were deterministic runs. No coverage-guided
+or sanitizer campaign was performed.

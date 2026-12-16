@@ -66,11 +66,11 @@ and history advanced to 1. The plan bound the original write correctly.
 An app must preserve routing through dispatch and check the final selector.
 Similarly a read guard over an outer record does not freeze shared cells.
 
-## What comes from the SDK
+## What the projection prototypes established
 
 The [Kani harness](../../../../verification/docs/workstreams/rechain-pure.md)
-stages the SDK adapter and tuple projection from pinned Rust. Two independent
-`RefCell` bindings stand in for Store. The native64 check had 332 successful
+originally staged the SDK adapter and tuple projection from pinned Rust. Two
+independent `RefCell` bindings stood in for Store. The native64 check had 332 successful
 properties, zero failures, one unreachable library check and 11 of 11
 satisfied covers. Changing the write target from the plan's owner to the
 receiving wrapper failed exactly the redirect assertion. Real storage,
@@ -123,6 +123,58 @@ callback and cleanup. A later trap cannot undo an earlier committed turn.
 The local PocketIC 16.1.0 executable used in the installed tests had SHA-256
 `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`.
 The reference source does not identify that binary.
+
+## Which transition we kept
+
+The [owner transition](../../../../cdk-rsx/crates/cdk-rsx-store/src/binding/transition.rs)
+lets the decision borrow the actual private data. The plan carries the
+original binding, read loan, write function and selected change. Local
+updates and recorded actions use the same domain functions. The parent
+can coordinate a tree of services without a public table handle.
+
+The [nested register](../../../../tests/canisters/nested-owner/README.md)
+initially used an Ashroot memory alias. That would have let the parent bind
+the database directly. We put the tables under the directory's own Store
+key. A compile check now requires the parent import to fail specifically
+with `E0603`. The table plan retains the original database and scope.
+The [native comparison](../../../../verification/docs/workstreams/reducer-graph.md#check-nested-private-owners)
+matched all 1,480 edges across 74 states. When the compact display flag
+changed the increment, the very first notice after enabling the flag
+produced a count of two. Replay from the record alone predicts one.
+
+On PocketIC the register replayed nine disclosed actions on a second
+canister and preserved a local setting only on the source across a
+same-image KEEP. A listener trap rolled back both children, serial and
+history. Reaching 64 records refused a further append and still allowed
+the local setting to change. The test decodes payloads with the generated
+publish request shape. The first attempt failed because it guessed a
+generated Wire type name.
+
+On clean commit `10c75bc989792f315faa97195bcc34548ffc42bd`, SDK tree
+`59ec4809b81fc2e9929eca7eb3e088faf4a261bd`, two root harness runs
+qualified 96 and 3 tasks respectively. They included all source audits,
+static checks, the model starter and kit, the reducer graphs, 27 SDK
+scenario checks, the nested installation, collection checks and the
+Rechain Kani pair. The register Wasm had SHA-256
+`de9342602968a8b9d5813bba870b1a30ada967ef66a9e815b961abda4ad4826b`.
+The PocketIC binary was the one identified above.
+
+We also generated the standard road example on the new API and built it
+against the local SDK. Its same-image KEEP retained the nine original
+notices, checked all 64 records through both clients and published the
+final tip. The generated app's 531-entry source-before file had SHA-256
+`1a38ab7d73c02681d68a84cc80af0f53608fd3ccb5a071bba53bde2777c62b62`.
+The installed Wasm had SHA-256
+`59128465efdf92c20c92119c6069146d84b2cf0fdd7c55f7d1c9882b6c348bc0`.
+The earlier tagged upgrade used the historical build described below.
+
+Kani reached all 15 covers for the two [bounded harnesses](../../../../verification/docs/workstreams/rechain-pure.md)
+and rejected redirection at the designated assertion. It used modeled
+loans and did not verify persistent backing or IC rollback. Z3 checked
+19 collection laws, 11 witnesses and 17 counterexamples. Each of Nyxus
+and Hylix matched 55,296 native point cases and 4,608 transfer inputs on
+each route, including 528 successful inverse transfers. These results
+do not establish arbitrary-history correctness or Wasm correspondence.
 
 ## Reproduce the maintained checks
 
