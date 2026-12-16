@@ -42,3 +42,11 @@ method's `encodeRequest(args)`. Retry the same identity and check one effect.
    Use focused native tests for pure logic and host tests for codecs.
    When changing the SDK itself, use the checkout's `docs/testing.md` to
    select affected suites with `python3 tools/test.py`.
+
+For business invariants, see **Check a workflow or installed business rule**
+in `cdk-rsx docs cdk-rsx docs/consumer.md`. Include the property, configuration
+and any installed scenario in the original build. Require a witness for the
+specific route and compiled participant. Use a negative control that changes
+the behavior under test. Report which claim failed, the first divergent
+observation, assumption owners and the limits of the model. A finite check
+cannot certify an arbitrary handler, receipt lifetime or Wasm execution.

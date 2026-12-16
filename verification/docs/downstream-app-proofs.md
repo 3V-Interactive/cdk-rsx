@@ -13,13 +13,25 @@ supply a negated reachability predicate. The SDK owns the transition system.
 A successful bounded run can still leave Rust handlers, peer behavior and
 reconciliation evidence unresolved. Read the report before relying on a claim.
 
-**The CLI currently imports no SDK implementation guarantees.** It checks
-the identity of the build, generates a retry model and runs TLC. The SDK's
-Rust proofs and native scenarios run separately. The [packaged app trials](../../research/verification/experiments/2026-12-16-downstream-apps/README.md)
-found identical model results for builds with different installed behavior.
-In particular, the retry model selects a remote state and a safety mode
-after an unknown outcome. Reaching that model state does not establish that
-the app can take the route or uses the selected mode.
+The [original packaged trials](../../research/verification/experiments/2026-12-16-downstream-apps/README.md)
+showed how two builds could pass the same checks with different installed
+behavior. Use the following scopes to tell what the application can rely on.
+
+* **Generated model.** The CLI binds remote modes to constants in the built
+  Wasm. [WorkflowLifecycle](workstreams/workflow-lifecycle.md) starts at
+  the application's entry point. Generic policy controls and shared IC
+  examples remain separate. Rust branch conditions, payloads and transport
+  choices in prebuilt operations are abstract.
+* **SDK evidence.** With [a matching Takt producer](workstreams/takt-retry.md#import-one-manual-admission-guarantee)
+  the CLI rechecks one bounded native manual admission result against the
+  same finite guard as TLC. The report names every remaining precondition.
+  Source matching alone imports no guarantee. The other contract families
+  still require separate producer and caller proofs.
+* **Execution evidence.** The [installed checks](workstreams/installed-apps.md)
+  compare reducer histories or deadline guards in PocketIC. The
+  [manual retry adapter](workstreams/application-replay.md) exercises the
+  selected counterexample on a fresh pair of canisters. Samples can refute
+  implementation assumptions. Passing samples cannot prove them for all inputs.
 
 | Question | Check | Boundary |
 | --- | --- | --- |
@@ -73,10 +85,8 @@ trigger a second business operation before the first outcome is resolved.
 
 ## Implementation checklist
 
-Checked items apply to the named models and fixtures. Open items identify
-where an app still needs a connection to its own code or evidence. Start
-with the pending timeout and participant mode checks in section 3 before
-using model traces as application witnesses.
+Checked items cover the named workflow subset, evidence domain and fixtures.
+The open item tracks the remaining SDK implementation proofs.
 
 ### 1. Model ICP execution centrally
 
@@ -101,15 +111,17 @@ using model traces as application witnesses.
   with source and tool identities, target, preconditions, guarantees, trusted
   dependencies, bounds and exclusions. Start with the call adapter, Executor,
   Store, Reactor and Takt. Extend to Wire, Rechain and memory engines.
-- [ ] Check the actual implementation against each contract. Revalidate the
-  producer and prove each caller precondition before importing a guarantee.
-  Keep the [experimental contract stubbing path](composition.md) disabled for
-  qualification until its instrumentation and admission gaps are resolved.
-  The [scenario checker](workstreams/sdk-contracts.md) currently matches
-  installed sources. Its example caller covers one paused dispatch case.
-  Start with one Takt retry guarantee, require the matching producer run
-  and show that each concrete transition satisfies the model under the
-  caller's actual policy, target, request and resource bounds.
+- [x] Recheck [one native Takt guarantee](workstreams/takt-retry.md#import-one-manual-admission-guarantee)
+  with the matching Rust sources, compiled participant declarations and
+  caller graph. Require a fresh Kani result, the intended counterexample
+  for a broken guard and 48 distinct guard states per remote. The native
+  theorem stops at admission to the ready queue.
+- [ ] Establish each [SDK contract](workstreams/sdk-contracts.md) on the
+  consumer's target and prove its concrete caller preconditions. For Takt
+  this still includes the runtime identity, actual saved request, resource
+  bounds and Wasm correspondence. Extend beyond the one-task harness before
+  claiming general orchestration correctness. Keep [experimental stubbing](composition.md)
+  outside qualification until the instrumentation and admission gaps close.
 
 ### 3. Generate obligations from Takt
 
@@ -117,20 +129,18 @@ using model traces as application witnesses.
   Rust bindings. Preserve state order, JSON pointers, operation identities,
   retry and deadline policies. Keep app properties in a separate module.
   Test automatic retries on a graph that declares them.
-- [ ] Use the [locked generator and source maps](../../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md)
-  to enumerate remote operations, retry rules, handlers and participant
-  declarations. Flag unsupported Rust paths explicitly. Distinguish the
-  declared operations type from the actual implementation of `Bindings`.
-  Keep generic policy tests separate from witnesses for the installed
-  participant. A Reconcile witness must require a reachable Reconcile task.
-- [ ] Represent a logical timeout with an outstanding Reactor address.
-  Check the ReadOnly case with a remaining budget against the engine.
-  Preserve the blocked request and refuse retry while the address is live.
-- [ ] Require evidence for peer idempotency, including receipt retention
-  across the full retry window. Test immediately before, at and after expiry.
-  Also test capacity eviction before the last retry arrives. The current
-  model assumes duplicate suppression on delivery. Require a producer
-  guarantee or leave every dependent application property conditional.
+- [x] Enumerate handlers, operations, retry rules, declarations and generated
+  lines with the locked generator. Distinguish the declared operations type
+  from unresolved concrete Rust bindings. Require a compiled participant
+  and reachable route for remote witnesses. Report unsupported paths.
+- [x] Model a logical timeout with a live Reactor address. Check the ReadOnly
+  case with retry budget left in TLC, the engine test and the Kani guard.
+  Require the blocked request and address to survive manual refusal.
+- [x] Require receipt retention as a peer obligation of Idempotent operations.
+  For possible deadlines check delivery before, at and after expiry, plus
+  refusal at and after expiry. Exercise real capacity eviction during the
+  [same blocked task](workstreams/application-replay.md). A failed premise
+  prevents dependent claims from passing. General retention remains open.
 
 ### 4. Compose the asynchronous lifecycle
 
@@ -142,11 +152,10 @@ using model traces as application witnesses.
   retry or reconciliation and restore. Check exact saved bytes, ownership,
   scope release before suspension and separate logical and physical counts.
   Derive reachable states beyond the [current KEEP snapshots](workstreams/takt-keep.md).
-- [ ] Connect the generated workflow to the lifecycle model. Start from
-  `StartAt`, follow the actual branches, waits and replies, and expose
-  committed application changes. Check that the selected app's successful
-  and refused outcomes are reachable. The shared protocol examples run
-  independently of the generated retry checks today.
+- [x] Connect the [generated sequential workflow](workstreams/workflow-lifecycle.md)
+  to dispatch, callback, cleanup, timeout, retry and reconciliation. Witness
+  the modeled choices, waits, committed results, success and refusal paths.
+  Parallel joins, unbounded visits and opaque Rust decisions require further work.
 
 ### 5. Expose application invariants and diagnostics
 
@@ -154,25 +163,20 @@ using model traces as application witnesses.
   `--explain`. Bind the invariant and generated obligations to the
   [build receipt](../../cdk-rsx/crates/cdk-rsx-cli/src/build.rs), locked SDK,
   features, compiler, target and Wasm hash.
-- [ ] Report each claim as proved, bounded, conditional, unresolved or
-  refuted. Show each assumption’s owner, justification and dependent claims.
-  Missing evidence, unsupported paths, timeouts and unreachable required
-  cases must prevent an unconditional pass. The current report groups
-  application invariants into one result. Map obligations such as receipt
-  retention to every named invariant that relies on them.
-- [ ] Support local Takt workflows and Rechain applications. Give unsupported
-  selections a structured report even when no remote task exists. Check
-  timer guards against the installed workflow and expose the correspondence
-  between a reducer, recorded events and its retained projection.
+- [x] Report each named invariant independently, including its model
+  result, reachability witness, assumptions, owners and failed premises.
+  Strict mode remains nonzero while implementation obligations are open.
+- [x] Check local Takt workflows and return structured unsupported selections.
+  Check a [two-slot timer and a Rechain issuance ledger](workstreams/installed-apps.md)
+  on the built image. Compare the retained projection with decoded events
+  and a separate reducer decision after each action.
 
 ### 6. Replay counterexamples
 
-- [ ] Map model steps and state changes to canister, workflow, operation key
-  and original JSON location. Reduce failing schedules while preserving the
-  violated property. Check the same observable state after each replay step.
-  The [delivery replay](workstreams/delivery-replay.md) handles authored
-  fixture schedules. Connect a downstream application's own counterexample
-  to its installed clients and expected observations.
+- [x] Map the shortest TLC manual retry counterexample to workflow, source
+  pointer, canister pair, operation key and saved bytes. Compare the durable
+  observations with the [application's own client adapter](workstreams/application-replay.md).
+  Report unmapped schedules and internal steps the host cannot observe.
 - [x] Translate reproducible traces into local PocketIC scenarios. Compare
   committed state, replies and resource counts with the model using the
   [callback](../../tests/pocketic/callback-safety.mjs) and

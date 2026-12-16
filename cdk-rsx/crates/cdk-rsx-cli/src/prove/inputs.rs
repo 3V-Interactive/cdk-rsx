@@ -222,17 +222,22 @@ impl Build {
     /// or another workspace member resolving Takt cannot establish this link.
     pub(super) fn takt_source(&self) -> Result<PathBuf> {
         let build = &self.completed.manifest["canonicalBuild"];
+        let manifest = Path::new(field(build, "manifest_path")?);
+        let features: Vec<String> = serde_json::from_value(build["feature_options"].clone())?;
+        let target_graph =
+            self.compiler
+                .metadata(manifest, &features, Some(field(build, "target")?), true)?;
         let (app, _) = cargo::app_library(
-            &self.metadata,
+            &target_graph,
             Path::new(field(build, "manifest_path")?),
             Some(field(build, "package")?),
         )?;
-        let node = array(&self.metadata["resolve"], "nodes")?
+        let node = array(&target_graph["resolve"], "nodes")?
             .iter()
             .find(|n| n["id"] == app["id"])
             .context("missing canister in dependency graph")?;
         let dependencies = array(node, "deps")?;
-        let mut crates = array(&self.metadata, "packages")?.iter().filter(|p| {
+        let mut crates = array(&target_graph, "packages")?.iter().filter(|p| {
             p["name"] == "cdk-rsx-takt"
                 && dependencies.iter().any(|d| {
                     d["pkg"] == p["id"]

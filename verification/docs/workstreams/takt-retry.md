@@ -116,7 +116,9 @@ after it. Add four for a live Reactor address. ReadOnly accepts 0 through
    bound safety check must also pass.
 3. The runner must freshly verify the Rust harness, produce the designated
    blind-replay counterexample and revalidate both original runs. The report
-   records commit, source hashes, tool identity, target, seals and scope.
+   records commit, source hashes, tool identity, target and scope. The
+   run-specific paths, durations and checkpoint seals are in
+   `producer/runs.json` alongside the repeatable result.
    A missing tool, timeout or mismatched source leaves the import unresolved.
 
 Here `Issued` represents permission to queue manual work. The native claim

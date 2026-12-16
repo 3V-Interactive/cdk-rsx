@@ -61,6 +61,7 @@ generator's percent escapes for special bytes.
 | `safety`, `transport` | Compiled Remote participant mode and selected request transport. Declarative calls fix the transport. An Operation can prepare either transport in Rust. |
 | `Logical`, `physical`, `pending` | Live logical call, native callback slot and outstanding Reactor address. A deadline can end the logical call while the address or slot remains live. |
 | `saved`, `issued`, `visit`, `attempt` | Symbolic saved and dispatched request tokens, graph visit and attempt within that visit. A retry reuses the saved token. |
+| `resolvedThrough` | The highest attempt settled by a resolution in this visit, initially zero. A second result for a settled attempt cannot change the outcome. |
 | `effects`, `TaskEffects` | Possible peer writes across the execution and in the current visit. ReadOnly assumes a peer that makes no writes. Idempotent allows a peer that lost its receipt. |
 
 Each Choice route and Wait has a reachability check. Success and failure
@@ -76,6 +77,28 @@ interleaved update. `LifecycleRepeatN` demonstrates that an Idempotent
 declaration alone allows two effects on the same saved request. For a
 possible Reactor read, `LifecyclePendingN` requires the first timeout to
 block and a manual retry to return Pending with uncertainty clear.
+
+### A rejection after timeout
+
+[Chat's reply mapper](../../../tests/canisters/rrt-chat/src/workflows/send/operations.rs)
+turns a decoded business rejection into `Reply::Resolved(Known::Err(...))`.
+The engine accepts this on the current unsettled attempt even after its
+logical timeout. It clears uncertainty and exposes a typed application error
+to Retry and Catch. An ordinary `Reply::Err` leaves an uncertain in-flight
+retry unresolved. After timeout the engine ignores that ordinary error.
+
+`LifecycleLateRejectN` checks the resolved error path for a mutating Remote.
+The first attempt times out, then the reply retires the address or slot and
+sets `retry = "LateResolvedError"`. If the graph declares Catch, the witness
+must traverse a Catch edge. Otherwise the task must fail. For an opaque
+Operation this witness selects the possible Reactor transport. Declarative
+calls use their specified transport.
+
+In [Chat's graph](../../../tests/canisters/rrt-chat/src/workflows/send/send.takt.json),
+inspect `LifecycleLateReject2.log`. The path runs from `Route` through
+`DeliverRemote` to `Failed`. The destination records `lateCatch = 2` for the
+source node. `Len(StateData)` denotes no such arrival. This path still
+depends on the peer reply, its Rust decoder and the matching Catch predicate.
 
 ## Bounds and exclusions
 

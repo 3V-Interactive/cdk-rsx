@@ -17,10 +17,12 @@ pub(super) fn assumptions(
         json!({"id":"sdk","owner":"SDK","justification":"The compiled caller, storage, scheduler and transport need a refinement argument for this target.",
             "claims":["BoundSafety","Lifecycle","implementation"],"status":"unresolved"}),
     ];
-    if participants.iter().any(|r| r["safety"] == "Reconcile") {
-        rows.push(json!({"id":"resolution","owner":"operator","justification":"Supply truthful reconciliation evidence for the exact key, payload and result.",
-            "claims":["AsyncDelivery","Lifecycle","implementation"],"status":"conditional"}));
+    let mut resolution = vec!["AsyncDelivery", "implementation"];
+    if !participants.is_empty() {
+        resolution.push("Lifecycle");
     }
+    rows.push(json!({"id":"resolution","owner":"operator","justification":"Supply truthful reconciliation evidence for the exact key, payload and result.",
+        "claims":resolution,"status":"conditional"}));
     for obligation in array(workflow, "obligations")? {
         let kind = field(obligation, "kind")?;
         let participant = participants.iter().find(|r| {
@@ -92,6 +94,11 @@ pub(super) fn application(
             .filter(|a| a["claims"].as_array().is_some_and(|c| c.contains(&id)))
             .map(|a| &a["id"])
             .collect();
+        let failed: Vec<_> = assumptions
+            .iter()
+            .filter(|a| a["status"] == "refuted" && dependencies.contains(&&a["id"]))
+            .map(|a| &a["id"])
+            .collect();
         let result = check(&claim["check"]);
         let outcome = result
             .and_then(|c| c["status"].as_str())
@@ -99,12 +106,13 @@ pub(super) fn application(
         let witnessed = coverage.is_some_and(|r| r["status"] == "bounded");
         let status = match outcome {
             "refuted" => "refuted",
+            "bounded" if !failed.is_empty() => "unresolved",
             "bounded" if supported && witnessed && dependencies.is_empty() => "bounded",
             "bounded" if supported && witnessed => "conditional",
             _ => "unresolved",
         };
         rows.push(json!({"id":id,"name":name,"status":status,"modelStatus":outcome,"base":app["base"],
-            "check":claim["check"],"witness":app["witness"],"witnessReached":witnessed,"assumptions":dependencies}));
+            "check":claim["check"],"witness":app["witness"],"witnessReached":witnessed,"assumptions":dependencies,"refutedAssumptions":failed}));
     }
     Ok(rows)
 }
@@ -134,6 +142,13 @@ mod tests {
                     .contains(&json!("receipt"))
             );
         }
+        let mut disproved = open.clone();
+        disproved.iter_mut().find(|r| r["id"] == "receipt").unwrap()["status"] = json!("refuted");
+        let dependent = application(&app, &results, &disproved, true).unwrap();
+        assert_eq!(dependent[0]["status"], "unresolved");
+        assert_eq!(dependent[0]["modelStatus"], "bounded");
+        assert_eq!(dependent[0]["refutedAssumptions"], json!(["receipt"]));
+        assert_eq!(dependent[1]["status"], "refuted");
         results.pop();
         assert_eq!(
             application(&app, &results, &open, true).unwrap()[0]["status"],

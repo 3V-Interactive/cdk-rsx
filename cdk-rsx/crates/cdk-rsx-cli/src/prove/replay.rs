@@ -132,15 +132,29 @@ fn validate(plan: &Value, observed: &Value, workflow: &Value) -> Result<Value> {
     let rows = array(observed, "observations")?;
     let steps = array(plan, "steps")?;
     ensure!(rows.len() == steps.len(), "incomplete replay");
+    ensure!(
+        (3..=4).contains(&rows.len()),
+        "unsupported checkpoint count"
+    );
     let reconcile = participant["safety"] == "Reconcile";
+    let accepted = match field(&rows[2], "reply")? {
+        "Ok" => true,
+        "UnsafeRetry" => false,
+        _ => anyhow::bail!("missing manual retry decision"),
+    };
+    ensure!(
+        accepted || rows.len() == 3,
+        "unexpected delivery after refusal"
+    );
+    let blind = reconcile && accepted;
     let mut comparison = Vec::new();
-    let mut refuted = false;
+    let mut duplicate = false;
     for (i, (row, step)) in rows.iter().zip(steps).enumerate() {
         let complete = i == 3;
-        let issued = i >= 2 && !reconcile;
+        let issued = i >= 2 && accepted;
         let expected = match i {
             0 | 1 => "Blocked(Unknown)",
-            2 if reconcile => "Blocked(Unknown)",
+            2 if !accepted => "Blocked(Unknown)",
             2 => "Calling",
             _ => "Done",
         };
@@ -155,11 +169,7 @@ fn validate(plan: &Value, observed: &Value, workflow: &Value) -> Result<Value> {
                 } else {
                     row["key"] == op["key"] && row["requestHex"] == op["requestHex"]
                 })
-                && (if i == 2 {
-                    row["reply"] == if reconcile { "UnsafeRetry" } else { "Ok" }
-                } else {
-                    row["reply"].is_null()
-                }),
+                && (i == 2 || row["reply"].is_null()),
             "incorrect operation, request, attempt or decision at checkpoint {}",
             i + 1
         );
@@ -167,7 +177,7 @@ fn validate(plan: &Value, observed: &Value, workflow: &Value) -> Result<Value> {
             .as_u64()
             .context("missing observed effect count")?;
         ensure!(
-            effects == 1 || complete && effects == 2 && !reconcile,
+            effects == 1 || complete && effects == 2,
             "unexpected peer effects"
         );
         let matches = match i {
@@ -177,18 +187,44 @@ fn validate(plan: &Value, observed: &Value, workflow: &Value) -> Result<Value> {
         // A denied blind retry or a retained receipt distinguishes the real
         // execution from the faulty model. Reproducing two effects on one key
         // refutes the receipt assumption even when the mutant predicts them.
-        refuted |= effects > 1;
+        duplicate |= effects > 1;
         comparison.push(json!({"modelStep":step["modelStep"],"matchesCounterexample":matches}));
     }
-    ensure!(
-        !reconcile || rows.len() == 3,
-        "unexpected delivery after refusal"
-    );
-    Ok(json!({"status":if refuted{"refuted"}else{"observed"},
-        "reason":if refuted{"Two peer effects for the original operation and saved request"}else if reconcile{"Manual retry refused with the original request retained"}else{"One peer effect in the observed schedule"},
+    let (status, reason, failed) = if blind {
+        (
+            "refuted",
+            "Unresolved Reconcile task admitted a second attempt",
+            Some("NoBlindRetry"),
+        )
+    } else if duplicate {
+        (
+            "refuted",
+            "Two peer effects for the original operation and saved request",
+            Some("SingleEffect"),
+        )
+    } else if !reconcile && !accepted {
+        ("unresolved", "Could not exercise the requested retry", None)
+    } else if !accepted {
+        (
+            "observed",
+            "Manual retry refused with the original request retained",
+            None,
+        )
+    } else if rows.len() == 3 {
+        (
+            "observed",
+            "The original request was admitted for its second attempt",
+            None,
+        )
+    } else {
+        ("observed", "One peer effect in the observed schedule", None)
+    };
+    Ok(
+        json!({"status":status,"reason":reason,"failedProperty":failed,
         "case":plan["case"],"violation":plan["violation"],"operation":op,"source":source,
         "observations":rows,"comparison":comparison,"retention":observed["retention"],
-        "limits":"The application adapter maps Wire observations. No general retention or intra-turn ordering guarantee follows from this sample."}))
+        "limits":"The application adapter maps Wire observations. The selected no-deadline policy is an adapter precondition. Saved policy expiry is not exposed by the snapshot. No general retention or intra-turn ordering guarantee follows from this sample."}),
+    )
 }
 
 pub(super) fn run(
@@ -222,4 +258,76 @@ pub(super) fn run(
         "replay schedule or host changed"
     );
     validate(&plan, &observed, workflow)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn example(mode: &str, accept: bool, duplicate: bool) -> (Value, Value, Value) {
+        let workflow = json!({"workflow":{"version":1}});
+        let key = ["1", "2", "3", "4", "1"];
+        let plan = json!({"case":"BoundBlindRetry","violation":"NoBlindRetry",
+            "source":{"workflow":"send","signature":"abc","pointer":"/States/Send",
+            "participant":{"contractId":"deliver","node":2,"safety":mode}},
+            "steps":[{"modelStep":2,"effects":1},{"modelStep":3,"effects":1},{"modelStep":4,"effects":1,"phase":"Issued"}]});
+        let mut plan = plan;
+        let mut observations = Vec::new();
+        for n in 2..=4 {
+            let issued = n == 4 && accept;
+            observations.push(json!({"execution":"2","modelStep":n,"key":key,"requestHex":"aabb","phase":if issued{"Calling"}else{"Blocked(Unknown)"},
+                "attempt":if issued{2}else{1},"pending":issued,"effects":1,
+                "reply":if n!=4{None}else if issued{Some("Ok")}else{Some("UnsafeRetry")}}));
+        }
+        if duplicate {
+            plan["steps"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"modelStep":5,"effects":2}));
+            observations.push(
+                json!({"modelStep":5,"execution":"2","key":null,"requestHex":null,
+                "phase":"Done","attempt":2,"pending":false,"effects":2,"reply":null}),
+            );
+        }
+        let observed = json!({"operation":{"key":key,"execution":"2","canister":"A","peer":"B",
+            "workflow":"send","signatureHex":"abc","step":2,"pointer":"/States/Send","contract":"deliver","requestHex":"aabb"},
+            "observations":observations});
+        (plan, observed, workflow)
+    }
+
+    #[test]
+    fn replay_distinguishes_refusal_from_a_real_second_attempt() {
+        for (safety, accept, duplicate, outcome, failed) in [
+            ("Reconcile", false, false, "observed", None),
+            ("Reconcile", true, false, "refuted", Some("NoBlindRetry")),
+            ("Idempotent", true, true, "refuted", Some("SingleEffect")),
+            ("Idempotent", true, false, "observed", None),
+            ("Idempotent", false, false, "unresolved", None),
+        ] {
+            let (plan, data, workflow) = example(safety, accept, duplicate);
+            let result = validate(&plan, &data, &workflow).unwrap();
+            assert_eq!(result["status"], outcome);
+            assert_eq!(result["failedProperty"], json!(failed));
+        }
+    }
+
+    #[test]
+    fn replay_needs_each_checkpoint_and_the_original_request() {
+        let (plan, mut data, workflow) = example("Idempotent", true, true);
+        for (field, wrong) in [
+            ("key", json!(["1", "8", "3", "4", "1"])),
+            ("requestHex", json!("cc")),
+            ("pending", json!(false)),
+            ("attempt", json!(1)),
+            ("reply", json!("UnsafeRetry")),
+            ("execution", json!("other")),
+            ("modelStep", json!(3)),
+        ] {
+            let mut changed = data.clone();
+            changed["observations"][2][field] = wrong;
+            assert!(validate(&plan, &changed, &workflow).is_err(), "{field}");
+        }
+        data["observations"].as_array_mut().unwrap().pop();
+        assert!(validate(&plan, &data, &workflow).is_err());
+    }
 }

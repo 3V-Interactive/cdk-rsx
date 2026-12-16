@@ -54,6 +54,12 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
                     "Idempotent" => witnesses.push((format!("LifecycleRepeat{id}"), format!("Repeated({id})"))),
                     _ => {}
                 }
+                if matches!(mode, "Reconcile" | "Idempotent") {
+                    witnesses.push((
+                        format!("LifecycleLateReject{id}"),
+                        format!("LateRejected({id})"),
+                    ));
+                }
             }
             "Choice" => {
                 for (i, _) in array(definition, "Routes")?.iter().enumerate() {
@@ -221,16 +227,12 @@ mod tests {
             let participant = json!({"node":0,"pointer":"/States/First","safety":safety});
             let graph =
                 generate(dir.path(), &workflow, std::slice::from_ref(&participant)).unwrap();
-            assert_eq!(
-                names(&graph),
-                [
-                    "Lifecycle",
-                    "ReachRemote0",
-                    goal,
-                    "LifecycleSuccess",
-                    "LifecycleFailure"
-                ]
-            );
+            let mut expected = vec!["Lifecycle", "ReachRemote0", goal];
+            if safety != "ReadOnly" {
+                expected.push("LifecycleLateReject0");
+            }
+            expected.extend(["LifecycleSuccess", "LifecycleFailure"]);
+            assert_eq!(names(&graph), expected);
             let text = fs::read_to_string(dir.path().join("WorkflowLifecycle.tla")).unwrap();
             assert!(text.contains(&format!("SafetyByNode == <<\"{safety}\">>")));
         }

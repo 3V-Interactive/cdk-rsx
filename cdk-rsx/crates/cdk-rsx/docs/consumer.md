@@ -109,6 +109,89 @@ For a unit constructor, use `constructor.encode([null])`.
 
 For an install or upgrade on ICP, use the [ICP CLI deployment guide](deployment.md).
 
+## Check a workflow or installed business rule
+
+For a registered Takt workflow, write a property and a reachability witness
+before building. This local example uses the state names from the
+[timed wait guide](../../cdk-rsx-takt/docs/timed-wait.md). Save the module
+as `proof/Venue.tla`.
+
+```tla
+--------------------------- MODULE Venue ---------------------------
+EXTENDS WorkflowLifecycle
+ReviewAfterWait == Committed("Review") => Waited("Hold")
+NeverReviewed == ~(phase = "Succeeded" /\ Committed("Review"))
+===================================================================
+```
+
+Save `proof/Venue.cfg` beside it.
+
+```text
+SPECIFICATION Spec
+INVARIANT ReviewAfterWait
+```
+
+Use Java 21 and the [TLA+ tools 1.7.4 JAR](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4).
+Set `jar` to its path. The CLI verifies the pinned SHA-256. Use fresh output
+directories and the same CLI for both commands.
+
+```sh
+run=$(mktemp -d)
+cdk-rsx build --name app --locked --out-dir "$run/image"
+cdk-rsx prove --build-manifest "$run/image/app.manifest.json" \
+  --workflow src/workflows/permit/permit.takt.json --tlc-jar "$jar" \
+  --invariants proof/Venue.tla --witness NeverReviewed \
+  --out-dir "$run/proof" --explain --bounded
+```
+
+TLC must reach a successful review and check the invariant on every
+explored state. `Committed` denotes the workflow accepting success.
+`Waited` denotes crossing the modeled deadline. The search follows
+`StartAt` and the generated edges for at most one graph's worth of visits
+and two attempts per task. Rust selectors and handler effects are abstract.
+Check that the actual deadline and stored rows match the model in PocketIC.
+
+For a remote retry property use `EXTENDS WorkflowData` and add
+`CONSTANT Mode = "Safety"` between `SPECIFICATION` and `INVARIANT`.
+The CLI selects the compiled participant at each remote node. For example,
+use `NoBlindSend == safety = "Reconcile" => issuedAt = 0` with
+`NeverDenied == ~(safety = "Reconcile" /\ ~pending /\ phase = "Denied")`.
+Select the relevant `task.pointer` in both predicates if the workflow has
+several remote tasks. Check the original request bytes, peer effect and
+receipt lifetime independently. A peer can evict a valid receipt before
+a delayed retry arrives.
+
+For a fresh installation without a Takt graph, use `--installed-scenario`.
+This mode requires the local test dependencies and `POCKET_IC_BIN` from
+[the local client guide](#try-the-generated-client-locally). It accepts two
+specific Wire interfaces. Store the JSON next to `test/package-lock.json`
+before building. For a two-slot booking app, the following `test/timer.json`
+maps two updates and three queries.
+
+```json
+{"kind":"deadline","slots":[0,1],"reserve":"reserve","approve":"approve",
+ "ticket":"ticket","occupants":"occupants","timer":"sweep_status"}
+```
+
+The driver checks competing reservations, early approval, refusal after
+the saved deadline while dispatch is paused, and release after resuming.
+The `append-once` profile checks a Rechain issuer with two keys and three
+roles. It compares each decision, recorded event and retained projection
+through issuance, cancellation and repeated attempts. These profiles assume
+the specified protocol. For other interfaces, use an app-specific scenario
+with `cdk-rsx test`.
+
+```sh
+cdk-rsx prove --build-manifest "$run/image/app.manifest.json" \
+  --installed-scenario test/timer.json --bounded --explain --out-dir "$run/local"
+```
+
+Read `report.json` for each claim's scope, witness and open assumptions.
+Strict mode returns nonzero while implementation obligations remain.
+`--bounded` accepts a complete finite check. A failed comparison, missing
+witness, unsupported selection or stale input still fails. Use
+`--check PATH_TO_REPORT` with a fresh `--out-dir` to repeat the run.
+
 ## Build a supported KEEP candidate
 
 Freeze and populate the installed baseline before modifying its supported

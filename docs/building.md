@@ -284,6 +284,22 @@ A passing `result.json` covers the packaged checks and rejection of stale
 inputs. Chat's bounded result in `proof/report.json` remains conditional.
 The `contracts/summary.json` report identifies matching installed SDK sources.
 
+The check builds the same Chat graph under Reconcile and Idempotent.
+It requires the original refusal witness to become unreachable after the
+policy change, then checks the Idempotent receipt assumptions and a separate
+counterexample to single delivery. The rehearsal also checks a second Wasm
+target, stale inputs and the default strict exit status.
+
+To include installed counterexamples, add
+`--proof-pocket-ic "$(command -v pocket-ic)"` to the command. The
+[Chat scenario](../tests/pocketic/verification/replay-chat.mjs)
+installs two local shards, keeps the same task blocked through receipt
+eviction and attempts a manual retry. Expect refusal under Reconcile and
+a second effect under Idempotent. A third check reproduces the application's
+false requirement that a retry must be admitted. Inspect the individual
+reports alongside `result.json`. A passing rehearsal requires the expected
+refutations.
+
 ## Publish the Cargo release
 
 Before tagging or uploading, obtain a passing

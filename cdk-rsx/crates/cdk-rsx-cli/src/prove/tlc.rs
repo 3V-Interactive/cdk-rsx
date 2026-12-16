@@ -93,6 +93,8 @@ fn observe(block: &str, step: &mut Value) {
                     | "physical"
                     | "uncertain"
                     | "late"
+                    | "resolvedThrough"
+                    | "lateCatch"
                     | "expired"
                     | "retry"
                     | "result"

@@ -1,6 +1,6 @@
 //! Specialize the locked generator's transition relation to modes emitted by
 //! the Wasm compiler. Leave the generic model intact for SDK stress tests.
-use super::{Case, field};
+use super::{Case, array, field};
 use anyhow::{Context, Result, ensure};
 use serde_json::Value;
 use std::{fs, path::Path};
@@ -42,7 +42,12 @@ pub(super) fn specialize(source: &str, participants: &[Value]) -> Result<String>
         ))
 }
 
-pub(super) fn generate(model: &Path, participants: &[Value], cases: &mut Vec<Case>) -> Result<()> {
+pub(super) fn generate(
+    model: &Path,
+    workflow: &Value,
+    participants: &[Value],
+    cases: &mut Vec<Case>,
+) -> Result<()> {
     if participants.is_empty() {
         return Ok(());
     }
@@ -73,6 +78,70 @@ pub(super) fn generate(model: &Path, participants: &[Value], cases: &mut Vec<Cas
                 ..Case::safety(&name, "BoundWorkflow")
             });
         }
+    }
+    receipt_windows(model, workflow, participants, cases)
+}
+
+// A timely send can arrive after the saved deadline. Exercise the
+// conditional delivery rule on both sides of that boundary and at equality
+// for each selected participant. Do not infer the result of safe_until().
+fn receipt_windows(
+    model: &Path,
+    workflow: &Value,
+    participants: &[Value],
+    cases: &mut Vec<Case>,
+) -> Result<()> {
+    use std::fmt::Write as _;
+    let states = array(workflow, "states")?;
+    let mut module = String::from("---- MODULE ReceiptWindow ----\nEXTENDS BoundWorkflow\n");
+    let mut required = false;
+    for participant in participants.iter().filter(|r| r["safety"] == "Idempotent") {
+        let id = participant["node"]
+            .as_u64()
+            .context("missing remote node")?;
+        let state = states.get(id as usize).context("invalid remote index")?;
+        if !state["policy"]["safeUntil"].is_string() {
+            continue;
+        }
+        required = true;
+        for (case, condition) in [
+            (
+                "DeliveryBefore",
+                r#"phase = "Delivered" /\ issuedAt = Before /\ now = Before"#,
+            ),
+            (
+                "DeliveryAt",
+                r#"phase = "Delivered" /\ issuedAt = Before /\ now = At"#,
+            ),
+            (
+                "DeliveryAfter",
+                r#"phase = "Delivered" /\ issuedAt = Before /\ now = After"#,
+            ),
+            ("RefuseAt", r#"phase = "Denied" /\ now = At"#),
+            ("RefuseAfter", r#"phase = "Denied" /\ now = After"#),
+        ] {
+            let name = format!("{case}{id}");
+            let violation = format!("Never{name}");
+            writeln!(
+                module,
+                r#"{violation} == ~(node = {id} /\ Timed /\ effects = 1 /\ {condition})"#
+            )?;
+            fs::write(
+                model.join(format!("{name}.cfg")),
+                format!(
+                    "SPECIFICATION Spec\nCONSTANT Mode = \"Safety\"\nINVARIANTS TypeOK SingleEffect NoExpiredReplay {violation}\n"
+                ),
+            )?;
+            cases.push(Case {
+                kind: "witness".into(),
+                expected_violation: Some(violation),
+                ..Case::safety(&name, "ReceiptWindow")
+            });
+        }
+    }
+    if required {
+        module.push_str("====\n");
+        fs::write(model.join("ReceiptWindow.tla"), module)?;
     }
     Ok(())
 }

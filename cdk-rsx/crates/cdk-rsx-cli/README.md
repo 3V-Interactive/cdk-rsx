@@ -91,14 +91,25 @@ For an independent protocol with new actions, start from the exported
 
 | Extension | Safety configuration after `SPECIFICATION Spec` | Scope |
 | --- | --- | --- |
-| `EXTENDS WorkflowData` | `CONSTANT Mode = "Safety"` | One unknown outcome at any selected remote state |
+| `EXTENDS WorkflowData` or `EXTENDS BoundWorkflow` | `CONSTANT Mode = "Safety"` | Unknown outcome or outstanding address at a remote task with the compiled safety mode |
+| `EXTENDS WorkflowLifecycle` | No constants | One execution from StartAt through choices, waits, tasks, callbacks and recovery |
 | `EXTENDS CallTurns` | `CONSTANT Bug = "None"` | IC commit, trap, cleanup, timer and upgrade turns |
 | `EXTENDS AsyncDelivery` | `CONSTANTS Bug = "None" CleanupCanTrap = TRUE` | One frame and business operation |
 | `EXTENDS DeliveryCluster` | `CONSTANTS Capacity = 4 Bug = "None"` | Three operations across three canisters |
 
-Only the first model is generated from the workflow. The others let apps
-state properties over shared protocol models. They do not infer a mapping
-from an arbitrary Rust handler to an IC action.
+The first two rows use the selected workflow. The other models check shared
+protocols independently. The [consumer guide](../cdk-rsx/docs/consumer.md#check-a-workflow-or-installed-business-rule)
+shows a local workflow and a fresh-install check. The lifecycle follows at most
+N visits for N states and two attempts per task. Rust predicates and request
+transport chosen in an operation can admit more paths than the application
+takes. `Committed("State")` marks acceptance of a successful workflow result. Use installed observations for the business effect.
+
+The generic policy controls vary modes. The CLI substitutes the constants
+emitted by rustc for application checks and witnesses. Review `inputs.participants`
+for node, safety, evidence and contract identity. A declaration gives no
+guarantee about the peer. Where a deadline is possible, inspect the delivery
+and refusal witnesses on either side of expiry and at equality. The value
+returned by Rust for a particular request remains an application obligation.
 
 ### Read the result
 
@@ -119,3 +130,45 @@ counterexamples, missing cases, unsupported models and stale inputs.
 and dependent claims. `model/workflow.json` maps JSON pointers to Rust bindings.
 `verification/contracts/sdk.json` names the producer and caller checks and their
 bounds. A source match alone imports no native guarantee into the application.
+
+Each named invariant has its own TLC run, status and assumption IDs in
+`claims`. `modelStatus` records what TLC established. A counterexample to a
+required premise leaves a previously bounded claim unresolved and names
+the premise in `refutedAssumptions`. A counterexample to the property itself
+refutes the claim. The combined command fails in both cases.
+
+### Link the manual retry check to Takt
+
+For the optional `--takt-producer /path/to/checkout` check, use a matching,
+clean repository with the pinned Kani installation. The CLI reruns the
+source harness and the broken-guard control. It matches the caller's Takt
+dependency for the built target and checks the same manual admission table
+in TLC for every compiled participant. The bounded native result is under
+`sdkContracts`. The unique verifier paths and seals are in
+`producer/runs.json`. Check the recorded limits on the key, request,
+attempt, deadlines and available slots. `appliedToImplementation` remains
+false because the Wasm and actual caller state require separate refinement.
+
+### Compare an installed execution
+
+Use `--installed-scenario test/timer.json` or an append-once ledger mapping
+in place of `--workflow` and `--tlc-jar` to run a fixed local PocketIC check.
+These finite samples use the prepared image, generated clients and a fresh
+installation on every run. See the [consumer guide](../cdk-rsx/docs/consumer.md#check-a-workflow-or-installed-business-rule).
+
+For a manual retry counterexample, keep the workflow options and add
+`--replay-scenario test/replay.mjs`. Select a supported refuted application
+check with `--replay-case Application` or `--replay-case Application2`. With
+one eligible compiled mutant, omitting the selector runs that control.
+The scenario is executable application code. Review it and include it,
+its package lock and the workflow properties before building. Run
+`npm ci --ignore-scripts --prefix test` and set `POCKET_IC_BIN` first.
+
+The adapter receives the normal fresh-test context. Read `schedule.json`
+beside `process.env.CDK_RSX_OBSERVATIONS` and write the observed operation
+and ordered checkpoints to that environment path. The current projection
+covers a mutating, blocked manual decision, with no pending address or
+policy deadline, and an optional second delivery. `observed` records the
+actual decision, including refusal of a modeled faulty retry. Inspect
+`comparison` for correspondence with the counterexample. A blind retry
+or second peer effect fails the run. Unmapped traces remain unresolved.

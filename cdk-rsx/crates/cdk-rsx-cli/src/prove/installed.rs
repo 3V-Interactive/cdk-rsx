@@ -490,7 +490,7 @@ pub(super) fn run(
         {"id":"coverage","owner":"application","claims":["implementation"],"status":"unresolved",
          "justification":"Other inputs, histories, deployments and schedules are outside this finite installation."}
     ]);
-    let report = json!({"schema":"cdk-rsx-app-proof-v1","scope":"installed","inputs":inputs,"claims":claims,
+    let report = json!({"schema":"cdk-rsx-app-proof-v2","scope":"installed","inputs":inputs,"claims":claims,
         "observations":observations,"assumptions":assumptions,"unsupported":unsupported,
         "status":status,"implementation":"unresolved","unconditional":false});
     let path = out.join("report.json");

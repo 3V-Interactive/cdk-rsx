@@ -267,6 +267,11 @@ pub(super) fn check(
         let fields = run.as_object_mut().context("invalid producer run")?;
         fields.remove("output");
         fields.remove("sealSha256");
+        fields
+            .get_mut("summary")
+            .and_then(Value::as_object_mut)
+            .context("missing verifier summary")?
+            .remove("duration_ms");
     }
     Ok(json!({
         "name":"TaktManualNoBlindRetry", "status":"bounded", "version":1,

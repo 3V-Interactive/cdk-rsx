@@ -939,6 +939,16 @@ def rehearse_proofs(output, version, jar, cargo, env, pocket_ic=None):
     """Run the public commands from new registry-only applications."""
     app, variant = output / "consumer", output / "idempotent"
     stage_retry_variant(app, variant)
+    if pocket_ic:
+        # A false application policy, independent of the two SDK mutants.
+        (app / "proof/AlwaysRetry.tla").write_text(r"""---- MODULE AlwaysRetry ----
+EXTENDS WorkflowData
+RequireRetry == ~(phase = "Denied" /\ ~pending /\ ~hasExpiry)
+NeverRefused == ~(phase = "Denied" /\ ~pending)
+====
+""")
+        (app / "proof/AlwaysRetry.cfg").write_text(
+            'SPECIFICATION Spec\nCONSTANT Mode = "Safety"\nINVARIANT RequireRetry\n')
     install = output / "installed"
     run(cargo, "install", "--locked", "--offline", "--root", install,
         "--version", f"={version}", "cdk-rsx-cli", cwd=output,
@@ -1045,6 +1055,15 @@ def rehearse_proofs(output, version, jar, cargo, env, pocket_ic=None):
     retried = prove(second, "ReceiptDelivery", "NeverRetried")
     policy = check(variant, retried, "idempotent-proof", "conditional", 0)
     check_chat_proof(policy, "Idempotent", "NeverRetried", ["ReceiptPolicy", "OneEffect"])
+    windows = {r["name"]: r for r in policy["checks"]}
+    ident = policy["inputs"]["participants"][0]["node"]
+    for case, phase, now in (("DeliveryBefore", "Delivered", 1), ("DeliveryAt", "Delivered", 2),
+                             ("DeliveryAfter", "Delivered", 3), ("RefuseAt", "Denied", 2), ("RefuseAfter", "Denied", 3)):
+        window = windows[f"{case}{ident}"]
+        last = window["trace"][-1]["state"]
+        if (window["scope"] != "compiled-policy" or not last["hasExpiry"] or last["now"] != now
+                or last["node"] != ident or last["phase"] != phase or last["effects"] != 1):
+            raise ValueError(f"{case}: missing compiled receipt boundary")
     if (policy["workflow"] != result["workflow"]
             or policy["inputs"]["build"]["wasmSha256"] == result["inputs"]["build"]["wasmSha256"]):
         raise ValueError("the variant must exercise the same workflow under a different Wasm policy")
@@ -1067,14 +1086,26 @@ def rehearse_proofs(output, version, jar, cargo, env, pocket_ic=None):
         for label, consumer, args, status, code, outcome, effects in (
                 ("reconcile", app, command, "conditional", 0, "observed", 1),
                 ("idempotent", variant, retried, "refuted", 1, "refuted", 2)):
-            replay = check(consumer, [*args, "--replay-scenario", "test/replay-chat.mjs"],
-                           f"replay-{label}", status, code)["replay"]
+            replay_report = check(consumer, [*args, "--replay-scenario", "test/replay-chat.mjs"],
+                                  f"replay-{label}", status, code)
+            replay = replay_report["replay"]
+            if effects == 2 and (replay["failedProperty"] != "SingleEffect" or
+                    any(c["status"] != "unresolved" or not c["refutedAssumptions"]
+                        for c in replay_report["claims"])):
+                raise ValueError("the refuted receipt guarantee still supports a claim")
             if (replay["status"] != outcome or len(replay["operation"]["key"]) != 5
                     or replay["observations"][-1]["effects"] != effects
                     or replay["retention"][-2:] != [{"messages": 300, "receipt": "1"}, {"messages": 301, "receipt": None}]):
                 raise ValueError(f"{label}: wrong installed replay result")
             replays[label] = {"status": outcome, "effects": effects,
                               "report": digest(output / f"replay-{label}/report.json")}
+        own = check(app, [*prove(manifest, "AlwaysRetry", "NeverRefused"), "--replay-scenario",
+                          "test/replay-chat.mjs", "--replay-case", "Application"], "replay-property", "refuted", 1)
+        if (own["claims"][0]["status"] != "refuted" or own["replay"]["status"] != "observed"
+                or own["replay"]["violation"] != "RequireRetry"
+                or not all(row["matchesCounterexample"] for row in own["replay"]["comparison"])):
+            raise ValueError("failed to reproduce the app's refusal counterexample")
+        controls.append("application-replay")
     write_json(output / "result.json", {"status": "PASS", "scope": "packaged downstream rehearsal",
                "manifest": digest(manifest), "report": digest(report),
                "idempotent": {"manifest": digest(second), "report": digest(output / "idempotent-proof/report.json")},

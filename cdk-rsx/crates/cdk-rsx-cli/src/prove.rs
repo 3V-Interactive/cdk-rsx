@@ -389,7 +389,8 @@ fn run_cases(
         );
         let generic = case.module == "WorkflowData";
         let property = case.name.starts_with("Application") || case.name == "Coverage";
-        let retry = case.module == "BoundWorkflow" || (property && app["base"] == "BoundSafety");
+        let retry = matches!(case.module.as_str(), "BoundWorkflow" | "ReceiptWindow")
+            || (property && app["base"] == "BoundSafety");
         let lifecycle =
             case.module == "WorkflowLifecycle" || (property && app["base"] == "Lifecycle");
         let scope = if generic {
@@ -456,6 +457,17 @@ fn qualify(
     };
     ensure!(
         supported
+            && results
+                .iter()
+                .filter(|r| matches!(
+                    r["scope"].as_str(),
+                    Some("workflow" | "compiled-policy" | "generic-policy")
+                ))
+                .filter(|r| r["name"] != "Coverage"
+                    && !r["name"]
+                        .as_str()
+                        .is_some_and(|s| s.starts_with("Application")))
+                .all(|r| r["status"] == "bounded")
             && !participants.is_empty()
             && passed("BoundSafety").is_some()
             && passed("Lifecycle").is_some()
@@ -537,7 +549,7 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     if has_remote && participants.is_empty() {
         unsupported.push(limitation("no compiled participant for remote operations"));
     }
-    bound::generate(&model, &participants, &mut cases)?;
+    bound::generate(&model, &workflow, &participants, &mut cases)?;
     inputs::shared_models(&sdk, &model, &mut cases)?;
     let graph = lifecycle::generate(&model, &workflow, &participants)?;
     unsupported.extend(array(&graph, "unsupported")?.iter().cloned());
@@ -641,9 +653,15 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     let mut open = claims::assumptions(&workflow, &participants, &app)?;
     if observed["status"] == "refuted" {
         for row in &mut open {
-            if row["obligation"]["kind"] == "receipt-retention"
-                && row["participant"] == observed["source"]["participant"]
-            {
+            let failed = match observed["failedProperty"].as_str() {
+                Some("SingleEffect") => {
+                    row["obligation"]["kind"] == "receipt-retention"
+                        && row["participant"] == observed["source"]["participant"]
+                }
+                Some("NoBlindRetry") => row["id"] == "sdk",
+                _ => false,
+            };
+            if failed {
                 row["status"] = json!("refuted");
                 row["counterexample"] = json!("replay");
             }
@@ -681,7 +699,8 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
         "justification":"Native scenario evidence requires fresh producer and caller checks and cannot establish a Wasm guarantee."})).collect();
     if let Some(proof) = &native {
         sdk_requirements.push(json!({"family":"takt-manual-admission","version":1,"target":"bounded native projection",
-            "status":proof["status"],"imported":proof["status"]=="bounded","claims":["TaktManualNoBlindRetry"],
+            "status":proof["status"],"imported":proof["status"]=="bounded","appliedToImplementation":false,
+            "scope":"native-manual-guard","claims":["TaktManualNoBlindRetry"],
             "owner":"Takt producer and compiled participant","evidence":proof}));
     }
     let report = json!({"schema":"cdk-rsx-app-proof-v2","sdkContracts":sdk_requirements,"inputs":inputs,"workflow":workflow["workflow"],
