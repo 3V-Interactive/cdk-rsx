@@ -37,3 +37,28 @@ twelve more observations, including a two-subnet deadline. The pinned
 PocketIC executable has its own identity. The review did not compile the
 local replica, prove implementation correspondence or establish unbounded
 application safety.
+
+## Packaged rehearsal
+
+The test run used commit `07c6cd7359e9d38aaa33cc5962e50c686bc7c498`
+and SDK tree `9881a0c4751c6f30309c671e620188b1f267d971`. All 184 selected
+tasks passed with the source unchanged. These included the static,
+verification and TLA+ suites, five proof audits, native CLI and release
+documentation tests, and the downstream payment, service and cycle probes.
+The verification suite ran 1,601 tests.
+
+The [packaging tools](../../../../tests/tools/rehearse-packaged-sdk.py)
+staged 67 crates with `cargo package --locked --offline --no-verify`.
+Outside the checkout, a fresh Cargo home installed the host CLI from the
+local vendor directory with `cargo install --locked --offline --debug`.
+The installed CLI exported the kit and checked safety and one witness
+for each of the five service examples and `CycleCall`. The exported
+runner repeated all 80 service searches with all 56 reference files
+checked. This exercise covered the host CLI. It did not qualify an SDK
+release or publish any packages.
+
+| Input | SHA-256 |
+| --- | --- |
+| SDK source manifest, 2,153 files | `9e5e23c60f618f0aced956dbbf306716e24aa83696f488c54c4a4af5a8f65f3d` |
+| SDK tools archive 0.1.5 | `203d7001530cede91bfbf8747c7590d642334e8f09a59c0e3e16dc851e18d842` |
+| CLI crate 0.1.5 | `b0aeb628a5df6f5f18963f41b328f7315cb6e1606e644f581b71432406451e6a` |
