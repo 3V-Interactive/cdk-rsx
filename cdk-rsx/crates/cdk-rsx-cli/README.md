@@ -43,6 +43,12 @@ add `--module providers/Tickets.tla` for each application module outside
 the design directory. Import it with `INSTANCE` or `EXTENDS`. Inspect
 `loadedModules` in the summary and exercise the peer with a witness.
 
+For [token models](../cdk-rsx/docs/consumer.md#choose-a-token-standard),
+pass `--standard icrc` to `model check` or `model compare`. To inspect
+the modules and editable examples, run `cdk-rsx model export kit --standard icrc`
+and open `kit/verification/standards/icrc/`. The family covers ICRC-1
+and ICRC-2 ledger operations and ICRC-3 history.
+
 Use the [application kit](../../../verification/docs/workstreams/app-kit.md)
 to compose your own protocol. The shared modules are available on the
 checker's library path. For a different configuration, proof strategy, or

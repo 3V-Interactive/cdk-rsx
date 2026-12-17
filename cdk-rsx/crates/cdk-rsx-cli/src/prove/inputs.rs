@@ -10,6 +10,45 @@ use std::{
 
 include!(concat!(env!("OUT_DIR"), "/proof-inputs.rs"));
 
+pub(super) fn standard_names() -> clap::builder::PossibleValuesParser {
+    clap::builder::PossibleValuesParser::new(STANDARDS.iter().copied())
+}
+
+pub(super) fn validate_standards(standards: &[String]) -> Result<()> {
+    for (i, id) in standards.iter().enumerate() {
+        ensure!(
+            STANDARDS.contains(&id.as_str()) && !standards[..i].contains(id),
+            "unknown or repeated model standard {id}"
+        );
+    }
+    Ok(())
+}
+
+pub(super) fn export_models(out: &Path, standards: &[String]) -> Result<()> {
+    export(out)?;
+    for &(id, relative, bytes) in STANDARD_INPUTS {
+        if standards.iter().any(|name| name == id) {
+            let path = out.join("verification").join(relative);
+            fs::create_dir_all(path.parent().unwrap())?;
+            fs::write(path, bytes)?;
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn verify_models(out: &Path, standards: &[String]) -> Result<()> {
+    verify_export(out)?;
+    for &(id, relative, bytes) in STANDARD_INPUTS {
+        if standards.iter().any(|name| name == id) {
+            ensure!(
+                fs::read(out.join("verification").join(relative))? == bytes,
+                "stale {id} model input {relative}"
+            );
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn asset(name: &str) -> Result<&'static [u8]> {
     PROOF_INPUTS
         .iter()

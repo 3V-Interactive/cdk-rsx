@@ -20,6 +20,14 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   For attached cycles use `ICCycles`. Distinguish same-message rollback,
   acceptance before suspension, fees and unconfirmed refunds after
   `SYS_UNKNOWN`. Compare those predictions with installed observations.
+- **Choose a token standard** shows how to opt into ICRC-1 and ICRC-2
+  transfers and allowances, and ICRC-3 history.
+  Run `cdk-rsx model export kit --standard icrc`. Choose an example
+  under `kit/verification/standards/icrc/examples/`. Pass the same
+  `--standard icrc` to `model check` or `model compare`. Check the
+  provider's exact fees, caller identity, expiry and deduplication.
+  Exercise retries after lost replies. Declare the trust boundary
+  for certification. Keep custom standards in the app via `--module`.
 - **Compare the reducer with the model** runs the Rechain starter's
   native comparison through the root's recorded dispatch. Compare the
   returned index and history length as well as business state. Read back

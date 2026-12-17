@@ -94,6 +94,51 @@ class AppKit(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(kit.cases(cfg, names, False))
 
+    def test_standard_selection_keeps_app_modules_independent(self):
+        helpers = {'ICRCLedger.tla', 'ICRCHistory.tla'}
+        self.assertTrue(helpers.isdisjoint(kit.design(self.model, None)[0]))
+        for names in (['unknown'], ['../icrc'], ['icrc', 'icrc']):
+            with self.subTest(names=names), self.assertRaises(ValueError):
+                kit.design(self.model, None, standards=names)
+        with self.assertRaisesRegex(ValueError, 'needs --model'):
+            kit.design(None, None, standards=['icrc'])
+        desk = kit.PROOFS.parent / 'icrc-ledger/LedgerDesk.tla'
+        modules, *_ = kit.design(desk, None, standards=['icrc'])
+        self.assertTrue(helpers <= modules.keys())
+        self.assertNotIn('HistoryReader.tla', modules)
+        own = self.path / 'ICRCLedger.tla'
+        own.write_text('---- MODULE ICRCLedger ----\nPolicy == 1\n====\n')
+        self.assertEqual(kit.design(self.model, None)[0][own.name], own.read_bytes())
+        with self.assertRaisesRegex(ValueError, 'shadows'):
+            kit.design(self.model, None, standards=['icrc'])
+        own.write_bytes(modules[own.name])
+        kit.design(self.model, None, standards=['icrc'])
+        with self.assertRaisesRegex(ValueError, 'shadows'):
+            kit.design(self.model, None, [own], ['icrc'])
+
+    def test_exported_standard_inventory_is_exact_and_composable(self):
+        for family, name in [('first', 'Alpha'), ('second', 'Beta')]:
+            folder = self.path / 'standards' / family
+            folder.mkdir(parents=True)
+            source = folder / (name + '.tla')
+            source.write_text(f'---- MODULE {name} ----\n====\n')
+            (folder / 'modules.toml').write_text(f'"{source.name}" = "{kit.digest(source.read_bytes())}"')
+        with patch.object(kit, 'TOOLS', self.path / 'tools'):
+            selected = ['first', 'second']
+            self.assertEqual([p.stem for p in kit.standard_paths(selected)], ['Alpha', 'Beta'])
+            other = folder / 'Extra.tla'
+            other.write_text('---- MODULE Extra ----\n====\n')
+            with self.assertRaisesRegex(ValueError, 'extra'):
+                kit.standard_paths(selected)
+            other.unlink()
+            source.write_text('changed')
+            with self.assertRaisesRegex(ValueError, 'changed'):
+                kit.standard_paths(selected)
+            source.unlink()
+            with self.assertRaisesRegex(ValueError, 'No library'):
+                kit.standard_paths(selected)
+            self.assertEqual(len(kit.standard_paths(['first'])), 1)
+
     def test_design_must_survive_execution_unchanged(self):
         jar = self.path / 'stub.jar'
         jar.write_bytes(b'fake verifier')

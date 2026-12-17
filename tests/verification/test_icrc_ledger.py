@@ -57,6 +57,19 @@ class Ledger(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Unreviewed'):
                     ledger.audit_source()
 
+    def test_missing_account_requires_the_specific_domain_assertion(self):
+        self.assertEqual(set(ledger.MISSING_ACCOUNTS), {'MissingPayee', 'MissingSpender', 'MissingPullPayee'})
+        for name in ledger.MISSING_ACCOUNTS:
+            log = (f'Error: Evaluating assumption line 4, col 8 to line 4, col 106 of module {name} failed.\n'
+                   'The first argument of Assert evaluated to FALSE; the second argument was:\n'
+                   '"ICRCLedger requires every account in the initial balances"\nFinished in 00s\n')
+            ledger.check_domain_error(name, 10, log)
+            for code, text in [(0, SUCCESS), (0, log), (10, log.replace(name, 'AnotherCase')),
+                               (10, log.replace('ICRCLedger', 'Other')), (10, log + 'Error: broken\n'),
+                               (10, log + 'Computing initial states...')]:
+                with self.subTest(case=name, code=code, log=text), self.assertRaises(ValueError):
+                    ledger.check_domain_error(name, code, text)
+
     def test_rejects_different_state_space_or_incomplete_search(self):
         self.assertEqual(ledger.check('Safety', None, 0, 0, SUCCESS)['outcome'], 'bounded')
         for original, change in [('255', '254'), ('467', '466'), ('0 states', '1 states'),

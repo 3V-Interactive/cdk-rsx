@@ -20,11 +20,13 @@ Start with these guides:
 | Checking ordered Map and Set operations | [Ranges, first keys and price priority](docs/workstreams/owner-collections.md#choose-the-best-crossing-order) |
 | Checking multi-canister protocols | [Delivery and callbacks](docs/workstreams/async-delivery.md) and [recovery after a lost reply](docs/workstreams/peer-recovery.md) |
 | Checking cycle transfers across traps | [Attached cycles and installed comparison](docs/workstreams/ic-cycles.md) |
-| Modeling an external protocol in the app | [Payment retries](docs/workstreams/peer-payment.md), [allowances](docs/workstreams/icrc-ledger.md) and [archived history](docs/workstreams/icrc-history.md) |
+| Using optional token standards | [Payment retries](docs/workstreams/peer-payment.md), [ICRC-1/2](docs/workstreams/icrc-ledger.md) and [ICRC-3](docs/workstreams/icrc-history.md) |
 | Confirmed implementation fixes | [Runtime-fix ledger](docs/runtime-fixes.md) |
 
 Run `cdk-rsx model export kit` in a fresh directory to get the packaged
 models, examples and runners under `kit/verification/`.
+Add [`--standard icrc`](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-token-standard)
+to include the ICRC models under `kit/verification/standards/icrc/`.
 A passing result applies to its declared source, target, assumptions and bounds.
 Native tests, installed IC tests and formal proofs retain distinct scopes.
 Verification-tool test counts are not application correctness percentages.
@@ -82,6 +84,8 @@ Select one pair of positive and negative checks with `--task` and its name.
 | `tla:nested-owner` | [Native Store and Ashroot transitions over the finite graph](docs/workstreams/reducer-graph.md#check-nested-private-owners) |
 | `downstream:nested-owner` | [One installed graph path](docs/workstreams/reducer-graph.md#compare-an-installed-path), plus separate replay and populated KEEP checks |
 | `downstream:dex-bids` | [Check bid backing across private owners and symbolic price-time priority](docs/workstreams/dex-bids.md) |
+| `downstream:peer-payment` | [Default and optional kit exports, external modules and payment retry controls](docs/workstreams/peer-payment.md) |
+| `tla:icrc-ledger`, `tla:icrc-history` | [Transfers and approvals](docs/workstreams/icrc-ledger.md) and [archive verification](docs/workstreams/icrc-history.md) |
 | `downstream:owner-collections` | [Symbolic collection laws and finite Nyxus and Hylix comparisons](docs/workstreams/owner-collections.md) |
 | `tla:recovery` | [Two competing orders, lost replies and final peer decisions](docs/workstreams/peer-recovery.md) |
 | `proof:takt-retry` | [Takt attempt admission, deadline, binding, saved bytes and reconciliation](docs/workstreams/takt-retry.md) |

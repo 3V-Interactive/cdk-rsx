@@ -4,28 +4,31 @@ A desk owes a payee three units. It starts with nine, enough to pay
 twice including fees. A timeout leaves the desk uncertain about the first
 transfer. What evidence would allow it to pay, retry or release the hold?
 
-## Run an application-owned specification
+## Run the optional payment example
 
 Start with the [small ticket example](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#model-a-peer-you-depend-on)
 for the syntax. This larger example uses a sibling configuration and a
-separate provider module. From this checkout with the [pinned JAR](async-delivery.md#run-the-checks)
-in `jar`, choose a fresh directory.
+separate provider module. With the [pinned JAR](async-delivery.md#run-the-checks)
+in `jar`, choose fresh directories.
 
 ```sh
-cdk-rsx model check --model verification/proofs/peer-payment/Checkout.tla \
-  --module verification/proofs/icrc-ledger/ICRCLedger.tla \
-  --tlc-jar "$jar" --out-dir tmp/checkout \
+cdk-rsx model export kit --standard icrc
+cdk-rsx model check --standard icrc \
+  --model kit/verification/standards/icrc/examples/Checkout.tla \
+  --tlc-jar "$jar" --out-dir checkout \
   --witness NeverRecovered --witness NeverExpiredRetry --witness NeverLate \
   --witness NeverDropped --witness NeverReleased --witness NeverSkipped
 ```
 
 [Checkout](../../proofs/peer-payment/Checkout.tla) imports both
 `IC == INSTANCE ICRules` from the kit and `L == INSTANCE ICRCLedger`
-from the app. Check those names in `loadedModules` and review the
-`sourceSha256` hashes. Repeat `--module` for additional external files.
-The [transfer and approval](icrc-ledger.md) and [history reader](icrc-history.md)
-examples are repository tests. The CLI and exported kit contain no ICRC
-model or implicit ledger guarantee.
+from the optional ICRC library. Check those names in `loadedModules`
+and review the `sourceSha256` hashes. To try your own ledger contract,
+copy `ICRCLedger.tla` into your app and replace `--standard icrc` with
+`--module providers/ICRCLedger.tla`. The [transfer and approval](icrc-ledger.md)
+and [history reader](icrc-history.md) examples
+exercise different provider assumptions. None establishes a deployed
+ledger's behavior.
 
 ## How to specify your own peer
 
@@ -75,8 +78,8 @@ in another output directory.
 The [CLI regression](../../tools/peer_payment.py) requires 1,143 distinct
 checkout states, six witnesses and those four counterexamples. Run
 `python3 -B tools/test.py run --task downstream:peer-payment --output tmp/payments`
-with the provisioned tools. It also checks the two independent provider
-examples. All searches are bounded. This checkout uses one withdrawal,
+with the provisioned tools. It also checks the other two provider
+examples and an application-owned module. All searches are bounded. This checkout uses one withdrawal,
 one retry at time 1, clock values 0 through 2 and honest ledger replies.
 It omits certified recovery, upgrades, concurrent withdrawals and progress.
 The results describe a design. The runner executes no ledger Rust or Wasm.

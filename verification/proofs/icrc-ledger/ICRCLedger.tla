@@ -1,5 +1,5 @@
 --------------------------- MODULE ICRCLedger ---------------------------
-EXTENDS Integers, Sequences
+EXTENDS Integers, Sequences, TLC
 
 \* A downstream contract for ordinary accounts on one fee-burning ledger.
 \* Use nonnegative integer labels for subaccounts, memos, amounts and time.
@@ -69,13 +69,24 @@ LOCAL TransferStep(s, p, now, r) ==
                           ELSE s.grants
             IN Commit(s, r, balances, grants)
 
+\* EXCEPT cannot insert missing keys. Require a closed account domain,
+\* including zero-balance recipients and spenders, before any debit.
+LOCAL InScope(s, caller, arg) ==
+    LET known(a) == Key(a) \in DOMAIN s.balances
+    IN /\ known(Account(caller, arg.sub))
+       /\ CASE arg.op = "approve" -> known(arg.spender)
+             [] arg.op = "transfer" -> known(arg.to)
+             [] arg.op = "transferFrom" -> known(arg.from) /\ known(arg.to)
+
 \* Keep the raw request for identity. Canonicalizing an omitted option to
 \* its effective value here could incorrectly merge two transactions.
 Apply(s, p, now, caller, arg) ==
     LET request == [caller |-> caller, arg |-> arg]
         old == {i \in DOMAIN s.history : s.history[i] = request}
         dated == arg.created # None
-    IN IF arg.op = "approve" /\ arg.spender.owner = caller THEN Result(s, "SelfApprovalTrap", None)
+    IN IF ~Assert(InScope(s, caller, arg), "ICRCLedger requires every account in the initial balances")
+       THEN Result(s, "InvalidModel", None)
+       ELSE IF arg.op = "approve" /\ arg.spender.owner = caller THEN Result(s, "SelfApprovalTrap", None)
        ELSE IF arg.fee # None /\ arg.fee # p.fee THEN Result(s, "BadFee", p.fee)
        ELSE IF dated /\ arg.created + p.maxAge < now THEN Result(s, "TooOld", None)
        ELSE IF dated /\ arg.created > now + p.drift THEN Result(s, "CreatedInFuture", now)

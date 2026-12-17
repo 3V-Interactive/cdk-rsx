@@ -159,6 +159,15 @@ def stage_proof_inputs(source_root, destination):
     base = source_root / "verification"
     inventory = Path("contracts/inputs.txt")
     files = [inventory, *(Path(line) for line in (base / inventory).read_text().splitlines())]
+    # Older release trees have only the core proof inventory.
+    standards = Path("contracts/standards.toml")
+    if (base / standards).exists():
+        files.append(standards)
+        for group in tomllib.loads((base / standards).read_text()).values():
+            files.extend(Path(name) for name in [*group["modules"], *group["examples"]])
+            for manifest in group["modules"].values():
+                if Path(manifest) not in files:
+                    files.append(Path(manifest))
     if len(set(files)) != len(files):
         raise ValueError("duplicate proof input")
     for path in files:

@@ -1,20 +1,22 @@
 # Verify an ICRC-3 history as a downstream reader
 
-This experimental [reader](../../proofs/icrc-history/HistoryReader.tla)
-and [helper](../../proofs/icrc-history/ICRCHistory.tla) belong to the
-application. They use ordinary TLA+ modules. The SDK CLI can check them
-without a standard-specific plugin. No ledger model ships in the SDK.
+The [reader](../../proofs/icrc-history/HistoryReader.tla)
+and [helper](../../proofs/icrc-history/ICRCHistory.tla) ship in the
+optional ICRC family. The application supplies the block schema, hash
+and certificate checks appropriate for its provider.
 
 ## Rehearse a three-block read
 
-Copy the two modules and [configuration](../../proofs/icrc-history/HistoryReader.cfg)
-into an app's `proof` directory. From the app directory, set `jar` to the
-[pinned JAR](async-delivery.md#run-the-checks) and choose a fresh output.
+The [configuration](../../proofs/icrc-history/HistoryReader.cfg) accompanies
+the example. Set `jar` to the [pinned JAR](async-delivery.md#run-the-checks)
+and choose fresh directories.
 
 ```sh
-cdk-rsx model check --model proof/HistoryReader.tla --tlc-jar "$jar" \
+cdk-rsx model export kit --standard icrc
+cdk-rsx model check --standard icrc --tlc-jar "$jar" \
+  --model kit/verification/standards/icrc/examples/HistoryReader.tla \
   --witness NeverArchivedRead --witness NeverFork --witness NeverExtended \
-  --out-dir ../history-check
+  --out-dir history-check
 ```
 
 Open `NeverArchivedRead.log`. The ledger accepts amounts 42, 17 and
@@ -24,8 +26,9 @@ verified batch can advance the saved checkpoint. In `NeverFork.log`,
 even an authenticated extension of the right height fails to join the
 saved chain. `NeverExtended.log` shows the normal extension succeeding.
 
-Try removing `Valid(block)` from the acceptance guard in a private copy.
-Run the same safety check in a new directory. TLC reports `Checked` when
+Try removing `Valid(block)` from the acceptance guard in a private copy
+of `ICRCHistory.tla`. Replace `--standard icrc` with
+`--module path/to/ICRCHistory.tla` and use a fresh output. TLC reports `Checked` when
 the amount has the wrong type but still produces the expected digest.
 Restore the guard and replace the sample schema with yours.
 

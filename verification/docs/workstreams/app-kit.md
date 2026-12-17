@@ -52,6 +52,7 @@ ordinary TLA+ modules on the model search path.
 | Entry, suspension, callback, cleanup and timer boundaries | [ICRules](../../proofs/ic-protocol/ICRules.tla) supplies commit and rollback operators. [CallTurns](../../proofs/ic-protocol/CallTurns.tla) shows a complete example. |
 | Attached cycles, refunds and unknown outcomes | [ICCycles](ic-cycles.md) separates attachment accounting from fees and caller writes. |
 | External services with their own rules | [Write your own module](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#model-a-peer-you-depend-on) or explore [a payment retry](peer-payment.md). |
+| Token transfers, allowances or history | [Select a token standard](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-token-standard) with `--standard icrc`. |
 | Three canisters, pending replies, permit accounting and KEEP | [DeliveryCluster](../../proofs/ic-protocol/DeliveryCluster.tla) and its [scope](ic-protocol.md#add-an-application-property-to-the-cluster) |
 
 For a different protocol, declare your own records indexed by canister or
@@ -133,6 +134,28 @@ the two writers preserve each other's fields.
   stops on a wrong result. This check covers the supplied call in the
   model. It cannot establish Rust purity, exclude nondeterministic helper
   operators or check actors the model omits.
+
+## Use an optional token library
+
+The [catalog](../../contracts/standards.toml) lists the reviewed sources and
+examples for each family. `cdk-rsx model export kit --standard icrc` writes
+the selected modules and their hashes under `kit/verification/standards/icrc/`.
+The editable designs live in its `examples/` subdirectory. Choose
+[transfers and allowances](icrc-ledger.md), [history](icrc-history.md),
+or [a retry across IC calls](peer-payment.md).
+
+For an application, pass `--standard icrc` to `model check` or `model compare`
+and import the relevant operators. The CLI uses its own copies. A custom
+module with a conflicting name will fail. To change the contract, leave
+that family unselected and pass your own files with `--module`. On every
+run, identify the actual provider, assumed policies and unverified parts.
+
+To package another family, add a separate catalog table with module paths
+mapped to their reviewed manifests and a list of example files. Each
+manifest pins its source in `[files]` by filename and SHA-256. Use distinct
+module names for families designed to run together. Keep the sources,
+bounded tests and negative controls with the corresponding verification
+workstream. The default CLI inventory stays independent of these families.
 
 ## Bring your own model or checker
 

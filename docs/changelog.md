@@ -2,6 +2,9 @@
 
 ## 0.1.5 (unreleased)
 
+- [Opt into token models](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-token-standard)
+  with `--standard icrc` on `model check`, `compare` and `export`. The
+  separate library includes ICRC-1, ICRC-2 and ICRC-3.
 - Share [app-owned TLA+ modules](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#model-a-peer-you-depend-on)
   across designs with `cdk-rsx model check --module`. The kit adds
   [attached cycle accounting](../verification/docs/workstreams/ic-cycles.md)

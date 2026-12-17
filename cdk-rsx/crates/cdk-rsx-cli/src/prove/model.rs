@@ -21,7 +21,12 @@ pub(crate) enum Command {
     /// Create an editable marketplace design in a new directory.
     Init { path: PathBuf },
     /// Write the packaged verification library for IDEs and standalone tools.
-    Export { path: PathBuf },
+    Export {
+        path: PathBuf,
+        /// Include an optional token standard family and its examples. Repeatable.
+        #[arg(long, value_parser = inputs::standard_names())]
+        standard: Vec<String>,
+    },
     /// Explore a finite design with TLC. Without --model, run the kit's controls.
     Check {
         #[command(flatten)]
@@ -29,6 +34,9 @@ pub(crate) enum Command {
         /// Top-level .tla file with sibling application modules.
         #[arg(long)]
         model: Option<PathBuf>,
+        /// Make an optional token standard family available to the model. Repeatable.
+        #[arg(long, requires = "model", value_parser = inputs::standard_names())]
+        standard: Vec<String>,
         /// Also stage this app module from outside the model directory. Repeatable.
         #[arg(long, requires = "model")]
         module: Vec<PathBuf>,
@@ -44,11 +52,14 @@ pub(crate) enum Command {
         #[command(flatten)]
         run: Run,
         /// Run the shipped bank example and its faulty variants.
-        #[arg(long, conflicts_with_all = ["model", "native", "module"])]
+        #[arg(long, conflicts_with_all = ["model", "native", "module", "standard"])]
         example: bool,
         /// TLA+ module defining GraphInitial, GraphStep and the other graph operators.
         #[arg(long, required_unless_present = "example", requires = "native")]
         model: Option<PathBuf>,
+        /// Make an optional token standard family available to the model. Repeatable.
+        #[arg(long, requires = "model", value_parser = inputs::standard_names())]
+        standard: Vec<String>,
         /// Additional app module to stage beside the graph. Repeatable.
         #[arg(long)]
         module: Vec<PathBuf>,
@@ -76,9 +87,9 @@ pub(crate) enum Command {
     },
 }
 
-fn execute(run: Run, tool: &str, args: Vec<OsString>) -> Result<()> {
+fn execute(run: Run, tool: &str, standards: &[String], args: Vec<OsString>) -> Result<()> {
     let dir = tempfile::tempdir()?;
-    inputs::export(dir.path())?;
+    inputs::export_models(dir.path(), standards)?;
     let status = process::Command::new("python3")
         .args(["-B", "-E", "-s"])
         .arg(dir.path().join("verification/tools").join(tool))
@@ -86,10 +97,11 @@ fn execute(run: Run, tool: &str, args: Vec<OsString>) -> Result<()> {
         .arg(&run.tlc_jar)
         .arg("--output")
         .arg(&run.out_dir)
+        .args(standards.iter().flat_map(|id| ["--standard", id.as_str()]))
         .args(args)
         .status()
         .context("start packaged model runner with Python 3.11 or newer")?;
-    inputs::verify_export(dir.path())?;
+    inputs::verify_models(dir.path(), standards)?;
     ensure!(
         status.success(),
         "model runner failed ({status}). See {}",
@@ -117,6 +129,12 @@ pub(crate) fn notice_example(app: &std::path::Path) -> Result<()> {
 }
 
 pub(crate) fn run(command: Command) -> Result<()> {
+    match &command {
+        Command::Check { standard, .. }
+        | Command::Compare { standard, .. }
+        | Command::Export { standard, .. } => inputs::validate_standards(standard)?,
+        Command::Init { .. } => {}
+    }
     match command {
         Command::Init { path } => {
             project::populate_directory(&path, |stage| {
@@ -135,13 +153,14 @@ pub(crate) fn run(command: Command) -> Result<()> {
             );
             Ok(())
         }
-        Command::Export { path } => project::populate_directory(&path, |stage| {
-            inputs::export(stage)?;
-            inputs::verify_export(stage)
+        Command::Export { path, standard } => project::populate_directory(&path, |stage| {
+            inputs::export_models(stage, &standard)?;
+            inputs::verify_models(stage, &standard)
         }),
         Command::Check {
             run,
             model,
+            standard,
             module,
             config,
             witness,
@@ -159,11 +178,12 @@ pub(crate) fn run(command: Command) -> Result<()> {
             for name in witness {
                 args.extend(["--witness".into(), name.into()]);
             }
-            execute(run, "app_kit.py", args)
+            execute(run, "app_kit.py", &standard, args)
         }
         Command::Compare {
             mut run,
             mut model,
+            standard,
             mut module,
             mut input,
             require_outcome,
@@ -218,7 +238,7 @@ pub(crate) fn run(command: Command) -> Result<()> {
                 args.push("--".into());
                 args.extend(native);
             }
-            let status = execute(run, "reducer_graph.py", args);
+            let status = execute(run, "reducer_graph.py", &standard, args);
             if let Some((out, build, binary, test)) = installation {
                 // A native driver is trusted code. Still detect changed inputs
                 // and keep partial results out of the combined report.
@@ -281,7 +301,11 @@ mod tests {
         let path = root.path().join("proof");
         run(Command::Init { path: path.clone() })?;
         let sdk = root.path().join("sdk");
-        run(Command::Export { path: sdk.clone() })?;
+        run(Command::Export {
+            path: sdk.clone(),
+            standard: vec![],
+        })?;
+        assert!(!sdk.join("verification/standards").exists());
         for file in ["Market.tla", "MarketReducers.tla", "Market.cfg"] {
             assert_eq!(
                 fs::read(path.join(file))?,
@@ -291,6 +315,50 @@ mod tests {
         fs::write(path.join("Market.tla"), "my changes")?;
         assert!(run(Command::Init { path: path.clone() }).is_err());
         assert_eq!(fs::read_to_string(path.join("Market.tla"))?, "my changes");
+        Ok(())
+    }
+
+    #[test]
+    fn optional_standards_are_separate_and_require_a_model() -> Result<()> {
+        let root = tempfile::tempdir()?;
+        let path = root.path().join("kit");
+        let export = |names| {
+            run(Command::Export {
+                path: path.clone(),
+                standard: names,
+            })
+        };
+        assert!(export(vec!["icrc".into(), "icrc".into()]).is_err());
+        assert!(!path.exists());
+        export(vec!["icrc".into()])?;
+        let group = path.join("verification/standards/icrc");
+        assert!(group.join("examples/LedgerDesk.cfg").is_file());
+        assert!(group.join("modules.toml").is_file());
+        fs::write(group.join("ICRCLedger.tla"), "changed")?;
+        assert!(inputs::verify_models(&path, &["icrc".into()]).is_err());
+        let args = [
+            "cdk-rsx",
+            "model",
+            "check",
+            "--tlc-jar",
+            "tools.jar",
+            "--out-dir",
+            "result",
+        ];
+        let parse = |extra: &[&str]| crate::Cli::try_parse_from(args.iter().chain(extra));
+        assert!(parse(&["--standard", "icrc"]).is_err());
+        assert!(parse(&["--model", "App.tla", "--standard", "unknown"]).is_err());
+        assert!(
+            parse(&[
+                "--model",
+                "App.tla",
+                "--standard",
+                "icrc",
+                "--module",
+                "Peer.tla"
+            ])
+            .is_ok()
+        );
         Ok(())
     }
 
@@ -307,6 +375,8 @@ mod tests {
         ];
         let parse = |extra: &[&str]| crate::Cli::try_parse_from(args.iter().chain(extra));
         assert!(parse(&["--example"]).is_ok());
+        assert!(parse(&["--example", "--standard", "icrc"]).is_err());
+        assert!(parse(&["--model", "App.tla", "--standard", "icrc", "--", "test"]).is_ok());
         assert!(parse(&["--example", "--", "test"]).is_err());
         assert!(parse(&["--model", "App.tla"]).is_err());
         assert!(parse(&["--model", "App.tla", "--min-states", "0", "--", "test"]).is_err());

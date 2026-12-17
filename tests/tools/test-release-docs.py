@@ -45,6 +45,21 @@ class ReleaseCrates(unittest.TestCase):
         output.write_text(content)
         return output
 
+    def test_optional_token_sources_ship_without_entering_the_core_inventory(self):
+        source = STAGER["ROOT"]
+        base = source / "verification"
+        target = self.root / "proofs"
+        STAGER["stage_proof_inputs"](source, target)
+        core = set((target / "contracts/inputs.txt").read_text().splitlines())
+        catalog = tomllib.loads((target / "contracts/standards.toml").read_text())
+        self.assertIn("icrc", catalog)
+        for group in catalog.values():
+            for name in [*group["modules"], *group["examples"]]:
+                self.assertNotIn(name, core)
+                self.assertEqual((target / name).read_bytes(), (base / name).read_bytes())
+            for name in group["modules"].values():
+                self.assertEqual((target / name).read_bytes(), (base / name).read_bytes())
+
     def test_proof_rehearsal_keeps_host_and_pocketic_library_paths_separate(self):
         rehearse = STAGER["rehearse_proofs"]
         (self.root / "consumer/proof").mkdir(parents=True)

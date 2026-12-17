@@ -6,20 +6,21 @@ allowance of four, the ledger reports `AllowanceChanged` with one left.
 The approval itself cost one unit. Starting with eight units, the owner
 now has four. The failed revocation costs nothing.
 
-This is an experimental downstream design. The app owns the
+The optional ICRC family includes the
 [ledger rules](../../proofs/icrc-ledger/ICRCLedger.tla),
 [exercise](../../proofs/icrc-ledger/LedgerDesk.tla) and
-[configuration](../../proofs/icrc-ledger/LedgerDesk.cfg). Copy all three
-beside one another in your own model directory. They use standard TLA+
-modules. They are outside the SDK export.
+[configuration](../../proofs/icrc-ledger/LedgerDesk.cfg). Check the
+provider policy below before importing it in an application.
 
 ## Run the race
 
-From that directory, with the [pinned TLC JAR](async-delivery.md#run-the-checks)
-in `jar`, run
+With the [pinned TLC JAR](async-delivery.md#run-the-checks)
+in `jar`, use fresh directories.
 
 ```sh
-cdk-rsx model check --model LedgerDesk.tla --tlc-jar "$jar" \
+cdk-rsx model export kit --standard icrc
+cdk-rsx model check --standard icrc --tlc-jar "$jar" \
+  --model kit/verification/standards/icrc/examples/LedgerDesk.tla \
   --witness NeverSpent --witness NeverRace --witness NeverDuplicate \
   --witness NeverAgeSplit --out-dir ledger-result
 ```
@@ -119,6 +120,10 @@ and revocation choices. Separate cases cover time boundaries, alternative
 sources, competing callers and insufficient funds. The safety search has
 255 distinct states. The [runner](../../tools/icrc_ledger.py) requires 12
 witnesses and 12 designated faults in addition to the complete search.
+Three further controls require an assertion if the model omits the
+payee, spender or delegated payee. TLA+ function updates cannot add a
+missing key. Silently continuing could debit one account without crediting
+another.
 
 From the repository root, choose a fresh output path and run
 

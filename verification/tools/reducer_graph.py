@@ -207,11 +207,14 @@ def check_model(model, modules, jar, out, required=(), min_states=2):
     wrapper = (HERE / 'ReducerGraph.tla').read_text()
     (stage / 'ReducerGraph.tla').write_text(wrapper.replace('RG_APP_MODULE', model.stem))
     (stage / 'ReducerGraph.cfg').write_text('INIT Init\nNEXT Next\nINVARIANT Invariant\n')
+    reserved = {name.casefold() for name in app_kit.STANDARD}
+    reserved.update(path.stem.casefold() for path in stage.glob('*.tla'))
     for source in (model, *modules):
         target = stage / source.name
         require(re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*\.tla', source.name)
-                and source.stem not in app_kit.STANDARD and not source.is_symlink()
+                and source.stem.casefold() not in reserved and not source.is_symlink()
                 and not target.exists(), f'Invalid or duplicate module {source}')
+        reserved.add(source.stem.casefold())
         target.write_bytes(source.read_bytes())
     log = out / 'tlc.log'
     execute(['java', '-XX:+UseParallelGC', '-Xmx512m', f'-Djava.io.tmpdir={stage}',
@@ -251,6 +254,7 @@ def source_hashes(args):
     # Identify packaged inputs by their inventory names, and preserve the
     # actual resolved locations of caller-selected files.
     bundled = [Path(__file__), HELPER, HERE / 'ReducerGraph.tla', *app_kit.inputs()]
+    bundled.extend(app_kit.standard_paths(getattr(args, 'standard', ())))
     if args.example:
         bundled.extend([HERE / 'Bank.tla', HERE / 'bank.rs'])
     external = [args.jar] if args.example else [args.jar, args.model, *args.module, *args.input]
@@ -278,7 +282,8 @@ def run(args, out, hashes):
     model_path = HERE / 'Bank.tla' if args.example else args.model
     command = args.native[1:] if args.native[:1] == ['--'] else args.native
     required = KINDS if args.example else sorted(set(args.require_outcome))
-    model = check_model(model_path, args.module, args.jar, out, required, args.min_states)
+    modules = [*app_kit.standard_paths(args.standard), *args.module]
+    model = check_model(model_path, modules, args.jar, out, required, args.min_states)
     env = dict(os.environ, CDK_RSX_GRAPH_HELPER=str(HELPER))
     if args.example:
         binary = out / 'bank'
@@ -303,7 +308,8 @@ def run(args, out, hashes):
                 states=len(model.edges) // len(model.actions), actions=len(model.actions),
                 transitions=len(model.edges), outcomes=Counter(e.kind for e in model.edges.values()),
                 graphSha256=model.fingerprint(), command=command, cwd=str(Path.cwd()),
-                files=hashes, controls=controls, requiredOutcomes=required, minStates=args.min_states,
+                files=hashes, standards=args.standard, controls=controls,
+                requiredOutcomes=required, minStates=args.min_states,
                 scope='One replay prefix per projected state, finite supplied actions. Native command '
                       'and projection are trusted. No hidden state, purity or Wasm guarantee.')
     if args.installed_report:
@@ -322,6 +328,7 @@ def main():
     source.add_argument('--model', type=Path)
     source.add_argument('--example', action='store_true')
     parser.add_argument('--module', action='append', type=Path, default=[])
+    parser.add_argument('--standard', action='append', default=[], help='Optional token standard family')
     parser.add_argument('--installed-report', type=Path, help=argparse.SUPPRESS)
     parser.add_argument('--input', action='append', type=Path, default=[],
                         help='Also hash this app file before and after the check. Repeatable.')
@@ -335,7 +342,7 @@ def main():
     args = parser.parse_args()
     if args.min_states < 1:
         parser.error('--min-states must be positive')
-    if args.example and (args.native or args.module or args.input or args.installed_report):
+    if args.example and (args.native or args.module or args.standard or args.input or args.installed_report):
         parser.error('--example owns the native command and inputs')
     if not args.example and (args.native[:1] != ['--'] or len(args.native) < 2):
         parser.error('Supply -- <trusted native test command>')

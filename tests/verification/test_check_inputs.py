@@ -169,6 +169,7 @@ class InputDescriptions(unittest.TestCase):
         inputs = checks.inputs_for('proof-audit:peer-payment')
         self.assertIn('verification/proofs/icrc-ledger/ICRCLedger.tla', inputs)
         self.assertIn('verification/proofs/icrc-history/ICRCHistory.tla', inputs)
+        self.assertIn('verification/contracts/standards.toml', inputs)
         self.assertIn('verification/proofs/ic-protocol/ICRules.tla', inputs)
         self.assertEqual(checks.audit('peer-payment')['componentGuard'], 'peer_payment.audit_source')
         with patch.object(peer_payment, 'WITNESSES', ()), self.assertRaisesRegex(ValueError, 'witnesses'):

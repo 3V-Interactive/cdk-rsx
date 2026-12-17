@@ -236,6 +236,51 @@ for attached cycles. In the exported kit, see `proofs/app-kit/CycleCall.tla`
 under `verification/`. Compare predicted outcomes with installed canisters.
 A bounded design check leaves those implementation obligations open.
 
+## Choose a token standard
+
+The host CLI includes optional TLA+ libraries. Select a family on each
+`model check`, `model compare` or `model export` command with
+`--standard`. Use `--help` to see the available names. Each family
+has its own directory under `verification/standards/`. These files stay
+out of the default kit and add no canister dependency.
+
+Try a payment retry with the [same tools](#design-before-building).
+Use fresh directories for the export and result.
+
+```sh
+cdk-rsx model export kit --standard icrc
+cdk-rsx model check --standard icrc \
+  --model kit/verification/standards/icrc/examples/Checkout.tla \
+  --tlc-jar "$jar" --witness NeverRecovered --witness NeverExpiredRetry \
+  --witness NeverLate --out-dir checkout
+```
+
+Open `checkout/NeverLate.log` to see the original transfer succeed after
+the caller has already sent a retry. The ledger recognizes the duplicate.
+In `checkout/NeverExpiredRetry.log`, the retry is too old. The caller
+keeps the hold because the original transfer may have succeeded.
+
+| Import in your design | Scope | Example to edit |
+| --- | --- | --- |
+| `L == INSTANCE ICRCLedger` | ICRC-1 transfers, ICRC-2 approval and delegated spending | `LedgerDesk.tla` for revocation races or `Checkout.tla` for retries across IC callbacks |
+| `H == INSTANCE ICRCHistory` | ICRC-3 archive routing, verified tips and chain continuity | `HistoryReader.tla` |
+
+Copy the chosen example and its matching `.cfg` into your app. You can
+also start with your own design and use the imports directly, without
+exporting anything. In the `model check` summary, inspect `standards`,
+`loadedModules` and `sourceSha256`. For `model compare`, inspect `standards`
+and `files`. Selecting a family makes its modules available. Only
+the imports and reachable actions in your model exercise them.
+
+List every participating account in the initial balances, including
+zero-balance recipients and spenders. The examples assume ordinary
+accounts, burned fees and a specific deduplication policy. History
+verification relies on external certificate checks and a supplied hash.
+Check these assumptions against your ledger. For a different policy,
+copy the relevant libraries into the app, omit `--standard icrc` and
+use [your own modules](#model-a-peer-you-depend-on). Retain separate
+invariants and at least one failing control for each business rule.
+
 ## Route an action through private owners
 
 An application function called a **thunk** can read selectors from several

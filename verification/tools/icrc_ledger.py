@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the application-owned ICRC-1/2 ledger experiment and designated faults."""
+"""Check the ICRC-1/2 ledger model and designated faults."""
 import argparse
 import json
 from pathlib import Path
@@ -28,6 +28,11 @@ FAULTS = {
     'AliasOwner': ('Authority', 2), 'AllowOld': ('Clock', 1), 'LeakFee': ('RefusalFrame', 1),
     'FreeSpendFee': ('Allowances', 2), 'DoubleCredit': ('Balances', 1),
     'OverfundGrant': ('Justified', 1), 'WrongIndex': ('Dedup', 2),
+}
+MISSING_ACCOUNTS = {
+    'MissingPayee': 'L!Transfer(Nil, Missing, 2, Nil, 0, 2)',
+    'MissingSpender': 'L!Approve(Nil, Missing, 4, Nil, Nil, Nil, 0, 2)',
+    'MissingPullPayee': 'L!TransferFrom(Nil, Alice, Missing, 2, Nil, 0, 2)',
 }
 
 
@@ -78,6 +83,17 @@ def check(name, expected, depth, code, transcript):
     return dict(row, outcome='witness' if name in WITNESSES else 'control')
 
 
+def check_domain_error(name, code, transcript):
+    errors = re.findall(r'^Error: (.*)$', transcript, re.M)
+    require(code == 10 and len(errors) == 1
+            and re.fullmatch(rf'Evaluating assumption line 4, col 8 to line 4, col \d+ of module {name} failed\.',
+                             errors[0])
+            and 'The first argument of Assert evaluated to FALSE; the second argument was:\n'
+                '"ICRCLedger requires every account in the initial balances"\n' in transcript
+            and 'Computing initial states' not in transcript and 'Finished in ' in transcript,
+            f'{name}: missing account-domain assertion')
+
+
 def run(jar, output):
     snapshot = audit_source()
     modules, cfg, pin, tools = snapshot
@@ -89,6 +105,19 @@ def run(jar, output):
         row = check(name, expected, depth, code, transcript)
         print(f"{name}: {row['outcome']}, {row['distinctStates']} distinct states", flush=True)
         results.append(dict(row, configSha256=digest(settings.encode())))
+    # A missing destination previously made EXCEPT ignore the credit or
+    # grant. Require the exact domain diagnostic before exploration starts.
+    for name, arg in MISSING_ACCOUNTS.items():
+        probe = f'''---- MODULE {name} ----
+EXTENDS LedgerDesk
+Missing == L!Account("unlisted", Nil)
+ASSUME L!Apply(L!Start(Initial), Policy, 2, "alice", {arg}).status = "Ok"
+====
+'''.encode()
+        code, transcript = app_kit.execute(jar, output, {**modules, name + '.tla': probe}, name, name, cfg)
+        check_domain_error(name, code, transcript)
+        print(f'{name}: expected account-domain assertion', flush=True)
+        results.append(dict(case=name, outcome='preflight control', exitCode=code, probeSha256=digest(probe)))
     require(snapshot == audit_source() and digest(jar.read_bytes()) == pin,
             'Model or verifier changed during execution')
     report = dict(schema=1, status='bounded', module='LedgerDesk', importable=False,

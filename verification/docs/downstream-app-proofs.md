@@ -12,7 +12,8 @@ Use [the application kit](workstreams/app-kit.md) before building. The
 ship the execution models. Run `cdk-rsx model export kit` in a fresh
 directory. Under `kit/verification/`, `proofs/` contains the TLA+ and
 SMT-LIB definitions, worked examples and Rust helpers. The matching
-runners live in `tools/`.
+runners live in `tools/`. Use [`--standard icrc`](../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-token-standard)
+to select the optional token modules under `standards/icrc/`.
 
 Reuse the decision operators with `cdk-rsx model compare`. The
 [native comparison](workstreams/reducer-graph.md) checks every supplied
@@ -55,7 +56,7 @@ saved request and the native proof fixture. Interpret the results by scope.
 | Can the SDK publish a blind retry? | [Takt source harnesses](workstreams/takt-retry.md) and [generated policy model](../../cdk-rsx/crates/cdk-rsx-takt-generator/README.md) | One task with saved bytes and a selected policy. Rust predicates remain obligations. |
 | What survives a trap or an upgrade? | [IC rules and three-canister model](workstreams/ic-protocol.md) | Pinned spec correspondence with bounded operations, permits and symbolic funding. |
 | How many attached cycles return? | [Cycle accounting](workstreams/ic-cycles.md) | A two-turn peer and eight installed schedules. Fees and separate credits are outside the attachment model. |
-| Can we retry after an uncertain payment? | [App-owned peer rules](workstreams/peer-payment.md) | One withdrawal, two attempts, one selected provider policy. Ledger deployment correspondence remains open. |
+| Can we retry after an uncertain payment? | [Payment peer rules](workstreams/peer-payment.md) | One withdrawal, two attempts, one selected provider policy. Ledger deployment correspondence remains open. |
 | Does the implementation produce the same observations? | [PocketIC replay](workstreams/delivery-replay.md) | Committed checkpoints, including a real counterexample to permanent deduplication. |
 | Can an expired retry safely outlive its receipt? | [Transaction expiry](workstreams/transaction-expiry.md) | One immutable transaction in a finite FIFO model, plus a separate 300-slot installed test. The original effect can remain unknown. |
 | Did this installed owner follow its rule? | [Owner scenarios and TLA+ replay](workstreams/installed-apps.md#check-a-private-owner) | Named queries, exported updates and a finite schedule. Hidden writes remain open. |
@@ -250,8 +251,8 @@ the app and its expected patches, which motivated an independent owner law.
 - [x] Explore a [multi-canister design](workstreams/app-kit.md) without a Rust
   build. Model distinct owners, admission, rollback and replay.
 - [x] Import application modules from separate directories. Rehearse
-  [payment and history](workstreams/peer-payment.md) without bundling the
-  provider assumptions in the SDK. Check that the CLI reports the imports.
+  [payment and history](workstreams/peer-payment.md) with opt-in SDK
+  standards and a custom peer. Check that the CLI reports the imports.
 - [x] Compare [attachment refunds](workstreams/ic-cycles.md) across
   same-message, later-message, caller and cleanup traps on PocketIC.
 - [x] Compare [all labeled transitions](workstreams/reducer-graph.md) in a
