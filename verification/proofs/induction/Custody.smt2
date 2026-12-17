@@ -105,14 +105,26 @@
 (define-fun ReplyStep ((s State) (a Action) (t State)) Bool
   (or ((_ is Reply) a) (= a Recover)))
 
+; A reservation debits its caller. Every other change in available funds
+; must be an authorized transfer. With two users, the sender's exact debit
+; and an unchanged total determine the other user's credit.
+(define-fun AuthorizedDebit ((s State) (a Action) (t State)) Bool
+  (let ((q (pending (book s))) (next (pending (book t)))
+        (v (available (book s))) (w (available (book t))))
+    (ite (and (active next) (distinct next q))
+         (and (not (active q)) (= a (Withdraw (recipient next) (amount next)))
+              (= w (add v (recipient next) (- (held next)))))
+         (or (= v w)
+             (and ((_ is Move) a) (> (units a) 0) (= (total v) (total w))
+                  (= (balance w (sender a)) (- (balance v (sender a)) (units a))))))))
+
+; Only the external turn can change the peer and it cannot edit the book.
 ; Accounting alone cannot tell who got paid or which proof cleared a hold.
 (define-fun AuthorizedPay ((s State) (a Action) (t State)) Bool
-  (let ((q (pending (book s))) (next (pending (book t)))
-        (before (paid (peer s))) (after (paid (peer t))))
-    (and (=> (and (active next) (distinct next q))
-             (and (not (active q)) (= a (Withdraw (recipient next) (amount next)))
-                  (= (available (book t))
-                     (add (available (book s)) (recipient next) (- (held next))))))
+  (let ((q (pending (book s))) (before (paid (peer s))) (after (paid (peer t))))
+    (and (= (funding s) (funding t))
+         (ite (= a Execute) (= (book s) (book t)) (= (peer s) (peer t)))
+         (AuthorizedDebit s a t)
          (=> (distinct after before)
              (and (= a Execute) (active q) (> (ticket q) (ticket (latest (peer s))))
                   (= after (add before (recipient q) (amount q))))))))
@@ -134,7 +146,8 @@
   (let ((q (pending (book s))))
     (and (active q) (= a (Reply q true true)) (= s t))))
 (define-fun Interleave ((s State) (a Action) (t State)) Bool
-  (and (active (pending (book s))) (= a (Move Bob 1)) (distinct s t)))
+  (and (active (pending (book s))) (= a (Move Bob 1))
+       (= (bob (available (book t))) (- (bob (available (book s))) 1))))
 (define-fun LateReceipt ((s State) (a Action) (t State)) Bool
   (and (= a Recover) (> (settled (book t)) (settled (book s)))))
 (define-fun StaleReceipt ((s State) (a Action) (t State)) Bool

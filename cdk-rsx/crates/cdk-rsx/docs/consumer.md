@@ -321,6 +321,34 @@ state IDs to pick paths. Keep parallel edges and self-loops. Replay a
 commit, a missed reply and a second commit. The ticket should stay 42
 and the entry count should stay 1.
 
+For a Node.js replay, export the kit and save this example as `replay.mjs`
+beside `kit/`. Run `node replay.mjs "$run/ticket-edges"`.
+
+```js
+import { readEdgeGraph } from './kit/verification/tools/edge-path.mjs';
+const graph = await readEdgeGraph(process.argv[2], {
+  target: 'ic', module: 'Gate', operator: 'Projection',
+});
+const seen = (attempt, event) => ({ observation: o }) =>
+  o.ticket === 42 && o.attempt === attempt && o.event === event && o.entries === 1;
+console.log(graph.match([seen(1, 'commit'), seen(1, 'missed'), seen(2, 'commit')]));
+```
+
+Each predicate tests one edge and must return a Boolean synchronously.
+The helper checks the export digest and counts. Starting from all initial
+states, it keeps every possible next state ID and reports the number
+remaining at each step. An empty set fails at that step. Two equal
+balance snapshots can have different pending withdrawals. Checking both
+snapshots independently could join histories that cannot occur together.
+
+For an installed comparison, build predicates from actual observations.
+When several messages run between readings, include each modeled step
+and check the visible result on the final edge. Declare which intermediate
+choices were unobserved. Verify `graph.summary` against your expected
+source, configuration, tools and witnesses. The helper checks whether a
+path exists under the supplied predicates. It cannot authenticate the
+readings or decide what each application step means.
+
 The export uses a second traversal of the finite relation. Use repeatable
 rules and keep the ordinary safety and witness checks. A graph can merge
 histories or cycle indefinitely. Choose replay lengths, caller principals,
@@ -1046,6 +1074,18 @@ with a fixed fee and a retained receipt. Replace that contract with the
 actual peer's rules. Check fees, expiry, identity and recovery in installed
 tests. See **Compose owners and peer effects** in the exported induction
 guide for the exact obligations.
+
+For a successful path, use the JSON file at `witness.values` in the
+result directory. Check `valuesSha256` and the input identities first.
+Action `i` connects states `i` and `i+1`. The app chooses how to map
+solver terms to real requests. Atoms are strings so large quantities
+stay exact. See **Replay a solver witness** in the exported guide.
+
+After changing a Rust branch, check whether its transition still fits
+`Next`. For example, a whole-lot sale can collect more than the debt
+and credit the excess to the borrower. A sale model capped at the debt
+would miss that branch even if all its cases passed. Include a witness
+for the new branch and compare the affected balances with real code.
 
 ### Track application state across Takt steps
 

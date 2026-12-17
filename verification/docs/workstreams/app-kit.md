@@ -282,6 +282,15 @@ the register. To reconstruct exact requests, store the choices in model
 state and include them in the projection. See the [ticket replay](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#export-model-transitions)
 for an event recorded across two participants.
 
+The exported [Node.js helper](../../tools/edge-path.mjs) accepts an array
+of application predicates, one per transition. `match` follows the full
+state IDs from initialization and fails at the first step with no
+compatible successor. Each returned count is the number of possible
+endpoint IDs at that depth. The example in the consumer guide shows how
+to bind a ticket across a missed reply. Check the original model and
+configuration hashes separately. A matching path is existential and
+depends on the supplied predicates and mappings.
+
 Supply a state or action operator with no arguments. Use booleans,
 integers, strings, sequences and string-keyed records. Convert sets to
 ordered sequences and map other functions explicitly. The exporter

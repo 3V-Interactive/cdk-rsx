@@ -141,7 +141,6 @@ def main():
                         f'Missing or stale input digest for {path}')
         return report
 
-    edge_replay(cli, jar, out)
     catalog = json.loads(subprocess.check_output([cli, 'model', 'targets', '--json'], cwd=out))
     targets = {target['id']: target for target in catalog['targets']}
     require(catalog['default'] == 'ic' and targets['ic']['installed'] and 'icrc' in targets['ic']['standards']
@@ -157,6 +156,9 @@ def main():
         design(out, model, spec['witness'], target=name)
     subprocess.run([cli, 'model', 'export', 'portable', '--target', 'portable'], cwd=out, check=True)
     portable = out / 'portable/verification'
+    edge_replay(cli, jar, out)
+    subprocess.run(['node', ROOT / 'tests/verification/edge-path.mjs', portable / 'tools/edge-path.mjs'],
+                   cwd=out / 'replay', check=True)
     require((portable / 'contracts/selected-target.txt').read_bytes() == b'portable\n'
             and not (portable / 'targets/ic').exists() and not (portable / 'tools/async_delivery.py').exists()
             and not list(portable.rglob('IC*.tla')), 'Portable export includes platform assumptions')

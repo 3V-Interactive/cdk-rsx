@@ -294,7 +294,7 @@ def descriptors(root=ROOT):
         ('downstream:peer-payment', 'downstream', 'peer_payment'),
     ):
         tasks.append({
-            'id': task_id, 'suite': suite,
+            'id': task_id, 'suite': suite, 'node': runner == 'model_starter',
             'commands': [
                 ['cargo', 'build', '--offline', '--locked', '--manifest-path',
                  'cdk-rsx/Cargo.toml', '-p', 'cdk-rsx-cli'],

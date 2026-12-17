@@ -86,7 +86,9 @@ cdk-rsx model induct --target portable \
    or comparison against the implementation.
 4. Require transition properties with `--guarantee`. Paying the wrong
    recipient can preserve every total. `AuthorizedPay` checks the
-   reservation and the actual beneficiary. `ExactReceipt` checks the
+   sender's debit, which owner can change and the actual beneficiary.
+   The example has two users. For more users, also require unchanged
+   balances for every uninvolved account. `ExactReceipt` checks the
    evidence used to clear a pending payout, including on recovery.
 5. Use `--path` to witness a specific sequence from initialization. The
    example pays Alice, loses the callback, processes Bob's transfer,
@@ -187,6 +189,27 @@ the `witness` or `counterexample` log to see values of `rsxInduct_pre`,
 `rsxInduct_action` and `rsxInduct_post`, followed by the Z3 model. Values
 outside an obligation's formula are unconstrained. Each recorded query can
 be replayed with `z3 -smt2 FILE`.
+
+### Replay a solver witness
+
+Read `witness.values` or `counterexample.values` relative to the result
+directory. Verify its SHA-256 against `valuesSha256` and check its
+`obligation`, `querySha256` and `logSha256` against the selected row and
+solver files. Check the original model and module hashes as well.
+Schema 1 stores the values of sort `State` in `states` and of sort
+`Action` in `actions`. Each SMT-LIB list is a JSON array and every atom
+is a string. For example, `(Withdraw Alice 18446744073709551615)` becomes
+`["Withdraw", "Alice", "18446744073709551615"]`. A negative integer may
+appear as `["-", "7"]`. Handle only terms the app understands. Keep the
+solver log for interpretations of free functions and model-specific terms.
+
+On a successful path, replay `actions[i]` from `states[i]` and compare
+the outcome with `states[i+1]`. Use actual callers and observe the ledger
+as well as the app. If a pair of modeled steps finishes before the next
+query, compare the observable boundary and record which steps remain
+unseen. A counterexample to preservation can start in an unreachable
+state. The values for an initial population or consequence check do
+not describe a transition.
 
 * `inductive` means all obligations passed for this model.
 * `refuted` identifies failed obligations, including empty populations or

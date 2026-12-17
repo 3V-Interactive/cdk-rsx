@@ -255,6 +255,9 @@ def validate_witness(text, names=STEP_NAMES):
     for name in names:
         require(sum(len(item) == 5 and item[:3] == ['define-fun', name, []]
                     for item in rows[1]) == 1, f'Missing or duplicate model assignment for {name}')
+    # Preserve SMT terms as nested arrays of string tokens. In particular
+    # amounts and bit vectors must not round through a JSON double.
+    return [value for _, value in rows[0]]
 
 
 def check(solver, output, source, index, name, expected, terms, names=STEP_NAMES):
@@ -269,8 +272,14 @@ def check(solver, output, source, index, name, expected, terms, names=STEP_NAMES
         # Recheck in a fresh process, retaining the valuations and free symbols.
         values = f'(get-value ({" ".join(names)}))\n(get-model)\n'
         model, files = solve(solver, output, stem + '-model', query + values)
-        validate_witness(model, names)
-        row['witness' if row['passed'] else 'counterexample'] = files
+        terms = validate_witness(model, names)
+        trace = dict(schema=1, obligation=name, querySha256=files['querySha256'],
+                     logSha256=files['logSha256'], states=terms[::2], actions=terms[1::2])
+        data = (json.dumps(trace, indent=2) + '\n').encode()
+        path = output / f'{stem}-values.json'
+        path.write_bytes(data)
+        row['witness' if row['passed'] else 'counterexample'] = dict(
+            files, values=path.name, valuesSha256=digest(data))
     return row
 
 

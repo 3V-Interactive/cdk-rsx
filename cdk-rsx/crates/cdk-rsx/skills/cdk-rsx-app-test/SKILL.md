@@ -29,6 +29,8 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   and `--case`. Include independent peer effects and delayed callbacks.
   Use `--guarantee` for obligations such as crediting the correct user
   and `--path` for one continuous recovery history from initialization.
+  Replay the hash-checked `witness.values` states and actions against
+  real code. Keep amounts exact and identify unobservable steps.
   Try omitting a case and changing a recipient without changing totals.
   See `proofs/induction/Custody.smt2` in the exported verification kit.
 - **Compose workflows and shared owners** uses `prove --compose N`.
@@ -54,8 +56,10 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   with JDK 21. Define a TLA+ state or action operator with no arguments.
   Include the choices and expected readings you need in its result.
   Verify `summary.json` and the digest and counts for `edges.ndjson`.
-  Choose paths, codecs, clocks and principals in the app. Merged states
-  and cycles can hide histories. Test a changed input to check the replay.
+  The exported `tools/edge-path.mjs` checks connected paths. Supply one
+  predicate per modeled step. Test a pair of individually plausible
+  readings from incompatible histories. Keep paths, codecs, clocks
+  and principals in the app. Report unobserved steps explicitly.
 - **Model IC services** uses the `ic` target. Track siblings with
   `ICContext` after a reply or callback trap. Accept cycles before replying.
   Exercise stop, restart and timeout with `ICManagement`. For inbound HTTP

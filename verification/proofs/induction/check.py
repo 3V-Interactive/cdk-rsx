@@ -72,10 +72,18 @@ def exercise(output, name, model, module=None, covers=(), failures=(), *, compos
         if row['actual'] == 'sat':
             evidence.append(row['witness' if row['passed'] else 'counterexample'])
         for record in evidence:
-            for field in ('query', 'log'):
+            for field in ('query', 'log', 'values') if record is not row else ('query', 'log'):
                 data = (target / record[field]).read_bytes()
                 require(record[field + 'Sha256'] == hashlib.sha256(data).hexdigest(),
                         f'{name}: stale {field}')
+            if record is not row:
+                trace = json.loads((target / record['values']).read_bytes())
+                length = row['name'].count(',') + 1
+                require(trace['schema'] == 1 and trace['obligation'] == row['name']
+                        and trace['querySha256'] == record['querySha256']
+                        and trace['logSha256'] == record['logSha256']
+                        and len(trace['states']) == length + 1 and len(trace['actions']) == length,
+                        f'{name}: invalid state/action values')
     print(f'{name}: {report["status"]}', flush=True)
 
 
@@ -95,6 +103,11 @@ def check_custody(output):
         ('empty-case', 'Bool (= a Execute)', 'Bool false', ('coverage', 'case:PeerStep')),
         ('extra-fee', '(charge 1)', '(charge 2)', ('preservation:PeerStep:Backing',)),
         ('wrong-payee', '(u (recipient q))', '(u (other (recipient q)))', ('guarantee:PeerStep:AuthorizedPay',)),
+        ('reversed-move', '(move b u n)', '(move b (other u) n)', ('guarantee:LocalStep:AuthorizedPay',)),
+        ('peer-edits-book', '(World f b (execute', '(World f (move b Bob 1) (execute',
+         ('guarantee:PeerStep:AuthorizedPay',)),
+        ('recovery-debit', '(consume b (latest p) true)', '(consume (move b Bob 1) (latest p) true)',
+         ('guarantee:ReplyStep:AuthorizedPay',)),
         ('lost-rollback', '(ite trap b (consume b r ok))', '(consume b r ok)',
          ('guarantee:ReplyStep:ExactReceipt',)),
         ('ignored-ticket', '(active q) (= r q)',

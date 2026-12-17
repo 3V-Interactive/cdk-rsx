@@ -164,7 +164,10 @@ class Induction(unittest.TestCase):
                 self.assertEqual(run.call_args.kwargs['input'], b'(assert false)\n(check-sat)\n')
                 self.assertLessEqual(run.call_args.kwargs['timeout'], 30)
                 self.assertEqual((output / '000.log').read_bytes(), log)
-        induct.validate_witness(WITNESS)
+        self.assertEqual(induct.validate_witness(WITNESS), ['2', '7', '4'])
+        big = WITNESS.replace('pre 2)', 'pre (Wallet 18446744073709551615 (- 7) #xff))')
+        self.assertEqual(induct.validate_witness(big)[0],
+                         ['Wallet', '18446744073709551615', ['-', '7'], '#xff'])
         for bad in ('sat\n', 'unsat\n', WITNESS + '(error "extra")\n', WITNESS.replace('post', 'pre'),
                     WITNESS.replace('sat', 'unknown'), WITNESS.replace(' 7)', ')', 1),
                     WITNESS.replace('define-fun rsxInduct_pre', 'define-fun other')):
@@ -175,7 +178,8 @@ class Induction(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.object(induct, 'identity', return_value={'path': '/z3'}):
             for faulty in [False, True]:
                 output = Path(tmp) / str(faulty)
-                sat = [('sat\n', {'log': 'case.log'}), (WITNESS, {'log': 'model.log'})]
+                sat = [('sat\n', {'log': 'case.log'}),
+                       (WITNESS, {'log': 'model.log', 'querySha256': 'abc', 'logSha256': 'def'})]
                 unsat = [('unsat\n', {'log': 'case.log'})]
                 responses = sat * 2 + unsat + (sat if faulty else unsat) + unsat
                 with patch.object(induct, 'solve', side_effect=responses):
@@ -186,6 +190,11 @@ class Induction(unittest.TestCase):
                 self.assertEqual([x['sha256'] for x in report['inputs']],
                                  [induct.digest(data) for data in SOURCES.values()])
                 self.assertEqual('counterexample' in report['results'][3], faulty)
+                files = report['results'][1]['witness']
+                data = (output / files['values']).read_bytes()
+                self.assertEqual(induct.digest(data), files['valuesSha256'])
+                self.assertEqual(json.loads(data), dict(schema=1, obligation='initialStep',
+                    querySha256='abc', logSha256='def', states=['2', '4'], actions=['7']))
                 with self.assertRaises(FileExistsError):
                     induct.run(MODEL, [MODULE], [], output)
 

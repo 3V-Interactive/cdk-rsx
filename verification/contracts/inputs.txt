@@ -165,6 +165,7 @@ tools/cbmc-nested-offset.patch
 tools/checkpoint_seal.py
 tools/delivery_induction.py
 tools/delivery_induction.toml
+tools/edge-path.mjs
 tools/ic_coverage.py
 tools/ic_cycles.py
 tools/ic_market.py
