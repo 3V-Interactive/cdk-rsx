@@ -25,6 +25,7 @@ own notes rather than this table. Run output remains untracked.
 | [2026-12-17-ic-services](2026-12-17-ic-services/README.md) | HTTP, management calls and callback boundaries on the IC |
 | [2026-12-17-ic-coverage](2026-12-17-ic-coverage/README.md) | Which IC behaviors can change the outcome of an app? |
 | [2026-12-17-defi-math](2026-12-17-defi-math/README.md) | Composing liquidity, lending and ICRC settlement proofs |
+| [2026-12-17-defi-gaps](2026-12-17-defi-gaps/README.md) | Where the DeFi proofs stop |
 | [2026-12-17-authoring-trials](2026-12-17-authoring-trials/README.md) | What three app builders learned about private reducers, history and Takt |
 | [2026-12-16-pure-reducers](2026-12-16-pure-reducers/README.md) | What a pure Rechain decision makes easier to verify |
 | [2026-12-16-owner-rehearsals](2026-12-16-owner-rehearsals/README.md) | What an independent rule caught in four installed apps |

@@ -5,6 +5,9 @@ The SDK should supply the ICP execution rules, generate proof obligations and
 explain exactly which claims hold for the built application. No app author
 should have to assume what commits across an asynchronous call or a trap.
 
+See the [next assignments](downstream-proof-next.md) for concrete checks
+connecting model induction, observed business actions and installed recovery.
+
 ## What an app can check
 
 Use [the application kit](workstreams/app-kit.md) before building. The
