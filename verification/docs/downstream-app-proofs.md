@@ -140,8 +140,10 @@ Open items track SDK implementation proofs and application-specific obligations.
 - [x] Inventory [System API contexts and management methods](workstreams/ic-platform.md).
   Check identity, query side effects, system tasks, memory, resource limits,
   code replacement, snapshot replay and asynchronous service results.
-- [ ] Extend recovery to uploaded snapshot metadata and data. Check
-  provenance, partial upload and replay after restoring the receiver.
+- [x] Check [uploaded metadata and data](workstreams/ic-platform.md#can-restoring-the-sender-pay-twice),
+  partial loads, receiver replay, timer metadata and fleet observations.
+- [ ] Verify coordinated recovery of multiple installed participants
+  against their actual histories, outstanding calls and replay guards.
 - [ ] Establish correspondence beyond the tested schedules, including
   actual gateway certification, validator behavior and outcall pricing.
 

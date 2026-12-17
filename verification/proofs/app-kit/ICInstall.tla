@@ -1,7 +1,9 @@
 ----------------------------- MODULE ICInstall -----------------------------
 EXTENDS Naturals, Sequences, TLC
 
-\* Atomic install_code on a routed target. Heap, stable data and globals
+\* Atomic install_code on a routed ordinary or rented subnet. Cloud
+\* Engine administrators have additional authority outside this profile.
+\* Heap, stable data and globals
 \* are application projections. Timer 0 is inactive. Supply the actual
 \* minimum pages and execution-mode bound (both 0 for no declared memory).
 Code(id, marker, minimum, limit, heap, globals) ==

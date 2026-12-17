@@ -11,8 +11,8 @@ SetTimer(s, deadline) ==
     ELSE s
 Due(s, now) == s.timer # 0 /\ now >= s.timer
 
-\* For an exported low-memory hook, refresh after committed changes to
-\* memory or settings, including a callback. Give the effective heap
+\* Refresh after applying execution results, even on rollback or no
+\* growth, and after settings changes. Give the effective heap
 \* limit in bytes used for hook comparison. A zero input is a literal
 \* limit here, not the growth policy's "unlimited" convention.
 Refresh(s, limit, used, threshold) ==
@@ -25,7 +25,7 @@ Refresh(s, limit, used, threshold) ==
 \* response can still be handled while a hook is waiting for funding.
 Eligible(s, exports, now, running, funded) ==
     IF ~running \/ ~funded THEN {}
-    ELSE IF s.hook = "ready" THEN {"low"} \cap exports
+    ELSE IF s.hook = "ready" THEN IF "low" \in exports THEN {"low"} ELSE {"skipLow"}
     ELSE exports \cap ({"heartbeat"} \cup (IF Due(s, now) THEN {"timer"} ELSE {}))
 
 \* Optional replica scheduling detail. At the start of the round capture
@@ -43,10 +43,12 @@ FailedPrepay(s) ==
 
 \* Select a task from Eligible or Queued. Consumption precedes Wasm
 \* execution, so its rollback image already has the timer or hook spent.
+\* The replica pops even a missing low hook. End skipLow at Enter
+\* without running Wasm or changing any application state.
 Enter(s, task) ==
     CASE task = "timer" -> [s EXCEPT !.timer = 0]
       [] task = "heartbeat" -> s
-      [] task = "low" /\ s.hook = "ready" -> [s EXCEPT !.hook = "executed"]
+      [] task \in {"low","skipLow"} /\ s.hook = "ready" -> [s EXCEPT !.hook = "executed"]
 
 \* Apply SetTimer to the entry image to form the proposal. No task can
 \* reply or reject. Pass successful call_perform IDs as sent. Only

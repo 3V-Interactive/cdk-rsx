@@ -307,7 +307,7 @@ the exported module for its inputs and assumptions.
 | `ICEnvelope` | `EnvelopeDesk` | Bind delegation, identity and issuer to the intended request. |
 | `ICIngress` | `IngressDesk` | Recheck permissions in the update, including when a peer bypasses inspection. |
 | `ICCallBuilder` | `BuilderDesk` | A failed second send can leave the first one intact. A trap can discard both. |
-| `ICQuery` | `QueryDesk` | A replicated query can accept cycles and discard memory writes. Revalidate stale reads. |
+| `ICQuery` | `QueryDesk` | Apply `ICCycles` admission at the receiver. A replicated query can accept cycles and discard memory writes. |
 | `ICCertification` | `CertifiedDesk` | Bind evidence to a canister, request, path and business period. |
 | `ICClock` | `ClockDesk` | Keep transport timeouts and receiver expiry separate. |
 | `ICSystemTasks` | `WakeDesk` | Check timer loss, repeated heartbeat and the low-memory threshold. Keep jobs durable. |
@@ -315,8 +315,10 @@ the exported module for its inputs and assumptions.
 | `ICInstall` | `UpgradeDesk` | Check busy upgrades, hook traps and callbacks entering replacement code. |
 | `ICChunks` | `ChunkDesk` | Recheck availability, ordering and content after listing chunks. |
 | `ICSnapshot` | `SnapshotDesk` | A restore can leave the peer and callback registrations ahead of the restored image. |
+| `ICImageTransfer` | `ImageDesk` | Check imported memory and metadata. A valid module can load with missing receipt bytes. |
+| `ICObservations` | `FleetDesk` | Recheck capacity and permissions on the worker. A fleet report can be stale. |
 | `ICProvision` | `ProvisionDesk` | A creation callback can trap after the child exists. |
-| `ICResources` | `ResourceDesk` | Funding can resume a frozen canister or reach an empty one. |
+| `ICResources` | `ResourceDesk` | Funding can reach an empty canister. A callback can grow past the heap limit for the next update. |
 | `ICVisibility` | `VisibilityDesk` | Logs can survive traps and become readable under a new policy. |
 | `ICFlexibleHttp` | `FlexibleDesk` | An empty success or two identical samples need independent settlement evidence. |
 | `ICRandom` | `DrawDesk` | Bind each reply to the draw and its frozen roster. |
@@ -325,7 +327,9 @@ the exported module for its inputs and assumptions.
 Run `python3 -B kit/verification/tools/ic_services.py --jar "$jar" --design ApiDesk --output inventory`
 for the System API table check and the management method inventory.
 Inspect `managementInventory` in `inventory/summary.json` for partial
-projections and open methods. The examples take verified cryptographic
+projections and exclusions. Five deprecated Bitcoin shortcuts and two
+local funding calls are outside the portable profile. Use app modules
+for a specific external peer. The examples take verified cryptographic
 facts and resource inputs from the app. Where a public rule and a
 tested implementation differ, exercise both profiles. Require witnesses
 and test the chosen behavior on your target.

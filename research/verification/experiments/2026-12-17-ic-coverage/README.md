@@ -11,7 +11,7 @@ The [earlier service review](../2026-12-17-ic-services/README.md)
 covered siblings, management stop and restart, deposits, gateway requests
 and ordinary HTTPS outcalls. The kit already modeled basic call turns,
 rollback, cleanup, attached cycles, unknown replies and RSX delivery.
-This review added 18 libraries and 18 small designs to exercise the
+This review added 20 libraries and 20 small designs to exercise the
 boundaries below. The [authoring guide](../../../../verification/docs/workstreams/ic-platform.md)
 shows how to select them.
 
@@ -22,7 +22,7 @@ through [0.72.0](https://github.com/dfinity/developer-docs/blob/5f3d36255d60e6ea
 with the source of the replica and our previous TLA+ modules. The review
 started at harness `9b79e9c5c3ad11121607aadaada39a79f8930659`, SDK tree
 `9881a0c4751c6f30309c671e620188b1f267d971`. The [file inventory](../../../../verification/tools/ic_services.toml)
-pins the actual bytes of 88 files from the local IC checkout based on
+pins the actual bytes of 94 files from the local IC checkout based on
 `49a94778d9aff90139cadc4f9c14b98b2aae42a4` with instrumentation,
 eight specification files from developer-docs at
 `5f3d36255d60e6eab4ff1127643b394bd63e7beb`, two gateway files and
@@ -44,7 +44,8 @@ signatures and dynamic trap behavior require separate review.
   The validator in `rs/embedders/src/wasm_utils/validation.rs` adds
   `mint_cycles128`. We exclude it from the portable interface.
 - Of 45 [public management methods](https://docs.internetcomputer.org/references/ic-interface-spec/management-canister/),
-  29 have **partial** projections. The other 16 are explicitly open.
+  38 have **partial** projections. The [seven exclusions](special.md)
+  are five deprecated Bitcoin shortcuts and two local funding methods.
   Each must occur exactly once in the inventory. The service in
   `rs/types/management_canister_types/tests/ic.did` lines 789–853 omits
   the five Bitcoin methods and adds `rename_canister`. We exclude
@@ -80,25 +81,26 @@ portable transform should avoid depending on these calls.
 | Know what an answer means | [Queries](queries.md) split persistent effects from transient frames. [Certification](certification.md) binds replies and published records to the request, canister, path and period. |
 | Dispatch exactly the intended operation | [Call construction and clocks](calls.md) distinguish a refused send from a trap and receiver expiry from sender timeout. |
 | Wake and persist safely | [System tasks](tasks.md) explore timer replacement and low-memory hooks. [Stable memory](stable.md) distinguishes a failed grow from a trapping access. |
-| Recover pending work | [Code changes](upgrade.md), [chunk assembly](chunks.md) and [ordinary snapshots](snapshot.md) expose incompatible callbacks, mutable staging and independent peer histories. |
-| Operate a canister fleet | [Provisioning](provision.md) covers a lost child ID. [Resources](resources.md) separate freezing from deletion of code. [Visibility](visibility.md) checks retained logs and changing access. |
+| Recover pending work | [Code changes](upgrade.md), [chunk assembly](chunks.md) [ordinary snapshots](snapshot.md) and [uploaded images](image.md) expose incompatible callbacks, mutable staging, independent peer histories and missing receipts. |
+| Operate a canister fleet | [Provisioning](provision.md) covers a lost child ID. [Resources](resources.md) separate freezing from deletion of code. [Visibility](visibility.md) checks retained logs and changing access. [Fleet observations](fleet.md) can lag a worker’s actual capacity. |
 | Bind asynchronous services | [Randomness](random.md) binds the entrant roster. [Chain keys](keys.md) recheck the grant and request. [Flexible HTTPS](flexible.md) distinguishes a returned sample from payment evidence. |
 
 ## Remaining work in order of application risk
 
-1. **Recovery with imported snapshots.** Read and upload of metadata
-   and data are four separate open methods. An uploaded image has
-   different timer rules. Check partial uploads, provenance, image
-   replacement and migrations before relying on an external backup.
+1. **Coordinated recovery.** Both ordinary loads and uploaded images
+   now have local probes. Compose those actions with real service
+   histories, pending remote calls, multi-party upgrades and replay
+   guards when more than one participant can be restored. An isolated
+   load test cannot establish fleet-wide consistency.
 2. **Resource limits and scheduling.** Check actual fee arithmetic,
    instruction metering, deterministic time slicing, queue pressure
    and starvation with concrete subnet settings. The current safety
-   checks allow delay and do not establish progress. Five method
-   results remain open for metrics, subnet information and listing.
-3. **Protocol-specific behavior.** Add separate Bitcoin projections
-   when a design uses its five methods. Two provisional funding methods
-   remain outside the ordinary production profile. The optional token
-   standards are independent of this inventory.
+   checks allow delay and do not establish progress. Delayed reports
+   cannot guarantee the resources available at execution.
+3. **Protocol-specific behavior.** For Bitcoin, bind a separate peer
+   contract to the network and provider in use. Treat local provisional
+   funding as fixture setup. The optional token standards are independent
+   of this inventory.
 
 Signatures, certificate primitives, transport encoding, Wasm validation
 and provider behavior still require their own checks. Selected installed

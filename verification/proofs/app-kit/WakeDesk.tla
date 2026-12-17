@@ -17,10 +17,13 @@ Samples == <<"equal", "low", "still", "clear", "again", "reset", "zero">>
 Threshold == <<65536, 65537, 65538, 65536, 65537, 0, 0>>
 
 Init ==
-    /\ mode \in Modes \cup {"memory", "freeze", "hookTrap"}
+    /\ mode \in Modes \cup {"memory", "freeze", "hookTrap", "absent"}
     /\ profile \in {"Spec", "Replica"}
-    /\ phase = IF mode \in Modes THEN "armed" ELSE "settings"
-    /\ sys = IF mode \in Modes THEN T!SetTimer(T!New, 1).state ELSE T!New
+    /\ mode = "absent" => profile = "Replica"
+    /\ phase = CASE mode \in Modes -> "armed" [] mode = "absent" -> "missing" [] OTHER -> "settings"
+    /\ sys = CASE mode \in Modes -> T!SetTimer(T!New, 1).state
+               [] mode = "absent" -> T!Refresh(T!SetTimer(T!New, 1).state, 2, 1, 2)
+               [] OTHER -> T!New
     /\ app = [due |-> 1, runs |-> 0, effects |-> 0, previous |-> 0]
     /\ pending = {} /\ delayed = FALSE /\ index = 0 /\ hooks = 0
 
@@ -126,15 +129,21 @@ Hook ==
 
 Advance(p) == /\ phase' = p
               /\ UNCHANGED <<mode, profile, sys, app, pending, delayed, index, hooks>>
+Missing ==
+    /\ phase = "missing" /\ T!Eligible(sys, {"timer"}, 1, TRUE, TRUE) = {"skipLow"}
+    /\ phase' = "popped"
+    /\ sys' = IF Fault = "StickReady" THEN sys ELSE T!Enter(sys, "skipLow")
+    /\ UNCHANGED <<mode, profile, app, pending, delayed, index, hooks>>
 Next ==
     \/ Skip \/ Prime
     \/ /\ phase = "drive"
        /\ (Beat \/ Fire \/ (Choices = {} /\ Advance("done")))
     \/ Recover
-    \/ Settings \/ Block \/ Callback \/ Hook
+    \/ Settings \/ Block \/ Callback \/ Hook \/ Missing
     \/ phase = "sample" /\ index < Len(Samples) /\ Advance("settings")
-    \/ (phase \in {"done", "recovered"} \/ (phase = "sample" /\ index = Len(Samples))) /\ UNCHANGED vars
+    \/ (phase \in {"done", "recovered", "popped"} \/ (phase = "sample" /\ index = Len(Samples))) /\ UNCHANGED vars
 
+NoHandler == phase = "popped" => hooks = 0 /\ T!Eligible(sys, {"timer"}, 1, TRUE, TRUE) = {"timer"}
 Active == phase = "armed" => sys.timer = 1
 Once == app.effects <= 1
 Authorized == BeatFirst /\ (Deferred \/ mode = "cancel") => app.effects = 0
@@ -160,6 +169,7 @@ NeverRecheck == ~(mode = "freeze" /\ phase = "sample" /\ index = 2 /\ hooks = 1 
 NeverAgain == ~(phase = "sample" /\ hooks = 2)
 NeverZero == ~(phase = "sample" /\ index = 7 /\ hooks = 3)
 NeverHookTrap == ~(mode = "hookTrap" /\ phase = "sample" /\ index = 3 /\ hooks = 0)
+NeverMissing == ~(phase = "popped" /\ sys.hook = "executed" /\ sys.timer = 1)
 
 \* Compare the installed heartbeat-first schedule and seven memory samples.
 Trace ==

@@ -44,7 +44,9 @@ define the expected effects.
 
 - `execution_environment/src/execution/common.rs` lines 590–622 and
   `install_code.rs` lines 643–676 require a controller for installation.
-  Subnet administration alone is insufficient. The optional sender version
+  This applies to the ordinary and rented subnets in this design.
+  On Cloud Engines the administrator check in `common.rs` lines 494–500,
+  524–528 and 571–573 takes precedence. The optional sender version
   refers to the calling canister at dispatch, never the target. See
   `embedders/src/wasmtime_embedder/system_api/sandbox_safe_system_state.rs`
   lines 461–480 and 552–593. The model exposes this predicate separately.

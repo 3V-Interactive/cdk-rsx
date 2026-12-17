@@ -35,10 +35,10 @@ class Services(unittest.TestCase):
             counts[module] = len(cases)
         self.assertEqual(counts, dict(
             ManagementDesk=13, OutcallDesk=17, GatewayDesk=27, ContextDesk=14, StopDuringHttp=9,
-            ApiDesk=11, BuilderDesk=15, CertifiedDesk=25, IngressDesk=24, QueryDesk=24, WakeDesk=25,
-            UpgradeDesk=18, SnapshotDesk=18, ChunkDesk=18, ClockDesk=11, ResourceDesk=25,
+            ApiDesk=11, BuilderDesk=15, CertifiedDesk=25, IngressDesk=24, QueryDesk=30, WakeDesk=27,
+            UpgradeDesk=18, SnapshotDesk=18, ChunkDesk=18, ClockDesk=11, ResourceDesk=28,
             StableDesk=22, ProvisionDesk=22, DrawDesk=17, EnvelopeDesk=18,
-            FlexibleDesk=24, KeyDesk=28, VisibilityDesk=24))
+            FlexibleDesk=24, KeyDesk=28, VisibilityDesk=24, ImageDesk=25, FleetDesk=28))
 
     def test_selected_checks_must_exist_in_the_requested_mode(self):
         for selected, jobs, binary in [
@@ -49,6 +49,8 @@ class Services(unittest.TestCase):
 
     def test_management_methods_are_classified_once(self):
         self.assertEqual(len(coverage.methods()), 45)
+        self.assertEqual(sum(map(len, coverage.PROJECTED.values())), 38)
+        self.assertEqual(set(coverage.OPEN), {'bitcoin', 'provisional'})
         self.assertLessEqual(coverage.PROJECTED.keys(), services.DESIGNS.keys())
         with patch.dict(coverage.OPEN, {'extra': ('deposit_cycles',)}), self.assertRaises(ValueError):
             coverage.methods()

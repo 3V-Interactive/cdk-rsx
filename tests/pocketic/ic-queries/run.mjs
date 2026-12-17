@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFile, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
+import {IDL} from '@icp-sdk/core/candid';
 import {Principal} from '@icp-sdk/core/principal';
 import {canisterStatus, createSession, pocketIcHashes} from '../session.mjs';
 
@@ -34,26 +35,45 @@ async function state(canisterId) {
   return {marker: bytes[0], version: bytes.readBigUInt64LE(1)};
 }
 
+async function limits(canisterId, minimum, heap) {
+  const settings = IDL.Record({minimum_incoming_canister_call_cycles: IDL.Opt(IDL.Nat),
+    wasm_memory_limit: IDL.Opt(IDL.Nat)});
+  const request = IDL.Record({canister_id: IDL.Principal, settings});
+  const payload = IDL.encode([request], [{canister_id: canisterId, settings: {
+    minimum_incoming_canister_call_cycles: [minimum], wasm_memory_limit: [heap]}}]);
+  await pic.client.updateCall({canisterId: Principal.managementCanister(),
+    effectivePrincipal: {canisterId}, sender, method: 'update_settings', payload: new Uint8Array(payload)});
+}
+
 try {
   const [local, other] = await pic.getApplicationSubnets();
   const canisterId = await install(local.id);
   const peer = await install(local.id);
   const remote = await install(other.id);
-  for (const [mode, step] of ['reply', 'reject', 'trap', 'bounded'].entries()) {
-    const before = await state(peer);
-    const arg = Uint8Array.of(mode, ...peer.toUint8Array());
+  const payments = [['reply', 0], ['reject', 1], ['trap', 2], ['bounded', 3],
+    ['equal', 0], ['under', 0], ['own', 0]];
+  for (const [step, mode] of payments) {
+    const target = step === 'own' ? canisterId : peer;
+    if (step === 'equal') await limits(target, 10_000_000_000n, 65536n);
+    if (step === 'under' || step === 'own') await limits(target, 11_000_000_000n, 65536n);
+    const before = await state(target);
+    const arg = Uint8Array.of(mode, ...target.toUint8Array());
     const bytes = Buffer.from(await pic.updateCall({sender, canisterId, method: 'charge', arg}));
-    const {marker, version} = await state(peer);
+    const {marker, version} = await state(target);
     const code = bytes[0];
-    assert.equal(code, [0, 4, 5, 0][mode]);
+    const refused = step === 'under';
+    const unchanged = refused || step === 'trap';
+    assert.equal(code, refused ? 5 : [0, 4, 5, 0][mode]);
     assert.equal(bytes.readBigUInt64LE(9), 0n);
     const refund = Number(bytes.readBigUInt64LE(1));
-    assert.equal(refund, step === 'trap' ? 10_000_000_000 : 6_000_000_000);
-    if (code) assert.match(bytes.toString('utf8', 17), /marker/);
+    assert.equal(refund, unchanged ? 10_000_000_000 : 6_000_000_000);
+    if (refused) assert.match(bytes.toString('utf8', 17), /requires at least.*cycles/);
+    else if (code) assert.match(bytes.toString('utf8', 17), /marker/);
     else assert.deepEqual([...bytes.subarray(17)], [1, Number(step === 'bounded')]);
     assert.equal(before.marker, 0);
     assert.equal(marker, 0);
-    assert.equal(version - before.version, step === 'trap' ? 0n : 1n);
+    if (step === 'own') assert.ok(version > before.version);
+    else assert.equal(version - before.version, unchanged ? 0n : 1n);
     observations.push({step, ...noScan, code, refund, marker, bumped: version > before.version,
       bounded: !code && bytes[18] === 1});
   }
@@ -75,6 +95,16 @@ try {
     observations.push({step, ...noCharge, parent, rootCert: Boolean(rootCert), child, childCert: Boolean(childCert),
       callbackCert: Boolean(callbackCert), rejected: code !== 0});
   }
+  // The receiving callback may grow past the limit. The next update
+  // cannot enter, even though direct queries remain available.
+  const grow = () => pic.updateCall({sender, canisterId, method: 'charge',
+    arg: Uint8Array.of(4, ...canisterId.toUint8Array())});
+  assert.equal((await grow())[0], 0);
+  const pages = () => pic.queryCall({sender, canisterId, method: 'pages'});
+  assert.deepEqual([...(await pages())], [2]);
+  await assert.rejects(grow(), /WasmMemoryLimitExceeded|Wasm memory limit/i);
+  await limits(canisterId, 0n, 131072n);
+  await pic.updateCall({sender, canisterId, method: 'ping'});
 } finally {
   await session.shutdown();
 }

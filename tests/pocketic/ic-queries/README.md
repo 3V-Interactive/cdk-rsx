@@ -9,7 +9,7 @@ python3 -B tools/test.py run --task downstream:ic-services --output tmp/query-co
 ```
 
 [The runner](run.mjs) installs the [same Wasm](desk.wat) on two
-canisters on one subnet and one on a second subnet. It compares nine
+canisters on one subnet and one on a second subnet. It compares twelve
 observations with the replica profile of
 [QueryDesk](../../../verification/proofs/app-kit/QueryDesk.tla).
 
@@ -19,6 +19,9 @@ observations with the replica profile of
   callback. Read the marker and version from a separate query to the peer.
   Repeat the successful call with a 60-second bounded wait. The receiving
   query observes a nonzero deadline on that route and zero on the others.
+- Set the receiving minimum to ten billion and then eleven billion cycles.
+  The first call passes, the second fails with code 5 and a full refund.
+  A self-call still passes with an eleven billion minimum.
 - A composite query sets a temporary marker to 1 and calls itself, a
   local peer or a remote peer. It reports its own marker, the child's
   starting marker and whether certificates were present at entry, in the
@@ -29,6 +32,10 @@ observations with the replica profile of
   an ordinary query that tries to read again. Direct invocation must fail
   at `ic0.call_new`. These two cases check implementation behavior. Use
   a composite query for code that makes further calls.
+
+An additional control grows the heap in a reply callback. The next update
+fails while a direct query still reports the two pages. After raising the
+limit to match, an update succeeds. See the [resource model](../../../verification/proofs/app-kit/ICResources.tla).
 
 The fixture uses raw System API calls and a fixed one-byte application
 state. It tests a pinned local server. It does not authenticate certificates,

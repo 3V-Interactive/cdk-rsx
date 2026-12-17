@@ -64,6 +64,8 @@
     (i32.store8 (i32.const 1) (i64.ne (call $deadline) (i64.const 0)))
     (call $append (i32.const 0) (i32.const 2)) (call $reply))
   (func $charged (param i32)
+    (if (i32.eq (call $mode) (i32.const 4))
+      (then (if (i32.ne (memory.grow (i32.const 1)) (i32.const 1)) (then unreachable))))
     (i32.store8 (i32.const 47) (call $code))
     (call $refund (i32.const 48))
     (call $append (i32.const 47) (i32.const 17))
@@ -77,6 +79,11 @@
         (call $reject_copy (i32.const 128) (i32.const 0) (call $reject_size))
         (call $append (i32.const 128) (call $reject_size))))
     (call $reply))
+
+  (func (export "canister_query pages")
+    (i32.store8 (i32.const 0) (memory.size))
+    (call $append (i32.const 0) (i32.const 1)) (call $reply))
+  (func (export "canister_update ping") (call $reply))
 
   ;; Non-replicated composite. The child sees its own snapshot even on
   ;; self-call. The parent keeps its temporary marker across callbacks.

@@ -146,9 +146,9 @@ python3 -B tools/test.py run --task downstream:ic-services --output tmp/service-
 
 The [runner](../../tools/ic_services.py) requires a full finite search,
 a fixed state count, each named reachable schedule and the intended failure
-of every fault. The second task runs the seven [installed designs](../../../tests/pocketic/README.md)
+of every fault. The second task runs the eight [installed designs](../../../tests/pocketic/README.md)
 and matches the complete set of projected rows for each one. The
-transform and duplicate-payment controls exercise additional behavior.
+transform, heap growth and duplicate-payment controls exercise additional behavior.
 To select designs or run independent searches in parallel, use
 [`--design` and `--jobs`](ic-platform.md#check-the-coverage-of-a-design).
 

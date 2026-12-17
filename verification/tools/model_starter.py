@@ -118,6 +118,8 @@ def main():
         ('UpgradeDesk', 'NeverLate', ['ICInstall', 'ICManagement']),
         ('QueryDesk', 'NeverBounded', ['ICQuery', 'ICCycles', 'ICRules']),
         ('SnapshotDesk', 'NeverReplay', ['ICSnapshot', 'ICManagement']),
+        ('ImageDesk', 'NeverPartial', ['ICImageTransfer', 'ICSnapshot', 'ICStable', 'ICChunks']),
+        ('FleetDesk', 'NeverBusy', ['ICObservations', 'ICManagement']),
         ('ClockDesk', 'NeverLate', ['ICClock']),
     ):
         design(out, f'sdk/verification/proofs/app-kit/{model}.tla', witness, imports)

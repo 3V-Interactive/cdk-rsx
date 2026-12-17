@@ -30,8 +30,16 @@ off. A system task trying to reply produces the same observed rollback.
 
 The hook runs once per continuous interval of pressure. A failed
 prepayment can temporarily remove its ready status in the replica. A
-callback or successful settings update can cause a recheck. Guard each
-callback independently of the hook.
+callback or successful settings update can cause a recheck. The replica
+rechecks after applying execution results even on failure or unchanged
+usage. Guard each callback independently of the hook.
+
+The replica also queues the low-memory task without checking for an
+export. It marks the task executed on removal before validating the
+method. `NeverMissing` exercises that transition with a missing handler
+and a pending timer. See `rs/replicated_state/src/canister_state/system_state.rs`
+lines 2622–2638, `system_state/task_queue.rs` lines 29–46 and
+`rs/execution_environment/src/execution/common.rs` lines 317–340.
 
 The [management reference](https://github.com/dfinity/developer-docs/blob/5f3d36255d60e6eab4ff1127643b394bd63e7beb/docs/references/ic-interface-spec/management-canister.md#L141-L146)
 describes zero threshold as disabling the hook. With the limit and
@@ -77,7 +85,7 @@ separates eligibility, a captured task set and application commit.
 one order, two timer turns, either order with one heartbeat, an optional
 missed opportunity and a possible repair. Memory checks cover one heap,
 seven settings, one optional prepayment failure and a callback recheck.
-TLC 1.7.4 explored 342 states, reached 13 witnesses and caught 11 faults.
+TLC 1.7.4 explored 344 states, reached 14 witnesses and caught 12 faults.
 Three fresh private PocketIC runs produced identical reports matching
 14 observations. This omits exact resource budgets, arbitrary scheduling,
 time slicing, module changes and proof of progress. It does not establish

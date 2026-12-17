@@ -69,6 +69,23 @@ as source.
   the fixed message fee (`cycles_account_manager/src/cycles_account_manager.rs`
   lines 1345–1459).
 
+## A funded canister can still reject the next update
+
+The [heap setting](https://github.com/dfinity/developer-docs/blob/5f3d36255d60e6eab4ff1127643b394bd63e7beb/docs/references/ic-interface-spec/management-canister.md#L86-L97)
+differs from both the freezing limit and the low-memory threshold.
+Compare `rs/embedders/src/wasmtime_embedder/system_api.rs` lines 977–1022
+and 3493–3507 with `rs/execution_environment/src/execution/call_or_task.rs`
+lines 451–477. A callback can grow past the configured heap limit.
+The next ordinary update checks even the heap it inherits. Zero disables
+this specific limit. Queries can still retrieve data.
+
+In the [installed control](../../../../tests/pocketic/ic-queries/README.md)
+a callback grew from one page to two with a one-page limit. A query
+reported two pages. An ordinary update failed before entry. Raising
+the limit to two pages allowed an update. `HeapAllowed` projects this
+gate separately from reservation costs. The example uses explicit limits
+and assumes sufficient memory and cycles for the growth.
+
 ## Checked scope
 
 [ICResources](../../../../verification/proofs/app-kit/ICResources.tla)
@@ -78,7 +95,7 @@ admission. Model any later execution refund and application writes
 separately. The `depleted` result tells a caller tracking history or
 allocations to clear recent changes and reset allocations.
 
-TLC 1.7.4 checked 482 states, twelve reachable scenarios and twelve
+TLC 1.7.4 checked 486 states, thirteen reachable scenarios and fourteen
 deliberate faults. The fixture permits one bill or management uninstall,
 one optional deposit, one possible new install and one pending guaranteed
 response. A separate growth probe tests both kinds of execution. It omits

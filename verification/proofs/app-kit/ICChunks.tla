@@ -2,6 +2,7 @@
 EXTENDS Naturals, FiniteSets, Sequences, TLC
 LOCAL I == INSTANCE ICInstall
 
+\* Ordinary or rented subnet, excluding Cloud Engine admin permissions.
 \* Store identity and capacity in distinct chunks. Supply the current
 \* ICManagement target at each call. Every byte string is a sequence.
 ChunkBytes == 1048576

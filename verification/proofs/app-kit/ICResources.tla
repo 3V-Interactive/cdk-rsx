@@ -1,6 +1,7 @@
 ---------------------------- MODULE ICResources ----------------------------
 EXTENDS Naturals, TLC
 LOCAL M == INSTANCE ICManagement
+LOCAL API == INSTANCE ICSystemAPI
 
 \* target is an ICManagement target with its MAIN balance. image projects
 \* all state lost on uninstall (code, heap, stable, certified data, timer,
@@ -24,6 +25,14 @@ Liquid(s, limit) == Sub(s.target.balance, Sub(limit, s.reserved))
 CanStart(s, limit, prepay) ==
     /\ Installed(s) /\ M!AcceptsCalls(s.target) /\ ~Frozen(s, limit)
     /\ prepay \in 0..Liquid(s, limit)
+
+\* Independent replica heap gate. At update entry use the current heap,
+\* and at Wasm growth check the proposed size. Both values are bytes.
+\* A zero setting disables only this gate. Other availability, allocation
+\* and cycle checks still apply to callbacks, system tasks and queries.
+HeapAllowed(mode, used, limit) ==
+    IF Assert(mode \in API!Contexts /\ used \in Nat /\ limit \in Nat, "Invalid heap check")
+    THEN mode \notin {"s","I","U"} \/ limit = 0 \/ used <= limit ELSE FALSE
 
 \* Resource gate at growth, after other debits. Response execution
 \* bypasses the freezing test, never the main balance or reservation cap.

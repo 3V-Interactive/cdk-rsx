@@ -13,7 +13,7 @@ import ic_coverage
 from async_delivery import digest, require, validate
 
 REFERENCES = Path(__file__).with_suffix('.toml')
-REVIEWED = '33971afdaf7b2b530b5bd203050094d193ba8986d6f0d9041bc449c488f766e5'
+REVIEWED = '659f9006592662c887786851b70459b80c09a83d4467dae143dcabff5aa64d6d'
 COMPOSED = 'StopDuringHttp'
 # Distinct states, required reachability predicates and deliberately faulty
 # variants. An invariant violation must be exactly the one named here.
@@ -69,19 +69,22 @@ DESIGNS = {
         TrustEarlierRole='Authority', TrustDeadline='Window', ForgetID='Retention',
         PruneOnExpiry='Retention', ReplayDone='Retention', RetryReject='Knowledge',
         RetryDone='Knowledge', RetryAbsent='Knowledge')),
-    'QueryDesk': (38, (
-        'NeverPaidReply', 'NeverPaidReject', 'NeverPaidTrap', 'NeverBounded', 'NeverSelf',
+    'QueryDesk': (42, (
+        'NeverPaidReply', 'NeverPaidReject', 'NeverPaidTrap', 'NeverBounded',
+        'NeverMinimum', 'NeverEqual', 'NeverOwn', 'NeverSelf',
         'NeverRemoteAbort', 'NeverRemoteCallback', 'NeverSibling', 'NeverSiblingAbort',
         'NeverShortCircuit', 'NeverNested', 'NeverStale', 'NeverRepriced', 'NeverSold'), dict(
         PersistQuery='ChargeRules', SkipBump='ChargeRules', RefundAll='ChargeRules', ClearDeadline='ChargeRules',
+        OldMinimum='ChargeRules', DenyEqual='ChargeRules', ChargeSelf='ChargeRules',
         ShareParent='Isolation', CallbackCertificate='Isolation', CatchRemote='Traversal',
         LoseCleanup='Traversal', TrustQuote='CurrentPrice')),
-    'WakeDesk': (342, (
+    'WakeDesk': (344, (
         'NeverDelayed', 'NeverTrap', 'NeverReply', 'NeverCancelled', 'NeverLost', 'NeverRepair',
-        'NeverRecovery', 'NeverPaid', 'NeverFrozen', 'NeverRecheck', 'NeverAgain', 'NeverZero', 'NeverHookTrap'), dict(
+        'NeverRecovery', 'NeverPaid', 'NeverFrozen', 'NeverRecheck', 'NeverAgain', 'NeverZero',
+        'NeverHookTrap', 'NeverMissing'), dict(
         DropDue='Active', RecheckQueue='Queued', IgnoreJob='Authorized', PayTwice='Once',
         LoseRepair='Rearm', AllowReply='Atomic', UndoConsumption='Consumed', KeepWrite='Atomic',
-        Inclusive='Edge', RepeatHook='Edge', DisableZero='Edge')),
+        Inclusive='Edge', RepeatHook='Edge', DisableZero='Edge', StickReady='NoHandler')),
     'UpgradeDesk': (152, (
         'NeverKeep', 'NeverReplace', 'NeverSkipped', 'NeverPostRollback', 'NeverPublish',
         'NeverPublic', 'NeverLate', 'NeverBlocked', 'NeverDrained'), dict(
@@ -101,13 +104,14 @@ DESIGNS = {
     'ClockDesk': (1072, (
         'NeverLate', 'NeverReverse', 'NeverAhead', 'NeverWaiting', 'NeverTwo', 'NeverDrained'), dict(
         SenderTime='Deadline', LocalRelease='Finality', TrustPruned='Held', EarlyEvict='Once')),
-    'ResourceDesk': (482, (
+    'ResourceDesk': (486, (
         'NeverEdge', 'NeverThaw', 'NeverSaved', 'NeverLost', 'NeverZero', 'NeverGov',
-        'NeverCallback', 'NeverShortfall', 'NeverRetired', 'NeverSafeRetry', 'NeverReserved', 'NeverCap'), dict(
+        'NeverCallback', 'NeverShortfall', 'NeverRetired', 'NeverSafeRetry', 'NeverReserved', 'NeverCap',
+        'NeverGrowth'), dict(
         EraseFrozen='Accounting', SpendMain='Accounting', TrustViewer='Authority',
         Revive='Integrity', KeepBackup='Integrity', ForgetDeleted='Response', DropRefund='Response',
         BlockFrozen='Response', RetryLost='Once', NoCap='Growth', SkipFloor='Growth',
-        SpendReserve='Admission')),
+        SpendReserve='Admission', StaleHeap='Growth', CapCallback='Growth')),
     'StableDesk': (180, (
         'NeverRefusal', 'NeverCreditTrap', 'NeverReject', 'NeverQuery', 'NeverZeroEnd',
         'NeverZeroTrap', 'NeverZeroSkip', 'NeverBadRead', 'NeverBadWrite', 'NeverCommitted'), dict(
@@ -156,6 +160,20 @@ DESIGNS = {
         DebugSecret='Privacy', TrapSecret='Privacy', DropTrap='Persistence',
         CommitRejectLost='Commit', LogLocal='Persistence', ForgetReader='Revocation',
         TailPage='Paging')),
+    'ImageDesk': (46, (
+        'NeverPartial', 'NeverComplete', 'NeverOmitted', 'NeverCleared', 'NeverStale', 'NeverLow',
+        'NeverRefresh', 'NeverInvalid', 'NeverMissing', 'NeverInspect', 'NeverSlices'), dict(
+        KeepOld='Replacement', NoValidation='Validation', BadHook='Validation',
+        SkipRefresh='Schedule', IgnoreTimer='Schedule', ResetOmitted='Schedule', Unseal='Frozen',
+        GrantReader='Rights', Leak='Rights', EditTaken='Rights', Wrap='Ranges', TrustHeap='Once',
+        StaleCheck='Once')),
+    'FleetDesk': (79, (
+        'NeverLocal', 'NeverRemote', 'NeverOnlyController', 'NeverTruncated', 'NeverEmpty',
+        'NeverRefund', 'NeverOld', 'NeverGranted', 'NeverBusy', 'NeverRevoked'), dict(
+        ForeignComposite='Access', IgnoreDecode='Access', Misroute='Access', PublicStatus='Access',
+        ListAsController='Access', ForgetHeight='Route', CompareAcross='Route', AttachLiveBytes='Lag',
+        TreeAsNet='Refund', Truncate='Lag', Exclusive='Samples', Running='Samples', BridgeGap='Samples',
+        FillGap='Roster', HalfOpen='Roster', RelyOnCounter='Lease', TrustRegistry='Lease')),
 }
 
 
@@ -248,7 +266,7 @@ def query_projections(transcript):
     rows = []
     for line in transcript.splitlines():
         if line.startswith('<<"RQ"'):
-            match = re.fullmatch(r'<<"RQ", "(reply|reject|trap|bounded)", ([045]), (6|10), ([01]), '
+            match = re.fullmatch(r'<<"RQ", "(reply|reject|trap|bounded|equal|under|own)", ([045]), (6|10), ([01]), '
                                  r'(TRUE|FALSE), (TRUE|FALSE)>>', line)
             require(match, 'Malformed replicated query projection')
             rows.append(dict(step=match[1], code=int(match[2]), refund=int(match[3]) * 1_000_000_000,
@@ -260,7 +278,7 @@ def query_projections(transcript):
             rows.append(dict(step=match[1], parent=int(match[2]), rootCert=match[3] == 'TRUE',
                              child=int(match[4]), childCert=match[5] == 'TRUE', callbackCert=match[6] == 'TRUE',
                              rejected=match[7] == 'TRUE'))
-    require(len(rows) == len({row['step'] for row in rows}) == 9,
+    require(len(rows) == len({row['step'] for row in rows}) == 12,
             'Missing or duplicate query projection')
     blank = dict.fromkeys(('code', 'refund', 'marker', 'bumped', 'bounded', 'parent', 'rootCert',
                            'child', 'childCert', 'callbackCert', 'rejected'))
@@ -315,7 +333,20 @@ def snapshot_projections(transcript):
     return rows
 
 
+def image_projections(transcript):
+    rows = []
+    for line in transcript.splitlines():
+        if line.startswith('<<"IMAGE"'):
+            match = re.fullmatch(r'<<"IMAGE", "(partial|complete|omitted)", ([01]), ([01]), ([34])>>', line)
+            require(match, 'Malformed uploaded image projection')
+            rows.append(dict(step=match[1], heap=int(match[2]), stable=int(match[3]), timer=int(match[4])))
+    require(len(rows) == len({row['step'] for row in rows}) == 3,
+            'Missing or duplicate uploaded image projection')
+    return rows
+
+
 PROBES = {
+    'ImageDesk': ('ic-image', image_projections),
     COMPOSED: ('ic-services', projections),
     'GatewayDesk': ('ic-gateway', gateway_projections),
     'IngressDesk': ('ic-ingress', ingress_projections),

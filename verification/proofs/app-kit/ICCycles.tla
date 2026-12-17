@@ -1,5 +1,5 @@
 ---------------------------- MODULE ICCycles ----------------------------
-EXTENDS Naturals
+EXTENDS Naturals, TLC
 LOCAL IC == INSTANCE ICRules
 
 \* One committed outbound call. Track only its attachment. Execution,
@@ -35,6 +35,22 @@ EndTurn(before, tentative, returned, fits, terminal) ==
        ELSE [kept EXCEPT !.closed = TRUE, !.available = 0,
                !.inReply = IF kept.response = "pending" THEN kept.available ELSE 0,
                !.unconfirmed = IF kept.response = "unknown" THEN kept.available ELSE 0]
+
+\* The receiving canister's current minimum applies before selecting an
+\* update or replicated query. Pass the original attachment, even when
+\* the sender has already stopped waiting. For self-calls and ingress
+\* this gate is open. Other resource and lifecycle checks still apply.
+MeetsMinimum(origin, sender, target, amount, minimum) ==
+    IF Assert(origin \in {"request", "ingress"} /\ amount \in Nat /\ minimum \in Nat /\
+              (origin = "ingress" => amount = 0), "Invalid incoming payment")
+    THEN origin = "ingress" \/ sender = target \/ amount >= minimum ELSE FALSE
+
+Admit(sender, target, c, minimum) ==
+    LET ok == MeetsMinimum("request", sender, target, c.attached, minimum)
+    IN IF Assert(~c.closed /\ c.available = c.attached, "Expected an unexecuted request")
+       THEN [allowed |-> ok, code |-> IF ok THEN 0 ELSE 5,
+             cycles |-> IF ok THEN c ELSE EndTurn(c, c, TRUE, TRUE, TRUE)]
+       ELSE FALSE
 
 \* Apply once, before running any caller callback. This is system credit,
 \* outside the caller's tentative application writes.

@@ -85,10 +85,29 @@ profiles. `Spec` follows the [published call traversal](https://github.com/dfini
    856–875, `nonreplicated_query.rs` lines 88–120 and `system_api.rs`
    lines 3073–3102). Declare methods that make calls as composite.
 
+## A committed send can fail before executing the method
+
+The [minimum payment setting](https://github.com/dfinity/developer-docs/blob/5f3d36255d60e6eab4ff1127643b394bd63e7beb/docs/references/ic-interface-spec/management-canister.md#L80-L84)
+is checked at the receiving canister. The [abstract rule](https://github.com/dfinity/developer-docs/blob/5f3d36255d60e6eab4ff1127643b394bd63e7beb/docs/references/ic-interface-spec/abstract-behavior.md#L1049-L1075)
+and `execution_environment/src/execution_environment.rs` lines 2674–2755
+place the check before choosing a replicated query or update.
+[ICCycles](../../../../verification/proofs/app-kit/ICCycles.tla) applies
+the current minimum at execution. The model admits a change after dispatch.
+Ingress and self-calls bypass this check. Responses and system tasks
+have separate paths.
+
+The installed probe sets the minimum before sending. With an attachment
+of ten billion and the same minimum, the query accepted four billion.
+With an eleven billion minimum, the peer never entered Wasm. The sender
+saw code 5 and a full refund, as it also did after a trap. The self-call
+still ran. A code alone cannot establish that the receiver never ran.
+The fixture inspects a diagnostic, marker, refund and version change.
+For the self-call the version also includes the outer update and callback.
+
 ## Results and limits
 
 [QueryDesk](../../../../verification/proofs/app-kit/QueryDesk.tla) explored
-38 states with TLC 1.7.4, reached 14 required cases and detected nine
+42 states with TLC 1.7.4, reached 17 required cases and detected 12
 deliberate faults at their designated invariants. It models one price
 change, a maximum of two child levels, two siblings in a fixed order
 and a delivered response to each paid query. The quote can already be
@@ -97,9 +116,9 @@ current price again. Authorization and other purchase conditions are
 outside this example.
 
 Two fresh [installed runs](../../../../tests/pocketic/ic-queries/README.md)
-produced byte-identical reports matching all nine projected cases.
+produced byte-identical reports matching all twelve projected cases.
 WABT 1.0.36 compiled Wasm SHA-256
-`17bdd4a4524eb9e42f9cb92f5f7f7c6f4feee9c1aa8cdb6dea56ddaebf163906`.
+`773b1df74e3cb53c2a4997b6c6f8b47f93fb25b08908ef72a9f0b8297a6ecba8`.
 PocketIC server SHA-256 was
 `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`.
 

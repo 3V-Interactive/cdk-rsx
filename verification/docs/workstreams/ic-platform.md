@@ -43,6 +43,15 @@ If B can also roll back, add that transition. Require independent
 reconciliation or block admissions until B's history is safe again.
 The example assumes B retains its history until expiry.
 
+For imported backups, [ImageDesk](../../proofs/app-kit/ImageDesk.tla)
+uses the mixed catalog in [ICImageTransfer](../../proofs/app-kit/ICImageTransfer.tla).
+Use its `Take` and `Load` together. The `NeverPartial` witness loads valid
+code with a missing receipt byte. The controller checks independent
+evidence before allowing the restored receiver to serve. Validate memory
+and metadata in addition to the code hash. Isolate other writers while
+checking and loading. The [local probe](../../../tests/pocketic/ic-image/README.md)
+also distinguishes a supplied timer from an omitted one.
+
 ## Compose a handler
 
 | Decision | Operators and obligations |
@@ -50,9 +59,11 @@ The example assumes B retains its history until expiry.
 | Can this endpoint run? | Check [envelope identity](../../proofs/app-kit/ICEnvelope.tla) and [ingress](../../proofs/app-kit/ICIngress.tla) admission separately. Recheck permissions in the update. A peer can bypass inspection. |
 | Is the System API available here? | Use [ICSystemAPI](../../proofs/app-kit/ICSystemAPI.tla) with an import name, execution mode and pointer width. `Access("call_new", "C", 32)` yields `"trap"` for cleanup. `"absent"` means unavailable at this width. Treat `"ambiguous"` as unresolved. A listed operation can still fail. |
 | Which calls escaped? | Build each request with [ICCallBuilder](../../proofs/app-kit/ICCallBuilder.tla). Pass only `Finish(...).sent` to [delivery](async-delivery.md). Track each callback with [ICContext](ic-services.md#two-outstanding-callbacks). A failed second perform can leave the first send intact. A trap rolls the turn back. |
+| Will the peer execute? | Apply [ICCycles](../../proofs/app-kit/ICCycles.tla) `Admit` with the receiver’s current minimum before entering a replicated query or update. An underfunded call and a trap can both yield code 5 and a full refund. |
 | What survived? | Apply a single commit decision across application state, [stable writes](../../proofs/app-kit/ICStable.tla) and outgoing messages. Handle a refused grow explicitly. [Query frames](../../proofs/app-kit/ICQuery.tla) have separate rules, including replicated cycle acceptance. |
-| Can work resume? | Store jobs durably. Choose [system tasks](../../proofs/app-kit/ICSystemTasks.tla) separately from callbacks. A timer can be consumed before a trap. Refresh the low-memory condition after changes to memory or settings. Add explicit funding and fairness conditions for progress. |
+| Can work resume? | Store jobs durably. Choose [system tasks](../../proofs/app-kit/ICSystemTasks.tla) separately from callbacks. A timer can be consumed before a trap. Refresh the low-memory condition after applying execution results, even on failure, and after settings changes. Add explicit funding and fairness conditions for progress. |
 | Which image sees a late reply? | Apply [installation](../../proofs/app-kit/ICInstall.tla) and [snapshot](../../proofs/app-kit/ICSnapshot.tla) actions between dispatch and delivery. Keep callbacks outside the saved user image. Check drain or compatibility of pending state, callback indices and signatures. |
+| Is a worker still available? | Treat [metrics and listing](../../proofs/app-kit/ICObservations.tla) as observations. Recheck authority, capacity, funding and [heap limits](../../proofs/app-kit/ICResources.tla) at execution. A callback can grow past the limit for the next update. |
 | What authorizes settlement? | Recheck the intended principal, order, grant and terms after suspension. [Certification](../../proofs/app-kit/ICCertification.tla) takes verified inputs. Check the exact path, request and freshness. A valid certificate alone can refer to an older business record. |
 
 When a design includes a specification and a replica profile, explore
@@ -72,7 +83,7 @@ Use the exported runner to reproduce the original examples. Omit
 `--design` to run all service designs. The summary records the selected
 designs, import table digest for ApiDesk, fixed safety state counts,
 witnesses, expected failing mutations and a kit-wide management inventory.
-The inventory lists partial projections and open methods even if only
+The inventory lists partial projections and excluded methods even if only
 one design ran. The [source review](../../../research/verification/experiments/2026-12-17-ic-coverage/README.md)
 identifies unresolved rules. The [repository suite](ic-services.md#check-the-suite)
 also compares selected examples to fresh installed canisters.

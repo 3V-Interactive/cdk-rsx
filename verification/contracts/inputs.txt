@@ -154,3 +154,9 @@ proofs/app-kit/KeyDesk.tla
 proofs/app-kit/KeyDesk.cfg
 proofs/app-kit/VisibilityDesk.tla
 proofs/app-kit/VisibilityDesk.cfg
+proofs/app-kit/ICImageTransfer.tla
+proofs/app-kit/ICObservations.tla
+proofs/app-kit/ImageDesk.tla
+proofs/app-kit/ImageDesk.cfg
+proofs/app-kit/FleetDesk.tla
+proofs/app-kit/FleetDesk.cfg

@@ -13,24 +13,36 @@ Root(profile) == Q!Enter(profile, Images, "query", "desk", "user", "composite")
 Modes == {"query", "replicated", "transform"}
 Kinds == {"ordinary", "composite", "update"}
 
-\* The unit here is a billion cycles. Simulate only the attachment,
-\* with a delivered response. Version changes are isolated in this run.
+\* The unit is a billion cycles. Assume a delivered response. An
+\* administrator may change the minimum after the call is committed.
+Offer ==
+    /\ phase = "start" /\ phase' = "sent"
+    /\ event' = [step |-> "pending", payment |-> Cy!Start(10), minimum |-> 0]
 Charge(step) ==
-    LET q == Q!Enter("Replica", Images, "replicated", "peer", "desk", "ordinary")
-        tentative == [q EXCEPT !.work = 1]
-        r == Q!Replicated(tentative, 10, 4, step # "trap", TRUE)
-    IN /\ phase = "start" /\ phase' = "charged"
-       /\ event' = [step |-> step, replicated |-> q.mode = "replicated",
-                    bounded |-> Q!Deadline(q, IF step = "bounded" THEN 4 ELSE 0) # 0
-                                /\ Fault # "ClearDeadline",
-                    cert |-> Q!Certificate(q), code |-> CASE step \in {"reply", "bounded"} -> 0
-                                                         [] step = "reject" -> 4
-                                                         [] OTHER -> 5,
-                    marker |-> IF Fault = "PersistQuery" THEN tentative.work ELSE r.wasm,
-                    bumped |-> r.bump /\ Fault # "SkipBump",
-                    funds |-> Cy!Deliver(IF Fault = "RefundAll"
-                                 THEN Cy!EndTurn(Cy!Start(10), Cy!Start(10), TRUE, TRUE, TRUE)
-                                 ELSE r.cycles)]
+    /\ phase = "sent" /\ phase' = "charged"
+    /\ LET target == IF step = "own" THEN "desk" ELSE "peer"
+           current == CASE step = "equal" -> 10 [] step \in {"under","own"} -> 11 [] OTHER -> 0
+           minimum == CASE Fault = "OldMinimum" -> event.minimum
+                       [] Fault = "DenyEqual" -> current + 1 [] OTHER -> current
+           who == IF Fault = "ChargeSelf" THEN "other" ELSE "desk"
+           gate == Cy!Admit(who, target, event.payment, minimum)
+       IN IF ~gate.allowed
+          THEN event' = [step |-> step, ran |-> FALSE, code |-> gate.code, bounded |-> FALSE,
+                         cert |-> FALSE, marker |-> Images[target].wasm, bumped |-> FALSE,
+                         funds |-> Cy!Deliver(gate.cycles)]
+          ELSE LET q == Q!Enter("Replica", Images, "replicated", target, who, "ordinary")
+                   tentative == [q EXCEPT !.work = 1]
+                   r == Q!Replicated(tentative, gate.cycles.attached, 4, step # "trap", TRUE)
+               IN event' = [step |-> step, ran |-> TRUE,
+                            bounded |-> Q!Deadline(q, IF step = "bounded" THEN 4 ELSE 0) # 0
+                                        /\ Fault # "ClearDeadline",
+                            cert |-> Q!Certificate(q), code |-> CASE step = "trap" -> 5
+                                         [] step = "reject" -> 4 [] OTHER -> 0,
+                            marker |-> IF Fault = "PersistQuery" THEN tentative.work ELSE r.wasm,
+                            bumped |-> r.bump /\ Fault # "SkipBump",
+                            funds |-> Cy!Deliver(IF Fault = "RefundAll"
+                                         THEN Cy!EndTurn(event.payment, event.payment, TRUE, TRUE, TRUE)
+                                         ELSE r.cycles)]
 
 \* Start two requests for sibling and early, one in each other case.
 \* The identical destination gives a fixed first callback in the probe.
@@ -90,7 +102,8 @@ Buy ==
     /\ event' = [event EXCEPT !.bought = event.price = event.live \/ Fault = "TrustQuote"]
 
 Next ==
-    \/ \E step \in {"reply", "reject", "trap", "bounded"} : Charge(step)
+    \/ Offer
+    \/ \E step \in {"reply", "reject", "trap", "bounded", "under", "equal", "own"} : Charge(step)
     \/ \E step \in Scans, profile \in {"Spec", "Replica"} : Scan(step, profile)
     \/ Handle
     \/ \E live, snapshot \in 1..2 : Quote(live, snapshot)
@@ -98,6 +111,7 @@ Next ==
     \/ /\ phase \in {"answered", "aborted", "charged", "complete"} /\ UNCHANGED vars
 
 Admission ==
+    /\ Cy!MeetsMinimum("ingress", "user", "desk", 0, 11)
     /\ Q!Deadline(Q!Enter("Spec", Images, "replicated", "peer", "desk", "ordinary"), 4) = 0
     /\ \A m \in Modes, k \in Kinds :
         Q!Admits(m, k, TRUE) = (k = "ordinary" \/ (k = "composite" /\ m = "query"))
@@ -115,10 +129,11 @@ Admission ==
            /\ ~Q!Management(f, "stop_canister", TRUE, TRUE)
 ChargeRules == phase = "charged" =>
     /\ event.bounded = (event.step = "bounded")
-    /\ event.replicated /\ ~event.cert /\ event.marker = 0
-    /\ event.bumped = (event.step # "trap")
+    /\ event.ran = (event.step # "under") /\ ~event.cert /\ event.marker = 0
+    /\ event.bumped = (event.step \notin {"trap", "under"})
+    /\ event.code = CASE event.step \in {"trap", "under"} -> 5 [] event.step = "reject" -> 4 [] OTHER -> 0
     /\ Cy!Accounting(event.funds) /\ event.funds.attached = 10
-    /\ event.funds.refunded = IF event.step = "trap" THEN 10 ELSE 6
+    /\ event.funds.refunded = IF event.step \in {"trap", "under"} THEN 10 ELSE 6
 Isolation == phase = "answered" =>
     /\ event.child = 0 /\ event.rootCert /\ ~event.callbackCert
     /\ event.childCert = (event.step = "self")
@@ -138,6 +153,9 @@ NeverPaidReply == ~(phase = "charged" /\ event.step = "reply" /\ event.funds.acc
 NeverPaidReject == ~(phase = "charged" /\ event.step = "reject" /\ event.funds.accepted = 4)
 NeverPaidTrap == ~(phase = "charged" /\ event.step = "trap" /\ event.funds.refunded = 10)
 NeverBounded == ~(phase = "charged" /\ event.bounded /\ event.funds.accepted = 4)
+NeverMinimum == ~(phase = "charged" /\ ~event.ran /\ event.funds.refunded = 10)
+NeverEqual == ~(phase = "charged" /\ event.step = "equal" /\ event.ran)
+NeverOwn == ~(phase = "charged" /\ event.step = "own" /\ event.ran)
 NeverSelf == ~(phase = "answered" /\ event.childCert /\ event.child # event.frame.work)
 NeverRemoteAbort == ~(phase = "aborted")
 NeverRemoteCallback == ~(phase = "answered" /\ event.step = "remote" /\ event.rejected)

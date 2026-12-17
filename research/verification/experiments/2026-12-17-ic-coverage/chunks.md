@@ -24,7 +24,10 @@ instrumentation.
 
 - `execution_environment/src/execution/common.rs` lines 578–629 allow
   controllers and the store itself to manage chunks. Installation still
-  requires target controller authority. `execution_environment/src/ic00_permissions.rs`
+  requires target controller authority in this ordinary or rented subnet
+  model. Cloud Engine admins have additional rights on both sides under
+  `common.rs` lines 494–500 and 571–573.
+  `execution_environment/src/ic00_permissions.rs`
   lines 66–129 permit a sender from another subnet. The store and target
   must share a subnet. `embedders/src/wasmtime_embedder/system_api/routing.rs`
   lines 102–110 route by target.

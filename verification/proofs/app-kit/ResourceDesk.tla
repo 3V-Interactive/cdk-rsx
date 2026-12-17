@@ -122,10 +122,26 @@ Grow(amount, response) ==
        /\ check' = IF ok THEN "" ELSE "growth"
        /\ UNCHANGED <<profile, funded, lost, delivery, effects>>
 
+\* The callback doubles the heap without changing the configured limit.
+\* Hold the unrelated resource gates open and recheck the next update.
+Heap ==
+    LET page == 65536
+        allowed == R!HeapAllowed(IF Fault = "CapCallback" THEN "U" ELSE "Ry", 2*page, page)
+        used == IF allowed THEN 2*page ELSE page
+        ok == /\ allowed /\ R!HeapAllowed("U", page, page)
+              /\ ~R!HeapAllowed("U", IF Fault = "StaleHeap" THEN page ELSE used, page)
+              /\ R!HeapAllowed("U", used, 0) /\ R!HeapAllowed("U", used, 2*page)
+              /\ \A m \in {"G","T","RQ","NRQ","CQ","F","Rt","C"} : R!HeapAllowed(m, used, page)
+              /\ ~R!HeapAllowed("I", used, page)
+    IN /\ step = "start" /\ funded = "none" /\ step' = "growth"
+       /\ check' = IF ok THEN "" ELSE "growth"
+       /\ reason' = "callbackGrowth"
+       /\ UNCHANGED <<profile, s, funded, lost, delivery, effects>>
+
 Next ==
     \/ \E n \in {1, 2, 3, 7, 8, 9} : Bill(n)
     \/ \E actor \in {"ops", "viewer", "governance"} : Manual(actor)
-    \/ Deplete \/ Fund \/ Fresh \/ Probe
+    \/ Deplete \/ Fund \/ Fresh \/ Probe \/ Heap
     \/ \E unpaid \in BOOLEAN : Resubmit(unpaid)
     \/ \E cost \in {2, 5} : Deliver(cost)
     \/ \E amount \in {2, 3}, response \in BOOLEAN : Grow(amount, response)
@@ -157,4 +173,5 @@ NeverRetired == delivery # "newCode"
 NeverSafeRetry == ~(delivery = "retry" /\ effects = 1)
 NeverReserved == reason # "reserved"
 NeverCap == reason # "cap"
+NeverGrowth == ~(reason = "callbackGrowth" /\ check = "")
 ============================================================================

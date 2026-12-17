@@ -25,11 +25,12 @@ LIBRARIES = ('Rechain.tla', 'OwnerLaws.tla', 'Recovery.tla', 'ICCycles.tla', 'IC
              'ICIngress.tla', 'ICQuery.tla', 'ICSystemTasks.tla', 'ICStable.tla',
              'ICInstall.tla', 'ICChunks.tla', 'ICSnapshot.tla', 'ICResources.tla',
              'ICProvision.tla', 'ICRandom.tla', 'ICEnvelope.tla', 'ICFlexibleHttp.tla',
-             'ICChainKey.tla', 'ICVisibility.tla')
+             'ICChainKey.tla', 'ICVisibility.tla', 'ICImageTransfer.tla', 'ICObservations.tla')
 SERVICES = ('ManagementDesk', 'OutcallDesk', 'GatewayDesk', 'ContextDesk', 'StopDuringHttp',
             'ApiDesk', 'BuilderDesk', 'ClockDesk', 'CertifiedDesk', 'IngressDesk', 'QueryDesk',
             'WakeDesk', 'StableDesk', 'UpgradeDesk', 'ChunkDesk', 'SnapshotDesk', 'ResourceDesk',
-            'ProvisionDesk', 'DrawDesk', 'EnvelopeDesk', 'FlexibleDesk', 'KeyDesk', 'VisibilityDesk')
+            'ProvisionDesk', 'DrawDesk', 'EnvelopeDesk', 'FlexibleDesk', 'KeyDesk', 'VisibilityDesk',
+            'ImageDesk', 'FleetDesk')
 EXAMPLE = ('Market.tla', 'MarketReducers.tla', 'Market.cfg', 'RecoveryDesk.tla', 'RecoveryDesk.cfg',
            'CycleCall.tla', 'CycleCall.cfg', *(f'{m}.{ext}' for m in SERVICES for ext in ('tla', 'cfg')))
 WITNESSES = ('NeverSettled', 'NeverReconciledSale', 'NeverRejected', 'NeverDuplicate',

@@ -21,12 +21,12 @@ PROJECTED = {
                 'vetkd_public_key', 'vetkd_derive_key'),
     'SnapshotDesk': ('take_canister_snapshot', 'load_canister_snapshot',
                      'list_canister_snapshots', 'delete_canister_snapshot'),
+    'FleetDesk': ('canister_metrics', 'node_metrics_history', 'subnet_metrics', 'subnet_info',
+                  'list_canisters'),
+    'ImageDesk': ('read_canister_snapshot_metadata', 'read_canister_snapshot_data',
+                  'upload_canister_snapshot_metadata', 'upload_canister_snapshot_data'),
 }
 OPEN = {
-    'observability': ('canister_metrics', 'node_metrics_history', 'subnet_metrics', 'subnet_info',
-                      'list_canisters'),
-    'snapshotBytes': ('read_canister_snapshot_metadata', 'read_canister_snapshot_data',
-                      'upload_canister_snapshot_metadata', 'upload_canister_snapshot_data'),
     'bitcoin': ('bitcoin_get_utxos', 'bitcoin_get_balance', 'bitcoin_send_transaction',
                 'bitcoin_get_current_fee_percentiles', 'bitcoin_get_block_headers'),
     'provisional': ('provisional_create_canister_with_cycles', 'provisional_top_up_canister'),
