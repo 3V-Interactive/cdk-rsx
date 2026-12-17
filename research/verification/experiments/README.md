@@ -9,6 +9,7 @@ own notes rather than this table. Run output remains untracked.
 | Record | Recorded subject |
 | --- | --- |
 | [2026-12-17-store-composition](2026-12-17-store-composition/README.md) | When the same Store reducer tree runs with and without history |
+| [2026-12-17-authoring-trials](2026-12-17-authoring-trials/README.md) | What three app builders learned about private reducers, history and Takt |
 | [2026-12-16-pure-reducers](2026-12-16-pure-reducers/README.md) | What a pure Rechain decision makes easier to verify |
 | [2026-12-16-owner-rehearsals](2026-12-16-owner-rehearsals/README.md) | What an independent rule caught in four installed apps |
 | [2026-12-16-owner-proofs](2026-12-16-owner-proofs/README.md) | What private memory buys a downstream proof |

@@ -65,6 +65,29 @@ Let them use a custom model, data structure, projection or driver. Record
 the assumptions and show how the check observes the actual app. A stock
 starter model alone cannot answer a question about a changed application.
 
+For a fully offline repeat, resolve any extra test dependencies before
+freezing the inputs. For example, make the Rechain verifier's BLAKE3
+dependency explicit with the command in the [verification guide](../../../../cdk-rsx/crates/cdk-rsx-rechain/docs/verify-history.md#run-the-example).
+Warm the project's own npm cache, then test `npm ci --offline --ignore-scripts --prefix test`.
+A transitive tarball in the cache can still leave `npm install --offline`
+without the registry metadata it needs to add a direct dependency.
+
+Collect the result files under each fresh output directory. For
+`cdk-rsx model check`, inspect `summary.json` and the witness logs.
+For `cdk-rsx model compare` and `cdk-rsx prove`, inspect `report.json`.
+For `cdk-rsx test`, use the exact `--output` filename. Verify that
+the application assertions ran against the intended module hash.
+Keep extra scenarios beside the app's test dependencies. If you move a
+diagnostic scenario to a separate directory, install the locked client
+dependencies there too. The runner resolves `@dfinity/pic` from the
+scenario directory.
+
+For a fresh reader check after a revision, ask a fourth builder to follow
+the quickstart's private service and independent counter rule exercises.
+Have the builder weaken the rule as instructed, then restore and rerun it.
+Keep the [observed outcomes](../../../../research/verification/experiments/2026-12-17-authoring-trials/README.md#checking-the-counter-rule)
+with the reviewer until the builder reports.
+
 ### Questions for the reviewer
 
 - Which selectors did the thunk use? Can a reducer see a sibling's
