@@ -200,4 +200,8 @@ try {
     try { await result.writeFile(JSON.stringify(report, null, 2) + '\n'); } finally { await result.close(); }
   }
 }
-console.log(`Local ${fresh ? 'fresh-install test' : 'KEEP rehearsal'} passed. Report: ${input.output}`);
+if (report.graph) {
+  console.log(`Collected ${report.graph.steps.length} installed steps in ${input.output}. No model comparison in this test.`);
+} else {
+  console.log(`Local ${fresh ? 'fresh-install test' : 'KEEP rehearsal'} passed. Report: ${input.output}`);
+}

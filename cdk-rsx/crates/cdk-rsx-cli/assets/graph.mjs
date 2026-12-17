@@ -16,6 +16,10 @@ function coordinates(values, allowEmpty = false) {
 function graphObserver(calls, report) {
   let started = false;
   return async ({actions, project, step}) => {
+    // PASS describes the test scenario. Only model compare can check these
+    // observations against the model and publish a comparison verdict.
+    report.phase = 'observation';
+    report.comparison = 'not-run';
     graphAssert.ok(!started && Array.isArray(actions) && actions.length, 'expected one nonempty path');
     started = true;
     graphAssert.ok(!calls.updates && !calls.pending, 'the graph must start at installation');

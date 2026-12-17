@@ -20,18 +20,23 @@ in root `docs/building.md`.
    freezing sources. Find examples and helpers
    with `cdk-rsx docs PACKAGE relative/path` using the app's build features.
    For a Takt app register each graph in `build.rs` and run
-   `cdk-rsx takt check-project` with the selected features. For
-   `cdk-rsx prove`, finish the property, configuration, owner law or
-   scenario files you intend to use before the build. Keep them in the
-   application sources and use a separate directory for results.
-   Run `cdk-rsx build`. Once dependencies are cached, use
+   `cdk-rsx takt check-project` with the selected features.
+3. Before an installed `model compare` or `cdk-rsx prove`, finish the
+   model, sibling and external modules, configurations, owner laws,
+   native inputs, scenario, imported helpers and lockfiles you use.
+   Iterate on any design and native checks first. Add inputs outside the
+   source snapshot with repeated `--source-file PATH` on the build.
+   See **Compare an installed path**.
+4. Run `cdk-rsx build`. Once dependencies are cached, use
    `cdk-rsx build --offline --locked`. Use a fresh output directory for
    each artifact you will retain. Keep growing logs and build caches
    outside the source snapshot. For a snapshot error, inspect the first
    changed input named by the builder.
-3. Check that the build succeeded. Use the prepared `<app>.wasm` with its
-   manifest and checksums for installation. Keep the generated Wire bindings,
-   runtime and codec from that build together.
+5. After a successful build, check the manifest's `sources` for the
+   exact paths of your proof inputs. Rebuild if an input moves or
+   changes. Use the prepared `<app>.wasm` with its manifest and checksums
+   for installation. Keep the generated Wire bindings, runtime and codec
+   from that build together.
 
 For a supported KEEP candidate, follow **Build a supported KEEP candidate**
 in the consumer guide. Check the prepared baseline and candidate before

@@ -229,6 +229,21 @@ impl Build {
         Ok(())
     }
 
+    /// The installed comparison can discover siblings only inside this
+    /// verified source inventory. Never add files by walking the live tree.
+    pub(super) fn model_siblings(&self, model: &Path) -> Vec<PathBuf> {
+        self.sources
+            .iter()
+            .map(|r| &r.path)
+            .filter(|p| {
+                p.as_path() != model
+                    && p.parent() == model.parent()
+                    && p.extension().is_some_and(|ext| ext == "tla")
+            })
+            .cloned()
+            .collect()
+    }
+
     pub fn source(&self, path: &Path) -> Result<&receipt::FileRecord> {
         let path = path.canonicalize()?;
         self.sources

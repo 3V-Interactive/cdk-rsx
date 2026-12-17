@@ -38,6 +38,62 @@ def local_dependencies(app):
                     f"Expected a local dependency for {package['name']}")
 
 
+def edge_replay(cli, jar, out):
+    # Two distinct operations reach the same end state. Its self-loop and
+    # both incoming transitions must survive a typed export.
+    folder = out / 'replay'
+    folder.mkdir()
+    (folder / 'Rules.tla').write_text(r"""---- MODULE Rules ----
+EXTENDS Naturals
+VARIABLE number
+Init == number = 0
+Left == number = 0 /\ number' = 1
+Right == number = 0 /\ number' = 1
+Done == number = 1 /\ UNCHANGED number
+Next == Left \/ Right \/ Done
+Small == number \in 0..1
+NeverDone == number # 1
+====
+""")
+    (folder / 'Design.tla').write_text("""---- MODULE Design ----
+EXTENDS Rules
+Show == [before |-> number, reply |-> <<number', "ok">>, changed |-> number # number']
+Unsupported == {number, number'}
+====
+""")
+    (folder / 'Design.cfg').write_text('INIT Init NEXT Next INVARIANT Small\n')
+    command = [cli, 'model', 'check', '--target', 'portable', '--model', 'Design.tla',
+               '--module', 'Rules.tla', '--tlc-jar', jar]
+    good = folder / 'good'
+    subprocess.run([*command, '--witness', 'NeverDone', '--edges', 'Show', '--out-dir', good],
+                   cwd=folder, check=True)
+    report = json.loads((good / 'summary.json').read_text())
+    replay = report['edges']
+    data = (good / 'edges.ndjson').read_bytes()
+    require(report['importable'] is False and 'Rules' in report['loadedModules']
+            and report['stagedModules'].count('Rules') == 1
+            and [case['outcome'] for case in report['results']] == ['bounded', 'witness']
+            and replay['sha256'] == hashlib.sha256(data).hexdigest()
+            and replay['operator'] == 'Show' and replay['file'] == 'edges.ndjson'
+            and (replay['rows'], replay['initialRows'], replay['transitions'], replay['distinctStates'])
+            == (4, 1, 3, 2), 'Incorrect replay identity or coverage')
+    first, *steps = map(json.loads, data.splitlines())
+    require(first == {'from': None, 'to': 0, 'action': 'Init', 'observation': None}
+            and sorted(step['action'] for step in steps) == ['Done', 'Left', 'Right'],
+            f'Lost parallel edges or self-loop in {data}')
+    for step in steps:
+        before = int(step['action'] == 'Done')
+        require(step['from'] == before and step['to'] == 1
+                and step['observation'] == dict(before=before, reply=[1, 'ok'], changed=not before)
+                and isinstance(step['observation']['changed'], bool), f'Wrong observation in {step}')
+    bad = folder / 'bad'
+    failure = subprocess.run([*command, '--edges', 'Unsupported', '--out-dir', bad],
+                             cwd=folder, text=True, capture_output=True)
+    require(failure.returncode != 0 and 'Unsupported projection value' in failure.stderr
+            and not (bad / 'summary.json').exists() and not (bad / 'edges.ndjson').exists(),
+            f'Unsupported observation published a replay or lost its diagnostic: {failure.stderr}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cli', type=Path, required=True)
@@ -72,7 +128,8 @@ def main():
         run = subprocess.run([cli, 'model', 'compare', '--target', target, '--model', model, '--tlc-jar', jar,
                               '--out-dir', destination, *flags, '--', *command], cwd=cwd)
         report = json.loads((destination / 'report.json').read_text())
-        require(report['status'] == status and report['importable'] is False and report['target'] == target
+        require(report['final'] is True and report['status'] == status
+                and report['importable'] is False and report['target'] == target
                 and (run.returncode == 0) == (status == 'bounded'),
                 f'Expected {status} in {destination}')
         if status == 'bounded':
@@ -84,6 +141,7 @@ def main():
                         f'Missing or stale input digest for {path}')
         return report
 
+    edge_replay(cli, jar, out)
     catalog = json.loads(subprocess.check_output([cli, 'model', 'targets', '--json'], cwd=out))
     targets = {target['id']: target for target in catalog['targets']}
     require(catalog['default'] == 'ic' and targets['ic']['installed'] and 'icrc' in targets['ic']['standards']
@@ -161,6 +219,8 @@ def main():
                 == (ROOT / source).read_bytes(), f'Stale packaged starter file {name}')
     design(app, 'proof/Notices.tla', 'NeverPublished')
     local_dependencies(app)
+    subprocess.run(['cargo', 'test', '--offline', '--locked', '--lib', 'challenge_alternate_prefixes',
+                    '--', '--ignored', '--nocapture'], cwd=app, check=True)
     inputs = ['src/notices/mod.rs', 'src/root/mod.rs', 'src/history.rs',
               'proof/notices.rs', 'proof/reducer_graph.rs', 'Cargo.lock']
     command = ['cargo', 'test', '--offline', '--locked', '--lib',
@@ -170,9 +230,15 @@ def main():
     require((result['states'], result['actions'], result['transitions']) == (7, 24, 168)
             and result['outcomes'] == {'commit': 14, 'refusal': 154}, 'Notice coverage changed')
 
-    portable = compare(app, 'portable-match', 'proof/NoticeRules.tla', inputs, command,
+    wrapper = 'proof/AppRules.tla'
+    (app / wrapper).write_text('---- MODULE AppRules ----\nEXTENDS NoticeRules\n====\n')
+    portable = compare(app, 'portable-match', wrapper, inputs, command,
                        required=['refusal'], min_states=7, target='portable')
-    require(all(portable[k] == result[k] for k in ('states', 'actions', 'transitions', 'outcomes')),
+    require({'AppRules', 'NoticeRules'} <= set(portable['loadedModules'])
+            and 'Notices' in portable['stagedModules']
+            and 'Notices' not in portable['loadedModules']
+            and str(app / 'proof/NoticeRules.tla') in portable['files']
+            and all(portable[k] == result[k] for k in ('graphSha256', 'transitions', 'outcomes')),
             'Host-independent reducer graph changed across targets')
 
     # The serial stays the same on replay, but the mutant appends a second record.

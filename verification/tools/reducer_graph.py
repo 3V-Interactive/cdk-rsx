@@ -49,6 +49,8 @@ class Graph:
     initial: Vector
     actions: set[Vector]
     edges: dict[tuple[Vector, Vector], Edge]
+    loaded_modules: tuple[str, ...] = ()
+    staged_modules: tuple[str, ...] = ()
 
     def fingerprint(self):
         """Stable across exploration order and fresh-run challenges."""
@@ -104,6 +106,7 @@ def model_graph(log, required=(), min_states=2):
     require(len(counts) == 1 and 'Model checking completed. No error has been found.' in log
             and not re.search(r'^Error:', log, re.M), 'Missing successful TLC search')
     graph = parse(line[1:-1] for line in log.splitlines() if line.startswith('"RG|'))
+    graph.loaded_modules = tuple(app_kit.loaded_modules(log))
     n = len(graph.paths())
     require(tuple(map(int, counts[0])) == (len(graph.edges) + 1, n, 0), 'Incomplete TLC census')
     require(min_states >= 1, 'Minimum state count must be positive')
@@ -196,31 +199,39 @@ def execute(command, log, *, cwd=None, env=None):
     require(run.returncode == 0, f'Command exited {run.returncode}, see {log}')
 
 
-def check_model(model, modules, jar, out, required=(), min_states=2, *, target=None):
+def check_model(model, modules, jar, out, required=(), min_states=2, *, target=None,
+                standards=(), adjacent=()):
     kit, pin = app_kit.audit_source(target)
-    require(digest(jar) == pin, 'Expected the pinned TLC jar')
     stage = out / 'model'
     stage.mkdir()
-    for name in app_kit.libraries(target):
-        (stage / name).write_bytes(kit[name])
-    wrapper = (HERE / 'ReducerGraph.tla').read_text()
-    (stage / 'ReducerGraph.tla').write_text(wrapper.replace('RG_APP_MODULE', model.stem))
+    libraries = {name: kit[name] for name in app_kit.libraries(target)}
+    libraries['ReducerGraph.tla'] = (HERE / 'ReducerGraph.tla').read_bytes()
+    sources = app_kit.stage_modules(libraries, model, modules, standards, adjacent)
+    jar_bytes = jar.read_bytes()
+    require(app_kit.digest(jar_bytes) == pin, 'Expected the pinned TLC jar')
+    sources['ReducerGraph.tla'] = libraries['ReducerGraph.tla'].replace(b'RG_APP_MODULE', model.stem.encode())
+    for name, body in sources.items():
+        (stage / name).write_bytes(body)
     (stage / 'ReducerGraph.cfg').write_text('INIT Init\nNEXT Next\nINVARIANT Invariant\n')
-    reserved = {name.casefold() for name in app_kit.STANDARD}
-    reserved.update(path.stem.casefold() for path in stage.glob('*.tla'))
-    for source in (model, *modules):
-        destination = stage / source.name
-        require(re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*\.tla', source.name)
-                and source.stem.casefold() not in reserved and not source.is_symlink()
-                and not destination.exists(), f'Invalid or duplicate module {source}')
-        reserved.add(source.stem.casefold())
-        destination.write_bytes(source.read_bytes())
     log = out / 'tlc.log'
-    execute(['java', '-XX:+UseParallelGC', '-Xmx512m', f'-Djava.io.tmpdir={stage}',
-             '-cp', str(jar.resolve()), 'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1',
-             '-metadir', 'states', '-config', 'ReducerGraph.cfg', 'ReducerGraph.tla'], log, cwd=stage,
-            env={'PATH': os.environ['PATH']})
-    return model_graph(log.read_text(), required, min_states)
+    staged_jar = stage / 'tlc.jar'
+    staged_jar.write_bytes(jar_bytes)
+    try:
+        execute(['java', '-XX:+UseParallelGC', '-Xmx512m', f'-Djava.io.tmpdir={stage}',
+                 '-cp', staged_jar.name, 'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1',
+                 '-metadir', 'states', '-config', 'ReducerGraph.cfg', 'ReducerGraph.tla'], log, cwd=stage,
+                env={'PATH': os.environ['PATH']})
+    except ValueError as error:
+        missing = re.search(r'^Cannot find source file for module .+$', log.read_text(), re.M)
+        if missing:
+            raise ValueError(f'{missing[0]} Supply --module and, for installed comparisons, '
+                             f'include it in the build with --source-file. See {log}') from error
+        raise
+    finally:
+        staged_jar.unlink()
+    graph = model_graph(log.read_text(), required, min_states)
+    graph.staged_modules = tuple(app_kit.staged_modules(sources))
+    return graph
 
 
 def observe(command, out, tag, model, env):
@@ -256,6 +267,16 @@ def target_inputs(args):
     return target, app_kit.standard_paths(args.standard, target)
 
 
+def adjacent_modules(args):
+    # For an installed comparison the CLI supplies only siblings admitted
+    # by the build. Never expand the source closure from the live directory.
+    if args.example:
+        return ()
+    if args.installed_report:
+        return getattr(args, 'sibling', ())
+    return app_kit.siblings(args.model, args.module)
+
+
 def source_hashes(args, selection=None):
     # CLI exports live in a fresh temporary directory for each invocation.
     # Identify packaged inputs by their inventory names, and preserve the
@@ -271,35 +292,57 @@ def source_hashes(args, selection=None):
     for path in external:
         require(path.is_file() and path.resolve() not in seen, f'Missing or duplicate input {path}')
         seen.add(path.resolve())
+    # An explicit --input may already cover an implicitly staged sibling.
+    external.extend(p for p in adjacent_modules(args) if p.resolve() not in seen)
     return {
         **{p.resolve().relative_to(PROOFS.parents[1]).as_posix(): digest(p) for p in bundled},
         **{str(p.resolve()): digest(p) for p in external},
     }
 
 
-def check(args, out):
+def check(args, out, result=None):
+    # Accumulate evidence as each phase completes. In particular a bad
+    # installed edge must not erase the already matched native graph.
+    if result is None:
+        result = {}
     selection = target_inputs(args)
     hashes = source_hashes(args, selection)
+    result.update(phase='model', files=hashes)
     try:
-        return run(args, out, hashes, *selection)
+        run(args, out, result, *selection)
     finally:
         # Two targets can share all their files. Recheck the selection itself too.
+        phase = result['phase']
+        result['phase'] = 'verification'
         require(selection == target_inputs(args) and hashes == source_hashes(args, selection),
                 'Input changed during check')
+        result['phase'] = phase
+    return result
 
 
-def run(args, out, hashes, target, standards):
+def run(args, out, result, target, standards):
     model_path = HERE / 'Bank.tla' if args.example else args.model
     command = args.native[1:] if args.native[:1] == ['--'] else args.native
     required = KINDS if args.example else sorted(set(args.require_outcome))
-    modules = [*standards, *args.module]
-    model = check_model(model_path, modules, args.jar, out, required, args.min_states, target=target)
+    result.update(module=model_path.stem, command=command, cwd=str(Path.cwd()),
+                  requiredOutcomes=required, minStates=args.min_states)
+    model = check_model(model_path, args.module, args.jar, out, required, args.min_states,
+                        target=target, standards=standards, adjacent=adjacent_modules(args))
+    require({'ReducerGraph', model_path.stem} <= set(model.loaded_modules),
+            f'Missing TLA+ module inventory for ReducerGraph and {model_path.stem}')
+    result.update(phase='native', loadedModules=model.loaded_modules, stagedModules=model.staged_modules,
+                  states=len(model.edges) // len(model.actions), actions=len(model.actions),
+                  transitions=len(model.edges), outcomes=Counter(e.kind for e in model.edges.values()),
+                  graphSha256=model.fingerprint(), claim='projected reducer graph equality',
+                  scope='One replay prefix per projected state, finite supplied actions. Native command '
+                        'and projection are trusted. No hidden state, purity, platform or Wasm guarantee.')
     env = dict(os.environ, CDK_RSX_GRAPH_HELPER=str(HELPER))
     if args.example:
         binary = out / 'bank'
         execute(['rustc', '--edition=2024', str(HERE / 'bank.rs'), '-o', str(binary)],
                 out / 'rustc.log', env=env)
         command = [str(binary)]
+        result['command'] = command
     compare(model, *observe(command, out, 'native', model, env))
     controls = {}
     if args.example:
@@ -314,22 +357,15 @@ def run(args, out, hashes, target, standards):
                 controls[fault] = error.details
             else:
                 raise ValueError(f'Accepted faulty native variant {fault}')
-    result = dict(schema=1, status='bounded', claim='projected reducer graph equality', importable=False,
-                states=len(model.edges) // len(model.actions), actions=len(model.actions),
-                transitions=len(model.edges), outcomes=Counter(e.kind for e in model.edges.values()),
-                graphSha256=model.fingerprint(), command=command, cwd=str(Path.cwd()),
-                target=target, files=hashes, standards=args.standard, controls=controls,
-                requiredOutcomes=required, minStates=args.min_states,
-                scope='One replay prefix per projected state, finite supplied actions. Native command '
-                      'and projection are trusted. No hidden state, purity, platform or Wasm guarantee.')
+    result.update(native=dict(status='matched'), controls=controls)
     if args.installed_report:
         # The CLI admits the build, runs the test afresh and verifies its receipt.
         # This standalone checker only compares the supplied observations.
+        result['phase'] = 'installed'
         report = json.loads(args.installed_report.read_text())
         require(isinstance(report, dict) and report.get('status') == 'PASS'
                 and report.get('assertionsPassed') is True, 'Failed installed observation')
         result['installed'] = compare_trace(model, report.get('graph'), required)
-    return result
 
 
 def main():
@@ -339,6 +375,7 @@ def main():
     source.add_argument('--example', action='store_true')
     parser.add_argument('--target', help='Proof target. Defaults to the exported target or catalog default.')
     parser.add_argument('--module', action='append', type=Path, default=[])
+    parser.add_argument('--sibling', action='append', type=Path, default=[], help=argparse.SUPPRESS)
     parser.add_argument('--standard', action='append', default=[], help='Optional token standard family')
     parser.add_argument('--installed-report', type=Path, help=argparse.SUPPRESS)
     parser.add_argument('--input', action='append', type=Path, default=[],
@@ -351,6 +388,8 @@ def main():
     parser.add_argument('--output', '--out-dir', required=True, type=Path)
     parser.add_argument('native', nargs=argparse.REMAINDER, help='-- <trusted native test command>')
     args = parser.parse_args()
+    if args.sibling and not args.installed_report:
+        parser.error('Installed siblings require an installed report')
     if args.min_states < 1:
         parser.error('--min-states must be positive')
     if args.example and (args.native or args.module or args.standard or args.input or args.installed_report):
@@ -363,24 +402,33 @@ def main():
         out.mkdir(parents=True, exist_ok=False)
     except (OSError, ValueError) as error:
         parser.error(str(error))
+    result = dict(schema=1, phase='model', final=not args.installed_report, target=target,
+                  standards=args.standard, importable=False)
     try:
-        result = check(args, out)
+        check(args, out, result)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
-        result = dict(schema=1, status='refuted' if isinstance(error, Mismatch) else 'unresolved',
-                      target=target, importable=False, reason=str(error))
+        result.update(status='refuted' if isinstance(error, Mismatch) else 'unresolved', reason=str(error))
+        if result['phase'] in ('native', 'installed'):
+            result[result['phase']] = dict(status=result['status'])
+        if result['phase'] == 'verification':
+            result.pop('native', None)
+            result.pop('installed', None)
         if isinstance(error, Mismatch):
             result['counterexample'] = error.details
+    else:
+        result['status'] = 'pending' if args.installed_report else 'bounded'
     # Only the CLI can validate the installation and recheck the build
     # after native execution. Keep a candidate private until then.
     report = out / ('pending.json' if args.installed_report else 'report.json')
-    if args.installed_report and result['status'] == 'bounded':
-        result['status'] = 'pending'
     report.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
-    if result['status'] == 'pending':
+    if args.installed_report:
+        # The CLI prints the verdict and the path to the combined report.
+        if result['status'] != 'pending':
+            sys.exit(1)
         return
     if result['status'] != 'bounded':
-        sys.exit(f"{result['status']}: {result['reason']} ({report})")
-    print(f"Bounded graph match with states={result['states']}, actions={result['actions']}, "
+        sys.exit(f"{result['phase']} comparison {result['status']}: {result['reason']} ({report})")
+    print(f"Bounded native graph match with states={result['states']}, actions={result['actions']}, "
           f"transitions={result['transitions']}, outcomes={dict(result['outcomes'])}. See {report}")
 
 

@@ -5,7 +5,7 @@
 default = "ic"
 shared = [
     "contracts/targets.toml",
-    "tools/app_kit.py", "tools/app_kit.toml", "tools/tlc_result.py",
+    "tools/app_kit.py", "tools/app_kit.toml", "tools/tlc_result.py", "tools/ModelEdges.java",
     "tools/reducer_graph.py", "tools/owner_laws.py", "tools/owner_collections.py",
     "proofs/app-kit/", "proofs/nested-owner/", "proofs/owner-collections/",
     "proofs/reducer-graph/ReducerGraph.tla", "proofs/reducer-graph/reducer_graph.rs",

@@ -1,5 +1,6 @@
 # Platform-independent libraries and the pinned TLC 1.7.4 verifier.
 jar_sha256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+tools = ["tools/ModelEdges.java"]
 
 [libraries]
 "proofs/app-kit/OwnerLaws.tla" = "a0f7c17e978003642a1912f27a543137875c6fbc9ca6807c333892a2f3799db1"

@@ -159,6 +159,13 @@ diagnostic and open `Safety.log` in the output directory. A parse error
 cannot establish a counterexample. For a failed witness inspect its
 own log in that directory.
 
+For your own protocol, write the actors, inputs, state transitions and
+invariants in app modules. No SDK registration is required. Start with a
+[peer and a missed reply](#model-a-peer-you-depend-on). Reuse its pure
+decision rules to [check the provider in Rust](#check-the-ticket-provider).
+Test [installed calls](#compare-an-installed-path) separately. A custom
+design check supplies no automatic guarantees for a Takt workflow.
+
 ## Choose a proof target
 
 Run `cdk-rsx model targets` to see which rules your CLI ships. Use
@@ -226,16 +233,19 @@ the result. This example allows a single retry after a missed reply.
 EXTENDS Naturals
 T == INSTANCE Tickets
 IC == INSTANCE ICRules
-VARIABLES peer, attempt, phase
-vars == <<peer, attempt, phase>>
+VARIABLES peer, attempt, phase, event
+vars == <<peer, attempt, phase, event>>
+Ticket == 42
 Init == /\ peer = [used |-> {}, entries |-> 0]
-        /\ attempt = 1 /\ phase = "sent"
+        /\ attempt = 1 /\ phase = "sent" /\ event = "start"
 Handle(ok) ==
     /\ phase = "sent"
-    /\ peer' = IC!Commit(peer, T!Scan(peer, 42), ok, TRUE)
+    /\ peer' = IC!Commit(peer, T!Scan(peer, Ticket), ok, TRUE)
+    /\ event' = IF ok THEN "commit" ELSE "trap"
     /\ phase' = "reply" /\ UNCHANGED attempt
 Observe(missed) ==
     /\ phase = "reply"
+    /\ event' = IF missed THEN "missed" ELSE "observed"
     /\ IF missed /\ attempt = 1
        THEN /\ attempt' = 2 /\ phase' = "sent"
        ELSE /\ phase' = "stop" /\ UNCHANGED attempt
@@ -245,6 +255,9 @@ Next == \/ \E ok \in BOOLEAN : Handle(ok)
         \/ /\ phase = "stop" /\ UNCHANGED vars
 Once == peer.entries <= 1
 NeverRetriedAfterEntry == ~(phase = "sent" /\ attempt = 2 /\ peer.entries = 1)
+Projection == [ticket |-> Ticket, attempt |-> attempt,
+               event |-> IF phase = "stop" THEN "idle" ELSE event',
+               entries |-> peer'.entries]
 ====
 ```
 
@@ -256,13 +269,19 @@ cdk-rsx model check --target ic --model scanner/Gate.tla --module providers/Tick
   --tlc-jar "$jar" --witness NeverRetriedAfterEntry --out-dir "$run/tickets"
 ```
 
-Read `NeverRetriedAfterEntry.log`. Change `42` to `attempt` and rerun in a
-fresh directory. The counterexample to `Once` shows why a new ID defeats
-deduplication. Use `--module` once per external file. The runner also
-stages sibling modules. In `summary.json`, `sourceSha256` records staged
-inputs. Check `loadedModules` for the actual imports and require a witness
-for each important branch.
-Keep your model and its provider assumptions under version control.
+Check that `loadedModules` in `summary.json` includes `Tickets` and
+`ICRules`. Read `NeverRetriedAfterEntry.log`. Change `Ticket == 42` to
+`Ticket == attempt` and rerun in a fresh directory. Require a violation
+of `Once` after two entries, then restore the stable ID and rerun.
+
+For `model check` and `model compare`, put shared rules beside the main
+module or pass `--module` for each external file. Both commands find
+sibling `.tla` modules. You can list the same sibling explicitly once.
+Conflicting definitions fail. Import the rules with `INSTANCE` or
+`EXTENDS`. Compare `stagedModules` with `loadedModules` in each report.
+Check the model summary's `sourceSha256` for the staged bytes.
+Require a witness for each important
+branch. Keep the model and provider assumptions under version control.
 
 This design assumes the ticket stays recorded and the peer finishes
 before a retry. For a real provider, check the exact version, authenticated
@@ -273,6 +292,37 @@ attempt. Use `IC!HandleResponse` for callback and cleanup and `INSTANCE ICCycles
 for attached cycles. In the exported kit, see `targets/ic/examples/CycleCall.tla`
 under `verification/`. Compare predicted outcomes with installed canisters.
 A bounded design check leaves those implementation obligations open.
+
+### Export model transitions
+
+To drive your own replay tool, repeat the successful check with JDK 21.
+Pass `--edges` the name of a TLA+ state or action operator with no arguments.
+
+```sh
+cdk-rsx model check --target ic --model scanner/Gate.tla --module providers/Tickets.tla \
+  --tlc-jar "$jar" --witness NeverRetriedAfterEntry --edges Projection \
+  --out-dir "$run/ticket-edges"
+```
+
+`Projection` reads the current ticket and attempt and the next event and
+entry count. Store choices such as `missed` in the model if needed for
+replay. A projection cannot read a parameter local to an action. Return
+booleans, integers, strings, tuples or records of these values. Project
+sets and functions into a stable order yourself.
+
+After a successful check, verify `edges.ndjson` against `edges.sha256`
+and the counts in `summary.json`. Each line has `from`, `to`, `action`
+and `observation`. Expect one initial row with null `from` and
+`observation`, then 22 transitions among 14 states. Follow the file's
+state IDs to pick paths. Keep parallel edges and self-loops. Replay a
+commit, a missed reply and a second commit. The ticket should stay 42
+and the entry count should stay 1.
+
+The export uses a second traversal of the finite relation. Use repeatable
+rules and keep the ordinary safety and witness checks. A graph can merge
+histories or cycle indefinitely. Choose replay lengths, caller principals,
+clocks, codecs and scheduling in the app. Check actual provider state
+after replay to establish what happened on that path.
 
 ## Model IC services
 
@@ -404,9 +454,9 @@ keeps the hold because the original transfer may have succeeded.
 
 Copy the chosen example and its matching `.cfg` into your app. You can
 also start with your own design and use the imports directly, without
-exporting anything. In the `model check` summary, inspect `standards`,
-`loadedModules` and `sourceSha256`. For `model compare`, inspect `standards`
-and `files`. Selecting a family makes its modules available. Only
+exporting anything. Check `standards` and `loadedModules` in both results.
+Inspect `sourceSha256` in the `model check` summary and `files` in the
+`model compare` report. Selecting a family makes its modules available. Only
 the imports and reachable actions in your model exercise them.
 
 List every participating account in the initial balances, including
@@ -510,7 +560,7 @@ Keep your domain rules in the app.
 
 - Use `GraphInitial`, `GraphActions` and `GraphStep` for the starting
   state, finite inputs and independent transition rule. Express the
-  property with `GraphInvariant`.
+  property with `GraphInvariant`. Keep the graph deterministic.
 - Match the action, observable state and result in `GraphLabel`,
   `GraphProject` and `GraphResult` to the integer vectors supplied to
   Rust's `explore`. Include every distinction that changes future
@@ -519,6 +569,9 @@ Keep your domain rules in the app.
 - Give `explore` a fresh owner and call the actual business code for each
   step. Pass the adapter and the sources it exercises as `--input` files.
   Keep the model and expected outcomes fixed when testing a broken write.
+  For cached native dependencies put Cargo's `--offline` after the
+  separator, as in `-- cargo test --offline --locked …`. The CLI's own
+  `--offline` applies to build verification in an installed comparison.
 
 For nested services, combine typed observations with the `Owners` trait
 in `reducer_graph.rs`. Use `scalar(value)` for a single integer or
@@ -548,8 +601,67 @@ the implementation. See `proofs/nested-owner/Nested.tla` for an example.
 For peer recovery, see `targets/ic/examples/RecoveryDesk.tla` in the IC
 export. A stale lookup that found no receipt cannot justify a refund.
 The example uses a durable peer decision to exclude a later issue.
-Check its progress
-assumptions separately from safety.
+Check its progress assumptions separately from safety.
+
+### Check the ticket provider
+
+Reuse [the ticket rule](#model-a-peer-you-depend-on) in
+`providers/TicketRules.tla`. Here a completed scan returns 1 for a
+first visit or 0 for a repeat. Track which tickets were used. A count
+of one alone cannot predict whether scanning 42 will admit someone.
+
+```tla
+---- MODULE TicketRules ----
+EXTENDS Naturals, FiniteSets
+T == INSTANCE Tickets
+GraphInitial == [used |-> {}, entries |-> 0]
+GraphActions == {42, 43}
+GraphStep(s, id) == [kind |-> "commit", state |-> T!Scan(s, id),
+                     first |-> id \notin s.used]
+GraphInvariant(s) == s.entries = Cardinality(s.used)
+Bit(b) == IF b THEN 1 ELSE 0
+GraphLabel(id) == <<id>>
+GraphProject(s) == <<s.entries, Bit(42 \in s.used), Bit(43 \in s.used)>>
+GraphResult(r) == <<Bit(r.first)>>
+====
+```
+
+Put the exported `kit/` beside `providers/`. Save this standalone
+implementation as `tickets.rs` in their parent directory. Replace the
+set and its operations with your own provider and selectors when
+testing the app.
+
+```rust
+use std::collections::BTreeSet;
+#[allow(dead_code)]
+mod graph { include!("kit/verification/proofs/reducer-graph/reducer_graph.rs"); }
+
+fn main() {
+    graph::explore(
+        BTreeSet::<i32>::new, &[42, 43], |&id| vec![id],
+        |s| vec![s.len().try_into().unwrap(),
+                 s.contains(&42).into(), s.contains(&43).into()],
+        |s, &id| (graph::Outcome::Commit, vec![i32::from(s.insert(id))]),
+    );
+}
+```
+
+```sh
+run=$(mktemp -d)
+rustc --edition=2024 tickets.rs -o "$run/scan"
+cdk-rsx model compare --target portable --model providers/TicketRules.tla \
+  --module providers/Tickets.tla --tlc-jar "$jar" --min-states 4 \
+  --input kit/verification/proofs/reducer-graph/reducer_graph.rs \
+  --input tickets.rs --input "$run/scan" --out-dir "$run/graph" -- "$run/scan"
+```
+
+Require a zero exit and check `$run/graph/report.json` for `final = true`,
+`status = bounded`, `phase = native` and `native.status = matched`. Expect
+eight transitions over four states. Invert the reply with
+`i32::from(!s.insert(id))`, recompile and rerun in a fresh directory.
+Require a reply mismatch even though the successor is correct. Restore
+and repeat. This checks the provider's synchronous rule. The scanner's
+missed reply remains a separate design check.
 
 ### Run the Rechain example
 
@@ -571,8 +683,7 @@ cdk-rsx model compare --target portable --model proof/NoticeRules.tla --tlc-jar 
 The native test in `proof/notices.rs` runs inside the root module. It
 creates a fresh Store, binds the services and calls the same recorded
 `publish` operation as the endpoint. It reads back both the last notice
-number and the next history index. Publishing number 3 first or publishing
-1 then 3 leaves the same last number but a different next index.
+number and the next history index.
 
 Expect 7 states and 168 transitions. Replace `<=` with `<` in the serial
 check. Repeating number 1 now appends a second record even though the last
@@ -583,18 +694,52 @@ unaffected neighbors. Check authorization and the recorded bytes separately.
 The comparison covers only the supplied finite inputs, observations and
 trusted native command. Check the installed endpoints separately.
 
+### Try alternate histories
+
+`explore` reconstructs one shortest history per observed state. If both
+the model and the native test omit the same fact, the graphs can agree
+even when another history would give a different reply. In the Rechain
+starter, run the independent challenge in `proof/notices.rs`.
+
+```sh
+cargo test --locked --lib challenge_alternate_prefixes -- --ignored --nocapture
+```
+
+The full observation passes 39 probes, with 21 comparisons. Then the
+test deliberately hides the history length. Publishing 2 first or
+publishing 1 then 2 leaves the same last number. Publishing 3 next returns
+index 1 in the first case and 2 in the second. The test requires this
+conflict.
+
+Adapt `graph::check_prefixes(fresh, &actions, label, project, step,
+max_depth, max_probes)` to your own test. It replays every prefix through
+the selected depth, including refusals, and tries every next action.
+For three actions and depth two, allow 3 + 9 + 27 probes. Check that
+there were repeated observations to compare. Try varying a caller,
+receipt, pending attempt or index entry while keeping the total fixed.
+If the outcome, reply or successor differs, retain both histories,
+repair the projection and carry the distinguishing action into the
+installed test. Passing covers only these histories and next actions.
+
 ### Compare an installed path
 
-The same Rechain starter includes `test/graph.mjs`. With Node.js 24 or
-newer, a local PocketIC binary and the pinned JAR, rebuild with the
-scenario and proof files in the source inventory. Use the same CLI for
-both commands. Keep generated results outside the app source directory.
+The Rechain starter includes `test/graph.mjs`. Use Node.js 24 or newer,
+a local PocketIC binary, the pinned JAR and the same CLI for building and
+comparing. Keep generated results outside the app source directory.
+
+List the model and sibling modules, external providers, configurations,
+native adapter and inputs, scenario, imported helpers and lockfiles.
+Use repeated `--source-file` for files outside the normal build snapshot.
+Check each path in the manifest's `sources`. Installed comparisons
+discover siblings only in that inventory. An identical copy at a new
+path needs a new build.
 
 ```sh
 run=$(mktemp -d)
 export POCKET_IC_BIN=/absolute/path/to/pocket-ic
 npm ci --ignore-scripts --prefix test
 cdk-rsx build --name roads --locked --out-dir "$run/image" \
+  --source-file proof/Notices.tla --source-file proof/Notices.cfg \
   --source-file proof/NoticeRules.tla --source-file proof/notices.rs \
   --source-file proof/reducer_graph.rs --source-file test/graph.mjs \
   --source-file test/package-lock.json
@@ -602,15 +747,38 @@ cdk-rsx model compare --target ic --model proof/NoticeRules.tla --tlc-jar "$jar"
   --input proof/notices.rs --input proof/reducer_graph.rs \
   --build-manifest "$run/image/roads.manifest.json" --installed-scenario test/graph.mjs \
   --min-states 7 --require-outcome commit --require-outcome refusal \
-  --out-dir "$run/installed" -- cargo test --locked --lib notice_correspondence -- --ignored
+  --out-dir "$run/installed" -- cargo test --locked --lib notice_correspondence -- --ignored &&
+python3 - "$run/installed/report.json" <<'PY'
+import json, sys
+with open(sys.argv[1]) as f:
+    report = json.load(f)
+if not (report["final"] is True and report["status"] == "bounded"
+        and report["phase"] == "installed" and report["target"] == "ic"
+        and report["native"]["status"] == report["installed"]["status"] == "matched"):
+    sys.exit("Incomplete installed comparison")
+PY
 ```
 
-The CLI starts a fresh install and follows five transitions from the
-initial state. It compares two commits and three typed refusals with the
-same graph the native check explores. Read `$run/installed/report.json`
-after a successful command. `installed-test.json` records observations
-before comparison. `--min-states` applies to the model. Each required
-outcome must also occur on the installed path.
+Require both a zero exit and the **top-level `report.json`** checks
+above. `installed-test.json` can say `PASS` when the observations
+disagree with the model. Ignore intermediate `pending.json` for the
+verdict. On failure check `phase`. For `refuted`, replay the
+`counterexample`. For `unresolved` or a missing report, investigate
+the error before drawing conclusions.
+
+Expect six steps from a fresh install, three commits and three typed
+refusals. The final publish exercises the longer history above and
+returns index 2. Compare `installed.steps` and
+`installed.distinctTransitions` with the 168 native transitions.
+`--min-states` applies to the model. Each required outcome must also
+occur on the installed path.
+
+For a failing control in a disposable copy, change only `test/graph.mjs`
+to report `Number(result.ok) + 1` for a commit. Rebuild and compare in
+fresh directories. Require an installed refutation on the first commit
+with a matching native graph. Check the expected and observed replies,
+`graphSha256`, `files` and installation identity in the final report.
+Restore the adapter, rebuild and rerun.
 
 In your own scenario, have `seed` await `observeGraph({actions, project,
 step})`. Pass a nonempty array of action vectors. In `project()`, use
@@ -623,8 +791,10 @@ scenario and return its modeled response. The runner requires an explicit
 canister trap from PocketIC. A timeout alone gives no such evidence.
 
 The scenario's mapping, native driver and choice of observable state are
-trusted. Add all imported helpers to the build inputs. Cover other users,
-callbacks, replay and populated upgrades in dedicated scenarios.
+trusted. Model setup calls from fresh installation. If one public update
+completes several internal steps, compare the public result and check
+intermediate states separately. Use dedicated scenarios for concurrent
+updates, peer effects, callbacks, replay and populated upgrades.
 
 ## Check a workflow or installed business rule
 

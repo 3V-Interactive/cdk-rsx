@@ -7,7 +7,9 @@ export async function seed({baseline, call, observeGraph}) {
     ['x'.repeat(96), 'x'.repeat(512)],
   ];
   await observeGraph({
-    actions: [[1, 1], [1, 0], [1, 0], [2, 4], [3, 5]],
+    // Keep the longer history from challenge_alternate_prefixes. After
+    // publishing both 1 and 2, the next append must return index 2.
+    actions: [[1, 1], [1, 0], [1, 0], [2, 4], [2, 0], [3, 5]],
     async project() {
       const last = await call(baseline, 'last_notice');
       const {ok: page} = await call(baseline, 'history_page', 0n, 1);

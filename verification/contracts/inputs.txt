@@ -129,6 +129,7 @@ targets/ic/examples/VisibilityDesk.tla
 targets/ic/examples/WakeDesk.cfg
 targets/ic/examples/WakeDesk.tla
 targets/ic/kit.toml
+tools/ModelEdges.java
 tools/app_kit.py
 tools/app_kit.toml
 tools/async_delivery.py

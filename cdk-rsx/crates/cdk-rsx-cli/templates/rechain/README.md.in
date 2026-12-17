@@ -58,19 +58,41 @@ the protocol changes. Update the notice constructor in `proof/notices.rs`
 when adding a field. Test guards, history, persistent writes and upgrades
 with the installed client below.
 
+## Try alternate histories
+
+The native graph replays one shortest history for each projected state.
+If the model and the native test both omit a field, that can hide a
+different reply after a longer history. Run this separate test.
+
+```sh
+cargo test --locked --lib challenge_alternate_prefixes -- --ignored --nocapture
+```
+
+In `proof/notices.rs`, `graph::check_prefixes` tries all histories of zero
+to two requests from three actions, then each possible next action.
+The full projection agrees on all 21 repeated state and action pairs
+among 39 probes. The negative control drops the history length and prints
+the conflict. Publishing 2 alone or publishing 1 then 2 leaves the same
+last number. Publishing 3 next returns index 1 or 2 respectively.
+
+Edit the actions, depth and probe budget to test your protocol. Compare
+the outcome, reply and next projection. A pass covers only these histories.
+Carry a distinguishing sequence into `test/graph.mjs` as below.
+
 ## Compare a path through installed Wasm
 
 Use the same design and native test above with Node.js 24 or newer and
 PocketIC. Select `--target ic` for the installed comparison.
-Keep the output outside this project. The installed path covers
-a blank road, a publish, a duplicate, an oversized reason and a second
-publish at both byte limits. Each reply and both state coordinates must
-match the same graph as the native test.
+Keep the output outside this project. The installed path publishes
+1, 2 and 3, with notice 3 at both byte limits. It also checks a blank
+road, a duplicate and an oversized reason. Each reply and both state
+coordinates must match the same graph as the native test.
 
 ```sh
 export POCKET_IC_BIN=/absolute/path/to/pocket-ic
 npm ci --ignore-scripts --prefix test
 cdk-rsx build --locked --out-dir ../@APP_NAME@-checks/image \
+  --source-file proof/Notices.tla --source-file proof/Notices.cfg \
   --source-file proof/NoticeRules.tla --source-file proof/notices.rs \
   --source-file proof/reducer_graph.rs --source-file test/graph.mjs \
   --source-file test/package-lock.json
@@ -81,9 +103,12 @@ cdk-rsx model compare --target ic --model proof/NoticeRules.tla --tlc-jar "$jar"
   --out-dir ../@APP_NAME@-checks/installed -- cargo test --locked --lib notice_correspondence -- --ignored
 ```
 
-Check `../@APP_NAME@-checks/installed/report.json` for five installed
-steps and 168 native transitions. Extend the calls and selectors in
-`test/graph.mjs` as you change the app. A successful path covers only
+Require exit code zero and check `../@APP_NAME@-checks/installed/report.json`.
+Expect `final = true`, `status = bounded`, `phase = installed` and
+`matched` for both `native.status` and `installed.status`. The scenario
+can collect observations successfully even when a reply differs.
+Expect six installed steps and 168 native transitions. Extend the calls
+and selectors in `test/graph.mjs` as you change the app. A successful path covers only
 the tested calls and projected state. Keep the populated KEEP test below.
 
 ## Build and test locally

@@ -1,12 +1,14 @@
 //! Model-only and finite native comparisons do not need a build manifest.
 //! Always run the tools shipped in this CLI with the corresponding libraries.
 use super::{
+    field,
     inputs::{self, ModelKit},
     installed,
 };
 use crate::{compat, project, receipt};
 use anyhow::{Context, Result, ensure};
 use clap::{Args, Subcommand};
+use serde_json::{Value, json};
 use std::{
     ffi::OsString,
     fs,
@@ -60,7 +62,7 @@ pub(crate) enum Command {
         /// Make an optional token standard family available to the model. Repeatable.
         #[arg(long, requires = "model", value_parser = inputs::standard_names())]
         standard: Vec<String>,
-        /// Also stage this app module from outside the model directory. Repeatable.
+        /// Stage another app module. Siblings are included automatically. Repeatable.
         #[arg(long, requires = "model")]
         module: Vec<PathBuf>,
         /// Defaults to the .cfg beside the selected model.
@@ -69,6 +71,9 @@ pub(crate) enum Command {
         /// Require a reachable state by refuting this Never… invariant. Repeatable.
         #[arg(long, requires = "model")]
         witness: Vec<String>,
+        /// Export edges.ndjson using this nullary TLA+ observation operator (JDK 21).
+        #[arg(long, requires = "model", value_name = "OPERATOR")]
+        edges: Option<String>,
     },
     /// Compare a finite model with a trusted native command after --.
     Compare {
@@ -83,7 +88,7 @@ pub(crate) enum Command {
         /// Make an optional token standard family available to the model. Repeatable.
         #[arg(long, requires = "model", value_parser = inputs::standard_names())]
         standard: Vec<String>,
-        /// Additional app module to stage beside the graph. Repeatable.
+        /// Additional app module. Siblings are included automatically (installed: build sources only).
         #[arg(long)]
         module: Vec<PathBuf>,
         /// Hash this app source or other input before and after the run. Repeatable.
@@ -110,7 +115,12 @@ pub(crate) enum Command {
     },
 }
 
-fn execute(run: Run, tool: &str, kit: &ModelKit<'_>, args: Vec<OsString>) -> Result<()> {
+fn execute_runner(
+    run: &Run,
+    tool: &str,
+    kit: &ModelKit<'_>,
+    args: Vec<OsString>,
+) -> Result<process::ExitStatus> {
     let dir = tempfile::tempdir()?;
     kit.export(dir.path())?;
     let status = process::Command::new("python3")
@@ -130,10 +140,123 @@ fn execute(run: Run, tool: &str, kit: &ModelKit<'_>, args: Vec<OsString>) -> Res
         .status()
         .context("start packaged model runner with Python 3.11 or newer")?;
     kit.verify(dir.path())?;
+    Ok(status)
+}
+
+fn execute(run: Run, tool: &str, kit: &ModelKit<'_>, args: Vec<OsString>) -> Result<()> {
+    let status = execute_runner(&run, tool, kit, args)?;
     ensure!(
         status.success(),
         "model runner failed ({status}). See {}",
         run.out_dir.display()
+    );
+    Ok(())
+}
+
+// Never turn a raw test PASS or a failed verification of the runner's
+// inputs into a verdict about the installed path.
+fn comparison_result(mut result: Value, target: &str, code: Option<i32>) -> Result<Value> {
+    let phase = field(&result, "phase")?;
+    ensure!(
+        result["target"] == target && result["final"] == false && result["importable"] == false,
+        "expected a provisional comparison for target {target}"
+    );
+    let valid = match (code, field(&result, "status")?) {
+        (Some(0), "pending") => phase == "installed" && result["installed"]["status"] == "matched",
+        (Some(1), "refuted") => {
+            matches!(phase, "native" | "installed")
+                && result[phase]["status"] == "refuted"
+                && result["counterexample"].is_object()
+        }
+        (Some(1), "unresolved") => {
+            matches!(phase, "model" | "native" | "installed" | "verification")
+        }
+        _ => false,
+    };
+    ensure!(
+        valid
+            && (code == Some(0) || result["reason"].is_string())
+            && (phase != "installed" || result["native"]["status"] == "matched"),
+        "incomplete installed comparison"
+    );
+    if code == Some(0) {
+        result["status"] = "bounded".into();
+    }
+    Ok(result)
+}
+
+fn compare_installed(
+    mut run: Run,
+    kit: &ModelKit<'_>,
+    build: &inputs::Build,
+    scenario: &receipt::FileRecord,
+    mut args: Vec<OsString>,
+) -> Result<()> {
+    fs::create_dir_all(run.out_dir.parent().context("invalid result path")?)?;
+    fs::create_dir(&run.out_dir).context("use a fresh --out-dir")?;
+    let out = run.out_dir.canonicalize()?;
+    let mut installation = json!({
+        "manifest": build.completed.manifest_record,
+        "wasmSha256": build.completed.output("wasm")?.sha256,
+        "scenario": scenario,
+    });
+    let mut phase = "observation";
+    let candidate = (|| {
+        let binary = installed::binary()?;
+        installation["pocketIc"] = json!(binary);
+        let observation = installed::run_test(build, scenario, &binary, &out, 300)?;
+        ensure!(
+            observation["graph"].is_object()
+                && observation["phase"] == "observation"
+                && observation["comparison"] == "not-run",
+            "scenario must await observeGraph"
+        );
+        phase = "verification";
+        build.verify()?;
+        let test = receipt::record(&out.join("installed-test.json"))?;
+        installation["receipt"] = json!(test);
+        args.splice(
+            0..0,
+            [
+                "--installed-report".into(),
+                test.path.clone().into_os_string(),
+            ],
+        );
+        run.out_dir = out.join("comparison");
+        let status = execute_runner(&run, "reducer_graph.py", kit, args)?;
+        // A native driver is trusted code. Still detect changed inputs
+        // before admitting any match or counterexample.
+        build.verify()?;
+        ensure!(
+            receipt::record(&test.path)? == test && receipt::record(&binary.path)? == binary,
+            "installed evidence changed during comparison"
+        );
+        let candidate = compat::load_document(&run.out_dir.join("pending.json"))?;
+        comparison_result(candidate, kit.target.id, status.code())
+    })();
+    let mut result = candidate.unwrap_or_else(|error| {
+        json!({
+            "schema": 1, "target": kit.target.id, "standards": kit.standards, "importable": false,
+            "status": "unresolved", "phase": phase, "reason": format!("{error:#}"),
+        })
+    });
+    result["installation"] = installation;
+    result["final"] = true.into();
+    let report = out.join("report.json");
+    receipt::write_json(&report, &result)?;
+    ensure!(
+        result["status"] == "bounded",
+        "Comparison {} during {}. {}. See {}",
+        field(&result, "status")?,
+        field(&result, "phase")?,
+        field(&result, "reason")?,
+        report.display()
+    );
+    println!(
+        "Bounded native graph match and {} installed steps on {} distinct transitions. See {}",
+        result["installed"]["steps"],
+        result["installed"]["distinctTransitions"],
+        report.display()
     );
     Ok(())
 }
@@ -225,6 +348,7 @@ pub(crate) fn run(command: Command) -> Result<()> {
             module,
             config,
             witness,
+            edges,
         } => {
             let kit = ModelKit::select(&run.target, &standard, false)?;
             let mut args = vec![];
@@ -240,10 +364,13 @@ pub(crate) fn run(command: Command) -> Result<()> {
             for name in witness {
                 args.extend(["--witness".into(), name.into()]);
             }
+            if let Some(operator) = edges {
+                args.extend(["--edges".into(), operator.into()]);
+            }
             execute(run, "app_kit.py", &kit, args)
         }
         Command::Compare {
-            mut run,
+            run,
             mut model,
             standard,
             mut module,
@@ -266,24 +393,14 @@ pub(crate) fn run(command: Command) -> Result<()> {
                 for file in model.iter_mut().chain(&mut module).chain(&mut input) {
                     *file = build.source(file)?.path.clone();
                 }
+                let model_path = model.as_deref().context("missing model")?;
+                for path in build.model_siblings(model_path) {
+                    if !module.contains(&path) {
+                        args.extend(["--sibling".into(), path.into_os_string()]);
+                    }
+                }
                 let scenario = build.source(&installed_scenario.context("missing scenario")?)?;
-                let binary = installed::binary()?;
-                fs::create_dir_all(run.out_dir.parent().context("invalid result path")?)?;
-                fs::create_dir(&run.out_dir).context("use a fresh --out-dir")?;
-                let out = run.out_dir.canonicalize()?;
-                let result = installed::run_test(&build, scenario, &binary, &out, 300)?;
-                ensure!(
-                    result["graph"].is_object(),
-                    "scenario must await observeGraph"
-                );
-                build.verify()?;
-                let test = receipt::record(&out.join("installed-test.json"))?;
-                args.extend([
-                    "--installed-report".into(),
-                    test.path.clone().into_os_string(),
-                ]);
-                run.out_dir = out.join("comparison");
-                Some((out, build, binary, test))
+                Some((scenario.clone(), build))
             } else {
                 None
             };
@@ -301,58 +418,11 @@ pub(crate) fn run(command: Command) -> Result<()> {
                 args.push("--".into());
                 args.extend(native);
             }
-            let status = execute(run, "reducer_graph.py", &kit, args);
-            if let Some((out, build, binary, test)) = installation {
-                // A native driver is trusted code. Still detect changed inputs
-                // and keep partial results out of the combined report.
-                build.verify()?;
-                ensure!(
-                    receipt::record(&test.path)? == test
-                        && receipt::record(&binary.path)? == binary,
-                    "installed evidence changed during comparison"
-                );
-                let path = out.join("comparison/pending.json");
-                if path.is_file() {
-                    let mut result = compat::load_document(&path)?;
-                    ensure!(
-                        result["target"] == kit.target.id,
-                        "wrong target in installed comparison"
-                    );
-                    ensure!(
-                        (status.is_ok()
-                            && result["status"] == "pending"
-                            && result["installed"]["status"] == "matched")
-                            || (status.is_err()
-                                && matches!(
-                                    result["status"].as_str(),
-                                    Some("refuted" | "unresolved")
-                                )),
-                        "incomplete installed comparison"
-                    );
-                    if status.is_ok() {
-                        result["status"] = "bounded".into();
-                    }
-                    result["installation"] = serde_json::json!({
-                        "manifest": build.completed.manifest_record,
-                        "wasmSha256": build.completed.output("wasm")?.sha256,
-                        "scenario": compat::load_document(&test.path)?["scenario"],
-                        "pocketIc": binary,
-                        "receipt": test,
-                    });
-                    receipt::write_json(&out.join("report.json"), &result)?;
-                    if status.is_ok() {
-                        println!(
-                            "Matched {} installed steps on {} distinct transitions. See {}",
-                            result["installed"]["steps"],
-                            result["installed"]["distinctTransitions"],
-                            out.join("report.json").display()
-                        );
-                    }
-                } else {
-                    ensure!(status.is_err(), "missing comparison report");
-                }
+            if let Some((scenario, build)) = installation {
+                compare_installed(run, &kit, &build, &scenario, args)
+            } else {
+                execute(run, "reducer_graph.py", &kit, args)
             }
-            status
         }
     }
 }
@@ -361,6 +431,56 @@ pub(crate) fn run(command: Command) -> Result<()> {
 mod tests {
     use super::*;
     use clap::Parser;
+
+    #[test]
+    fn an_observation_or_partial_candidate_cannot_be_a_combined_match() -> Result<()> {
+        let candidate = json!({
+            "target":"ic", "final":false, "importable":false,
+            "status":"pending", "phase":"installed",
+            "native":{"status":"matched"}, "installed":{"status":"matched"}
+        });
+        let good = comparison_result(candidate.clone(), "ic", Some(0))?;
+        assert_eq!(good["status"], "bounded");
+        assert!(comparison_result(candidate.clone(), "ic", Some(1)).is_err());
+        for (key, wrong) in [
+            ("target", json!("portable")),
+            ("final", json!(true)),
+            ("phase", json!("observation")),
+            ("status", json!("PASS")),
+            ("status", json!("bounded")),
+            ("native", Value::Null),
+            ("installed", Value::Null),
+        ] {
+            let mut bad = candidate.clone();
+            bad[key] = wrong;
+            assert!(comparison_result(bad, "ic", Some(0)).is_err(), "{key}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn refutation_requires_the_counterexample_and_a_completed_runner() -> Result<()> {
+        let mut candidate = json!({
+            "target":"ic", "final":false, "importable":false,
+            "status":"refuted", "phase":"installed", "reason":"different reply",
+            "native":{"status":"matched"}, "installed":{"status":"refuted"},
+            "counterexample":{"observed":{"reply":[3]}}, "transitions":4
+        });
+        let result = comparison_result(candidate.clone(), "ic", Some(1))?;
+        assert_eq!(result, candidate);
+        for code in [None, Some(0), Some(2)] {
+            assert!(comparison_result(candidate.clone(), "ic", code).is_err());
+        }
+        candidate["counterexample"] = Value::Null;
+        assert!(comparison_result(candidate.clone(), "ic", Some(1)).is_err());
+        candidate["status"] = "unresolved".into();
+        candidate["installed"]["status"] = "unresolved".into();
+        assert_eq!(
+            comparison_result(candidate.clone(), "ic", Some(1))?,
+            candidate
+        );
+        Ok(())
+    }
 
     #[test]
     fn design_and_export_use_the_same_packaged_inputs() -> Result<()> {
@@ -383,6 +503,7 @@ mod tests {
             let library = sdk.join("verification");
             assert!(!library.join("standards").exists());
             assert!(library.join("proofs/app-kit/Rechain.tla").is_file());
+            assert!(library.join("tools/ModelEdges.java").is_file());
             assert!(library.join("contracts/targets.toml").is_file());
             let marker = library.join("contracts/selected-target.txt");
             assert_eq!(fs::read_to_string(&marker)?, format!("{}\n", target.id));
@@ -538,6 +659,8 @@ mod tests {
         ];
         let parse = |extra: &[&str]| crate::Cli::try_parse_from(args.iter().chain(extra));
         assert!(parse(&["--standard", "icrc"]).is_err());
+        assert!(parse(&["--edges", "Projection"]).is_err());
+        assert!(parse(&["--model", "App.tla", "--edges", "Projection"]).is_ok());
         assert!(parse(&["--model", "App.tla", "--standard", "unknown"]).is_err());
         assert!(
             parse(&[

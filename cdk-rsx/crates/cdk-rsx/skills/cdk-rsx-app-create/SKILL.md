@@ -21,8 +21,14 @@ Name the invariant, who owns each fact, which changes must succeed together
 and what replay must reconstruct. For a protocol with multiple owners or
 async effects, try `cdk-rsx model init design` in a fresh directory before
 building. Adapt the rules, require reachable success and exercise a fault.
-The Rechain starter already has a model in `proof/`. See **Design before
-building** and **Route an action through private owners** in the consumer guide.
+For a custom protocol, write the provider rules in the app. Keep what
+the caller knows separate from what the peer committed. Choose two
+histories with the same visible result and predict the next reply from
+each. See **Model a peer you depend on** and **Check the ticket provider**
+in the consumer guide for an editable TLA+ and Rust example. The Rechain
+starter pairs its model in `proof/` with alternate histories and
+an installed scenario. See **Route an action through private owners**
+for the implementation.
 
 - Use an ordinary application function (a thunk) for policy. Authenticate,
   read selectors across modules, choose actions, coordinate workflows and

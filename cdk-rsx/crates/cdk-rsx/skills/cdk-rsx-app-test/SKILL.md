@@ -21,13 +21,21 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   `cdk-rsx model export --target ic kit` for canister examples under
   `kit/verification/targets/ic/examples/`.
 - **Model a peer you depend on** uses `model check --model … --module …`.
-  Keep peer rules in the app. Check the actual provider version and
-  configuration. Verify `loadedModules`, require a successful effect and
-  a missed reply, then break the retry identity and require a failure.
+  Keep peer rules in the app. Both check and compare find sibling
+  modules. Pass each external file with `--module`. Check the actual
+  provider version and configuration. Verify `loadedModules` in both
+  results. Require a successful effect and a missed reply, then break
+  the retry identity and require a failure.
   Model committed peer effects, caller knowledge and recovery separately.
   For attached cycles use `ICCycles`. Distinguish same-message rollback,
   acceptance before suspension, fees and unconfirmed refunds after
   `SYS_UNKNOWN`. Compare those predictions with installed observations.
+- **Export model transitions** adds `--edges Projection` to `model check`
+  with JDK 21. Define a TLA+ state or action operator with no arguments.
+  Include the choices and expected readings you need in its result.
+  Verify `summary.json` and the digest and counts for `edges.ndjson`.
+  Choose paths, codecs, clocks and principals in the app. Merged states
+  and cycles can hide histories. Test a changed input to check the replay.
 - **Model IC services** uses the `ic` target. Track siblings with
   `ICContext` after a reply or callback trap. Accept cycles before replying.
   Exercise stop, restart and timeout with `ICManagement`. For inbound HTTP
@@ -51,16 +59,33 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   provider's exact fees, caller identity, expiry and deduplication.
   Exercise retries after lost replies. Declare the trust boundary
   for certification. Keep custom standards in the app via `--module`.
+- **Check the ticket provider** reuses the app's TLA+ rules with a Rust
+  implementation. Adapt the finite actions, reply and observations.
+  A native match needs a zero exit and `report.json` with `final = true`,
+  `status = bounded`, `phase = native` and `native.status = matched`.
 - **Compare the reducer with the model** runs the Rechain starter's
   native comparison through the root's recorded dispatch. Compare the
   returned index and history length as well as business state. Read back
   through independent selectors and include unchanged neighbors and indexes.
   Require relevant outcomes. Deliberately break a write or rejection check,
   require the first divergent action, then restore and rerun.
+  For a native offline run use `-- cargo test --offline --locked …`.
+- **Try alternate histories** adapts `graph::check_prefixes` from the
+  Rechain starter's `proof/notices.rs`. Vary a caller, receipt or prior
+  append while keeping a projected total equal. Try the same next action
+  from both histories and compare outcome, reply and successor. Keep the
+  differing prefixes, fix missing state and replay the case on Wasm.
 - **Compare an installed path** runs the same graph on a fresh PocketIC
-  installation with `--build-manifest` and `--installed-scenario`. Adapt
-  `test/graph.mjs`. Require both commits and refusals where appropriate.
-  Report visited installed transitions separately from native coverage.
+  installation with `--build-manifest` and `--installed-scenario`. Include
+  the model, modules, native inputs, scenario and imported helpers in
+  the build inventory. Adapt `test/graph.mjs` to check one completed
+  public update per action, starting at installation. Require commits
+  and refusals where appropriate. Test concurrent updates separately.
+  Require a zero exit and top-level `report.json` with `final = true`,
+  `status = bounded`, `phase = installed` and both `native.status` and
+  `installed.status` equal to `matched`. A `PASS` in `installed-test.json`
+  only means observations were collected. Read the failure phase and
+  counterexample. Report installed coverage separately from native coverage.
   For nested owners, compose typed snapshots with `Owners` and check both
   private predicates and cross-owner invariants. Include a mutation that
   breaks the relationship while leaving each child locally valid.

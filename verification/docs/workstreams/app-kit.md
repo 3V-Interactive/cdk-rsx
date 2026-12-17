@@ -195,9 +195,12 @@ Replace the example entirely if desired. Set `--model` to the top-level
 `.tla` file. The runner stages adjacent application `.tla` files and the
 shared library in an isolated directory. Repeat `--module path/to/Rule.tla`
 for dependencies elsewhere in your app. Each flag adds one regular file.
-Use `INSTANCE` or `EXTENDS` to import it. In `summary.json`, compare
-`sourceSha256` for all staged inputs with `loadedModules` for modules
-processed in the safety run. An import alone does not establish coverage.
+Both `model check` and `model compare` accept an adjacent file listed
+explicitly once. Installed comparisons can discover only siblings in
+the verified build inventory. Use `INSTANCE` or `EXTENDS` to import a
+module. In `summary.json`, compare `stagedModules` and `sourceSha256`
+with `loadedModules` for modules processed during safety checking.
+An import alone does not establish coverage.
 Require relevant witnesses and try a deliberately broken rule.
 Match each filename to its module name. Avoid collisions with TLA+
 standard modules, the selected target's libraries and any selected
@@ -206,7 +209,8 @@ reserving the names of unselected IC libraries. The adjacent `.cfg` is
 the default. Use `--config` for another set of bounds. Supply
 `SPECIFICATION` or `INIT` and `NEXT`, optional `CONSTANTS` with literal
 natural numbers, booleans, simple strings or finite sets of them, then
-`INVARIANTS` and optionally `PROPERTIES`. Use a separate `Never…` predicate
+`INVARIANTS` and optionally `PROPERTIES`. Keep constant names distinct
+from the specification, checks and witnesses. Use a separate `Never…` predicate
 for each witness. The runner requires more than one distinct state and a
 nonempty path to each witness. It runs one worker with a 512 MiB Java
 heap and a 120-second limit per search. State any fairness and funding
@@ -237,6 +241,54 @@ alternative storage, build a custom workflow interpreter, use symmetry
 reduction or drive your own schedule explorer. Review the resolved module
 paths and document any changes or state constraints. Raw tool runs have
 their own scope and skip the kit's inventory and report checks.
+
+## Export transitions for an app replay
+
+Use JDK 21 and add a projection to your model. It can read the starting
+state and the next state with primed variables. For example, put the
+following operator before the closing line of the portable
+[notice design](../../proofs/reducer-graph/Notices.tla).
+
+```tla
+Observe == [prior |-> register.last, serial |-> register'.last,
+            appended |-> register'.count > register.count]
+```
+
+```sh
+cdk-rsx model check --target portable --model proof/Notices.tla \
+  --witness NeverPublished --edges Observe --tlc-jar "$jar" --out-dir replay
+```
+
+In `summary.json`, verify the safety and witness results, the input
+hashes and the `edges` object. Check its `sha256` against the bytes of
+`edges.ndjson`. Schema 1 writes one JSON object per line in breadth-first
+order. IDs start at zero and are local to the file.
+
+| Row | `from` | `to` | `action` | `observation` |
+| --- | --- | --- | --- | --- |
+| Each generated initial state | `null` | Initial ID | `Init` | `null` |
+| Each generated transition | Source ID | Destination ID | TLC action name | Projected JSON value |
+
+Keep repeated edges and self-loops. TLC can give different requests the
+same action name and the same state change. This example observes only
+the register. To reconstruct exact requests, store the choices in model
+state and include them in the projection. See the [ticket replay](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#export-model-transitions)
+for an event recorded across two participants.
+
+Supply a state or action operator with no arguments. Use booleans,
+integers, strings, sequences and string-keyed records. Convert sets to
+ordered sequences and map other functions explicitly. The exporter
+accepts up to 64 nested containers, 1 MiB per row and 256 MiB overall.
+It runs after the safety and witness checks with the same heap and time
+limits. A failed export leaves the logs for diagnosis.
+
+The [exporter](../../tools/ModelEdges.java) uses the pinned TLC version
+for a second traversal of the safety relation. It checks generated and
+distinct counts against the first search. Equal counts cannot establish
+equal behavior when modeling with clocks or random inputs. Represent
+choices as finite branches. The graph can merge histories or contain
+cycles. Choose your own replay bounds, codecs, principal mappings, clocks
+and scheduler. Test the selected paths against actual software separately.
 
 ## Add a proof target
 

@@ -82,7 +82,10 @@ Start with the same pure reducer operators you use in your
 for example `proof/Votes.tla`. Bind constants inside the module. Keep
 `VARIABLES` in a separate design module that extends this one. The runner
 supplies `INIT`, `NEXT` and the invariant, with no user state constraints.
-Pass additional application modules with repeated `--module path/to/Rules.tla`.
+The runner stages sibling `.tla` modules automatically. Use repeated
+`--module path/to/Rules.tla` for external modules. An adjacent module
+listed explicitly once is staged once. Inspect `stagedModules` to see
+what was available and `loadedModules` to see what TLC processed.
 Both [proof targets](app-kit.md#choose-a-proof-target) supply Rechain,
 owner laws, recovery, Reactor frames and Takt remote rules. Use
 `--target portable` for native comparisons without a platform model.
@@ -209,7 +212,66 @@ Rust assertion stops the native command and makes the result **unresolved**.
 For a replayable model counterexample, project the suspect values and let
 the graph comparison report the first difference.
 
+## Try alternate prefixes
+
+`graph::explore` replays one shortest commit history per projected state.
+If both the model and the native test omit a field, they can agree on
+every edge while another history gives a different result. Try this
+separate native test from a [Rechain starter](../../proofs/reducer-graph/notices.rs)
+after resolving its dependencies.
+
+```sh
+cargo test --locked --lib challenge_alternate_prefixes -- --ignored --nocapture
+```
+
+The test calls the same Store and Rechain services as the graph test.
+It tries the empty prefix and every one- and two-request prefix over
+`[1, 0]`, `[2, 0]` and `[3, 5]`, including refused repeats. For each
+prefix it tries all three next requests on separate fresh owners.
+With both the last serial and record count visible, 21 of the 39 probes
+revisit a projected state and action. All 21 agree with the first visit.
+
+The negative control hides the count and requires the following conflict.
+Both histories end at serial 2. Publishing notice 3 at the two text limits
+commits in either case, yet the returned index depends on the history.
+
+| Prefix | Next action | Reply | Next serial |
+| --- | --- | --- | --- |
+| `[[2, 0]]` | `[3, 5]` | `[1]` | 3 |
+| `[[1, 0], [2, 0]]` | `[3, 5]` | `[2]` | 3 |
+
+Use the [editable helper](../../proofs/reducer-graph/reducer_graph.rs) in
+your own native test with the same five arguments as `graph::explore`,
+then a maximum prefix length and a probe budget.
+
+```rust,ignore
+let coverage = graph::check_prefixes(fresh, &actions, label, project, step, 2, 39)
+    .expect("projection lost a state distinction");
+assert!(coverage.comparisons > 0, "choose histories that overlap");
+```
+
+Choose a small domain with distinct labels. For `n` actions and depth `d`
+the helper needs `n + n² + … + n^(d+1)` probes, each replaying up to `d`
+requests before the next action. It rejects a budget too small for the
+whole search. The first disagreement in outcome, reply or successor
+returns a `PrefixConflict` with both prefixes, the shared projection,
+the next action and both observations. A panic or unstable replay fails
+the test. A pass covers the supplied histories and observations only.
+This check runs independently of TLC and does not change `report.json`.
+
+When a conflict reveals a missing field, fix the design and both
+readbacks. Put the distinguishing prefix and next action in your
+[installed scenario](../../../cdk-rsx/crates/cdk-rsx-cli/templates/rechain/test/graph.mjs).
+The starter publishes 1, 2 and 3 along with refusal checks. Use separate
+fresh installations when replaying both histories.
+
 ## Interpret the result
+
+Require a zero exit and the top-level `report.json` with `final = true`,
+`status = bounded` and `native.status = matched`. The `phase` field
+identifies where the check finished. For native-only success expect
+`native`. For installed success expect `installed` and
+`installed.status = matched`. Treat a missing report as incomplete.
 
 - **Bounded** means the two projected graphs agree, including the initial
   state, every label, all outcomes and replies, and every destination.
@@ -225,11 +287,10 @@ the graph comparison report the first difference.
   incomplete evidence. Inspect `tlc.log` and `native.log`. A partial graph
   diagnostic can pinpoint an earlier bad write before a Rust assertion.
 
-The [native helper](../../proofs/reducer-graph/reducer_graph.rs) reconstructs
-one representative prefix for each projected state. Different hidden state
-or histories with the same projection can behave differently in the future.
-Include any such fields in the projection or separately establish their
-irrelevance. The native command and observation functions are trusted.
+[Try alternate prefixes](#try-alternate-prefixes) to look for missing
+state. Include any fields that can affect future behavior in the
+projection or separately establish their irrelevance. The native command
+and observation functions are trusted.
 The report records model and helper hashes and the command. Packaged inputs
 use stable `verification/` names and application modules retain resolved paths.
 The comparison does not
@@ -244,10 +305,16 @@ and independently review other writers and authentication.
 Use the [Rechain starter commands](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#compare-an-installed-path)
 to compare generated Wire calls with the same model. Keep the model,
 additional modules, native inputs and scenario in the build inventory.
+Use `build --source-file` for each additional file. Only recorded
+siblings of the selected model are discovered in an installed run.
 The CLI checks the installed module hash and reruns the native comparison.
 It verifies the source inventory and receipts before publishing the root
-`report.json`. A standalone test result, intermediate `pending.json` or
-a successful native run alone does not establish a match on Wasm.
+`report.json`. An observation receipt can say `PASS` when the installed
+reply differs from the model. Its `comparison` field reads `not-run`.
+The intermediate `comparison/pending.json` has `final = false`. Use
+the top-level report even for a refutation. It preserves the matched
+native counts, graph digest, input hashes and installation identity
+alongside the first installed difference.
 
 The [nested scenario](../../../tests/pocketic/nested-owner/graph.mjs)
 distinguishes a local setting from a recorded notice. It checks all eight

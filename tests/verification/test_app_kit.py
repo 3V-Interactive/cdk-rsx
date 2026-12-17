@@ -1,6 +1,7 @@
 """Source, staging and result controls for the design-first TLA+ runner."""
 import contextlib
 from io import StringIO
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -166,6 +167,11 @@ class AppKit(unittest.TestCase):
                     file.write_bytes(before)
 
     def test_app_owned_imports_are_explicit_and_unambiguous(self):
+        sibling = self.path / 'MarketReducers.tla'
+        self.assertEqual(kit.design(self.model, None), kit.design(self.model, None, [sibling]))
+        for repeated in ([sibling, sibling], [self.model]):
+            with self.assertRaisesRegex(ValueError, 'shadows'):
+                kit.design(self.model, None, repeated)
         peer = self.path / 'peer'
         peer.mkdir()
         rule = peer / 'Rules.tla'
@@ -197,6 +203,68 @@ class AppKit(unittest.TestCase):
         for names in (['Paid'], ['Never../wrong'], ['NeverSold'] * 2):
             with self.assertRaises(ValueError):
                 list(kit.cases(cfg, names))
+
+    def test_constants_cannot_replace_checks(self):
+        cfg = 'INIT Start NEXT Step CONSTANTS Mode = "Paid" Crash = FALSE INVARIANT Paid PROPERTY Live'
+        self.assertEqual(len(list(kit.cases(cfg, ['NeverSold']))), 2)
+        for name in ('Start', 'Step', 'Paid', 'Live', 'NeverSold', 'Mode'):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'overriding'):
+                list(kit.cases(cfg.replace('Crash', name), ['NeverSold']))
+        with self.assertRaisesRegex(ValueError, 'overriding'):
+            kit.configuration('SPECIFICATION Spec CONSTANT Spec = TRUE INVARIANT Paid')
+
+    def test_edge_stream_has_local_ids_full_coverage_and_digest(self):
+        path = self.path / 'edges.ndjson'
+        first = {'from': None, 'to': 0, 'action': 'Init', 'observation': None}
+        step = {'from': 0, 'to': 1, 'action': 'Pay', 'observation': [1, 'ok']}
+        loop = {'from': 1, 'to': 1, 'action': 'Done', 'observation': False}
+        census = dict(statesGenerated=4, distinctStates=2)
+
+        def replay(*rows):
+            path.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+            return kit.edge_summary(path, 'Project', census)
+
+        report = replay(first, step, dict(step, action='Other'), loop)
+        self.assertEqual((report['rows'], report['initialRows'], report['transitions']), (4, 1, 3))
+        self.assertEqual(report['sha256'], kit.digest(path.read_bytes()))
+        self.assertEqual(replay(first, first, step, loop)['initialRows'], 2)
+        path.write_bytes(path.read_bytes().rstrip())
+        with self.assertRaisesRegex(ValueError, 'Incomplete'):
+            kit.edge_summary(path, 'Project', census)
+        for bad in (dict(step, to=2), dict(step, to=True), dict(step, observation=None),
+                    {**step, 'from': False}, {**step, 'from': 1}, dict(step, extra=0), {}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                replay(first, bad, step, loop)
+        for rows in ((first, step, loop), (first, step, first, loop), (first, step, loop, step),
+                     (first, step, step, step), (first, first, first, first)):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                replay(*rows)
+
+    def test_edge_export_only_publishes_after_source_recheck(self):
+        jar = self.path / 'test.jar'
+        jar.write_bytes(b'fake verifier')
+        output = self.path / 'run'
+        for model, name in ((None, 'Show'), (self.model, 'Foo(x)'), (self.model, '../X')):
+            with self.assertRaisesRegex(ValueError, '--edges'):
+                kit.run(jar, output, model, edges=name)
+        success = ('Semantic processing of module Market\n'
+                   'Model checking completed. No error has been found.\n'
+                   '3 states generated, 2 distinct states found, 0 states left on queue.\n')
+
+        def export(stage, *_):
+            (stage / 'edges.ndjson').write_text('provisional')
+            self.model.write_text(self.model.read_text() + '\n')
+            return {}
+
+        files, _ = kit.audit_source()
+        with (patch.object(kit, 'audit_source', return_value=(files, kit.digest(jar.read_bytes()))),
+              patch.object(kit, 'execute', return_value=(0, success)),
+              patch.object(kit, 'export_edges', side_effect=export),
+              contextlib.redirect_stdout(StringIO()),
+              self.assertRaisesRegex(ValueError, 'changed during execution')):
+            kit.run(jar, output, self.model, edges='Show')
+        self.assertFalse((output / 'summary.json').exists())
+        self.assertFalse((output / 'edges.ndjson').exists())
 
     def test_standard_selection_keeps_app_modules_independent(self):
         helpers = {'ICRCLedger.tla', 'ICRCHistory.tla'}

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Explore an app design with the shared TLA+ modules before building Rust."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -117,17 +118,17 @@ def audit_source(target=None):
     return files, jar
 
 
-def configuration(text):
+def configuration(text, witnesses=()):
     """Keep admission small. No supplied state constraints, overrides or deadlock switches."""
     atom = r'(?:"[A-Za-z0-9_ .-]*"|\d+|TRUE|FALSE)'
     value = rf'(?:{atom}|\{{\s*(?:{atom}(?:\s*,\s*{atom})*)?\s*\}})'
-    pattern = (rf'(?:SPECIFICATION\s+{NAME}|INIT\s+{NAME}\s+NEXT\s+{NAME})'
-               rf'(?:\s+CONSTANTS?(?:\s+{NAME}\s*=\s*{value})+)?'
-               rf'\s+INVARIANTS?\s+(.+)')
+    pattern = (rf'(?P<spec>SPECIFICATION\s+{NAME}|INIT\s+{NAME}\s+NEXT\s+{NAME})'
+               rf'(?P<bindings>\s+CONSTANTS?(?:\s+{NAME}\s*=\s*{value})+)?'
+               rf'\s+INVARIANTS?\s+(?P<checks>.+)')
     cfg = re.sub(r'\\\*[^\n]*', '', text).strip()
     parsed = re.fullmatch(pattern, cfg, re.S)
     require(parsed, 'Expected SPECIFICATION or INIT/NEXT, optional literal CONSTANTS, then INVARIANTS')
-    sections = re.split(r'\s+PROPERT(?:Y|IES)\s+', parsed[1])
+    sections = re.split(r'\s+PROPERT(?:Y|IES)\s+', parsed['checks'])
     require(len(sections) <= 2, 'Supply at most one PROPERTIES section')
     names = [name for section in sections for name in section.split()]
     directives = {'ACTION_CONSTRAINT', 'ACTION_CONSTRAINTS', 'ALIAS', 'CHECK_DEADLOCK',
@@ -137,6 +138,12 @@ def configuration(text):
     require(len(set(names)) == len(names) and
             all(re.fullmatch(NAME, n) and n not in directives for n in names),
             'Use distinct invariant and property names without other directives')
+    # TLC also accepts a literal binding for a defined operator. A constant
+    # TRUE invariant or FALSE reachability predicate would bypass the check.
+    bindings = re.findall(rf'({NAME})\s*=', parsed['bindings'] or '')
+    checked = set(parsed['spec'].split()[1::2]) | set(names) | set(witnesses)
+    require(len(bindings) == len(set(bindings)) and checked.isdisjoint(bindings),
+            'Use distinct constants without overriding the specification, checks or witnesses')
     return sections[0].split(), sections[1].split() if len(sections) == 2 else []
 
 
@@ -173,6 +180,55 @@ def standard_paths(standards, target=None):
     return paths
 
 
+def siblings(model, explicit):
+    """Discover each adjacent module once, including when named explicitly."""
+    named = {p.resolve() for p in (model, *explicit)}
+    return [p for p in sorted(model.parent.glob('*.tla'))
+            if p.is_symlink() or p.resolve() not in named]
+
+
+def stage_modules(libraries, model, extra, standards, adjacent):
+    """Resolve the same application namespace for design and graph checks."""
+    modules = dict(libraries)
+    reserved = {name.casefold() for name in STANDARD} | {Path(name).stem.casefold() for name in modules}
+
+    def stage(path, *, sibling=False):
+        require(path.suffix == '.tla' and path.is_file() and not path.is_symlink() and re.fullmatch(NAME, path.stem),
+                f'Invalid or duplicate module {path}: expected a regular TLA+ module with a simple name')
+        body = path.read_bytes()
+        # Support apps inside exported kits. A sibling may match a reviewed
+        # library exactly, but an app file cannot replace that library.
+        if sibling and path.name in selected and body == modules[path.name]:
+            return
+        require(path.stem.casefold() not in reserved,
+                f'Invalid or duplicate module: {path.name} shadows another module')
+        declaration = re.search(r'(?m)^\s*-{4,}\s*MODULE\s+(\w+)\s*-{4,}', body.decode())
+        require(declaration and declaration[1] == path.stem, f'Module and file disagree at {path}')
+        reserved.add(path.stem.casefold())
+        modules[path.name] = body
+
+    selected = set(libraries)
+    for path in standards:
+        stage(path)
+        selected.add(path.name)
+    stage(model)
+    for path in adjacent:
+        stage(path, sibling=True)
+    for path in extra:
+        stage(path)
+    return modules
+
+
+def loaded_modules(transcript):
+    """Distinguish modules actually processed by SANY from files merely staged."""
+    return sorted(set(re.findall(rf'^Semantic processing of module ({NAME})$',
+                                 transcript, re.M)))
+
+
+def staged_modules(files):
+    return sorted(Path(name).stem for name in files if name.endswith('.tla'))
+
+
 def design(model, config, extra=(), standards=(), target=None):
     files, jar_hash = audit_source(target)
     selected = libraries(target)
@@ -183,38 +239,13 @@ def design(model, config, extra=(), standards=(), target=None):
         starter = [Path(path) for path in target_spec(target)['starter']]
         modules.update({p.name: files[p.name] for p in starter if p.suffix == '.tla'})
         return modules, jar_hash, starter[0].stem, files[starter[0].with_suffix('.cfg').name]
-    reserved = {name.casefold() for name in STANDARD} | {Path(name).stem.casefold() for name in modules}
-    require(model.suffix == '.tla' and model.is_file(), f'Expected a .tla file at {model}')
-    siblings = sorted(model.parent.glob('*.tla'))
-    optional = standard_paths(standards, target)
-    selected.update(path.name for path in optional)
-
-    def stage(path, *, sibling=False):
-        require(path.suffix == '.tla' and path.is_file() and not path.is_symlink() and re.fullmatch(NAME, path.stem),
-                f'Expected a regular TLA+ module with a simple name at {path}')
-        body = path.read_bytes()
-        # A model may live inside an exported kit. Always use the CLI's
-        # library and reject any stale or edited sibling with its name.
-        if sibling and path.name in selected and body == modules[path.name]:
-            return
-        require(path.stem.casefold() not in reserved, f'{path.name} shadows another module')
-        reserved.add(path.stem.casefold())
-        declaration = re.search(r'(?m)^\s*-{4,}\s*MODULE\s+(\w+)\s*-{4,}', body.decode())
-        require(declaration and declaration[1] == path.stem, f'Module and file disagree at {path}')
-        modules[path.name] = body
-
-    for path in optional:
-        stage(path)
-    for path in siblings:
-        stage(path, sibling=True)
-    for path in extra:
-        stage(path)
-    require(model.name in modules and model.name not in selected, 'Select an app module')
+    modules = stage_modules(modules, model, extra, standard_paths(standards, target),
+                            siblings(model, extra))
     return modules, jar_hash, model.stem, (config or model.with_suffix('.cfg')).read_bytes()
 
 
 def cases(text, witnesses):
-    invariants, properties = configuration(text)
+    invariants, properties = configuration(text, witnesses)
     require(len(set(witnesses)) == len(witnesses) and all(
         re.fullmatch(r'Never[A-Za-z0-9_]+', name) and name not in invariants + properties
         for name in witnesses), 'Use unique Never… predicates separate from safety properties')
@@ -256,8 +287,11 @@ def execute(jar, output, modules, module, name, settings):
         (stage / filename).write_text(settings)
         (output / filename).write_text(settings)
         log = output / (name + '.log')
+        # TLC's manifest can load other jars beside it. Use just the pinned
+        # bytes for both the official search and the optional second pass.
+        (stage / 'tlc.jar').write_bytes(jar.read_bytes())
         command = ['java', f'-Djava.io.tmpdir={stage}', '-XX:+UseParallelGC', '-Xmx512m',
-                   '-cp', str(jar.resolve()), 'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1',
+                   '-cp', 'tlc.jar', 'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1',
                    '-metadir', str(stage / name), '-config', filename, module + '.tla']
         with log.open('x') as stream:
             proc = subprocess.run(command, cwd=stage, stdout=stream, stderr=subprocess.STDOUT,
@@ -265,7 +299,62 @@ def execute(jar, output, modules, module, name, settings):
         return proc.returncode, log.read_text()
 
 
-def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=(), target=None):
+def edge_summary(path, operator, safety):
+    """Verify the complete breadth-first stream before publishing a replay."""
+    sha = hashlib.sha256()
+    initial = distinct = rows = 0
+    expanded = -1
+    with path.open('rb') as stream:
+        for line in stream:
+            require(line.endswith(b'\n'), 'Incomplete model edge')
+            row = json.loads(line)
+            require(isinstance(row, dict) and set(row) == {'from', 'to', 'action', 'observation'}
+                    and isinstance(row['action'], str), 'Malformed model edge')
+            src, dst = row['from'], row['to']
+            if src is None:
+                require(expanded < 0 and row['action'] == 'Init' and row['observation'] is None,
+                        'Unexpected initial state in edge stream')
+                initial += 1
+            else:
+                require(type(src) is int and 0 <= src < distinct and src in (expanded, expanded + 1)
+                        and row['observation'] is not None, 'Invalid or missing edge source')
+                expanded = src
+            require(type(dst) is int and 0 <= dst <= distinct, 'Invalid edge destination')
+            distinct += int(dst == distinct)
+            rows += 1
+            sha.update(line)
+    require(initial > 0 and rows == safety['statesGenerated']
+            and expanded + 1 == distinct == safety['distinctStates'],
+            'Exported state or transition count differs from the safety search')
+    return dict(schema=1, file=path.name, operator=operator, sha256=sha.hexdigest(),
+                rows=rows, initialRows=initial, transitions=rows-initial, distinctStates=distinct,
+                scope='Separate finite replay of the safety relation. IDs are local to this file.')
+
+
+def export_edges(stage, jar, output, files, cfg, module, operator, safety):
+    for name, body in files.items():
+        (stage / name).write_bytes(body)
+    (stage / 'Safety.cfg').write_bytes(cfg)
+    (stage / 'tlc.jar').write_bytes(jar.read_bytes())
+    (stage / 'ModelEdges.java').write_bytes((TOOLS / 'ModelEdges.java').read_bytes())
+    command = ['java', f'-Djava.io.tmpdir={stage}', '-XX:+UseParallelGC', '-Xmx512m',
+               '-cp', 'tlc.jar', 'ModelEdges.java', module, operator, 'edges.ndjson',
+               str(safety['statesGenerated']), str(safety['distinctStates'])]
+    log = output / 'edges.log'
+    with log.open('xb') as stream:
+        proc = subprocess.run(command, cwd=stage, stdout=stream, stderr=subprocess.STDOUT,
+                              env={'PATH': os.environ['PATH']}, timeout=120)
+    if proc.returncode:
+        detail = first_diagnostic(log.read_text(errors='replace'))
+        raise ValueError(f'Edge export failed (requires JDK 21). {detail} See {log}')
+    return edge_summary(stage / 'edges.ndjson', operator, safety)
+
+
+def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=(), target=None,
+        edges=None):
+    if edges is not None:
+        require(model is not None and re.fullmatch(NAME, edges),
+                '--edges requires --model and a projection operator name')
     target = target_name(target)
     tools = tool_hashes(target)
     snapshot = design(model, config, extra, standards, target)
@@ -307,21 +396,29 @@ def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=
             raise ValueError(f'{error} ({name}.log){hint}') from error
         if name == 'Safety':
             # Staging an unused helper does not cause SANY to load it.
-            loaded = sorted(set(re.findall(rf'^Semantic processing of module ({NAME})$',
-                                           transcript, re.M)))
+            loaded = loaded_modules(transcript)
             require(module in loaded, f'Missing TLA+ module inventory for {module}')
         if not expected and suite:
             suite.census(row)
         outcome = 'bounded' if not expected else 'witness' if name == expected else 'control'
         print(f"{name}: {outcome}, {row['distinctStates']} distinct states", flush=True)
         results.append({**row, 'outcome': outcome, 'configSha256': digest(settings.encode())})
-    require(snapshot == design(model, config, extra, standards, target)
-            and digest(jar.read_bytes()) == pin and tools == tool_hashes(target),
-            'Design, shared models or verifier changed during execution')
     report = dict(schema=1, status='bounded', scope='finite TLA+ design only', importable=False,
-                  target=target, module=module, standards=standards, loadedModules=loaded, invariants=invariants, properties=properties,
+                  target=target, module=module, standards=standards,
+                  stagedModules=staged_modules(files), loadedModules=loaded,
+                  invariants=invariants, properties=properties,
                   jarSha256=pin, toolSha256=tools, sourceSha256={k: digest(v) for k, v in files.items()},
                   configSha256=digest(cfg), results=results)
+    with tempfile.TemporaryDirectory(dir=output) as temp:
+        stage = Path(temp).resolve()
+        if edges is not None:
+            report['edges'] = export_edges(stage, jar, output, files, cfg, module, edges, results[0])
+        require(snapshot == design(model, config, extra, standards, target)
+                and digest(jar.read_bytes()) == pin and tools == tool_hashes(target),
+                'Design, shared models or verifier changed during execution')
+        if edges is not None:
+            (stage / 'edges.ndjson').rename(output / 'edges.ndjson')
+            print(f"Exported {report['edges']['transitions']} transitions to {output / 'edges.ndjson'}")
     (output / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
 
 
@@ -336,9 +433,11 @@ if __name__ == '__main__':
     parser.add_argument('--standard', action='append', default=[], help='Optional token standard family')
     parser.add_argument('--config', type=Path, help='Defaults to the adjacent .cfg')
     parser.add_argument('--witness', action='append', default=[], help='Negated reachability predicate')
+    parser.add_argument('--edges', metavar='OPERATOR',
+                        help='Export edges.ndjson with a nullary app observation (JDK 21).')
     args = parser.parse_args()
     try:
         run(args.jar.resolve(), args.output.resolve(), args.model.absolute() if args.model else None,
-            args.config, args.witness, args.module, args.standard, args.target)
+            args.config, args.witness, args.module, args.standard, args.target, args.edges)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f'App model check failed: {error}. See {args.output}\n')

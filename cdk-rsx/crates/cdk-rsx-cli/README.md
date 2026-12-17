@@ -59,8 +59,16 @@ then repeat the check with `--model notices/Notices.tla`,
 
 To [model a peer](../cdk-rsx/docs/consumer.md#model-a-peer-you-depend-on),
 add `--module providers/Tickets.tla` for each application module outside
-the design directory. Import it with `INSTANCE` or `EXTENDS`. Inspect
-`loadedModules` in the summary and exercise the peer with a witness.
+the design directory. Both model commands discover siblings and accept
+an explicit reference to the same file once. Compare `stagedModules`
+and `loadedModules` in the report. Import the rules with `INSTANCE` or
+`EXTENDS` and exercise the peer with a witness.
+
+To [export transitions](../cdk-rsx/docs/consumer.md#export-model-transitions)
+for your replay driver, add `--edges Projection` to `model check --model …`
+with JDK 21. Define `Projection` in your model to return the inputs
+and outcomes you need for each transition. Check the digest in
+`summary.json` before using `edges.ndjson`.
 
 For [IC services](../cdk-rsx/docs/consumer.md#model-ic-services), try
 `StopDuringHttp.tla` in the exported kit. It combines an HTTPS request,
@@ -104,6 +112,7 @@ refusal. Check block contents separately with the installed client.
 From that project, run the following after resolving its dependencies.
 
 ```sh
+cargo test --locked --lib challenge_alternate_prefixes -- --ignored --nocapture
 cdk-rsx model compare --target portable --model proof/NoticeRules.tla --tlc-jar "$jar" \
   --input src/notices/mod.rs --input src/root/mod.rs --input src/history.rs \
   --input proof/notices.rs --input proof/reducer_graph.rs --input Cargo.lock \
@@ -111,6 +120,9 @@ cdk-rsx model compare --target portable --model proof/NoticeRules.tla --tlc-jar 
   cargo test --locked --lib notice_correspondence -- --ignored
 ```
 
+The first test [tries several histories](../../../verification/docs/workstreams/reducer-graph.md#try-alternate-prefixes)
+that reach the same projection. It also checks that hiding the count
+produces a conflict. The graph comparison uses one prefix per state.
 The command after `--` is trusted app code. Supply any native test driver
 that writes the graph protocol. Use `--module` for additional TLA+ modules
 and `--input` for other files to hash before and after the check. Both
@@ -129,6 +141,11 @@ and `--installed-scenario test/graph.mjs` to the comparison and set
 fresh install, then checks replies and state changes against the graph.
 Each required outcome must occur on the installed path too. The state
 minimum applies to the model. Only the visited path is checked on Wasm.
+Installed discovery is limited to modules in the build inventory.
+Require exit zero and the top-level `report.json` with `final = true`,
+`status = bounded`, `phase = installed` and `matched` for both
+`native.status` and `installed.status`. The raw observation can succeed
+even when the comparison fails.
 
 Keep the decision module independent of the TLA+ state variables so it can
 be reused by the design and graph checks. Include custom writes, secondary

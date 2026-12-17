@@ -83,6 +83,126 @@ mod composition {
 #[allow(unused_imports)]
 pub use self::composition::{Owner, Owners, owner, scalar};
 
+// Optional native test, independent of the graph file and TLC.
+#[allow(dead_code)]
+mod prefixes {
+    use super::{HashSet, Outcome, VecDeque};
+    use std::collections::HashMap;
+
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct Observation {
+        pub kind: Outcome,
+        pub reply: Vec<i32>,
+        pub after: Vec<i32>,
+    }
+
+    #[derive(Debug)]
+    pub struct PrefixConflict {
+        pub before: Vec<i32>,
+        pub action: Vec<i32>,
+        pub first_prefix: Vec<Vec<i32>>,
+        pub first: Observation,
+        pub other_prefix: Vec<Vec<i32>>,
+        pub other: Observation,
+    }
+
+    #[derive(Debug)]
+    pub struct PrefixCoverage {
+        pub probes: usize,
+        pub comparisons: usize,
+    }
+
+    /// Try every history through max_depth followed by every supplied action.
+    /// Replay refusals too. Never catch a panic or resume a damaged owner.
+    /// A probe uses a fresh owner. A comparison needs a previous probe with
+    /// the same projection and action. Check the counts when setting bounds.
+    pub fn check_prefixes<S, A>(
+        fresh: impl Fn() -> S,
+        actions: &[A],
+        label: impl Fn(&A) -> Vec<i32>,
+        project: impl Fn(&S) -> Vec<i32>,
+        step: impl Fn(&mut S, &A) -> (Outcome, Vec<i32>),
+        max_depth: usize,
+        max_probes: usize,
+    ) -> Result<PrefixCoverage, Box<PrefixConflict>> {
+        assert!(
+            !actions.is_empty() && max_depth > 0,
+            "supply actions and a positive depth"
+        );
+        // For n actions the full search costs n + n² + ... + n^(max_depth+1).
+        // Reject an oversized request before replay instead of truncating it.
+        let mut required = 0usize;
+        for _ in 0..=max_depth {
+            required = required
+                .checked_add(1)
+                .and_then(|n| n.checked_mul(actions.len()))
+                .filter(|&n| n <= max_probes)
+                .expect("prefix probe budget exceeded");
+        }
+        let labels: Vec<_> = actions.iter().map(label).collect();
+        let mut unique = HashSet::new();
+        for action in &labels {
+            assert!(
+                !action.is_empty() && unique.insert(action),
+                "invalid or duplicate label {action:?}"
+            );
+        }
+        let trace = |path: &[usize]| path.iter().map(|&i| labels[i].clone()).collect::<Vec<_>>();
+        let mut seen = HashMap::<_, (Vec<usize>, Observation)>::new();
+        let mut probes = 0;
+        let mut queue = VecDeque::from([(Vec::<usize>::new(), project(&fresh()))]);
+        while let Some((path, before)) = queue.pop_front() {
+            assert!(!before.is_empty(), "empty state projection");
+            for (i, action) in actions.iter().enumerate() {
+                let mut state = fresh();
+                for &prior in &path {
+                    step(&mut state, &actions[prior]);
+                }
+                assert_eq!(
+                    project(&state),
+                    before,
+                    "unstable replay of {:?}",
+                    trace(&path)
+                );
+                let (kind, reply) = step(&mut state, action);
+                let after = project(&state);
+                assert!(!after.is_empty(), "empty state projection");
+                probes += 1;
+                // Always extend the concrete path, even on a projected self-loop.
+                if path.len() < max_depth {
+                    let mut next = path.clone();
+                    next.push(i);
+                    queue.push_back((next, after.clone()));
+                }
+                let other = Observation { kind, reply, after };
+                let key = (before.clone(), i);
+                if let Some((prior, first)) = seen.get(&key) {
+                    if first != &other {
+                        return Err(Box::new(PrefixConflict {
+                            first_prefix: trace(prior),
+                            first: first.clone(),
+                            other_prefix: trace(&path),
+                            other,
+                            action: labels[i].clone(),
+                            before,
+                        }));
+                    }
+                } else {
+                    seen.insert(key, (path.clone(), other));
+                }
+            }
+        }
+        assert_eq!(probes, required, "incomplete prefix search");
+        Ok(PrefixCoverage {
+            probes,
+            comparisons: probes - seen.len(),
+        })
+    }
+}
+
+#[allow(unused_imports)]
+pub use self::prefixes::{Observation, PrefixConflict, PrefixCoverage, check_prefixes};
+
 fn vector(values: &[i32]) -> String {
     format!(
         "<<{}>>",

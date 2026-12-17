@@ -38,6 +38,8 @@ test('records decoded replies and snapshots the initial state and each subsequen
   path.actions.push([3]);
   await observeGraph(path);
   finishGraph();
+  assert.equal(report.phase, 'observation');
+  assert.equal(report.comparison, 'not-run');
   assert.equal(pic.queryCall.mock.callCount(), 3);
   assert.deepEqual(report.graph, {initial: [0], steps: [
     {action: [7], kind: 'commit', reply: [0], after: [7]},

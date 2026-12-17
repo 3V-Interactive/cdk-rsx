@@ -21,7 +21,8 @@ ROWS = [
 
 
 def log(rows=ROWS):
-    return ('\n'.join('"' + row.replace(',', ', ') + '"' for row in rows) +
+    return ('Semantic processing of module Rule\nSemantic processing of module ReducerGraph\n'
+            + '\n'.join('"' + row.replace(',', ', ') + '"' for row in rows) +
             '\nModel checking completed. No error has been found.\n'
             '5 states generated, 2 distinct states found, 0 states left on queue.\n')
 
@@ -95,7 +96,8 @@ class ReducerGraphTests(unittest.TestCase):
     def test_incompatible_targets_exit_before_creating_output_or_running_commands(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(rg, 'execute') as execute:
             out = Path(temp) / 'results'
-            for options in (['--target', 'missing'], ['--target', 'portable', '--standard', 'icrc'],
+            for options in (['--target', 'missing'], ['--sibling', 'Extra.tla'],
+                            ['--target', 'portable', '--standard', 'icrc'],
                             ['--target', 'portable', '--installed-report', 'install.json']):
                 argv = ['compare', '--output', str(out), '--jar', 'tool.jar', '--model', 'Rule.tla',
                         *options, '--', 'app-driver']
@@ -106,6 +108,36 @@ class ReducerGraphTests(unittest.TestCase):
                     self.assertEqual(caught.exception.code, 2)
                     self.assertFalse(out.exists())
             execute.assert_not_called()
+
+    def test_adjacent_sources_are_hashed_but_installed_checks_use_only_build_inputs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            model, rule, other, jar, report = (root / name for name in (
+                'App.tla', 'Rule.tla', 'Other.tla', 'tlc.jar', 'installed.json'))
+            for path in (model, rule, jar, report):
+                path.write_text(path.name)
+            args = SimpleNamespace(example=False, target='ic', standard=[], model=model, module=[],
+                                   input=[], jar=jar, installed_report=None, sibling=[])
+            native = rg.source_hashes(args)
+            self.assertIn(str(rule.resolve()), native)
+            args.input = [rule]
+            self.assertEqual(native, rg.source_hashes(args))
+            args.input = []
+            args.module = [rule]
+            self.assertEqual(native, rg.source_hashes(args))
+            self.assertEqual(rg.adjacent_modules(args), [])
+            args.module = []
+            with patch.object(rg, 'run', side_effect=lambda *_: rule.write_text('drift')), \
+                    self.assertRaisesRegex(ValueError, 'Input changed'):
+                rg.check(args, root)
+            args.installed_report = report
+            self.assertNotIn(str(rule.resolve()), rg.source_hashes(args))
+            args.sibling = [rule]
+            installed = rg.source_hashes(args)
+            self.assertEqual(installed[str(rule.resolve())], rg.digest(rule))
+            other.write_text('unrecorded')
+            self.assertEqual(installed, rg.source_hashes(args))
+            self.assertEqual(rg.adjacent_modules(args), [rule])
 
     def test_comparison_stages_and_hashes_only_the_selected_projection(self):
         def replay(_command, path, *, env, cwd=None):
@@ -118,8 +150,9 @@ class ReducerGraphTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, patch.object(rg, 'execute', replay):
             root = Path(temp)
             model, custom, jar = (root / f for f in ('Rule.tla', 'MyLibrary.tla', 'tool.jar'))
-            for path in (model, custom, jar):
-                path.write_text(path.name)
+            for path in (model, custom):
+                path.write_text(f'---- MODULE {path.stem} ----\n====\n')
+            jar.write_text('jar')
             for target in ('portable', 'ic'):
                 ic = target == 'ic'
                 out = root / target
@@ -141,17 +174,108 @@ class ReducerGraphTests(unittest.TestCase):
                     result = json.loads((out / ('pending.json' if ic else 'report.json')).read_text())
                     self.assertEqual(result['target'], target)
                     self.assertEqual(result['status'], 'pending' if ic else 'bounded')
+                    self.assertIs(result['final'], not ic)
+                    self.assertEqual(result['phase'], 'installed' if ic else 'native')
+                    self.assertEqual(result['native']['status'], 'matched')
+                    self.assertEqual(result['loadedModules'], ['ReducerGraph', 'Rule'])
                     if ic:
                         self.assertEqual(result['installed']['status'], 'matched')
                         self.assertIn(str(installed.resolve()), result['files'])
                         self.assertFalse((out / 'report.json').exists())
                     staged = {p.name for p in (out / 'model').glob('*.tla')}
+                    self.assertEqual(result['stagedModules'], sorted(Path(p).stem for p in staged))
                     hashed = {Path(p).name for p in result['files']}
                     for names in (staged, hashed):
                         self.assertTrue({'Rechain.tla', 'Rule.tla', 'MyLibrary.tla'} <= names)
                         for name in ('ICCall.tla', 'ICRules.tla', 'ICClock.tla', 'ICRCLedger.tla'):
                             self.assertEqual(name in names, ic, name)
                     self.assertFalse({'Notices.tla', 'Market.tla', 'LedgerDesk.tla'} & staged)
+
+    def test_installed_failures_keep_the_matched_native_graph_and_bound_inputs(self):
+        graph = rg.model_graph(log())
+        valid = dict(action=[1, 0], kind='commit', reply=[], after=[1])
+        different = dict(action=[1, 0], kind='busy', reply=[7], after=[1])
+        with tempfile.TemporaryDirectory() as temp, patch.object(rg, 'check_model', return_value=graph), \
+                patch.object(rg, 'observe', return_value=(graph, False)):
+            root = Path(temp)
+            model, custom, jar, driver, observed = (root / f for f in (
+                'Rule.tla', 'Extra.tla', 'tool.jar', 'driver.rs', 'installed-test.json'))
+            for path in (model, custom, jar, driver):
+                path.write_text(path.name)
+            for case, trace, status in (
+                ('mismatch', dict(initial=[0], steps=[valid, different]), 'refuted'),
+                ('initial', dict(initial=[1], steps=[valid]), 'refuted'),
+                ('malformed', dict(initial=[0], steps=[dict(valid, reply=[True])]), 'unresolved'),
+                ('incomplete', dict(initial=[0], steps=[valid]), 'unresolved'),
+            ):
+                out = root / case
+                observed.write_text(json.dumps(dict(status='PASS', assertionsPassed=True,
+                                                     phase='observation', comparison='not-run', graph=trace)))
+                argv = ['compare', '--output', str(out), '--jar', str(jar), '--model', str(model),
+                        '--module', str(custom), '--standard', 'icrc', '--input', str(driver),
+                        '--installed-report', str(observed), '--require-outcome', 'busy', '--', 'app-driver']
+                with self.subTest(case=case), patch('sys.argv', argv):
+                    with self.assertRaises(SystemExit) as caught:
+                        rg.main()
+                    self.assertEqual(caught.exception.code, 1)
+                    self.assertFalse((out / 'report.json').exists())
+                    result = json.loads((out / 'pending.json').read_text())
+                    self.assertIs(result['final'], False)
+                    self.assertEqual(result['status'], status)
+                    self.assertEqual(result['phase'], 'installed')
+                    self.assertEqual(result['installed']['status'], status)
+                    self.assertEqual(result['native']['status'], 'matched')
+                    self.assertEqual(result['graphSha256'], graph.fingerprint())
+                    self.assertEqual((result['states'], result['actions'], result['transitions']), (2, 2, 4))
+                    self.assertEqual(result['outcomes'], dict.fromkeys(rg.KINDS, 1))
+                    self.assertEqual(result['standards'], ['icrc'])
+                    self.assertEqual(result['loadedModules'], ['ReducerGraph', 'Rule'])
+                    self.assertEqual(result['requiredOutcomes'], ['busy'])
+                    for path in (model, custom, jar, driver, observed):
+                        self.assertEqual(result['files'][str(path.resolve())], rg.digest(path))
+                    self.assertEqual('counterexample' in result, status == 'refuted')
+                    if case == 'mismatch':
+                        self.assertEqual(result['counterexample']['prefix'], [[1, 0]])
+                        self.assertEqual(result['counterexample']['observed']['reply'], [7])
+
+    def test_drift_overrides_a_counterexample_and_incomplete_search_is_unresolved(self):
+        graph = rg.model_graph(log())
+        fault = rg.parse([row.replace('<<2>>', '<<3>>') for row in ROWS])
+        missing = rg.model_graph(log().replace('module Rule', 'module Other'))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            model, jar = root / 'Rule.tla', root / 'tool.jar'
+            jar.write_text('jar')
+            for case, phase, status in (('drift', 'verification', 'unresolved'),
+                                        ('missing', 'model', 'unresolved'),
+                                        ('mismatch', 'native', 'refuted'),
+                                        ('failed', 'native', 'unresolved')):
+                model.write_text('model')
+                out = root / case
+
+                def native(*_):
+                    if case == 'drift':
+                        model.write_text('changed')
+                    if case == 'failed':
+                        raise ValueError('native test failed')
+                    return fault, False
+
+                argv = ['compare', '--output', str(out), '--jar', str(jar), '--model', str(model),
+                        '--', 'app-driver']
+                with self.subTest(case=case), patch('sys.argv', argv), \
+                        patch.object(rg, 'check_model', return_value=missing if case == 'missing' else graph), \
+                        patch.object(rg, 'observe', native):
+                    with self.assertRaises(SystemExit):
+                        rg.main()
+                    result = json.loads((out / 'report.json').read_text())
+                    self.assertIs(result['final'], True)
+                    self.assertEqual((result['phase'], result['status']), (phase, status))
+                    self.assertEqual('counterexample' in result, status == 'refuted')
+                    self.assertNotIn('installed', result)
+                    if phase == 'native':
+                        self.assertEqual(result['native']['status'], status)
+                    else:
+                        self.assertNotIn('native', result)
 
     def test_ic_source_drift_only_invalidates_ic_comparison(self):
         args = SimpleNamespace(example=True, jar=Path(__file__), standard=[], installed_report=None,

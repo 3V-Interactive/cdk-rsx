@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the CLI against two real images. Only the update endpoint differs."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -26,11 +27,26 @@ def compare(cli, jar, root, manifest, out, faulty=False):
         'notices::nested::nested_graph', '--', '--ignored', '--exact',
     ], cwd=ROOT)
     report = json.loads((out / 'report.json').read_text())
+    receipt = out / 'installed-test.json'
+    observation = json.loads(receipt.read_text())
+    require(observation['status'] == 'PASS' and observation['phase'] == 'observation'
+            and observation['comparison'] == 'not-run', 'Expected a separate observation receipt')
     wasm = json.loads(manifest.read_text())['wasmSha256']
-    require(report['target'] == 'ic' and report['importable'] is False and report['installation']['wasmSha256'] == wasm,
+    require(report['target'] == 'ic' and report['importable'] is False
+            and report['installation']['wasmSha256'] == wasm
+            and report['installation']['receipt']['sha256'] == hashlib.sha256(receipt.read_bytes()).hexdigest(),
             'Expected an observation of this exact image')
+    require(report['final'] is True and report['phase'] == 'installed'
+            and report['native']['status'] == 'matched'
+            and (report['states'], report['actions'], report['transitions']) == (74, 20, 1480)
+            and report['outcomes'] == {'commit': 220, 'refusal': 1260}
+            and report['standards'] == [] and MODEL.stem in report['loadedModules'],
+            'Missing native evidence in final installed comparison')
+    for path in (MODEL, DRIVER, HELPER, jar, receipt):
+        require(report['files'][str(path.resolve())] == hashlib.sha256(path.read_bytes()).hexdigest(),
+                f'Missing or stale comparison input {path}')
     if faulty:
-        require(proc.returncode != 0 and report['status'] == 'refuted',
+        require(proc.returncode != 0 and report['status'] == report['installed']['status'] == 'refuted',
                 'Expected a semantic divergence on the installed path')
         edge = report['counterexample']
         require(edge['stage'] == 'installed' and edge['prefix'] == [] and edge['action'] == [0, 0, 1]
@@ -40,12 +56,11 @@ def compare(cli, jar, root, manifest, out, faulty=False):
                 f'Expected a lost setting at the endpoint, saw {edge}')
     else:
         require(proc.returncode == 0 and report['status'] == 'bounded'
-                and (report['states'], report['actions'], report['transitions']) == (74, 20, 1480)
                 and report['installed']['status'] == 'matched'
                 and report['installed']['steps'] == report['installed']['distinctTransitions'] == 8
                 and report['installed']['outcomes'] == {'commit': 4, 'refusal': 4},
                 'Missing native or installed coverage')
-    return wasm
+    return wasm, report['graphSha256']
 
 
 def main():
@@ -55,7 +70,7 @@ def main():
     args = parser.parse_args()
     cli, jar, out = args.cli.resolve(), args.jar.resolve(), args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    good = compare(cli, jar, ROOT, args.manifest.resolve(), out / 'normal')
+    good, graph = compare(cli, jar, ROOT, args.manifest.resolve(), out / 'normal')
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         copy_fixture(root)
@@ -71,8 +86,9 @@ def main():
                         '--name', 'wrong-setting', '--out-dir', images,
                         '--offline', '--locked', *extras], cwd=ROOT, check=True)
         print('Expecting the installed endpoint to diverge despite a matching native graph', flush=True)
-        bad = compare(cli, jar, root, images / 'wrong-setting.manifest.json', out / 'mutation', True)
+        bad, fault_graph = compare(cli, jar, root, images / 'wrong-setting.manifest.json', out / 'mutation', True)
         require(good != bad, 'Expected distinct Wasm images')
+        require(graph == fault_graph, 'Expected the same projected graph for both installed images')
 
 
 if __name__ == '__main__':
