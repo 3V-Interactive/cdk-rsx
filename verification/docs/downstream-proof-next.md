@@ -5,10 +5,10 @@ identified three ways a passing check can leave a user exposed. A business
 branch may never run. An observation can omit a relevant field. The model
 used for induction can disagree with the model used for testing.
 
-Start with **A and C together**. Use an actual liquidation and an installed
-exchange trade to judge whether the new tooling helps. B, D and E can
-proceed independently. These are proposed tasks. The checkboxes record
-implementation status, separate from the completed investigation.
+Start with **A and C together** and assign **D** to the payout path in parallel.
+Use an actual liquidation and an installed exchange trade to judge
+whether the new tooling helps. B and E can proceed independently.
+The checkboxes track proposed implementation work. The research is complete.
 
 ## Working agreement
 
@@ -24,9 +24,10 @@ implementation status, separate from the completed investigation.
   mapping without editing RSX. Use the portable kit for target-independent
   checks. Load ICRC explicitly on the IC target.
 - The prototype sources and drivers live in the original checkout under
-  `playground/defi-math/` and `playground/defi-gap-review/`. They are
-  ignored by Git. Give app investigators those absolute paths when using
-  separate checkouts. Use new private copies. Preserve the controls.
+  `playground/defi-math/`, `playground/defi-lean/` and
+  `playground/defi-gap-review/`. These are ignored by Git. Give app
+  investigators those absolute paths when using separate checkouts.
+  Use new private copies. Preserve the controls.
   Permanent tests need small, self-contained fixtures in the owning workspace.
   Do not depend on these local paths in shipped commands or CI.
 - For each assignment return a passing control, the smallest failing case
@@ -47,7 +48,7 @@ with the smallest case before repeating the installed scenarios.
 | A | `correspondence/rerun.py`, `installed/check.py` | Exclude 130 on a model edge, then 115 on an installed trade. The result helper still agrees. |
 | B | `correspondence/census.py`, `correspondence/retry.sh`, `composition/frame.sh` | Distinguish an unvisited branch, a hidden flag and a lost wallet boundary. |
 | C | `correspondence/lots.py`, `economics/scope.py`, `installed/prepare.py` | Catch the zero-lot liquidation and the missing lender credit with separate checks. |
-| D | `history/ordering.py`, `history/run.sh` | Show why the same expired retry can follow either a paid or an unpaid request. Find a paid one in an archive. |
+| D | `meter-model/check.py`, `meter-ledger/run.sh`, `../defi-lean/payout/run.mjs` | Recover two indistinguishable treasury balances with one allowance lookup each. Reject reversed request ordering and concurrent changes to the grant. |
 | E | `async/repro.py` | Reproduce an independent owner update, then reject two winners in one execution history. |
 
 ## First wave
@@ -135,32 +136,45 @@ with the smallest case before repeating the installed scenarios.
   each admissible order and show the counterexample for an overstrong
   claim. Give A and B concrete fixtures and observed missing branches.
 
-### D. Specify recovery of a possibly unpaid ICRC transfer
+### D. Recover outgoing payments with a fixed budget
 
-- [ ] **Owner** — An opt-in model and runner beside
-  [ICRCHistory](../proofs/icrc-history/ICRCHistory.tla), with app tests in
-  a private copy of `recovery/`. Reuse [ledger rules](workstreams/icrc-ledger.md)
-  and [history validation](workstreams/icrc-history.md). Keep provider
-  contracts selectable. Begin with outgoing payments only.
-- [ ] Pin the provider, operation, maximum acceptance horizon, immutable
-  request and trusted history checkpoint before any possible send. Stop
-  new sends during exclusion. Require trusted ledger time strictly past
-  cutoff, then obtain a causally later authenticated upper bound. Verify
-  the complete interval, including an unchanged prefix, global IDs,
-  block types, parent joins and mixed local/archive pages. Represent the
-  decision as paid, excluded or still unknown.
-- [ ] Keep bounded durable progress across pages. Revalidate ticket,
-  generation, user, peer and bytes after every await. Include simultaneous
-  release and reconciliation, a second ticket, a pre-commit abort, and
-  a payment committed before archive work fails. Model irrecoverable
-  missing evidence explicitly. No generic liveness claim follows.
-- [ ] **Acceptance** — Reproduce the quiet and 107-block controls, including
-  payment 2 in an archive. Test movement between reads, a 100-row response
-  cap and a final mixed page. A changed time policy, wrong clock, equality,
-  gap, stale anchor, unsupported type or ambiguous matching row must retain
-  the hold. A genuine receipt settles once. Only verified exclusion releases
-  once. Keep the synthetic expired-approval clock probe confined to local
-  tests. Require an explicit trusted time source before relying on it.
+- [ ] **Owner** — Adapt the [two-canister payout pilot](../../research/verification/experiments/2026-12-17-defi-gaps/payouts.md)
+  to an exchange or lender in a private app copy. Reuse the optional
+  [ledger rules](workstreams/icrc-ledger.md). Keep the authorization
+  policy, slot selection and user accounting in the app. No history walk,
+  periodic polling, per-user allowance allocation or user-supplied scan range.
+- [ ] Start with a fixed pool of independent spending slots. One trusted
+  treasury grants a different trusted spender one finite, non-expiring
+  allowance per dedicated subaccount. Establish the initial value and
+  backing. Keep other writers out. Bind one withdrawal to the slot,
+  owner, destination, amount, fee, ticket, generation and ledger. Reserve
+  and issue once in one turn. Reject a second send while unresolved.
+- [ ] Keep the ordinary path to one transfer and zero reads. Definite
+  failure to dispatch the only attempt releases locally. On uncertainty,
+  have the original spender read the same ledger directly. Require a
+  reviewed first-turn debit and same-pair IC ordering. An exact gross
+  decrement settles. An unchanged value restores. Any other observation
+  preserves the hold. Recheck the live ticket and probe generation. Keep
+  a positive residual. Never reset a live allowance. Test safe retirement
+  before rotating a spent slot. Count the cost of initial and replacement
+  grants separately.
+- [ ] Charge admission before the await. Bound authorized calls per
+  principal, slot and venue, response size, live callbacks, total reads
+  and their spacing. Cap each ticket at two reads. No automatic third
+  read. Exhaustion parks the claim. Test honest-user progress while
+  another caller exhausts its quota. Quantify the cost of rejected ingress.
+  Avoid unlimited replacement slots, even on authenticated requests.
+- [ ] **Acceptance** — Test quiet and busy ledgers, archived payments,
+  equal-balance donations, fee changes, forged destinations, a trapped
+  callback, missing replies, late observations, competing recoveries,
+  loss of both reads and stale tickets. Require equal outbound work
+  independent of block count. Break ordering and mutate the grant in
+  isolation. Each must produce a counterexample. Compare the same
+  workload with an uninstrumented build before setting performance targets.
+- [ ] For ordinary ICRC-1 payouts preserve the one-call path, bounded
+  positive receipt lookup and exact ticket matching. No inferred refund
+  from expiry, vault balance or absence of a user-supplied receipt.
+  An ambiguous old payment cannot acquire an allowance retroactively.
 
 ### E. Follow competing executions in one installed history
 
@@ -187,7 +201,7 @@ with the smallest case before repeating the installed scenarios.
 | --- | --- |
 | Dynamic owners, after B | Extend the [directory](../proofs/owner-indexes/Directory.tla) beyond an insert-only register. Use a private Map/Set, claims and an Ashroot reverse index. Compare edits, deletes, cascade, nullable links and cursor continuation with actual selectors. Independently catch an extra vote on the touched row, a stale index and a changed sibling. Start from the 26-obligation arbitrary-key example. Keep observer constants out of initialization and transition behavior. |
 | Pricing, after A and B | Check independent fee and output equations on the same transitions as both users' wallets, both assets, pool inventories and LP fees. Test 15,228/15,229 inputs and two-unit rounding. Specify whether the cap limits nominal rate or actual amounts. Include the one-unit range position, separate LPs, partial crossings, reopening, claims and all-or-nothing refusal. |
-| Financial KEEP, alongside D in a separate app copy | Simulate the production switch locally. Freeze the original image, ledgers and client. Pause `lending/app/test/recovery.mjs` after inbound ticket 2 and trapped outbound ticket 4, once callbacks retire. Reuse the initial constructor tuple on subsequent steps. Verify both clients, request bytes, claims, expiry, duplicate and fresh writes after compatible V2. Reject incompatible V2 and verify V1 rollback. Repeat mid-page once D has a scanner. Follow the [KEEP guide](../../docs/evolution.md). |
+| Financial KEEP, alongside D in a separate app copy | Simulate the production switch locally. Freeze the original image, ledgers and client. Pause `lending/app/test/recovery.mjs` after inbound ticket 2 and trapped outbound ticket 4, once callbacks retire. Reuse the initial constructor tuple on subsequent steps. Verify both clients, request bytes, claims, expiry, duplicate and fresh writes after compatible V2. Reject incompatible V2 and verify V1 rollback. Repeat with an unresolved debit and an exhausted probe budget in D. Follow the [KEEP guide](../../docs/evolution.md). |
 | Integrated rehearsal, after A–E | Use the [creation skill](../../.agents/skills/cdk-rsx-app-create/SKILL.md) for a local prototype. Combine dynamic private owners, a selector-based thunk, a recorded Rechain action and an unlogged pending transfer. Two Takt executions and another update must compete for the same collateral. Verify action replay, callback trap, stale resolution, exact retries, installed readback and progress assumptions on one path. |
 | Implementation proofs, ongoing | Continue [producer and caller obligations](downstream-app-proofs.md) for the actual Takt request, internal writers, storage engines and aliasing. Require target-specific proof and caller preconditions before importing a guarantee. A broader graph comparison cannot discharge this work. |
 

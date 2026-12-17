@@ -119,7 +119,12 @@ multiplying the fee numerator by ten passed 30 checks. Adding an exact
 fee bound caught it. These were isolated model controls. The other
 arithmetic and Rust tests have their own scope.
 
-## Recovery needs both time and history
+## History-based exclusion needs both time and complete coverage
+
+**Follow-up decision.** Use the [fixed-budget payout design](payouts.md)
+for new withdrawals when its contract holds. The following probes explain
+why searching the ledger is a poor default. Limiting one response does
+not limit total work.
 
 The [IC interface specification](https://docs.internetcomputer.org/references/ic-interface-spec/canister-interface/)
 allows a bounded call to leave the effect unknown. The
