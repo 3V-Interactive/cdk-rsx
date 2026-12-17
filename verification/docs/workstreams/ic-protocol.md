@@ -23,7 +23,7 @@ python3 -B tools/test.py run --task tla:ic-protocol --output tmp/ic-protocol-run
 ```
 
 The [runner](../../tools/ic_protocol.py) checks three complete safety
-searches, 31 required paths and 19 deliberate faults. Each required path
+searches, 34 required paths and 22 deliberate faults. Each required path
 contradicts a specific `Never…` predicate. Each fault must violate its
 designated invariant. A deadlock, unexpected violation, empty search, timeout
 or missing trace fails the check. The separate `proof-audit:ic-protocol`
@@ -80,21 +80,27 @@ these three modeled operations before applying the cluster result to it.
 The [manifest](../../tools/ic_protocol.toml) pins the raw Markdown SHA-256
 digests for the official [System API](https://github.com/dfinity/developer-docs/blob/5f3d36255d60e6eab4ff1127643b394bd63e7beb/docs/references/ic-interface-spec/canister-interface.md)
 and [abstract behavior](https://github.com/dfinity/developer-docs/blob/5f3d36255d60e6eab4ff1127643b394bd63e7beb/docs/references/ic-interface-spec/abstract-behavior.md)
-from one revision. Each of its 20 mappings identifies the source lines,
+from one revision. It also pins eight files from the inspected replica
+checkout, including local profiling edits. The 23 specification mappings
+and two replica mappings each identify the source lines,
 transition, invariant, required witness and observed fields. The runner
 checks that the named transition occurs on that witness. To recheck the
 external bytes, set `spec` to the directory containing the two raw Markdown
-files from this revision and use the direct runner.
+files from this revision. Set `ic` to the inspected replica root. Both
+options are independent. Omit either one to skip checking those bytes.
 
 ```sh
 python3 -B verification/tools/ic_protocol.py \
   --jar cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar \
-  --spec-source "$spec" --output verification/tmp/ic-spec-check
+  --spec-source "$spec" --replica-source "$ic" --output verification/tmp/ic-spec-check
 ```
 
-Without these files, the reported `specBytesVerified` is false. The reviewed
-mapping still applies. These rules model a subset of the specification and
+The report records `specBytesVerified` and `replicaBytesVerified` separately.
+A missing option leaves its flag false. Supplied files must match the pinned
+digests before TLC starts. These rules model a subset of the specification and
 provide no replica conformance or Wasm refinement proof.
+For attachment refunds across the same boundaries, see the [cycle
+model and installed probe](ic-cycles.md).
 
 | Boundary | Executable distinction | Observable check |
 | --- | --- | --- |
@@ -111,6 +117,30 @@ return and budget conditions. Pass the image immediately before callback
 execution to `IC!Callback`, including all intervening committed updates.
 Keep the peer's state outside that image. A model must still supply its
 application transitions, business invariants and required reachable cases.
+
+## When the peer traps after a commit
+
+`PeerSuspend` commits one effect, issues another request and leaves the
+original call open. `PeerCallbackTrap` discards only the later callback's
+write. This example has one outstanding callback, no earlier reply and no
+peer cleanup. The sender can receive a rejection with the effect intact.
+In `NeverExpiredContext` it handles `SYS_UNKNOWN` first. The peer then traps
+and the sender gets no second response. Keep enough business identity and
+evidence to reconcile either outcome.
+
+`SkipCallback` models a separate replica path. When the cost of executing a
+response rises and the caller cannot cover the difference, the replica can
+consume the response without running Wasm. Neither callback nor cleanup
+releases the application's reservation. The IC callback obligation has
+ended. Compare `skipped` (zero invocations) with `stranded` (one invocation
+and a failed cleanup). The specification uses a fixed response prepayment
+and does not describe this adjustment. See the [source review](../../../research/verification/experiments/2026-12-17-ic-turns/README.md).
+
+To include this case use
+`IC!HandleResponse(old, tentative, Cleanup, canExecute, returned, cleaned)`.
+Supply the application image after system bookkeeping as `old`. The operator
+returns it unchanged when `canExecute` is false. Model consumption of the
+response separately and check how the application recovers a held slot.
 
 ## What the composed model covers
 
@@ -165,7 +195,10 @@ PocketIC or establish equivalence of complete schedules.
 
 Receipt watermarks persist for the whole search. Reverse transport is
 abstracted to ordered delivery of successful Control replies per peer.
-Cleanup succeeds in the cluster and can fail in the call model. Budget and
+The cluster assumes executable callbacks and successful cleanup. A lost
+acknowledgement means a callback without usable confirmation, for example
+a best-effort timeout. It does not permit arbitrary loss of a guaranteed
+response. The call model also checks skipped callbacks and cleanup traps. Budget and
 funding are symbolic. The checks exclude receipt eviction, Wire decoding,
 malformed or adversarial replies, actual Store loans, precise time or cycle
 costs, other KEEP layouts and unbounded progress guarantees.

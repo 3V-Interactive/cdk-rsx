@@ -119,13 +119,14 @@ class InputDescriptions(unittest.TestCase):
 
     def test_downstream_models_share_the_source_inventory(self):
         tasks = {task['id']: task for task in checks.descriptors()}
-        for name in ('recovery', 'owner-laws'):
+        for name in ('recovery', 'owner-laws', 'ic-cycles'):
             task = tasks['tla:' + name]
             self.assertTrue(set(tasks['tla:app-kit']['inputs']) <= set(task['inputs']))
             self.assertIn('verification/proofs/app-kit/OwnerLaws.tla', task['inputs'])
             self.assertIn('verification/proofs/app-kit/Recovery.tla', task['inputs'])
             self.assertIn(task['commands'][0][2], task['inputs'])
-        for name in ('delivery-induction', 'ic-protocol', 'async-delivery', 'transaction-expiry', 'app-kit'):
+        for name in ('delivery-induction', 'ic-protocol', 'async-delivery', 'transaction-expiry',
+                     'icrc-ledger', 'icrc-history', 'app-kit'):
             task = tasks['tla:' + name]
             self.assertEqual(task['inputs'], tasks['proof-audit:' + name]['inputs'])
             self.assertIn('--jar', task['commands'][0])
@@ -159,6 +160,9 @@ class InputDescriptions(unittest.TestCase):
         self.assertEqual(starter['inputs'], dex['inputs'])
         self.assertIn('verification/proofs/**', dex['inputs'])
         self.assertIn('verification/tools/dex_bids.py', dex['commands'][1])
+        payment = tasks['downstream:peer-payment']
+        self.assertEqual(starter['inputs'], payment['inputs'])
+        self.assertIn('verification/tools/peer_payment.py', payment['commands'][1])
 
     def test_all_task_descriptions_use_the_existing_task_model(self):
         import importlib.util

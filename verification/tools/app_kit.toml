@@ -1,6 +1,6 @@
 # Recheck these modules together when the protocol abstractions change.
 async_delivery = "462f10858bc07c000883755bce8ff109d1c8752248c3734855c954793230d6db"
-ic_protocol = "f2c84442aecda3b9c8d706f4deb84b90f8903d5f9a7082ae7e5a4bd3b4fe4abb"
+ic_protocol = "41c26432e4f664f7efceabb852f9846c3701a2e326ced0a1a12eb33d2716afb5"
 
 [files]
 "Market.cfg" = "3f8196cb8c63ed5554d52bcce5673f4432d22e07c9a1dac49b67e48e98af4bf7"
@@ -11,3 +11,6 @@ ic_protocol = "f2c84442aecda3b9c8d706f4deb84b90f8903d5f9a7082ae7e5a4bd3b4fe4abb"
 "Recovery.tla" = "7175ada7ab6e8cc956c16e9e936c5e6cd330d477d008e2bc5574a8eb5cd35aad"
 "RecoveryDesk.cfg" = "5a7f23f1c32eb003b9b3509a01f90e40e810f4022105d6f0b43ba11ed6d9acc8"
 "RecoveryDesk.tla" = "a2c8c3283a22327fef4f8f763e6598eb58eee8ebcb658c737423461add16789f"
+"ICCycles.tla" = "537cd22841d1cf19f63778f34191cea5760ea1d4a9deab8f40a519c30b8f72a0"
+"CycleCall.tla" = "e8b8d72265ee7a3c838129d02cd2cd78616d5f069ea1f72fbdda2fc260f506db"
+"CycleCall.cfg" = "ec239f95f623f12f40387113acb43e29562ecf5de2aecac3522aa3affc074d5b"

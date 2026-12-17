@@ -103,11 +103,20 @@ frame awaiting dispatch, one sender callback slot and an empty peer inbox.
 The [IC System API](https://docs.internetcomputer.org/references/ic-interface-spec/canister-interface/)
 and [abstract behavior](https://docs.internetcomputer.org/references/ic-interface-spec/abstract-behavior/)
 guide the call model. A committed peer effect can precede a trapped sender
-callback. Cleanup starts from the caller's pre-callback state. A successful
+callback. This model assumes the replica can start the callback. See the
+[call model](ic-protocol.md#when-the-peer-traps-after-a-commit) for a
+response consumed without running Wasm and a peer trapping after an earlier
+commit. Cleanup starts from the caller's pre-callback state. A successful
 cleanup can release capacity while leaving the original frame pending.
 Replaying that frame is distinct from asking Takt for a new business attempt.
 Compare the [callback fixture](../../../tests/pocketic/callback-safety.mjs)
 with [Chat's handling of unknown results](../../../tests/canisters/rrt-chat/src/workflows/send/operations.rs).
+
+The late-arrival bit allows delayed copies to arrive in either order. This
+overapproximates schedules for one immutable frame. For distinct requests
+from one sender to the same target, [IC property 3](https://docs.internetcomputer.org/references/message-execution-properties/#property-3)
+orders delivered request executions. Later work and replies can interleave.
+The [payment example](peer-payment.md) enforces that order explicitly.
 
 [Safety](../../proofs/async-delivery/AsyncDelivery.cfg) runs without fairness.
 Deadlock detection stays enabled. The model explicitly permits rest after

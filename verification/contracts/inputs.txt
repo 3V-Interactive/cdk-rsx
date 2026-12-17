@@ -79,3 +79,7 @@ tools/recovery.py
 tools/owner_laws.py
 proofs/nested-owner/Nested.tla
 proofs/nested-owner/OwnerChecks.tla
+proofs/app-kit/ICCycles.tla
+proofs/app-kit/CycleCall.tla
+proofs/app-kit/CycleCall.cfg
+tools/ic_cycles.py

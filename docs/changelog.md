@@ -2,6 +2,10 @@
 
 ## 0.1.5 (unreleased)
 
+- Share [app-owned TLA+ modules](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#model-a-peer-you-depend-on)
+  across designs with `cdk-rsx model check --module`. The kit adds
+  [attached cycle accounting](../verification/docs/workstreams/ic-cycles.md)
+  and models a response consumed without running the Wasm callback.
 - [Compare a path on installed Wasm](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#compare-an-installed-path)
   against the same finite graph as the native reducer. The exported kit
   adds [nested owner laws](../verification/docs/workstreams/owner-laws.md),

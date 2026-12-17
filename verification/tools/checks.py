@@ -26,7 +26,7 @@ _INPUTS = '''allocation_facade allocator_return app_kit ashroot_adapters ashroot
 ashroot_rebuild_owner ashroot_schema_integrity buddy_owned delivery_induction delivery_replay engine_copy ic_protocol takt_retry
 executor_registry final_slab_return hylix_cache hylix_cache_coalescing
 hylix_coalescing hylix_coherence hylix_flush hylix_histories hylix_pool
-hylix_publication index_delta migration_builder migration_reuse migration_shape
+hylix_publication index_delta icrc_ledger icrc_history migration_builder migration_reuse migration_shape
 migration_values minima_bulk minima_bytes minima_generations minima_mapping
 minima_pages minima_publication minima_wrappers nyxus_allocator_entry
 nyxus_histories nyxus_slabs owner_collections packed_nodes platform_scratch rechain_pure rechain_reader shared_tail slab_embedding_native sdk_contracts
@@ -40,6 +40,8 @@ store_frame store_loans store_records store_retirement tripwire_window'''.split(
 _SOURCE_GUARDS = {
     'allocator-return': ('allocator_return', 'audit_source'),
     'ic-protocol': ('ic_protocol', 'audit_source'),
+    'icrc-ledger': ('icrc_ledger', 'audit_source'),
+    'icrc-history': ('icrc_history', 'audit_source'),
     'delivery-replay': ('delivery_replay', 'audit_source'),
     'delivery-induction': ('delivery_induction', 'audit_source'),
     'owner-collections': ('owner_collections', 'audit_source'),
@@ -226,6 +228,10 @@ def descriptors(root=ROOT):
     reactor = 'cdk-rsx/crates/cdk-rsx-reactor/spec'
     for name, runner, inputs in (
         ('app-kit', 'verification/tools/app_kit.py', _component_inputs('app-kit', inventories)),
+        ('ic-cycles', 'verification/tools/ic_cycles.py',
+         sorted({*_component_inputs('app-kit', inventories), 'verification/tools/ic_cycles.py'})),
+        ('icrc-ledger', 'verification/tools/icrc_ledger.py', _component_inputs('icrc-ledger', inventories)),
+        ('icrc-history', 'verification/tools/icrc_history.py', _component_inputs('icrc-history', inventories)),
         ('recovery', 'verification/tools/recovery.py',
          sorted({*_component_inputs('app-kit', inventories), 'verification/tools/recovery.py'})),
         ('owner-laws', 'verification/tools/owner_laws.py',
@@ -268,11 +274,12 @@ def descriptors(root=ROOT):
                                          'cdk-rsx/Cargo.toml', 'cdk-rsx/Cargo.lock'}),
         'rust': True, 'timeout': 900, 'paths': [jar],
     })
-    # Both tasks check the consumer-facing CLI. Only the bid design also
+    # These tasks check the consumer-facing CLI. Only the bid design also
     # requires a solver for the separate symbolic price priority queries.
     for task_id, suite, runner in (
         ('tla:model-starter', 'tla', 'model_starter'),
         ('downstream:dex-bids', 'downstream', 'dex_bids'),
+        ('downstream:peer-payment', 'downstream', 'peer_payment'),
     ):
         tasks.append({
             'id': task_id, 'suite': suite,

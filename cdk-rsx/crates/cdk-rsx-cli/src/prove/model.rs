@@ -29,6 +29,9 @@ pub(crate) enum Command {
         /// Top-level .tla file with sibling application modules.
         #[arg(long)]
         model: Option<PathBuf>,
+        /// Also stage this app module from outside the model directory. Repeatable.
+        #[arg(long, requires = "model")]
+        module: Vec<PathBuf>,
         /// Defaults to the .cfg beside the selected model.
         #[arg(long, requires = "model")]
         config: Option<PathBuf>,
@@ -139,12 +142,16 @@ pub(crate) fn run(command: Command) -> Result<()> {
         Command::Check {
             run,
             model,
+            module,
             config,
             witness,
         } => {
             let mut args = vec![];
             if let Some(model) = model {
                 args.extend(["--model".into(), model.into_os_string()]);
+            }
+            for path in module {
+                args.extend(["--module".into(), path.into_os_string()]);
             }
             if let Some(config) = config {
                 args.extend(["--config".into(), config.into_os_string()]);

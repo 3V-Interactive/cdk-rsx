@@ -19,8 +19,9 @@ SHARED = {
     'async_delivery': ('AsyncDelivery', 'ICCall', 'ReactorFrame', 'TaktRemote'),
     'ic_protocol': ('ICRules', 'CallTurns', 'DeliveryCluster'),
 }
-LIBRARIES = ('Rechain.tla', 'OwnerLaws.tla', 'Recovery.tla')
-EXAMPLE = ('Market.tla', 'MarketReducers.tla', 'Market.cfg', 'RecoveryDesk.tla', 'RecoveryDesk.cfg')
+LIBRARIES = ('Rechain.tla', 'OwnerLaws.tla', 'Recovery.tla', 'ICCycles.tla')
+EXAMPLE = ('Market.tla', 'MarketReducers.tla', 'Market.cfg', 'RecoveryDesk.tla', 'RecoveryDesk.cfg',
+           'CycleCall.tla', 'CycleCall.cfg')
 WITNESSES = ('NeverSettled', 'NeverReconciledSale', 'NeverRejected', 'NeverDuplicate',
              'NeverBusy', 'NeverRolledBack')
 CONTROLS = dict(ShipOnAck='PaidBeforeSale', ShipOnTimeout='PaidBeforeSale',
@@ -90,16 +91,17 @@ def configuration(text):
     return sections[0].split(), sections[1].split() if len(sections) == 2 else []
 
 
-def design(model, config):
+def design(model, config, extra=()):
     files, jar_hash = audit_source()
     if model is None:
-        require(config is None, '--config needs --model')
+        require(config is None and not extra, '--config and --module need --model')
         return files, jar_hash, 'Market', files['Market.cfg']
     modules = {name: body for name, body in files.items() if name not in EXAMPLE}
     reserved = {name.casefold() for name in STANDARD} | {Path(name).stem.casefold() for name in modules}
     require(model.suffix == '.tla' and model.is_file(), f'Expected a .tla file at {model}')
-    for path in sorted(model.parent.glob('*.tla')):
-        require(path.is_file() and not path.is_symlink() and re.fullmatch(NAME, path.stem),
+    siblings = sorted(model.parent.glob('*.tla'))
+    for path in [*siblings, *extra]:
+        require(path.suffix == '.tla' and path.is_file() and not path.is_symlink() and re.fullmatch(NAME, path.stem),
                 f'Expected a regular TLA+ module with a simple name at {path}')
         body = path.read_bytes()
         # A model may live inside an exported kit. Always use the CLI's
@@ -201,9 +203,9 @@ def execute(jar, output, modules, module, name, settings):
         return proc.returncode, log.read_text()
 
 
-def run(jar, output, model=None, config=None, witnesses=()):
+def run(jar, output, model=None, config=None, witnesses=(), extra=()):
     tools = tool_hashes()
-    snapshot = design(model, config)
+    snapshot = design(model, config, extra)
     files, pin, module, cfg = snapshot
     require(digest(jar.read_bytes()) == pin, 'TLC jar digest mismatch')
     if model is None:
@@ -214,6 +216,7 @@ def run(jar, output, model=None, config=None, witnesses=()):
     invariants, properties = configuration(text)
     output.mkdir(parents=True, exist_ok=False)
     results = []
+    loaded = []
     for name, settings, expected in checks:
         modules = sources(files, name)
         code, transcript = execute(jar, output, modules, module, name, settings)
@@ -234,15 +237,20 @@ def run(jar, output, model=None, config=None, witnesses=()):
         if not expected and properties:
             require('Finished checking temporal properties' in transcript,
                     'Temporal check did not finish')
+        if name == 'Safety':
+            # Staging an unused helper does not cause SANY to load it.
+            loaded = sorted(set(re.findall(rf'^Semantic processing of module ({NAME})$',
+                                           transcript, re.M)))
+            require(module in loaded, f'Missing TLA+ module inventory for {module}')
         if not expected and model is None:
             require(row['distinctStates'] == 1088, 'Marketplace state census changed')
         outcome = 'bounded' if not expected else 'witness' if name == expected else 'control'
         print(f"{name}: {outcome}, {row['distinctStates']} distinct states", flush=True)
         results.append({**row, 'outcome': outcome, 'configSha256': digest(settings.encode())})
-    require(snapshot == design(model, config) and digest(jar.read_bytes()) == pin and tools == tool_hashes(),
+    require(snapshot == design(model, config, extra) and digest(jar.read_bytes()) == pin and tools == tool_hashes(),
             'Design, shared models or verifier changed during execution')
     report = dict(schema=1, status='bounded', scope='finite TLA+ design only', importable=False,
-                  module=module, invariants=invariants, properties=properties,
+                  module=module, loadedModules=loaded, invariants=invariants, properties=properties,
                   jarSha256=pin, toolSha256=tools, sourceSha256={k: digest(v) for k, v in files.items()},
                   configSha256=digest(cfg), results=results)
     (output / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
@@ -253,11 +261,13 @@ if __name__ == '__main__':
     parser.add_argument('--jar', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--model', type=Path, help='Top-level app module. Omit for the kit regression suite.')
+    parser.add_argument('--module', action='append', type=Path, default=[],
+                        help='Also stage this external application module. Repeatable.')
     parser.add_argument('--config', type=Path, help='Defaults to the adjacent .cfg')
     parser.add_argument('--witness', action='append', default=[], help='Negated reachability predicate')
     args = parser.parse_args()
     try:
         run(args.jar.resolve(), args.output.resolve(), args.model.absolute() if args.model else None,
-            args.config, args.witness)
+            args.config, args.witness, args.module)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f'App model check failed: {error}. See {args.output}\n')

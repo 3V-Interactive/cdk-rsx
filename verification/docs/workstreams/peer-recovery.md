@@ -4,11 +4,17 @@ A desk holds prepayments for two voucher orders. An issuer can supply two
 units in total. Order 1 needs one unit and order 2 needs two. Either can win.
 If the desk times out, can it safely return the money?
 
-Consider a lookup that arrives before the order. The issuer reports an
-empty row. While that reply is in transit, the issuer receives the order
+Consider a lookup that runs before the issuer processes a queued order.
+The issuer reports an empty row. While that reply is in transit, the issuer processes the order
 and issues a voucher. Refunding on the old reply would give the buyer
 both the voucher and the money. The `RefundAndIssue` control reproduces
 this four-step schedule with `Timeout`, `Lookup`, `Deliver` and `Callback`.
+
+These are business actions. A job can wait in an application queue
+while a lookup runs. For two single-turn IC methods sent directly from
+the same canister to the same target, [request ordering](https://docs.internetcomputer.org/references/message-execution-properties/#property-3)
+precludes that overtaking when both are delivered. See the [direct
+payment example](peer-payment.md).
 
 The [desk model](../../proofs/app-kit/RecoveryDesk.tla) instead asks the
 issuer to **fence** the operation. In one issuer turn, return the recorded

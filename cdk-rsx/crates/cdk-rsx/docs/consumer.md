@@ -161,6 +161,81 @@ diagnostic and open `Safety.log` in the output directory. A parse error
 cannot establish a counterexample. For a failed witness inspect its
 own log in that directory.
 
+## Model a peer you depend on
+
+Use the [same tools and variables](#design-before-building).
+Write the provider's rules in your app. Keep the provider's private state
+separate from what the caller can observe. For example, a ticket service
+allows one entry per ticket. The scanner can miss the first reply. A
+second scan must keep the original ticket ID.
+
+Create `providers/Tickets.tla` with the following rule.
+
+```tla
+---- MODULE Tickets ----
+EXTENDS Naturals
+Scan(s, id) ==
+    IF id \in s.used THEN s
+    ELSE [used |-> s.used \cup {id}, entries |-> s.entries + 1]
+====
+```
+
+Create `scanner/Gate.tla`. A peer can commit before the scanner learns
+the result. This example allows a single retry after a missed reply.
+
+```tla
+---- MODULE Gate ----
+EXTENDS Naturals
+T == INSTANCE Tickets
+IC == INSTANCE ICRules
+VARIABLES peer, attempt, phase
+vars == <<peer, attempt, phase>>
+Init == /\ peer = [used |-> {}, entries |-> 0]
+        /\ attempt = 1 /\ phase = "sent"
+Handle(ok) ==
+    /\ phase = "sent"
+    /\ peer' = IC!Commit(peer, T!Scan(peer, 42), ok, TRUE)
+    /\ phase' = "reply" /\ UNCHANGED attempt
+Observe(missed) ==
+    /\ phase = "reply"
+    /\ IF missed /\ attempt = 1
+       THEN /\ attempt' = 2 /\ phase' = "sent"
+       ELSE /\ phase' = "stop" /\ UNCHANGED attempt
+    /\ UNCHANGED peer
+Next == \/ \E ok \in BOOLEAN : Handle(ok)
+        \/ \E missed \in BOOLEAN : Observe(missed)
+        \/ /\ phase = "stop" /\ UNCHANGED vars
+Once == peer.entries <= 1
+NeverRetriedAfterEntry == ~(phase = "sent" /\ attempt = 2 /\ peer.entries = 1)
+====
+```
+
+From the parent of both directories, run the following.
+
+```sh
+printf 'INIT Init\nNEXT Next\nINVARIANT Once\n' > scanner/Gate.cfg
+cdk-rsx model check --model scanner/Gate.tla --module providers/Tickets.tla \
+  --tlc-jar "$jar" --witness NeverRetriedAfterEntry --out-dir "$run/tickets"
+```
+
+Read `NeverRetriedAfterEntry.log`. Change `42` to `attempt` and rerun in a
+fresh directory. The counterexample to `Once` shows why a new ID defeats
+deduplication. Use `--module` once per external file. The runner also
+stages sibling modules. In `summary.json`, `sourceSha256` records staged
+inputs. Check `loadedModules` for the actual imports and require a witness
+for each important branch.
+Keep your model and its provider assumptions under version control.
+
+This design assumes the ticket stays recorded and the peer finishes
+before a retry. For a real provider, check the exact version, authenticated
+caller, request identity, fees, time bounds, refusal order and retention.
+Model an earlier call still in flight, a callback that traps or never runs,
+and a retry rejected after expiry. Expiry alone cannot settle the earlier
+attempt. Use `IC!HandleResponse` for callback and cleanup and `INSTANCE ICCycles`
+for attached cycles. In the exported kit, see `proofs/app-kit/CycleCall.tla`
+under `verification/`. Compare predicted outcomes with installed canisters.
+A bounded design check leaves those implementation obligations open.
+
 ## Route an action through private owners
 
 An application function called a **thunk** can read selectors from several

@@ -19,6 +19,8 @@ Start with these guides:
 | Comparing a reducer with its design | [Native graph](docs/workstreams/reducer-graph.md) and [installed PocketIC path](docs/workstreams/reducer-graph.md#compare-an-installed-path) |
 | Checking ordered Map and Set operations | [Ranges, first keys and price priority](docs/workstreams/owner-collections.md#choose-the-best-crossing-order) |
 | Checking multi-canister protocols | [Delivery and callbacks](docs/workstreams/async-delivery.md) and [recovery after a lost reply](docs/workstreams/peer-recovery.md) |
+| Checking cycle transfers across traps | [Attached cycles and installed comparison](docs/workstreams/ic-cycles.md) |
+| Modeling an external protocol in the app | [Payment retries](docs/workstreams/peer-payment.md), [allowances](docs/workstreams/icrc-ledger.md) and [archived history](docs/workstreams/icrc-history.md) |
 | Confirmed implementation fixes | [Runtime-fix ledger](docs/runtime-fixes.md) |
 
 Run `cdk-rsx model export kit` in a fresh directory to get the packaged

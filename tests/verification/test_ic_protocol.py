@@ -13,7 +13,7 @@ def refusal_log(body):
     """Two hand-authored states in the pinned TLC syntax."""
     line = body.decode().splitlines().index('Entry(mode) ==') + 2
     initial = dict(path='"none"', phase='"entry"', image='<<0, 0, FALSE>>', intervened='FALSE',
-                   response='"none"', effects=0, late='FALSE', callbacks=0, alarm='FALSE',
+                   response='"none"', peer='"idle"', effects=0, late='FALSE', callbacks=0, alarm='FALSE',
                    funded='"empty"', started=0, completed=0)
     final = dict(initial, path='"Refused"', phase='"finished"', image='<<1, 0, FALSE>>')
 
@@ -45,7 +45,7 @@ class ProtocolChecks(unittest.TestCase):
 
     def test_case_inventory_and_negative_controls(self):
         cases = {n: (m, cfg, err) for n, m, cfg, err in model.cases(self.files)}
-        self.assertEqual(len(cases), 53)
+        self.assertEqual(len(cases), 59)
         self.assertEqual({n for n, (_, _, err) in cases.items() if not err},
                          {'CallTurnsSafety', 'DeliveryClusterSafety', 'ContentionSafety'})
         for module, controls in model.MUTANTS.items():
@@ -55,12 +55,16 @@ class ProtocolChecks(unittest.TestCase):
                 base = 'ContentionSafety' if bug == 'Overbook' else module + 'Safety'
                 self.assertEqual(config.replace(f'"{bug}"', '"None"'), cases[base][1])
         for name in ('NeverFullCycle', 'NeverContended', 'NeverLateAfterRestore',
-                     'NeverRefusedUncertain', 'NeverEffectAfterCallback', 'NeverDoubleTrap'):
+                     'NeverRefusedUncertain', 'NeverEffectAfterCallback', 'NeverDoubleTrap',
+                     'NeverPeerCallbackTrap', 'NeverExpiredContext', 'NeverSkippedCallback'):
             self.assertEqual(cases[name][-1], name)
             self.assertTrue(cases[name][1].endswith(name + '\n'))
-        self.assertEqual(len(self.manifest['rules']), 20)
-        self.assertEqual({r['file'] for r in self.manifest['rules'].values()},
+        rules = self.manifest['rules']
+        self.assertEqual(len(rules), 25)
+        self.assertEqual({r['file'] for r in rules.values() if 'source' not in r},
                          set(self.manifest['spec']['sha256']))
+        self.assertEqual({name for name, rule in rules.items() if rule.get('source') == 'replica'},
+                         {'pendingPeer', 'skippedCallback'})
 
     def test_changed_sources_and_unreviewed_rule_mapping_fail(self):
         with tempfile.TemporaryDirectory() as d:
@@ -102,6 +106,28 @@ class ProtocolChecks(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     model.run(jar, output)
             java.assert_not_called()
+
+    def test_replica_inputs_verified_separately_before_tlc(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(model.subprocess, 'run') as java:
+            root = Path(d)
+            wrong = root / next(iter(self.manifest['replica']['sha256']))
+            wrong.parent.mkdir(parents=True)
+            wrong.write_text('unreviewed')
+            jar = Path(__file__)
+            pins = dict(self.manifest, jar_sha256=model.digest(jar.read_bytes()))
+            with patch.object(model, 'audit_source', return_value=(self.files, pins)):
+                with self.assertRaisesRegex(ValueError, 'replica bytes differ'):
+                    model.run(jar, root / 'out', replica_source=root)
+            java.assert_not_called()
+            self.assertFalse((root / 'out').exists())
+
+    def test_parked_peer_and_unexecuted_callback_traces(self):
+        state = dict(path='Dispatch', phase='skipped', response='unknown', peer='waiting')
+        actor, keys, result, _ = model.context('CallTurns', 'SkipCallback', {}, state)
+        self.assertEqual((actor, keys, result), ('IC', [1], 'skipped'))
+        for action, peer in (('PeerSuspend', 'waiting'), ('PeerCallbackTrap', 'afterUnknown')):
+            actor, keys, result, _ = model.context('CallTurns', action, {}, dict(state, peer=peer))
+            self.assertEqual((actor, keys, result), ('peer-A', [1], peer))
 
     def test_source_mapped_trace_and_missing_or_wrong_steps(self):
         text = refusal_log(self.files['CallTurns.tla'])

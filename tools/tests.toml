@@ -492,6 +492,20 @@ packages = ["benches/protocols/tripwire-storage/Cargo.toml"]
 inputs = ["benches/protocols/tripwire-storage/**"]
 commands = []
 
+# Compare the system API's actual attachment refunds with the same TLC schedules.
+[[task]]
+id = "downstream:ic-cycles"
+suite = "downstream"
+node_packages = ["tests/pocketic"]
+node = true
+pocketic = true
+timeout = 600
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
+inputs = ["verification/proofs/app-kit/**", "verification/proofs/ic-protocol/**", "verification/proofs/async-delivery/**", "verification/tools/**", "tests/pocketic/**"]
+commands = [
+  ["python3", "-B", "verification/tools/ic_cycles.py", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/installed-cycles", "--pocket-ic", "{pocketic}"]
+]
+
 # Replay the original payloads on a second installation and reopen populated
 # private children on the original instance. This is a same-image KEEP.
 [[task]]

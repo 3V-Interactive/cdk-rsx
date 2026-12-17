@@ -12,6 +12,14 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
 - **Design before building** shows how to check a TLA+ model. Require a
   reachable witness. Include interleavings, refusal and recovery. Use
   `cdk-rsx model export kit` to compose your own model or driver.
+- **Model a peer you depend on** uses `model check --model … --module …`.
+  Keep peer rules in the app. Check the actual provider version and
+  configuration. Verify `loadedModules`, require a successful effect and
+  a missed reply, then break the retry identity and require a failure.
+  Model committed peer effects, caller knowledge and recovery separately.
+  For attached cycles use `ICCycles`. Distinguish same-message rollback,
+  acceptance before suspension, fees and unconfirmed refunds after
+  `SYS_UNKNOWN`. Compare those predictions with installed observations.
 - **Compare the reducer with the model** runs the Rechain starter's
   native comparison through the root's recorded dispatch. Compare the
   returned index and history length as well as business state. Read back

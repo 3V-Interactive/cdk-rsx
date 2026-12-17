@@ -38,6 +38,11 @@ adds the caller, a payment peer, interleavings, refusal, rollback and
 reconciliation. Try releasing a sale on the transport ACK and inspect the
 counterexample. Keep a witness that requires success to be reachable.
 
+To [model a peer](../cdk-rsx/docs/consumer.md#model-a-peer-you-depend-on),
+add `--module providers/Tickets.tla` for each application module outside
+the design directory. Import it with `INSTANCE` or `EXTENDS`. Inspect
+`loadedModules` in the summary and exercise the peer with a witness.
+
 Use the [application kit](../../../verification/docs/workstreams/app-kit.md)
 to compose your own protocol. The shared modules are available on the
 checker's library path. For a different configuration, proof strategy, or

@@ -39,10 +39,10 @@ class AppKit(unittest.TestCase):
     def test_no_stale_sdk_or_shadow_modules(self):
         modules, _, name, _ = kit.design(self.model, None)
         self.assertEqual(name, 'Market')
-        for file in ('ICCall.tla', 'Rechain.tla', 'MarketReducers.tla', 'Recovery.tla', 'OwnerLaws.tla'):
+        for file in ('ICCall.tla', 'Rechain.tla', 'MarketReducers.tla', 'Recovery.tla', 'OwnerLaws.tla', 'ICCycles.tla'):
             self.assertIn(file, modules)
         for name in ('Rechain', 'ICRules', 'TaktRemote', 'TLC', 'Sequences', 'DeliveryCluster',
-                     'Recovery', 'OwnerLaws'):
+                     'Recovery', 'OwnerLaws', 'ICCycles'):
             path = self.path / (name + '.tla')
             path.write_text(f'---- MODULE {name} ----\n====\n')
             with self.assertRaisesRegex(ValueError, 'shadows'):
@@ -60,6 +60,25 @@ class AppKit(unittest.TestCase):
             kit.design(lib / 'RecoveryDesk.tla', None)
         with patch.object(kit, 'PROOFS', lib), self.assertRaisesRegex(ValueError, 'inventory'):
             kit.audit_source()
+
+    def test_app_owned_imports_are_explicit_and_unambiguous(self):
+        peer = self.path / 'peer'
+        peer.mkdir()
+        rule = peer / 'Rules.tla'
+        rule.write_text('---- MODULE Rules ----\nLimit == 42\n====\n')
+        (peer / 'Unrelated.tla').write_text('not a module')
+        with self.assertRaisesRegex(ValueError, 'need --model'):
+            kit.design(None, None, [rule])
+        files, *_ = kit.design(self.model, None, [rule])
+        self.assertEqual(files[rule.name], rule.read_bytes())
+        self.assertNotIn('Unrelated.tla', files)
+        with self.assertRaisesRegex(ValueError, 'shadows'):
+            kit.design(self.model, None, [rule, rule])
+        for name in ('ICRules.tla', 'marketreducers.tla', 'Rules.txt', 'Bad.tla'):
+            conflict = peer / name
+            conflict.write_bytes(rule.read_bytes())
+            with self.assertRaises(ValueError):
+                kit.design(self.model, None, [conflict])
 
     def test_configuration_scope(self):
         cfg = 'INIT Start NEXT Step\nCONSTANTS Orders = {1, 2} Crash = TRUE\nINVARIANTS Paid Once'
@@ -85,17 +104,24 @@ class AppKit(unittest.TestCase):
         executor.assert_not_called()
 
         def fake(cmd, **kwargs):
-            self.model.write_text(self.model.read_text() + '\n')
-            kwargs['stdout'].write('Model checking completed. No error has been found.\n'
+            changed.write_text(changed.read_text() + '\n')
+            kwargs['stdout'].write('Semantic processing of module Market\n'
+                                   'Model checking completed. No error has been found.\n'
                                    '9 states generated, 6 distinct states found, 0 states left on queue.\n')
             return subprocess.CompletedProcess(cmd, 0)
 
-        with (patch.object(kit, 'audit_source', return_value=(files, kit.digest(jar.read_bytes()))),
-              patch.object(kit.subprocess, 'run', side_effect=fake),
-              contextlib.redirect_stdout(StringIO()),
-              self.assertRaisesRegex(ValueError, 'changed during execution')):
-            kit.run(jar, output, self.model)
-        self.assertFalse((output / 'summary.json').exists())
+        peer = self.path / 'peer' / 'Rules.tla'
+        peer.parent.mkdir()
+        peer.write_text('---- MODULE Rules ----\nLimit == 42\n====\n')
+        for changed in (self.model, peer):
+            output = self.path / changed.stem
+            with (self.subTest(changed=changed.name),
+                  patch.object(kit, 'audit_source', return_value=(files, kit.digest(jar.read_bytes()))),
+                  patch.object(kit.subprocess, 'run', side_effect=fake),
+                  contextlib.redirect_stdout(StringIO()),
+                  self.assertRaisesRegex(ValueError, 'changed during execution')):
+                kit.run(jar, output, self.model, extra=[peer])
+            self.assertFalse((output / 'summary.json').exists())
 
     def test_designated_preflight_failures_only(self):
         hidden = ('*** Errors: 1\nline 13, col 1 to line 16, col 76 of module Market\n'

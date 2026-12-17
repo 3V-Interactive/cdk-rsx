@@ -50,6 +50,8 @@ ordinary TLA+ modules on the model search path.
 | One admitted, immutable payment over a shared frame | `EXTENDS AsyncDelivery` supplies `Init`, `Next`, `vars` and callback accounting |
 | Different scheduling or more than one operation | Instantiate [ICCall](../../proofs/async-delivery/ICCall.tla), [ReactorFrame](../../proofs/async-delivery/ReactorFrame.tla) and [TaktRemote](../../proofs/async-delivery/TaktRemote.tla) over your own records |
 | Entry, suspension, callback, cleanup and timer boundaries | [ICRules](../../proofs/ic-protocol/ICRules.tla) supplies commit and rollback operators. [CallTurns](../../proofs/ic-protocol/CallTurns.tla) shows a complete example. |
+| Attached cycles, refunds and unknown outcomes | [ICCycles](ic-cycles.md) separates attachment accounting from fees and caller writes. |
+| External services with their own rules | [Write your own module](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#model-a-peer-you-depend-on) or explore [a payment retry](peer-payment.md). |
 | Three canisters, pending replies, permit accounting and KEEP | [DeliveryCluster](../../proofs/ic-protocol/DeliveryCluster.tla) and its [scope](ic-protocol.md#add-an-application-property-to-the-cluster) |
 
 For a different protocol, declare your own records indexed by canister or
@@ -136,7 +138,13 @@ the two writers preserve each other's fields.
 
 Replace the example entirely if desired. Set `--model` to the top-level
 `.tla` file. The runner stages adjacent application `.tla` files and the
-shared library in an isolated directory. Give files simple matching module
+shared library in an isolated directory. Repeat `--module path/to/Rule.tla`
+for dependencies elsewhere in your app. Each flag adds one regular file.
+Use `INSTANCE` or `EXTENDS` to import it. In `summary.json`, compare
+`sourceSha256` for all staged inputs with `loadedModules` for modules
+processed in the safety run. An import alone does not establish coverage.
+Require relevant witnesses and try a deliberately broken rule.
+Give files simple matching module
 names. Keep standard and SDK module names reserved. The adjacent `.cfg` is
 the default. Use `--config` for another set of bounds. Supply
 `SPECIFICATION` or `INIT` and `NEXT`, optional `CONSTANTS` with literal

@@ -14,14 +14,15 @@ ROOT = Path(__file__).resolve().parents[2]
 PROOFS = ROOT / 'verification/proofs/ic-protocol'
 MANIFEST = Path(__file__).with_suffix('.toml')
 # Refresh only after reviewing the rule ranges, source correspondence and model.
-REVIEWED = 'f2c84442aecda3b9c8d706f4deb84b90f8903d5f9a7082ae7e5a4bd3b4fe4abb'
+REVIEWED = '41c26432e4f664f7efceabb852f9846c3701a2e326ced0a1a12eb33d2716afb5'
 MODULES = ('CallTurns', 'DeliveryCluster')
 MUTANTS = {
     'CallTurns': dict(LeakLoan='NoEscapedLoan', ReadyCommits='LocalAtomicity',
                       RollbackError='LocalAtomicity', CallbackOnRefusal='LocalAtomicity',
                       LeakedDispatch='LocalAtomicity', SecondCallback='OneResponse',
                       CleanupReadsTrap='CallbackIsolation', TopUpRunsCode='TimerRecovery',
-                      FreeHook='TimerRecovery'),
+                      FreeHook='TimerRecovery', RewindPeer='PeerCommit',
+                      RedeliverLate='OneResponse', CleanupOnSkip='CallbackIsolation'),
     'DeliveryCluster': dict(Overbook='Accounting', EditRetry='ExactBytes',
                             LeakBatchLoan='ScopeClosed', ForgetPrefix='OrderedOnce',
                             KeepTrappedAck='AckRetained', CrossRoute='Ownership',
@@ -48,10 +49,10 @@ def variables(body):
     return set(re.findall(r'\w+', body.decode().split('VARIABLES', 1)[1].split('vars ==', 1)[0]))
 
 
-def verify_spec(spec, directory):
+def verify_spec(spec, directory, label='specification'):
     for name, expected in spec['sha256'].items():
         require(digest((directory / name).read_bytes()) == expected,
-                f'IC specification bytes differ for {name}')
+                f'IC {label} bytes differ for {name}')
 
 
 def audit_source():
@@ -80,11 +81,13 @@ def audit_source():
         for bug, prop in MUTANTS[module].items():
             require(prop in cfg and f'"{bug}"' in body.decode(), f'{module}: missing control {bug}')
     for name, rule in manifest['rules'].items():
+        reference = rule.get('source', 'spec')
+        require(reference in ('spec', 'replica'), f'{name}: unknown IC source')
         modules = [m for m in MODULES if rule['witness'] in witnesses(files[m + '.tla'])]
         require(len(modules) == 1, f'{name}: missing or ambiguous witness')
         body = files[modules[0] + '.tla']
         first, last = rule['lines']
-        require(0 < first <= last and rule['file'] in manifest['spec']['sha256']
+        require(0 < first <= last and rule['file'] in manifest[reference]['sha256']
                 and rule['invariant'] in files[modules[0] + '.cfg'].decode().split()
                 and set(rule['fields']) <= variables(body)
                 and re.search(rf'^{rule["action"]}\b', body.decode(), re.M),
@@ -137,15 +140,19 @@ def context(module, action, before, state):
     if action == 'Init':
         return 'network', keys, result, fixture
     if module == 'CallTurns':
-        if action in ('LateCommit', 'Peer'):
+        if action in ('LateCommit', 'Peer', 'PeerSuspend', 'PeerCallbackTrap'):
             actor = 'peer-A'
-        if action in ('Expire', 'ScheduleTimer', 'TopUp', 'SystemReject'):
+        if action in ('Expire', 'ScheduleTimer', 'TopUp', 'SystemReject', 'SkipCallback'):
             actor = 'IC'
         if state['path'] != 'timer':
             keys = [1]
         result = {'Entry': state['path'], 'Handle': state['phase'], 'Peer': state['response'],
                   'Expire': state['response'], 'LateCommit': state['response'],
                   'SystemReject': state['response']}.get(action)
+        if action in ('PeerSuspend', 'PeerCallbackTrap'):
+            result = state['peer']
+        if action == 'SkipCallback':
+            result = state['phase']
         timer = 'tests/pocketic/lifecycle/timer-recovery.mjs#observations.'
         if action == 'DeclineSelfCall':
             fixture = timer + 'declined'
@@ -225,11 +232,13 @@ def check_trace(row, module, log, files, manifest):
     return trace
 
 
-def run(jar, output, spec_source=None):
+def run(jar, output, spec_source=None, replica_source=None):
     files, manifest = audit_source()
     require(digest(jar.read_bytes()) == manifest['jar_sha256'], 'TLC jar digest mismatch')
     if spec_source:
         verify_spec(manifest['spec'], spec_source)
+    if replica_source:
+        verify_spec(manifest['replica'], replica_source, 'replica')
     output.mkdir(parents=True, exist_ok=False)
     results = []
     with tempfile.TemporaryDirectory(dir=output) as temp:
@@ -258,10 +267,13 @@ def run(jar, output, spec_source=None):
             'Model or tool changed during execution')
     if spec_source:
         verify_spec(manifest['spec'], spec_source)
+    if replica_source:
+        verify_spec(manifest['replica'], replica_source, 'replica')
     example = manifest['example']
     summary = dict(schema=1, scope='finite protocol models only', jarSha256=manifest['jar_sha256'],
                    pocketICScope='fixture observation references only, no execution or schedule equivalence',
                    spec=manifest['spec'], specBytesVerified=bool(spec_source),
+                   replica=manifest['replica'], replicaBytesVerified=bool(replica_source),
                    exampleFilesVerified=all((ROOT / example[k]).is_file() for k in ('file', 'binding')),
                    sourceSha256=manifest['files'], rules=manifest['rules'],
                    manifestSha256=REVIEWED, results=results)
@@ -273,8 +285,9 @@ if __name__ == '__main__':
     parser.add_argument('--jar', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--spec-source', type=Path, help='Local directory containing the pinned Markdown files')
+    parser.add_argument('--replica-source', type=Path, help='Local IC tree with the audited source bytes')
     args = parser.parse_args()
     try:
-        run(args.jar.resolve(), args.output.resolve(), args.spec_source)
+        run(args.jar.resolve(), args.output.resolve(), args.spec_source, args.replica_source)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f'IC protocol check refused: {error}. See {args.output}\n')

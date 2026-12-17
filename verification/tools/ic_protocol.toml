@@ -1,11 +1,11 @@
 jar_sha256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
 
 [files]
-"CallTurns.cfg" = "414f98d985f5fd2b8a4f128ae3516436bf8659cc26ed258ecc7aa92e00284eb7"
-"CallTurns.tla" = "9673e488b29b5ea99a87b84130c6494a0310182eb48f17bc56af33a0951d3410"
+"CallTurns.cfg" = "3782bc43d770ee41318e8693020a81839e5c2a8ab76655d203b1258754333d11"
+"CallTurns.tla" = "3858d1e57d0102076dcd3703bc1aeec93074e7ddb4e99e11b09d99cbe2da867a"
 "DeliveryCluster.cfg" = "3385b117d76bc9418ff293024e168ead3a4d7da883dbfbadfd61de721e45855c"
 "DeliveryCluster.tla" = "9231a3cfad70d8bbe0cc707abe1e6aa504b46521f740d08f4a53f32d80c48867"
-"ICRules.tla" = "a35d02b1b9fc6cba696c8efae88213f4a98bf4e0d8552e35a174fda84d3ebfa7"
+"ICRules.tla" = "2b8090213f117bb221b7a38b77ba0121ed3b21c6553f09376052a94f74664fd5"
 
 # Reference correspondence only. No Chat Rust body is executed by TLC.
 [example]
@@ -26,6 +26,22 @@ directory = "docs/references/ic-interface-spec"
 [spec.sha256]
 "canister-interface.md" = "00cdd69a2264fa853160542746686c9c3e47ace2cc11fa385d56f6afa9963690"
 "abstract-behavior.md" = "b94187eaede5a3c93e199a0f85c8543a65702b556d686cfca18e08fc0f6f5a9f"
+
+# Files as read, including local profiling edits. A checkout of the
+# base revision alone will not reproduce all of these hashes.
+[replica]
+repository = "dfinity/ic"
+base = "49a94778d9aff90139cadc4f9c14b98b2aae42a4"
+localChanges = true
+[replica.sha256]
+"rs/embedders/src/wasmtime_embedder/system_api.rs" = "8cfc7686c1aee18c052fc8eff10ed34a08644fd7ce2a243e2c43aed0f0cbe698"
+"rs/execution_environment/src/execution/call_or_task.rs" = "1bff39a27ba3249b06ee65f7e43a7a2d40d9617d68afc83bee3cf79f723091d2"
+"rs/execution_environment/src/execution/common.rs" = "ffe018d25ebbb272eef6c4f25ff195717a548273246f095c4064f05a0df7e463"
+"rs/execution_environment/src/execution/response.rs" = "66ca92fd68c4edab37667663446d87256f37c73ab0a9a6e26b2fd45d4a2f6466"
+"rs/replicated_state/src/canister_state/system_state/call_context_manager.rs" = "4f56dd5d6cf89e285493d4f374a417f83e340025e74d4cf1c1403060b7b12e53"
+"rs/replicated_state/src/canister_state/system_state.rs" = "8d62ca060d036930c08ec285f294fa693185cda30e880e3c3ddbe1a65d721613"
+"rs/replicated_state/src/canister_state/queues.rs" = "4fa5e8702b5ec28bfd0b98c4c7560e83dfc7b8e61ed06840e277dadb7d0dec42"
+"rs/cycles_account_manager/src/cycles_account_manager.rs" = "f5ff8a27fb89a5089ea057e1347b747fa0af6172fb987b2ee0418b8298e549a6"
 
 # Each row binds a specific line range to a safety check AND a required
 # counterexample to the named "Never" predicate. Fields are state variables.
@@ -50,3 +66,9 @@ discardLateResponse = { file="abstract-behavior.md", lines=[4152,4182], action="
 freshCleanup = { file="abstract-behavior.md", lines=[5637,5657], action="Handle", invariant="CallbackIsolation", witness="NeverCleanup", fields=["image","intervened"] }
 timerFunding = { file="abstract-behavior.md", lines=[1172,1215], action="ScheduleTimer", invariant="TimerRecovery", witness="NeverTimerRecovery", fields=["funded","alarm","started"] }
 install = { file="abstract-behavior.md", lines=[2549,2705], action="Upgrade", invariant="SafeUpgrade", witness="NeverRestored", fields=["version","gate","watches","inbox"] }
+
+remoteCallbackTrap = { file="abstract-behavior.md", lines=[1626,1657], action="PeerCallbackTrap", invariant="PeerCommit", witness="NeverPeerCallbackTrap", fields=["effects","peer","response"] }
+expireOpenContext = { file="abstract-behavior.md", lines=[1583,1603], action="Expire", invariant="OneResponse", witness="NeverExpiredContext", fields=["peer","response","callbacks"] }
+dropExpired = { file="abstract-behavior.md", lines=[4250,4264], action="PeerCallbackTrap", invariant="OneResponse", witness="NeverExpiredContext", fields=["peer","response","callbacks"] }
+skippedCallback = { source="replica", file="rs/execution_environment/src/execution/response.rs", lines=[1339,1360], action="SkipCallback", invariant="CallbackIsolation", witness="NeverSkippedCallback", fields=["image","callbacks","phase"] }
+pendingPeer = { source="replica", file="rs/replicated_state/src/canister_state/system_state/call_context_manager.rs", lines=[525,530], action="PeerSuspend", invariant="PeerCommit", witness="NeverPeerCallbackTrap", fields=["effects","peer","phase"] }
