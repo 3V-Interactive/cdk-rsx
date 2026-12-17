@@ -148,7 +148,9 @@ Stopped == \A e \in Executions : Phase(e) \in {"Succeeded","Blocked","Failed"}
 FairStop == (\A e \in Executions : FairLane(e,0)) => <>Stopped
 ```
 
-Supply `--progress FairStop`. Check the unrestricted property too. TLC
+Supply `--progress FairStop` and assign a witness to each claim. For example,
+use `--witness AuditedAfterOpen,FairStop=NeverBoth` when the path exercises
+both properties. Check the unrestricted property too. TLC
 can refute it with a stuttering behavior. The lane projection avoids
 evaluating the full owner transition just to decide scheduler fairness.
 It assumes nothing about independent app actions, ticket retirement or
@@ -237,3 +239,55 @@ Keep the full graph for physical accounting, trace matching, witnesses
 and progress. Test the reduced check with deliberate faults such as a
 lost continuation and acceptance of a wrong winner. Report the separate
 TLC result alongside any original timeout.
+
+## Require a receipt before settling a blocked Remote
+
+A workflow can reach `Succeeded` while the payment hold is still open.
+The [Send regression](../../../cdk-rsx/crates/cdk-rsx-cli/src/prove/compose_tests.rs)
+checks that case on the generated
+[handler graph](../../../cdk-rsx/crates/cdk-rsx-takt-generator/tests/fixtures/handler.takt.json).
+It supplies a `Reconcile` declaration for the fixture. A build-bound
+`prove` run reads the declaration from the compiled participant.
+
+1. In [SettlementOps](../../../cdk-rsx/crates/cdk-rsx-cli/tests/fixtures/recovery/SettlementOps.tla),
+   save the peer, payload, expiry and operation key on `Call`. Model
+   independent peer delivery and fencing with `Interleave`. The peer can
+   still apply a request after an earlier lookup returned `Unseen`.
+2. On `Resolve` or `ResolvedRefuse`, inspect
+   `before.runs[after.execution].lanes[after.slot].state`. Require a
+   blocked lane and the original visit key. A direct callback can also
+   emit `ResolvedRefuse`.
+3. Use [Recovery!Resolve](../../proofs/app-kit/Recovery.tla) to validate
+   the authenticated source and full saved request. Require `Applied`
+   for success or `Fenced` for a final refusal. This peer contract
+   requires every later delivery to respect the fence. An empty lookup
+   alone leaves the hold open.
+4. Keep every generated transition. On insufficient or conflicting
+   evidence, retain the hold even if the workflow advances. In the app,
+   verify evidence before submitting a resolution and guard any later
+   business write that consumes it.
+
+Adapt [the invariant](../../../cdk-rsx/crates/cdk-rsx-cli/tests/fixtures/recovery/Settlement.tla)
+and [its configuration](../../../cdk-rsx/crates/cdk-rsx-cli/tests/fixtures/recovery/Settlement.cfg)
+alongside the operation model. Include all three files in the build.
+For a single `Send` handler followed by `Done`, add these options to
+the proof command.
+
+```sh
+--compose 1 --interleave --operations proof/SettlementOps.tla \
+--invariants proof/Settlement.tla \
+--witness NeverCharged --witness NeverFenced \
+--witness NeverLate --witness NeverUntrusted
+```
+
+The witnesses require a charge, a fenced delivery, a late effect after
+an empty lookup and a successful workflow with an untrusted reply and
+an intact hold. The independent invariant compares the actual peer row
+and effect count with the evidence and settlement. Trusting a different
+peer, accepting a changed amount, treating absence as final or ignoring
+the proposed outcome must each break it.
+
+The example covers one symbolic request and its first blocked
+reconciliation. It leaves callback settlement, subsequent recovery,
+exact request bytes, peer honesty and the installed authorization path
+to the application. No progress guarantee follows from retaining a hold.

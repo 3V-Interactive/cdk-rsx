@@ -12,6 +12,86 @@ fn check(jar: &Path, model: &Path, case: &Case) -> Result<Value> {
 
 #[test]
 #[ignore = "requires TAKT_GEN and the pinned TLC_JAR"]
+fn blocked_remote_needs_exact_evidence_to_settle() -> Result<()> {
+    let jar = pinned_test_jar();
+    let dir = tempfile::tempdir()?;
+    let model = dir.path().join("model");
+    let source = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../cdk-rsx-takt-generator/tests/fixtures/handler.takt.json");
+    ensure!(
+        Command::new(std::env::var("TAKT_GEN")?)
+            .arg("proof")
+            .arg(source)
+            .arg(&model)
+            .args(["--scope", "crate::send"])
+            .status()?
+            .success(),
+        "generate Send graph"
+    );
+    let workflow = serde_json::from_slice(&fs::read(model.join("workflow.json"))?)?;
+    // Fixture declaration. A build-bound proof uses the compiled participant.
+    let modes = [json!({"node":0,"pointer":"/States/Send","safety":"Reconcile"})];
+    let graph = composed::generate_bounded(&model, &workflow, &modes, 1, None, None)?;
+    assert_eq!(graph["unsupported"], json!([]));
+    let mut cases: Vec<Case> = serde_json::from_value(graph["checks"].clone())?;
+    inputs::export(dir.path())?;
+    inputs::shared_models(&dir.path().join("verification"), &model, &mut cases)?;
+    let ops = include_str!("../../tests/fixtures/recovery/SettlementOps.tla");
+    operation_model(&model, "SettlementOps", ops.as_bytes(), true, &mut cases)?;
+    let property = include_str!("../../tests/fixtures/recovery/Settlement.tla");
+    let config = include_str!("../../tests/fixtures/recovery/Settlement.cfg");
+    assert_eq!(
+        property_config(property, config)?,
+        ("Operations", vec!["ExactSettlement"])
+    );
+    fs::write(model.join("Settlement.tla"), property)?;
+    fs::write(model.join("Settlement.cfg"), config)?;
+    let result = check(&jar, &model, &Case::safety("Settlement", "Settlement"))?;
+    assert_eq!(result["status"], "bounded");
+    for goal in ["NeverCharged", "NeverFenced", "NeverLate", "NeverUntrusted"] {
+        fs::write(
+            model.join(format!("{goal}.cfg")),
+            format!(
+                "SPECIFICATION OperationSpec\nINVARIANTS {} {goal}\n",
+                composed::SAFETY
+            ),
+        )?;
+        let case = Case {
+            kind: "witness".into(),
+            expected_violation: Some(goal.into()),
+            ..Case::safety(goal, "Settlement")
+        };
+        let result = check(&jar, &model, &case)?;
+        assert_eq!(result["status"], "bounded");
+        assert_eq!(result["violation"], goal);
+    }
+    // Perturb only the application guard. Leave the peer and oracle intact.
+    for (name, guard, mutant) in [
+        ("TrustBody", "p.source,p.answer", "a.saved.peer,p.answer"),
+        ("TrustKey", "a.saved,p.source", "p.answer.request,p.source"),
+        (
+            "EmptyMeansFinal",
+            "p.source,p.answer",
+            r#"p.source,IF p.answer.kind = "Unseen" THEN R!Decision(a.saved,"Fenced") ELSE p.answer"#,
+        ),
+        (
+            "IgnoreOutcome",
+            "decision.kind = expected",
+            r#"decision.kind # "Open""#,
+        ),
+    ] {
+        assert_eq!(ops.matches(guard).count(), 1);
+        fs::write(model.join("SettlementOps.tla"), ops.replace(guard, mutant))?;
+        fs::write(model.join(format!("{name}.cfg")), config)?;
+        let result = check(&jar, &model, &Case::safety(name, "Settlement"))?;
+        assert_eq!(result["status"], "refuted", "{name}");
+        assert_eq!(result["violation"], "ExactSettlement");
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires TAKT_GEN and the pinned TLC_JAR"]
 fn local_resolution_preserves_writes_and_refusal_can_retry() -> Result<()> {
     let jar = pinned_test_jar();
     let generator = Path::new(&std::env::var("TAKT_GEN")?).canonicalize()?;
