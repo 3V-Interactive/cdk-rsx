@@ -76,7 +76,8 @@ try {
     const before = await bytes();
     const {err} = await submit(transfer, now, true, caller);
     assert.equal(err.tag, tag);
-    if (value !== undefined) assert.deepEqual(err.value, value);
+    // Wire decodes records without a prototype. Compare every field.
+    if (value !== undefined) assert.deepEqual(typeof value === 'object' ? {...err.value} : err.value, value);
     assert.deepEqual(await bytes(), before);
   }
   const deadline = {amount: 7n, created: null, expires: 20n};
