@@ -55,7 +55,20 @@ registry's default set, also available as `--suite pr`.
 | `downstream` | Optional [SDK contract checks and installed delivery replay](../verification/docs/downstream-app-proofs.md) using the native compiler, pinned TLC, [Z3 4.15.4](../verification/docs/workstreams/owner-collections.md) and PocketIC |
 | `benchmark-full` | 13 optional suites awaiting a common comparison adapter; selecting one reports blocked |
 
-All suites above except `proof`, `tla`, `downstream` and `benchmark-full` belong to the default set.
+All suites above except `proof`, `tla`, `downstream` and `benchmark-full` belong to the local default set.
+`--suite ci` adds `tla` and `downstream` before applying change selection.
+The [hosted checks](../.github/workflows/tests.yml) use this selection on
+pull requests and run the complete CI selection weekly. They install
+[pinned TLC, Z3 and WABT](../tools/ci-proof-tools.sh) for plans that
+include solver tasks. Use `python3 tools/test.py plan --suite ci --changed origin/main`
+to inspect the selection locally.
+
+The Kani producers require the [separately provisioned compiler and backend](../verification/docs/workstreams/kani-provenance.md).
+On a clean provisioned checkout, use `--suite proof --changed origin/main`
+for affected producers and their controls, or `--suite ci --suite proof`
+for the complete supported selection. A passing hosted workflow leaves
+these Kani results open.
+
 `--all` selects the registry, including its explicitly unsupported actions; it
 cannot currently produce a green result while `benchmark-full` adapters are
 missing. Other formal proof and long fuzz/performance campaigns retain their

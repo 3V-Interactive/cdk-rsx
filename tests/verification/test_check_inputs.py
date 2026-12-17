@@ -144,6 +144,11 @@ class InputDescriptions(unittest.TestCase):
             self.assertIn('--jar', task['commands'][0])
             self.assertIn('verification/tools/' + name.replace('-', '_') + '.py', task['inputs'])
 
+    def test_protocol_models_follow_runtime_changes(self):
+        inputs = checks.inputs_for('tla:ic-protocol')
+        for crate in ('takt', 'reactor', 'timers'):
+            self.assertIn(f'cdk-rsx/crates/cdk-rsx-{crate}/src/**', inputs)
+
     def test_graph_uses_kit_and_a_real_native_command(self):
         tasks = {task['id']: task for task in checks.descriptors()}
         graph = tasks['tla:reducer-graph']

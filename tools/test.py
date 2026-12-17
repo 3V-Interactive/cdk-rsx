@@ -262,6 +262,9 @@ def partition(identifiers, shard):
 def select(tasks, packages, configuration, args, root):
     known = {task.suite for task in tasks}
     suites = set(args.suite or [])
+    if "ci" in suites:
+        suites.remove("ci")
+        suites.update(("pr", "tla", "downstream"))
     if "pr" in suites:
         suites.remove("pr")
         suites.update(configuration["selection"]["default"])
@@ -830,7 +833,7 @@ def finish_plan(tasks, selected, arguments, root):
 def parser():
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("action", choices=("list", "plan", "prepare", "run"))
-    result.add_argument("--suite", action="append", help="Repeatable suite; pr selects default required checks")
+    result.add_argument("--suite", action="append", help="Repeatable suite. pr selects local defaults. ci adds tla and downstream.")
     result.add_argument("--crate", action="append", help="Package name and its registered checks")
     result.add_argument("--task", action="append", help="Repeatable task ID/glob")
     result.add_argument("--all", action="store_true", help="All registered bounded actions including optional proof/campaign tasks")

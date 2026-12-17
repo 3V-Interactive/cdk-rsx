@@ -129,6 +129,7 @@ jobs:
       rust: ${{ steps.plan.outputs.rust }}
       node: ${{ steps.plan.outputs.node }}
       pocketic: ${{ steps.plan.outputs.pocketic }}
+      solvers: ${{ steps.plan.outputs.solvers }}
       node-packages: ${{ steps.plan.outputs.node-packages }}
       base: ${{ steps.source.outputs.base }}
       tested: ${{ steps.source.outputs.tested }}
@@ -224,8 +225,11 @@ jobs:
             args+=(--all)
           elif [ -n "$SELECTED_SUITE" ]; then
             args+=(--suite "$SELECTED_SUITE")
-          elif [ "$EVENT_NAME" != schedule ]; then
-            args+=(--changed "$NEWSTACK_BASE_REVISION")
+          else
+            args+=(--suite ci)
+            if [ "$EVENT_NAME" != schedule ]; then
+              args+=(--changed "$NEWSTACK_BASE_REVISION")
+            fi
           fi
           if [ "$PROSE_READY" != true ]; then
             python3 tools/test.py plan "${args[@]}" --json --cargo-home tmp/ci-cargo-seed > tmp/ci-plan.json
@@ -247,6 +251,7 @@ jobs:
               packages = ['tests/pocketic', 'tests/rrt-chat', 'benches/rrt']
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               for key, value in {'work': bool(tasks), 'rust': required('rust'),
+                                 'solvers': any(t['suite'] in ('tla', 'downstream') for t in tasks),
                                  'node': required('node'), 'pocketic': required('pocketic')}.items():
                   output.write(f'{key}={str(value).lower()}\n')
               output.write('node-packages=' + json.dumps(packages, separators=(',', ':')) + '\n')
@@ -280,6 +285,14 @@ jobs:
         with:
           name: check-plan
           path: tmp
+      - uses: actions/setup-java@v4
+        if: needs.plan.outputs.solvers == 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install pinned verification tools
+        if: needs.plan.outputs.solvers == 'true'
+        run: bash tools/ci-proof-tools.sh
       - name: Prepare native build tools
         if: needs.plan.outputs.rust == 'true'
         shell: bash

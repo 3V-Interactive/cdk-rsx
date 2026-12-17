@@ -543,6 +543,27 @@ class Selection(unittest.TestCase):
         self.assertEqual({task.owner for task in selected if task.suite == "native"}, {"app"})
         self.assertEqual(arguments.plan_data["fallbacks"], [])
 
+    def test_ci_adds_solver_runs_before_impact_filtering(self):
+        (self.root / "unrelated").mkdir()
+        self.initialize_git()
+        self.tasks.extend([
+            runner.Task("proof-audit:example", "proof-audit", [["true"]]),
+            runner.Task("proof:example", "proof", [["true"]]),
+            runner.Task("tla:callback", "tla", [["true"]], inputs=["cdk-rsx/crates/wire/src/**"]),
+            runner.Task("downstream:owner", "downstream", [["true"]], packages=["cdk-rsx/crates/wire/Cargo.toml"]),
+            runner.Task("tla:unrelated", "tla", [["true"]], inputs=["unrelated/**"]),
+        ])
+        self.config["selection"]["default"].append("proof-audit")
+        hosted = {t.id for t in self.select(suite=["ci"])}
+        self.assertIn("proof-audit:example", hosted)
+        self.assertIn("tla:unrelated", hosted)
+        self.assertNotIn("proof:example", hosted)
+        (self.workspace / "crates/wire/src/lib.rs").write_text("pub fn value() -> u64 { 2 }\n")
+        affected = {t.id for t in self.select(suite=["ci"], changed="HEAD")}
+        self.assertTrue({"tla:callback", "downstream:owner"} <= affected)
+        self.assertNotIn("tla:unrelated", affected)
+        self.assertIn("proof:example", {t.id for t in self.select(suite=["ci", "proof"])})
+
     def test_multicrate_suites_require_declared_package_or_input_coverage(self):
         unrelated = self.root / "unrelated"
         unrelated.mkdir()

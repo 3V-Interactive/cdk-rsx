@@ -167,6 +167,11 @@ def _component_inputs(component, inventories):
         providers.append(inventories['app_kit'][1])
     if component == 'induction':
         providers.append(['verification/proofs/owner-collections/OwnerCollections.smt2'])
+    # Recheck the protocol models when their SDK counterparts change. These
+    # paths trigger TLC, without claiming translation of the Rust into TLA+.
+    if component == 'ic-protocol':
+        providers.append([f'cdk-rsx/crates/cdk-rsx-{crate}/src/**'
+                          for crate in ('takt', 'reactor', 'timers')])
     if providers:
         return sorted({own, *_COMMON, *(path for paths in providers for path in paths)})
     # Older mathematical/model scopes have no component inventory API. Keep

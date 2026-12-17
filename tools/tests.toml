@@ -152,6 +152,23 @@ commands = [
 ]
 
 [[task]]
+id = "integration:hylix-ownership"
+suite = "integration"
+owner = "cdk-rsx-store"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+dependencies = ["prepare:wire-runtime"]
+packages = ["tests/canisters/hylix-probe/Cargo.toml"]
+inputs = ["tests/pocketic/hylix-ownership.mjs", "tests/pocketic/session.mjs", "tests/pocketic/verify-build.mjs", "tests/pocketic/wire-client.mjs", "tests/pocketic/native-memory-trace.mjs"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/hylix-probe/Cargo.toml", "--name", "hylix-v1", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/hylix-probe/Cargo.toml", "--features", "v2", "--name", "hylix-v2", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/hylix-ownership.mjs", "--small-only", "--source-root={root}", "--pocket-ic={pocketic}", "--v1={scratch}/artifacts/hylix-v1", "--v2={scratch}/artifacts/hylix-v2", "--output={scratch}/hylix-ownership"]
+]
+
+[[task]]
 id = "integration:wire-evolution"
 suite = "integration"
 owner = "cdk-rsx-wire"
@@ -634,7 +651,7 @@ rust = true
 timeout = 1200
 paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
 packages = ["cdk-rsx/crates/cdk-rsx-cli/Cargo.toml", "cdk-rsx/crates/cdk-rsx-takt-generator/Cargo.toml"]
-inputs = ["benches/rrt/canister/src/workflows/**", "verification/contracts/**", "verification/proofs/**", "verification/targets/**", "verification/tools/**", "cdk-rsx/crates/cdk-rsx-takt-generator/tests/fixtures/**"]
+inputs = ["benches/rrt/canister/src/workflows/**", "verification/contracts/**", "verification/proofs/**", "verification/targets/**", "verification/tools/**", "cdk-rsx/crates/cdk-rsx-takt/src/**", "cdk-rsx/crates/cdk-rsx-takt-generator/tests/fixtures/**"]
 commands = [
   ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-takt-generator", "--bin", "takt-gen"],
   ["env", "TLC_JAR={root}/cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "TAKT_GEN={target}/{host}/debug/takt-gen", "cargo", "test", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-cli", "--bin", "cdk-rsx", "--", "--ignored", "prove::"]
