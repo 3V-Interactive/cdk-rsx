@@ -139,9 +139,12 @@ unknown `Reconcile` call. The other permits scheduling exactly at expiry.
 Both require the preceding setup assertion to succeed.
 
 The [manifest](../../tools/takt_retry.toml) pins the SDK inputs, fixture and
-harness selectors. The runner retains safety and unwinding checks with a
-180-second timeout per harness, unwind bound six and a byte comparison bound
-of 65 for 16 retry counters. It checks the original diagnostics, assertions
+harness selectors. The runner retains safety and unwinding checks with an
+unwind bound of six and a byte comparison bound of 65 for 16 retry counters.
+The five-harness positive suite allows 360 seconds per harness for the
+reconciliation path. The downstream manual pair and the scheduled negative
+control retain 180 seconds per harness. A timeout fails qualification.
+The runner checks the original diagnostics, assertions
 and covers, seals the run, then repeats admission with
 `revalidate(output, suite, digest)`. A consumer supplies the reviewed seal
 digest and must match the checkout, SDK tree, staged source, tool closure,

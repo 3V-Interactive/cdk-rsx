@@ -133,7 +133,8 @@ class TaktRetry(unittest.TestCase):
             selected = tuple(args[i + 1] for i, flag in enumerate(args) if flag == '--harness')
             self.assertEqual(selected, harnesses)
             self.assertIn('--exact', args)
-            self.assertEqual(args[args.index('--harness-timeout') + 1], '180s')
+            self.assertEqual(args[args.index('--harness-timeout') + 1],
+                             '360s' if suite == 'positive' else '180s')
             self.assertFalse(any(flag.startswith('--no-') for flag in args))
         selected = {k: k for k in ('KANI_HOME', 'RUSTUP_HOME', 'RUSTC', 'CARGO', 'RUSTUP_TOOLCHAIN')}
         with patch.object(t.kani, 'environment', return_value={**selected, 'LD_PRELOAD': 'ambient'}):

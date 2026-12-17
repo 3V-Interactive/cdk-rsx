@@ -162,8 +162,11 @@ def audit_source():
 def command(out, suite):
     # The backend may implement a 16-u32 counter equality as a bytewise comparison.
     names = [arg for name in SUITES[suite] for arg in ('--harness', name)]
+    # The full reconciliation path checks stale resolution and a late
+    # callback in one harness. Keep the downstream manual pair on its own budget.
+    timeout = '360s' if suite == 'positive' else '180s'
     return list(map(str, [kani.LAUNCHER / 'kani', out / 'main.rs', '--target-dir', out / 'target',
-                          '-Z', 'unstable-options', '--harness-timeout', '180s', '--exact', *names,
+                          '-Z', 'unstable-options', '--harness-timeout', timeout, '--exact', *names,
                           '--export-json', out / 'result.json', '--cbmc-args', '--unwindset', 'memcmp.0:65']))
 
 
