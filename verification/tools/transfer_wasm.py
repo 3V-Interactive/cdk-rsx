@@ -12,6 +12,8 @@ import subprocess
 import owner_collections as owner
 from tlc_result import digest, require
 
+INPUTS = (Path(__file__), Path(owner.__file__), Path(owner.tlc_result.__file__))
+
 
 def functions(wat):
     # WABT's default unfolded text, excluding import declarations.

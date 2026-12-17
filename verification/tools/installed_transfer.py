@@ -26,10 +26,11 @@ TARGETS = ('wasm64-unknown-unknown', 'wasm32-unknown-unknown')
 
 
 def inputs():
-    return (Path(__file__), Path(transfer_wasm.__file__), Path(transfer_wasm.owner.__file__),
+    return (Path(__file__), *transfer_wasm.INPUTS,
             DRIVER, POCKET, CONFIG, BUILDER, ROOT / 'tests/Cargo.lock',
             ROOT / 'tests/Cargo.toml', CANISTER / 'Cargo.toml', *sorted(CANISTER.rglob('*.rs')),
-            *(POCKET.parent / name for name in ('generated-artifact.mjs', 'session.mjs', 'package-lock.json')),
+            *(POCKET.parent / name for name in ('generated-artifact.mjs', 'verify-build.mjs',
+                                                'session.mjs', 'strict-tick.mjs', 'package-lock.json')),
             *typed.inputs(), *sdk_contracts.inputs())
 
 

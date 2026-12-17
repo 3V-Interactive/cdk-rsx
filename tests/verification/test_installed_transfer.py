@@ -11,6 +11,12 @@ class InstalledTransfer(unittest.TestCase):
     def setUp(self):
         self.steps = probe.expected(probe.vectors())
 
+    def test_artifact_and_session_helpers_are_tracked(self):
+        names = {path.relative_to(probe.ROOT).as_posix() for path in probe.inputs()}
+        self.assertTrue({'verification/tools/tlc_result.py', 'verification/tools/transfer_wasm.py',
+                         'tests/pocketic/verify-build.mjs', 'tests/pocketic/generated-artifact.mjs',
+                         'tests/pocketic/session.mjs', 'tests/pocketic/strict-tick.mjs'} <= names)
+
     def test_native_entry_matches_symbolic_caller(self):
         parts = probe.native_stage()
         self.assertEqual(parts['accounts.rs'], probe.ACCOUNT.read_bytes())
