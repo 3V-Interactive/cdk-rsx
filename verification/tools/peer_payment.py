@@ -3,16 +3,44 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import subprocess
+
+import app_kit
+import icrc_history
+import icrc_ledger
 
 from async_delivery import digest, require
 
-PROOFS = Path(__file__).resolve().parents[1] / 'proofs'
-LEDGER = PROOFS / 'icrc-ledger/ICRCLedger.tla'
-CHECKOUT = PROOFS / 'peer-payment/Checkout.tla'
+PROOFS = Path(__file__).resolve().parents[1] / 'proofs/peer-payment'
+LEDGER = icrc_ledger.PROOFS / 'ICRCLedger.tla'
+CHECKOUT = PROOFS / 'Checkout.tla'
+WITNESSES = ('NeverRecovered', 'NeverExpiredRetry', 'NeverLate',
+             'NeverDropped', 'NeverReleased', 'NeverSkipped')
+FAULTS = {'Refresh': 'Once', 'ExpiryProvesMiss': 'NoDoublePayout',
+          'RefundOnTrap': 'NoDoublePayout', 'Overtake': 'Ordered'}
+
+
+def inputs():
+    return [Path(__file__), CHECKOUT, CHECKOUT.with_suffix('.cfg'),
+            *icrc_ledger.inputs(), *icrc_history.inputs(), *app_kit.inputs()]
+
+
+def audit_source():
+    files, jar_hash, _, cfg = app_kit.design(CHECKOUT, None, [LEDGER])
+    require(icrc_ledger.audit_source()[2] == icrc_history.audit_source()[2] == jar_hash,
+            'Provider examples require different verifiers')
+    source = files[CHECKOUT.name].decode()
+    require(cfg.decode().split() == ['INIT', 'Init', 'NEXT', 'Next', 'CONSTANT', 'Fault', '=', '"None"',
+                                    'INVARIANTS', 'Ordered', 'Once', 'PaidHasReceipt', 'NoDoublePayout', 'Balances']
+            and tuple(re.findall(r'^(Never\w+) ==', source, re.M)) == WITNESSES
+            and set(re.findall(r'Fault = "(\w+)"', source)) == set(FAULTS),
+            'Payment invariants, witnesses or controls changed')
+    return {path: digest(path.read_bytes()) for path in inputs()}
 
 
 def run(cli, jar, out):
+    before = audit_source()
     out.mkdir(parents=True, exist_ok=False)
     kit = out / 'kit'
     subprocess.run([cli, 'model', 'export', kit], cwd=out, check=True)
@@ -38,15 +66,13 @@ def run(cli, jar, out):
             require(path.stem in report['loadedModules'], f'Unused application module {path}')
 
     check(LEDGER.with_name('LedgerDesk.tla'), 255, ['NeverSpent', 'NeverRace'])
-    check(PROOFS / 'icrc-history/HistoryReader.tla', 744,
+    check(icrc_history.PROOFS / 'HistoryReader.tla', 744,
           ['NeverArchivedRead', 'NeverFork', 'NeverExtended'])
-    check(CHECKOUT, 1143, ['NeverRecovered', 'NeverExpiredRetry', 'NeverLate',
-                           'NeverDropped', 'NeverReleased', 'NeverSkipped'], peer=LEDGER)
+    check(CHECKOUT, 1143, WITNESSES, peer=LEDGER)
     # An expected fault is a failing app check with one specific invariant
     # violation. Syntax errors, timeouts and missing imports cannot substitute.
     config = CHECKOUT.with_suffix('.cfg').read_text()
-    for fault, law in [('Refresh', 'Once'), ('ExpiryProvesMiss', 'NoDoublePayout'),
-                       ('RefundOnTrap', 'NoDoublePayout'), ('Overtake', 'Ordered')]:
+    for fault, law in FAULTS.items():
         cfg = out / (fault + '.cfg')
         cfg.write_text(config.replace('"None"', f'"{fault}"'))
         target = out / fault
@@ -60,6 +86,7 @@ def run(cli, jar, out):
                                'Error: The behavior up to this point is:']
                 and 'State 3: <' in log, f'{fault}: missing {law} counterexample: {proc.stderr}')
         print(f'{fault}: expected violation of {law}', flush=True)
+    require(before == audit_source(), 'Payment inputs changed during the rehearsal')
 
 
 if __name__ == '__main__':

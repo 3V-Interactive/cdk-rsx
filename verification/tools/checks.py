@@ -29,7 +29,7 @@ hylix_coalescing hylix_coherence hylix_flush hylix_histories hylix_pool
 hylix_publication index_delta icrc_ledger icrc_history migration_builder migration_reuse migration_shape
 migration_values minima_bulk minima_bytes minima_generations minima_mapping
 minima_pages minima_publication minima_wrappers nyxus_allocator_entry
-nyxus_histories nyxus_slabs owner_collections packed_nodes platform_scratch rechain_pure rechain_reader shared_tail slab_embedding_native sdk_contracts
+nyxus_histories nyxus_slabs owner_collections packed_nodes peer_payment platform_scratch rechain_pure rechain_reader shared_tail slab_embedding_native sdk_contracts
 slab_lifetime sparse_callbacks sparse_payload stable_authority store_childmap
 store_finalization takt_keep target_configs transaction_expiry tree_deletion tree_migration tree_publication
 wasm_authority working_set_coherence working_set_load'''.split()
@@ -42,6 +42,7 @@ _SOURCE_GUARDS = {
     'ic-protocol': ('ic_protocol', 'audit_source'),
     'icrc-ledger': ('icrc_ledger', 'audit_source'),
     'icrc-history': ('icrc_history', 'audit_source'),
+    'peer-payment': ('peer_payment', 'audit_source'),
     'delivery-replay': ('delivery_replay', 'audit_source'),
     'delivery-induction': ('delivery_induction', 'audit_source'),
     'owner-collections': ('owner_collections', 'audit_source'),

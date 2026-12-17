@@ -164,6 +164,16 @@ class InputDescriptions(unittest.TestCase):
         self.assertEqual(starter['inputs'], payment['inputs'])
         self.assertIn('verification/tools/peer_payment.py', payment['commands'][1])
 
+    def test_payment_audit_rechecks_the_peer_and_the_application(self):
+        import peer_payment
+        inputs = checks.inputs_for('proof-audit:peer-payment')
+        self.assertIn('verification/proofs/icrc-ledger/ICRCLedger.tla', inputs)
+        self.assertIn('verification/proofs/icrc-history/ICRCHistory.tla', inputs)
+        self.assertIn('verification/proofs/ic-protocol/ICRules.tla', inputs)
+        self.assertEqual(checks.audit('peer-payment')['componentGuard'], 'peer_payment.audit_source')
+        with patch.object(peer_payment, 'WITNESSES', ()), self.assertRaisesRegex(ValueError, 'witnesses'):
+            checks.audit('peer-payment')
+
     def test_all_task_descriptions_use_the_existing_task_model(self):
         import importlib.util
         name = 'input_checks_task_model'
