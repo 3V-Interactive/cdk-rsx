@@ -555,7 +555,7 @@
       "manifestSha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
     }
   },
-  "sdkSha256": "8c81cf5de8a9b3c162537924acc0cbb17b113cbf8bbc0d9eded33b21616b8384",
+  "sdkSha256": "c95bef549fe8ccae22f3da0b5da67bbc895ed0d5781b291355613140e56612d2",
   "reviewedUpstream": {
     "ic-certification": {
       "version": "3.2.0",

@@ -20,7 +20,7 @@ CALLERS = {
     'call-adapter': ('paused-consumer', CALLER, ('cdk-rsx',)),
     'collections': ('collections-consumer', COLLECTIONS_CALLER, ('cdk-rsx', 'cdk-rsx-collections')),
 }
-MANIFEST_SHA256 = '6ee5ac6e41dfe4d6249d2f715418143d1d96a7ac4291810f45eca1601a2da3be'
+MANIFEST_SHA256 = '35369cce4c8656c24ab2a22a0e3594e9250dcdd91464fef8ca9d0042b7fb47d1'
 FAMILIES = ('call-adapter', 'executor', 'store', 'reactor', 'takt', 'wire', 'rechain', 'collections', 'memory-engines')
 SPECIAL = {'ic-certification': 'vendor/ic-certification',
            'cdk-rsx-crypto-hash': 'crates/crypto/hash',
