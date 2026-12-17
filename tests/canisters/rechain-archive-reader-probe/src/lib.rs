@@ -156,7 +156,13 @@ fn corrupt_archive(enabled: bool) -> Result<(), String> {
 #[cdk_rsx::update]
 async fn scan(accept_at_most: u8) -> Result<api::Progress, String> {
     operator()?;
-    service::scan(accept_at_most).await
+    service::scan(accept_at_most, None).await
+}
+
+#[cdk_rsx::update]
+async fn probe_prefix(fault: api::PrefixFault) -> Result<api::Progress, String> {
+    operator()?;
+    service::scan(1, Some(fault)).await
 }
 
 #[cdk_rsx::query]

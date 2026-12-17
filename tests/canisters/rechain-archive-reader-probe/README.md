@@ -1,6 +1,6 @@
 # Rechain archive Reader probe
 
-One prepared wasm64 image runs as three canisters. The source publishes
+One prepared wasm64 image runs in three roles. The source publishes
 scalar records and hands an acknowledged prefix to an archive. The independent
 indexer applies verified prefixes to a Nyxus vector and stores its Reader
 checkpoint under the same typed root. The fixture uses Reactor permits and
@@ -12,6 +12,15 @@ controller-only fault changes one returned archive payload. The Reader must
 reject that response while preserving the checkpoint and projection. Once the
 fault is cleared, the Reader resumes at the saved archive route, reads the live
 tail and leaves each source value in the projection exactly once.
+
+On a fresh indexer a controller-only probe traps in the peer callback after
+writing one row, before acknowledging it. Retrying with a normal error
+acknowledges one of two rows. The runner checks the exact projected entries
+against the submitted transfers, recomputes the checkpoint hash from the
+served block, then repeats the checks through KEEP and resume. A separate
+indexer deliberately writes both rows while acknowledging one. Its cursor
+and hash pass, but the same projection check detects the extra row. The
+application is responsible for matching its writes to the acknowledged count.
 
 The archive and mixed-version rehearsals share the prepared V1 artifact.
 Each runner starts its own PocketIC session.

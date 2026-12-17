@@ -11,6 +11,31 @@ rollback checks. Native tests check the separate-frame state transitions and
 service rebind; only actual Wasm/PocketIC can check exports, suspension and rollback.
 This is an SDK lifecycle fixture, not a durable retry or delivery protocol.
 
+## Callback writes and authority
+
+The [installed lifecycle test](../../pocketic/sdk-lifecycle.mjs) runs
+`guarded_roundtrip` on a fresh pair of disposable canisters. The caller
+counts starts before awaiting the peer. The peer increments its own counter
+and returns the new value. The callback counts completions and saves the
+returned value in a separate `guarded_value` field only under the original
+user's exact grant epoch.
+
+* A 16-byte Wire reply commits all three turns. A 17-byte reply exceeds the
+  method limit. The earlier start and peer increment persist through KEEP,
+  while the callback's completion and protected value write roll back.
+  The test checks raw update rejection before decoding a client response.
+* The peer is a controller of this test caller. It can revoke the user's
+  exclusive grant by taking it, complete a nested operation, and regrant
+  the user before replying to the original call. The restored user has a
+  different epoch. The stale callback records a rejected completion and
+  leaves the nested result intact. A fresh request succeeds.
+
+The exclusive grant applies only to this probe. The peer's controller
+authority forces a reproducible ordering for the test. The app explicitly
+checks the epoch on resume. General SDK entry guards do not do this for it.
+The lifecycle test exercises same-image KEEP only, starting with the
+current disposable counters layout.
+
 The root owns an opaque Counters module and one declared transient APP. The SDK
 owns the global transient allocator and rejects KEEP while callbacks/tasks remain.
 After full draining, teardown releases APP and SDK registrations before the clean

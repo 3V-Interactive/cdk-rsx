@@ -21,6 +21,10 @@ pub(super) fn create<'s>(scope: &Scope<'s>) -> cdk_rsx_store::Result<Detached<'s
 }
 
 impl<A: Access> View<'_, A> {
+    pub(super) fn count(&self) -> Result<u64> {
+        Ok(self.memory.read()?.count)
+    }
+
     pub(super) fn read(&self) -> Result<(u64, bool)> {
         let data = self.memory.read()?;
         Ok((data.count, data.compact))

@@ -1,4 +1,4 @@
-// Scenario for cdk-rsx upgrade rehearse. The second canister starts from genesis.
+// Scenario for cdk-rsx upgrade rehearse. Each comparison starts from genesis.
 import assert from 'node:assert/strict';
 import {IDL} from '@icp-sdk/core/candid';
 import {Principal} from '@icp-sdk/core/principal';
@@ -12,7 +12,7 @@ const capacity = 64;
 function notice(i) {
   // Distinguish the serial from the count and the zero-based block ID.
   return {
-    number: BigInt(2 * i + 1),
+    number: i === 1 ? 4n : BigInt(2 * i + 1),
     zone: BigInt(i % 2 + 1),
     road: i === 8 ? 'é'.repeat(48) : `County Road ${i}`,
     reason: i === 8 ? 'X'.repeat(512) : 'Drainage repair',
@@ -60,6 +60,8 @@ async function history(ctx, image, records) {
       assert.deepEqual(Uint8Array.from(context.source), ctx.canisterId.toUint8Array());
       assert.deepEqual(context.phash === null ? null : Uint8Array.from(context.phash.some), tip);
       assert.equal(block.disclosure.tag, 'Original');
+      const [action] = codec.decode(block.disclosure.value.payload);
+      assert.equal(action.reason, records[blocks.length].reason, `original reason at block ${id}: ${action.reason}`);
       assert.deepEqual(block.disclosure.value.payload, codec.encode([records[blocks.length]]));
       tip = hashV3Block(block, header);
       blocks.push(block);
@@ -81,7 +83,7 @@ async function certified(ctx, image, history) {
   assert.deepEqual(Uint8Array.from(tip.value.hash), history.tip);
 }
 
-async function replay({pic, sender, baseline: image, canisterId: source}, blocks, records) {
+async function fresh({pic, sender, baseline: image, canisterId: source}) {
   const canisterId = await pic.createCanister({sender, controllers: [sender], cycles: 100_000_000_000_000n});
   assert.notEqual(canisterId.toText(), source.toText());
   await pic.installCode({sender, canisterId, wasm: image.wasm, arg: image.constructor.encode([null])});
@@ -94,8 +96,14 @@ async function replay({pic, sender, baseline: image, canisterId: source}, blocks
   const [status] = IDL.decode([IDL.Record({module_hash: IDL.Opt(IDL.Vec(IDL.Nat8))})], reply.body);
   assert.equal(Buffer.from(status.module_hash[0]).toString('hex'), image.wasmSha256);
   const callAs = (actor, image, name, ...args) => callGenerated(pic, canisterId, actor, image.wire[name], args);
-  const codec = payloadCodec(image);
   checkProjection(await callAs(guest, image, 'snapshot'), [], false);
+  return {pic, canisterId, sender, baseline: image, callAs, call: (...args) => callAs(sender, ...args)};
+}
+
+async function replay(ctx, blocks, records) {
+  const replayed = await fresh(ctx);
+  const {callAs, sender, baseline: image} = replayed;
+  const codec = payloadCodec(image);
   for (const [i, block] of blocks.entries()) {
     // All replay inputs come from the original disclosure, never the expected rows.
     const [action] = codec.decode(block.disclosure.value.payload);
@@ -103,8 +111,63 @@ async function replay({pic, sender, baseline: image, canisterId: source}, blocks
     checkProjection(await callAs(guest, image, 'snapshot'), records.slice(0, i + 1), false);
   }
   // The replayed chain has a different source identity but the same ordered payloads.
-  const replayed = {pic, canisterId, callAs};
   await certified(replayed, image, await history(replayed, image, records));
+}
+
+function checkPair({listeners, outcome}, expectedListeners, expectedOutcome) {
+  assert.deepEqual(listeners, expectedListeners);
+  assert.deepEqual(outcome, expectedOutcome);
+}
+
+// Run the same command sequence on two installations that differ in their
+// unlogged setting. Use literal expected actions, including the reason which
+// appears only in the payload. No expected value comes from a canister reply.
+async function pairs(ctx, records, compact) {
+  const {baseline: image, call, callAs} = ctx;
+  let log = await history(ctx, image, records);
+  const check = async (...committed) => {
+    records.push(...committed);
+    checkProjection(await callAs(guest, image, 'snapshot'), records, compact);
+    const next = await history(ctx, image, records);
+    assert.deepEqual(next.blocks.slice(0, log.blocks.length), log.blocks);
+    await certified(ctx, image, next);
+    log = next;
+  };
+  const pair = (...args) => call(image, 'publish_pair', ...args);
+  const conflict = {err: {tag: 'App', value: {tag: 'RoadInUse', value: null}}};
+  await check();
+  checkPair(await pair('County Road 1', 'Oak', false), [], conflict);
+  await check();
+  // Both actions reached their listeners, but neither effect survives the trap.
+  await assert.rejects(pair('Oak', 'Elm', true), /injected second listener fault/);
+  await check();
+  checkPair(await pair('Oak', 'Elm', false), [[1n, 6n, 2n], [2n, 8n, 3n]], {ok: 2n});
+  await check(
+    {number: 6n, zone: 2n, road: 'Oak', reason: 'Detour after 4, prior count 1'},
+    {number: 8n, zone: 1n, road: 'Elm', reason: 'Detour after 6, prior count 2'},
+  );
+  // Ashroot sees the unique index inserted by the first dispatch in this turn.
+  checkPair(await pair('Birch', 'Birch', false), [[3n, 10n, 4n]], conflict);
+  await check({number: 10n, zone: 2n, road: 'Birch', reason: 'Detour after 8, prior count 3'});
+
+  // Observe the server trap before any client decoder can run. Both updates
+  // submit the same two roads and differ only in the generated reply's length.
+  const probe = image.wire.probe_pair_reply;
+  const invoke = extra => ctx.pic.updateCall({
+    canisterId: ctx.canisterId, sender: ctx.sender,
+    method: probe.methodName, arg: probe.encodeRequest([extra]),
+  });
+  const method = image.descriptor.methods.find(row => row.name === 'probe_pair_reply');
+  assert.equal(method.responseBytes, 16);
+  await assert.rejects(invoke(true), /Wire reply rejected/);
+  await check();
+  const bytes = await invoke(false);
+  assert.equal(bytes.length, method.responseBytes);
+  assert.equal(probe.decodeResponse(bytes), 'x'.repeat(14));
+  await check(
+    {number: 12n, zone: 1n, road: 'Front Street', reason: 'Detour after 10, prior count 4'},
+    {number: 14n, zone: 2n, road: 'Lake Road', reason: 'Detour after 12, prior count 5'},
+  );
 }
 
 async function append(ctx, image, records, until) {
@@ -120,7 +183,13 @@ export async function seed(ctx) {
   const records = [];
   const snapshot = () => callAs(guest, baseline, 'snapshot');
   checkProjection(await snapshot(), [], false);
+  const twin = await fresh(ctx);
+  const other = [];
+  await append(twin, baseline, other, 1);
+  await pairs(twin, other, false);
   await assert.rejects(callAs(guest, baseline, 'publish', notice(1)), /controller required/);
+  await assert.rejects(callAs(guest, baseline, 'publish_pair', 'Oak', 'Elm', false), /controller required/);
+  await assert.rejects(callAs(guest, baseline, 'probe_pair_reply', false), /controller required/);
   await assert.rejects(callAs(guest, baseline, 'set_compact', true), /controller required/);
   assert.equal((await call(baseline, 'get_blocks', 0n, 9)).err.tag, 'InvalidPageSize');
   await append(ctx, baseline, records, 1);
@@ -153,6 +222,7 @@ export async function seed(ctx) {
   // The listener runs after the complete parent/child tree has committed.
   await assert.rejects(call(baseline, 'inject_trap', next), /injected post-commit fault/);
   await unchanged();
+  await pairs(ctx, records, true);
   await append(ctx, baseline, records, 9);
   checkProjection(await snapshot(), records, true);
   const log = await history(ctx, baseline, records);
@@ -173,7 +243,10 @@ export async function verify(ctx) {
   assert.deepEqual(await history(ctx, current, records), log);
   await certified(ctx, current, log);
   await append(ctx, baseline, records, 10);
-  await append(ctx, current, records, capacity);
+  await append(ctx, current, records, capacity - 1);
+  checkPair(await call(current, 'publish_pair', 'Hill', 'Vine', false), [[63n, 129n, 64n]],
+    {err: {tag: 'Rechain', value: {tag: 'StorageFull', value: null}}});
+  records.push({number: 129n, zone: 2n, road: 'Hill', reason: 'Detour after 127, prior count 63'});
   const full = await call(current, 'snapshot');
   checkProjection(full, records, true);
   const final = await history(ctx, current, records);
@@ -188,5 +261,5 @@ export async function verify(ctx) {
   checkProjection(await call(baseline, 'snapshot'), records, false);
   assert.deepEqual(await history(ctx, current, records), final);
   await certified(ctx, current, final);
-  return 'Nested Store and Ashroot owners preserved across refusals, listener trap, original-action replay and populated KEEP';
+  return 'Checked two logged dispatches across listener and Wire traps, typed refusals, preference changes, replay and populated KEEP';
 }

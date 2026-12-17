@@ -5,7 +5,7 @@ mod totals;
 
 use crate::history::RoadClosures;
 use cdk_rsx_reactor::{Error, Result};
-use cdk_rsx_rechain::{DispatchResult, reducer::recorded};
+use cdk_rsx_rechain::{DispatchError, DispatchResult, reducer::recorded};
 use cdk_rsx_store::{
     Access, Detached, ModuleRef, Scope,
     reducer::{Commit, pure},
@@ -47,6 +47,13 @@ pub(crate) enum Refusal {
     UnknownZone,
     RoadInUse,
     Full,
+}
+
+#[cdk_rsx::dto]
+pub(crate) struct PairResult {
+    // Each listener reads the committed serial and count before the next dispatch.
+    listeners: Vec<(u64, u64, u64)>,
+    pub(crate) outcome: DispatchResult<Refusal>,
 }
 
 #[cdk_rsx::service(memory = Mem, view = View)]
@@ -131,7 +138,7 @@ impl View<'_, Scope<'_>> {
             .set_compact(value)?)
     }
 
-    // Keep this unwrapped tree private. Only publish can apply it in the canister.
+    // Keep this unwrapped tree private. Only record can apply it in the canister.
     fn reducer(&self) -> impl Commit<ClosureNotice, Error = Refusal> {
         let serial = pure(self.memory, decide, |data, next| data.last_number = next);
         let access = self.memory.access();
@@ -140,19 +147,71 @@ impl View<'_, Scope<'_>> {
         (serial, (totals, directory))
     }
 
+    fn record(
+        &self,
+        history: cdk_rsx_rechain::View<'_, Scope<'_>>,
+        notice: &ClosureNotice,
+        listener: impl FnOnce(&ClosureNotice, u64) -> Result<()>,
+    ) -> Result<DispatchResult<Refusal>> {
+        let changes = recorded::<RoadClosures, _>(self.reducer());
+        history.dispatch::<RoadClosures, _>(notice, &changes, 0, listener)
+    }
+
     pub(crate) fn publish(
         &self,
         history: cdk_rsx_rechain::View<'_, Scope<'_>>,
         notice: &ClosureNotice,
         inject_trap: bool,
     ) -> Result<DispatchResult<Refusal>> {
-        let changes = recorded::<RoadClosures, _>(self.reducer());
-        history.dispatch::<RoadClosures, _>(notice, &changes, 0, |_, _| {
+        self.record(history, notice, |_, _| {
             if inject_trap {
                 cdk_rsx::trap("injected post-commit fault")
             }
             Ok(())
         })
+    }
+
+    fn progress(&self) -> Result<(u64, u64)> {
+        let last = self.memory.read()?.last_number;
+        let count = self.service.totals.view(self.memory.access()).count()?;
+        Ok((last, count))
+    }
+
+    // Two separate admission decisions in the same IC message. Select again
+    // after dispatch so both the serial and the reason reflect the first action.
+    pub(crate) fn publish_pair(
+        &self,
+        history: cdk_rsx_rechain::View<'_, Scope<'_>>,
+        first: String,
+        second: String,
+        trap_second: bool,
+    ) -> Result<PairResult> {
+        let mut listeners = Vec::with_capacity(2);
+        let mut issue = |road, trap| {
+            let (last, count) = self.progress()?;
+            let Some(number) = last.checked_add(2) else {
+                return Ok(Err(DispatchError::App(Refusal::Full)));
+            };
+            let notice = ClosureNotice {
+                number,
+                zone: 1 + count % 2,
+                road,
+                reason: format!("Detour after {last}, prior count {count}"),
+            };
+            self.record(history, &notice, |_, block| {
+                let (serial, total) = self.progress()?;
+                listeners.push((block, serial, total));
+                if trap {
+                    cdk_rsx::trap("injected second listener fault")
+                }
+                Ok(())
+            })
+        };
+        let outcome = match issue(first, false)? {
+            Ok(_) => issue(second, trap_second)?,
+            Err(error) => Err(error),
+        };
+        Ok(PairResult { listeners, outcome })
     }
 }
 

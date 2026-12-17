@@ -46,3 +46,13 @@ asserts `into_value` consumes that current unpublished value, restoring the
 probe's intended counter result in the target. `tests/pocketic/hylix-ownership.mjs` covers
 these cases, nested forgotten Cell/Map guards, fresh work after failure/KEEP,
 complete stable-image equality and source native child state after a late trap.
+
+Run the owner checks alone with `--small-only`, `--source-root`, `--pocket-ic`,
+`--v1`, `--v2` and a fresh `--output` under `tests/tmp/`. In both versions,
+`records_publish` edits the counter and its leaf, replaces a Map value and
+retires a dirty temporary owner. A normal refusal of a second edit commits
+the first. A fixture-only stable memory adapter can instead let one changed
+segment reach stable memory and fail the write to another segment. The runner
+checks the entire stable image, both owners and fresh edits after rollback,
+then verifies persisted values through KEEP with the original V1 client.
+Bulk builds omit the adapter.

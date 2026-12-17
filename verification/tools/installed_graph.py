@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the CLI against two real images. Only the update endpoint differs."""
+"""Exercise two installed controls on independent paths in one faulty image."""
 import argparse
 import hashlib
 import json
@@ -11,6 +11,7 @@ from nested_owner import FIXTURE, PROOF, ROOT, copy_fixture, require
 
 
 SCENARIO = ROOT / 'tests/pocketic/nested-owner/graph.mjs'
+PAIRS = SCENARIO.with_name('rehearse.mjs')
 HELPER = ROOT / 'verification/proofs/reducer-graph/reducer_graph.rs'
 MODEL = PROOF / 'Nested.tla'
 DRIVER = PROOF / 'nested.rs'
@@ -80,6 +81,24 @@ def compare(cli, jar, root, manifest, out, faulty=False):
     return wasm, report['graphSha256']
 
 
+def reject_hidden_payload(cli, manifest, out, wasm):
+    # This path starts from genesis with the default preference and checks
+    # the paired dispatches before invoking the mutated setting endpoint.
+    proc = subprocess.run([cli, 'test', '--artifact', manifest, '--scenario', PAIRS,
+                           '--output', out], cwd=ROOT, capture_output=True, text=True)
+    require(out.exists(), f'No paired dispatch observation: {proc.stderr[-1000:]}')
+    observation = json.loads(out.read_text())
+    require(proc.returncode != 0 and observation['status'] == 'FAIL'
+            and observation['assertionsPassed'] is False and 'cleanupError' not in observation
+            and observation['scenario']['sha256'] == hashlib.sha256(PAIRS.read_bytes()).hexdigest()
+            and observation['artifact']['sha256'] == hashlib.sha256(manifest.read_bytes()).hexdigest()
+            and observation['installedWasmSha256'] == wasm
+            and observation['error'].startswith(
+                'AssertionError [ERR_ASSERTION]: original reason at block 2: hidden display'),
+            f'Expected only the reason mismatch after the second dispatch: {observation}')
+    print('Detected a display dependency visible only in the second recorded payload', flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('cli', 'jar', 'manifest', 'output'):
@@ -96,8 +115,21 @@ def main():
         site = 'app.notices().set_compact(value)'
         require(source.count(site) == 1, 'Expected one preference endpoint')
         file.write_text(source.replace(site, 'app.notices().set_compact(!value)'))
+        # The graph never calls publish_pair. In the separate pair scenario
+        # change only a field absent from the serial, rows and both indexes.
+        pair = root / FIXTURE / 'src/notices/mod.rs'
+        source = pair.read_text()
+        reason = 'format!("Detour after {last}, prior count {count}")'
+        require(source.count(reason) == 1, 'Expected one derived detour reason')
+        pair.write_text(source.replace(reason, '''
+            if count == 2 && !self.service.totals.view(self.memory.access()).read()?.1 {
+                "hidden display".into()
+            } else { ''' + reason + ' }'))
         images = root / 'images'
-        extras = [v for path in (MODEL, DRIVER, HELPER, SCENARIO, ROOT / 'tests/pocketic/package-lock.json')
+        extras = [v for path in (MODEL, DRIVER, HELPER, SCENARIO, PAIRS,
+                                 ROOT / 'tests/pocketic/package-lock.json',
+                                 ROOT / 'tests/pocketic/generated-artifact.mjs',
+                                 ROOT / 'tests/pocketic/rechain-verification.mjs')
                   for v in ('--source-file', path)]
         subprocess.run([cli, 'build', '--manifest-path', root / FIXTURE / 'Cargo.toml',
                         '--name', 'wrong-setting', '--out-dir', images,
@@ -106,6 +138,7 @@ def main():
         bad, fault_graph = compare(cli, jar, root, images / 'wrong-setting.manifest.json', out / 'mutation', True)
         require(good != bad, 'Expected distinct Wasm images')
         require(graph == fault_graph, 'Expected the same projected graph for both installed images')
+        reject_hidden_payload(cli, images / 'wrong-setting.manifest.json', out / 'payload.json', bad)
 
 
 if __name__ == '__main__':

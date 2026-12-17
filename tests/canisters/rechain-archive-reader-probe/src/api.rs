@@ -8,6 +8,13 @@ pub const PEER_LIMITS: Limits = Limits {
 };
 
 #[cdk_rsx::dto]
+pub enum PrefixFault {
+    Error,
+    Trap,
+    WriteExtra,
+}
+
+#[cdk_rsx::dto]
 pub struct Snapshot {
     pub next_block: u64,
     pub last_hash: Option<[u8; 32]>,
