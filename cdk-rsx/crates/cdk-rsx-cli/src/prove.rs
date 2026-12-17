@@ -6,6 +6,7 @@ mod inputs;
 mod installed;
 mod lifecycle;
 pub(crate) mod model;
+mod parallel;
 mod participant;
 mod producer;
 mod replay;
@@ -63,9 +64,12 @@ pub(crate) struct Options {
     /// Application .tla module with adjacent .cfg in the build's sources.
     #[arg(long, requires = "witness")]
     invariants: Option<PathBuf>,
-    /// Negated reachability operator in the app module, e.g. NeverShipped.
+    /// Build-pinned .tla with Initial(view) and Advance(owner, before, after) for WorkflowOperations.
     #[arg(long, requires = "invariants")]
-    witness: Option<String>,
+    operations: Option<PathBuf>,
+    /// Negated reachability operator, e.g. NeverShipped. Repeat to require multiple paths.
+    #[arg(long, requires = "invariants")]
+    witness: Vec<String>,
     /// Regenerate and rerun before comparing to an earlier report.
     #[arg(long)]
     check: Option<PathBuf>,
@@ -93,6 +97,19 @@ fn array<'a>(value: &'a Value, key: &str) -> Result<&'a [Value]> {
         .as_array()
         .map(Vec::as_slice)
         .with_context(|| format!("missing array {key}"))
+}
+
+// Reuse the locked generator's escaping, node order, edges and policies.
+// The generic retry model after the table must not participate in this graph.
+fn state_table(model: &Path) -> Result<String> {
+    let generated = fs::read_to_string(model.join("WorkflowData.tla"))?;
+    generated
+        .strip_prefix("---- MODULE WorkflowData ----\n")
+        .and_then(|s| s.split_once("\n>>\n"))
+        .map(|(header, _)| header)
+        .filter(|s| s.contains("\nStateData == <<\n"))
+        .map(str::to_owned)
+        .context("missing generated workflow table")
 }
 
 pub(crate) fn registrations(events: &[Value], package: &Value) -> Result<Vec<Value>> {
@@ -217,6 +234,8 @@ fn property_config<'a>(
             r#"SPECIFICATION Spec CONSTANT Mode = "Safety""#,
         ),
         "EXTENDS WorkflowLifecycle" => ("Lifecycle", "SPECIFICATION Spec"),
+        "EXTENDS WorkflowParallel" => ("Parallel", "SPECIFICATION Spec"),
+        "EXTENDS WorkflowOperations" => ("Operations", "SPECIFICATION OperationSpec"),
         "EXTENDS DeliveryCluster" => (
             "DeliveryCluster",
             r#"SPECIFICATION Spec CONSTANTS Capacity = 4 Bug = "None""#,
@@ -227,7 +246,7 @@ fn property_config<'a>(
             r#"SPECIFICATION Spec CONSTANTS Bug = "None" CleanupCanTrap = TRUE"#,
         ),
         _ => anyhow::bail!(
-            "extend WorkflowLifecycle, WorkflowData, BoundWorkflow, DeliveryCluster, CallTurns or AsyncDelivery"
+            "extend WorkflowLifecycle, WorkflowParallel, WorkflowOperations, WorkflowData, BoundWorkflow, DeliveryCluster, CallTurns or AsyncDelivery"
         ),
     };
     let words: Vec<_> = text
@@ -252,13 +271,37 @@ fn property_config<'a>(
     Ok((model, claims.to_vec()))
 }
 
+fn operation_model(model: &Path, module: &str, body: &[u8], cases: &mut Vec<Case>) -> Result<()> {
+    let path = model.join(format!("{module}.tla"));
+    ensure!(
+        identifier(module)
+            && !matches!(
+                module,
+                "WorkflowOperations" | "TLC" | "Naturals" | "Sequences" | "FiniteSets"
+            )
+            && !path.exists(),
+        "invalid or reserved operation module name"
+    );
+    fs::write(path, body)?;
+    fs::write(
+        model.join("WorkflowOperations.tla"),
+        include_str!("prove/operations.tla").replace("@MODULE@", module),
+    )?;
+    fs::write(
+        model.join("Operations.cfg"),
+        "SPECIFICATION OperationSpec\nINVARIANTS TypeOK PendingPreserved ReplaySafe HandlerAccounting\n",
+    )?;
+    cases.push(Case::safety("Operations", "WorkflowOperations"));
+    Ok(())
+}
+
 fn app_cases(
     options: &Options,
     build: &inputs::Build,
     model: &Path,
     cases: &mut Vec<Case>,
 ) -> Result<Value> {
-    let (Some(path), Some(witness)) = (&options.invariants, &options.witness) else {
+    let Some(path) = &options.invariants else {
         return Ok(Value::Null);
     };
     let module = path
@@ -267,10 +310,7 @@ fn app_cases(
         .context("expected a TLA+ module name")?;
     let dest = model.join(format!("{module}.tla"));
     ensure!(
-        path.extension().is_some_and(|e| e == "tla")
-            && identifier(module)
-            && identifier(witness)
-            && !dest.exists(),
+        path.extension().is_some_and(|e| e == "tla") && identifier(module) && !dest.exists(),
         "invalid or reserved application module or witness"
     );
     let source = build.source(path)?;
@@ -279,7 +319,42 @@ fn app_cases(
     let text = std::str::from_utf8(&contents)?;
     let bytes = crate::preflight::verified_bytes(source)?;
     let src = std::str::from_utf8(&bytes)?;
+    let witness = options
+        .witness
+        .first()
+        .context("missing application witness")?;
     let (base, claims) = property_config(src, text, witness)?;
+    ensure!(
+        options
+            .witness
+            .iter()
+            .all(|w| property_name(w) && !claims.contains(&w.as_str()))
+            && options.witness.iter().collect::<BTreeSet<_>>().len() == options.witness.len(),
+        "use distinct witness names separate from the safety invariants"
+    );
+    ensure!(
+        (base == "Operations") == options.operations.is_some(),
+        "use --operations with EXTENDS WorkflowOperations and SPECIFICATION OperationSpec"
+    );
+    let operations = if let Some(path) = &options.operations {
+        let name = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .context("expected operation module name")?;
+        ensure!(
+            path.extension().is_some_and(|s| s == "tla")
+                && name != module
+                && module != "WorkflowOperations",
+            "expected separate operation and property .tla modules"
+        );
+        let file = build.source(path)?;
+        if cases.iter().any(|c| c.name == "Lifecycle") {
+            operation_model(model, name, &crate::preflight::verified_bytes(file)?, cases)?;
+        }
+        Some(file)
+    } else {
+        None
+    };
     // Keep the familiar authoring name, but never let a property or witness
     // range over modes that are hypothetical for the selected participant.
     let src = if base == "BoundSafety" {
@@ -308,17 +383,27 @@ fn app_cases(
         application_checks.push(json!({"name":name, "check":label}));
         cases.push(Case::safety(&label, module));
     }
-    fs::write(
-        model.join("Coverage.cfg"),
-        format!("{prefix}\nINVARIANT {witness}\n"),
-    )?;
-    cases.push(Case {
-        kind: "witness".into(),
-        expected_violation: Some(witness.clone()),
-        ..Case::safety("Coverage", module)
-    });
+    let mut witnesses = Vec::new();
+    for (i, name) in options.witness.iter().enumerate() {
+        let label = if i == 0 {
+            "Coverage".to_string()
+        } else {
+            format!("Coverage{}", i + 1)
+        };
+        fs::write(
+            model.join(format!("{label}.cfg")),
+            format!("{prefix}\nINVARIANT {name}\n"),
+        )?;
+        cases.push(Case {
+            kind: "witness".into(),
+            expected_violation: Some(name.clone()),
+            ..Case::safety(&label, module)
+        });
+        witnesses.push(json!({"name":name, "check":label}));
+    }
     Ok(
-        json!({"source":source,"config":config,"base":base,"invariants":claims,"claims":application_checks,"witness":witness}),
+        json!({"source":source,"config":config,"operations":operations,"base":base,
+        "invariants":claims,"claims":application_checks,"witnesses":witnesses}),
     )
 }
 
@@ -395,11 +480,17 @@ fn run_cases(
             "invalid or duplicate check name"
         );
         let generic = case.module == "WorkflowData";
-        let property = case.name.starts_with("Application") || case.name == "Coverage";
+        let property = case.name.starts_with("Application") || case.name.starts_with("Coverage");
         let retry = matches!(case.module.as_str(), "BoundWorkflow" | "ReceiptWindow")
             || (property && app["base"] == "BoundSafety");
-        let lifecycle =
-            case.module == "WorkflowLifecycle" || (property && app["base"] == "Lifecycle");
+        let lifecycle = matches!(
+            case.module.as_str(),
+            "WorkflowLifecycle" | "WorkflowParallel" | "WorkflowOperations"
+        ) || (property
+            && matches!(
+                app["base"].as_str(),
+                Some("Lifecycle" | "Parallel" | "Operations")
+            ));
         let scope = if generic {
             "generic-policy"
         } else if retry {
@@ -480,10 +571,9 @@ fn qualify(
                     r["scope"].as_str(),
                     Some("workflow" | "compiled-policy" | "generic-policy")
                 ))
-                .filter(|r| r["name"] != "Coverage"
-                    && !r["name"]
-                        .as_str()
-                        .is_some_and(|s| s.starts_with("Application")))
+                .filter(|r| !r["name"]
+                    .as_str()
+                    .is_some_and(|s| s.starts_with("Application") || s.starts_with("Coverage")))
                 .all(|r| r["status"] == "bounded")
             && !participants.is_empty()
             && passed("BoundSafety").is_some()
@@ -572,13 +662,23 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     }
     bound::generate(&model, &workflow, &participants, &mut cases)?;
     inputs::shared_models(&sdk, &model, &mut cases)?;
-    let graph = lifecycle::generate(&model, &workflow, &participants)?;
+    let parallel = array(&workflow, "states")?
+        .iter()
+        .any(|s| s["kind"] == "Parallel");
+    let graph = if parallel {
+        parallel::generate(&model, &workflow, &participants)?
+    } else {
+        lifecycle::generate(&model, &workflow, &participants)?
+    };
     unsupported.extend(array(&graph, "unsupported")?.iter().cloned());
     cases.extend(serde_json::from_value::<Vec<Case>>(
         graph["checks"].clone(),
     )?);
     ensure!(
-        !unsupported.is_empty() || cases.iter().any(|c| c.name == "Lifecycle"),
+        !unsupported.is_empty()
+            || cases
+                .iter()
+                .any(|c| c.name == if parallel { "Parallel" } else { "Lifecycle" }),
         "missing lifecycle checks"
     );
     let producer_root = options
@@ -587,9 +687,14 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
         .map(|p| p.canonicalize())
         .transpose()?;
     if producer_root.is_some() {
-        if participants.is_empty() {
+        if parallel
+            || participants.is_empty()
+            || array(&workflow, "states")?
+                .iter()
+                .any(|s| s["transport"] == "Handler")
+        {
             unsupported.push(limitation(
-                "manual admission proof requires a compiled remote operation",
+                "manual admission proof requires a sequential workflow with saved Remote requests and no async handlers",
             ));
         } else {
             producer::model(&sdk, &model)?;
@@ -602,11 +707,13 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     {
         let why = if base == "BoundSafety" {
             "Retry properties need a compiled remote task. Use EXTENDS WorkflowLifecycle for local states."
+        } else if parallel {
+            "Use EXTENDS WorkflowParallel for a supported fork and join. Check the listed branch limitations."
         } else {
             "The selected application model has no supported transition system."
         };
         unsupported.push(limitation(why));
-        cases.retain(|c| !c.name.starts_with("Application") && c.name != "Coverage");
+        cases.retain(|c| !c.name.starts_with("Application") && !c.name.starts_with("Coverage"));
     }
     let replay_inputs = options
         .replay_scenario
@@ -748,6 +855,20 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
         if options.explain
             && let Some(trace) = row["trace"].as_array()
         {
+            if row["kind"] == "witness" && row["scope"] == "workflow" {
+                if let Some(effects) = trace
+                    .last()
+                    .and_then(|step| step["state"]["effects"].as_u64())
+                {
+                    println!(
+                        "  {effects} modeled peer writes on saved requests. Accepted results can have zero writes. Calls inside handlers are excluded."
+                    );
+                } else if parallel {
+                    println!(
+                        "  Join witnesses track accepted results. Peer writes and dispatch accounting remain open."
+                    );
+                }
+            }
             for step in trace {
                 println!(
                     "  {}  {}  {}  {}",
@@ -814,6 +935,18 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     } else {
         ExitCode::FAILURE
     })
+}
+
+#[cfg(test)]
+fn pinned_test_jar() -> PathBuf {
+    let path = PathBuf::from(std::env::var_os("TLC_JAR").expect("set TLC_JAR to pinned TLC"));
+    let pins: toml::Table = toml::from_str(
+        std::str::from_utf8(inputs::asset("tools/async_delivery.toml").unwrap()).unwrap(),
+    )
+    .unwrap();
+    let jar = receipt::record(&path).unwrap();
+    assert_eq!(pins["jar_sha256"].as_str(), Some(jar.sha256.as_str()));
+    jar.path
 }
 
 #[cfg(test)]

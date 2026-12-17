@@ -43,6 +43,14 @@ pub(super) fn assumptions(
                     "Preserve the receipt, identity and result through the last possible delivery, including expiry, capacity eviction and upgrades. A replay sample cannot discharge this guarantee.",
                 )
             }
+            "handler"
+                if participant.is_some() && field(obligation, "pointer")?.ends_with("/Handler") =>
+            {
+                (
+                    "application",
+                    "Check every internal await, resumed read, request, peer effect and cleanup of this async handler. Takt retains its input but does not cache requests constructed inside the future. The workflow effect counter excludes these calls. Timed-out futures can overlap later work. The projection omits successful old replies racing newer attempts and stops at a double trap.",
+                )
+            }
             "participant" => (
                 "peer",
                 "Show that the receiver implements its compiled participant contract and binds the caller, key and payload.",
@@ -59,10 +67,23 @@ pub(super) fn assumptions(
         rows.push(json!({"id":field(obligation,"id")?,"owner":owner,"justification":why,"obligation":obligation,
             "participant":participant,"claims":["BoundSafety","Lifecycle","implementation"],"status":"unresolved"}));
     }
+    if app["base"] == "Operations" {
+        rows.push(json!({"id":"operation-model","owner":"application",
+            "justification":"Compare the supplied operation transitions to the actual handler, private owner writes and peer observations. The model may admit unrelated Rust outcomes.",
+            "claims":["Operations","implementation"],"status":"unresolved"}));
+    }
     // A user predicate may call another operator. Conservatively inherit every
     // dependency of its model, without guessing semantics from the predicate name.
     for row in &mut rows {
-        if row["claims"].as_array().unwrap().contains(&app["base"]) {
+        let shared_with_join = !matches!(row["id"].as_str(), Some("ic" | "resolution"));
+        let bases = row["claims"].as_array_mut().unwrap();
+        if bases.contains(&json!("Lifecycle")) {
+            if shared_with_join {
+                bases.push(json!("Parallel"));
+            }
+            bases.push(json!("Operations"));
+        }
+        if bases.contains(&app["base"]) {
             for claim in array(app, "claims")? {
                 row["claims"]
                     .as_array_mut()
@@ -84,7 +105,12 @@ pub(super) fn application(
         return Ok(vec![]);
     }
     let check = |name: &Value| checks.iter().find(|r| r["name"] == *name);
-    let coverage = check(&json!("Coverage"));
+    let coverage = array(app, "witnesses")?;
+    let witnessed = !coverage.is_empty()
+        && coverage.iter().all(|goal| {
+            check(&goal["check"])
+                .is_some_and(|r| r["status"] == "bounded" && r["violation"] == goal["name"])
+        });
     let mut rows = Vec::new();
     for claim in array(app, "claims")? {
         let name = field(claim, "name")?;
@@ -103,7 +129,6 @@ pub(super) fn application(
         let outcome = result
             .and_then(|c| c["status"].as_str())
             .unwrap_or("unresolved");
-        let witnessed = coverage.is_some_and(|r| r["status"] == "bounded");
         let status = match outcome {
             "refuted" => "refuted",
             "bounded" if !failed.is_empty() => "unresolved",
@@ -112,7 +137,7 @@ pub(super) fn application(
             _ => "unresolved",
         };
         rows.push(json!({"id":id,"name":name,"status":status,"modelStatus":outcome,"base":app["base"],
-            "check":claim["check"],"witness":app["witness"],"witnessReached":witnessed,"assumptions":dependencies,"refutedAssumptions":failed}));
+            "check":claim["check"],"witnesses":coverage,"witnessReached":witnessed,"assumptions":dependencies,"refutedAssumptions":failed}));
     }
     Ok(rows)
 }
@@ -123,13 +148,14 @@ mod tests {
     #[test]
     fn separate_claims_inherit_only_relevant_retention_obligations() {
         let graph = json!({"obligations":[{"id":"receipt","kind":"receipt-retention","pointer":"/States/Send/Contract"}]});
-        let app = json!({"base":"BoundSafety","claims":[{"name":"Correct","check":"Application"},{"name":"Wrong","check":"Application2"}]});
+        let app = json!({"base":"BoundSafety","witnesses":[{"name":"NeverFirst","check":"Coverage"},{"name":"NeverSecond","check":"Coverage2"}],"claims":[{"name":"Correct","check":"Application"},{"name":"Wrong","check":"Application2"}]});
         let rows = json!([{"pointer":"/States/Send","safety":"Idempotent"}]);
         let open = assumptions(&graph, rows.as_array().unwrap(), &app).unwrap();
         let mut results = vec![
             json!({"name":"Application","status":"bounded"}),
             json!({"name":"Application2","status":"refuted"}),
-            json!({"name":"Coverage","status":"bounded"}),
+            json!({"name":"Coverage","status":"bounded","violation":"NeverFirst"}),
+            json!({"name":"Coverage2","status":"bounded","violation":"NeverSecond"}),
         ];
         let claims = application(&app, &results, &open, true).unwrap();
         assert_eq!(claims[0]["status"], "conditional");

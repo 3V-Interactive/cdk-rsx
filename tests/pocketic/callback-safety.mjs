@@ -64,19 +64,21 @@ const identity=w=>({key:w.key,attempt:w.attempt,request:w.request,route:w.route,
 let sender,peer;
 // These are independent operations. A notification has a Reactor packet and
 // no Takt task. The held native call has no Reactor exchange to replay.
-async function observe(step, nativeId) {
+async function observe(step, execution, input=1n) {
   const s=await sender.actor.state(), p=await peer.actor.state();
   const resources={pending:s.pending,logical:s.logical,physical:s.physical,active:s.active,
     permits:s.permits,callbackUnits:s.callback_units,sentinel:Number(s.sentinel)};
-  if(nativeId===undefined) {
+  if(execution===undefined) {
     observations.push({step,kind:'reactorAck',...resources,
       effects:Number(p.deliveries-snapshots.beforeAck.deliveries),
       prepared:Number(s.prepared),outgoing:Number(s.outgoing),packetHex:Buffer.from(s.packet).toString('hex'),
       cleanups:Number(s.exchange_cleanups),decodedAcks:Number(s.decoded_acks-snapshots.beforeAck.decoded_acks)});
   } else {
-    const w=await workflow(sender,nativeId);
-    observations.push({step,kind:'nativeTakt',...resources,effects:Number(calls(p,1n)),
-      execution:String(nativeId),status:w.status,phase:w.phase,attempts:w.attempt,uncertain:w.uncertain,
+    const w=await workflow(sender,execution);
+    // The Handler issues native_echo itself. It has no Takt Request to replay.
+    observations.push({step,kind:input>=3n?'handlerTakt':'nativeTakt',...resources,
+      input:String(input),effects:Number(calls(p,input)),handlerCleanups:Number(s.handler_cleanups),
+      execution:String(execution),status:w.status,phase:w.phase,attempts:w.attempt,uncertain:w.uncertain,
       key:w.key.map(String),requestHex:Buffer.from(w.request).toString('hex')});
   }
 }
@@ -217,11 +219,14 @@ try {
   await until('handler holds physical call',async()=>
     (await sender.actor.state()).physical===1 && calls(await peer.actor.state(),3n)===1n);
   const handlerCalling=await workflow(sender,handler);
+  await observe('handlerCalling',handler,3n);
   await control(peer); await blocked(sender,handler); await physicallyIdle(sender);
   const handlerBlocked=snapshots.handlerBlocked=await workflow(sender,handler);
   assert.deepEqual(identity(handlerBlocked),identity(handlerCalling));
   const handlerClean=await sender.actor.state(); assert.equal(handlerClean.handler_cleanups,1n); assert.equal(handlerClean.sentinel,0n);
+  await observe('handlerBlocked',handler,3n);
   await sender.actor.reconcile(handler,103n); await succeeded(sender,handler,103n); await physicallyIdle(sender);
+  await observe('handlerReconciled',handler,3n);
   record('real handler callback trap drops owned future in recovery, opens a fresh frame and finalizes Unknown once');
 
   await control(peer,{hold:true});
@@ -230,21 +235,39 @@ try {
   await until('early sink keeps handler physical lifetime',async()=>
     (await sender.actor.state()).physical===1 && calls(await peer.actor.state(),4n)===1n);
   const earlyState=await sender.actor.state(); assert.equal(earlyState.logical,0); assert.equal(earlyState.pending,0);
+  await observe('earlySucceeded',early,4n);
   await rejectedKeep(sender,/requires drained callbacks and executor tasks/);
+  assert.deepEqual(await sender.actor.state(),earlyState);
+  await observe('earlyKeepDenied',early,4n);
   await control(peer); await physicallyIdle(sender);
   assert.equal((await workflow(sender,early)).status,'Succeeded(104)');
   assert.equal((await sender.actor.state()).handler_cleanups,2n);
   assert.equal((await sender.actor.state()).sentinel,0n);
+  await observe('earlyCleanup',early,4n);
   record('early handler sink ends logical work; callback trap retains result and releases only physical lifetime');
 
-  const missing=await sender.actor.launch(5n); await blocked(sender,missing); await physicallyIdle(sender);
+  await control(peer,{hold:true});
+  const missing=await sender.actor.launch(5n);
+  await until('missing sink handler reaches peer',async()=>
+    (await sender.actor.state()).physical===1 && calls(await peer.actor.state(),5n)===1n);
+  const missingCalling=await workflow(sender,missing);
+  await observe('missingCalling',missing,5n);
+  await control(peer); await blocked(sender,missing); await physicallyIdle(sender);
+  assert.deepEqual(identity(await workflow(sender,missing)),identity(missingCalling));
   assert.equal((await sender.actor.state()).handler_cleanups,2n);
+  await observe('missingBlocked',missing,5n);
   await sender.actor.reconcile(missing,105n); await succeeded(sender,missing,105n); await physicallyIdle(sender);
+  await observe('missingReconciled',missing,5n);
   record('normal handler return without sink reports Unknown and releases physical slot without trap cleanup');
   const finalBefore=await sender.actor.state(); assert.equal(finalBefore.pending,0);
   await keep(sender); assert.deepEqual(await sender.actor.state(),finalBefore);
+  for(const [id,value] of [[handler,103],[early,104],[missing,105]]) {
+    assert.equal((await workflow(sender,id)).status,`Succeeded(${value})`);
+  }
+  await observe('missingKept',missing,5n);
   const post=await sender.actor.launch(2n); await succeeded(sender,post,102n); await physicallyIdle(sender);
   assert.equal(calls(await peer.actor.state(),2n),2n);
+  await observe('nativeRecovered',post,2n);
   record('drained KEEP after callback recovery rebinds services and accepts a fresh real native operation');
   snapshots.final=await sender.actor.state(); snapshots.peer=await peer.actor.state();
   await writeFile(join(output,'actual-ic.json'),stringify({status:'PASS',checks,rejections,snapshots,observations,

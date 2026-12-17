@@ -69,7 +69,8 @@ pub(super) fn check(
 // Read the projection fields and small sets of generated node ids. Preserve the
 // complete, potentially nested original state in the named TLC log.
 fn observe(block: &str, step: &mut Value) {
-    for line in block.lines() {
+    let mut lines = block.lines().peekable();
+    while let Some(line) = lines.next() {
         if let Some((key, value)) = line.strip_prefix("/\\ ").and_then(|s| s.split_once(" = "))
             && matches!(
                 key,
@@ -90,6 +91,7 @@ fn observe(block: &str, step: &mut Value) {
                     | "transport"
                     | "saved"
                     | "issued"
+                    | "retained"
                     | "physical"
                     | "uncertain"
                     | "late"
@@ -102,8 +104,23 @@ fn observe(block: &str, step: &mut Value) {
                     | "route"
                     | "committed"
                     | "waited"
+                    | "owner"
+                    | "remaining"
+                    | "joined"
+                    | "rejected"
+                    | "cursor"
+                    | "progress"
             )
         {
+            // TLC indents wrapped record and sequence values on following lines.
+            let mut field = value.trim().to_owned();
+            while let Some(line) = lines.next_if(|s| s.starts_with(' ') && !s.trim().is_empty()) {
+                if !field.is_empty() {
+                    field.push(' ');
+                }
+                field.push_str(line.trim());
+            }
+            let value = field.as_str();
             step["state"][key] = match value {
                 "TRUE" => json!(true),
                 "FALSE" => json!(false),
@@ -216,6 +233,16 @@ fn classify(case: &Case, code: Option<i32>, output: &str) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn trace_keeps_wrapped_app_state() {
+        let mut step = json!({});
+        observe(
+            "/\\ owner = \n   [held |-> TRUE,\n    paid |-> FALSE]\n/\\ physical = TRUE\n\nFinished in 01s",
+            &mut step,
+        );
+        assert_eq!(step["state"]["owner"], "[held |-> TRUE, paid |-> FALSE]");
+        assert_eq!(step["state"]["physical"], true);
+    }
     const COUNTS: &str = "5 states generated, 3 distinct states found, 0 states left on queue.";
     #[test]
     fn false_initial_property_refutes_but_cannot_witness() {

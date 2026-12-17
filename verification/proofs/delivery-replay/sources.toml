@@ -2,12 +2,15 @@
 workflow_signature = "c22d35a2ca98b93db84b85562f6a2215e88abebebfdab8780e023aaba7f9beb5"
 
 [files]
-"verification/proofs/delivery-replay/Replay.tla" = "b2c11a4963bf7928dab88565843dafe0c4dbeb3d6e51a8c5cd8d1305680b511e"
+"verification/proofs/delivery-replay/Replay.tla" = "a2e3c8b70b93f999a098785d3a86eee151eb41bd52d7a6b0de0b9e293658f3c1"
 "verification/proofs/ic-protocol/ICRules.tla" = "2b8090213f117bb221b7a38b77ba0121ed3b21c6553f09376052a94f74664fd5"
 "verification/proofs/async-delivery/ReactorFrame.tla" = "1af43a7f0ca3c66ea59509221fc7e129bb460da9ea96fa0541e33275216a07cf"
 "verification/proofs/async-delivery/TaktRemote.tla" = "399d3ff3885e8745c3249c0dde5efdc099ef794a8fddd999ada2f4912a25f975"
 "tests/canisters/rrt-chat/src/workflows/send/send.takt.json" = "3ef053469fdb41872172ebcfcc039855a661826ebe259bd0123bfe7adce198b4"
 "tests/canisters/rrt-callback-probe/src/flow.rs" = "af79630938cd93a4991c6551774b16ae3a7cf06b6c144a0d00f19911fc070043"
+"tests/canisters/rrt-callback-probe/src/lib.rs" = "6d876ba26676c68c4ae66fe65cb1357197ab4b57a247cb9ec7de3ee0eddd6401"
+"tests/canisters/rrt-callback-probe/src/runtime.rs" = "d089a95c3c1c2c66f46ad4d9093d906e782fb1b3dec55177e7bca6201e9d3029"
+"tests/canisters/rrt-callback-probe/src/root/mod.rs" = "a3b794b3c23a029ea0031b0a5723400004899832d0499d234054bcc70d16977f"
 "tests/canisters/async-probe/src/timers.rs" = "f3cf0c7740819d405793ff78e27b6a83129c6f77572690ecb30636be653c1ad5"
 
 "tests/canisters/rrt-chat/src/chat/mod.rs" = "9fd2832ec30bc88fd80f3b5c91cb4348096f891a1a642f5a8f540c9f70bb3f31"

@@ -30,15 +30,26 @@ HISTORY = ROOT / 'tests/canisters/rrt-chat/src/chat/mod.rs'
 NATIVE = ROOT / 'tests/canisters/rrt-callback-probe/src/flow.rs'
 TIMERS = ROOT / 'tests/canisters/async-probe/src/timers.rs'
 SOURCES = (GRAPH, GRAPH.with_name('operations.rs'), GRAPH.with_name('rules.rs'), HISTORY,
-           HISTORY.parents[1] / 'lib.rs', HISTORY.parents[1] / 'wire.rs', NATIVE, TIMERS)
+           HISTORY.parents[1] / 'lib.rs', HISTORY.parents[1] / 'wire.rs', NATIVE,
+           NATIVE.with_name('lib.rs'), NATIVE.with_name('runtime.rs'), NATIVE.parent / 'root/mod.rs',
+           TIMERS)
 CHAT = ('ack', 'applied', 'malformed', 'retryDenied', 'keepDenied', 'interleaved',
         'reconciled', 'kept', 'fresh', 'retained', 'duplicate', 'evicted', 'redelivered')
 ACK = ('ackCleanup', 'ackKeepDenied', 'ackReplay')
 NATIVE_CALL = ('nativeCalling', 'nativeKeepDenied', 'nativeBlocked', 'nativeReconciled', 'nativeKept')
+TRAPPED = ('handlerCalling', 'handlerBlocked', 'handlerReconciled')
+EARLY = ('earlySucceeded', 'earlyKeepDenied', 'earlyCleanup')
+MISSING = ('missingCalling', 'missingBlocked', 'missingReconciled', 'missingKept')
+HANDLER = TRAPPED + EARLY + MISSING
+RECOVERY = ('nativeRecovered',)
+# The native slot reuse check consumes execution 1 before the first handler.
+PROBES = {'native': (0, 1, NATIVE_CALL), 'handler': (2, 3, TRAPPED), 'early': (3, 4, EARLY),
+          'missing': (4, 5, MISSING), 'recovery': (5, 2, RECOVERY)}
+PROBE_ID = {step: name for name, (_, _, steps) in PROBES.items() for step in steps}
 TIMER = ('declined', 'declinedAgain', 'funded', 'fired', 'quiet', 'serialTrap', 'serialResume', 'serialNext')
 CONTROL = ('ack', 'applied', 'malformed', 'keepDenied', 'interleaved', 'retryDenied')
-SCENARIOS = {'chat': CHAT, 'callback': ACK + NATIVE_CALL, 'timer': TIMER}
-FIXTURE = CHAT + ACK + NATIVE_CALL + TIMER
+SCENARIOS = {'chat': CHAT, 'callback': ACK + NATIVE_CALL + HANDLER + RECOVERY, 'timer': TIMER}
+FIXTURE = CHAT + SCENARIOS['callback'] + TIMER
 # A host action may involve several messages. Each ends at a quiescent cut
 # selected by its runner, or at a deliberately held callback or inbox.
 HOST = {
@@ -63,6 +74,17 @@ HOST = {
     'nativeBlocked': 'Release the peer, trap the native mapper and wait for cleanup.',
     'nativeReconciled': 'Reconcile with result 101 and drain.',
     'nativeKept': 'Request KEEP on the drained sender.',
+    'handlerCalling': 'Launch input 3 and hold the peer reply while the handler awaits it.',
+    'handlerBlocked': 'Release the peer and trap before the handler supplies a result.',
+    'handlerReconciled': 'Reconcile the blocked handler with result 103.',
+    'earlySucceeded': 'Launch input 4, publish 104 through the sink and hold the peer reply.',
+    'earlyKeepDenied': 'Request KEEP while the completed workflow still owns a live callback.',
+    'earlyCleanup': 'Release the peer and trap after the committed sink result.',
+    'missingCalling': 'Launch input 5 and hold the peer reply.',
+    'missingBlocked': 'Release the peer and return normally without calling the sink.',
+    'missingReconciled': 'Reconcile the blocked handler with result 105.',
+    'missingKept': 'Upgrade the drained sender with KEEP and reread the saved result.',
+    'nativeRecovered': 'Launch input 2 again after KEEP and await a fresh native result.',
     'declined': 'Limit liquid cycles and advance beyond the first one-shot deadline.',
     'declinedAgain': 'Advance through the 60-second retry delay.',
     'funded': 'Add cycles without advancing to the next retry.',
@@ -77,7 +99,13 @@ CHAT_FIELDS = ('revision paused phase attempts awaiting uncertain effects receip
                'receiverMessages copies retained evictions').split()
 RESOURCES = 'pending logical physical active permits callbackUnits sentinel effects'.split()
 CASES = {'Fixture': 'NeverComplete', 'Safe': None, 'BlindRetry': 'NoBlindRetry',
-         'Reduce': 'NoBlindRetry', 'Eviction': 'PermanentDedup'}
+         'Reduce': 'NoBlindRetry', 'Eviction': 'PermanentDedup', 'HandlerSafe': None,
+         'ReleaseOnSink': 'HandlerLifetime', 'AssumeSuccess': 'HandlerOutcome'}
+HANDLER_FAULTS = {
+    'ReleaseOnSink': ('earlySucceeded', dict(physical=0, permits=0, callbackUnits=0)),
+    'AssumeSuccess': ('missingBlocked', dict(pending=0, status='Succeeded(105)', phase='',
+                                            attempts=0, uncertain=False)),
+}
 require = tlc.require
 digest = tlc.digest
 
@@ -97,6 +125,7 @@ def audit_source():
             == manifest['files'], 'review replay model or fixture source change')
     require(tuple(HOST) == FIXTURE, 'missing host translation')
     for name, steps in [('Chat', CHAT), ('Ack', ACK), ('Native', NATIVE_CALL),
+                        ('Handler', HANDLER), ('Recovery', RECOVERY),
                         ('Timer', TIMER), ('Control', CONTROL)]:
         script = re.search(rf'^{name} == <<(.*?)>>', MODEL.read_text(), re.M | re.S)
         require(script and json.loads('[' + script[1] + ']') == list(steps),
@@ -135,7 +164,8 @@ def check_model(jar, output):
         for path in MODULES:
             (stage / path.name).write_bytes(path.read_bytes())
         for name, expected in CASES.items():
-            config = f'SPECIFICATION Spec\nCONSTANT Mode = "{name}"\nINVARIANT {expected or "NoBlindRetry"}\n'
+            invariant = expected or ('HandlerSafety' if name == 'HandlerSafe' else 'NoBlindRetry')
+            config = f'SPECIFICATION Spec\nCONSTANT Mode = "{name}"\nINVARIANT {invariant}\n'
             (stage / f'{name}.cfg').write_text(config)
             (output / f'{name}.cfg').write_text(config)
             command = ['java', f'-Djava.io.tmpdir={stage}', '-XX:+UseParallelGC', '-Xmx512m',
@@ -151,13 +181,31 @@ def check_model(jar, output):
                              'traceSha256': digest(log.read_bytes())}
             if expected:
                 plan = {'Fixture': FIXTURE, 'Eviction': CHAT}.get(name, CONTROL)
+                if name in HANDLER_FAULTS:
+                    plan = HANDLER[:HANDLER.index(HANDLER_FAULTS[name][0]) + 1]
                 traces[name] = trace(body, plan)
                 if name != 'Reduce':
                     same([step for step, _ in traces[name]], list(plan), f'{name} checkpoints')
             else:
-                same(results[name]['distinctStates'], len(CONTROL) + 1, 'safe control coverage')
+                plan = HANDLER if name == 'HandlerSafe' else CONTROL
+                same(results[name]['distinctStates'], len(plan) + 1, f'{name} control coverage')
     same(traces['Eviction'], traces['Fixture'][:len(CHAT)], 'receipt eviction counterexample')
+    for name in HANDLER_FAULTS:
+        results[name]['divergence'] = handler_fault(name, traces[name], traces['Fixture'])
     return results, traces
+
+
+def handler_fault(name, mutant, fixture):
+    """Require the same prefix and exactly the intended wrong projection at the fault."""
+    fault, changes = HANDLER_FAULTS[name]
+    reference = [row for row in fixture if row[0] in HANDLER][:HANDLER.index(fault) + 1]
+    same(mutant[:-1], reference[:-1], f'{name} prefix')
+    same(mutant[-1][0], fault, f'{name} step')
+    good = visible(*reference[-1])
+    bad = visible(*mutant[-1])
+    require(all(good[k] != v for k, v in changes.items()), f'{name} missing divergence')
+    same(bad, {**good, **changes}, f'{name} divergence')
+    return dict(step=fault, changed=changes)
 
 
 def principal(value):
@@ -270,8 +318,8 @@ def visible(step, values):
         return result
     if step in ACK:
         fields = RESOURCES + ['prepared', 'outgoing', 'cleanups', 'decodedAcks']
-    elif step in NATIVE_CALL:
-        fields = RESOURCES + ['status', 'phase', 'attempts', 'uncertain']
+    elif step in PROBE_ID:
+        fields = RESOURCES + ['status', 'phase', 'attempts', 'uncertain', 'handlerCleanups']
     elif step in TIMER[:2]:
         fields = ['hooks', 'executors', 'rejects']
     else:
@@ -296,15 +344,32 @@ def bind_inputs(step, expected, reports):
         packet = raw_bytes(callback['snapshots']['exchangeCleanup']['packet'])
         require(packet, 'empty original ACK packet')
         expected.update(kind='reactorAck', packetHex=packet.hex())
-    if step in NATIVE_CALL:
-        expected.update(kind='nativeTakt', execution='0',
-                        key=['1', '0', '0', '0', '1'] if expected['pending'] else [],
-                        requestHex=(1).to_bytes(8, 'little').hex() if expected['pending'] else '')
+    if step in PROBE_ID:
+        execution, value, _ = PROBES[PROBE_ID[step]]
+        pending = expected['pending']
+        expected.update(kind='handlerTakt' if step in HANDLER else 'nativeTakt',
+                        execution=str(execution), input=str(value),
+                        key=['1', str(execution), '0', '0', '1'] if pending else [],
+                        requestHex=value.to_bytes(8, 'little').hex() if pending and step in NATIVE_CALL else '')
     if step in TIMER:
         first = reports['timer']['observations'][0 if step in TIMER[:5] else 5]
         expected['source'] = first['source']
         if step in TIMER[5:]:
             expected['peer'] = first['peer']
+
+
+def probe_identity(callback, name):
+    execution, value, steps = PROBES[name]
+    result = dict(source=callback['source'], peer=callback['peer'], workflow='probe.callback',
+                  document=relative(NATIVE), execution=str(execution), input=str(value))
+    if value >= 3:
+        result.update(method='native_echo', rustBinding='Flow::handler')
+    else:
+        result.update(route='native_echo', rustBinding='Flow::reply')
+    # Early completion and the fresh native call have no observable live node.
+    if steps in (NATIVE_CALL, TRAPPED, MISSING):
+        result['key'] = ['1', str(execution), '0', '0', '1']
+    return result
 
 
 def identities(reports):
@@ -321,8 +386,7 @@ def identities(reports):
                  'rustBinding': 'crate::workflows::send::operations::SendView::remote'},
         'ack': dict(source=callback['source'], peer=callback['peer'], workflow=None,
                     route='probe.notify', packetSha256=digest(notification)),
-        'native': dict(source=callback['source'], peer=callback['peer'], workflow='probe.callback',
-                       route='native_echo', key=['1', '0', '0', '0', '1'], document=relative(NATIVE)),
+        **{name: probe_identity(callback, name) for name in PROBES},
         'once': dict(source=timer[0]['source'], workflow=None, method='timer_once',
                      document=relative(TIMERS)),
         'serial': dict(source=timer[5]['source'], peer=timer[5]['peer'], workflow=None,
@@ -347,7 +411,7 @@ def compare(reports, fixture):
     for (step, values), row in zip(fixture, observations, strict=True):
         expected = check_step(reports, step, values, row)
         scenario = ('chat' if step in CHAT else 'ack' if step in ACK else
-                    'native' if step in NATIVE_CALL else 'once' if step in TIMER[:5] else 'serial')
+                    PROBE_ID[step] if step in PROBE_ID else 'once' if step in TIMER[:5] else 'serial')
         if not compared or scenario != compared[-1]['identity']:
             previous = {}
         changed = {k: v for k, v in expected.items() if k not in previous or v != previous[k]}

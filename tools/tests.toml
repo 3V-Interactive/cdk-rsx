@@ -592,6 +592,20 @@ commands = [
 ]
 
 [[task]]
+id = "downstream:workflow-ops"
+suite = "downstream"
+owner = "cdk-rsx-cli"
+rust = true
+timeout = 600
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
+packages = ["cdk-rsx/crates/cdk-rsx-cli/Cargo.toml", "cdk-rsx/crates/cdk-rsx-takt-generator/Cargo.toml"]
+inputs = ["verification/contracts/**", "verification/proofs/**", "verification/targets/**", "verification/tools/**", "cdk-rsx/crates/cdk-rsx-takt-generator/tests/fixtures/**"]
+commands = [
+  ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-takt-generator", "--bin", "takt-gen"],
+  ["env", "TLC_JAR={root}/cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "TAKT_GEN={target}/{host}/debug/takt-gen", "cargo", "test", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-cli", "--bin", "cdk-rsx", "--", "--ignored", "prove::"]
+]
+
+[[task]]
 id = "downstream:automatic-retry"
 suite = "downstream"
 owner = "cdk-rsx-takt-generator"

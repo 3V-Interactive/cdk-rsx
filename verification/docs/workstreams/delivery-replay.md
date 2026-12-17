@@ -19,7 +19,7 @@ case of a second attempt on the same blocked execution.
 
 Open `delivery-replay/report.json` in the run directory. Each checkpoint gives a
 host action, the observed state, changed fields and an identity to look up in
-`identities`. A successful comparison means all 29 checkpoints agree. Read
+`identities`. A successful comparison means all 40 checkpoints agree. Read
 `refuted` for the counterexample to permanent deduplication. Expected
 counterexamples count as successful checks only at the designated invariant.
 
@@ -53,6 +53,8 @@ observations fail the comparison.
 | [Chat](../../../tests/pocketic/rrt-chat/delivery-pilot.mjs) | 13 | ACK, peer dispatch, malformed business reply, retry denial, rejection of KEEP, intervening sender, reconciliation, drained KEEP and receipt eviction |
 | [Reactor acknowledgement](../../../tests/pocketic/callback-safety.mjs) | 3 | Sentinel rollback and cleanup, rejected KEEP, byte-identical frame replay, decoded ACK and one peer delivery |
 | [Native Takt mapper](../../../tests/canisters/rrt-callback-probe/src/flow.rs) | 5 | Held callback, rejected KEEP, uncertain result, logical and physical release, reconciliation and drained KEEP |
+| [Custom Takt handlers](../../../tests/canisters/rrt-callback-probe/src/flow.rs) | 10 | Trap before a result, early sink with a live callback, rejected KEEP, normal return without a sink, reconciliation and drained KEEP |
+| [Recovery after KEEP](../../../tests/pocketic/callback-safety.mjs) | 1 | A fresh native call succeeds on the restored sender |
 | [One-shot timer](../../../tests/pocketic/lifecycle/timer-recovery.mjs) | 5 | Two declined wakes without an executor, top-up before the retry, one fire and no second fire |
 | [Serial timer](../../../tests/canisters/async-probe/src/timers.rs) | 3 | An earlier start survives a callback trap, followed by two successful intervals |
 
@@ -60,11 +62,40 @@ For Chat the trace maps the original key, signature and saved bytes to
 [`/States/DeliverRemote`](../../../tests/canisters/rrt-chat/src/workflows/send/send.takt.json),
 its zero-based node ID, source position and [Rust operation](../../../tests/canisters/rrt-chat/src/workflows/send/operations.rs).
 The notification control has a packet identity and no Takt task. The native
-probe has a separate handwritten workflow and key. The timer observations
+probe has a separate handwritten workflow. The timer observations
 use canister and method identity. Using a Chat pointer for those cases would
 misidentify the affected code.
 
-## Two different failures
+## When a workflow finishes before its handler
+
+The [callback probe](../../../tests/canisters/rrt-callback-probe/src/root/mod.rs)
+allows one logical and one physical call at a time. Its `Step::Handler`
+future calls `native_echo` directly. Takt retains no request bytes for these
+handlers. The runner checks each input, execution ID, live node key, peer
+call count and the sender's resource counters. After completion the probe
+returns an empty key.
+The host holds each peer reply until it has observed the first checkpoint.
+
+| Input | While the reply is held | After releasing the peer |
+| --- | --- | --- |
+| 3 | The workflow is calling with one logical and one physical call. | The callback traps. Its sentinel write rolls back, cleanup runs once and the task blocks with an unknown outcome. Reconciliation supplies 103. |
+| 4 | The sink has already published 104. Pending and logical counts are zero. One physical call still holds one permit and two callback units. KEEP rejects and preserves these counts. | The callback traps. Cleanup releases the physical charge and preserves 104. |
+| 5 | The workflow is calling with one logical and one physical call. | A normal return without a sink blocks the task with an unknown outcome. The trap cleanup count stays at two. Reconciliation supplies 105. |
+
+After drained KEEP the host rereads all three results. The last handler
+checkpoint compares 105. A fresh native call takes the peer's count for
+input 2 to two and the sender maps the reply to 102. The earlier call
+checked slot reuse while input 1 was blocked.
+
+`HandlerSafe` checks the schedule's physical lifetime and result rules.
+The `ReleaseOnSink` mutant must violate `HandlerLifetime` at `earlySucceeded`
+by returning the physical charge, permit and callback units early. The
+`AssumeSuccess` mutant must violate `HandlerOutcome` at `missingBlocked`
+by reporting success without a sink. The runner compares each preceding
+checkpoint and rejects any additional differences at the fault. See
+`model.checks` in the report for the exact changed fields.
+
+## Chat failures
 
 **Blind retry.** The safe control keeps the original task blocked. The mutant
 clears uncertainty before the retry gate, even though the peer already applied

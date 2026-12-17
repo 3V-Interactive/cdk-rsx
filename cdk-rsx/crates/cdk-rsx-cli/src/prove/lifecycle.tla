@@ -3,8 +3,9 @@
 \* nodes, with at most two attempts per task. Limit stops exploration without
 \* treating the search bound as an error or as exhaustion of a retry policy.
 IC == INSTANCE ICRules
+FS == INSTANCE FiniteSets
 Nodes == 0..(Len(StateData) - 1)
-VARIABLES node, visit, safety, phase, route, committed, waited, effects, priorEffects, interleaved,
+VARIABLES retained, node, visit, safety, phase, route, committed, waited, effects, priorEffects, interleaved,
           attempt, used, transport, saved, issued, pending, physical, uncertain, late,
           expired, retry, result, resolvedThrough, lateCatch
 here == <<node, visit, safety, priorEffects, lateCatch>>
@@ -12,13 +13,19 @@ history == <<route, committed, waited, effects, interleaved>>
 request == <<attempt, used, transport, saved, issued>>
 account == <<pending, physical, uncertain, late, resolvedThrough>>
 current == <<here, request, account, expired, retry, result>>
-vars == <<current, history, phase>>
+core == <<current, history, phase>>
+vars == <<core, retained>>
+PhysicalSlots == FS!Cardinality(retained) + (IF physical THEN 1 ELSE 0)
 task == StateData[node + 1]
 Committed(name) == \E i \in committed : StateData[i + 1].name = name
 Waited(name) == \E i \in waited : StateData[i + 1].name = name
-Logical == phase \in {"Calling", "Callback", "Stranded"}
+Polling == phase \in {"Handling", "Resuming"}
+Logical == Polling \/ phase \in {"Calling", "Callback", "Suspended", "Stranded"}
+\* Only saved Remote requests have a peer-effect projection. A handler
+\* may issue zero, one or many internal calls in its own Rust future.
 TaskEffects == effects - priorEffects
 Init ==
+    /\ retained = {}
     /\ node \in Nodes /\ task.name = StartAt /\ visit = 1 /\ phase = "Ready"
     /\ committed = {} /\ waited = {} /\ effects = 0 /\ route = <<>> /\ interleaved = FALSE
     /\ safety = SafetyByNode[node + 1] /\ priorEffects = 0
@@ -63,7 +70,7 @@ Wake ==
     /\ phase = "Due" /\ Enter(1) /\ waited' = waited \cup {node}
     /\ UNCHANGED <<route, committed, effects, interleaved>>
 OtherUpdate ==
-    /\ phase \in {"Waiting", "Calling", "Callback"} /\ ~interleaved
+    /\ phase \in {"Waiting", "Calling", "Callback", "Suspended"} /\ ~interleaved
     /\ interleaved' = TRUE
     /\ UNCHANGED <<current, phase, route, committed, waited, effects>>
 
@@ -71,6 +78,7 @@ OtherUpdate ==
 \* A retry of a cached preparation reply consumes the same result.
 Immediate ==
     /\ phase = "Ready" /\ ~expired /\ task.kind \in {"Local", "Remote"}
+    /\ task.transport # "Handler"
     /\ result' \in (IF task.kind = "Local" THEN {"Ok", "AppError"}
                     ELSE IF attempt = 0 THEN {"Ok", "AppError", "Unknown"}
                     ELSE {result})
@@ -83,7 +91,7 @@ Prepare ==
     /\ transport' \in (IF task.transport = "Operation" THEN {"Native", "Reactor"}
                        ELSE {task.transport})
     \* A symbolic byte token paired with the current visit identifies a request.
-    /\ saved' \in {2 * visit, 2 * visit + 1} /\ phase' = "Queued"
+    /\ saved' \in (IF transport' = "Handler" THEN {0} ELSE {2 * visit, 2 * visit + 1}) /\ phase' = "Queued"
     /\ UNCHANGED <<here, history, attempt, used, issued, account, expired, retry, result>>
 Expire ==
     /\ phase \in {"Ready", "Queued", "Received", "Blocked", "RetryWait"}
@@ -95,8 +103,20 @@ Expire ==
 ExpiredReplay ==
     /\ phase \in {"Ready", "Queued", "RetryWait"} /\ expired
     /\ Finish("Blocked") /\ UNCHANGED history
+\* A generated handler publishes a ticket and starts a fresh owned future.
+\* It has no saved peer bytes or Reactor address. Returning without any
+\* suspension is legal. Resume can suspend again on the same Takt attempt.
+LaunchHandler ==
+    /\ phase = "Queued" /\ transport = "Handler" /\ ~expired
+    /\ phase' = "Handling" /\ physical' = TRUE /\ attempt' = attempt + 1
+    /\ result' = ""
+    /\ UNCHANGED <<here, history, used, transport, saved, issued, pending,
+                   uncertain, late, resolvedThrough, expired, retry>>
+SuspendHandler == Polling /\ Finish("Suspended") /\ UNCHANGED history
+ResumeHandler == phase = "Suspended" /\ Finish("Resuming") /\ UNCHANGED history
+
 Dispatch(status) ==
-    /\ phase = "Queued" /\ ~expired
+    /\ phase = "Queued" /\ ~expired /\ transport # "Handler"
     /\ LET sent == IC!Dispatched(TRUE, status, TRUE, TRUE)
        IN /\ phase' = IF sent THEN "Calling" ELSE "Received"
           /\ issued' = IF sent THEN saved ELSE 0
@@ -129,9 +149,9 @@ MapReply(reply) ==
 Cleanup(old) ==
     [old EXCEPT !.reply = "Unknown", !.uncertain = safety # "ReadOnly", !.physical = FALSE]
 Receive ==
-    /\ phase = "Callback" /\ attempt > resolvedThrough
+    /\ (phase = "Callback" \/ Polling) /\ attempt > resolvedThrough
     /\ \E reply \in Replies :
-        \E outcome \in (IF physical THEN {"Return", "Trap", "DoubleTrap"} ELSE {"Return"}) :
+        \E outcome \in (IF physical /\ phase # "Handling" THEN {"Return", "Trap", "DoubleTrap"} ELSE {"Return"}) :
           LET before == [reply |-> result, uncertain |-> uncertain,
                          physical |-> physical, pending |-> pending]
               mapped == MapReply(reply)
@@ -144,13 +164,14 @@ Receive ==
              /\ physical' = actual.physical /\ uncertain' = actual.uncertain
              /\ resolvedThrough' = IF outcome = "Return" /\ Resolved(reply)
                                     THEN attempt ELSE resolvedThrough
-             /\ retry' = IF outcome = "Trap" THEN "Cleanup" ELSE retry
+             /\ retry' = IF outcome = "Trap" THEN "Cleanup"
+                        ELSE IF phase = "Resuming" /\ outcome = "Return" THEN "Resumed" ELSE retry
     /\ UNCHANGED <<here, history, request, late, expired>>
 
 \* The logical deadline does not cancel a physical call or an external address.
 \* This search serializes retirement of a timed-out native attempt before retry.
 Timeout ==
-    /\ phase \in {"Calling", "Callback"}
+    /\ phase \in {"Calling", "Callback", "Suspended"}
     /\ phase' = IF pending THEN "Blocked" ELSE "Overdue"
     /\ result' = "Timeout" /\ uncertain' = (safety # "ReadOnly")
     /\ late' = (phase = "Calling")
@@ -203,7 +224,7 @@ Reject ==
 Retry ==
     /\ phase \in {"Blocked", "RetryWait"}
     /\ IF Safe
-       THEN /\ phase' = IF attempt = 2 THEN "Limit" ELSE IF saved = 0 THEN "Ready" ELSE "Queued"
+       THEN /\ phase' = IF attempt = 2 THEN "Limit" ELSE IF saved = 0 /\ transport # "Handler" THEN "Ready" ELSE "Queued"
             /\ retry' = IF phase = "Blocked" THEN "Manual" ELSE "Automatic"
             /\ used' = IF phase = "Blocked" THEN 0 ELSE used
        ELSE /\ phase = "Blocked" /\ phase' = phase /\ used' = used
@@ -216,11 +237,26 @@ Reconcile ==
     /\ phase' = "Received"
     /\ retry' = IF result = "Unknown" /\ retry = "UnsafeRetry" THEN "Reconciled" ELSE "Resolved"
     /\ UNCHANGED <<here, history, request, pending, physical, late, expired>>
+\* A handler has no outstanding Reactor address. The timeout can be
+\* consumed before the old future exits. Keep its physical identity across
+\* later attempts and visits. This path models late noncontributing returns.
+\* A positive reply racing a later attempt is outside this projection.
+DetachHandler ==
+    /\ phase = "Overdue" /\ transport = "Handler"
+    /\ retained' = retained \cup {<<visit, attempt>>}
+    /\ phase' = "Received" /\ physical' = FALSE
+    /\ UNCHANGED <<here, history, request, pending, uncertain, late,
+                   resolvedThrough, expired, retry, result>>
+RetireHandler ==
+    /\ \E ticket \in retained : retained' = retained \ {ticket}
+    /\ UNCHANGED core
 Rest == phase \in {"Succeeded", "Failed", "Stranded", "Limit"} /\ UNCHANGED vars
-Next ==
+CoreNext ==
     \/ Branch \/ Simple \/ Deadline \/ Wake \/ OtherUpdate \/ Immediate \/ Prepare
     \/ Expire \/ ExpiredReplay \/ (\E status \in {0, 1} : Dispatch(status))
+    \/ LaunchHandler \/ SuspendHandler \/ ResumeHandler
     \/ Peer \/ Receive \/ Timeout \/ LateReply \/ Accept \/ Reject \/ Retry \/ Reconcile \/ Rest
+Next == (CoreNext /\ UNCHANGED retained) \/ DetachHandler \/ RetireHandler
 Spec == Init /\ [][Next]_vars
 
 TypeOK ==
@@ -229,9 +265,9 @@ TypeOK ==
     /\ resolvedThrough \in 0..attempt /\ lateCatch \in 0..Len(StateData)
     /\ (physical \/ pending) => resolvedThrough < attempt
     /\ committed \subseteq Nodes /\ waited \subseteq Nodes /\ effects \in 0..(2 * visit)
-    /\ phase \in {"Ready", "Waiting", "Due", "Queued", "Calling", "Callback", "Received",
+    /\ phase \in {"Handling", "Resuming", "Suspended", "Ready", "Waiting", "Due", "Queued", "Calling", "Callback", "Received",
                   "Overdue", "Blocked", "RetryWait", "Succeeded", "Failed", "Stranded", "Limit"}
-    /\ physical => transport = "Native" /\ (Logical \/ phase = "Overdue")
+    /\ physical => transport \in {"Native", "Handler"} /\ (Logical \/ phase = "Overdue")
     /\ Logical => pending \/ physical
     /\ late => phase = "Overdue" \/ (phase = "Blocked" /\ pending)
     /\ TaskEffects \in 0..attempt
@@ -265,3 +301,29 @@ LateRejected(id) ==
        ELSE /\ lateCatch = id
             /\ \E i \in firstCatch..Len(taskEdges) : node = taskEdges[i].target
             /\ task.kind = "Fail" => phase = "Failed"
+
+\* Generated Handler futures call their sink after the final poll. Lower-level
+\* custom Definition implementations may call it early and use a different model.
+HandlerAccounting ==
+    /\ retained \subseteq ((1..visit) \X (1..2))
+    /\ \A ticket \in retained : ticket[1] = visit =>
+        (ticket[2] <= attempt /\ (physical => ticket[2] # attempt))
+    /\ (Polling \/ phase = "Suspended") => transport = "Handler"
+    /\ transport = "Handler" =>
+          /\ task.transport = "Handler" /\ saved = 0 /\ issued = 0 /\ ~pending
+          /\ physical = (Logical \/ phase = "Overdue")
+          /\ (Polling \/ phase = "Suspended") => ~expired /\ ~(uncertain /\ safety = "Reconcile")
+HandlerDetached(id) ==
+    /\ node = id /\ phase = "Received" /\ result = "Timeout" /\ ~physical
+    /\ <<visit, attempt>> \in retained /\ PhysicalSlots > 0
+HandlerReturned(id) ==
+    /\ node = id /\ phase = "Received" /\ result = "Ok" /\ retry = "Resumed" /\ ~physical
+HandlerTimedOut(id) ==
+    /\ node = id /\ phase = "Overdue" /\ physical /\ ~Logical /\ result = "Timeout"
+HandlerCleaned(id) ==
+    /\ node = id /\ phase = "Received" /\ retry = "Cleanup" /\ result = "Unknown"
+    /\ ~physical /\ ~Logical /\ uncertain = (safety # "ReadOnly")
+HandlerStranded(id) == node = id /\ phase = "Stranded" /\ physical
+HandlerDenied(id) ==
+    /\ node = id /\ safety = "Reconcile" /\ phase = "Blocked" /\ uncertain
+    /\ retry = "UnsafeRetry" /\ result = "Unknown" /\ attempt = 1

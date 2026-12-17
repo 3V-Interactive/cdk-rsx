@@ -228,10 +228,10 @@ local step. Choose one binding per state.
 
 For a [remote step](#resume-after-a-peer-call) with a declarative `"Call"`
 recipe, `Call.Request` receives the borrowed stage input and `Call.Reply`
-receives that input and the decoded
-peer reply. Neither receives `&Context`. When an outbound request must include
-Takt's deterministic operation key (`context.key`), attempt number, or clock
+receives that input and the decoded peer reply. To prepare a saved request
+using Takt's operation key (`context.key`), attempt number or clock
 (`context.now`), use `"Operation"` with a `RemoteOperation` implementation.
+For several awaits inside one task, use an [async handler](#run-an-async-remote-handler).
 
 `Catch` routes only typed application errors (`Failure::App(Error)`).
 `Failure::Timeout` and `Failure::Unknown` can match `Retry`, but never enter
@@ -448,6 +448,126 @@ another action, even when the original request succeeded.
   lose or corrupt the first reply and deliver a duplicate late. Check
   each canister's state, the saved execution, the number of effects and
   the original recorded actions. Verify recovery with a fresh request.
+
+### Match a native Call to a Wire endpoint
+
+For a fixed-slot update `fn quote(order: Order) -> Quote`, declare both
+Wire tuples in `rules.rs`. The generated native `Call` encodes `args` and
+decodes `ReplyType` directly. Each tuple has one slot here. The workflow
+output is the `Quote` inside the reply.
+
+```rust
+use cdk_rsx_takt::{Endpoint, MethodKind, RemotePlan, Reply};
+
+pub type QuoteArgs = (Order,);
+pub type QuoteReply = (Quote,);
+pub struct Venue;
+impl Venue {
+    #[allow(non_upper_case_globals)]
+    pub const quote: Endpoint<QuoteArgs, QuoteReply> =
+        Endpoint::new("quote", MethodKind::Update);
+}
+
+pub fn request(book: &Book) -> RemotePlan<QuoteArgs, Quote, Error> {
+    RemotePlan::Call { canister: book.venue, args: (book.order.clone(),) }
+}
+pub fn accept(book: &Book, (quote,): QuoteReply) -> Reply<Quote, Error> {
+    if quote.order != book.order { return Reply::Unknown; }
+    Reply::Ok(quote)
+}
+```
+
+In the `Remote` state with input `Book` and output `Quote`, set `Call` to
+the following object. Bind `R` to `./Rules` and declare the participant
+`Contract` on the state. Check the request bytes against the generated
+client's `quote.encodeRequest([order])` and exercise a real peer reply.
+A decode failure returns `Reply::Unknown` before `accept` runs.
+
+```json
+{
+  "Interface": "R.Venue", "Method": "quote",
+  "RequestType": "R.QuoteArgs", "ReplyType": "R.QuoteReply",
+  "Request": "R.request", "Reply": "R.accept"
+}
+```
+
+### Run an async Remote handler
+
+Suppose `Reserve` holds funds and produces a `Reserved(Order)` stage.
+Poll five distinct witnesses for read-only risk decisions, then let a
+`Local` state check the hold before crediting the borrower.
+
+```json
+{
+  "Type": "Remote", "Handler": "ops.poll", "Contract": "R.WITNESSES",
+  "Input": "Reserved", "Output": "Tally", "TimeoutMillis": 60000,
+  "Next": "Settle"
+}
+```
+
+In `rules.rs`, declare the contract for the whole handler. Use this
+contract only when every peer operation is read-only.
+
+```rust
+use cdk_rsx_takt::{Evidence, ParticipantContract, Safety};
+
+pub const WITNESSES: ParticipantContract = ParticipantContract {
+    id: "treasury.risk.v1",
+    safety: Safety::ReadOnly,
+    evidence: Evidence::ReadOnly,
+};
+```
+
+Implement `poll` in `generated::Bindings` on the scoped `Operations`.
+The method takes an owned `Context` and stage payload. Read the five
+configured principals in the current scope. Return a `'static` future
+that owns its inputs. Keep `self`, views, loans and guards out of it.
+Here `risk(order: Order) -> Vote` echoes the order and signer.
+
+```rust
+fn poll(
+    &self,
+    context: cdk_rsx_takt::Context,
+    order: Order,
+) -> impl std::future::Future<Output = cdk_rsx_takt::Reply<Tally, Error>> + 'static {
+    let peers = self.desk.roster().expect("witness roster");
+    async move {
+        let mut yes = 0u8;
+        for peer in peers {
+            let vote = cdk_rsx::call::Call::bounded_wait(peer, "risk")
+                .change_timeout(context.call_timeout_millis.div_ceil(1000).max(1))
+                .with_arg(&order)
+                .await.ok().and_then(|reply| reply.wire::<Vote>().ok());
+            if vote.is_some_and(|v| v.signer == peer && v.order == order && v.yes) {
+                yes += 1;
+            }
+        }
+        cdk_rsx_takt::Reply::Ok(Tally { order, yes })
+    }
+}
+```
+
+Reject duplicate principals when configuring the roster. A missing or
+invalid vote contributes nothing. In `Settle`, require three approvals
+and recheck the exact hold, borrower, authority epoch and expiry in the
+fresh write scope. Test revoking and restoring permission during polling.
+The epoch must still invalidate the old order.
+
+The driver charges one physical slot for the handler until it exits.
+`TimeoutMillis` limits the logical attempt. The future can keep running
+after a timeout, and a retry starts another future. Takt retains the
+stage input but does not save each call's bytes. For a mutation, preserve
+the exact request and identity before sending and account for late effects.
+If polling times out before `Settle`, give the owner a way to release an
+expired hold exactly once. Check its identity even after a replacement.
+
+Several same-subnet calls can finish in one PocketIC tick. To observe
+`Phase::Calling`, a test can pause between reads using a bounded
+`cdk_rsx_timers::set_timer` that wakes the handler future. The driver
+uses `spawn_migratory`, so use the authenticated principal saved at
+admission. The resuming message can have a different caller. For a
+workflow deadline that must survive KEEP, use a [Takt Wait](timed-wait.md)
+with the documented upgrade checks.
 
 ## Register and include
 

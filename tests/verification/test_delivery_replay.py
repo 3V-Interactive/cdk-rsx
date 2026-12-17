@@ -89,12 +89,58 @@ class DeliveryReplay(unittest.TestCase):
         with self.assertRaises(ValueError):
             runner.raw_bytes({'0': 1, '2': 2})
 
+    def test_handler_keys_belong_to_their_own_execution_without_a_saved_request(self):
+        callback = {'source': 'sender', 'peer': 'echo'}
+        reports = {'chat': {'operation': {}}, 'callback': callback}
+        for scenario, step, execution, value, pending in [
+                ('handler', 'handlerBlocked', '2', '3', 1),
+                ('early', 'earlySucceeded', '3', '4', 0),
+                ('missing', 'missingBlocked', '4', '5', 1)]:
+            row = {'pending': pending}
+            runner.bind_inputs(step, row, reports)
+            self.assertEqual(row, dict(pending=pending, kind='handlerTakt', input=value,
+                                       execution=execution, requestHex='',
+                                       key=['1', execution, '0', '0', '1'] if pending else []))
+            identity = runner.probe_identity(callback, scenario)
+            self.assertEqual(identity.get('key', []), row['key'])
+            self.assertEqual(identity['rustBinding'], 'Flow::handler')
+            self.assertEqual(identity['method'], 'native_echo')
+            self.assertNotIn('route', identity)
+
+    def test_mutant_must_match_the_prefix_and_only_the_expected_fault(self):
+        fixture = [
+            ('handlerCalling', [1, 1, 1, 0, 1, 2, 0, 1, 'Running', 'Calling', 1, False, 0]),
+            ('handlerBlocked', [1, 0, 0, 0, 0, 0, 0, 1, 'Running', 'Blocked(Unknown)', 1, True, 1]),
+            ('handlerReconciled', [0, 0, 0, 0, 0, 0, 0, 1, 'Succeeded(103)', '', 0, False, 1]),
+            ('earlySucceeded', [0, 0, 1, 0, 1, 2, 0, 1, 'Succeeded(104)', '', 0, False, 1]),
+        ]
+        bad = [0, 0, 0, 0, 0, 0, 0, 1, 'Succeeded(104)', '', 0, False, 1]
+        mutant = fixture[:-1] + [('earlySucceeded', bad)]
+        result = runner.handler_fault('ReleaseOnSink', mutant, fixture)
+        self.assertEqual(result['changed'], {'physical': 0, 'permits': 0, 'callbackUnits': 0})
+        for wrong in (fixture, mutant[1:], mutant[:-1] + [('earlyCleanup', bad)],
+                      mutant[:-1] + [('earlySucceeded', bad[:-1] + [2])]):
+            with self.assertRaises(ValueError):
+                runner.handler_fault('ReleaseOnSink', wrong, fixture)
+
     def test_every_observable_is_checked_at_its_own_step(self):
         examples = [
             ('malformed', chat_state(), 'requestHex', 'ff'),
             ('ackReplay', [0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 1, 1], 'effects', 2),
-            ('nativeBlocked', [1, 0, 0, 0, 0, 0, 0, 1, 'Running', 'Blocked(Unknown)', 1, True],
+            ('nativeBlocked', [1, 0, 0, 0, 0, 0, 0, 1, 'Running', 'Blocked(Unknown)', 1, True, 0],
              'physical', 1),
+            ('handlerBlocked', [1, 0, 0, 0, 0, 0, 0, 1, 'Running', 'Blocked(Unknown)', 1, True, 1],
+             'sentinel', 48879),
+            ('earlySucceeded', [0, 0, 1, 0, 1, 2, 0, 1, 'Succeeded(104)', '', 0, False, 1],
+             'physical', 0),
+            ('earlyKeepDenied', [0, 0, 1, 0, 1, 2, 0, 1, 'Succeeded(104)', '', 0, False, 1],
+             'logical', 1),
+            ('earlyCleanup', [0, 0, 0, 0, 0, 0, 0, 1, 'Succeeded(104)', '', 0, False, 2],
+             'status', 'Running'),
+            ('missingBlocked', [1, 0, 0, 0, 0, 0, 0, 1, 'Running', 'Blocked(Unknown)', 1, True, 2],
+             'handlerCleanups', 3),
+            ('nativeRecovered', [0, 0, 0, 0, 0, 0, 0, 2, 'Succeeded(102)', '', 0, False, 2],
+             'effects', 1),
             ('serialTrap', [0, 0, 0, 1, 0], 'counts', [0, 0, 0, 1, 1]),
         ]
         for step, vector, field, bad in examples:

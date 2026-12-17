@@ -316,6 +316,38 @@ class AppKit(unittest.TestCase):
                 kit.standard_paths(selected)
             self.assertEqual(len(kit.standard_paths(['first'])), 1)
 
+    def test_distinguish_a_user_invariant_from_incomplete_tlc_output(self):
+        text = ('Semantic processing of module Market\n'
+                'Error: Invariant Paid is violated.\n'
+                'Error: The behavior up to this point is:\n'
+                'State 1: <Initial predicate>\n/\\ paid = FALSE\n'
+                'State 2: <Ship line 23, col 4 to line 24 of module Market>\n/\\ paid = TRUE\n'
+                '3 states generated, 3 distinct states found, 1 states left on queue.\n'
+                'Finished in 00s\n')
+        self.assertEqual(kit.safety_refutation(12, text, ['Paid'])['actions'], ['Ship'])
+        for bad in (text.replace('Paid', 'Other'), text.replace('Finished in', 'Running'),
+                    text.replace('State 2', 'State 4'), text + 'Error: aborted\n'):
+            self.assertIsNone(kit.safety_refutation(12, bad, ['Paid']))
+        self.assertIsNone(kit.safety_refutation(1, text, ['Paid']))
+        initial = 'Error: Invariant Paid is violated by the initial state:\n/\\ paid = FALSE\nFinished in 00s\n'
+        self.assertTrue(kit.safety_refutation(12, initial, ['Paid'])['initial'])
+
+        self.model.with_suffix('.cfg').write_text('SPECIFICATION Spec\nINVARIANT Paid\n')
+        jar = self.path / 'test.jar'
+        jar.write_bytes(b'fake verifier')
+        files, _ = kit.audit_source()
+        output = self.path / 'refuted'
+        with (patch.object(kit, 'audit_source', return_value=(files, kit.digest(jar.read_bytes()))),
+              patch.object(kit, 'execute', return_value=(12, text)),
+              self.assertRaisesRegex(ValueError, 'Paid is violated')):
+            kit.run(jar, output, self.model, witnesses=['NeverSent'], edges='Project')
+        report = json.loads((output / 'summary.json').read_text())
+        self.assertEqual(report['status'], 'refuted')
+        self.assertEqual(report['counterexample']['invariant'], 'Paid')
+        self.assertEqual(report['results'], [])
+        self.assertNotIn('edges', report)
+        self.assertFalse(report['importable'])
+
     def test_design_must_survive_execution_unchanged(self):
         jar = self.path / 'stub.jar'
         jar.write_bytes(b'fake verifier')

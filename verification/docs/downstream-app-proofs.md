@@ -41,7 +41,9 @@ saved request and the native proof fixture. Interpret the results by scope.
 
 * **Generated model.** The CLI binds remote modes to constants in the built
   Wasm. [WorkflowLifecycle](workstreams/workflow-lifecycle.md) starts at
-  the application's entry point. Generic policy controls and shared IC
+  the application's entry point and can track app state across async
+  polls. [WorkflowParallel](workstreams/workflow-parallel.md) checks
+  simple joins. Generic policy controls and shared IC
   examples remain separate. Rust branch conditions, payloads and transport
   choices in prebuilt operations are abstract.
 * **SDK evidence.** With [a matching Takt producer](workstreams/takt-retry.md#import-one-manual-admission-guarantee)
@@ -211,7 +213,10 @@ Open items track SDK implementation proofs and application-specific obligations.
 - [x] Connect the [generated sequential workflow](workstreams/workflow-lifecycle.md)
   to dispatch, callback, cleanup, timeout, retry and reconciliation. Witness
   the modeled choices, waits, committed results, success and refusal paths.
-  Parallel joins, unbounded visits and opaque Rust decisions require further work.
+  Include suspended handlers and delayed physical retirement.
+- [x] Check [parallel joins](workstreams/workflow-parallel.md) for a single
+  fork with independent tasks. Nested forks, unbounded visits and opaque
+  Rust decisions require further work.
 
 ### 5. Expose application invariants and diagnostics
 

@@ -350,6 +350,26 @@ def export_edges(stage, jar, output, files, cfg, module, operator, safety):
     return edge_summary(stage / 'edges.ndjson', operator, safety)
 
 
+def safety_refutation(code, transcript, invariants):
+    """Recognize only a completed TLC counterexample to a requested safety law."""
+    if code != 12 or not re.search(r'^Finished in ', transcript, re.M):
+        return None
+    errors = re.findall(r'^Error: (.*)$', transcript, re.M)
+    for law in invariants:
+        if errors == [f'Invariant {law} is violated by the initial state:']:
+            if re.search(r'^(?:/\\ )?\w+ = ', transcript, re.M):
+                return dict(invariant=law, initial=True, actions=[], log='Safety.log')
+        if errors == [f'Invariant {law} is violated.', 'The behavior up to this point is:']:
+            try:
+                trace = validate('Safety', law, code, transcript)
+            except ValueError:
+                return None
+            steps = re.findall(r'^State (\d+): ', transcript, re.M)
+            if steps == list(map(str, range(1, len(trace['actions']) + 2))):
+                return dict(invariant=law, initial=False, actions=trace['actions'], log='Safety.log')
+    return None
+
+
 def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=(), target=None,
         edges=None):
     if edges is not None:
@@ -376,6 +396,7 @@ def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=
         checks.extend(suite.controls(text, invariants))
     output.mkdir(parents=True, exist_ok=False)
     results = []
+    failure = None
     loaded = []
     for name, settings, expected in checks:
         modules = suite.sources(files, name) if suite else files
@@ -389,6 +410,12 @@ def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=
         try:
             row = validate(name, expected, code, transcript, temporal=not expected and bool(properties))
         except ValueError as error:
+            if name == 'Safety' and model is not None:
+                failure = safety_refutation(code, transcript, invariants)
+                if failure:
+                    loaded = loaded_modules(transcript)
+                    require(module in loaded, f'Missing TLA+ module inventory for {module}')
+                    break
             # SANY can fail before TLC produces any state counts. Explain
             # the failure only after the normal verifier has rejected it.
             detail = first_diagnostic(transcript)
@@ -409,17 +436,22 @@ def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=
                   invariants=invariants, properties=properties,
                   jarSha256=pin, toolSha256=tools, sourceSha256={k: digest(v) for k, v in files.items()},
                   configSha256=digest(cfg), results=results)
+    if failure:
+        report.update(status='refuted', counterexample=failure)
     with tempfile.TemporaryDirectory(dir=output) as temp:
         stage = Path(temp).resolve()
-        if edges is not None:
+        if edges is not None and not failure:
             report['edges'] = export_edges(stage, jar, output, files, cfg, module, edges, results[0])
         require(snapshot == design(model, config, extra, standards, target)
                 and digest(jar.read_bytes()) == pin and tools == tool_hashes(target),
                 'Design, shared models or verifier changed during execution')
-        if edges is not None:
+        if edges is not None and not failure:
             (stage / 'edges.ndjson').rename(output / 'edges.ndjson')
             print(f"Exported {report['edges']['transitions']} transitions to {output / 'edges.ndjson'}")
     (output / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
+
+    if failure:
+        raise ValueError(f'Invariant {failure["invariant"]} is violated. See Safety.log and summary.json')
 
 
 if __name__ == '__main__':

@@ -95,7 +95,14 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   Include the property, configuration, scenario and any owner law in
   the build inputs. For Takt, require a witness for the selected route
   and inspect the compiled participant. Check the actual thunk separately.
-  A successful workflow step alone cannot establish a peer effect.
+  Repeat `--witness` for success, recovery and refusal. Require the
+  expected peer writes explicitly. An accepted result can skip dispatch.
+  **Track application state across Takt steps** shows how to model
+  handler-specific state with `--operations` and when to use
+  `WorkflowParallel`. Exercise actual peer calls with PocketIC. One tick
+  can deliver several callbacks. Gate a reply or use a bounded timer
+  when you need an update between two awaits. Check logical work and
+  outstanding physical calls separately, including after timeout.
 - **Check an independent rule on the installed counter** shows how to
   write a TLA+ law over actual calls and query results. Keep the law
   independent of expected patches and require it to catch a lost write.

@@ -59,10 +59,11 @@ generator's percent escapes for special bytes.
 | `Waited(name)` | A Wait was armed, became due and advanced. The delay and the time of any intervening update are symbolic. |
 | `route` | Most recent Choice node and selected route. Each selection assumes earlier selectors returned None. |
 | `safety`, `transport` | Compiled Remote participant mode and selected request transport. Declarative calls fix the transport. An Operation can prepare either transport in Rust. |
-| `Logical`, `physical`, `pending` | Live logical call, native callback slot and outstanding Reactor address. A deadline can end the logical call while the address or slot remains live. |
+| `Logical`, `physical`, `pending` | Live logical call, current native or handler ticket and outstanding Reactor address. A deadline can end the logical call while the address or slot remains live. |
+| `retained`, `PhysicalSlots` | Timed-out handler tickets still held by (visit, attempt) and total physical slots including the current ticket. |
 | `saved`, `issued`, `visit`, `attempt` | Symbolic saved and dispatched request tokens, graph visit and attempt within that visit. A retry reuses the saved token. |
 | `resolvedThrough` | The highest attempt settled by a resolution in this visit, initially zero. A second result for a settled attempt cannot change the outcome. |
-| `effects`, `TaskEffects` | Possible peer writes across the execution and in the current visit. ReadOnly assumes a peer that makes no writes. Idempotent allows a peer that lost its receipt. |
+| `effects`, `TaskEffects` | Possible writes by saved requests across the execution and in the current visit. Handler-internal calls are excluded. ReadOnly assumes a peer that makes no writes. Idempotent allows a peer that lost its receipt. |
 
 Each Choice route and Wait has a reachability check. Success and failure
 checks run when a corresponding terminal or task outcome exists. A typed
@@ -77,6 +78,36 @@ interleaved update. `LifecycleRepeatN` demonstrates that an Idempotent
 declaration alone allows two effects on the same saved request. For a
 possible Reactor read, `LifecyclePendingN` requires the first timeout to
 block and a manual retry to return Pending with uncertainty clear.
+
+### A handler with several awaits
+
+A generated [Remote handler](../../../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md#run-an-async-remote-handler)
+owns its future. It may return on the first poll or repeatedly suspend
+and resume under the same Takt ticket. Each new attempt constructs a
+fresh future. The engine retains the task input. The handler constructs
+its own requests, so `saved` and `issued` remain zero.
+
+`HandlerReturnN` requires a successful resumed poll. `HandlerTimeoutN`
+reaches an overdue future with its slot held. `HandlerDetachedN` consumes
+that timeout while retaining its physical ticket. Another attempt can
+start before the old future exits. A late noncontributing return releases
+only its own ticket. `HandlerCleanupN` requires Unknown after a resumed
+poll traps and cleanup succeeds. `HandlerStrandedN` stops after a second
+trap with the ticket held. A Reconcile task also requires manual refusal
+under uncertainty. The model omits successful old replies racing a newer
+attempt, subsequent deadline handling after a double trap and internal
+peer behavior. For custom early sinks see [installed replay](delivery-replay.md).
+
+To track authorization or votes across logical steps, use
+[an app operation module](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#track-application-state-across-takt-steps).
+The [observation record](../../../cdk-rsx/crates/cdk-rsx-cli/src/prove/operations.tla)
+lists the available fields. A stuttering step preserves the app record.
+Model the commit or discard of tentative state explicitly. Keep a witness
+for every required path with repeated `--witness`. Accepted results can
+include immediate replies. For two distinct mutating tasks with at most
+one attempt each, require `effects = 2` alongside their accepted results
+to witness two possible peer writes. Check the identities and amounts
+against actual receivers.
 
 ### A rejection after timeout
 
@@ -123,6 +154,6 @@ Reconciliation uses a possible operator result after address retirement.
 Evidence authenticity, concurrent attempts, arbitrarily late effects,
 batching, upgrade behavior and installed Rust refinement need separate checks.
 
-Parallel joins, event waits, child scheduling, asynchronous Remote handlers,
-opaque Rust defaults or backoff, and missing compiled safety declarations
+Use [WorkflowParallel](workflow-parallel.md) for a supported initial fork.
+Event waits, child scheduling, opaque Rust defaults or backoff, and missing compiled safety declarations
 prevent a lifecycle check. The report lists the unsupported JSON locations.

@@ -1,12 +1,13 @@
 //! Compose the locked generator's ordered state table with the compiled
 //! participant declarations. No application selector or handler is executed.
 use super::{array, field};
-use anyhow::{Context, Result, ensure};
+use anyhow::{Result, ensure};
 use serde_json::{Value, json};
 use std::{fmt::Write as _, fs, path::Path};
 
 const MODEL: &str = "WorkflowLifecycle";
-const SAFETY: &str = "SPECIFICATION Spec\nINVARIANTS TypeOK PendingPreserved ReplaySafe\n";
+const SAFETY: &str =
+    "SPECIFICATION Spec\nINVARIANTS TypeOK PendingPreserved ReplaySafe HandlerAccounting\n";
 
 pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -> Result<Value> {
     let states = array(workflow, "states")?;
@@ -41,24 +42,42 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
                         "reason":"Expected one matching compiled participant safety declaration"}));
                 }
                 let transport = state["transport"].as_str();
-                if !matches!(transport, Some("Operation" | "Reactor" | "Native")) {
-                    unsupported.push(json!({"pointer":pointer,
-                        "reason":"Lifecycle requires a saved Takt request. Async handlers and unknown transports are unsupported"}));
-                }
-                witnesses.push((format!("ReachRemote{id}"), format!("UnknownAfterDispatch({id})")));
-                match mode {
-                    "ReadOnly" if matches!(transport, Some("Operation" | "Reactor")) => {
-                        witnesses.push((format!("LifecyclePending{id}"), format!("PendingRead({id})")));
+                if transport == Some("Handler") {
+                    ensure!(
+                        definition["Handler"].is_string() && state["operation"] == definition["Handler"],
+                        "missing generated handler at {pointer}"
+                    );
+                    for (label, goal) in [
+                        ("Return", "HandlerReturned"),
+                        ("Timeout", "HandlerTimedOut"),
+                        ("Detached", "HandlerDetached"),
+                        ("Cleanup", "HandlerCleaned"),
+                        ("Stranded", "HandlerStranded"),
+                    ] {
+                        witnesses.push((format!("Handler{label}{id}"),format!("{goal}({id})")));
                     }
-                    "Reconcile" => witnesses.push((format!("LifecycleRecovery{id}"), format!("Recovered({id})"))),
-                    "Idempotent" => witnesses.push((format!("LifecycleRepeat{id}"), format!("Repeated({id})"))),
-                    _ => {}
-                }
-                if matches!(mode, "Reconcile" | "Idempotent") {
-                    witnesses.push((
-                        format!("LifecycleLateReject{id}"),
-                        format!("LateRejected({id})"),
-                    ));
+                    if mode == "Reconcile" {
+                        witnesses.push((format!("HandlerDenied{id}"),format!("HandlerDenied({id})")));
+                    }
+                } else if matches!(transport, Some("Operation" | "Reactor" | "Native")) {
+                    witnesses.push((format!("ReachRemote{id}"), format!("UnknownAfterDispatch({id})")));
+                    match mode {
+                        "ReadOnly" if matches!(transport, Some("Operation" | "Reactor")) => {
+                            witnesses.push((format!("LifecyclePending{id}"), format!("PendingRead({id})")));
+                        }
+                        "Reconcile" => witnesses.push((format!("LifecycleRecovery{id}"), format!("Recovered({id})"))),
+                        "Idempotent" => witnesses.push((format!("LifecycleRepeat{id}"), format!("Repeated({id})"))),
+                        _ => {}
+                    }
+                    if matches!(mode, "Reconcile" | "Idempotent") {
+                        witnesses.push((
+                            format!("LifecycleLateReject{id}"),
+                            format!("LateRejected({id})"),
+                        ));
+                    }
+                } else {
+                    unsupported.push(json!({"pointer":pointer,
+                        "reason":"Unknown Remote transport in compiled workflow"}));
                 }
             }
             "Choice" => {
@@ -111,16 +130,7 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
         witnesses.push(("LifecycleFailure".into(), "phase = \"Failed\"".into()));
     }
 
-    // Reuse the generated escaping, names, pointers, edges and retry policies.
-    // StateData ends on its own line. No variables or actions from the generic
-    // policy experiment may participate in this graph's state space.
-    let generated = fs::read_to_string(model.join("WorkflowData.tla"))?;
-    let data = generated
-        .strip_prefix("---- MODULE WorkflowData ----\n")
-        .and_then(|s| s.split_once("\n>>\n"))
-        .map(|(header, _)| header)
-        .filter(|s| s.contains("\nStateData == <<\n"))
-        .context("missing generated workflow table")?;
+    let data = super::state_table(model)?;
     let mut module = format!(
         "---- MODULE {MODEL} ----\n{data}\n>>\nSafetyByNode == <<{}>>\nHasNext == {{{}}}\n",
         modes.join(", "),
@@ -269,5 +279,178 @@ mod tests {
             ]
         );
         assert!(!dir.path().join("WorkflowLifecycle.tla").exists());
+    }
+}
+
+#[cfg(test)]
+mod handler_tests {
+    use super::super::{Case, inputs, operation_model, pinned_test_jar, run_cases, tlc};
+    use super::*;
+    use std::{process::Command, time::Duration};
+
+    #[test]
+    fn only_a_bound_handler_can_generate_handler_checks() {
+        let path = tempfile::tempdir().unwrap();
+        let mut workflow = json!({"states":[{"id":0,"kind":"Remote","pointer":"/States/Pay",
+          "transport":"Handler","operation":"ops.pay","definition":{"Type":"Remote","Handler":"ops.pay","End":true},
+          "policy":{"retry":[]}}]});
+        let rows = [json!({"node":0,"safety":"ReadOnly","pointer":"/States/Pay"})];
+        assert!(
+            generate(path.path(), &workflow, &[]).unwrap()["checks"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+        workflow["states"][0]["operation"] = json!("ops.other");
+        assert!(generate(path.path(), &workflow, &rows).is_err());
+        workflow["states"][0]["transport"] = json!("Other");
+        assert_eq!(
+            generate(path.path(), &workflow, &rows).unwrap()["unsupported"][0]["pointer"],
+            "/States/Pay"
+        );
+    }
+
+    #[test]
+    #[ignore = "downstream:workflow-ops uses pinned TLC and the locked generator"]
+    fn generated_handler_and_application_projection() {
+        let out = tempfile::tempdir().unwrap();
+        let model = out.path().join("model");
+        let jar = pinned_test_jar();
+        let generator = std::env::var_os("TAKT_GEN").unwrap();
+        assert!(
+            Command::new(generator)
+                .args([
+                    "proof",
+                    "../cdk-rsx-takt-generator/tests/fixtures/handler.takt.json"
+                ])
+                .arg(&model)
+                .args(["--scope", "crate::handler"])
+                .status()
+                .unwrap()
+                .success()
+        );
+        let workflow: Value =
+            serde_json::from_slice(&fs::read(model.join("workflow.json")).unwrap()).unwrap();
+        fs::write(
+            model.join("ICRules.tla"),
+            inputs::asset("proofs/ic-protocol/ICRules.tla").unwrap(),
+        )
+        .unwrap();
+        let rows = [json!({"node":0,"safety":"Reconcile","pointer":"/States/Send"})];
+        let graph = generate(&model, &workflow, &rows).unwrap();
+        assert_eq!(graph["unsupported"], json!([]));
+        let mut checks: Vec<Case> = serde_json::from_value(graph["checks"].clone()).unwrap();
+        assert!(checks.iter().any(|c| c.name == "HandlerDenied0"));
+        assert!(!checks.iter().any(|c| c.name == "ReachRemote0"));
+        let observer = r#"---- MODULE Owner ----
+EXTENDS Naturals
+Initial(first) == {0}
+Advance(n, b, c) ==
+    IF b.phase = "Suspended" /\ c.phase = "Resuming" /\ n < 2 THEN {n+1}
+    ELSE {n}
+===="#;
+        operation_model(&model, "Owner", observer.as_bytes(), &mut checks).unwrap();
+        fs::write(
+            model.join("App.tla"),
+            r#"---- MODULE App ----
+EXTENDS WorkflowOperations
+AtMostTwo == owner <= 2
+NeverResumed == ~(phase = "Succeeded" /\ owner = 2 /\ attempt = 0 /\ interleaved)
+===="#,
+        )
+        .unwrap();
+        fs::write(
+            model.join("Application.cfg"),
+            "SPECIFICATION OperationSpec\nINVARIANT AtMostTwo\n",
+        )
+        .unwrap();
+        fs::write(
+            model.join("Coverage.cfg"),
+            "SPECIFICATION OperationSpec\nINVARIANT NeverResumed\n",
+        )
+        .unwrap();
+        checks.push(Case::safety("Application", "App"));
+        checks.push(Case {
+            kind: "witness".into(),
+            expected_violation: Some("NeverResumed".into()),
+            ..Case::safety("Coverage", "App")
+        });
+        let results = run_cases(
+            &checks,
+            &jar,
+            out.path(),
+            60,
+            &json!({"base":"Operations"}),
+            &workflow,
+            &rows,
+        )
+        .unwrap();
+        for r in &results {
+            assert_eq!(
+                r["status"],
+                "bounded",
+                "{}",
+                fs::read_to_string(out.path().join(r["log"].as_str().unwrap())).unwrap()
+            );
+        }
+        let trace = results.last().unwrap()["trace"].as_array().unwrap();
+        assert!(
+            trace
+                .iter()
+                .filter(
+                    |s| s["state"]["phase"] == "Resuming" && s["source"]["operation"] == "ops.send"
+                )
+                .count()
+                >= 2
+        );
+        // An empty successor set must never become a way to filter bad traces.
+        fs::write(
+            model.join("Owner.tla"),
+            observer.replace("THEN {n+1}", "THEN {}"),
+        )
+        .unwrap();
+        let case = Case::safety("Operations", "WorkflowOperations");
+        assert!(tlc::check(&jar, &model, out.path(), &case, Duration::from_secs(30)).is_err());
+        let log = fs::read_to_string(out.path().join("Operations.log")).unwrap();
+        assert!(log.contains("omitted a reachable transition"), "{log}");
+
+        // A read-only retry can start while the old future is still running.
+        // Retiring that old ticket must leave the new attempt live.
+        let reader = [json!({"node":0,"safety":"ReadOnly","pointer":"/States/Send"})];
+        generate(&model, &workflow, &reader).unwrap();
+        fs::write(
+            model.join("Overlap.tla"),
+            r#"---- MODULE Overlap ----
+EXTENDS WorkflowOperations
+NeverReleased == ~(owner /\ attempt = 2 /\ physical /\ Logical /\ PhysicalSlots = 1)
+===="#,
+        )
+        .unwrap();
+        fs::write(
+            model.join("Owner.tla"),
+            r#"---- MODULE Owner ----
+EXTENDS Naturals
+Initial(first) == {FALSE}
+Advance(seen, b, c) ==
+    {seen \/ (b.physicalSlots = 2 /\ c.physicalSlots = 1 /\ c.physical /\ c.logical)}
+===="#,
+        )
+        .unwrap();
+        fs::write(
+            model.join("Overlap.cfg"),
+            "SPECIFICATION OperationSpec\nINVARIANTS HandlerAccounting NeverReleased\n",
+        )
+        .unwrap();
+        let overlap = Case {
+            kind: "witness".into(),
+            expected_violation: Some("NeverReleased".into()),
+            ..Case::safety("Overlap", "Overlap")
+        };
+        let result = tlc::check(&jar, &model, out.path(), &overlap, Duration::from_secs(30));
+        assert!(
+            result.is_ok(),
+            "{}",
+            fs::read_to_string(out.path().join("Overlap.log")).unwrap()
+        );
     }
 }

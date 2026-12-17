@@ -14,6 +14,7 @@ python3 tools/test.py plan --changed origin/main --json --cargo-home tmp/depende
 python3 tools/test.py run --changed origin/main --jobs 4 --cargo-home tmp/dependencies
 
 # Select a crate, suites or task IDs. Repeat selectors to combine them.
+python3 tools/test.py run --task downstream:workflow-ops --cargo-home tmp/dependencies
 python3 tools/test.py run --task tla:nested-owner --task downstream:nested-owner --cargo-home tmp/dependencies
 python3 tools/test.py run --crate cdk-rsx-ashroot --cargo-home tmp/dependencies
 python3 tools/test.py run --suite static --suite tooling --cargo-home tmp/dependencies

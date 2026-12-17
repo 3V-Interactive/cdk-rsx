@@ -153,7 +153,10 @@ and the private decisions in `MarketReducers.tla`. Try treating a transport
 acknowledgement as payment and check which invariant fails. Restore the
 rule and retest. Keep domain rules and extensions with the app.
 
-Read `summary.json` for the state counts and witness results. If the
+Read `summary.json` for the state counts and witness results. A confirmed
+safety violation in an app model exits unsuccessfully and records
+`status = "refuted"` with the invariant, initial-state flag, actions and log
+under `counterexample`. It skips edge export. If the
 search fails before counting states, check the module and line in the
 diagnostic and open `Safety.log` in the output directory. A parse error
 cannot establish a counterexample. For a failed witness inspect its
@@ -860,6 +863,83 @@ reject any nonce at or below the floor, even with a later expiry. Advance
 the floor with the successful effect. Refuse admission if every slot is
 live. This policy also rejects previously unseen lower nonces. Use it
 only where that ordering is acceptable.
+
+### Track application state across Takt steps
+
+For a sequential workflow you can carry a finite application record
+through the generated lifecycle. Suppose `Poll` is an
+[async handler](../../cdk-rsx-takt/docs/authoring.md#run-an-async-remote-handler)
+and a subsequent `Settle` checks whether authorization changed.
+Keep this small policy in `proof/Authority.tla`.
+
+```tla
+-------------------------- MODULE Authority --------------------------
+Initial(first) == {[changed |-> FALSE, paid |-> FALSE, refused |-> FALSE]}
+Advance(a, b, c) ==
+    CASE b.name = "Poll" /\ ~b.interleaved /\ c.interleaved ->
+             {a, [a EXCEPT !.changed = TRUE]}
+      [] b.name = "Settle" /\ b.phase = "Ready"
+         /\ c.phase = "Received" /\ c.result = "Ok" ->
+             {[a EXCEPT !.paid = ~a.changed, !.refused = a.changed]}
+      [] OTHER -> {a}
+=====================================================================
+```
+
+This example treats an intervening update as either harmless or a
+revocation, including revoke followed by regrant. A successful `Settle`
+may carry a business refusal. Write `proof/Approval.tla` as follows.
+
+```tla
+-------------------------- MODULE Approval --------------------------
+EXTENDS WorkflowOperations
+Fresh == owner.paid => ~owner.changed /\ Committed("Poll")
+NeverPaid == ~(owner.paid /\ Committed("Settle"))
+NeverRefused == ~(owner.changed /\ owner.refused /\ Committed("Settle"))
+====================================================================
+```
+
+In `proof/Approval.cfg` select the composed specification.
+
+```text
+SPECIFICATION OperationSpec
+INVARIANT Fresh
+```
+
+```sh
+run=$(mktemp -d)
+cdk-rsx build --name app --locked --out-dir "$run/image" \
+  --source-file proof/Authority.tla --source-file proof/Approval.tla \
+  --source-file proof/Approval.cfg
+cdk-rsx prove --build-manifest "$run/image/app.manifest.json" \
+  --workflow src/workflows/draw/draw.takt.json --tlc-jar "$jar" \
+  --operations proof/Authority.tla --invariants proof/Approval.tla \
+  --witness NeverPaid --witness NeverRefused \
+  --out-dir "$run/proof" --explain --bounded
+```
+
+`Initial` and `Advance` return nonempty finite sets. Each nonstuttering
+step supplies a before and after record. Use `{a}` for no change. An
+empty set fails the check so it cannot hide a bad branch. Distinguish
+logical steps from IC commits. Stage tentative changes until a poll
+suspends or returns and discard them on a trap. The app supplies that
+mapping. Keep amounts, version checks, receipts or in-flight votes in the
+record when the property needs them.
+
+Inspect `Operations.log` and each `Application*.log` for matching searches.
+Both `Coverage.log` and `Coverage2.log` must show the expected paths.
+Change `!.paid = ~a.changed` to `!.paid = TRUE`, rebuild and check that
+`Fresh` fails. Compare the original decision against the installed owner
+with a revocation during suspension. The model alone leaves that Rust
+correspondence open.
+
+For a workflow starting with a fork, use `EXTENDS WorkflowParallel` and
+`SPECIFICATION Spec` without `--operations`. Each branch runs one Local
+or saved Remote task and a Succeed. The continuation runs a straight
+sequence ending at Succeed. Check ordering with predicates such as
+`Committed("Award") => Committed("QuoteA") /\ Committed("QuoteB")`.
+Exercise actual prices, winner selection and peer effects separately.
+
+### Check an installed business rule
 
 To check a fresh installation separately from any Takt graph, use `--installed-scenario`.
 This mode requires the local test dependencies and `POCKET_IC_BIN` from
