@@ -14,12 +14,13 @@ PROOFS = ROOT / 'verification/proofs/async-delivery'
 MANIFEST = Path(__file__).with_suffix('.toml')
 MODULES = ('ICCall', 'ReactorFrame', 'TaktRemote', 'AsyncDelivery', 'Order')
 INVARIANTS = ('AtMostOnce', 'NoBlindRetry', 'CallbackAccounting',
-              'TrapPreservesFrame', 'AckRequiresReceipt', 'OutcomeRequiresEffect')
+              'TrapPreservesFrame', 'AckRequiresReceipt', 'OutcomeRequiresEffect', 'RequestOrder')
 MUTANTS = {'ForgetPrefix': 'AtMostOnce', 'BlindRetry': 'NoBlindRetry',
-           'FreeOnTimeout': 'CallbackAccounting', 'CommitTrap': 'TrapPreservesFrame'}
+           'FreeOnTimeout': 'CallbackAccounting', 'CommitTrap': 'TrapPreservesFrame',
+           'Overtake': 'RequestOrder'}
 WITNESSES = ('NeverReplayed', 'NeverCleanedAfterEffect', 'NeverStranded', 'NeverBlocked',
              'NeverTimedOutLive', 'NeverReplyBeforeAck', 'NeverLateCommit', 'NeverRefused',
-             'NeverReconciled')
+             'NeverReconciled', 'NeverRetryRace')
 
 
 def inputs():

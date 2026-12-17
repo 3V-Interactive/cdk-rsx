@@ -13,7 +13,8 @@ class DeliveryInduction(unittest.TestCase):
         self.assertTrue(set(model.pilot.inputs()) <= set(model.inputs()))
         self.assertIn(b'EXTENDS Order', files['DeliveryInduction.tla'])
         cases = {name: (cfg, fail) for name, cfg, fail in model.cases(files)}
-        self.assertEqual(len(cases), 12)
+        self.assertEqual(len(cases), 13)
+        self.assertEqual(cases['Overtake'][1], 'RequestOrder')
         self.assertEqual({name for name, (_, fail) in cases.items() if not fail},
                          {'Base', 'Step', 'Reachable'})
         self.assertEqual({name for name, (_, fail) in cases.items() if name == fail},
@@ -55,7 +56,7 @@ class DeliveryInduction(unittest.TestCase):
             run.assert_not_called()
 
     def test_census_checks_initial_and_final_states_generation_and_depth(self):
-        self.assertEqual(model.PRESTATES, 792)
+        self.assertEqual(model.PRESTATES, 576)
         for name, (initial, generated, distinct, depth) in model.CENSUS.items():
             ok = (f'Finished computing initial states: {initial} distinct states generated at time\n'
                   'Model checking completed. No error has been found.\n'

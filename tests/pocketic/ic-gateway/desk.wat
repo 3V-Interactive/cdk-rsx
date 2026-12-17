@@ -1,0 +1,40 @@
+;; The host supplies two Candid responses at installation. The query
+;; stages a sentinel and asks for an upgrade. Only the update counts.
+(module
+  (import "ic0" "msg_arg_data_size" (func $size (result i32)))
+  (import "ic0" "msg_arg_data_copy" (func $copy (param i32 i32 i32)))
+  (import "ic0" "msg_caller_size" (func $caller_size (result i32)))
+  (import "ic0" "msg_caller_copy" (func $caller_copy (param i32 i32 i32)))
+  (import "ic0" "msg_reply_data_append" (func $append (param i32 i32)))
+  (import "ic0" "msg_reply" (func $reply))
+  (memory (export "memory") 1)
+  (global $receipt (mut i32) (i32.const 0))
+  ;; The host checks both captured arguments against this singleton key.
+  ;; This application receipt lives across separate ingress executions.
+  (func $apply (param $key i32)
+    (if (i32.eq (global.get $receipt) (local.get $key)) (then return))
+    (global.set $receipt (local.get $key))
+    (i32.store8 (i32.const 2051) (i32.add (i32.load8_u (i32.const 2051)) (i32.const 1))))
+  (func (export "canister_init")
+    (if (i32.gt_u (call $size) (i32.const 2048)) (then unreachable))
+    (call $copy (i32.const 0) (i32.const 0) (call $size)))
+  (func (export "canister_query http_request")
+    (i32.store8 (i32.const 2048) (i32.const 99))
+    (call $append (i32.const 8) (i32.load (i32.const 0)))
+    (call $reply))
+  (func (export "canister_update http_request_update")
+    ;; Expect the gateway to call anonymously. Keep the actual argument
+    ;; intact for decoding by the host rather than parsing it here.
+    (if (i32.ne (call $caller_size) (i32.const 1)) (then unreachable))
+    (call $caller_copy (i32.const 2050) (i32.const 0) (i32.const 1))
+    (if (i32.gt_u (call $size) (i32.const 8192)) (then unreachable))
+    (i32.store (i32.const 2052) (call $size))
+    (call $copy (i32.const 2056) (i32.const 0) (call $size))
+    (i32.store8 (i32.const 2049) (i32.add (i32.load8_u (i32.const 2049)) (i32.const 1)))
+    (call $apply (i32.const 7))
+    (call $append (i32.add (i32.const 8) (i32.load (i32.const 0))) (i32.load (i32.const 4)))
+    (call $reply))
+  (func (export "canister_query observation")
+    (call $append (i32.const 2048) (i32.const 4))
+    (call $append (i32.const 2056) (i32.load (i32.const 2052)))
+    (call $reply)))

@@ -1,11 +1,14 @@
 ------------------------------ MODULE ICCall ------------------------------
-\* One sender's bounded-wait exchange. Only one physical callback may be
-\* outstanding. A request can still reach the peer after SYS_UNKNOWN.
+\* One bounded-wait lane for a fixed (sender, receiver) pair. Only one
+\* callback may be outstanding. A request can arrive after SYS_UNKNOWN.
 Initial == [phase |-> "idle", late |-> FALSE]
 Ready(c) == c.phase \in {"idle", "cleaned", "refused"}
 Live(c) == c.phase \in {"sent", "received"}
 Perform(c, ok) == [c EXCEPT !.phase = IF ok THEN "sent" ELSE "refused"]
-Received(c) == [c EXCEPT !.phase = "received"]
+\* A retransmission may be sent while an older copy could still arrive.
+\* If the new request executes, all older ones must already have executed
+\* or been dropped. This says nothing about responses or another lane.
+Received(c) == [c EXCEPT !.phase = "received", !.late = FALSE]
 Returned(c) == [c EXCEPT !.phase = "idle"]
 Unknown(c, mayArrive) ==
     [c EXCEPT !.phase = "idle", !.late = @ \/ mayArrive]

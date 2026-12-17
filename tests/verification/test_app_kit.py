@@ -39,10 +39,10 @@ class AppKit(unittest.TestCase):
     def test_no_stale_sdk_or_shadow_modules(self):
         modules, _, name, _ = kit.design(self.model, None)
         self.assertEqual(name, 'Market')
-        for file in ('ICCall.tla', 'Rechain.tla', 'MarketReducers.tla', 'Recovery.tla', 'OwnerLaws.tla', 'ICCycles.tla'):
+        for file in ('ICCall.tla', 'MarketReducers.tla', *kit.LIBRARIES):
             self.assertIn(file, modules)
-        for name in ('Rechain', 'ICRules', 'TaktRemote', 'TLC', 'Sequences', 'DeliveryCluster',
-                     'Recovery', 'OwnerLaws', 'ICCycles'):
+        for name in ('ICRules', 'TaktRemote', 'TLC', 'Sequences', 'DeliveryCluster',
+                     *(Path(file).stem for file in kit.LIBRARIES)):
             path = self.path / (name + '.tla')
             path.write_text(f'---- MODULE {name} ----\n====\n')
             with self.assertRaisesRegex(ValueError, 'shadows'):

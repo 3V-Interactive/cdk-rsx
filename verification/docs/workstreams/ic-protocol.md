@@ -123,7 +123,8 @@ application transitions, business invariants and required reachable cases.
 `PeerSuspend` commits one effect, issues another request and leaves the
 original call open. `PeerCallbackTrap` discards only the later callback's
 write. This example has one outstanding callback, no earlier reply and no
-peer cleanup. The sender can receive a rejection with the effect intact.
+peer cleanup. For multiple calls, [track the siblings](ic-services.md#two-outstanding-callbacks).
+The sender can receive a rejection with the effect intact.
 In `NeverExpiredContext` it handles `SYS_UNKNOWN` first. The peer then traps
 and the sender gets no second response. Keep enough business identity and
 evidence to reconcile either outcome.

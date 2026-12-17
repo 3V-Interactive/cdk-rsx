@@ -24,7 +24,10 @@ class DeliveryChecks(unittest.TestCase):
     def test_inventory_and_mutants(self):
         files, _ = model.audit_source()
         cases = {name: (module, cfg, failure) for name, module, cfg, failure in model.cases(files)}
-        self.assertEqual(len(cases), 19)
+        self.assertEqual(len(cases), 21)
+        self.assertEqual(cases['NeverRetryRace'][2], 'NeverRetryRace')
+        self.assertEqual(cases['Overtake'][2], 'RequestOrder')
+        self.assertIn('RequestOrder', cases['Safety'][1].split())
         self.assertEqual({name for name, (_, _, fail) in cases.items() if not fail},
                          {'Safety', 'Order', 'Progress'})
         self.assertEqual(cases['ShipOnAck'][1].replace('ShipOnAck = TRUE', 'ShipOnAck = FALSE'),

@@ -236,6 +236,46 @@ for attached cycles. In the exported kit, see `proofs/app-kit/CycleCall.tla`
 under `verification/`. Compare predicted outcomes with installed canisters.
 A bounded design check leaves those implementation obligations open.
 
+## Model IC services
+
+The default kit includes the IC service models. With the
+[pinned JAR](#design-before-building) in `jar`, try stopping a canister
+that has an HTTPS outcall in flight. Use fresh output directories.
+
+```sh
+cdk-rsx model export kit
+examples=kit/verification/proofs/app-kit
+cdk-rsx model check --model "$examples/StopDuringHttp.tla" \
+  --tlc-jar "$jar" --witness NeverTrapStop --witness NeverCancelled \
+  --out-dir stopping
+```
+
+In `stopping/NeverTrapStop.log`, the callback traps. The marker from the
+original send survives. With no more callbacks or open call contexts,
+the canister stops. In `NeverCancelled.log`, a start request cancels
+the pending stop. Copy a design and its matching `.cfg` to your app,
+replace its example actions and require your own witnesses.
+
+| Import | Example | What to check in your app |
+| --- | --- | --- |
+| `C == INSTANCE ICContext` | `ContextDesk.tla` | A reply can reach the parent before another callback writes. A callback trap can leave a sibling able to answer. |
+| `M == INSTANCE ICManagement` | `ManagementDesk.tla` | Target routing, authorization, deposits and stop waiters. A timed-out stop may still leave the target stopping. |
+| `G == INSTANCE ICHttpGateway` | `GatewayDesk.tla` | Recheck authority in the update. Bind the business key and deadline across fresh ingress IDs. Check certification over the complete response. |
+| `H == INSTANCE ICHttpOutcall` | `OutcallDesk.tla` | Replicas may submit the same POST independently. Require a provider receipt for the exact operation, and keep it unresolved on ambiguous failure. |
+
+An inbound gateway calls your canister's `http_request` query. An outbound
+HTTPS call targets the management canister's `http_request` at `aaaaa-aa`.
+The models separate these directions. The app supplies signature and
+certificate checks, provider policy, active subnet settings and fee quotes.
+The examples cover selected management methods. They do not prove that a
+specific network or provider follows these rules.
+
+Accept attached cycles **before** replying or rejecting. The specification
+and tested implementation differ on immediate availability within that
+execution. `CycleCall.tla` explores both. A `SYS_UNKNOWN` callback with
+zero refund does not rule out a separate, unattributed balance credit.
+Reconcile using business evidence for that operation.
+
 ## Choose a token standard
 
 The host CLI includes optional TLA+ libraries. Select a family on each

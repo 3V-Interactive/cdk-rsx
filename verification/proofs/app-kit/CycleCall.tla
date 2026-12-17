@@ -3,8 +3,8 @@ EXTENDS Naturals, TLC
 C == INSTANCE ICCycles
 IC == INSTANCE ICRules
 CONSTANT Fault
-VARIABLES flow, suspended, first, requested, result, callback, unknown, marker, late
-vars == <<flow, suspended, first, requested, result, callback, unknown, marker, late>>
+VARIABLES flow, suspended, first, requested, result, callback, unknown, marker, late, window, saved
+vars == <<flow, suspended, first, requested, result, callback, unknown, marker, late, window, saved>>
 
 \* One unit is 10^9 cycles in the PocketIC probe. The caller has already
 \* sent the attachment. No other traffic changes this call context.
@@ -12,62 +12,88 @@ Init ==
     /\ flow = C!Start(10) /\ suspended = FALSE /\ first = 0
     /\ requested = 0 /\ result = "pending" /\ callback = "pending" /\ unknown = FALSE
     /\ marker = "old" /\ late = FALSE
+    /\ window = "before" /\ saved = 0
 
 \* This is a real message boundary with outstanding work, not just
 \* polling a future that happens to be immediately ready.
 Suspend(n) ==
     /\ ~flow.closed /\ ~suspended
     /\ flow' = C!EndTurn(flow, C!Accept(flow, n), TRUE, TRUE, FALSE)
-    /\ first' = n /\ suspended' = TRUE
-    /\ UNCHANGED <<requested, result, callback, unknown, marker, late>>
+    /\ first' = n /\ suspended' = TRUE /\ saved' = flow.available
+    /\ UNCHANGED <<requested, result, callback, unknown, marker, late, window>>
 
-Finish(mode, n) ==
+\* The ordinary path accepts before responding. A normal return with
+\* no response or outstanding calls commits, then the system rejects.
+\* Two extra profiles probe acceptance after staging a reply or reject.
+Finish(mode, n, profile) ==
     /\ ~flow.closed
-    /\ LET returns == mode \in {"reply", "reject", "budget"}
+    /\ LET returns == mode \in {"reply", "reject", "noResponse", "budget"}
            base == IF Fault = "RewindFirst" /\ mode = "trap" THEN C!Start(10) ELSE flow
-           staged == C!Accept(flow, n)
-           ok == IF Fault = "UndoReject" /\ mode = "reject" THEN FALSE
+           attempt == IF profile = "before"
+                      THEN [visible |-> flow.available, staged |-> C!Accept(flow, n)]
+                      ELSE C!AfterResponse(flow, n, IF Fault = "ForceSpec" THEN "Spec" ELSE profile)
+           ok == IF (Fault = "UndoReject" /\ mode = "reject")
+                      \/ (Fault = "UndoSilent" /\ mode = "noResponse") THEN FALSE
                  ELSE returns \/ (Fault = "KeepTrap" /\ mode = "replyTrap")
-       IN flow' = C!EndTurn(base, staged, ok, mode # "budget", TRUE)
-    /\ late' = unknown
+       IN /\ flow' = C!EndTurn(base, attempt.staged, ok, mode # "budget", TRUE)
+          /\ saved' = IC!Commit(saved, attempt.visible, ok, mode # "budget")
+    /\ late' = (callback # "pending")
+    /\ window' = profile
     /\ result' = mode /\ requested' = n
     /\ UNCHANGED <<suspended, first, callback, unknown, marker>>
 
 Clean(old) == IF old = "old" THEN "clean" ELSE "leaked"
 
-\* The first caller-side response wins. A SYS_UNKNOWN callback may
-\* precede the peer's first turn, split the two turns, or follow both.
-Respond(expired, how) ==
-    /\ callback = "pending" /\ (expired \/ flow.closed)
-    /\ LET credit == IF expired THEN C!Unknown(flow) ELSE C!Deliver(flow)
+\* Selection of SYS_UNKNOWN can precede its callback. A separate
+\* credit can occur on either side of that callback or never arrive.
+Expire ==
+    /\ callback = "pending" /\ ~unknown
+    /\ unknown' = TRUE /\ flow' = C!Unknown(flow)
+    /\ UNCHANGED <<suspended, first, requested, result, callback, marker, late, window, saved>>
+
+Credit ==
+    /\ flow.unconfirmed > 0
+    /\ LET next == C!SeparateCredit(flow)
+       IN flow' = CASE Fault = "DoubleCredit" -> [next EXCEPT !.unconfirmed = flow.unconfirmed]
+                    [] Fault = "AsRefund" -> [next EXCEPT !.separate = 0, !.refunded = next.separate]
+                    [] OTHER -> next
+    /\ UNCHANGED <<suspended, first, requested, result, callback, unknown, marker, late, window, saved>>
+
+Respond(how) ==
+    /\ callback = "pending" /\ (unknown \/ flow.closed)
+    /\ LET credit == IF unknown THEN flow ELSE C!Deliver(flow)
            cleaned == how = "cleanup"
        IN /\ flow' = CASE Fault = "LoseCredit" /\ cleaned -> flow
-                       [] Fault = "SpendUnknown" /\ expired ->
+                       [] Fault = "SpendUnknown" /\ unknown ->
                               [credit EXCEPT !.refunded = 10]
                        [] OTHER -> credit
           /\ marker' = IC!HandleResponse(marker, "written", Clean,
-                           how # "skipped" /\ ~(expired /\ Fault = "SkipUnknown"),
+                           how # "skipped" /\ ~(unknown /\ Fault = "SkipUnknown"),
                            how = "return", cleaned \/ Fault = "KeepCleanup")
-    /\ callback' = how /\ unknown' = expired
-    /\ UNCHANGED <<suspended, first, requested, result, late>>
+    /\ callback' = how
+    /\ UNCHANGED <<suspended, first, requested, result, late, unknown, window, saved>>
 
 Next ==
     \/ \E n \in 0..10 : Suspend(n)
-    \/ \E m \in {"reply", "reject", "trap", "replyTrap", "budget"}, n \in 0..11 :
-           Finish(m, n)
+    \/ \E m \in {"reply", "reject", "noResponse", "trap", "replyTrap", "budget"}, n \in 0..11 :
+           Finish(m, n, "before")
+    \/ /\ ~suspended
+       /\ \E m \in {"reply", "reject"}, p \in {"Spec", "Replica"} : Finish(m, 4, p)
     \* No peer executes. A system rejection can refund in full. An
     \* unknown response can also occur before or after a drop.
-    \/ /\ ~suspended /\ Finish("undelivered", 0)
-    \/ \E expired \in BOOLEAN, how \in {"return", "cleanup", "cleanupTrap", "skipped"} :
-           Respond(expired, how)
+    \/ /\ ~suspended /\ Finish("undelivered", 0, "before")
+    \/ Expire \/ Credit
+    \/ \E how \in {"return", "cleanup", "cleanupTrap", "skipped"} : Respond(how)
     \/ /\ flow.closed /\ callback # "pending" /\ UNCHANGED vars
 
 \* Independent oracle for accepted principal. Test acceptance bounds,
 \* rejects, traps before and after a turn boundary and out-of-budget.
 Acceptance ==
-    LET committed == IF result \in {"reply", "reject"} THEN first + requested ELSE first
+    LET committed == IF result \in {"reply", "reject", "noResponse"} /\ window # "Spec"
+                     THEN first + requested ELSE first
     IN /\ flow.accepted = (IF committed > 10 THEN 10 ELSE committed)
        /\ flow.closed = (result # "pending")
+       /\ (window # "before" => saved = (IF window = "Spec" THEN 0 ELSE 10))
 ResponseCredit ==
     /\ (unknown => flow.response = "unknown" /\ flow.refunded = 0)
     /\ (callback # "pending" /\ ~unknown =>
@@ -85,10 +111,23 @@ NeverUnknownCleanup == ~(unknown /\ callback = "cleanup" /\ marker = "clean" /\ 
 NeverSystemRefund == ~(result = "undelivered" /\ flow.refunded = 10)
 NeverSecondAccept == ~(first = 4 /\ result = "reject" /\ requested = 11 /\ flow.accepted = 10)
 NeverCleanupTrap == ~(callback = "cleanupTrap" /\ flow.refunded = 6 /\ marker = "old")
+NeverSilent == ~(~suspended /\ result = "noResponse" /\ flow.accepted = 4 /\ flow.refunded = 6)
+NeverSpecWindow == ~(window = "Spec" /\ result = "reply" /\ saved = 0 /\ flow.refunded = 10)
+NeverReplicaWindow == ~(window = "Replica" /\ result = "reject" /\ saved = 10 /\ flow.refunded = 6)
+NeverSeparateBefore == ~(flow.separate = 6 /\ result = "reply" /\ callback = "pending")
+NeverSeparateAfter == ~(late /\ flow.separate = 6 /\ result = "reply" /\ callback = "cleanup")
 
 \* Compare only these specific schedules to the installed fixture.
 Probe ==
-    CASE suspended /\ first = 4 /\ requested = 6 /\ result = "trap"
+    CASE unknown ->
+             IF ~late /\ ~suspended /\ window = "before" /\ callback = "return"
+                /\ result = "reply" /\ requested = 4 /\ flow.separate = 6
+             THEN "deadline" ELSE ""
+      [] window # "before" ->
+             IF window = "Replica" /\ callback = "return"
+             THEN IF result = "reply" THEN "afterReply" ELSE "afterReject"
+             ELSE ""
+      [] suspended /\ first = 4 /\ requested = 6 /\ result = "trap"
          /\ callback = "return" -> "laterTrap"
       [] suspended \/ requested \notin {0, 4} -> ""
       [] requested = 0 -> IF result = "trap" /\ callback = "return" THEN "trapBefore" ELSE ""
@@ -99,8 +138,8 @@ Probe ==
       [] result = "reply" /\ callback = "cleanupTrap" -> "cleanupTrap"
       [] OTHER -> ""
 Trace ==
-    IF ~flow.closed \/ callback = "pending" \/ unknown \/ Probe = "" THEN TRUE
-    ELSE PrintT(<<"CYCLES", Probe, flow.attached, flow.accepted, flow.refunded,
-                  IF result = "replyTrap" THEN "trap" ELSE result,
+    IF ~flow.closed \/ callback = "pending" \/ Probe = "" THEN TRUE
+    ELSE PrintT(<<"CYCLES", Probe, flow.attached, flow.accepted, flow.refunded, saved,
+                  IF unknown THEN "unknown" ELSE IF result = "replyTrap" THEN "trap" ELSE result,
                   marker = "clean", callback \in {"cleanup", "cleanupTrap"}, suspended>>)
 =========================================================================

@@ -65,6 +65,11 @@ the qualified executable and the runner's declared fixture artifacts. The
 canonical example entry point is `bash tests/tools/run-examples.sh`; see the
 [testing guide](../../docs/testing.md) for fixture selection and limits.
 
+The System API fixtures use small Wasm modules compiled with `wat2wasm`.
+Run `downstream:ic-services` for [two inbound POSTs](ic-gateway/README.md)
+and [stop during an HTTPS request](ic-services/README.md). Run
+`downstream:ic-cycles` for [cycle acceptance and refunds](ic-cycles/README.md).
+
 `store-directory-lifecycle.mjs` uses the unchanged [Shop fixture](../canisters/shop/README.md)
 to retire interior inventories in committed calls, KEEP with retired directory
 entries, verify all survivor values and refill the 32-branch limit twice. It

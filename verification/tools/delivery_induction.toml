@@ -1,8 +1,8 @@
 # The imported manifest already pins the five pilot modules and the TLC JAR.
 # Recheck induction if any transition, safety property or tool identity changes.
-pilot_manifest_sha256 = "462f10858bc07c000883755bce8ff109d1c8752248c3734855c954793230d6db"
+pilot_manifest_sha256 = "c6958a8c1dbdb495dded0f0396326ed26c785058c440c17dc04dd9d19a999c95"
 
 [files]
 "Base.cfg" = "cd8d10de833ecb38b2760c205d15814baac61a522885be5fd5ef8544ab93a79c"
 "Step.cfg" = "ad7aa6811ad4522ae51cbb59029a332c81f9ff6c5d73845e9acb5c8fbd8d2138"
-"DeliveryInduction.tla" = "3acb660f9109fc5ab558e528e1ed2dc6cf9aa086c825181bb45e99d95fa608ab"
+"DeliveryInduction.tla" = "b3a72239bdf367e8d770694be9f332d6ccbf22a6dbc195660213f3697e5e694a"

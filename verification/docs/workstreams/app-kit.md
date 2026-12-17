@@ -25,7 +25,7 @@ The app owns all three editable files.
 | [Market.tla](../../proofs/app-kit/Market.tla) | The thunk, interleavings, invariants and negated reachability questions |
 | [Market.cfg](../../proofs/app-kit/Market.cfg) | Constants and the properties to check |
 
-The full safety search visits 1,088 distinct states. A witness is a separate
+The full safety search visits 766 distinct states. A witness is a separate
 search for a counterexample to a predicate such as `NeverSettled == ~Sold`.
 This requires a successful sale to be reachable. A model that refuses every
 order could otherwise satisfy payment safety. Inspect `Safety.log`,
@@ -51,6 +51,10 @@ ordinary TLA+ modules on the model search path.
 | Different scheduling or more than one operation | Instantiate [ICCall](../../proofs/async-delivery/ICCall.tla), [ReactorFrame](../../proofs/async-delivery/ReactorFrame.tla) and [TaktRemote](../../proofs/async-delivery/TaktRemote.tla) over your own records |
 | Entry, suspension, callback, cleanup and timer boundaries | [ICRules](../../proofs/ic-protocol/ICRules.tla) supplies commit and rollback operators. [CallTurns](../../proofs/ic-protocol/CallTurns.tla) shows a complete example. |
 | Attached cycles, refunds and unknown outcomes | [ICCycles](ic-cycles.md) separates attachment accounting from fees and caller writes. |
+| Multiple callbacks for one incoming call | [ICContext](ic-services.md#two-outstanding-callbacks) tracks which siblings remain after a reply or trap. |
+| Stop, start, status and deposits | [ICManagement](ic-services.md#management-calls) models management decisions and outstanding work. |
+| An HTTP client calling a canister | [ICHttpGateway](ic-services.md#inbound-http) separates the query, upgrade, ingress and streaming evidence. |
+| A canister calling an HTTPS service | [ICHttpOutcall](ic-services.md#outbound-https) separates provider effects, votes, timeouts and costs. |
 | External services with their own rules | [Write your own module](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#model-a-peer-you-depend-on) or explore [a payment retry](peer-payment.md). |
 | Token transfers, allowances or history | [Select a token standard](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-token-standard) with `--standard icrc`. |
 | Three canisters, pending replies, permit accounting and KEEP | [DeliveryCluster](../../proofs/ic-protocol/DeliveryCluster.tla) and its [scope](ic-protocol.md#add-an-application-property-to-the-cluster) |

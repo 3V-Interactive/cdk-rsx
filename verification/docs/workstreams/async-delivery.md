@@ -54,7 +54,7 @@ ten deliberate failures for delivery, slots, subscriptions, scheduling and
 round trips. These run independently of the smaller composition below.
 
 The [application runner](../../tools/async_delivery.py) checks three positive
-cases, ten reachable states and six deliberate failures. Inspect
+cases, eleven reachability witnesses and seven deliberate failures. Inspect
 `tla-async-delivery/summary.json` in the run directory and the matching
 configuration and trace, for example `ShipOnAck.cfg` and `ShipOnAck.txt`.
 A `Never…` case deliberately asserts a state is unreachable and requires TLC
@@ -112,11 +112,19 @@ Replaying that frame is distinct from asking Takt for a new business attempt.
 Compare the [callback fixture](../../../tests/pocketic/callback-safety.mjs)
 with [Chat's handling of unknown results](../../../tests/canisters/rrt-chat/src/workflows/send/operations.rs).
 
-The late-arrival bit allows delayed copies to arrive in either order. This
-overapproximates schedules for one immutable frame. For distinct requests
-from one sender to the same target, [IC property 3](https://docs.internetcomputer.org/references/message-execution-properties/#property-3)
-orders delivered request executions. Later work and replies can interleave.
-The [payment example](peer-payment.md) enforces that order explicitly.
+After `SYS_UNKNOWN`, an older copy can still reach the peer even after the
+sender has sent a retry. The `NeverRetryRace` witness checks that both
+outcomes are possible from the same state. The peer can receive the old
+copy first, or the IC can drop it and deliver the retry. Once the peer
+receives the retry, `RequestOrder` rules out any later arrival of the older
+copy. The `Overtake` control leaves that arrival enabled and must fail.
+
+This follows [IC property 3](https://docs.internetcomputer.org/references/message-execution-properties/#property-3)
+for delivered requests from the same sender to the same receiver. Use one
+`ICCall` lane per pair. The example uses bounded waits. Choosing a different
+deadline does not create a new queue. Replies, later business work and
+other pairs can still interleave. See the [queue review](../../../research/verification/experiments/2026-12-17-ic-services/turns.md)
+and the [payment example](peer-payment.md) with separate attempts.
 
 [Safety](../../proofs/async-delivery/AsyncDelivery.cfg) runs without fairness.
 Deadlock detection stays enabled. The model explicitly permits rest after

@@ -43,6 +43,10 @@ add `--module providers/Tickets.tla` for each application module outside
 the design directory. Import it with `INSTANCE` or `EXTENDS`. Inspect
 `loadedModules` in the summary and exercise the peer with a witness.
 
+For [IC services](../cdk-rsx/docs/consumer.md#model-ic-services), try
+`StopDuringHttp.tla` in the exported kit. It combines an HTTPS request,
+management stop and restart, and a callback that can trap.
+
 For [token models](../cdk-rsx/docs/consumer.md#choose-a-token-standard),
 pass `--standard icrc` to `model check` or `model compare`. To inspect
 the modules and editable examples, run `cdk-rsx model export kit --standard icrc`

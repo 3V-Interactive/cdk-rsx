@@ -492,6 +492,20 @@ packages = ["benches/protocols/tripwire-storage/Cargo.toml"]
 inputs = ["benches/protocols/tripwire-storage/**"]
 commands = []
 
+# Stop and restart during a real, locally mocked management HTTP request.
+[[task]]
+id = "downstream:ic-services"
+suite = "downstream"
+node_packages = ["tests/pocketic"]
+node = true
+pocketic = true
+timeout = 300
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
+inputs = ["verification/proofs/app-kit/**", "verification/proofs/ic-protocol/**", "verification/proofs/async-delivery/**", "verification/tools/**", "tests/pocketic/**", "benches/ci/config.json"]
+commands = [
+  ["python3", "-B", "verification/tools/ic_services.py", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/installed-services", "--pocket-ic", "{pocketic}"]
+]
+
 # Compare the system API's actual attachment refunds with the same TLC schedules.
 [[task]]
 id = "downstream:ic-cycles"

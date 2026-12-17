@@ -28,7 +28,7 @@ obligation lists. Only the TLC task checks the obligations themselves.
 
 1. **Base.** The initial predicate in `OrderSpec` is `Init /\ shipped = FALSE`.
    [Base.cfg](../../proofs/delivery-induction/Base.cfg) checks that the one
-   initial state satisfies `Inductive` and all eight public safety predicates.
+   initial state satisfies `Inductive` and all nine public safety predicates.
 2. **Preservation.** [Step.cfg](../../proofs/delivery-induction/Step.cfg)
    starts from every state satisfying `Inductive`. For each such state TLC
    checks `~ENABLED (Step /\ ~Inductive')`. A violating successor would make
@@ -38,7 +38,7 @@ obligation lists. Only the TLC task checks the obligations themselves.
    peer execution, deadline, business reply, reconciliation, manual retry,
    rest and shipment. There is no state constraint or fairness filter.
    A second effect or attempt would violate the successor invariant.
-3. **Consequence.** On every invariant state, TLC checks all six original
+3. **Consequence.** On every invariant state, TLC checks all seven
    [protocol predicates](../../proofs/async-delivery/AsyncDelivery.tla) and
    both shipment predicates. It also checks that manual retry is disabled.
    A transport resend still uses the original operation and frame.
@@ -47,26 +47,28 @@ Induction on the number of steps now gives these properties at every finite
 prefix of every behavior of this model. This check uses TLC's evaluation of
 finite states and actions. It relies on the pinned model, TLC and the JVM.
 
-### Why there are 792 invariant states
+### Why there are 576 invariant states
 
 Physical accounting ties the charge to live or stranded calls. A retired
 frame requires prior receipt. The peer has a queued receipt or a completed
 effect whenever it has stored a frame. A blocked workflow retains uncertainty.
 A business outcome requires an effect, and shipment requires completion.
 
-| Peer | Call and sender choices | First receipt choices | Workflow and shipment choices |
+| Peer | Call, sender and late copy choices | First receipt choices | Workflow and shipment choices |
 | --- | ---: | ---: | ---: |
-| No receipt | 3 pending phases | 1 | 2 awaiting |
-| Queued | 6 pending phases or idle after ACK | 2 | 2 awaiting |
-| Applied | 6 pending phases or idle after ACK | 2 | 2 awaiting, 1 blocked after reply, 4 completed |
+| No receipt | 3 pending phases × 2 late flags | 1 | 2 awaiting |
+| Queued | 7 without a late copy, 3 with one | 2 | 2 awaiting |
+| Applied | 7 without a late copy, 3 with one | 2 | 2 awaiting, 1 blocked after reply, 4 completed |
 
 The two awaiting choices are calling and blocked. Completion allows both
-resolution bits and both shipment bits. A late copy bit and three diagnostic
-recovery markers remain independent. That gives
-`2 × 3 × (3 × 2 + 7 × 2 × (2 + 7)) = 792`. The runner checks this independent
-initial count, 4,578 generated states including initial states, 792 distinct
+resolution bits and both shipment bits. With no older copy in flight the
+sender can be in any of six pending phases or idle after an ACK if the
+peer has a receipt. A late copy requires a pending frame in the idle,
+refused or sent phase. Three diagnostic recovery markers remain independent.
+That gives `3 × (6 × 2 + 10 × 2 × (2 + 7)) = 576`. The runner checks this
+independent initial count, 3,288 generated states including initial states, 576 distinct
 states, depth one and an empty pending queue. A separate `OrderSpec` traversal
-visits 488 distinct states. Preservation covers even the additional 304 states
+visits 346 distinct states. Preservation covers even the additional 230 states
 permitted by the invariant.
 
 ### Evidence that the checks can fail
@@ -78,7 +80,8 @@ Forgetting uncertainty after a malformed result breaks closure.
 
 The runner separately requires traces from the real initial state. Forgetting
 the duplicate prefix, committing tentative writes on trap, retrying an unknown
-outcome, releasing a live callback on timeout and shipping on an ACK must each
+outcome, retaining an older delivery after receipt of a retry, releasing a
+live callback on timeout and shipping on an ACK must each
 fail the designated property. A success witness must reach shipment after
 cleanup, replay, acknowledgement and explicit resolution of uncertainty.
 

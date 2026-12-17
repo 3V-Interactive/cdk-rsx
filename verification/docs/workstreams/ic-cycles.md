@@ -2,9 +2,16 @@
 
 A sends 10 billion cycles to B. B accepts 4 billion, calls another
 method and suspends. That first turn commits. In the callback B tries
-to accept the remaining 6 billion and traps. A gets 6 billion back.
+to accept the remaining 6 billion and traps. With a guaranteed response
+A gets 6 billion back.
 If B had trapped in the first turn, A would have received all 10 billion.
 Execution and transmission costs still affect the balances.
+
+**Accept cycles before replying or rejecting.** The
+[System API](https://docs.internetcomputer.org/references/ic-interface-spec/canister-interface/)
+specifies zero available cycles after a response. In the same Wasm
+execution, the [reviewed replica and local PocketIC](../../../research/verification/experiments/2026-12-17-ic-services/cycles.md)
+still allowed B to accept 4 billion after staging either response.
 
 ## Try it in an app
 
@@ -16,7 +23,9 @@ cdk-rsx model export kit
 cdk-rsx model check --model kit/verification/proofs/app-kit/CycleCall.tla \
   --tlc-jar "$jar" --out-dir cycles \
   --witness NeverFullRefund --witness NeverEarlierCredit \
-  --witness NeverUnknownCredit --witness NeverUnknownCleanup
+  --witness NeverUnknownCredit --witness NeverUnknownCleanup \
+  --witness NeverSpecWindow --witness NeverReplicaWindow \
+  --witness NeverSeparateBefore --witness NeverSeparateAfter
 ```
 
 Open `cycles/NeverEarlierCredit.log`. Compare the first committed
@@ -32,38 +41,49 @@ Use `C == INSTANCE ICCycles` in your own model. Keep one
    in one execution, pass the previous tentative result. The model assumes
    room for the incoming credit. Use the actual amount accepted if a
    balance limit also applies.
+   To explore existing code that accepts *after* staging a response, use
+   `C!AfterResponse(before, limit, profile)` in that same turn. Check
+   both `"Spec"` and `"Replica"`. The result gives `visible` cycles and
+   the `staged` record to pass to `EndTurn`.
 3. At the end of one execution use
    `C!EndTurn(before, staged, returned, fits, terminal)`. A normal return
    with an explicit reject can commit acceptance. A trap after staging a
    reply discards that turn. Set `terminal` when the context answers or
-   finally fails. An outstanding call can keep the context open.
+   finally fails. A normal return without a reply, reject or outstanding
+   work commits before the system synthesizes a rejection. An outstanding
+   call can keep an unanswered context open.
 4. Deliver once with `C!Deliver`, then use `IC!HandleResponse` from
    [ICRules](../../proofs/ic-protocol/ICRules.tla) on the caller's
    application image. Keep the system credit outside callback rollback.
-   For a bounded-wait `SYS_UNKNOWN`, use `C!Unknown` instead. The reject
-   callback can run, trap or be skipped. The peer may still execute.
-5. Check `C!Accounting(flow)` plus your own settlement invariant. It
+   For a bounded-wait `SYS_UNKNOWN`, select that response with `C!Unknown`.
+   The reject callback can run, trap or be skipped. The peer may still
+   execute.
+5. To include the reviewed replica's balance behavior, allow
+   `C!SeparateCredit(flow)` after the unknown response has been selected
+   and the peer can no longer accept. It can occur before or after
+   callback execution. Always include a path without the credit.
+6. Check `C!Accounting(flow)` plus your own settlement invariant. It
    partitions the attachment among the open context, cumulative accepted
-   principal, reply in transit, confirmed refund and unconfirmed amount.
-   The caller cannot read this whole record. Only credit funds the caller
-   has actually received.
+   principal, reply in transit, callback refund, unconfirmed remainder
+   and separate balance credit. The caller cannot read this whole record.
 
 [IC properties 9–11](https://docs.internetcomputer.org/references/message-execution-properties/#property-9)
 give the scope of the refund guarantee. With a delivered result other
 than `SYS_UNKNOWN`, accepted plus refunded equals attached. A synthetic
-unknown outcome provides no such guarantee. The model leaves any residual
-amount unconfirmed. It never uses that amount for a second payment.
-It excludes any separate credit from a dropped-message refund pool.
-See the [source review](../../../research/verification/experiments/2026-12-17-ic-turns/README.md).
+unknown outcome provides no such guarantee. Its callback carries zero
+refund. A late reply or a pooled credit may still increase the caller's
+balance in the reviewed implementation. Neither gives the application a
+second callback or a receipt. A balance increase cannot settle an
+individual business operation.
 
 ## Compare the design with installed Wasm
 
 The [example](../../proofs/app-kit/CycleCall.tla) uses ten units,
-at most two receiving turns and one caller response. It explores 9,433
+at most two receiving turns and one caller response. It explores 17,602
 states including partial acceptance, a system rejection before delivery,
 limits above the remaining amount, budget failure and cleanup failure.
-The [runner](../../tools/ic_cycles.py) checks seven witnesses and seven
-faults. One fault runs no reject callback for an unknown result. Another
+The [runner](../../tools/ic_cycles.py) checks twelve witnesses and eleven
+faults. One fault treats a separate credit as a callback refund. Another
 rolls back the first acceptance on a later trap.
 
 In this repository, prepare the [PocketIC dependencies](../../../tests/pocketic/ic-cycles/README.md)
@@ -75,9 +95,11 @@ python3 -B tools/test.py run --task tla:ic-cycles --output tmp/cycles
 python3 -B tools/test.py run --task downstream:ic-cycles --output tmp/installed-cycles
 ```
 
-The second task runs TLC and compares eight reachable projections to
-fresh guaranteed-response calls. It checks attachment, acceptance,
-refund, reply kind, suspension and callback and cleanup outcomes. The
-probe also checks balance deltas separately. Unknown outcomes, skipped
-callbacks and precise charges remain outside that installed comparison.
+The second task runs TLC and compares twelve projections to fresh
+installed calls. Eleven use guaranteed responses. One times out across
+two subnets after the peer commits. The comparison checks attachment,
+saved availability, acceptance, refund, reply kind, suspension and
+callback and cleanup outcomes. The probe checks balance deltas separately.
+Skipped callbacks, exact fees and the route of any separate credit remain
+outside that installed comparison.
 Neither the finite model nor the probe verifies a replica implementation.

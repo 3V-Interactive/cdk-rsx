@@ -13,6 +13,7 @@
   (import "ic0" "call_new" (func $new (param i32 i32 i32 i32 i32 i32 i32 i32)))
   (import "ic0" "call_data_append" (func $data (param i32 i32)))
   (import "ic0" "call_cycles_add128" (func $attach (param i64 i64)))
+  (import "ic0" "call_with_best_effort_response" (func $bounded (param i32)))
   (import "ic0" "call_on_cleanup" (func $cleanup (param i32 i32)))
   (import "ic0" "call_perform" (func $perform (result i32)))
   (import "ic0" "msg_cycles_available128" (func $available (param i32)))
@@ -33,7 +34,8 @@
 
   ;; At offset 32 both roles expose an observed u128 amount. Offset 48
   ;; marks entry into a callback on A, or suspension on B. Offset 52 marks
-  ;; committed cleanup on A. Offset 56 records initial availability on B.
+  ;; committed cleanup on A. Offset 56 records availability just before
+  ;; the first acceptance on B. It rolls back with other memory writes.
   (func (export "canister_query state")
     (call $append (i32.const 32) (i32.const 40)) (call $reply))
   (func $mode (result i32) (i32.load8_u (i32.const 0)))
@@ -43,20 +45,29 @@
   (func $send
     (if (call $perform) (then unreachable)))
 
-  ;; A sends a guaranteed-response request to B.
+  ;; Only mode 11 asks for a bounded-wait response.
   (func (export "canister_update forward")
     (call $input)
     (call $new (i32.const 1) (i32.sub (call $size) (i32.const 1))
       (i32.const 128) (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 1) (i32.const 0))
     (call $data (i32.const 0) (call $size))
     (call $attach (i64.const 0) (i64.const 10000000000))
+    (if (i32.eq (call $mode) (i32.const 11)) (then (call $bounded (i32.const 2))))
     (call $cleanup (i32.const 2) (i32.const 0))
     (call $send))
 
   ;; B observes and partially accepts the actual attached amount.
   (func (export "canister_update receive")
     (call $input)
+    ;; Compare the replica with the spec in the same execution. Modes
+    ;; 8 and 9 stage their response BEFORE reading or accepting cycles.
+    (if (i32.eq (call $mode) (i32.const 8)) (then (call $reply)))
+    (if (i32.eq (call $mode) (i32.const 9)) (then (call $reject (i32.const 144) (i32.const 7))))
     (call $available (i32.const 56))
+    ;; Mode 10 returns normally without replying or leaving work pending.
+    (if (i32.and (i32.ge_u (call $mode) (i32.const 8)) (i32.le_u (call $mode) (i32.const 10))) (then
+      (call $accept (i64.const 0) (i64.const 4000000000) (i32.const 32))
+      return))
     (if (i64.ne (i64.load (i32.const 56)) (i64.const 10000000000)) (then unreachable))
     (if (i32.eq (call $mode) (i32.const 2)) (then (call $trap (i32.const 160) (i32.const 13))))
     (call $accept (i64.const 0) (i64.const 4000000000) (i32.const 32))
@@ -94,10 +105,11 @@
     (call $trap (i32.const 240) (i32.const 23)))
   (func $record
     (call $refund (i32.const 32))
-    (i32.store (i32.const 48) (i32.const 1)))
+    (i32.store (i32.const 48) (i32.add (i32.load (i32.const 48)) (i32.const 1))))
   (func $returned (param i32)
     (call $record)
-    (if (i32.ge_u (call $mode) (i32.const 6)) (then (call $trap_with_refund)))
+    (if (i32.or (i32.eq (call $mode) (i32.const 6)) (i32.eq (call $mode) (i32.const 7)))
+      (then (call $trap_with_refund)))
     (call $reply))
   (func $rejected (param i32)
     (call $record)

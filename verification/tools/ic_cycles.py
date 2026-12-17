@@ -11,13 +11,18 @@ from async_delivery import digest, require, validate
 
 UNIT = 1_000_000_000
 STEPS = {'reply', 'reject', 'trapBefore', 'trapAfter', 'replyTrap', 'laterTrap',
-         'callbackTrap', 'cleanupTrap'}
-FIELDS = ('attached', 'accepted', 'refunded', 'kind', 'cleanup', 'callbackTrapped', 'suspended')
+         'callbackTrap', 'cleanupTrap', 'afterReply', 'afterReject', 'noResponse', 'deadline'}
+FIELDS = ('attached', 'accepted', 'refunded', 'savedAvailable', 'kind',
+          'cleanup', 'callbackTrapped', 'suspended')
 WITNESSES = ('NeverEarlierCredit', 'NeverFullRefund', 'NeverUnknownCredit',
-             'NeverUnknownCleanup', 'NeverSystemRefund', 'NeverSecondAccept', 'NeverCleanupTrap')
+             'NeverUnknownCleanup', 'NeverSystemRefund', 'NeverSecondAccept', 'NeverCleanupTrap',
+             'NeverSilent', 'NeverSpecWindow', 'NeverReplicaWindow',
+             'NeverSeparateBefore', 'NeverSeparateAfter')
 CONTROLS = {'KeepTrap': 'Acceptance', 'RewindFirst': 'Acceptance', 'UndoReject': 'Acceptance',
             'LoseCredit': 'ResponseCredit', 'SpendUnknown': 'ResponseCredit',
-            'KeepCleanup': 'Application', 'SkipUnknown': 'Application'}
+            'KeepCleanup': 'Application', 'SkipUnknown': 'Application',
+            'UndoSilent': 'Acceptance', 'ForceSpec': 'Acceptance',
+            'AsRefund': 'ResponseCredit', 'DoubleCredit': 'Conservation'}
 
 
 def snapshot():
@@ -33,14 +38,14 @@ def snapshot():
 
 def projections(log):
     expected = {}
-    pattern = (r'<<"CYCLES", "(\w+)", (\d+), (\d+), (\d+), "(reply|reject|trap)", '
+    pattern = (r'<<"CYCLES", "(\w+)", (\d+), (\d+), (\d+), (\d+), "(reply|reject|trap|noResponse|unknown)", '
                r'(TRUE|FALSE), (TRUE|FALSE), (TRUE|FALSE)>>')
     for line in log.splitlines():
         if line.startswith('<<"CYCLES"'):
             match = re.fullmatch(pattern, line)
             require(match and match[1] not in expected, 'Malformed or repeated TLC probe')
-            values = [int(x) * UNIT for x in match.groups()[1:4]]
-            values.extend([match[5], *(x == 'TRUE' for x in match.groups()[5:])])
+            values = [int(x) * UNIT for x in match.groups()[1:5]]
+            values.extend([match[6], *(x == 'TRUE' for x in match.groups()[6:])])
             expected[match[1]] = dict(zip(FIELDS, values, strict=True))
     require(expected.keys() == STEPS, 'Incomplete cycle schedules')
     return expected
@@ -56,6 +61,15 @@ def compare(expected, observed):
         for key, value in expected[step].items():
             require(type(row.get(key)) is type(value) and row[key] == value,
                     f'{step}: {key} differs from TLC')
+        if step == 'deadline':
+            # A balance delta cannot identify individual refund messages.
+            # Require evidence compatible with the selected separate credit
+            # and inconsistent with losing the entire unaccepted principal.
+            require(row['kind'] == 'unknown' and row.get('rejectCode') == 6 and row['refunded'] == 0
+                    and all(type(row.get(k)) is int for k in ('callerBefore', 'callerAfter', 'callerCost'))
+                    and row['callerBefore'] - row['callerAfter'] - row['accepted'] == row['callerCost']
+                    and 0 < row['callerCost'] < row['attached'] - row['accepted'],
+                    'deadline: missing zero-refund response or inconsistent caller balance')
     return len(seen)
 
 
@@ -89,18 +103,22 @@ def run(jar, out, binary=None):
         row = validate(name, violation, code, log)
         require('Finished in ' in log, f'{name}: truncated TLC output')
         if not violation:
-            require((row['statesGenerated'], row['distinctStates']) == (21013, 9433),
+            require((row['statesGenerated'], row['distinctStates']) == (41966, 17602),
                     'Cycle schedule census changed')
             expected = projections(log)
         outcome = 'bounded' if not violation else 'control' if name in CONTROLS else 'witness'
         rows.append(dict(row, outcome=outcome, configSha256=digest(settings.encode())))
         print(f"{name}: {outcome}, {row['distinctStates']} distinct states", flush=True)
     report = dict(schema=1, status='bounded', importable=False, results=rows,
-                  scope='One attachment, two peer turns. Fees and separate credits excluded.',
+                  scope='One attachment, up to two peer turns. Optional separate credit. Fees excluded.',
                   sourceSha256={k: digest(v) for k, v in modules.items()}, jarSha256=pin,
                   toolSha256=tools, projections=expected)
     if binary:
         report['installed'] = installed(binary, out, expected)
+        report['installed']['scope'] = ('Eleven guaranteed responses and one bounded-wait timeout. '
+                                        'Balances constrain the separate credit without identifying it. '
+                                        'Post-response acceptance uses the Replica profile, which '
+                                        'differs from the specification.')
     require((modules, cfg, pin, tools) == snapshot() and digest(jar.read_bytes()) == pin,
             'Model or verifier changed')
     (out / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')

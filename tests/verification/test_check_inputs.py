@@ -119,7 +119,7 @@ class InputDescriptions(unittest.TestCase):
 
     def test_downstream_models_share_the_source_inventory(self):
         tasks = {task['id']: task for task in checks.descriptors()}
-        for name in ('recovery', 'owner-laws', 'ic-cycles'):
+        for name in ('recovery', 'owner-laws', 'ic-cycles', 'ic-services'):
             task = tasks['tla:' + name]
             self.assertTrue(set(tasks['tla:app-kit']['inputs']) <= set(task['inputs']))
             self.assertIn('verification/proofs/app-kit/OwnerLaws.tla', task['inputs'])

@@ -49,13 +49,14 @@ def main():
     os.environ['CARGO_NET_OFFLINE'] = 'true'
     os.environ['RUSTUP_AUTO_INSTALL'] = '0'
 
-    def design(cwd, model, witness):
+    def design(cwd, model, witness, imports=()):
         result = out / Path(model).stem
         subprocess.run([cli, 'model', 'check', '--model', model, '--witness', witness,
                         '--tlc-jar', jar, '--out-dir', result], cwd=cwd, check=True)
         report = json.loads((result / 'summary.json').read_text())
         cases = [(row['case'], row['outcome']) for row in report['results']]
         require(report['importable'] is False
+                and set(imports) <= set(report['loadedModules'])
                 and cases == [('Safety', 'bounded'), (witness, 'witness')],
                 f'Expected bounded safety and a reachable witness in {result}')
 
@@ -108,6 +109,12 @@ def main():
                         ('Safety.log', diagnostic, location, 'module Rules')),
                 f'Missing {case} diagnostic or accepted invalid design: {failure.stderr}')
     subprocess.run([cli, 'model', 'export', 'sdk'], cwd=out, check=True)
+    for model, witness, imports in (
+        ('StopDuringHttp', 'NeverTrapStop', ['ICManagement', 'ICHttpOutcall', 'ICRules']),
+        ('GatewayDesk', 'NeverAfterConfirmation', ['ICHttpGateway']),
+        ('ContextDesk', 'NeverLateWrite', ['ICContext', 'ICCycles', 'ICRules']),
+    ):
+        design(out, f'sdk/verification/proofs/app-kit/{model}.tla', witness, imports)
     subprocess.run([cli, 'new', 'road', '--example', 'rechain'], cwd=out, check=True)
     app = out / 'road'
     for name in ('NoticeRules.tla', 'Notices.tla', 'Notices.cfg', 'notices.rs', 'reducer_graph.rs'):

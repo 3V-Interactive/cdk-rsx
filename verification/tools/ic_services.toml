@@ -1,0 +1,78 @@
+# Reviewed bytes. The local replica includes instrumentation on top of the revision.
+# The spec directory starts at docs/references. Supply each root separately.
+
+[replica]
+repository = "dfinity/ic"
+revision = "49a94778d9aff90139cadc4f9c14b98b2aae42a4"
+[replica.sha256]
+"Cargo.lock" = "2216f15f4ada4c8525a918bcc107dd58522d9cd8ebcd873e0a81a126ef2494b2"
+"rs/config/src/execution_environment.rs" = "ee8353d7ce0f9f30b3ef18b0f31784d63dae4a6fd9f9152d7c80ace563e87e28"
+"rs/config/src/subnet_config.rs" = "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6"
+"rs/consensus/utils/src/membership.rs" = "9374cb01c7d57e55084fb4d18ae180ccb35f733704f91cd63a232921561313b7"
+"rs/cycles_account_manager/src/cycles_account_manager.rs" = "f5ff8a27fb89a5089ea057e1347b747fa0af6172fb987b2ee0418b8298e549a6"
+"rs/embedders/src/wasmtime_embedder/system_api.rs" = "8cfc7686c1aee18c052fc8eff10ed34a08644fd7ce2a243e2c43aed0f0cbe698"
+"rs/embedders/src/wasmtime_embedder/system_api/routing.rs" = "5a35c7b13516b1a590ff41df06e11bdeaa33e4328f38b19fd7b58b44010bc910"
+"rs/embedders/src/wasmtime_embedder/system_api/sandbox_safe_system_state.rs" = "2c9a3de9a880cacc5ee892b5ac5c70e7f8c881a489e4ba96105e4ea6342b16b3"
+"rs/execution_environment/src/canister_manager.rs" = "9b3b83829c66a596c48de187ea4e93546eba7d6e15a51f9decfe8eeaca4fb5eb"
+"rs/execution_environment/src/canister_settings.rs" = "17f21ece306e3c1f4b1de8eba73e2227ba1fc74506eaab949d3d51cab303f4a9"
+"rs/execution_environment/src/execution/call_or_task.rs" = "1bff39a27ba3249b06ee65f7e43a7a2d40d9617d68afc83bee3cf79f723091d2"
+"rs/execution_environment/src/execution/common.rs" = "ffe018d25ebbb272eef6c4f25ff195717a548273246f095c4064f05a0df7e463"
+"rs/execution_environment/src/execution/response.rs" = "66ca92fd68c4edab37667663446d87256f37c73ab0a9a6e26b2fd45d4a2f6466"
+"rs/execution_environment/src/execution_environment.rs" = "2b447af8fa7f23ae5bff83388f33ef96a7a0523697a824fc9a2c1133ad4c6f72"
+"rs/execution_environment/src/ic00_permissions.rs" = "dc0011d4b804893bf9f2f4cc1cf9a89e45038388e8e2657d62b4653407037703"
+"rs/execution_environment/src/query_handler.rs" = "d3aecf5cc6c3833acc4247d8456fbb6c2c69e8ac4021d59300d8e7eb25582efc"
+"rs/execution_environment/src/query_handler/query_context.rs" = "ec326d81fd8299aa2f9956ddbdfdb05a2141166ec769f62117b541d94e22f421"
+"rs/execution_environment/src/scheduler.rs" = "f4d47cc8344940ab9759add6e7ba1ee5e47a35f397da1d9a51139e18ae59b69b"
+"rs/http_endpoints/public/src/call/call_sync.rs" = "1b5263a65b312f736cbbc6b910b1bcc50d010cca72219cb3a4c9a0acce92fc82"
+"rs/http_endpoints/public/src/query.rs" = "922876c2af4fd1030f59059f67cb098fee3f542ca40a79d3712bd2ba5cd7225e"
+"rs/https_outcalls/adapter/src/rpc_server.rs" = "5e1ffd2eb2dd32ab4b6508c17e60b2aebc1ed55017bfa701452bb367ee06a8ac"
+"rs/https_outcalls/client/src/client.rs" = "6545c14325e661483fc09c3b10ced471ec622b88e1affaa4e685be6e67ec99cd"
+"rs/https_outcalls/consensus/src/payload_builder.rs" = "bf206d52b07682fd3fda8677cf8d179e07262331fa9681ae5c942edf58830c3e"
+"rs/https_outcalls/consensus/src/payload_builder/utils.rs" = "faf37f8fcd3ffd370384603ccf615b1c46718620af0b289b2e9a3bef1b272592"
+"rs/https_outcalls/pricing/src/fees.rs" = "68c4fd65451aed5333f6d3654d115157ec1bf390353596efcd5bb2c8cdea8c25"
+"rs/ingress_manager/src/ingress_selector.rs" = "3c807247e801f66f5f79c1c04524dec6e0f77e0d1ac2da68d199c4abddba2a47"
+"rs/messaging/src/canister_http_spent.rs" = "aa24b50b39a29dc0c8888b00bf5b5597dd919e1756f9eabc37d0a2daf5e8f11b"
+"rs/messaging/src/routing/stream_builder.rs" = "dc81069aaeb93da076da69d2164feedd794ab2a20fee62a833a17b618e0fb0d8"
+"rs/messaging/src/routing/stream_handler.rs" = "e561e73e1731793c89866b740b83de606be15160f015481b3bb603cbd8445e3d"
+"rs/pocket_ic_server/src/state_api/state.rs" = "c71e7976dfda414ea0b51aba19bf5be588344a0252411ec96b143c4514ebcd49"
+"rs/replicated_state/src/canister_state/queues.rs" = "4fa5e8702b5ec28bfd0b98c4c7560e83dfc7b8e61ed06840e277dadb7d0dec42"
+"rs/replicated_state/src/canister_state/queues/queue.rs" = "dfcff1c5f8fead7114b6740ffd9e26270995aad3b91e332e4d33451d7e30dd83"
+"rs/replicated_state/src/canister_state/queues/refunds.rs" = "7982b7fcfe2304c2b36d4ca967572d18a76e1d3fd2573e388f9f232b8fa413b0"
+"rs/replicated_state/src/canister_state/system_state.rs" = "8d62ca060d036930c08ec285f294fa693185cda30e880e3c3ddbe1a65d721613"
+"rs/replicated_state/src/canister_state/system_state/call_context_manager.rs" = "4f56dd5d6cf89e285493d4f374a417f83e340025e74d4cf1c1403060b7b12e53"
+"rs/replicated_state/src/metadata_state.rs" = "2c4cf61f19c0b6d65144b6adc49c6a7e9be21ab59b8b495eb25d87c73b4c2976"
+"rs/replicated_state/src/metadata_state/subnet_call_context_manager.rs" = "16962b4d1290186133ad4405cec3513806838fe6ac02779d5a08ac143a0a6222"
+"rs/replicated_state/src/replicated_state.rs" = "37d91634cf41adc70b9a8d1c18a124a2753e9b400580d91181b7c2492a4b6b50"
+"rs/tests/test_canisters/http_counter/src/canister.rs" = "9bc400635f2cd8088dd63eebfde1ee7da77727b4ab809b8934b52dd109a2ed83"
+"rs/types/cycles/src/compound_cycles.rs" = "494c9f0c757630f9101d8eec8d375f9488998db047b5af01699b29b6c33cdcb5"
+"rs/types/management_canister_types/src/http.rs" = "94247afadc1e0e43548a682b9ba8f77713f42aeea0bffb7cd4a99e97ca436e84"
+"rs/types/types/src/canister_http.rs" = "03b9e84c1e225e33ad5a898f3641856bb3aee3e2dfcffd355a4dec7cbf9a922d"
+"rs/types/types/src/consensus.rs" = "ff4776e2081740954ef4d47e18167f1743056048a6a57a4d9f388e8145ecfe1e"
+"rs/types/types/src/messages/ingress_messages.rs" = "2d458f59fb4db45cfa2e3b497ef0cbaa6dda3a831d6e2b48b92af6fa21e2dfba"
+"rs/types/types/src/messages/query.rs" = "f65c7bd07482bc4482f12eac198ee85c38a0fed1a1500b5ff167dbf31a10de55"
+
+[spec]
+repository = "dfinity/developer-docs"
+revision = "5f3d36255d60e6eab4ff1127643b394bd63e7beb"
+[spec.sha256]
+"http-gateway-protocol-spec.md" = "66f9c5e1a761dc4446ce5de71ff4bde2fc290a3061ca40560f9b75cdace1c457"
+"ic-interface-spec/abstract-behavior.md" = "b94187eaede5a3c93e199a0f85c8543a65702b556d686cfca18e08fc0f6f5a9f"
+"ic-interface-spec/canister-interface.md" = "00cdd69a2264fa853160542746686c9c3e47ace2cc11fa385d56f6afa9963690"
+"ic-interface-spec/https-interface.md" = "8e440f2d4b95cb18cc9cb003c732125e6104a9f25e320842ed493641051b6cc2"
+"ic-interface-spec/management-canister.md" = "75624fe766f64a711641179a8babf05b9a48e1d294f8e98a187a6fa48c8a255a"
+
+[gateway]
+repository = "dfinity/ic-gateway"
+revision = "c3950760e20f7e7f6402637ded1390c64ba6072f"
+[gateway.sha256]
+"src/routing/ic/handler.rs" = "bcfb4c2724d3c271f80776f8f6f639194f745ef78c7b2e870bcdc350c4a7009c"
+"src/routing/ic/mod.rs" = "2fd1ff53d095c0e4a41e21bce6033c1b94a3eb7db3291cd142d9044ab7c1fd81"
+
+[protocol]
+repository = "dfinity/ic-http-gateway-protocol"
+revision = "a51a25539053a394f28d9a2c3486af4be69fce76"
+[protocol.sha256]
+"packages/ic-http-gateway-protocol/src/consts.rs" = "78c8033b81cc49657432fc9cc57108ef8d3323b38189f04b494875051df940ad"
+"packages/ic-http-gateway-protocol/src/protocol/handler.rs" = "b9bc54a17d147e4ecfd0afb618bcb1439eb7c21d5c7f0ecf5e8620bc14d67067"
+"packages/ic-http-gateway-protocol/src/protocol/validate.rs" = "9da0367be367f27699297cc2a64404bfe0454d870b3c1b781287bc0ee84d8e8d"
+"packages/ic-http-gateway-protocol/src/response/response_handler.rs" = "755c97f129b667c81347a66cc2d5675cb48ddd6bc9f3e68209cd70e2465daafc"

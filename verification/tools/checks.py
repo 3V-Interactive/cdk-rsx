@@ -48,7 +48,7 @@ _SOURCE_GUARDS = {
     'owner-collections': ('owner_collections', 'audit_source'),
     'transaction-expiry': ('transaction_expiry', 'audit_source'),
     'takt-retry': ('takt_retry', 'audit_source'),
-    'app-kit': ('app_kit', 'audit_source'),
+    'app-kit': ('ic_services', 'audit_source'),
     'async-delivery': ('async_delivery', 'audit_source'),
     'final-slab-return': ('final_slab_return', 'audit_source'),
     'minima-bytes': ('minima_bytes', 'audit_source'),
@@ -229,6 +229,9 @@ def descriptors(root=ROOT):
     reactor = 'cdk-rsx/crates/cdk-rsx-reactor/spec'
     for name, runner, inputs in (
         ('app-kit', 'verification/tools/app_kit.py', _component_inputs('app-kit', inventories)),
+        ('ic-services', 'verification/tools/ic_services.py',
+         sorted({*_component_inputs('app-kit', inventories), 'verification/tools/ic_services.py',
+                 'verification/tools/ic_services.toml'})),
         ('ic-cycles', 'verification/tools/ic_cycles.py',
          sorted({*_component_inputs('app-kit', inventories), 'verification/tools/ic_cycles.py'})),
         ('icrc-ledger', 'verification/tools/icrc_ledger.py', _component_inputs('icrc-ledger', inventories)),

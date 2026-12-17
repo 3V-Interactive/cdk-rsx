@@ -19,6 +19,7 @@ Physical ==
     /\ tx.charged = (IC!Live(call) \/ call.phase = "stranded")
     /\ ~tx.pending => call.phase = "idle"
     /\ (~tx.pending \/ call.phase \in {"received", "cleaned", "stranded"}) => rx.stored
+    /\ call.late => tx.pending /\ call.phase \in {"idle", "refused", "sent"}
 
 Receipt ==
     \* A frame accepted at the peer is either queued or already applied.
@@ -45,6 +46,7 @@ Consequences ==
     /\ TrapPreservesFrame
     /\ AckRequiresReceipt
     /\ OutcomeRequiresEffect
+    /\ RequestOrder
     /\ PaidBeforeShipping
     /\ ConfirmationRequired
 

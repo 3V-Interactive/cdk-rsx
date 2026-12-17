@@ -19,9 +19,11 @@ SHARED = {
     'async_delivery': ('AsyncDelivery', 'ICCall', 'ReactorFrame', 'TaktRemote'),
     'ic_protocol': ('ICRules', 'CallTurns', 'DeliveryCluster'),
 }
-LIBRARIES = ('Rechain.tla', 'OwnerLaws.tla', 'Recovery.tla', 'ICCycles.tla')
+LIBRARIES = ('Rechain.tla', 'OwnerLaws.tla', 'Recovery.tla', 'ICCycles.tla', 'ICContext.tla',
+             'ICManagement.tla', 'ICHttpGateway.tla', 'ICHttpOutcall.tla')
+SERVICES = ('ManagementDesk', 'OutcallDesk', 'GatewayDesk', 'ContextDesk', 'StopDuringHttp')
 EXAMPLE = ('Market.tla', 'MarketReducers.tla', 'Market.cfg', 'RecoveryDesk.tla', 'RecoveryDesk.cfg',
-           'CycleCall.tla', 'CycleCall.cfg')
+           'CycleCall.tla', 'CycleCall.cfg', *(f'{m}.{ext}' for m in SERVICES for ext in ('tla', 'cfg')))
 WITNESSES = ('NeverSettled', 'NeverReconciledSale', 'NeverRejected', 'NeverDuplicate',
              'NeverBusy', 'NeverRolledBack')
 CONTROLS = dict(ShipOnAck='PaidBeforeSale', ShipOnTimeout='PaidBeforeSale',
@@ -286,7 +288,7 @@ def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=
                                            transcript, re.M)))
             require(module in loaded, f'Missing TLA+ module inventory for {module}')
         if not expected and model is None:
-            require(row['distinctStates'] == 1088, 'Marketplace state census changed')
+            require(row['distinctStates'] == 766, 'Marketplace state census changed')
         outcome = 'bounded' if not expected else 'witness' if name == expected else 'control'
         print(f"{name}: {outcome}, {row['distinctStates']} distinct states", flush=True)
         results.append({**row, 'outcome': outcome, 'configSha256': digest(settings.encode())})

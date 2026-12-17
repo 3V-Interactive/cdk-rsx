@@ -19,10 +19,10 @@ CONSTANTS = 'CONSTANTS Bug = "None" CleanupCanTrap = TRUE ShipOnAck = FALSE'
 
 # Independent count from the factors in the workstream guide. A collision
 # eliminating an invariant state must fail the initial population check.
-PRESTATES = 2 * 3 * (3 * 2 + 7 * 2 * (2 + 7))
+PRESTATES = 3 * (6 * 2 + 10 * 2 * (2 + 7))
 # Initial count, generated count including initials, distinct count, search depth.
-CENSUS = {'Base': (1, 2, 1, 1), 'Step': (PRESTATES, 4578, PRESTATES, 1),
-          'Reachable': (1, 1835, 488, 16)}
+CENSUS = {'Base': (1, 2, 1, 1), 'Step': (PRESTATES, 3288, PRESTATES, 1),
+          'Reachable': (1, 1273, 346, 14)}
 INITIAL_FAILURES = {'BadBase': 'Inductive', 'WeakReceipt': 'EffectPreserved',
                     'LostUncertainty': 'Closed'}
 PRESTATE_MARKERS = {

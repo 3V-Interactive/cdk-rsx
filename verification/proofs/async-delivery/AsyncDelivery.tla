@@ -23,7 +23,8 @@ Perform(ok) ==
 
 Receive ==
     /\ call.phase = "sent"
-    /\ call' = IC!Received(call)
+    /\ call' = IF Bug = "Overtake" THEN [call EXCEPT !.phase = "received"]
+               ELSE IC!Received(call)
     /\ rx' = Frame!Receive(rx, FALSE, Bug = "ForgetPrefix")
     /\ UNCHANGED <<tx, task, effects, recovery>>
 
@@ -104,6 +105,7 @@ CallbackAccounting == tx.charged = (IC!Live(call) \/ call.phase = "stranded")
 TrapPreservesFrame == call.phase \in {"cleaned", "stranded"} => tx.pending
 AckRequiresReceipt == ~tx.pending => rx.stored
 OutcomeRequiresEffect == ~task.awaiting => effects = 1
+RequestOrder == call.late => tx.pending /\ call.phase \in {"idle", "refused", "sent"}
 
 \* These deliberately false invariants are separate reachability queries.
 NeverReplayed == ~(recovery = "replayed" /\ ~tx.pending /\ effects = 1)
@@ -113,6 +115,12 @@ NeverBlocked == ~(task.phase = "blocked" /\ ~task.awaiting /\ ~tx.pending)
 NeverTimedOutLive == ~(task.phase = "blocked" /\ task.awaiting /\ IC!Live(call))
 NeverReplyBeforeAck == ~(task.phase = "done" /\ call.phase = "received" /\ tx.pending)
 NeverLateCommit == ~(rx.firstLate /\ effects = 1)
+\* From the same overlap, either the delayed copy is first or it is
+\* discarded before the retry executes. Neither outcome is mandatory.
+NeverRetryRace ==
+    ~(call.phase = "sent" /\ call.late /\ ~rx.stored
+      /\ ENABLED (LateReceive /\ rx'.firstLate /\ call'.phase = "sent")
+      /\ ENABLED (Receive /\ ~rx'.firstLate /\ ~call'.late))
 NeverRefused == call.phase # "refused"
 NeverReconciled == ~task.resolved
 

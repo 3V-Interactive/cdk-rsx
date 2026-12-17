@@ -13,6 +13,7 @@ own notes rather than this table. Run output remains untracked.
 | [2026-12-17-owner-composition](2026-12-17-owner-composition/README.md) | When the wallet balances and the book is short |
 | [2026-12-17-optional-token-models](2026-12-17-optional-token-models/README.md) | Checking optional token models in an installed CLI |
 | [2026-12-17-ic-turns](2026-12-17-ic-turns/README.md) | IC message boundaries and callback execution |
+| [2026-12-17-ic-services](2026-12-17-ic-services/README.md) | HTTP, management calls and callback boundaries on the IC |
 | [2026-12-17-authoring-trials](2026-12-17-authoring-trials/README.md) | What three app builders learned about private reducers, history and Takt |
 | [2026-12-16-pure-reducers](2026-12-16-pure-reducers/README.md) | What a pure Rechain decision makes easier to verify |
 | [2026-12-16-owner-rehearsals](2026-12-16-owner-rehearsals/README.md) | What an independent rule caught in four installed apps |

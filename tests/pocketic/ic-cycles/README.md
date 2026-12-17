@@ -16,28 +16,44 @@ run=$(mktemp -d tests/tmp/ic-cycles.XXXXXXXX)
 node tests/pocketic/ic-cycles/run.mjs "$POCKET_IC_BIN" "$run/result.json"
 ```
 
-A attaches 10 billion cycles to a guaranteed-response call. B attempts to
-accept 4 billion except when it traps before acceptance. The expected
-amounts below follow the [IC message execution rules](https://docs.internetcomputer.org/references/ic-interface-spec/abstract-behavior/#message-execution)
-and [cycle calls](https://docs.internetcomputer.org/references/ic-interface-spec/canister-interface/)
-in the interface specification.
+A attaches 10 billion cycles to B. B attempts to accept 4 billion except
+when it traps before acceptance. Eleven cases use guaranteed responses
+on one application subnet. The last uses a bounded wait across two
+application subnets.
 
-| Case | Committed to B, billions | Refunded to A, billions |
+| Case | Committed to B, billions | A's callback refund, billions |
 | --- | ---: | ---: |
 | `reply`, `reject` | 4 | 6 |
 | `trapBefore`, `trapAfter`, `replyTrap` in the same execution | 0 | 10 |
 | `laterTrap` after B commits, calls itself, tries to accept the rest in its callback and traps | 4 | 6 |
 | `callbackTrap`, `cleanupTrap` on A after B replies | 4 | 6 |
+| `afterReply`, `afterReject` accepting in the same execution after staging the response | 4 | 6 |
+| `noResponse` returns without replying or calling a peer | 4 | 6 |
+| `deadline` expires after B commits | 4 | 0 |
 
-The report's `kind` describes B's response. Explicit reject is code 4.
-Each callee trap must give code 5 and the intended diagnostic. A reads
+The [System API](https://docs.internetcomputer.org/references/ic-interface-spec/canister-interface/)
+specifies zero availability after reply or reject. The two
+`after…` cases check the behavior observed on the pinned PocketIC
+binary. The [TLA+ model](../../../verification/docs/workstreams/ic-cycles.md)
+explores both interpretations. Accept before replying or rejecting
+in application code.
+
+The report's `kind` describes the response delivered to A. Explicit reject
+is code 4. Both a callee trap and a normal return with no response can
+give code 5. The probe checks the diagnostic and B's committed state.
+The [IC execution rules](https://docs.internetcomputer.org/references/ic-interface-spec/abstract-behavior/#message-execution)
+allow that normal return to commit. A reads
 `msg_cycles_refunded128` on both reply and reject. When A's reply callback
 itself traps, it encodes this amount in the trap diagnostic before its
 writes roll back. The `cleanup` flag records whether A's cleanup committed.
-The peer's `accepted` and `suspended` fields come from its committed memory.
+The peer's `accepted`, `savedAvailable` and `suspended` fields come from its
+committed memory. A trap can roll back the saved availability observation.
 
 Both balance deltas are checked separately. `callerCost` and `peerCost`
 are residual costs after accounting for the value transferred. Their
-magnitudes depend on the execution environment. This bounded probe covers
-a single application subnet with fees, sufficient balances and no message
-loss. It does not characterize best-effort timeouts or the full fee schedule.
+magnitudes depend on the execution environment. In `deadline`, the runner
+checks that B has accepted and A has no callback yet, advances time by
+four seconds on a two-second bounded wait and checks for `SYS_UNKNOWN` (code 6).
+After three more ticks A has recorded one callback. The net debit bounds
+are consistent with a separate balance credit. They cannot establish its
+exact route or amount. Never assume such a credit arrives.

@@ -7,7 +7,7 @@ LOCAL IC == INSTANCE ICRules
 Start(amount) ==
     [attached |-> amount, available |-> amount, accepted |-> 0,
      closed |-> FALSE, response |-> "pending", inReply |-> 0,
-     refunded |-> 0, unconfirmed |-> 0]
+     refunded |-> 0, unconfirmed |-> 0, separate |-> 0]
 
 \* Apply repeatedly to a tentative copy within a message. The fixture
 \* has room for every incoming credit. Use the actual moved amount when
@@ -15,6 +15,15 @@ Start(amount) ==
 Accept(c, limit) ==
     LET moved == IF limit < c.available THEN limit ELSE c.available
     IN [c EXCEPT !.available = @ - moved, !.accepted = @ + moved]
+
+\* Only in the same Wasm execution AFTER msg_reply or msg_reject.
+\* The spec hides the remainder immediately. The reviewed replica
+\* drains it when the turn ends. Explore both if an app relies on it.
+\* Keep the hidden remainder for settlement or rollback in EndTurn.
+AfterResponse(c, limit, profile) ==
+    LET visible == CASE profile = "Spec" -> 0
+                     [] profile = "Replica" -> c.available
+    IN [visible |-> visible, staged |-> Accept(c, IF limit < visible THEN limit ELSE visible)]
 
 \* Only the current message's acceptance can roll back. A call context
 \* can outlive it. Set terminal on final reply, explicit reject or final
@@ -34,23 +43,31 @@ Deliver(c) ==
     THEN [c EXCEPT !.response = "delivered", !.refunded = c.inReply, !.inReply = 0]
     ELSE c
 
-\* Only for an eligible bounded-wait SYS_UNKNOWN. No refund can be
-\* inferred from that callback. The peer may still accept later.
-\* Unconfirmed amounts may be lost or routed separately. Do not spend
-\* them on the strength of the callback.
+\* Select an eligible bounded-wait SYS_UNKNOWN. The peer may still
+\* accept later. The response carries zero refund even if a separate
+\* credit reaches the canister before callback execution.
 Unknown(c) ==
     IF c.response = "pending"
     THEN [c EXCEPT !.response = "unknown", !.unconfirmed = c.inReply, !.inReply = 0]
     ELSE c
 
+\* Optional replica behavior. An unused attachment can reach the
+\* caller's balance on a late response or via a pooled refund.
+\* No callback, request identifier or eventual credit is implied.
+SeparateCredit(c) ==
+    IF c.closed /\ c.response = "unknown"
+    THEN [c EXCEPT !.separate = @ + c.unconfirmed, !.unconfirmed = 0]
+    ELSE c
+
 Accounting(c) ==
     /\ c.attached \in Nat /\ c.available \in Nat /\ c.accepted \in Nat
     /\ c.inReply \in Nat /\ c.refunded \in Nat /\ c.unconfirmed \in Nat
-    /\ c.attached = c.available + c.accepted + c.inReply + c.refunded + c.unconfirmed
+    /\ c.separate \in Nat
+    /\ c.attached = c.available + c.accepted + c.inReply + c.refunded + c.unconfirmed + c.separate
     /\ (c.closed => c.available = 0)
-    /\ (~c.closed => c.inReply + c.refunded + c.unconfirmed = 0)
+    /\ (~c.closed => c.inReply + c.refunded + c.unconfirmed + c.separate = 0)
     /\ (c.response = "delivered" => c.closed /\ c.refunded + c.accepted = c.attached)
     /\ (c.response # "delivered" => c.refunded = 0)
     /\ (c.response # "pending" => c.inReply = 0)
-    /\ (c.response # "unknown" => c.unconfirmed = 0)
+    /\ (c.response # "unknown" => c.unconfirmed + c.separate = 0)
 =========================================================================

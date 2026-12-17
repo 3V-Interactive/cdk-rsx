@@ -2,6 +2,9 @@
 
 ## 0.1.5 (unreleased)
 
+- [Model HTTP and management calls](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#model-ic-services)
+  with the packaged TLA+ kit. Track sibling callbacks after an early reply,
+  request ordering across retries and separate cycle credits after timeouts.
 - [Opt into token models](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-token-standard)
   with `--standard icrc` on `model check`, `compare` and `export`. The
   separate library includes ICRC-1, ICRC-2 and ICRC-3.

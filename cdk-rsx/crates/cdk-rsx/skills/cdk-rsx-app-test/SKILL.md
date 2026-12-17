@@ -20,6 +20,13 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   For attached cycles use `ICCycles`. Distinguish same-message rollback,
   acceptance before suspension, fees and unconfirmed refunds after
   `SYS_UNKNOWN`. Compare those predictions with installed observations.
+- **Model IC services** uses the default kit. Track siblings with
+  `ICContext` after a reply or callback trap. Accept cycles before replying.
+  Exercise stop, restart and timeout with `ICManagement`. For inbound HTTP
+  use `ICHttpGateway` and recheck authority on upgrade. For outbound HTTPS
+  use `ICHttpOutcall`. Test duplicate delivery of a single replicated
+  POST, transform failure and a late effect. Verify the provider's actual
+  deduplication and receipt checks separately.
 - **Choose a token standard** shows how to opt into ICRC-1 and ICRC-2
   transfers and allowances, and ICRC-3 history.
   Run `cdk-rsx model export kit --standard icrc`. Choose an example
