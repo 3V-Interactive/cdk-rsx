@@ -13,6 +13,76 @@ pub enum Outcome {
     Busy,
 }
 
+// Drivers using only explore can still include this file in a private module.
+#[allow(dead_code)]
+mod composition {
+    use std::convert::TryInto;
+
+    /// Keep an owner's typed selector result beside its graph coordinates.
+    /// The encoder and every enclosing check see the same observation.
+    pub struct Owner<T> {
+        snapshot: T,
+        coordinates: Vec<i32>,
+    }
+
+    pub fn owner<T>(snapshot: T, encode: impl FnOnce(&T) -> Vec<i32>) -> Owner<T> {
+        Owner {
+            coordinates: encode(&snapshot),
+            snapshot,
+        }
+    }
+
+    /// One coordinate with checked conversion. Wider domains need an explicit encoder.
+    pub fn scalar<T: Copy + TryInto<i32>>(value: T) -> Owner<T>
+    where
+        T::Error: std::fmt::Debug,
+    {
+        owner(value, |&x| vec![x.try_into().unwrap()])
+    }
+
+    /// Nest pairs in projection order. A check on any subtree receives its
+    /// original typed values and leaves every coordinate intact for comparison.
+    pub trait Owners: Sized {
+        type Snapshot;
+        fn observe(self) -> Owner<Self::Snapshot>;
+
+        fn check(self, invariant: impl FnOnce(&Self::Snapshot)) -> Owner<Self::Snapshot> {
+            let observed = self.observe();
+            invariant(&observed.snapshot);
+            observed
+        }
+
+        fn project(self) -> Vec<i32> {
+            self.observe().coordinates
+        }
+    }
+
+    impl<T> Owners for Owner<T> {
+        type Snapshot = T;
+
+        fn observe(self) -> Self {
+            self
+        }
+    }
+
+    impl<L: Owners, R: Owners> Owners for (L, R) {
+        type Snapshot = (L::Snapshot, R::Snapshot);
+
+        fn observe(self) -> Owner<Self::Snapshot> {
+            let mut left = self.0.observe();
+            let right = self.1.observe();
+            left.coordinates.extend(right.coordinates);
+            Owner {
+                snapshot: (left.snapshot, right.snapshot),
+                coordinates: left.coordinates,
+            }
+        }
+    }
+}
+
+#[allow(unused_imports)]
+pub use self::composition::{Owner, Owners, owner, scalar};
+
 fn vector(values: &[i32]) -> String {
     format!(
         "<<{}>>",

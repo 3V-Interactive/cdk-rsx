@@ -36,6 +36,13 @@ checks that a dependency on the unlogged preference breaks replay and
 that Rust rejects both a parent import of the directory key and an
 endpoint calling the private reducer directly.
 
+The [installed graph scenario](../../pocketic/nested-owner/graph.mjs)
+checks eight operations on a fresh canister. It reads back both indexes,
+rows, counters, the local setting and decoded original actions. The
+[runner](../../../verification/tools/installed_graph.py) rebuilds a
+variant that inverts the setting only at the endpoint. The native graph
+must still match and the installed check must reject the first step.
+
 Run both tasks from the repository root with the [prepared harness](../../../docs/testing.md).
 
 ```sh

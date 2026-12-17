@@ -53,6 +53,7 @@ const RECHAIN: &[(&str, &str)] = example_files!("rechain";
     "src/notices/mod.rs",
     "src/notices/memory/mod.rs",
     "src/notices/memory/v1.rs",
+    "test/graph.mjs",
     "test/rehearse.mjs",
 );
 

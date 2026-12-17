@@ -18,6 +18,15 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   through independent selectors and include unchanged neighbors and indexes.
   Require relevant outcomes. Deliberately break a write or rejection check,
   require the first divergent action, then restore and rerun.
+- **Compare an installed path** runs the same graph on a fresh PocketIC
+  installation with `--build-manifest` and `--installed-scenario`. Adapt
+  `test/graph.mjs`. Require both commits and refusals where appropriate.
+  Report visited installed transitions separately from native coverage.
+  For nested owners, compose typed snapshots with `Owners` and check both
+  private predicates and cross-owner invariants. Include a mutation that
+  breaks the relationship while leaving each child locally valid.
+  Use `OwnerLaws.tla`, `Ordered.smt2` and `RecoveryDesk.tla` from the kit
+  for owner frames, price-time ordering and uncertain peer outcomes.
 - **Check a workflow or installed business rule** covers `cdk-rsx prove`.
   Include the property, configuration, scenario and any owner law in
   the build inputs. For Takt, require a witness for the selected route

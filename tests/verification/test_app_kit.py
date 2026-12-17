@@ -39,9 +39,10 @@ class AppKit(unittest.TestCase):
     def test_no_stale_sdk_or_shadow_modules(self):
         modules, _, name, _ = kit.design(self.model, None)
         self.assertEqual(name, 'Market')
-        for file in ('ICCall.tla', 'Rechain.tla', 'MarketReducers.tla'):
+        for file in ('ICCall.tla', 'Rechain.tla', 'MarketReducers.tla', 'Recovery.tla', 'OwnerLaws.tla'):
             self.assertIn(file, modules)
-        for name in ('Rechain', 'ICRules', 'TaktRemote', 'TLC', 'Sequences', 'DeliveryCluster'):
+        for name in ('Rechain', 'ICRules', 'TaktRemote', 'TLC', 'Sequences', 'DeliveryCluster',
+                     'Recovery', 'OwnerLaws'):
             path = self.path / (name + '.tla')
             path.write_text(f'---- MODULE {name} ----\n====\n')
             with self.assertRaisesRegex(ValueError, 'shadows'):
@@ -52,7 +53,11 @@ class AppKit(unittest.TestCase):
             kit.design(self.model, None)
         lib = self.path / 'app-kit'
         shutil.copytree(kit.PROOFS, lib)
+        _, _, name, _ = kit.design(lib / 'RecoveryDesk.tla', None)
+        self.assertEqual(name, 'RecoveryDesk')
         (lib / 'Rechain.tla').write_text('---- MODULE Rechain ----\n====\n')
+        with self.assertRaisesRegex(ValueError, 'shadows'):
+            kit.design(lib / 'RecoveryDesk.tla', None)
         with patch.object(kit, 'PROOFS', lib), self.assertRaisesRegex(ValueError, 'inventory'):
             kit.audit_source()
 

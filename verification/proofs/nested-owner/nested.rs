@@ -4,6 +4,7 @@ use super::*;
 use crate::history;
 use cdk_rsx_rechain::{DispatchError, ReadContext, Runtime, TransactionRange};
 use cdk_rsx_store::{Actor, Store, reducer::dispatch};
+use graph::Owners;
 use std::rc::Rc;
 mod graph {
     include!("../reducer-graph/reducer_graph.rs");
@@ -60,7 +61,10 @@ fn key(road: &str) -> i32 {
         _ => panic!("unexpected road"),
     }
 }
-fn observe(app: &App) -> Vec<i32> {
+
+type Rows = Vec<(u64, String, u64)>;
+
+fn readback(app: &App) -> (Snapshot, Rows) {
     let local = app
         .local
         .read(|cx, root| {
@@ -80,27 +84,6 @@ fn observe(app: &App) -> Vec<i32> {
                 .snapshot()
                 .unwrap();
             assert_eq!(local, snap, "local and recorded owners diverged");
-            let mut out = vec![
-                snap.last.try_into().unwrap(),
-                snap.count.try_into().unwrap(),
-                i32::from(snap.compact),
-            ];
-            for (id, road, zone) in snap.index.rows {
-                out.extend([
-                    i32::try_from(id).unwrap(),
-                    key(&road),
-                    zone.try_into().unwrap(),
-                ]);
-            }
-            out.push(-2);
-            for (road, id) in snap.index.roads {
-                out.extend([key(&road), id.try_into().unwrap()]);
-            }
-            out.push(-2);
-            for (zone, id) in snap.index.zones {
-                out.extend([i32::try_from(zone).unwrap(), id.try_into().unwrap()]);
-            }
-            out.push(-2);
             let blocks = app
                 .history
                 .view(cx)
@@ -118,20 +101,65 @@ fn observe(app: &App) -> Vec<i32> {
                 .unwrap()
                 .unwrap();
             assert_eq!(blocks.log_length, blocks.blocks.len() as u64);
+            let mut actions = Vec::new();
             for (i, b) in blocks.blocks.into_iter().enumerate() {
                 assert_eq!(b.id, i as u64);
                 let n = history::original(&b.block.into_original().unwrap().payload);
                 assert_eq!(n.reason, "Work");
-                out.extend([
-                    i32::try_from(n.number).unwrap(),
-                    key(&n.road),
-                    n.zone.try_into().unwrap(),
-                ]);
+                actions.push((n.number, n.road, n.zone));
             }
-            Ok(out)
+            Ok((snap, actions))
         })
         .unwrap()
 }
+
+fn rows(rows: &Rows) -> Vec<i32> {
+    let mut out = Vec::new();
+    for (id, road, zone) in rows {
+        out.extend([
+            i32::try_from(*id).unwrap(),
+            key(road),
+            (*zone).try_into().unwrap(),
+        ]);
+    }
+    out
+}
+
+fn directory(index: &IndexView) -> Vec<i32> {
+    let mut out = rows(&index.rows);
+    out.push(-2);
+    for (road, id) in &index.roads {
+        out.extend([key(road), (*id).try_into().unwrap()]);
+    }
+    out.push(-2);
+    for (zone, id) in &index.zones {
+        out.extend([i32::try_from(*zone).unwrap(), (*id).try_into().unwrap()]);
+    }
+    out.push(-2);
+    out
+}
+
+fn project(snap: Snapshot, actions: Rows) -> Vec<i32> {
+    let totals = (graph::scalar(snap.count), graph::scalar(snap.compact));
+    let children = (totals, graph::owner(snap.index, directory));
+    let notices = (graph::scalar(snap.last), children).check(|(last, (_, index))| {
+        assert_eq!(*last, index.rows.last().map_or(0, |row| row.0));
+    });
+    (notices, graph::owner(actions, rows))
+        .check(|((_, (_, index)), history)| {
+            assert_eq!(
+                &index.rows, history,
+                "directory differs from original actions"
+            );
+        })
+        .project()
+}
+
+fn observe(app: &App) -> Vec<i32> {
+    let (snap, actions) = readback(app);
+    project(snap, actions)
+}
+
 fn step(app: &mut App, &[id, k, z]: &[i32; 3]) -> (graph::Outcome, Vec<i32>) {
     if id == 0 {
         app.local
@@ -192,6 +220,27 @@ fn step(app: &mut App, &[id, k, z]: &[i32; 3]) -> (graph::Outcome, Vec<i32>) {
         }
         _ => panic!("unexpected history refusal"),
     }
+}
+
+#[test]
+#[should_panic(expected = "directory differs from original actions")]
+fn wrong_directory_with_the_same_serial_and_count() {
+    let mut app = fresh();
+    let mut other = fresh();
+    assert_eq!(
+        step(&mut app, &[1, 1, 1]),
+        (graph::Outcome::Commit, vec![0])
+    );
+    assert_eq!(
+        step(&mut other, &[1, 2, 1]),
+        (graph::Outcome::Commit, vec![0])
+    );
+    let (mut snap, actions) = readback(&app);
+    let (other, _) = readback(&other);
+    assert_eq!((snap.last, snap.count), (other.last, other.count));
+    // Both installations are valid. Cross only the directory observations.
+    snap.index = other.index;
+    project(snap, actions);
 }
 
 #[test]

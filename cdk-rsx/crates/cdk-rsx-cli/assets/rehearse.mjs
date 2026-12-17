@@ -139,13 +139,7 @@ try {
   });
   const sender = Principal.selfAuthenticating(Uint8Array.of(1));
   const canisterId = await pic.createCanister({sender, controllers: [sender], cycles: 100_000_000_000_000n});
-  const callAs = (actor, image, name, ...args) => {
-    const method = image.wire[name];
-    assert.ok(method?.encodeRequest, `generated client does not export method ${name}`);
-    const request = {canisterId, sender: actor, method: method.methodName, arg: method.encodeRequest(args)};
-    const response = method.mode === 'update' ? pic.updateCall(request) : pic.queryCall(request);
-    return response.then(bytes => method.decodeResponse(bytes));
-  };
+  const {callAs, observeGraph, finishGraph} = graphCalls(pic, canisterId, report);
   const shared = {pic, canisterId, sender, baseline, callAs, call: (...args) => callAs(sender, ...args),
     expectedRejection: input.expectedRejection};
   const arg = async (image, step) => image.constructor.encode(scenario.args
@@ -153,8 +147,13 @@ try {
   await pic.installCode({canisterId, sender, wasm: baseline.wasm, arg: await arg(baseline, 0)});
   const installedHash = await moduleHash(pic, canisterId, sender);
   assert.equal(installedHash, baseline.wasmSha256);
-  if (fresh) report.installedWasmSha256 = installedHash;
+  if (fresh) {
+    report.installedWasmSha256 = installedHash;
+    shared.observeGraph = observeGraph;
+  }
   const state = await scenario.seed(shared);
+  finishGraph();
+  if (report.graph) assert.equal(await moduleHash(pic, canisterId, sender), installedHash);
   if (fresh) report.assertionsPassed = true;
   let previous = baseline;
   for (const [index, candidate] of candidates.entries()) {

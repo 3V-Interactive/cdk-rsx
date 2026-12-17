@@ -139,6 +139,7 @@ macro_rules! project {
 }
 
 mod ledger;
+mod ordered;
 
 // The SDK backends expose the same point operations. Actual reads use
 // independent iterators as well as direct lookups at all 43 candidate keys.

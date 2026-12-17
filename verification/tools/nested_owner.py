@@ -68,6 +68,16 @@ def compare(root, jar, out, *, mutation=False):
                 'Unexpected coverage for the nested owner')
 
 
+def copy_fixture(root):
+    # Keep the canonical workspace and lock. Only the test canister will change.
+    for name in ('cdk-rsx', 'verification'):
+        (root / name).symlink_to(ROOT / name, target_is_directory=True)
+    shutil.copytree(ROOT / 'tests/canisters', root / 'tests/canisters',
+                    ignore=shutil.ignore_patterns('target', 'tmp', 'node_modules', '.git'))
+    for name in ('Cargo.toml', 'Cargo.lock'):
+        shutil.copyfile(ROOT / 'tests' / name, root / 'tests' / name)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--jar', type=Path, required=True)
@@ -80,12 +90,7 @@ def main():
     # decision changes. No alternate write implementation ships in the Wasm.
     with tempfile.TemporaryDirectory(dir=out) as directory:
         root = Path(directory)
-        for name in ('cdk-rsx', 'verification'):
-            (root / name).symlink_to(ROOT / name, target_is_directory=True)
-        shutil.copytree(ROOT / 'tests/canisters', root / 'tests/canisters',
-                        ignore=shutil.ignore_patterns('target', 'tmp', 'node_modules', '.git'))
-        for name in ('Cargo.toml', 'Cargo.lock'):
-            shutil.copyfile(ROOT / 'tests' / name, root / 'tests' / name)
+        copy_fixture(root)
         file = root / FIXTURE / 'src/notices/totals/mod.rs'
         source = file.read_text()
         site = 'data.count.checked_add(1)'

@@ -39,9 +39,11 @@ class OwnerCollections(unittest.TestCase):
         self.assertEqual(primary[3], library + claims)
         self.assertEqual(primary[4], [(f'(not {law})', 'unsat') for law in owner.LAWS]
                          + [(cover, 'sat') for cover in owner.COVERS])
-        self.assertEqual((len(owner.LAWS), len(owner.COVERS), len(controls)), (19, 11, 17))
+        self.assertEqual((len(owner.LAWS), len(owner.COVERS), len(controls)), (30, 16, 25))
         self.assertIn('LedgerPlan', owner.LAWS)
         self.assertIn('CanKeepMembership', owner.COVERS)
+        self.assertTrue({'FirstBase', 'FirstStep', 'FirstExists', 'FirstUnique', 'PricePriority'} <= set(owner.LAWS))
+        self.assertIn('CanBidTie', owner.COVERS)
         for _, _, name, altered, queries in controls:
             law, old, new = owner.CONTROLS[name]
             self.assertIn(law, owner.LAWS)
@@ -139,3 +141,33 @@ class OwnerCollections(unittest.TestCase):
                       rows[0].replace('false true', 'false (check-sat)')):
             with self.subTest(first=first), self.assertRaises(ValueError):
                 owner.ledger_queries('\n'.join([first, *rows[1:], *mutations]))
+
+    def test_ordered_census_heads_sequences_and_mutations(self):
+        windows = owner.ordered_windows('true')
+        self.assertIn('(OCIncluded 0) (OCExcluded 0)', windows['r1.2'])
+        self.assertNotIn('r2.2', windows)
+        self.assertNotIn('r11.1', windows)
+        self.assertEqual(windows['m7'], '(ocCrossing true 7)')
+        rows = [f'{bid} {start} {end} {name} - - - -' for bid in owner.BOOL
+                for start, end in owner.BOOKS for name in owner.ordered_windows(bid)]
+        # A spurious head, duplicate member and reversed rows must reach Z3
+        # unchanged, even though the seed for this book is empty.
+        rows[0] = 'true 0 0 r0.0 0:1,- 2,- 4:0,3:1,- 2,2,-'
+        controls = [line for _, line in owner.ordered_faults().values()]
+        model, queries, stats = owner.ordered_queries('\n'.join(rows + controls))
+        self.assertEqual((stats['books'], stats['ranges'], stats['popPairs']), (12, 1296, 12))
+        self.assertEqual(stats['counterexamples'], ['Skip', 'Late', 'Limit', 'WrongPop'])
+        self.assertEqual([answer for term, answer in queries], ['unsat', 'sat', 'sat', 'sat', 'sat'])
+        self.assertIn('(ocScan b w', model)
+        self.assertIn('(ocPop (ocPop b w r) s m)', model)
+        self.assertIn('(Entry 0 1 End) (Entry 2 0 End) (Entry 4 0 (Entry 3 1 End)) '
+                      '(Entry 2 0 (Entry 2 0 End))', queries[0][0])
+        self.assertIn('(ocCrossing true 7) false', queries[3][0])
+        self.assertIn('OCUnbounded OCUnbounded) true', queries[4][0])
+        for extra in ([], [controls[1]], [controls[0].replace(':2,', ':3,')]):
+            with self.assertRaises(ValueError):
+                owner.ordered_queries('\n'.join(rows + controls[1:] + extra))
+        for first in ('', rows[1], rows[0].replace('0:1', '00:1'), rows[0].replace('4:0', '4:-1'),
+                      rows[0].replace('0:1', '0:18446744073709551616'), rows[0].replace('2,2,-', '(exit),-')):
+            with self.subTest(line=first), self.assertRaises(ValueError):
+                owner.ordered_queries('\n'.join([first, *rows[1:], *controls]))

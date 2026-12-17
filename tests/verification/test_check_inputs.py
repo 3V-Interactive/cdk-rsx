@@ -110,6 +110,8 @@ class InputDescriptions(unittest.TestCase):
         self.assertEqual(task['inputs'], tasks['proof-audit:owner-collections']['inputs'])
         for source in ('verification/proofs/owner-collections/native.rs',
                        'verification/proofs/owner-collections/OwnerCollections.smt2',
+                       'verification/proofs/owner-collections/Ordered.smt2',
+                       'verification/proofs/owner-collections/ordered.rs',
                        'verification/contracts/sdk.json',
                        'cdk-rsx/crates/cdk-rsx-collections/src/lib.rs'):
             self.assertIn(source, task['inputs'])
@@ -117,6 +119,12 @@ class InputDescriptions(unittest.TestCase):
 
     def test_downstream_models_share_the_source_inventory(self):
         tasks = {task['id']: task for task in checks.descriptors()}
+        for name in ('recovery', 'owner-laws'):
+            task = tasks['tla:' + name]
+            self.assertTrue(set(tasks['tla:app-kit']['inputs']) <= set(task['inputs']))
+            self.assertIn('verification/proofs/app-kit/OwnerLaws.tla', task['inputs'])
+            self.assertIn('verification/proofs/app-kit/Recovery.tla', task['inputs'])
+            self.assertIn(task['commands'][0][2], task['inputs'])
         for name in ('delivery-induction', 'ic-protocol', 'async-delivery', 'transaction-expiry', 'app-kit'):
             task = tasks['tla:' + name]
             self.assertEqual(task['inputs'], tasks['proof-audit:' + name]['inputs'])

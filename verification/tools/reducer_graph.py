@@ -151,6 +151,44 @@ def compare(model, actual, overflow=False):
     require(model.edges == actual.edges, 'Edge census differs')
 
 
+def compare_trace(model, trace, required):
+    """Follow a single installed path. Never extrapolate it to unvisited edges."""
+    def coords(value, *, empty=False):
+        require(isinstance(value, list) and (empty or len(value) > 0) and all(
+            type(x) is int and -(2**31) <= x < 2**31 for x in value),
+            'Invalid installed graph coordinates')
+        return tuple(value)
+
+    require(isinstance(trace, dict) and set(trace) == {'initial', 'steps'}
+            and isinstance(trace['steps'], list) and trace['steps'], 'Missing installed trace')
+    state = coords(trace['initial'])
+    steps = []
+    for row in trace['steps']:
+        require(isinstance(row, dict) and set(row) == {'action', 'kind', 'reply', 'after'}
+                and row['kind'] in KINDS, 'Malformed installed observation')
+        action = coords(row['action'])
+        require(action in model.actions, f'Installed action {action} outside graph')
+        steps.append((action, Edge(row['kind'], coords(row['reply'], empty=True), coords(row['after']))))
+    if state != model.initial:
+        raise Mismatch('Installed initial state differs', stage='installed',
+                       expectedInitial=model.initial, observedInitial=state)
+    prefix, visited, outcomes = [], set(), Counter()
+    for action, observed in steps:
+        expected = model.edges[state, action]
+        if expected != observed:
+            raise Mismatch(f'Installed step {len(prefix) + 1} differs for action {action}',
+                           stage='installed', prefix=prefix, before=state, action=action,
+                           expected=asdict(expected), observed=asdict(observed))
+        visited.add((state, action))
+        outcomes[observed.kind] += 1
+        prefix.append(action)
+        state = observed.after
+    missing = set(required) - set(outcomes)
+    require(not missing, f'Unobserved required installed outcomes: {sorted(missing)}')
+    return dict(status='matched', steps=len(prefix), distinctTransitions=len(visited),
+                outcomes=outcomes, scope='Only the observed path. The app maps Wire calls and selectors.')
+
+
 def execute(command, log, *, cwd=None, env=None):
     with log.open('xb') as stream:
         run = subprocess.run(command, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT,
@@ -216,6 +254,8 @@ def source_hashes(args):
     if args.example:
         bundled.extend([HERE / 'Bank.tla', HERE / 'bank.rs'])
     external = [args.jar] if args.example else [args.jar, args.model, *args.module, *args.input]
+    if getattr(args, 'installed_report', None):
+        external.append(args.installed_report)
     seen = set()
     for path in external:
         require(path.is_file() and path.resolve() not in seen, f'Missing or duplicate input {path}')
@@ -259,13 +299,21 @@ def run(args, out, hashes):
                 controls[fault] = error.details
             else:
                 raise ValueError(f'Accepted faulty native variant {fault}')
-    return dict(schema=1, status='bounded', claim='projected reducer graph equality', importable=False,
+    result = dict(schema=1, status='bounded', claim='projected reducer graph equality', importable=False,
                 states=len(model.edges) // len(model.actions), actions=len(model.actions),
                 transitions=len(model.edges), outcomes=Counter(e.kind for e in model.edges.values()),
                 graphSha256=model.fingerprint(), command=command, cwd=str(Path.cwd()),
                 files=hashes, controls=controls, requiredOutcomes=required, minStates=args.min_states,
                 scope='One replay prefix per projected state, finite supplied actions. Native command '
                       'and projection are trusted. No hidden state, purity or Wasm guarantee.')
+    if args.installed_report:
+        # The CLI admits the build, runs the test afresh and verifies its receipt.
+        # This standalone checker only compares the supplied observations.
+        report = json.loads(args.installed_report.read_text())
+        require(isinstance(report, dict) and report.get('status') == 'PASS'
+                and report.get('assertionsPassed') is True, 'Failed installed observation')
+        result['installed'] = compare_trace(model, report.get('graph'), required)
+    return result
 
 
 def main():
@@ -274,6 +322,7 @@ def main():
     source.add_argument('--model', type=Path)
     source.add_argument('--example', action='store_true')
     parser.add_argument('--module', action='append', type=Path, default=[])
+    parser.add_argument('--installed-report', type=Path, help=argparse.SUPPRESS)
     parser.add_argument('--input', action='append', type=Path, default=[],
                         help='Also hash this app file before and after the check. Repeatable.')
     parser.add_argument('--require-outcome', action='append', choices=KINDS, default=[],
@@ -286,7 +335,7 @@ def main():
     args = parser.parse_args()
     if args.min_states < 1:
         parser.error('--min-states must be positive')
-    if args.example and (args.native or args.module or args.input):
+    if args.example and (args.native or args.module or args.input or args.installed_report):
         parser.error('--example owns the native command and inputs')
     if not args.example and (args.native[:1] != ['--'] or len(args.native) < 2):
         parser.error('Supply -- <trusted native test command>')
@@ -302,8 +351,14 @@ def main():
                       importable=False, reason=str(error))
         if isinstance(error, Mismatch):
             result['counterexample'] = error.details
-    report = out / 'report.json'
+    # Only the CLI can validate the installation and recheck the build
+    # after native execution. Keep a candidate private until then.
+    report = out / ('pending.json' if args.installed_report else 'report.json')
+    if args.installed_report and result['status'] == 'bounded':
+        result['status'] = 'pending'
     report.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+    if result['status'] == 'pending':
+        return
     if result['status'] != 'bounded':
         sys.exit(f"{result['status']}: {result['reason']} ({report})")
     print(f"Bounded graph match with states={result['states']}, actions={result['actions']}, "

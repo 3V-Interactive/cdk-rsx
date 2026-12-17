@@ -15,10 +15,14 @@ Start with these guides:
 | Current batch, plan and reviewed source identities | [Batch 14](docs/parallel-batch14.md) |
 | Cross-tool and downstream contract reuse | [Composition](docs/composition.md) |
 | Giving app developers reusable SDK proofs and ICP execution rules | [Downstream app verification](docs/downstream-app-proofs.md) |
-| Designing an app before Rust and checking its actual reducer | [TLA+ kit](docs/workstreams/app-kit.md) and [native graph comparison](docs/workstreams/reducer-graph.md) |
-| Checking multi-canister protocols and app invariants with TLA+ | [TLC suite and two-canister example](docs/workstreams/async-delivery.md) |
+| Designing an app before Rust | [TLA+ kit](docs/workstreams/app-kit.md) and [nested owner invariants](docs/workstreams/owner-laws.md) |
+| Comparing a reducer with its design | [Native graph](docs/workstreams/reducer-graph.md) and [installed PocketIC path](docs/workstreams/reducer-graph.md#compare-an-installed-path) |
+| Checking ordered Map and Set operations | [Ranges, first keys and price priority](docs/workstreams/owner-collections.md#choose-the-best-crossing-order) |
+| Checking multi-canister protocols | [Delivery and callbacks](docs/workstreams/async-delivery.md) and [recovery after a lost reply](docs/workstreams/peer-recovery.md) |
 | Confirmed implementation fixes | [Runtime-fix ledger](docs/runtime-fixes.md) |
 
+Run `cdk-rsx model export kit` in a fresh directory to get the packaged
+models, examples and runners under `kit/verification/`.
 A passing result applies to its declared source, target, assumptions and bounds.
 Native tests, installed IC tests and formal proofs retain distinct scopes.
 Verification-tool test counts are not application correctness percentages.
@@ -72,7 +76,11 @@ Select one pair of positive and negative checks with `--task` and its name.
 | `proof:store-finalization` | [Two boxed record types and supplied storage](docs/workstreams/store-mixed-finalization.md) |
 | `proof:rechain-reader` | [One saved redirect and an acknowledged prefix of up to two actions](docs/workstreams/rechain-reader.md) |
 | `proof:rechain-pure` | [Pure plans, competing loans and original owner binding](docs/workstreams/rechain-pure.md) |
-| `tla:nested-owner`, `downstream:nested-owner` | [Nested Store and Ashroot owners, unlogged settings, replay and populated KEEP](docs/workstreams/reducer-graph.md#check-nested-private-owners) |
+| `tla:owner-laws` | [Private and joint invariants, refusal order and rollback](docs/workstreams/owner-laws.md) |
+| `tla:nested-owner` | [Native Store and Ashroot transitions over the finite graph](docs/workstreams/reducer-graph.md#check-nested-private-owners) |
+| `downstream:nested-owner` | [One installed graph path](docs/workstreams/reducer-graph.md#compare-an-installed-path), plus separate replay and populated KEEP checks |
+| `downstream:owner-collections` | [Symbolic collection laws and finite Nyxus and Hylix comparisons](docs/workstreams/owner-collections.md) |
+| `tla:recovery` | [Two competing orders, lost replies and final peer decisions](docs/workstreams/peer-recovery.md) |
 | `proof:takt-retry` | [Takt attempt admission, deadline, binding, saved bytes and reconciliation](docs/workstreams/takt-retry.md) |
 | `proof:takt-keep` | [Queued replies in two namespaces at the Reactor and Takt KEEP gate](docs/workstreams/takt-keep.md) |
 | `proof:platform-scratch` | [Four-byte scratch loans, disjoint ranges and restoration](docs/workstreams/platform-scratch.md) |

@@ -59,6 +59,17 @@ pub(super) fn test(
     out: &Path,
     timeout: u64,
 ) -> Result<Value> {
+    run_test(build, scenario, binary, out, timeout)?;
+    compat::load_document(&out.join("observations.json"))
+}
+
+pub(super) fn run_test(
+    build: &inputs::Build,
+    scenario: &FileRecord,
+    binary: &FileRecord,
+    out: &Path,
+    timeout: u64,
+) -> Result<Value> {
     let manifest = &build.completed.manifest_record;
     let report = out.join("installed-test.json");
     let observations = out.join("observations.json");
@@ -102,8 +113,9 @@ pub(super) fn test(
         }
         thread::sleep(Duration::from_millis(40));
     }
+    let result = compat::load_document(&report)?;
     validate_test(
-        &compat::load_document(&report)?,
+        &result,
         manifest,
         scenario,
         binary,
@@ -113,7 +125,7 @@ pub(super) fn test(
         receipt::record(&scenario.path)? == *scenario && receipt::record(&binary.path)? == *binary,
         "installed check inputs changed during execution"
     );
-    compat::load_document(&observations)
+    Ok(result)
 }
 
 const LEDGER: &[(&str, &str, usize)] = &[

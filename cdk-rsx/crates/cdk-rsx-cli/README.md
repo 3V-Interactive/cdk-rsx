@@ -79,6 +79,15 @@ them. The default comparison requires a reachable state change. Set
 --require-outcome refusal` for an account frozen against all updates. Inspect
 `report.json` for the normalized graph digest or first divergent operation.
 
+To check the same design through an installed endpoint, follow
+[Compare an installed path](../cdk-rsx/docs/consumer.md#compare-an-installed-path).
+Add `--build-manifest` and `--installed-scenario test/graph.mjs` to the
+comparison and set `POCKET_IC_BIN`. Build with the model, `--module` and
+`--input` files and scenario in its source inventory. The CLI starts a
+fresh install, then checks replies and state changes against the graph.
+Each required outcome must occur on the installed path too. The state
+minimum applies to the model. Only the visited path is checked on Wasm.
+
 Keep the decision module independent of the TLA+ state variables so it can
 be reused by the design and graph checks. Include custom writes, secondary
 indexes and unrelated keys in independent readbacks when checking an

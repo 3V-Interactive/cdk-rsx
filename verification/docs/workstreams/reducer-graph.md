@@ -163,6 +163,48 @@ reducer, a projection, the native test or a lockfile. The runner compares
 file hashes before and after execution and rejects missing or duplicate
 paths. It trusts the caller to identify relevant inputs.
 
+## Compose Rust checks across private owners
+
+Inside `readback`, use the owners' selectors to take a consistent snapshot.
+Keep the memory keys and reducer bindings private. Import `graph::Owners`
+from the included helper. A leaf can hold a single value with a checked
+conversion to `i32` or a typed snapshot with its own encoder. Nest pairs
+to match the order of `GraphProject`.
+
+For example, the [nested register](../../proofs/nested-owner/nested.rs)
+reads a notice snapshot and decodes the original actions independently.
+Its directory encoder includes the rows and both indexes.
+
+```rust,ignore
+use graph::Owners;
+
+let totals = (graph::scalar(snap.count), graph::scalar(snap.compact));
+let children = (totals, graph::owner(snap.index, directory));
+let notices = (graph::scalar(snap.last), children).check(|(last, (_, index))| {
+    assert_eq!(*last, index.rows.last().map_or(0, |row| row.0));
+});
+(notices, graph::owner(actions, rows))
+    .check(|((_, (_, index)), history)| assert_eq!(&index.rows, history))
+    .project()
+```
+
+`check` runs an assertion on a reference to the typed leaf or subtree.
+The parent receives those same values. A child can check private fields
+inside its test module and return `impl graph::Owners<Snapshot = usize>`
+to share just a count for joint assertions. `project()` concatenates the
+encoded coordinates from left to right without adding separators. Use
+lengths or unambiguous delimiters between variable-length fields in both
+languages.
+The [Rechain starter](../../proofs/reducer-graph/notices.rs) shows the
+two-scalar case where a skipped serial can differ from the record count.
+
+The register's `wrong_directory_with_the_same_serial_and_count` unit test
+substitutes another installation's valid directory. The serial check passes
+and the history check fails on the different road. In a graph run a failed
+Rust assertion stops the native command and makes the result **unresolved**.
+For a replayable model counterexample, project the suspect values and let
+the graph comparison report the first difference.
+
 ## Interpret the result
 
 - **Bounded** means the two projected graphs agree, including the initial
@@ -192,3 +234,28 @@ prove arbitrary histories or connect native code to installed Wasm.
 Results remain `importable: false`. Pair these checks with
 [installed observations](installed-apps.md#check-the-calls-against-tla)
 and independently review other writers and authentication.
+
+## Compare an installed path
+
+Use the [Rechain starter commands](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#compare-an-installed-path)
+to compare generated Wire calls with the same model. Keep the model,
+additional modules, native inputs and scenario in the build inventory.
+The CLI checks the installed module hash and reruns the native comparison.
+It verifies the source inventory and receipts before publishing the root
+`report.json`. A standalone test result, intermediate `pending.json` or
+a successful native run alone does not establish a match on Wasm.
+
+The [nested scenario](../../../tests/pocketic/nested-owner/graph.mjs)
+distinguishes a local setting from a recorded notice. It checks all eight
+successive replies and public projections, including two roads sharing a
+zone. The [negative control](../../tools/installed_graph.py) builds a
+second image whose endpoint passes the opposite setting to a correct
+reducer. The native graph still matches. The installed reply still reports
+success. Only the readback reveals the wrong bit.
+
+A mismatch includes the prefix, action, expected edge and observation.
+Model state coverage and installed transitions are separate counts.
+Each requested outcome must occur in both. The command trusts the adapter,
+scenario, selectors and mapping from actions to calls. It checks one
+fresh path, with no inference about hidden state, unvisited schedules,
+other binaries or general compiler correctness.

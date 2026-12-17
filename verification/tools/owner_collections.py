@@ -17,18 +17,23 @@ ROOT = Path(__file__).resolve().parents[2]
 PROOF = Path(__file__).resolve().parents[1] / 'proofs/owner-collections'
 FILES = {
     'Ledger.smt2': '8571363219ab07cb0777ce100ec69901da3195e1cd208d934171b45396a07822',
+    'Ordered.smt2': 'baccd6c0abc68b6f5ca5578f55bb658f0231834140ffa75f324fa677b78dd85b',
     'OwnerCollections.smt2': 'd3ae6d37542a04e96aa59ec30e93e2e44cb2f9567bb6e7cb31a601143c9cc2ad',
-    'claims.smt2': 'd6b0a9e0a0d003ff90e8f9840c97a05eb08ce5b55c791c9130c31d0a00608f05',
+    'claims.smt2': 'a5bffb02b73691f126764c15e72e60a386586b4c194fe54d8dff7605ec3a4872',
     'ledger.rs': '715d6f6c8502929176474ccd1ebf7c74c403d364e7e21e93a2983a6cbd3ccd52',
-    'native.rs': 'aba7a56ba07186082284d3bec20c01b359790d1057ae0b8ce0dbf9cf5456dab2',
+    'native.rs': '8c1ce3046507ddad05732d661db7a1dcf04ca762e9a4217ca08cd4d202fe6108',
+    'ordered.rs': 'd7c97509c4d2491729373466e4a9260e97d75b7a0d8a21f1053c8bf1571be55d',
 }
 VERSION = 'Z3 version 4.15.4 - 64 bit'
 PRODUCER_Z3 = '83c45d593a796f35d053a2e6830e8f56f6068e2b9311ca933d423a05eb372037'
 LAWS = ('Refusal', 'Frame', 'Map', 'Membership', 'PrefixBase', 'PrefixStep',
         'RankBase', 'RankStep', 'Transfer', 'PairInstall', 'LedgerAdmission', 'LedgerRefusals',
-        'LedgerFrame', 'LedgerIndex', 'LedgerBalances', 'LedgerPair', 'LedgerPlan', 'LedgerSupply', 'LedgerRoundTrip')
+        'LedgerFrame', 'LedgerIndex', 'LedgerBalances', 'LedgerPair', 'LedgerPlan', 'LedgerSupply', 'LedgerRoundTrip',
+        'RangeExact', 'FirstBase', 'FirstStep', 'FirstExists', 'FirstUnique', 'FirstFrame', 'PopFrame',
+        'PopProgress', 'PriceOrder', 'PriceLimit', 'PricePriority')
 COVERS = ('CanTransfer', 'CanRefuse', 'CanInsert', 'CanEdit', 'CanRemove', 'CanMark', 'CanUnmark',
-          'CanMove', 'CanOverflow', 'CanClearStoredZero', 'CanKeepMembership')
+          'CanMove', 'CanOverflow', 'CanClearStoredZero', 'CanKeepMembership',
+          'CanScanEmpty', 'CanScanZero', 'CanPopMember', 'CanBidTie', 'CanAskImprovement')
 # One exact change and one designated counterexample query per control.
 CONTROLS = {
     'writable-refusal': ('Refusal', '(ite (not allow) b', '(ite false b'),
@@ -50,6 +55,14 @@ CONTROLS = {
     'overpay': ('LedgerSupply', 'dst (+ (ocBalance b dst) units))', 'dst (+ (ocBalance b dst) units 1))'),
     'claim-slot-equality': ('LedgerRoundTrip',
                             '(ite (= (ocRead b j) (OCValue 0)) (ocApply b j OCRemove true) b)', 'b'),
+    'exclude-lower': ('RangeExact', '(>= i x)', '(> i x)'),
+    'include-upper': ('RangeExact', '(< i x)', '(<= i x)'),
+    'replace-first': ('FirstStep', '(and (= best OCNone) (ocHit b w i))', '(ocHit b w i)'),
+    'skip-first': ('FirstStep', '(OCKey i) best)', 'best best)'),
+    'keep-popped': ('PopProgress', 'OCRemove OCLeave) true)', 'OCRemove OCLeave) false)'),
+    'reverse-bid-time': ('PriceOrder', '4294967296) arrival)', '4294967296) (ite bid (- 4294967295 arrival) arrival))'),
+    'drop-last-arrival': ('PriceLimit', 'OCIncluded (ocPriceKey bid limit', 'OCExcluded (ocPriceKey bid limit'),
+    'worst-bid': ('PricePriority', '(ite bid (- 4294967295 price) price)', 'price'),
 }
 
 
@@ -61,7 +74,7 @@ def reviewed():
     for name, expected in FILES.items():
         path = PROOF / name
         require(not path.is_symlink() and sha(path) == expected, f'Unreviewed owner proof input {name}')
-    library = (PROOF / 'OwnerCollections.smt2').read_text() + (PROOF / 'Ledger.smt2').read_text()
+    library = ''.join((PROOF / file).read_text() for file in ('OwnerCollections.smt2', 'Ledger.smt2', 'Ordered.smt2'))
     return library, (PROOF / 'claims.smt2').read_text()
 
 
@@ -172,12 +185,14 @@ LEDGER_OBSERVE = f"""
 """
 
 
-def ledger_slot(value):
-    if value == 'empty':
-        return 'OCEmpty'
+def unsigned(value):
     require(len(value) <= 20 and value.isascii() and value.isdecimal() and
-            str(int(value)) == value and int(value) <= int(MAX), 'Invalid ledger value')
-    return f'(OCValue {value})'
+            str(int(value)) == value and int(value) <= int(MAX), 'Invalid unsigned value')
+    return value
+
+
+def ledger_slot(value):
+    return 'OCEmpty' if value == 'empty' else f'(OCValue {unsigned(value)})'
 
 
 def ledger_queries(text):
@@ -214,6 +229,133 @@ def ledger_queries(text):
                          inverseTransfers=outcomes['Sent'], counterexamples=list(LEDGER_FAULTS))
 
 
+U32 = 2**32 - 1
+BOOKS = ((0, 0), (0, 1), (5, 6), (1, 3), (0, 6), (0, 46))
+# (price, arrival, optional quantity, membership). Order by economic
+# priority independently of both Rust's bit packing and ocPriceKey.
+ORDERS = [(0, 0, 0, False), (7, 1, int(MAX), True), (7, U32, 2, True),
+          (U32, 0, None, True), (U32, U32, 4, False), (0, U32, None, True)]
+ORDERS.extend((7, i - 3, i, i % 4 != 0) for i in range(6, 46))
+ORDERED_OBSERVE = """
+(declare-datatype Entries (End (Entry (keyOf Int) (amountOf Int) (rest Entries))))
+(define-fun emptyBook () OCBook
+  (OCBookOf ((as const (Array Int OCSlot)) OCEmpty) ((as const (Array Int Bool)) false)))
+(define-fun seed ((b OCBook) (k Int) (s OCSlot) (m Bool)) OCBook
+  (OCBookOf (store (ocMap b) k s) (store (ocSet b) k m)))
+(define-fun prepend ((b OCBook) (w OCWindow) (i Int) (tail Entries)) Entries
+  (ite (ocHit b w i) (Entry i (ite (= (ocTree w) OCRows) (ocBalance b i) 0) tail) tail))
+(define-fun head ((b OCBook) (w OCWindow) (h OCChoice)) Entries
+  (ite (= h OCNone) End (prepend b w (ocKey h) End)))
+"""
+
+
+def ordered_model(bid, start, end):
+    # Enumerate exactly the support of the initial arrays. Neither read
+    # nor pop can create a key, so all skipped scan steps are no-ops.
+    book = 'emptyBook'
+    keys = []
+    for p, t, v, mark in sorted(ORDERS[start:end], key=lambda x: (-x[0] if bid == 'true' else x[0], x[1])):
+        key = f'(ocPriceKey {bid} {p} {t})'
+        keys.append(key)
+        slot = 'OCEmpty' if v is None else f'(OCValue {v})'
+        book = f'(seed {book} {key} {slot} {str(mark).lower()})'
+
+    def scan(window):
+        first = 'OCNone'
+        for key in keys:
+            first = f'(ocScan b {window} {first} {key})'
+        return first
+
+    def entries(window):
+        tail = 'End'
+        for key in reversed(keys):
+            tail = f'(prepend a {window} {key} {tail})'
+        return tail
+
+    return f"""
+(define-fun check_{bid}_{start}_{end}
+    ((w OCWindow) (pop Bool) (x Entries) (y Entries) (rows Entries) (members Entries)) Bool
+  (let ((b {book}) (s (OCRange OCMembers (ocLow w) (ocHigh w))))
+    (let ((r {scan('w')}) (m {scan('s')}))
+      (let ((a (ite pop (ocPop (ocPop b w r) s m) b)))
+        (and (= x (head b w r)) (= y (head b s m))
+             (= rows {entries('w')}) (= members {entries('s')}))))))
+"""
+
+
+def ordered_windows(bid):
+    ticks = U32 - 7 if bid == 'true' else 7
+    bounds = [(None, 'Unbounded')]
+    for key in (0, 2**63, 2**32 * ticks + 1, 2**32 * ticks + 2, 2**32 * ticks + U32, int(MAX)):
+        bounds.extend([(key, kind) for kind in ('Included', 'Excluded')])
+    windows = {}
+    for i, (low, left) in enumerate(bounds):
+        for j, (high, right) in enumerate(bounds):
+            if low is not None and high is not None:
+                if low > high or (low == high and left == right == 'Excluded'):
+                    continue
+            lower = 'OCUnbounded' if low is None else f'(OC{left} {low})'
+            upper = 'OCUnbounded' if high is None else f'(OC{right} {high})'
+            windows[f'r{i}.{j}'] = f'(OCRange OCRows {lower} {upper})'
+    for limit in (0, 6, 7, 8, U32):
+        windows[f'm{limit}'] = f'(ocCrossing {bid} {limit})'
+    windows['pop'] = windows['r0.0']
+    return windows
+
+
+def entries_term(text, rows):
+    items = text.split(',')
+    require(items.pop() == '-' and len(items) <= len(ORDERS), 'Invalid ordered sequence')
+    term = 'End'
+    for item in reversed(items):
+        key, value = item.split(':') if rows else (item, '0')
+        term = f'(Entry {unsigned(key)} {unsigned(value)} {term})'
+    return term
+
+
+# Pin every field of a bad read to the intended real mutation on the
+# two tied orders. The last two controls retain a correct first map row.
+def ordered_faults():
+    a, b = 7 * 2**32 + 1, 8 * 2**32 - 1
+    c, d = (U32 - 7) * 2**32 + 1, (U32 - 6) * 2**32 - 1
+    return {
+        'Skip': ('r5.0', f'false 1 3 Skip {a}:{MAX},- {b},- {a}:{MAX},{b}:2,- {b},-'),
+        'Late': ('r0.0', f'true 1 3 Late {d}:2,- {c},- {c}:{MAX},{d}:2,- {c},{d},-'),
+        'Limit': ('m7', f'true 1 3 Limit {c}:{MAX},- {c},- {c}:{MAX},- {c},-'),
+        'WrongPop': ('pop', f'false 1 3 WrongPop {a}:{MAX},- {a},- {a}:{MAX},- {b},-'),
+    }
+
+
+def ordered_queries(text):
+    windows = {bid: ordered_windows(bid) for bid in BOOL}
+    books = [(bid, start, end) for bid in BOOL for start, end in BOOKS]
+    model = ORDERED_OBSERVE + ''.join(ordered_model(*book) for book in books)
+    remaining = {(bid, str(start), str(end), name) for bid, start, end in books for name in windows[bid]}
+    controls, faults, terms = ordered_faults(), {}, []
+    for line in text.splitlines():
+        bid, start, end, name, x, y, rows, members = line.split()
+        case = (bid, start, end, name)
+        if name in controls:
+            tag, expected = controls[name]
+            require(name not in faults and line == expected, f'Unexpected ordered control {name}')
+        else:
+            require(case in remaining, f'Unexpected or duplicate ordered case {case}')
+            remaining.remove(case)
+            tag = name
+        args = ' '.join(entries_term(field, i % 2 == 0) for i, field in enumerate((x, y, rows, members)))
+        op = 'true' if tag == 'pop' else 'false'
+        term = f'(check_{bid}_{start}_{end} {windows[bid][tag]} {op} {args})'
+        if name in controls:
+            faults[name] = term
+        else:
+            terms.append(term)
+    require(not remaining and faults.keys() == controls.keys(), 'Incomplete ordered census')
+    queries = [('(not (and\n' + '\n'.join(terms) + '))', 'unsat')]
+    queries.extend((f'(not {faults[name]})', 'sat') for name in controls)
+    return model, queries, dict(books=len(books), ranges=len(terms) - len(books), popPairs=len(books),
+                                counterexamples=list(controls))
+
+
 def check_native(solver, output, library, spec):
     sdk.check_toolchain(spec)
     name = 'owner-collections-native'
@@ -229,14 +371,16 @@ def check_native(solver, output, library, spec):
         manifest = sdk.stage_caller(spec, env, output, stage / name, name, PROOF / 'native.rs',
                                     ('cdk-rsx-collections', 'cdk-rsx-engine-hylix', 'cdk-rsx-platform',
                                      'cdk-rsx-store', 'cdk-rsx-rechain'), patches=('ic-certification',))
-        ledger = manifest.with_name('ledger.rs')
-        shutil.copyfile(PROOF / 'ledger.rs', ledger)
+        modules = ('ledger.rs', 'ordered.rs')
+        for file in modules:
+            shutil.copyfile(PROOF / file, manifest.with_name(file))
         lock = manifest.with_name('Cargo.lock')
         resolution = sha(lock)
-        sdk.run_cases(dict(package=name, target='lib', tests=['nyxus_owner', 'hylix_owner', 'ledger::transfer']),
+        tests = ['nyxus_owner', 'hylix_owner', 'ledger::transfer', 'ordered::selection']
+        sdk.run_cases(dict(package=name, target='lib', tests=tests),
                       manifest, spec['target'], env, output)
         require(sha(lock) == resolution and sha(manifest.with_name('lib.rs')) == FILES['native.rs']
-                and sha(ledger) == FILES['ledger.rs'],
+                and all(sha(manifest.with_name(file)) == FILES[file] for file in modules),
                 'Native consumer changed during execution')
     reports = {}
     for engine in ('nyxus', 'hylix'):
@@ -251,7 +395,11 @@ def check_native(solver, output, library, spec):
         solve(solver, output, f'{engine}-ledger', library + LEDGER_OBSERVE, queries)
         stats['observationsSha256'] = sha(observations)
         stats['routes'] = ['Rechain', 'Store']
-        reports[engine] = dict(steps=55296, pointProjections=len(rows.splitlines()), ledger=stats,
+        ordered = output / f'{engine}-ordered.txt'
+        model, queries, order_stats = ordered_queries(ordered.read_text())
+        solve(solver, output, f'{engine}-ordered', library + model, queries)
+        order_stats['observationsSha256'] = sha(ordered)
+        reports[engine] = dict(steps=55296, pointProjections=len(rows.splitlines()), ledger=stats, ordered=order_stats,
                                observationsSha256=sha(output / f'{engine}.txt'))
     sdk.check_toolchain(spec)
     return dict(engines=reports, target=spec['target'], toolchain=spec['toolchain'],

@@ -155,3 +155,85 @@
 (define-fun CanKeepMembership () Bool
   (and validAction maySend (ocIndexed b k) (ocIndexed b j)
        (< amount (ocBalance b k)) (> (ocBalance b j) 0) (= (ocSet b) (ocSet moved))))
+
+; Any prefix length, observer and choice. The fold always constructs a
+; witness. Quantifying j after induction yields ocFirst at every length.
+(declare-const w OCWindow)
+(declare-const best OCChoice)
+(declare-const other OCChoice)
+(define-fun width () Int (+ maxU64 1))
+(define-fun RangeExact () Bool
+  (= (ocHit b w j)
+     (and (ite (= (ocTree w) OCMembers) (ocMember b j) (distinct (ocRead b j) OCEmpty))
+          (=> ((_ is OCIncluded) (ocLow w)) (<= (ocInc (ocLow w)) j))
+          (=> ((_ is OCExcluded) (ocLow w)) (<= (+ (ocExc (ocLow w)) 1) j))
+          (=> ((_ is OCIncluded) (ocHigh w)) (<= j (ocInc (ocHigh w))))
+          (=> ((_ is OCExcluded) (ocHigh w)) (<= j (- (ocExc (ocHigh w)) 1))))))
+(define-fun FirstBase () Bool (ocFirstAt b w 0 OCNone j))
+(define-fun FirstStep () Bool
+  (=> (and (>= n 0) (ocFirstAt b w n best j))
+      (ocFirstAt b w (+ n 1) (ocScan b w best n) j)))
+(define-fun FirstExists () Bool
+  (=> (ocFirst b w n best)
+      (= (distinct best OCNone) (exists ((i Int)) (and (<= 0 i) (< i n) (ocHit b w i))))))
+(define-fun FirstUnique () Bool
+  (=> (and (ocFirst b w n best) (ocFirst b w n other)) (= best other)))
+(define-fun FirstFrame () Bool
+  (=> (and (ocFirst b w n best) (not (ocInRange w k)))
+      (and (ocFirst a w n best)
+           (=> (distinct best OCNone) (= (ocRead a (ocKey best)) (ocRead b (ocKey best)))))))
+(define-fun popped () OCBook (ocPop b w best))
+(define-fun PopFrame () Bool
+  (= popped
+     (ite (= best OCNone) b
+       (ite (= (ocTree w) OCRows)
+            (OCBookOf (store (ocMap b) (ocKey best) OCEmpty) (ocSet b))
+            (OCBookOf (ocMap b) (store (ocSet b) (ocKey best) false))))))
+(define-fun PopProgress () Bool
+  (=> (and (ocFirst b w n best) (ocFirst popped w n other) (distinct other OCNone))
+      (and (distinct best OCNone) (< (ocKey best) (ocKey other)))))
+
+(declare-const bid Bool)
+(declare-const limit Int)
+(declare-const price Int)
+(declare-const arrival Int)
+(declare-const rival Int)
+(declare-const rivalArrival Int)
+(define-fun orderKey () Int (ocPriceKey bid price arrival))
+(define-fun rivalKey () Int (ocPriceKey bid rival rivalArrival))
+(define-fun orders () Bool (and (ocU32 price) (ocU32 arrival) (ocU32 rival) (ocU32 rivalArrival)))
+(define-fun precedes () Bool
+  (or (ite bid (> price rival) (< price rival)) (and (= price rival) (< arrival rivalArrival))))
+(define-fun PriceOrder () Bool
+  (=> orders
+      (and (ocU64 orderKey) (= (< orderKey rivalKey) precedes)
+           (= (= orderKey rivalKey) (and (= price rival) (= arrival rivalArrival))))))
+(define-fun PriceLimit () Bool
+  (=> (and (ocU32 price) (ocU32 arrival) (ocU32 limit))
+      (= (ocInRange (ocCrossing bid limit) orderKey) (ite bid (>= price limit) (<= price limit)))))
+; A crossing rival in the map cannot be skipped in favour of a worse order.
+(define-fun competitive () Bool
+  (and orders (ocU32 limit) (distinct orderKey rivalKey)
+       (ocFirst b (ocCrossing bid limit) width (OCKey orderKey))
+       (ocHas b rivalKey) (ite bid (>= rival limit) (<= rival limit))))
+(define-fun PricePriority () Bool
+  (=> competitive (and (ocHas b orderKey) precedes)))
+
+(define-fun CanScanEmpty () Bool
+  (and (= w (OCRange OCRows (OCExcluded 0) (OCIncluded 1))) (ocHas b 0)
+       (ocFirst b w width OCNone) (= (ocScan b w OCNone 0) OCNone)))
+(define-fun CanScanZero () Bool
+  (and (= w (OCRange OCRows (OCIncluded maxU64) (OCIncluded maxU64)))
+       (= (ocRead b maxU64) (OCValue 0)) (ocFirst b w maxU64 OCNone)
+       (ocFirst b w width (ocScan b w OCNone maxU64))
+       (= (ocScan b w OCNone maxU64) (OCKey maxU64))
+       (= k 0) allow (= op (OCPut 1)) (not (ocHas b k)) (ocHas a k)
+       (ocFirst a w width (OCKey maxU64))))
+(define-fun CanPopMember () Bool
+  (and (= w (OCRange OCMembers OCUnbounded OCUnbounded)) (= best (OCKey 0))
+       (ocFirst b w width best) (ocFirst popped w width (OCKey 1)) (not (ocHas b 0))))
+(define-fun CanBidTie () Bool
+  (and competitive bid (= price limit rival 0) (= arrival 0) (= rivalArrival 4294967295)))
+(define-fun CanAskImprovement () Bool
+  (and competitive (not bid) (= price 0) (= rival limit 4294967295)
+       (= arrival 4294967295) (= rivalArrival 0)))

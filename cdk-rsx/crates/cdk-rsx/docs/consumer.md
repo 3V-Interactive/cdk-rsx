@@ -262,6 +262,36 @@ the native test. Keep your domain rules in the app.
   step. Pass the adapter and the sources it exercises as `--input` files.
   Keep the model and expected outcomes fixed when testing a broken write.
 
+For nested services, combine typed observations with the `Owners` trait
+in `reducer_graph.rs`. Use `scalar(value)` for a single integer or
+`owner(snapshot, encode)` for a custom representation. Each subtree can
+check its own data before an enclosing check relates the snapshots.
+
+```rust
+use graph::{Owners, scalar};
+
+// free, held and total are i32 amounts in this small model.
+let balances = (scalar(free), scalar(held))
+    .check(|&(free, held)| assert!(free >= 0 && held >= 0));
+let state = (balances, scalar(total))
+    .check(|&((free, held), total)| assert_eq!(free.checked_add(held), Some(total)))
+    .project();
+```
+
+Use a checked conversion or a custom encoding for values outside the
+signed 32-bit coordinate range. The graph adapter reads each snapshot
+once and preserves the order of its coordinates. It runs in the test
+process. Production reducers still see only their own memory.
+
+In the exported kit, `proofs/app-kit/OwnerLaws.tla` under `verification/`
+checks each child and the joint predicate, unrelated memory and the
+recorded or local action. Specify the required owners independently of
+the implementation. See `proofs/nested-owner/Nested.tla` for an example.
+For peer recovery, start with `proofs/app-kit/RecoveryDesk.tla`. A stale
+lookup that found no receipt cannot justify a refund. The example uses a
+durable peer decision to exclude a later issue. Check its progress
+assumptions separately from safety.
+
 ### Run the Rechain example
 
 The generated `--example rechain` project includes the design and a
@@ -293,6 +323,49 @@ For your app, extend the projection with affected rows, indexes and
 unaffected neighbors. Check authorization and the recorded bytes separately.
 The comparison covers only the supplied finite inputs, observations and
 trusted native command. Check the installed endpoints separately.
+
+### Compare an installed path
+
+The same Rechain starter includes `test/graph.mjs`. With Node.js 24 or
+newer, a local PocketIC binary and the pinned JAR, rebuild with the
+scenario and proof files in the source inventory. Use the same CLI for
+both commands. Keep generated results outside the app source directory.
+
+```sh
+run=$(mktemp -d)
+export POCKET_IC_BIN=/absolute/path/to/pocket-ic
+npm ci --ignore-scripts --prefix test
+cdk-rsx build --name roads --locked --out-dir "$run/image" \
+  --source-file proof/NoticeRules.tla --source-file proof/notices.rs \
+  --source-file proof/reducer_graph.rs --source-file test/graph.mjs \
+  --source-file test/package-lock.json
+cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
+  --input proof/notices.rs --input proof/reducer_graph.rs \
+  --build-manifest "$run/image/roads.manifest.json" --installed-scenario test/graph.mjs \
+  --min-states 7 --require-outcome commit --require-outcome refusal \
+  --out-dir "$run/installed" -- cargo test --locked --lib notice_correspondence -- --ignored
+```
+
+The CLI starts a fresh install and follows five transitions from the
+initial state. It compares two commits and three typed refusals with the
+same graph the native check explores. Read `$run/installed/report.json`
+after a successful command. `installed-test.json` records observations
+before comparison. `--min-states` applies to the model. Each required
+outcome must also occur on the installed path.
+
+In your own scenario, have `seed` await `observeGraph({actions, project,
+step})`. Pass a nonempty array of action vectors. In `project()`, use
+generated queries to read the initial state and each subsequent state.
+In `step(action)`, make one generated update through `call` or `callAs`
+and return `{kind, reply}`. Use signed 32-bit integer vectors for actions,
+states and replies. Only a reply may be empty. Map decoded outcomes to
+`commit`, `refusal` or `busy`. For `trap`, check the expected trap in the
+scenario and return its modeled response. The runner requires an explicit
+canister trap from PocketIC. A timeout alone gives no such evidence.
+
+The scenario's mapping, native driver and choice of observable state are
+trusted. Add all imported helpers to the build inputs. Cover other users,
+callbacks, replay and populated upgrades in dedicated scenarios.
 
 ## Check a workflow or installed business rule
 
@@ -449,6 +522,10 @@ The CLI exports the reusable map and set model in
 proof output. Recheck its laws separately with Z3 4.15.4 and
 `python3 -B verification/tools/owner_collections.py model --output /tmp/owner-laws`
 from that output directory. Choose a fresh output path.
+The same directory includes `Ordered.smt2`. It checks range selection,
+first-key removal and price then arrival ordering for two unsigned 32-bit
+fields packed in a 64-bit key. Supply a separate invariant for allocating
+unique arrival numbers and check the actual encoding used by your book.
 Your queries and expected transitions are still application obligations.
 Only the supplied schedule and observed projection are checked. Hidden
 writers, peers, callbacks and upgrades need separate evidence.

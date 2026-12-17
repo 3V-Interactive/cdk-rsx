@@ -226,6 +226,11 @@ def descriptors(root=ROOT):
     reactor = 'cdk-rsx/crates/cdk-rsx-reactor/spec'
     for name, runner, inputs in (
         ('app-kit', 'verification/tools/app_kit.py', _component_inputs('app-kit', inventories)),
+        ('recovery', 'verification/tools/recovery.py',
+         sorted({*_component_inputs('app-kit', inventories), 'verification/tools/recovery.py'})),
+        ('owner-laws', 'verification/tools/owner_laws.py',
+         sorted({*_component_inputs('app-kit', inventories), 'verification/tools/owner_laws.py',
+                 'verification/proofs/nested-owner/**'})),
         ('reactor', reactor + '/check.py', [reactor + '/**']),
         ('ic-protocol', 'verification/tools/ic_protocol.py',
          _component_inputs('ic-protocol', inventories)),
@@ -252,7 +257,9 @@ def descriptors(root=ROOT):
     })
     tasks.append({
         'id': 'tla:nested-owner', 'suite': 'tla',
-        'commands': [['python3', '-B', 'verification/tools/nested_owner.py',
+        'commands': [['cargo', 'test', '--locked', '--offline', '--lib', '--manifest-path',
+                      'tests/canisters/nested-owner/Cargo.toml'],
+                     ['python3', '-B', 'verification/tools/nested_owner.py',
                       '--jar', jar, '--output', '{run}/tla-nested-owner']],
         'inputs': sorted(graph_inputs | {'verification/tools/nested_owner.py',
                                          'verification/proofs/nested-owner/**',

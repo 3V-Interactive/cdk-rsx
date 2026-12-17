@@ -1,7 +1,7 @@
 //! Model-only and finite native comparisons do not need a build manifest.
 //! Always run the tools shipped in this CLI with the corresponding libraries.
-use super::inputs;
-use crate::project;
+use super::{inputs, installed};
+use crate::{compat, project, receipt};
 use anyhow::{Context, Result, ensure};
 use clap::{Args, Subcommand};
 use std::{ffi::OsString, fs, path::PathBuf, process};
@@ -52,12 +52,21 @@ pub(crate) enum Command {
         /// Hash this app source or other input before and after the run. Repeatable.
         #[arg(long, requires = "model")]
         input: Vec<PathBuf>,
-        /// Require a reachable outcome such as a business refusal. Repeatable.
+        /// Require this outcome in the graph and any installed path. Repeatable.
         #[arg(long, value_parser = ["commit", "refusal", "busy", "trap"])]
         require_outcome: Vec<String>,
-        /// Minimum reachable states. Use 1 for intentionally unchanged state.
+        /// Minimum reachable model states. Use 1 for intentionally unchanged state.
         #[arg(long, default_value_t = 2, value_parser = clap::value_parser!(u32).range(1..))]
         min_states: u32,
+        /// Compare an installed path as well. Use the same CLI that built the image.
+        #[arg(long, requires_all = ["model", "input", "installed_scenario"])]
+        build_manifest: Option<PathBuf>,
+        /// Build-pinned .mjs calling observeGraph on a fresh install. Set POCKET_IC_BIN.
+        #[arg(long, requires = "build_manifest")]
+        installed_scenario: Option<PathBuf>,
+        /// Keep build verification offline. Pass Cargo options separately after --.
+        #[arg(long, requires = "build_manifest")]
+        offline: bool,
         /// Native command and arguments, executed in the caller's working directory.
         #[arg(last = true, num_args = 1..)]
         native: Vec<OsString>,
@@ -146,19 +155,48 @@ pub(crate) fn run(command: Command) -> Result<()> {
             execute(run, "app_kit.py", args)
         }
         Command::Compare {
-            run,
-            model,
-            module,
-            input,
+            mut run,
+            mut model,
+            mut module,
+            mut input,
             require_outcome,
             min_states,
             native,
             example,
+            build_manifest,
+            installed_scenario,
+            offline,
         } => {
             let mut args = vec!["--min-states".into(), min_states.to_string().into()];
             for kind in require_outcome {
                 args.extend(["--require-outcome".into(), kind.into()]);
             }
+            let installation = if let Some(path) = build_manifest {
+                let build = inputs::Build::from_manifest(&path, offline)?;
+                for file in model.iter_mut().chain(&mut module).chain(&mut input) {
+                    *file = build.source(file)?.path.clone();
+                }
+                let scenario = build.source(&installed_scenario.context("missing scenario")?)?;
+                let binary = installed::binary()?;
+                fs::create_dir_all(run.out_dir.parent().context("invalid result path")?)?;
+                fs::create_dir(&run.out_dir).context("use a fresh --out-dir")?;
+                let out = run.out_dir.canonicalize()?;
+                let result = installed::run_test(&build, scenario, &binary, &out, 300)?;
+                ensure!(
+                    result["graph"].is_object(),
+                    "scenario must await observeGraph"
+                );
+                build.verify()?;
+                let test = receipt::record(&out.join("installed-test.json"))?;
+                args.extend([
+                    "--installed-report".into(),
+                    test.path.clone().into_os_string(),
+                ]);
+                run.out_dir = out.join("comparison");
+                Some((out, build, binary, test))
+            } else {
+                None
+            };
             if example {
                 args.push("--example".into());
             } else {
@@ -173,7 +211,54 @@ pub(crate) fn run(command: Command) -> Result<()> {
                 args.push("--".into());
                 args.extend(native);
             }
-            execute(run, "reducer_graph.py", args)
+            let status = execute(run, "reducer_graph.py", args);
+            if let Some((out, build, binary, test)) = installation {
+                // A native driver is trusted code. Still detect changed inputs
+                // and keep partial results out of the combined report.
+                build.verify()?;
+                ensure!(
+                    receipt::record(&test.path)? == test
+                        && receipt::record(&binary.path)? == binary,
+                    "installed evidence changed during comparison"
+                );
+                let path = out.join("comparison/pending.json");
+                if path.is_file() {
+                    let mut result = compat::load_document(&path)?;
+                    ensure!(
+                        (status.is_ok()
+                            && result["status"] == "pending"
+                            && result["installed"]["status"] == "matched")
+                            || (status.is_err()
+                                && matches!(
+                                    result["status"].as_str(),
+                                    Some("refuted" | "unresolved")
+                                )),
+                        "incomplete installed comparison"
+                    );
+                    if status.is_ok() {
+                        result["status"] = "bounded".into();
+                    }
+                    result["installation"] = serde_json::json!({
+                        "manifest": build.completed.manifest_record,
+                        "wasmSha256": build.completed.output("wasm")?.sha256,
+                        "scenario": compat::load_document(&test.path)?["scenario"],
+                        "pocketIc": binary,
+                        "receipt": test,
+                    });
+                    receipt::write_json(&out.join("report.json"), &result)?;
+                    if status.is_ok() {
+                        println!(
+                            "Matched {} installed steps on {} distinct transitions. See {}",
+                            result["installed"]["steps"],
+                            result["installed"]["distinctTransitions"],
+                            out.join("report.json").display()
+                        );
+                    }
+                } else {
+                    ensure!(status.is_err(), "missing comparison report");
+                }
+            }
+            status
         }
     }
 }
@@ -220,5 +305,23 @@ mod tests {
         assert!(parse(&["--model", "App.tla", "--min-states", "0", "--", "test"]).is_err());
         assert!(parse(&["--model", "App.tla", "--min-states", "1", "--", "test"]).is_ok());
         assert!(parse(&["--model", "App.tla", "--", "cargo", "test", "--offline"]).is_ok());
+        let graph = ["--model", "App.tla", "--input", "driver.rs"];
+        for half in [
+            ["--build-manifest", "app.json"],
+            ["--installed-scenario", "test.mjs"],
+        ] {
+            assert!(parse(&[&graph[..], &half, &["--", "test"]].concat()).is_err());
+        }
+        let installed = [
+            "--build-manifest",
+            "app.json",
+            "--installed-scenario",
+            "test.mjs",
+            "--offline",
+            "--",
+            "test",
+        ];
+        assert!(parse(&[&graph[..], &installed].concat()).is_ok());
+        assert!(parse(&[&graph[..2], &installed].concat()).is_err());
     }
 }

@@ -52,9 +52,13 @@ pub(super) struct Build {
 
 impl Build {
     pub fn load(options: &Options) -> Result<Self> {
-        let completed = preflight::artifact(&options.build_manifest, true)?.completed;
+        Self::from_manifest(&options.build_manifest, options.offline)
+    }
+
+    pub(super) fn from_manifest(path: &Path, offline: bool) -> Result<Self> {
+        let completed = preflight::artifact(path, true)?.completed;
         let build = &completed.manifest["canonicalBuild"];
-        let compiler = cargo::Compiler::select(options.offline)?;
+        let compiler = cargo::Compiler::select(offline)?;
         ensure!(
             build["toolchain"] == crate::TOOLCHAIN
                 && build["compiler_path"] == json!(compiler.rustc)

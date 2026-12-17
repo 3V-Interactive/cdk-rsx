@@ -503,11 +503,14 @@ rust = true
 node = true
 pocketic = true
 timeout = 1800
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
 packages = ["tests/canisters/nested-owner/Cargo.toml", "cdk-rsx/crates/cdk-rsx-cli/Cargo.toml"]
 inputs = ["verification/contracts/**", "verification/proofs/**", "verification/tools/**", "tests/pocketic/**", "cdk-rsx/tools/**"]
 commands = [
+  ["node", "--test", "cdk-rsx/crates/cdk-rsx-cli/tests/graph.test.mjs"],
   ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-cli"],
-  ["{target}/{host}/debug/cdk-rsx", "build", "--manifest-path", "tests/canisters/nested-owner/Cargo.toml", "--name", "nested-owner", "--out-dir", "{scratch}/artifacts", "--source-file", "tests/pocketic/package-lock.json", "--source-file", "tests/pocketic/nested-owner/rehearse.mjs", "--source-file", "tests/pocketic/generated-artifact.mjs", "--source-file", "tests/pocketic/rechain-verification.mjs", "--offline", "--locked"],
+  ["{target}/{host}/debug/cdk-rsx", "build", "--manifest-path", "tests/canisters/nested-owner/Cargo.toml", "--name", "nested-owner", "--out-dir", "{scratch}/artifacts", "--source-file", "tests/pocketic/package-lock.json", "--source-file", "tests/pocketic/nested-owner/rehearse.mjs", "--source-file", "tests/pocketic/nested-owner/graph.mjs", "--source-file", "verification/proofs/nested-owner/Nested.tla", "--source-file", "verification/proofs/nested-owner/nested.rs", "--source-file", "verification/proofs/reducer-graph/reducer_graph.rs", "--source-file", "tests/pocketic/generated-artifact.mjs", "--source-file", "tests/pocketic/rechain-verification.mjs", "--offline", "--locked"],
+  ["python3", "-B", "verification/tools/installed_graph.py", "--cli", "{target}/{host}/debug/cdk-rsx", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--manifest", "{scratch}/artifacts/nested-owner.manifest.json", "--output", "{run}/installed-graph"],
   ["{target}/{host}/debug/cdk-rsx", "upgrade", "rehearse", "--baseline", "{scratch}/artifacts/nested-owner.manifest.json", "--candidate", "{scratch}/artifacts/nested-owner.manifest.json", "--scenario", "tests/pocketic/nested-owner/rehearse.mjs", "--pocket-ic", "{pocketic}", "--output", "{run}/nested-owner-keep.json"]
 ]
 

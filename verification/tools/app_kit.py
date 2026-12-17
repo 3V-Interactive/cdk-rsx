@@ -19,7 +19,8 @@ SHARED = {
     'async_delivery': ('AsyncDelivery', 'ICCall', 'ReactorFrame', 'TaktRemote'),
     'ic_protocol': ('ICRules', 'CallTurns', 'DeliveryCluster'),
 }
-EXAMPLE = ('Market.tla', 'MarketReducers.tla', 'Market.cfg')
+LIBRARIES = ('Rechain.tla', 'OwnerLaws.tla', 'Recovery.tla')
+EXAMPLE = ('Market.tla', 'MarketReducers.tla', 'Market.cfg', 'RecoveryDesk.tla', 'RecoveryDesk.cfg')
 WITNESSES = ('NeverSettled', 'NeverReconciledSale', 'NeverRejected', 'NeverDuplicate',
              'NeverBusy', 'NeverRolledBack')
 CONTROLS = dict(ShipOnAck='PaidBeforeSale', ShipOnTimeout='PaidBeforeSale',
@@ -32,8 +33,8 @@ NAME = r'[a-zA-Z][a-zA-Z0-9_]*'
 
 
 def inputs():
-    paths = [Path(__file__), MANIFEST, TOOLS / 'async_delivery.py', PROOFS / 'Rechain.tla',
-             *(PROOFS / f for f in EXAMPLE)]
+    paths = [Path(__file__), MANIFEST, TOOLS / 'async_delivery.py',
+             *(PROOFS / f for f in LIBRARIES + EXAMPLE)]
     for source, modules in SHARED.items():
         paths.append(TOOLS / (source + '.toml'))
         paths.extend(PROOFS.parent / source.replace('_', '-') / (m + '.tla') for m in modules)
@@ -98,13 +99,15 @@ def design(model, config):
     reserved = {name.casefold() for name in STANDARD} | {Path(name).stem.casefold() for name in modules}
     require(model.suffix == '.tla' and model.is_file(), f'Expected a .tla file at {model}')
     for path in sorted(model.parent.glob('*.tla')):
-        if path == PROOFS / 'Rechain.tla':
-            continue
         require(path.is_file() and not path.is_symlink() and re.fullmatch(NAME, path.stem),
                 f'Expected a regular TLA+ module with a simple name at {path}')
+        body = path.read_bytes()
+        # A model may live inside an exported kit. Always use the CLI's
+        # library and reject any stale or edited sibling with its name.
+        if path.name in LIBRARIES and body == files[path.name]:
+            continue
         require(path.stem.casefold() not in reserved, f'{path.name} shadows another module')
         reserved.add(path.stem.casefold())
-        body = path.read_bytes()
         declaration = re.search(r'(?m)^\s*-{4,}\s*MODULE\s+(\w+)\s*-{4,}', body.decode())
         require(declaration and declaration[1] == path.stem, f'Module and file disagree at {path}')
         modules[path.name] = body
@@ -179,6 +182,25 @@ def first_diagnostic(transcript):
     return ''
 
 
+def execute(jar, output, modules, module, name, settings):
+    """Run one TLC configuration in an isolated copy of the caller's modules."""
+    with tempfile.TemporaryDirectory(dir=output) as temp:
+        stage = Path(temp).resolve()
+        for path, body in modules.items():
+            (stage / path).write_bytes(body)
+        filename = name + '.cfg'
+        (stage / filename).write_text(settings)
+        (output / filename).write_text(settings)
+        log = output / (name + '.log')
+        command = ['java', f'-Djava.io.tmpdir={stage}', '-XX:+UseParallelGC', '-Xmx512m',
+                   '-cp', str(jar.resolve()), 'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1',
+                   '-metadir', str(stage / name), '-config', filename, module + '.tla']
+        with log.open('x') as stream:
+            proc = subprocess.run(command, cwd=stage, stdout=stream, stderr=subprocess.STDOUT,
+                                  env={'PATH': os.environ['PATH']}, timeout=120)
+        return proc.returncode, log.read_text()
+
+
 def run(jar, output, model=None, config=None, witnesses=()):
     tools = tool_hashes()
     snapshot = design(model, config)
@@ -193,44 +215,30 @@ def run(jar, output, model=None, config=None, witnesses=()):
     output.mkdir(parents=True, exist_ok=False)
     results = []
     for name, settings, expected in checks:
-        with tempfile.TemporaryDirectory(dir=output) as temp:
-            stage = Path(temp)
-            modules = sources(files, name)
-            for path, body in modules.items():
-                (stage / path).write_bytes(body)
-            filename = name + '.cfg'
-            (stage / filename).write_text(settings)
-            (output / filename).write_text(settings)
-            log = output / (name + '.log')
-            command = ['java', f'-Djava.io.tmpdir={stage}', '-XX:+UseParallelGC', '-Xmx512m',
-                       '-cp', str(jar), 'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1',
-                       '-metadir', str(stage / name), '-config', filename, module + '.tla']
-            with log.open('w') as stream:
-                proc = subprocess.run(command, cwd=stage, stdout=stream, stderr=subprocess.STDOUT,
-                                      env={'PATH': os.environ['PATH']}, timeout=120)
-            transcript = log.read_text()
-            if name in PREFLIGHT:
-                check_preflight(name, proc.returncode, transcript)
-                print(f'{name}: expected preflight refusal', flush=True)
-                results.append(dict(case=name, outcome='preflight control', exitCode=proc.returncode,
-                                    mutationSha256={k: digest(v) for k, v in modules.items() if v != files[k]}))
-                continue
-            try:
-                row = validate(name, expected, proc.returncode, transcript)
-            except ValueError as error:
-                # SANY can fail before TLC produces any state counts. Explain
-                # the failure only after the normal verifier has rejected it.
-                detail = first_diagnostic(transcript)
-                hint = f'\n{detail}' if detail and detail not in str(error) else ''
-                raise ValueError(f'{error} ({log.name}){hint}') from error
-            if not expected and properties:
-                require('Finished checking temporal properties' in transcript,
-                        'Temporal check did not finish')
-            if not expected and model is None:
-                require(row['distinctStates'] == 1088, 'Marketplace state census changed')
-            outcome = 'bounded' if not expected else 'witness' if name == expected else 'control'
-            print(f"{name}: {outcome}, {row['distinctStates']} distinct states", flush=True)
-            results.append({**row, 'outcome': outcome, 'configSha256': digest(settings.encode())})
+        modules = sources(files, name)
+        code, transcript = execute(jar, output, modules, module, name, settings)
+        if name in PREFLIGHT:
+            check_preflight(name, code, transcript)
+            print(f'{name}: expected preflight refusal', flush=True)
+            results.append(dict(case=name, outcome='preflight control', exitCode=code,
+                                mutationSha256={k: digest(v) for k, v in modules.items() if v != files[k]}))
+            continue
+        try:
+            row = validate(name, expected, code, transcript)
+        except ValueError as error:
+            # SANY can fail before TLC produces any state counts. Explain
+            # the failure only after the normal verifier has rejected it.
+            detail = first_diagnostic(transcript)
+            hint = f'\n{detail}' if detail and detail not in str(error) else ''
+            raise ValueError(f'{error} ({name}.log){hint}') from error
+        if not expected and properties:
+            require('Finished checking temporal properties' in transcript,
+                    'Temporal check did not finish')
+        if not expected and model is None:
+            require(row['distinctStates'] == 1088, 'Marketplace state census changed')
+        outcome = 'bounded' if not expected else 'witness' if name == expected else 'control'
+        print(f"{name}: {outcome}, {row['distinctStates']} distinct states", flush=True)
+        results.append({**row, 'outcome': outcome, 'configSha256': digest(settings.encode())})
     require(snapshot == design(model, config) and digest(jar.read_bytes()) == pin and tools == tool_hashes(),
             'Design, shared models or verifier changed during execution')
     report = dict(schema=1, status='bounded', scope='finite TLA+ design only', importable=False,

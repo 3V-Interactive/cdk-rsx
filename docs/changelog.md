@@ -2,6 +2,11 @@
 
 ## 0.1.5 (unreleased)
 
+- [Compare a path on installed Wasm](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#compare-an-installed-path)
+  against the same finite graph as the native reducer. The exported kit
+  adds [nested owner laws](../verification/docs/workstreams/owner-laws.md),
+  [ordered Map and Set laws](../verification/docs/workstreams/owner-collections.md)
+  and a [peer recovery model](../verification/docs/workstreams/peer-recovery.md).
 - [Store reducers](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md#decide-and-apply-a-private-change)
   compose nested owners for local and recorded actions. Move `pure` to
   `cdk_rsx_store::reducer`, remove its chain argument and wrap the

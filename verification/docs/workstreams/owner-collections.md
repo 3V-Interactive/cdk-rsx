@@ -37,6 +37,71 @@ With `allow = false` every operation preserves the book and returns
 `OCRefused`. The caller must establish the admission decision. An ordinary
 refusal after a write in application code violates this model.
 
+### Choose the best crossing order
+
+Load [Ordered.smt2](../../proofs/owner-collections/Ordered.smt2) after
+`OwnerCollections.smt2`. For an order book, keep bids and asks in separate
+maps. Give each order a price in ticks and an increasing arrival number
+at that price, both `u32`. Put the arrival number in the low 32 bits of the
+key. Use the price in the high bits for asks and its bitwise complement
+for bids. Both trees now iterate best price first and break ties in favor
+of earlier arrivals.
+
+The [native fixture](../../proofs/owner-collections/ordered.rs) uses this
+selection on either backend. Here `bid` describes the **resting** side.
+
+```rust
+fn rank(bid: bool, price: u32, arrival: u32) -> u64 {
+    let ticks = if bid { !price } else { price };
+    (u64::from(ticks) << 32) | u64::from(arrival)
+}
+
+let last = rank(bid, limit, u32::MAX);
+let best = book.range(..=last).next().map(|(key, qty)| (*key, *qty));
+```
+
+In the model, `ocCrossing` includes all bids at or above the seller's
+limit, or asks at or below the buyer's limit. The final arrival at the
+limit still qualifies. This query gives two bids at the limit the first
+and last possible arrival numbers. Even with unknown other orders, the
+result cannot be empty or select the later bid. Expect `sat`, then `unsat`.
+
+```sh
+cat proofs/owner-collections/OwnerCollections.smt2 \
+    proofs/owner-collections/Ordered.smt2 - <<'SMT' | z3 -in
+(declare-const bids OCBook)
+(declare-const winner OCChoice)
+(define-fun older () Int (ocPriceKey true 7 0))
+(define-fun newer () Int (ocPriceKey true 7 4294967295))
+(assert (and (ocHas bids older) (ocHas bids newer)))
+(assert (ocFirst bids (ocCrossing true 7) 18446744073709551616 winner))
+(check-sat)
+(assert (or (= winner OCNone) (= winner (OCKey newer))))
+(check-sat)
+SMT
+```
+
+To check an application, model its decision separately, using the same
+prestate as `ocFirst`. Check the inputs and decision are reachable. Then
+ask for any difference between the returned key and `winner`, or between
+the returned quantity and `ocRead` at that key. Require `unsat` and check
+that a decision choosing the later bid produces a counterexample.
+
+A row storing zero is still eligible. Remove exhausted orders or specify
+a different eligibility rule. Enforce unique arrival numbers, handle
+exhaustion before wrapping and prevent a duplicate key from replacing a
+live order. The selection laws assume a single snapshot. They do not
+allocate sequence numbers, enforce a trading policy or prove fills and
+settlement.
+
+For other ordered queries, use `(OCRange tree low high)` with
+`OCRows` or `OCMembers` and two independent endpoints. Use `OCUnbounded`,
+`(OCIncluded k)` or `(OCExcluded k)`. The first hit in `[0,end)` is
+`(OCKey k)` or `OCNone` if there is no hit. Use `end = 2^64` for `u64`.
+After establishing `ocFirst`, use `ocPop` to model removing that key from
+the selected tree. For a bounded window, remove the selected key explicitly.
+The SDK's `pop_first()` always takes the first key of the whole tree.
+
 ### Move a balance to a fresh key
 
 For a decision on `(Map<Account, Balance>, Summary)`, reject `from == to`
@@ -124,7 +189,7 @@ takes precedence.
 
 ## What the laws establish
 
-The [19 propositions](../../proofs/owner-collections/claims.smt2) use
+The [30 propositions](../../proofs/owner-collections/claims.smt2) use
 arbitrary arrays and keys. Z3 checks that each negation is unsatisfiable.
 The first four check refusal, preservation of every other key, map behavior
 and membership behavior. A point update leaves the other collection intact.
@@ -148,12 +213,26 @@ with `ocPair` and `ocApplyPlan`, total supply and the inverse transfer.
 The balance proof uses the unsigned input bounds. The index, plan and inverse
 claims require consistent initial membership at the keys where they use it.
 
-Eleven satisfiable witnesses exercise the operations, including a full-width
-transfer, a partial debit with unchanged membership, overflow and the
-distinction between an absent row and a stored zero. Each of 17 mutations
-must yield a counterexample to its designated law. Examples include a write
-through duplicate keys, a wrong partial debit, failure to index a funded
-stored zero, ignoring overflow and claiming exact row restoration.
+`RangeExact` checks both endpoint conventions and distinguishes row
+presence from independent set membership. To construct a first result,
+start with `OCNone` and fold `ocScan` over the increasing keys in `[0,n)`.
+`FirstBase` and `FirstStep` prove for an arbitrary challenger that any
+selected key is a hit and every hit has a selection no greater than itself.
+By induction the constructed result satisfies `ocFirst` for every finite
+prefix. `FirstExists` checks the equivalence between a nonempty result and
+the existence of a hit. `FirstUnique` rules out a second result. An edit
+outside the range preserves the result and selected row. Popping preserves
+every other slot and the other tree. A subsequent hit must be strictly
+later. `PriceOrder`, `PriceLimit` and `PricePriority` check key bounds,
+collision freedom, inclusive limits and priority against an arbitrary
+distinct crossing rival.
+
+Sixteen satisfiable witnesses include a full-width transfer, a partial
+debit, overflow, the last key holding zero, an empty range despite a
+present row, two tied bids and a cheaper ask that arrived later. Each
+of 25 mutations must yield a counterexample to its designated law.
+Examples include a wrong partial debit, skipping the first hit, reversing
+bid arrival order and dropping the last arrival at the price limit.
 
 ## Compare both storage engines
 
@@ -194,6 +273,30 @@ point observations **per engine** against `ocApply` and `ocReply`, leaving
 the other keys symbolic. A changed observed value on refusal must make
 that comparison fail.
 
+### Compare range, first and pop
+
+Each engine checks six populations on both sides, including an empty
+book, a stored zero, a set-only key, a tied price and a population with
+44 map rows and 34 set members. The last population exceeds a single
+Hylix node in both trees. For each of these 12 books the fixture tries
+103 endpoint pairs and five crossing limits. It omits reversed endpoints
+and equal endpoints with both excluded because Nyxus uses the standard
+library's B-tree range contract.
+
+Z3 compares all 1,296 range heads and complete ordered sequences for
+**both** trees. The runner sorts price and arrival pairs by economic
+priority. The model constructs keys with `ocPriceKey`, folds `ocScan` and
+filters the sequence with `ocHit`. All omitted keys are absent in the seed.
+The fixture also compares `first_key_value` and `first` with the return
+values of `pop_first`. Z3 checks both replies and the complete remaining
+sequences against `ocPop` for each book.
+
+The runner requires a mismatch on each engine for four faulty operations.
+They skip the set's inclusive lower bound, choose a later tied bid, exclude the
+last arrival at the limit or consume the wrong row while preserving both
+lengths and the reply. The counts appear under
+`native.engines.<engine>.ordered` in `summary.json`.
+
 ### Compare Rechain and unlogged Store transitions to the ledger model
 
 The same native consumer links Store and Rechain from the pinned workspace,
@@ -225,8 +328,8 @@ inverse transfers and controls.
 
 Successful allocation, the compiler, the standard library, the solver and
 the host memory provider remain trusted. This check covers native `u64`
-ordering and values, two seeded tree shapes per logical state and the
-specified operations. General B-tree refinement, arbitrary histories, other
+ordering and values, the seeded populations above and the specified
+operations. General B-tree refinement, arbitrary histories, other
 comparators and application-specific plans, allocator correctness, authorization,
 Wasm, rollback and upgrades remain open. The separate [packed-node proof](packed-nodes-batch11.md)
 covers selected byte movements with different codec widths.

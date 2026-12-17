@@ -57,6 +57,33 @@ the protocol changes. Update the notice constructor in `proof/notices.rs`
 when adding a field. Test guards, history, persistent writes and upgrades
 with the installed client below.
 
+## Compare a path through installed Wasm
+
+Use the same design and native test above with Node.js 24 or newer and
+PocketIC. Keep the output outside this project. The installed path covers
+a blank road, a publish, a duplicate, an oversized reason and a second
+publish at both byte limits. Each reply and both state coordinates must
+match the same graph as the native test.
+
+```sh
+export POCKET_IC_BIN=/absolute/path/to/pocket-ic
+npm ci --ignore-scripts --prefix test
+cdk-rsx build --locked --out-dir ../@APP_NAME@-checks/image \
+  --source-file proof/NoticeRules.tla --source-file proof/notices.rs \
+  --source-file proof/reducer_graph.rs --source-file test/graph.mjs \
+  --source-file test/package-lock.json
+cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
+  --input proof/notices.rs --input proof/reducer_graph.rs \
+  --build-manifest ../@APP_NAME@-checks/image/@APP_NAME@.manifest.json --installed-scenario test/graph.mjs \
+  --min-states 7 --require-outcome commit --require-outcome refusal \
+  --out-dir ../@APP_NAME@-checks/installed -- cargo test --locked --lib notice_correspondence -- --ignored
+```
+
+Check `../@APP_NAME@-checks/installed/report.json` for five installed
+steps and 168 native transitions. Extend the calls and selectors in
+`test/graph.mjs` as you change the app. A successful path covers only
+the tested calls and projected state. Keep the populated KEEP test below.
+
 ## Build and test locally
 
 Install Node.js 24 or newer and choose a local PocketIC executable. The

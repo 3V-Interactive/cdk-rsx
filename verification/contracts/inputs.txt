@@ -69,3 +69,13 @@ proofs/reducer-graph/Notices.tla
 proofs/reducer-graph/Notices.cfg
 proofs/reducer-graph/notices.rs
 proofs/reducer-graph/NoticeRules.tla
+proofs/app-kit/OwnerLaws.tla
+proofs/app-kit/Recovery.tla
+proofs/app-kit/RecoveryDesk.cfg
+proofs/app-kit/RecoveryDesk.tla
+proofs/owner-collections/Ordered.smt2
+proofs/owner-collections/ordered.rs
+tools/recovery.py
+tools/owner_laws.py
+proofs/nested-owner/Nested.tla
+proofs/nested-owner/OwnerChecks.tla

@@ -9,10 +9,18 @@ should have to assume what commits across an asynchronous call or a trap.
 
 Use [the application kit](workstreams/app-kit.md) before building. The
 [CLI model commands](../../cdk-rsx/crates/cdk-rsx-cli/README.md#design-an-app-before-building)
-ship the execution models. Reuse the same decision operators for
-[native correspondence](workstreams/reducer-graph.md). For a specialized
-protocol, export the library and write app-specific checks without changing
-the SDK. Each result needs its own scope and evidence.
+ship the execution models. Run `cdk-rsx model export kit` in a fresh
+directory. Under `kit/verification/`, `proofs/` contains the TLA+ and
+SMT-LIB definitions, worked examples and Rust helpers. The matching
+runners live in `tools/`.
+
+Reuse the decision operators with `cdk-rsx model compare`. The
+[native comparison](workstreams/reducer-graph.md) checks every supplied
+action at every reachable projected state. Add `--build-manifest` and
+`--installed-scenario` to compare [one PocketIC path](workstreams/reducer-graph.md#compare-an-installed-path)
+with the same graph. The app supplies the mapping from calls, replies
+and selectors to graph coordinates. Unvisited Wasm transitions and
+hidden state remain open.
 
 For a compiled workflow, use the [CLI guide and property example](../../cdk-rsx/crates/cdk-rsx-cli/README.md#check-a-takt-workflow-with-tlc).
 After building the app, select its workflow, state a business invariant and
@@ -49,7 +57,9 @@ saved request and the native proof fixture. Interpret the results by scope.
 | Does the implementation produce the same observations? | [PocketIC replay](workstreams/delivery-replay.md) | Committed checkpoints, including a real counterexample to permanent deduplication. |
 | Can an expired retry safely outlive its receipt? | [Transaction expiry](workstreams/transaction-expiry.md) | One immutable transaction in a finite FIFO model, plus a separate 300-slot installed test. The original effect can remain unknown. |
 | Did this installed owner follow its rule? | [Owner scenarios and TLA+ replay](workstreams/installed-apps.md#check-a-private-owner) | Named queries, exported updates and a finite schedule. Hidden writes remain open. |
-| Does a map edit preserve other keys? | [Map and Set laws](workstreams/owner-collections.md) | Symbolic projection plus separate bounded native comparisons on Nyxus and Hylix. |
+| Can each child pass while the group is wrong? | [Nested owner laws](workstreams/owner-laws.md) and [Rust snapshot checks](workstreams/reducer-graph.md#compose-rust-checks-across-private-owners) | The app declares the participants and joint law. A missing writer can escape the model. |
+| Which key is first in a price range? | [Ordered Map and Set laws](workstreams/owner-collections.md#choose-the-best-crossing-order) | Symbolic selection and removal, plus finite native comparisons on Nyxus and Hylix. The app owns the ordering and settlement rules. |
+| Can a timeout justify a refund? | [Peer recovery](workstreams/peer-recovery.md) | Two orders compete for capacity. A refund requires a retained final refusal. Progress assumes funding and fair scheduling of recovery requests and callbacks. |
 | Can a guarantee cross a package boundary? | [SDK contract inventory and caller](workstreams/sdk-contracts.md) | Exact producer and caller checks for their stated domains. No automatic native-to-Wasm import. |
 | Can an order ship without a confirmed payment? | [Initialization and preservation](workstreams/delivery-induction.md) | Arbitrary trace lengths for the specified finite order model. No claim about arbitrary apps or peer code. |
 
@@ -167,6 +177,9 @@ Open items track SDK implementation proofs and application-specific obligations.
   competing operations and three canisters. Cover batching, lost acknowledgements,
   reordered business replies, shared permit limits, timers and upgrade admission.
   Track saved bytes per frame even when later transport batches regroup them.
+- [x] Check [recovery after a lost reply](workstreams/peer-recovery.md)
+  with `tla:recovery`. Require a counterexample when the desk refunds
+  based on a lookup that preceded delivery of the order.
 - [x] Follow one operation from admission through dispatch, callback, cleanup,
   retry or reconciliation and restore. Check exact saved bytes, ownership,
   scope release before suspension and separate logical and physical counts.
@@ -242,17 +255,22 @@ the app and its expected patches, which motivated an independent owner law.
   use native Nyxus or Hylix operations and exercise overlapping loans,
   wrong chains and compile failures. Check [single-use plans and nested owners](workstreams/rechain-pure.md)
   against a bounded loan model.
+- [x] Check [private and joint laws](workstreams/owner-laws.md) with
+  `tla:owner-laws`. Reject a counter that increases twice for one new row
+  even though every child passes its own checks.
 - [x] Compare a nested dispatch with an Ashroot child and a local preference
-  against a [finite design](workstreams/reducer-graph.md). Require a
-  counterexample when the unlogged value changes a recorded outcome.
-
+  against a [finite design](workstreams/reducer-graph.md) in `tla:nested-owner`.
+  Require a counterexample when the unlogged value changes a recorded outcome.
+  Check a [fresh installed path](workstreams/reducer-graph.md#compare-an-installed-path)
+  in `downstream:nested-owner` separately from replay and populated KEEP.
 - [x] Compare exact recorded events and planned writes on an installed
   schedule. Check the observed steps against an independent TLA+ law.
   Require the law to reject a lost write even with a successful reply.
 - [x] Prove [logical Map and Set laws](workstreams/owner-collections.md)
-  and compare separate bounded native operations on Nyxus and Hylix.
-  Include guarded edits, replacement, removal, membership, length,
-  order and neighboring keys. Export the definitions to downstream apps.
+  and compare bounded native operations on Nyxus and Hylix with
+  `downstream:owner-collections`. Include guarded edits, replacement,
+  removal, membership, length, neighboring keys, range endpoints,
+  first-key removal and price priority with arrival order breaking ties.
 - [ ] Identify every internal writer, including initialization, maintenance,
   callbacks, timers and upgrade conversion. Prove the frame across all
   reachable keys and modules, including writes outside direct dispatch.

@@ -3,6 +3,7 @@
 use super::*;
 use crate::{history::ClosureNotice, notices::Refusal};
 use cdk_rsx_rechain::DispatchError;
+use graph::Owners;
 mod graph {
     include!("reducer_graph.rs");
 }
@@ -14,15 +15,15 @@ fn fresh() -> App {
 }
 
 fn project(app: &App) -> Vec<i32> {
-    let last = app.read(|view| view.notices().last_number()).unwrap();
-    let stats = app
-        .read(|view| view.history().stats(history::CHAIN))
-        .unwrap()
-        .unwrap();
-    vec![
-        last.try_into().unwrap(),
-        stats.next_index.try_into().unwrap(),
-    ]
+    app.read(|view| {
+        let last = graph::scalar(view.notices().last_number()?);
+        let next = graph::scalar(view.history().stats(history::CHAIN)?.unwrap().next_index);
+        // Notice numbers may skip. Only the empty register has no records.
+        Ok((last, next)
+            .check(|&(serial, count)| assert_eq!(serial == 0, count == 0))
+            .project())
+    })
+    .unwrap()
 }
 
 #[test]

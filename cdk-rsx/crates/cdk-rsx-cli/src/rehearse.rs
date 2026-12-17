@@ -153,6 +153,8 @@ impl Runner {
                 concat!(
                     include_str!(env!("CDK_RSX_STRICT_TICK")),
                     "\n",
+                    include_str!("../assets/graph.mjs"),
+                    "\n",
                     include_str!("../assets/rehearse.mjs"),
                 ),
                 "--",

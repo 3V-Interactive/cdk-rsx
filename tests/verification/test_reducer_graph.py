@@ -29,6 +29,39 @@ def observed(rows=ROWS):
 
 
 class ReducerGraphTests(unittest.TestCase):
+    def test_installed_path_requires_continuity_replies_and_outcomes(self):
+        graph = rg.model_graph(log())
+        denied = dict(action=[1, 1], kind='refusal', reply=[2], after=[0])
+        commit = dict(action=[1, 0], kind='commit', reply=[], after=[1])
+        busy = dict(commit, kind='busy')
+        trace = dict(initial=[0], steps=[denied, denied, commit, busy])
+        result = rg.compare_trace(graph, trace, ['commit', 'refusal'])
+        self.assertEqual((result['steps'], result['distinctTransitions']), (4, 3))
+        with self.assertRaisesRegex(ValueError, 'Unobserved'):
+            rg.compare_trace(graph, trace, ['trap'])
+        for row in (dict(denied, reply=[1]), dict(denied, after=[1]),
+                    dict(denied, kind='commit'), commit):
+            with self.subTest(row=row), self.assertRaises(rg.Mismatch) as mismatch:
+                # The last row has to start where the previous one ended.
+                prior = commit if row == commit else denied
+                rg.compare_trace(graph, dict(initial=[0], steps=[prior, row]), [])
+            self.assertEqual(mismatch.exception.details['stage'], 'installed')
+            self.assertEqual(mismatch.exception.details['prefix'], [tuple(prior['action'])])
+        with self.assertRaises(rg.Mismatch):
+            rg.compare_trace(graph, dict(trace, initial=[1]), [])
+
+    def test_invalid_installed_observations_cannot_count_as_refutations(self):
+        graph = rg.model_graph(log())
+        good = dict(action=[1, 0], kind='commit', reply=[], after=[1])
+        for row in (None, {}, dict(good, kind='unknown'), dict(good, before=[1]),
+                    dict(good, action=[1, 2]), dict(good, after=[True]),
+                    dict(good, action=[1, 0.0]), dict(good, reply=[2**31])):
+            with self.subTest(row=row), self.assertRaises(ValueError) as error:
+                rg.compare_trace(graph, dict(initial=[0], steps=[dict(good, reply=[9]), row]), [])
+            self.assertNotIsInstance(error.exception, rg.Mismatch)
+        with self.assertRaisesRegex(ValueError, 'Missing installed'):
+            rg.compare_trace(graph, dict(initial=[0], steps=[]), [])
+
     def test_inventory_uses_stable_sdk_labels_and_real_application_paths(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp)
