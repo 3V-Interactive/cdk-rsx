@@ -19,6 +19,8 @@ changing V2.
   reducer** in the authoring guide. Preflight related inserts together
   under the same owner. Keep its database, scope and inputs in the
   plan. At commit use the checked writers and propagate errors or trap.
+  For updates see **Replace an indexed row**. Check freshness in the
+  owner and read back the row and both old and new index positions.
   Run an action where the last child refuses, verify all earlier owners,
   indexes and any Rechain history remain unchanged, then retry with a
   corrected action. Replay old records against the new indexes.

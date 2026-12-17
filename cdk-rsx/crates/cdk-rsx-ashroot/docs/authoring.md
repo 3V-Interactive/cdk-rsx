@@ -481,6 +481,68 @@ with `cdk_rsx_rechain::reducer::recorded` and dispatch through history.
 Test a duplicate ID after the counter accepts. Check the count, rows,
 indexes and history remain unchanged, then register a fresh ID.
 
+### Replace an indexed row
+
+For a single table update, `update_with` can construct a replacement from
+the current row. When another owner must agree before the write, prepare
+the replacement first. Reuse the private `Registration` binding above.
+Here an award changes only the non-unique score index. The player name
+and primary ID stay fixed.
+
+```rust,ignore
+struct Award { id: u64, expected: u32, add: u32 }
+
+#[derive(Debug, PartialEq)]
+enum AwardError { Missing, Stale, Overflow }
+
+impl Prepare<Award> for Registration<'_, '_> {
+    type Error = AwardError;
+    type Plan = (Self, u64, Player);
+
+    fn prepare(&self, action: &Award)
+        -> cdk_rsx_store::Result<std::result::Result<Self::Plan, AwardError>>
+    {
+        let old = self.db.with_row::<Players, _>(self.scope, action.id, |row| {
+            row.map(|p| (p.name, p.score))
+        });
+        let (name, score) = match old {
+            Ok(Some(pair)) => pair,
+            Ok(None) => return Ok(Err(AwardError::Missing)),
+            Err(DbError::Store(error)) => return Err(error),
+            Err(error) => panic!("read player: {error:?}"),
+        };
+        if score != action.expected {
+            return Ok(Err(AwardError::Stale));
+        }
+        let Some(score) = score.checked_add(action.add) else {
+            return Ok(Err(AwardError::Overflow));
+        };
+        Ok(Ok((*self, action.id, Player { name, score })))
+    }
+}
+
+impl Commit<Award> for Registration<'_, '_> {
+    fn commit(&self, (owner, id, player): Self::Plan, _: &Local)
+        -> cdk_rsx_store::Result<()>
+    {
+        owner.db.replace::<Players>(owner.scope, id, player)
+            .expect("admitted award must succeed");
+        Ok(())
+    }
+}
+```
+
+The plan owns a replacement for this dispatch only. A recorded action
+carries the expected score and increment. Check that the old index entry
+disappears on a score change and the new ordering matches a fresh scan.
+A stale or overflowing award must leave the row, index and history intact.
+
+An expected score detects a different value. If intervening writes can
+restore that value and still invalidate a quote, check a monotone revision
+as well. `check_inserts` is specific to inserts. A replacement that changes
+a unique key or parent needs its own admission checks for expected conflicts.
+Keep the checked writer in commit and propagate any unexpected failure.
+
 ## Foreign keys and bounded deletion
 
 A foreign projector returns `Some(primary_id)` for a reference and `None` for a

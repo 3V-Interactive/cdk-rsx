@@ -84,6 +84,29 @@ def main():
 
     subprocess.run([cli, 'model', 'init', 'design'], cwd=out, check=True)
     design(out, 'design/Market.tla', 'NeverSettled')
+    # These three mistakes all used to report only an empty state search.
+    # Exercise the exported runner, including errors in a sibling module.
+    broken = out / 'broken'
+    broken.mkdir()
+    (broken / 'Example.cfg').write_text('INIT Init\nNEXT Next\nINVARIANT Small\n')
+    (broken / 'Example.tla').write_text('---- MODULE Example ----\nEXTENDS Rules\n====\n')
+    for case, initial, rule, diagnostic, location in (
+        ('parse', '0', r'x <= 2 * 3 \div 2', 'Precedence conflict', 'line 6,'),
+        ('semantic', '0', 'missing(x)', 'Unknown operator', 'line 6,'),
+        ('evaluation', 'x + 1', 'x < 2', 'identifier x', 'line 4,'),
+    ):
+        (broken / 'Rules.tla').write_text(
+            '---- MODULE Rules ----\nEXTENDS Naturals\nVARIABLE x\n'
+            f"Init == x = {initial}\nNext == x' = 1 - x\nSmall == {rule}\n====\n")
+        dest = out / case
+        failure = subprocess.run([cli, 'model', 'check', '--model', 'Example.tla',
+                                  '--tlc-jar', jar, '--out-dir', dest],
+                                 cwd=broken, text=True, capture_output=True)
+        require(failure.returncode != 0 and not (dest / 'summary.json').exists()
+                and diagnostic in (dest / 'Safety.log').read_text()
+                and all(part in failure.stderr for part in
+                        ('Safety.log', diagnostic, location, 'module Rules')),
+                f'Missing {case} diagnostic or accepted invalid design: {failure.stderr}')
     subprocess.run([cli, 'model', 'export', 'sdk'], cwd=out, check=True)
     subprocess.run([cli, 'new', 'road', '--example', 'rechain'], cwd=out, check=True)
     app = out / 'road'
@@ -93,15 +116,16 @@ def main():
                 == (ROOT / source).read_bytes(), f'Stale packaged starter file {name}')
     design(app, 'proof/Notices.tla', 'NeverPublished')
     local_dependencies(app)
-    inputs = ['src/notices/mod.rs', 'proof/notices.rs', 'Cargo.lock']
+    inputs = ['src/notices/mod.rs', 'src/root/mod.rs', 'src/history.rs',
+              'proof/notices.rs', 'proof/reducer_graph.rs', 'Cargo.lock']
     command = ['cargo', 'test', '--offline', '--locked', '--lib',
                'notice_correspondence', '--', '--ignored']
     result = compare(app, 'matching', 'proof/NoticeRules.tla', inputs, command,
-                     required=['refusal'], min_states=4)
-    require((result['states'], result['actions'], result['transitions']) == (4, 24, 96)
-            and result['outcomes'] == {'commit': 12, 'refusal': 84}, 'Notice coverage changed')
+                     required=['refusal'], min_states=7)
+    require((result['states'], result['actions'], result['transitions']) == (7, 24, 168)
+            and result['outcomes'] == {'commit': 14, 'refusal': 154}, 'Notice coverage changed')
 
-    # Same state before and after the replay. Only the outcome and reply expose the bug.
+    # The serial stays the same on replay, but the mutant appends a second record.
     mutated = shutil.copytree(app, out / 'road-mutant', ignore=shutil.ignore_patterns('target'))
     reducer = mutated / inputs[0]
     original = reducer.read_text()
@@ -109,11 +133,11 @@ def main():
     require(original.count(guard) == 1, 'Expected one duplicate notice guard')
     reducer.write_text(original.replace(guard, 'action.number < state.last_number'))
     bad = compare(mutated, 'mutant', 'proof/NoticeRules.tla', inputs, command,
-                  status='refuted', required=['refusal'], min_states=4)
+                  status='refuted', required=['refusal'], min_states=7)
     require(bad['counterexample'] == {
-        'prefix': [[1, 0]], 'before': [1], 'action': [1, 0],
-        'expected': {'kind': 'refusal', 'reply': [2], 'after': [1]},
-        'observed': {'kind': 'commit', 'reply': [0], 'after': [1]},
+        'prefix': [[1, 0]], 'before': [1, 1], 'action': [1, 0],
+        'expected': {'kind': 'refusal', 'reply': [2], 'after': [1, 1]},
+        'observed': {'kind': 'commit', 'reply': [1], 'after': [1, 2]},
     }, 'Expected the duplicate notice counterexample')
 
     # An app can supply its own native driver and an infallible action domain.

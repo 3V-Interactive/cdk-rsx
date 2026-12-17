@@ -161,6 +161,24 @@ def tool_hashes():
     return {path.name: digest(path.read_bytes()) for path in inputs() if path.parent == TOOLS}
 
 
+def first_diagnostic(transcript):
+    """Show the first SANY/TLC error without dumping a trace or a Java stack."""
+    lines = filter(None, map(str.strip, transcript.splitlines()))
+    for line in lines:
+        if line.startswith(('***Parse Error', '*** Errors:')):
+            line = next(lines, '')
+            if line.startswith('line '):
+                line += ' ' + next(lines, '')
+        elif line.startswith('Error: '):
+            following = next(lines, '')
+            if following.startswith('line '):
+                line += ' ' + following
+        else:
+            continue
+        return ''.join(c if c.isprintable() else ' ' for c in line[:500])
+    return ''
+
+
 def run(jar, output, model=None, config=None, witnesses=()):
     tools = tool_hashes()
     snapshot = design(model, config)
@@ -197,7 +215,14 @@ def run(jar, output, model=None, config=None, witnesses=()):
                 results.append(dict(case=name, outcome='preflight control', exitCode=proc.returncode,
                                     mutationSha256={k: digest(v) for k, v in modules.items() if v != files[k]}))
                 continue
-            row = validate(name, expected, proc.returncode, transcript)
+            try:
+                row = validate(name, expected, proc.returncode, transcript)
+            except ValueError as error:
+                # SANY can fail before TLC produces any state counts. Explain
+                # the failure only after the normal verifier has rejected it.
+                detail = first_diagnostic(transcript)
+                hint = f'\n{detail}' if detail and detail not in str(error) else ''
+                raise ValueError(f'{error} ({log.name}){hint}') from error
             if not expected and properties:
                 require('Finished checking temporal properties' in transcript,
                         'Temporal check did not finish')

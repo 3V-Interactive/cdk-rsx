@@ -1,8 +1,28 @@
-// Loaded inside the notices owner in a native test. Use both production
-// functions. The model separately defines the expected result.
+// Native test in the app root. Each replay uses a fresh Store and the same
+// service bindings as installation, without starting IC timers or ingress.
 use super::*;
+use crate::{history::ClosureNotice, notices::Refusal};
+use cdk_rsx_rechain::DispatchError;
 mod graph {
     include!("reducer_graph.rs");
+}
+
+fn fresh() -> App {
+    let source = Principal::from_slice(&[42, 1]);
+    let actor = create_actor(&Store::default(), source).unwrap();
+    bind_app(actor, source).unwrap()
+}
+
+fn project(app: &App) -> Vec<i32> {
+    let last = app.read(|view| view.notices().last_number()).unwrap();
+    let stats = app
+        .read(|view| view.history().stats(history::CHAIN))
+        .unwrap()
+        .unwrap();
+    vec![
+        last.try_into().unwrap(),
+        stats.next_index.try_into().unwrap(),
+    ]
 }
 
 #[test]
@@ -13,11 +33,11 @@ fn notice_correspondence() {
         .flat_map(|n| (0..=5).map(move |text| (n, text)))
         .collect();
     graph::explore(
-        initial,
+        fresh,
         &actions,
         |&(n, text)| vec![n, text],
-        |state| vec![i32::try_from(state.last_number).expect("notice outside finite projection")],
-        |state, &(n, text)| {
+        project,
+        |app, &(n, text)| {
             let (road, reason) = match text {
                 1 => ("  ".into(), "Works".into()),
                 2 => ("Bridge".into(), "\t".into()),
@@ -31,13 +51,14 @@ fn notice_correspondence() {
                 road,
                 reason,
             };
-            match decide(state, &action) {
-                Ok(next) => {
-                    apply(state, next);
-                    (Commit, vec![0])
-                }
-                Err(Refusal::InvalidNotice) => (Denied, vec![1]),
-                Err(Refusal::NumberAlreadyUsed) => (Denied, vec![2]),
+            let result = app
+                .with(|view| view.notices().publish(view.history(), &action))
+                .unwrap();
+            match result {
+                Ok(index) => (Commit, vec![index.try_into().unwrap()]),
+                Err(DispatchError::App(Refusal::InvalidNotice)) => (Denied, vec![1]),
+                Err(DispatchError::App(Refusal::NumberAlreadyUsed)) => (Denied, vec![2]),
+                Err(_) => panic!("unexpected library refusal in the finite domain"),
             }
         },
     );

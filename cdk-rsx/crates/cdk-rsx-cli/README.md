@@ -57,14 +57,16 @@ finite action set. Start with `cdk-rsx model compare --example --tlc-jar
 and four deliberately faulty variants. This example needs Rust on PATH.
 
 The `--example rechain` starter includes a second comparison. Its native
-test invokes the application's `decide` and `apply` functions. It does
-not exercise chain admission or read recorded blocks. From that project,
-run the following after resolving its dependencies.
+test runs the application's recorded dispatch against a fresh Store.
+It compares the last notice number, history length and returned index or
+refusal. Check block contents separately with the installed client.
+From that project, run the following after resolving its dependencies.
 
 ```sh
 cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
-  --input src/notices/mod.rs --input proof/notices.rs --input Cargo.lock \
-  --min-states 4 --require-outcome refusal --out-dir ../notice-graph -- \
+  --input src/notices/mod.rs --input src/root/mod.rs --input src/history.rs \
+  --input proof/notices.rs --input proof/reducer_graph.rs --input Cargo.lock \
+  --min-states 7 --require-outcome refusal --out-dir ../notice-graph -- \
   cargo test --locked --lib notice_correspondence -- --ignored
 ```
 

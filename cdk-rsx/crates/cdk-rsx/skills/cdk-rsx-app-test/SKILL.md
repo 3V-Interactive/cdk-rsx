@@ -13,7 +13,8 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   reachable witness. Include interleavings, refusal and recovery. Use
   `cdk-rsx model export kit` to compose your own model or driver.
 - **Compare the reducer with the model** runs the Rechain starter's
-  native comparison. Exercise the actual decision and write, read back
+  native comparison through the root's recorded dispatch. Compare the
+  returned index and history length as well as business state. Read back
   through independent selectors and include unchanged neighbors and indexes.
   Require relevant outcomes. Deliberately break a write or rejection check,
   require the first divergent action, then restore and rerun.
@@ -37,10 +38,15 @@ the primary image. The peer guide checks the other image in the scenario.
 If the caller retains a request, compare its bytes to the generated peer
 method's `encodeRequest(args)`. For an admitted retry check the same
 identity, bytes and a single effect. Otherwise verify retry is denied.
+For competing requests, submit both before advancing PocketIC. Check
+observable effects and replies. A single tick can already include a peer
+write. Use an explicit pause if a particular intermediate state matters.
 
 1. Install the prepared Wasm for the intended target with the generated
    constructor codec. Use the generated client, its matching runtime, and
-   explicit caller principals. Exercise an update and read back its effect.
+   explicit caller principals. Assert the test roles and the runner's
+   controller `sender` are distinct where required, using `.toText()`.
+   Exercise an update and read back its effect.
    Include a realistic refusal and check which state must stay unchanged.
    A workflow may retain a refusal while the business owners stay unchanged.
 2. Populate state through normal app operations. For changed requests or

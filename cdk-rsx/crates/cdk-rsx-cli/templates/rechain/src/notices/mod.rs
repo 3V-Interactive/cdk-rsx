@@ -60,7 +60,3 @@ impl View<'_, Scope<'_>> {
         history.dispatch::<RoadClosures, _>(notice, &reducer, 0, |_, _| Ok(()))
     }
 }
-
-#[cfg(test)]
-#[path = "../../proof/notices.rs"]
-mod correspondence;

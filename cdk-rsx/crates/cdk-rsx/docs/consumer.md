@@ -85,6 +85,18 @@ and assertions in `seed`, and export `args(context)` if your constructor takes
 a non-unit value. Choose a fresh report path for each run. To exercise retained
 state after an upgrade, use the [KEEP rehearsal](#rehearse-locally-with-an-app-scenario).
 
+The runner's `sender` controls the canister. Give each test role a distinct
+principal and check that setup before testing permissions. For example,
+the seed `Uint8Array.of(1)` currently reproduces the controller. In a
+scenario that imports `Principal` and Node's strict `assert`, use a named
+seed and compare the principal texts.
+
+```js
+const guest = Principal.selfAuthenticating(new TextEncoder().encode('roads/guest'))
+assert.notEqual(guest.toText(), sender.toText())
+await callAs(guest, baseline, 'last_notice')
+```
+
 Keep the starter's pinned test client. The CLI submits each requested PocketIC
 tick once. Slow installs can return HTTP 202 and finish with a JSON `null`
 result. The report's `ticks.submitted` counts all submissions. Compare
@@ -106,10 +118,14 @@ For a replay test using the same Wasm twice, [install a clean copy](peer-testing
 from the scenario's `baseline` image. Both `call` and `callAs` still
 target the original canister.
 
-When writing your own test, use the generated constructor codec even for a
-unit constructor. A constructor taking a Rust `(u64, u32)` tuple has one
-argument slot, so a client can encode it with `constructor.encode([[1n, 23]])`.
-For a unit constructor, use `constructor.encode([null])`.
+When changing a unit constructor, change the root's `arguments` type and
+the install function's parameter together. For example, Quickstart uses
+`#[cdk_rsx::root(state = App, init = install, restore = reopen, arguments = (u64, u32))]`
+and `fn install(seed: (u64, u32)) -> Result<()>`. Keep any other root
+options your app uses. A tuple occupies one Wire slot. Export
+`function args() { return [[1n, 23]] }` in the scenario or call
+`constructor.encode([[1n, 23]])` when installing a peer directly. For a
+unit constructor the runner supplies `[null]` by default.
 [Wire client value shapes](../../cdk-rsx-wire/docs/guide.md#calls-clients-and-artifacts)
 
 For an install or upgrade on ICP, use the [ICP CLI deployment guide](deployment.md).
@@ -138,6 +154,12 @@ acknowledgement as payment and check which invariant fails. Restore the
 rule and retest. Use `cdk-rsx model export kit` to inspect the shared
 modules under `kit/verification/proofs/` or supply your own driver. Keep
 domain rules and extensions with the app.
+
+Read `summary.json` for the state counts and witness results. If the
+search fails before counting states, check the module and line in the
+diagnostic and open `Safety.log` in the output directory. A parse error
+cannot establish a counterexample. For a failed witness inspect its
+own log in that directory.
 
 ## Route an action through private owners
 
@@ -187,6 +209,14 @@ refusal type. Store prepares left to right before any owner writes.
   to detect a duplicate road or unknown zone. The check reserves nothing.
   Use the checked insert during `Commit` and propagate write errors so the
   dispatcher traps. Swallowing an error can leave earlier writes in place.
+
+When a recorded action locks funds, budget for the recorded release too.
+For example, a small order book with 16 local records and no archive can
+reserve one cancellation per open ask. Before accepting a placement, check
+that the records already used, the new placement and every open ask after
+placement fit together. Enforce that reserve on other writers too. Budget
+bytes separately for the largest releases. Test that the last placement
+is refused when necessary and all existing orders can still be cancelled.
 
 ### Call the thunk from Takt
 
@@ -243,18 +273,24 @@ run=$(mktemp -d)
 cdk-rsx model check --model proof/Notices.tla --witness NeverPublished \
   --tlc-jar "$jar" --out-dir "$run/design"
 cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
-  --input src/notices/mod.rs --input proof/notices.rs --input Cargo.lock \
-  --min-states 4 --require-outcome refusal --out-dir "$run/comparison" -- \
+  --input src/notices/mod.rs --input src/root/mod.rs --input src/history.rs \
+  --input proof/notices.rs --input proof/reducer_graph.rs --input Cargo.lock \
+  --min-states 7 --require-outcome refusal --out-dir "$run/comparison" -- \
   cargo test --locked --lib notice_correspondence -- --ignored
 ```
 
-The native driver in `proof/notices.rs` calls the actual `decide` and
-`apply` functions. Its 96 transitions include a duplicate notice with
-unchanged state. Replacing `<=` with `<` in the serial check must fail
-on the outcome or reply even if the value stays the same. Inspect
-`report.json`, restore the guard, and repeat with fresh outputs.
-For a whole owner, extend the driver to dispatch the tree and read
-back rows, indexes, unaffected neighbors and history independently.
+The native test in `proof/notices.rs` runs inside the root module. It
+creates a fresh Store, binds the services and calls the same recorded
+`publish` operation as the endpoint. It reads back both the last notice
+number and the next history index. Publishing number 3 first or publishing
+1 then 3 leaves the same last number but a different next index.
+
+Expect 7 states and 168 transitions. Replace `<=` with `<` in the serial
+check. Repeating number 1 now appends a second record even though the last
+number stays 1. Inspect the prefix, reply and both state coordinates in
+`report.json`, restore the guard and rerun into a fresh directory.
+For your app, extend the projection with affected rows, indexes and
+unaffected neighbors. Check authorization and the recorded bytes separately.
 The comparison covers only the supplied finite inputs, observations and
 trusted native command. Check the installed endpoints separately.
 
@@ -312,6 +348,16 @@ a delayed retry arrives. For a finite deduplication window, bind an
 immutable expiry to the request. Check that the peer rejects an expired
 first effect even after eviction. A timeout or later refusal leaves any
 earlier uncertain effect to be reconciled.
+
+For an ordered stream per sender, one option is to keep the highest
+accepted nonce as well as a bounded set of receipts. Reject expired
+requests at `now >= expires`. Then check live receipts **before** the
+nonce floor so a duplicate can recover its original result even after a
+later transfer. Reject changed fields under a live key. Without a receipt,
+reject any nonce at or below the floor, even with a later expiry. Advance
+the floor with the successful effect. Refuse admission if every slot is
+live. This policy also rejects previously unseen lower nonces. Use it
+only where that ordering is acceptable.
 
 To check a fresh installation separately from any Takt graph, use `--installed-scenario`.
 This mode requires the local test dependencies and `POCKET_IC_BIN` from

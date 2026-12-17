@@ -39,14 +39,18 @@ inventory. `--upgrade-from` still tracks the required predecessor files.
 cdk-rsx model check --model proof/Notices.tla --witness NeverPublished \
   --tlc-jar "$jar" --out-dir ../@APP_NAME@-checks/design
 cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
-  --input src/notices/mod.rs --input proof/notices.rs --input Cargo.lock \
-  --min-states 4 --require-outcome refusal --out-dir ../@APP_NAME@-checks/comparison -- \
+  --input src/notices/mod.rs --input src/root/mod.rs --input src/history.rs \
+  --input proof/notices.rs --input proof/reducer_graph.rs --input Cargo.lock \
+  --min-states 7 --require-outcome refusal --out-dir ../@APP_NAME@-checks/comparison -- \
   cargo test --locked --lib notice_correspondence -- --ignored
 ```
 
 The design and graph use the same `NoticeRules.tla`. The graph compares
-96 transitions of the actual `decide` and `apply` functions, including blank text, byte limits,
-duplicate numbers and typed refusals. Change `<=` to `<` in the reducer
+168 transitions through the real Store and Rechain services. It checks the
+last number and history length after every action, including blank text,
+byte limits and duplicate numbers. Successful replies carry a zero-based
+record index. Refusals must leave both owners unchanged.
+Change `<=` to `<` in the reducer
 and rerun into a new directory to see the repeated-number counterexample.
 Restore the rule. Extend both the independent model and native inputs as
 the protocol changes. Update the notice constructor in `proof/notices.rs`
@@ -90,7 +94,7 @@ pub(crate) detour: Option<String>,
 Extend the action domain in `proof/NoticeRules.tla` and `proof/notices.rs`
 with absent, 128-byte and 129-byte detours. Include multibyte text to
 distinguish UTF-8 bytes from characters. With all three variants of each
-original action, the comparison should visit 4 states and 288 transitions.
+original action, the comparison should visit 7 states and 504 transitions.
 Rerun the design and comparison in fresh directories.
 
 ```sh

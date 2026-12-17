@@ -158,6 +158,36 @@ Pass the whole argument tuple to the constructor. For a peer that takes
 the desk principal, replace `[7]` with `[canisterId.toUint8Array()]`.
 For unit use `[null]`.
 
+## Submit competing Wire updates
+
+For a reservation race, submit both requests before driving either to
+completion. The pinned `@dfinity/pic` 0.16.1 deferred actor encodes Candid.
+Its low-level client lets a test use the generated Wire bytes directly.
+For a market with `buy(item, price, nonce)`, use this inside `seed` with
+two distinct, authorized buyer principals.
+
+```js
+const method = baseline.wire.buy
+const payload = method.encodeRequest([1, 31, 7n])
+const submit = sender => pic.client.submitCall({
+  canisterId, sender, method: method.methodName, payload,
+})
+const finish = async ticket => {
+  const response = await pic.client.awaitCall(ticket)
+  return method.decodeResponse(new Uint8Array(response.body))
+}
+const first = await submit(alice)
+const second = await submit(bob)
+const replies = [await finish(first), await finish(second)]
+```
+
+Keep a single driver for the rounds. Either buyer can win. Read the
+reservation to identify the winner, check each caller's own reply and
+query the peer for the number of debits. A single tick may already include
+the debit. To force a particular interleaving, give the test peer a gate
+and check its state before opening it. Recheck the low-level client API
+when changing the pinned test dependency.
+
 ## Install a clean copy of the same app
 
 For replay in a fresh installation, the scenario already has a verified

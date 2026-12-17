@@ -48,7 +48,9 @@ building** and **Route an action through private owners** in the consumer guide.
 
 ## Build and exercise the feature
 
-1. Start from the generated typed root. In the Store authoring
+1. Start from the generated typed root. Keep its `arguments` type in
+   sync with the install function. A tuple is one Wire argument.
+   In the Store authoring
    guide, use **Declare the record** for the derive's direct
    dependencies and **Bind services once, borrow access per call** for read and write scopes.
    For scratch, providers or timers, see **Bind transient service fields**
