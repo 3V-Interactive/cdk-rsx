@@ -20,7 +20,7 @@ For a workflow with successful task sequence `Open → Audit → Done`, save
 EXTENDS WorkflowComposed
 AuditedAfterOpen ==
     \A e \in Executions : Committed(e,"Audit") => Committed(e,"Open")
-NeverBoth == ~(\A e \in Executions : Phase(e) = "Succeeded")
+NeverBoth == ~(\A e \in Executions : Phase(e) = "Succeeded" /\ Committed(e,"Audit"))
 NeverSplit == ~(Committed(1,"Open") /\ ~Committed(1,"Audit") /\ Committed(2,"Audit"))
 ====
 ```
@@ -82,6 +82,7 @@ ordinals model identities without reproducing installed keys or bytes.
 | Event or field | Interpretation |
 | --- | --- |
 | `Accept`, `Resolve` | Successful result accepted. On `Accept`, `detail` is the returning attempt, or zero for local or immediate preparation. `Committed(e,name)` records at least one such completion of a task with that name. |
+| `ResolveNoNext` | A fitting operator success ends a local lane without its declared continuation. Require the exact intended terminal step in success witnesses. |
 | `Refuse`, `ResolvedRefuse` | A typed error, or an authoritative error that fences all started attempts through this one. `detail` gives the selected retry index starting at one, or zero for no match. A previous write can survive. |
 | `UnconfirmedRefuse`, `Unknown` | An ordinary negative reply after an uncertain effect keeps the effect uncertain. Unknown and timeout select the first retry rule. An uncertain Reconcile operation cannot replay. |
 | `StorageLimit`, `Trap` | A size check can block progress even after writes. A local oversized result marks the task uncertain and prevents manual retry. A trap leaves the modeled graph unchanged except for observation and exploration bookkeeping. |
@@ -100,6 +101,42 @@ to track those facts by business key, with explicit receiver and expiry
 rules. For a schedule followed by `AwaitEvent`, the generated model
 represents the binding, notice and signal. Provide the child's business
 logic, signal payload checks and authority in the application proof.
+
+## Check recovery and progress separately
+
+The [native regression](../../../cdk-rsx/crates/cdk-rsx-takt/tests/engine.rs)
+reproduces a local recovery hazard. The first output exceeds the storage
+bound before Takt saves the continuation. A smaller success supplied by
+an operator can then complete the lane early. The
+[composed regression](../../../cdk-rsx/crates/cdk-rsx-cli/src/prove/compose_tests.rs)
+reaches `StorageLimit` then `ResolveNoNext` without `Audit`. A retry after a
+fitting error may already have the continuation saved. A resolved error
+can enter normal retry or catch handling. The focused lifecycle and fork
+checks omit local operator recovery.
+
+Check the entire accepted and refused payload bounds. Establish who can
+supply a resolution and which evidence it must carry. Keep explicit
+resolution distinct from a callback, even when both accept the same
+business result. If your app exposes no such operation, record that
+restriction as an application obligation. A notice or terminal workflow
+status alone is insufficient evidence of the final business write.
+
+For progress, `FairLane(e,i)` abbreviates weak fairness of
+`LaneAdvance(e,i)`. This requires progress when a transition that changes
+that execution stays enabled. It excludes actions that only change the
+last observation. Use it as a premise, for example on finite local lanes
+without forks or retry cutoffs.
+
+```tla
+Stopped == \A e \in Executions : Phase(e) \in {"Succeeded","Blocked","Failed"}
+FairStop == (\A e \in Executions : FairLane(e,0)) => <>Stopped
+```
+
+Supply `--progress FairStop`. Check the unrestricted property too. TLC
+can refute it with a stuttering behavior. The lane projection avoids
+evaluating the full owner transition just to decide scheduler fairness.
+It assumes nothing about independent app actions, ticket retirement or
+other lanes. A stop may be a failure. Require separate success witnesses.
 
 ## State the bounds with every result
 

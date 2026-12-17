@@ -214,6 +214,18 @@ class AppKit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'overriding'):
             kit.configuration('SPECIFICATION Spec CONSTANT Spec = TRUE INVARIANT Paid')
 
+    def test_constant_blocks_can_precede_the_behavior(self):
+        prefix = 'CONSTANTS Keys = {1, 2}\nCONSTANT Reset = FALSE\n'
+        cfg = 'INIT Start NEXT Step CONSTANT Mode = "normal" INVARIANT Paid PROPERTY Live'
+        self.assertEqual(kit.configuration(prefix + cfg), (['Paid'], ['Live']))
+        self.assertEqual(kit.configuration(prefix + 'SPECIFICATION Spec INVARIANT OK'), (['OK'], []))
+        for name in ['Keys', 'Mode', 'Start', 'Step', 'Paid', 'Live', 'NeverPaid']:
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'overriding'):
+                kit.configuration(f'CONSTANT {name} = TRUE\n' + prefix + cfg, ['NeverPaid'])
+        for directive in ['CONSTANT Start <- Ban', 'CONSTRAINT Restrict', 'CHECK_DEADLOCK FALSE']:
+            with self.assertRaises(ValueError):
+                kit.configuration(directive + '\n' + prefix + cfg)
+
     def test_edge_stream_has_local_ids_full_coverage_and_digest(self):
         path = self.path / 'edges.ndjson'
         first = {'from': None, 'to': 0, 'action': 'Init', 'observation': None}

@@ -20,7 +20,10 @@ in root `docs/building.md`.
    freezing sources. Find examples and helpers
    with `cdk-rsx docs PACKAGE relative/path` using the app's build features.
    For a Takt app register each graph in `build.rs` and run
-   `cdk-rsx takt check-project` with the selected features.
+   `cdk-rsx takt check-project` with the selected features. For a workflow
+   proof with a vendored directory source, build with
+   `--compatibility-package-archives DIRECTORY` pointing to the matching
+   original SDK crate archives. Include app proof files with `--source-file`.
 3. Before an installed `model compare` or `cdk-rsx prove`, finish the
    model, sibling and external modules, configurations, owner laws,
    native inputs, scenario, imported helpers and lockfiles you use.

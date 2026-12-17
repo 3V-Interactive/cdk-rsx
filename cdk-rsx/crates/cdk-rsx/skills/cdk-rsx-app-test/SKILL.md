@@ -183,9 +183,12 @@ write. Use an explicit pause if a particular intermediate state matters.
   different unlogged preference and compare the replayable state. See
   **Replay into a second installation** in
   `cdk-rsx docs cdk-rsx-rechain docs/verify-history.md`.
-- For a Takt `Local` handler that dispatches, compare the saved execution
-  outcome with the business state and any record. Exercise the largest
-  success and refusal. An oversized result can block after a write.
+- For a Takt `Local` handler that dispatches, check admission separately
+  from completion. Even a local graph can yield on a shared scheduler.
+  Poll the admitted ID for success or failure with a bounded number of
+  PocketIC ticks. Compare the outcome with business state and any record.
+  Exercise the largest success and refusal. An oversized result can block
+  after a write.
 - For a `Wait`, interleave another update and deliver the old deadline.
   Confirm which operation still owns the resource before releasing it.
 - For a peer call, test a lost or malformed reply after an effect, a

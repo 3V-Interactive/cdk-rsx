@@ -284,16 +284,16 @@ impl Build {
         // A locked checksum only identifies a registry archive. Check the actual
         // unpacked generator as well before executing it.
         let generator_manifest = Path::new(field(package, "manifest_path")?);
-        self.source(generator_manifest)?;
         if !package["source"].is_null() {
             ensure!(
                 array(&build["compatibility"], "sdk_packages")?
                     .iter()
                     .any(|entry| entry["name"] == package["name"]
                         && entry["root"] == json!(generator_manifest.parent())),
-                "supply the generator archive at build time with --compatibility-package-archives"
+                "the build did not record the packaged Takt generator. Rebuild with --compatibility-package-archives DIRECTORY containing the original SDK .crate files, then use the new build manifest"
             );
         }
+        self.source(generator_manifest)?;
         let generator = takt::generator(
             &self.compiler,
             directory,
@@ -437,30 +437,45 @@ pub(super) fn stage_app_module(model: &Path, source: &Path, bytes: &[u8]) -> Res
         .and_then(|s| s.to_str())
         .context("missing module name")?;
     let file = format!("{name}.tla");
+    let standard = [
+        "Bags",
+        "FiniteSets",
+        "Integers",
+        "Naturals",
+        "Randomization",
+        "RealTime",
+        "Reals",
+        "Sequences",
+        "TLC",
+        "Toolbox",
+        "WorkflowTrace",
+        "WorkflowOperations",
+    ];
+    let existing = fs::read_dir(model)?.try_fold(false, |found, entry| {
+        std::io::Result::Ok(
+            found
+                || entry?
+                    .file_name()
+                    .eq_ignore_ascii_case(std::ffi::OsStr::new(&file)),
+        )
+    })?;
     ensure!(
         source.extension().is_some_and(|s| s == "tla")
             && super::identifier(name)
-            && !matches!(
-                name,
-                "Bags"
-                    | "FiniteSets"
-                    | "Integers"
-                    | "Naturals"
-                    | "Randomization"
-                    | "RealTime"
-                    | "Reals"
-                    | "Sequences"
-                    | "TLC"
-                    | "Toolbox"
-                    | "WorkflowTrace"
-                    | "WorkflowOperations"
-            )
-            && !model.join(&file).exists(),
+            && !standard.iter().any(|id| name.eq_ignore_ascii_case(id))
+            && !existing,
         "invalid or shadowed proof module {name}"
     );
     let header = std::str::from_utf8(bytes)?
         .lines()
-        .find(|line| line.trim_start().starts_with("----"))
+        .map(|line| line.split("\\*").next().unwrap().trim())
+        .find(|line| {
+            line.starts_with("----")
+                && line
+                    .trim_start_matches('-')
+                    .trim_start()
+                    .starts_with("MODULE")
+        })
         .context("missing TLA+ module header")?;
     ensure!(
         header
@@ -534,6 +549,21 @@ pub(super) fn shared_models(sdk: &Path, model: &Path, cases: &mut Vec<super::Cas
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn app_modules_cannot_shadow_checked_libraries() -> Result<()> {
+        let out = tempfile::tempdir()?;
+        let stage = |name: &str, header: &str| {
+            let source = format!("---- MODULE {header} ---- \\* helper\n====");
+            stage_app_module(out.path(), Path::new(name), source.as_bytes())
+        };
+        stage("Rules.tla", "Rules")?;
+        assert!(stage("Rules.tla", "Rules").is_err());
+        assert!(stage("rules.tla", "rules").is_err());
+        assert!(stage("Tlc.tla", "Tlc").is_err());
+        assert!(stage("Other.tla", "Rules").is_err());
+        assert!(stage("WorkflowOperations.tla", "WorkflowOperations").is_err());
+        Ok(())
+    }
     #[test]
     fn sdk_configs_cannot_be_dropped_or_edited() {
         let temp = tempfile::tempdir().unwrap();

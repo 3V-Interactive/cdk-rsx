@@ -67,6 +67,9 @@ ReplyOK(before,after,label,d) ==
       [] label = "ResolvedRefuse" ->
              ~after.uncertain /\ (before.visit = after.visit => after.fenced = before.attempt)
       [] label = "Resolve" -> ~after.uncertain
+      [] label = "ResolveNoNext" ->
+             before.via = "LocalUnsaved" /\ before.closed /\ before.uncertain
+             /\ after.state = "Succeeded" /\ ~after.uncertain
       [] OTHER -> TRUE
 Publish(e,i,id,v,a,label,d,r) ==
     /\ execution' = e /\ slot' = i /\ node' = id /\ visit' = v
@@ -90,6 +93,11 @@ Fault(e,i,label,d,r) ==
 Move(r,i,stage) == [r EXCEPT !.lanes[i].state = stage]
 Close(r,i) == [r EXCEPT !.lanes[i].state = "Blocked", !.lanes[i].closed = TRUE]
 Oversize(r,i) == [Close(r,i) EXCEPT !.lanes[i].uncertain = TRUE]
+\* Retry moves the lane to the proposed next attempt. An expiry check
+\* before issue does not start it or invalidate a prior resolution fence.
+ExpireBeforeIssue(r,i) ==
+    IF r.lanes[i].attempt = 2 THEN [Close(r,i) EXCEPT !.lanes[i].attempt = 1]
+    ELSE Close(r,i)
 Go(r,i,target) ==
     LET l == r.lanes[i]
     IN IF r.visited = Len(StateData) THEN Move(r,i,"Limit")
@@ -99,9 +107,11 @@ Finish(r,i) ==
     LET id == r.lanes[i].pc
     IN IF id \in HasNext THEN Go(r,i,State(id).edges[1].target)
        ELSE Move(r,i,"Succeeded")
+RecordSuccess(r,i) ==
+    [r EXCEPT !.committed = @ \cup {r.lanes[i].pc}, !.lanes[i].uncertain = FALSE]
 Accept(r,i) ==
     LET id == r.lanes[i].pc
-        after == Finish([r EXCEPT !.committed = @ \cup {id}, !.lanes[i].uncertain = FALSE],i)
+        after == Finish(RecordSuccess(r,i),i)
     IN IF State(id).kind = "ScheduleWorkflow" /\ after.lanes[i].state = "Ready"
        THEN [after EXCEPT !.lanes[i].child = "Scheduled"] ELSE after
 
@@ -187,8 +197,20 @@ Prepare(e,i,r,l,t) ==
 ResolveError(e,i,r,l) ==
     /\ l.attempt > l.fenced
     /\ ErrorResult(e,i,[r EXCEPT !.lanes[i].uncertain = FALSE,
+                                  !.lanes[i].closed = FALSE,
                                   !.lanes[i].via = IF @ = "Unknown" THEN "Refused" ELSE @,
                                   !.lanes[i].fenced = l.attempt],"ResolvedRefuse")
+\* A local task starts before its output size check. On a first oversize
+\* result, engine::consume has no saved continuation to follow when an
+\* operator supplies a smaller success. This can complete the lane early.
+\* On a retry a previously saved continuation survives the size check.
+LocalResolution(e,i,r,l) ==
+    /\ l.via \in {"LocalSaved","LocalUnsaved"} /\ l.attempt > l.fenced
+    /\ \/ ResolveError(e,i,r,l)
+       \/ IF l.via = "LocalUnsaved" /\ l.pc \in HasNext
+          THEN Step(e,i,"ResolveNoNext",0,Move(RecordSuccess(r,i),i,"Succeeded"))
+          \* Explicit resolution alone does not schedule a child.
+          ELSE Step(e,i,"Resolve",0,Finish(RecordSuccess(r,i),i))
 Callback(e,i,r,l) ==
     LET known == [r EXCEPT !.lanes[i].uncertain = FALSE]
         old == Ticket(i,l,1)
@@ -251,7 +273,7 @@ Start(e,i,r,l,t) ==
     \/ /\ t.kind \in {"Read","Transform","Choice","Fail","Parallel"}
        /\ Fault(e,i,"StorageLimit",0,Close(r,i))
     \/ /\ HasDeadline(l.pc)
-       /\ Fault(e,i,"Expired",0,Close(r,i))
+       /\ Fault(e,i,"Expired",0,ExpireBeforeIssue(r,i))
     \/ CASE t.kind = "Parallel" ->
                 \/ Step(e,i,"Fork",0,Spawn(r,i))
                 \/ Fault(e,i,"Capacity",0,Move(r,i,"Failed"))
@@ -265,8 +287,10 @@ Start(e,i,r,l,t) ==
          [] t.kind = "Remote" -> Prepare(e,i,r,l,t)
          [] OTHER ->
                 \/ Step(e,i,"Accept",0,Accept(r,i))
-                \/ ErrorResult(e,i,r,"Refuse")
-                \/ Fault(e,i,"StorageLimit",0,Oversize(r,i))
+                \/ ErrorResult(e,i,[r EXCEPT !.lanes[i].via = "LocalSaved"],"Refuse")
+                \/ Fault(e,i,"StorageLimit",0,
+                         [Oversize(r,i) EXCEPT !.lanes[i].via =
+                            IF @ = "LocalSaved" THEN @ ELSE "LocalUnsaved"])
 Take(e,i,r) ==
     LET l == r.lanes[i]
         t == State(l.pc)
@@ -288,6 +312,7 @@ Take(e,i,r) ==
                   \/ ResolveError(e,i,r,l)
                   \/ Fault(e,i,"StorageLimit",l.attempt,Oversize(r,i))
             [] l.state = "Blocked" ->
+                  \/ LocalResolution(e,i,r,l)
                   \/ /\ t.kind = "Remote" /\ l.via # "" /\ l.attempt > l.fenced
                      /\ (Step(e,i,"Resolve",0,Accept(r,i)) \/ ResolveError(e,i,r,l))
                   \/ LateSuccess(e,i,r,l)
@@ -300,6 +325,12 @@ Take(e,i,r) ==
                   \/ LateSuccess(e,i,r,l)
                   \/ /\ HasDeadline(l.pc)
                      /\ Fault(e,i,"Expired",0,Close(r,i))
+\* Optional fairness projection. A no-op (including a repeated trap with
+\* unchanged execution state) does not count as a scheduler advance.
+\* This is never conjoined to Spec. The application chooses which steps
+\* can fairly be expected, including any separately enabled retirements.
+LaneAdvance(e,i) == Take(e,i,runs[e]) /\ runs'[e] # runs[e]
+FairLane(e,i) == WF_vars(LaneAdvance(e,i))
 Next ==
     \/ \E e \in Executions : (\E i \in Slots : Take(e,i,runs[e])) \/ Retire(e,runs[e])
     \/ UNCHANGED vars

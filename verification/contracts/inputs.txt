@@ -6,6 +6,7 @@ contracts/owner/OwnerTrace.tla
 contracts/paused_consumer.rs
 contracts/sdk.json
 contracts/targets.toml
+docs/workstreams/induction.md
 proofs/app-kit/OwnerIndexes.tla
 proofs/app-kit/OwnerLaws.tla
 proofs/app-kit/OwnerOrdered.tla

@@ -74,7 +74,9 @@ fn composed_rrt_graphs() -> Result<()> {
             model.join("Reach.tla"),
             r#"---- MODULE Reach ----
 EXTENDS WorkflowComposed
-NeverComplete == Phase(1) # "Succeeded"
+NeverComplete == ~(execution = 1 /\ event = "Succeed" /\ Phase(1) = "Succeeded")
+NeverShort == ~(execution = 1 /\ event = "ResolveNoNext" /\ Observation.name = "Open"
+                /\ Phase(1) = "Succeeded" /\ ~Committed(1,"Audit"))
 ===="#,
         )?;
         fs::write(
@@ -129,6 +131,21 @@ NeverPosted == owner # "Published"
             assert_eq!(result["violation"], "NeverPosted");
         }
         if name == "local" {
+            fs::write(
+                model.join("LocalRecovery.cfg"),
+                "SPECIFICATION Spec\nINVARIANT NeverShort\n",
+            )?;
+            let short = check(
+                &jar,
+                &model,
+                &Case {
+                    kind: "witness".into(),
+                    expected_violation: Some("NeverShort".into()),
+                    ..Case::safety("LocalRecovery", "Reach")
+                },
+            )?;
+            assert_eq!(short["trace"][1]["state"]["event"], "StorageLimit");
+            assert_eq!(short["trace"][2]["state"]["event"], "ResolveNoNext");
             inputs::export(dir.path())?;
             inputs::shared_models(&dir.path().join("verification"), &model, &mut cases)?;
             operation_model(
@@ -149,6 +166,8 @@ NeverPartial == ~(owner.memory.held = {1} /\ owner.memory.notices = {})
 FirstStep == <>(execution # 0)
 StartOne == execution = 0 /\ OperationNext
 FairStep == WF_<<vars,owner>>(StartOne) => FirstStep
+FairRoots == (\A e \in Executions : FairLane(e,0)) =>
+    <>(\A e \in Executions : Phase(e) \in {"Succeeded","Blocked","Failed"})
 TraceSteps == <<"open","audit">>
 Matches(sample) == event = "Accept" /\ Observation.name = sample.name /\ execution = sample.actor
 ===="#,
@@ -159,8 +178,9 @@ Matches(sample) == event = "Accept" /\ Observation.name = sample.name /\ executi
                 "NeverPartial",
                 "FirstStep",
                 "FairStep",
+                "FairRoots",
             ] {
-                let temporal = goal.ends_with("Step");
+                let temporal = goal.ends_with("Step") || goal == "FairRoots";
                 let directive = if temporal { "PROPERTY" } else { "INVARIANT" };
                 fs::write(
                     model.join(format!("{goal}.cfg")),

@@ -122,12 +122,14 @@ def configuration(text, witnesses=()):
     """Keep admission small. No supplied state constraints, overrides or deadlock switches."""
     atom = r'(?:"[A-Za-z0-9_ .-]*"|\d+|TRUE|FALSE)'
     value = rf'(?:{atom}|\{{\s*(?:{atom}(?:\s*,\s*{atom})*)?\s*\}})'
-    pattern = (rf'(?P<spec>SPECIFICATION\s+{NAME}|INIT\s+{NAME}\s+NEXT\s+{NAME})'
-               rf'(?P<bindings>\s+CONSTANTS?(?:\s+{NAME}\s*=\s*{value})+)?'
+    constants = rf'CONSTANTS?(?:\s+{NAME}\s*=\s*{value})+'
+    pattern = (rf'(?P<early>(?:{constants}\s+)*)'
+               rf'(?P<spec>SPECIFICATION\s+{NAME}|INIT\s+{NAME}\s+NEXT\s+{NAME})'
+               rf'(?P<late>(?:\s+{constants})*)'
                rf'\s+INVARIANTS?\s+(?P<checks>.+)')
     cfg = re.sub(r'\\\*[^\n]*', '', text).strip()
     parsed = re.fullmatch(pattern, cfg, re.S)
-    require(parsed, 'Expected SPECIFICATION or INIT/NEXT, optional literal CONSTANTS, then INVARIANTS')
+    require(parsed, 'Expected SPECIFICATION or INIT/NEXT with optional literal CONSTANTS on either side, then INVARIANTS')
     sections = re.split(r'\s+PROPERT(?:Y|IES)\s+', parsed['checks'])
     require(len(sections) <= 2, 'Supply at most one PROPERTIES section')
     names = [name for section in sections for name in section.split()]
@@ -140,7 +142,7 @@ def configuration(text, witnesses=()):
             'Use distinct invariant and property names without other directives')
     # TLC also accepts a literal binding for a defined operator. A constant
     # TRUE invariant or FALSE reachability predicate would bypass the check.
-    bindings = re.findall(rf'({NAME})\s*=', parsed['bindings'] or '')
+    bindings = re.findall(rf'({NAME})\s*=', parsed['early'] + ' ' + parsed['late'])
     checked = set(parsed['spec'].split()[1::2]) | set(names) | set(witnesses)
     require(len(bindings) == len(set(bindings)) and checked.isdisjoint(bindings),
             'Use distinct constants without overriding the specification, checks or witnesses')

@@ -332,6 +332,12 @@ on install and restore. Reactor drives deferred publication and clears its
 timers on drained shutdown. [Basic Rechain startup](../../../tests/canisters/rrt-rechain-basic/src/lib.rs#L77) ·
 [Root lifecycle](../../../tests/canisters/rrt-rechain-basic/src/root/mod.rs#L187)
 
+Certification runs at `Priority::Control`. When Takt shares the scheduler,
+checking for a due publication can defer even the first local step.
+Follow the [permit recipe](../cdk-rsx-takt/docs/authoring.md#call-a-thunk-from-a-local-step)
+to attach a workflow driver and query the admitted execution ID. Only
+a successful recorded dispatch yields a new block.
+
 Generated IC Wire clients expose the query's certificate, CBOR witness and tip
 hash as `Uint8Array`. Earlier generated clients can still decode the reply as
 byte lists. [Verify a certified history](docs/verify-history.md) adds a runnable

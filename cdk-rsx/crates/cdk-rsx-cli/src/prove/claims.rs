@@ -77,6 +77,16 @@ pub(super) fn assumptions(
             "claims":["Composed","Operations","implementation"],
             "justification":"Only the recorded execution count, control graph, attempt and exploration bounds are checked. Supply peer, child-effect, event payload and fairness assumptions for the application."}));
     }
+    if workflow["states"].as_array().is_some_and(|states| {
+        states.iter().any(|s| {
+            matches!(s["kind"].as_str(), Some("Local" | "ScheduleWorkflow"))
+                && s["definition"]["Next"].is_string()
+        })
+    }) {
+        rows.push(json!({"id":"local-resolution","owner":"application","status":"unresolved",
+            "claims":["Lifecycle","implementation"],
+            "justification":"Check sizes and explicit resolutions. Resolving a first oversized local result with success can end its lane without the declared Next. In the composed graph check ResolveNoNext and require the intended terminal step. The focused graphs omit this recovery path."}));
+    }
     // A user predicate may call another operator. Conservatively inherit every
     // dependency of its model, without guessing semantics from the predicate name.
     for row in &mut rows {

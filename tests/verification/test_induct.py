@@ -139,6 +139,15 @@ class Induction(unittest.TestCase):
                 self.assertEqual(report['status'], 'error')
                 self.assertIn('changed during induction', report['error'])
 
+    def test_report_records_the_selected_kit_without_adding_target_axioms(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(induct, 'identity', return_value={}), \
+                patch.object(induct, 'check', return_value={'passed': True}):
+            for target in ['ic', 'portable']:
+                with patch.object(induct.app_kit, 'target_name', return_value=target):
+                    result = induct.run(MODEL, [MODULE], [], Path(tmp) / target)
+                self.assertEqual((result['status'], result['target']), ('inductive', target))
+                self.assertFalse(result['importable'])
+
     def test_version_gate(self):
         with patch.object(induct.shutil, 'which', return_value='/z3'), \
                 patch.object(induct.subprocess, 'check_output', return_value='Z3 version 4.12.0 - 64 bit'), \

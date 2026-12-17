@@ -289,7 +289,8 @@ NeverCached == ~(event = "ResolvedRefuse" /\ Lane.via = "Refused" /\ Lane.state 
                 "AwaitBook":{"Type":"AwaitEvent","Input":"Book","Event":"R.completed","Next":"Outer"},
                 "Outer":{"Type":"Parallel","Input":"Book","Next":"Done","Branches":[
                     {"StartAt":"Inner","Result":"Book","Merge":"R.merge"},
-                    {"StartAt":"B","Result":"Book","Merge":"R.merge"}]},
+                    {"StartAt":"Inspect","Result":"Book","Merge":"R.merge"}]},
+                "Inspect":{"Type":"Read","Input":"Book","Output":"Book","Handler":"R.inspect","Capabilities":["Read"],"Next":"B"},
                 "Inner":{"Type":"Parallel","Input":"Book","Next":"A","Branches":[
                     {"StartAt":"Pause","Result":"Book","Merge":"R.merge"},
                     {"StartAt":"Convert","Result":"Book","Merge":"R.merge"}]},
@@ -315,16 +316,22 @@ NeverCached == ~(event = "ResolvedRefuse" /\ Lane.via = "Refused" /\ Lane.state 
             model.join("Nested.tla"),
             r#"---- MODULE Nested ----
 EXTENDS WorkflowComposed
-NeverDone == Phase(1) # "Succeeded"
+NeverDone == ~(Phase(1) = "Succeeded" /\ event = "Succeed" /\ Observation.name = "Done")
 NeverOversizedMerge == ~(event = "StorageLimit" /\ joined # <<>>)
 NeverPublished == ~(event = "NoticeReady" /\ ChildBindings = 1)
+NeverRead == ~(event = "Advance" /\ Observation.kind = "Read")
 ===="#,
         )?;
         check_all(
             &model,
             &graph,
             "Nested",
-            &["NeverDone", "NeverOversizedMerge", "NeverPublished"],
+            &[
+                "NeverDone",
+                "NeverOversizedMerge",
+                "NeverPublished",
+                "NeverRead",
+            ],
             &[
                 ("Stale", "seen = l.visit", "seen = 0", "SignalBound"),
                 (

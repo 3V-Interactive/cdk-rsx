@@ -10,6 +10,8 @@ import shutil
 import subprocess
 import sys
 
+import app_kit
+
 
 VERSION = 'Z3 version 4.15.4 - 64 bit'
 SECONDS = 20
@@ -197,6 +199,7 @@ def run(model, modules, covers, output):
     report = dict(status='error', scope='SMT-LIB transition system, arbitrary finite histories',
                   importable=False, results=[], timeoutSecondsPerQuery=SECONDS)
     try:
+        report['target'] = app_kit.target_name()
         paths = [*modules, model]
         require(len({p.resolve() for p in paths}) == len(paths), 'Repeated model or module')
         sources = {path: path.read_bytes() for path in paths}
@@ -212,7 +215,8 @@ def run(model, modules, covers, output):
             report['results'].append(row)
         require(all(p.read_bytes() == data for p, data in sources.items())
                 and digest(Path(__file__).read_bytes()) == report['runnerSha256']
-                and identity() == solver, 'Inputs or solver changed during induction')
+                and app_kit.target_name() == report['target'] and identity() == solver,
+                'Inputs, target or solver changed during induction')
         report['status'] = 'inductive' if all(r['passed'] for r in report['results']) else 'refuted'
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         report['error'] = str(error)

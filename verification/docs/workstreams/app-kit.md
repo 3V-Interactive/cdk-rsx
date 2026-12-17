@@ -213,8 +213,9 @@ standard modules, the selected target's libraries and any selected
 token modules. A portable model can supply its own protocol without
 reserving the names of unselected IC libraries. The adjacent `.cfg` is
 the default. Use `--config` for another set of bounds. Supply
-`SPECIFICATION` or `INIT` and `NEXT`, optional `CONSTANTS` with literal
-natural numbers, booleans, simple strings or finite sets of them, then
+`SPECIFICATION` or `INIT` and `NEXT`. Place optional `CONSTANTS` blocks
+before or after that declaration. Use literal natural numbers, booleans,
+simple strings or finite sets of them. Finish with
 `INVARIANTS` and optionally `PROPERTIES`. Keep constant names distinct
 from the specification, checks and witnesses. Use a separate `Never…` predicate
 for each witness. The runner requires more than one distinct state and a

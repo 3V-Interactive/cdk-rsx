@@ -877,7 +877,10 @@ properties. For stateful decisions use `EXTENDS WorkflowOperations`,
 `SPECIFICATION OperationSpec` and an application-owned `--operations`
 module. The IC and shared kit libraries are in scope. Import helpers with
 `LOCAL T == INSTANCE OwnerTurns` and pass additional app files with
-`--module proof/Rules.tla`. Include every file in the build. Inspect
+`--module proof/Rules.tla`. Include every file in the build using `--source-file`.
+If Cargo resolves the SDK from a local directory source, pass
+`--compatibility-package-archives DIRECTORY` to `build` with the original
+SDK archives so the CLI can verify the exact generator. Inspect
 `model/WorkflowComposed.tla` in the output for the exact generated actions,
 observations and assumptions.
 
@@ -918,7 +921,11 @@ progress separately, including what happens if no one reconciles or a
 peer never responds. Give each temporal claim its own `--progress` and
 require a reachable witness for its triggering state. Review the loop in
 the TLC log and `cycleStart` in the report. Check fairness assumptions
-against the deployment.
+against the deployment. For a lane that can fairly be expected to
+advance while continuously enabled, use `FairLane(e,i)` as a premise.
+It checks the scheduler projection without evaluating the entire owner
+transition to decide whether the lane can advance. Deal with independent
+actions, branch scheduling and outstanding tickets separately.
 
 `Initial(view)` returns a nonempty set of possible initial owner states.
 `Advance(owner, before, after)` returns a nonempty set for every reachable
@@ -927,7 +934,11 @@ can belong to **different** executions. Use `after.execution`, `after.slot`,
 `after.visit` and `after.attempt` to find the pending work. Use
 `after.detail` for the winning attempt where applicable. A task result
 can be accepted without a peer write. An operation can write before a
-business refusal or a Takt storage limit.
+business refusal or a Takt storage limit. In particular, supplying a
+smaller success to resolve a first oversized local result can finish
+the lane without its declared continuation. Look for `ResolveNoNext`.
+Require the final business write in the witness and distinguish explicit
+resolution from the original response.
 
 For independent actions between workflow steps, add `--interleave` and
 define `Interleave(owner, view)` in the operation module. Return the set
@@ -964,7 +975,8 @@ the app.
 
 For safety over arbitrary finite histories, define `State`, `Action`,
 `Initial(s)`, `Next(s,a,t)`, `Invariant(s)` and `Safety(s)` in SMT-LIB.
-Use Python 3.11 or newer and Z3 4.15.4 on PATH. This example starts from
+See `kit/verification/docs/workstreams/induction.md` for the required signatures
+and solver controls. Use Python 3.11 or newer and Z3 4.15.4 on PATH. This example starts from
 an arbitrary positive deposit, then permits repeated commands.
 
 ```sh

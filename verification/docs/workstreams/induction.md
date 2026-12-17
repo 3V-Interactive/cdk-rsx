@@ -10,7 +10,8 @@ system, including histories longer than a bounded scenario.
 
 Install 64-bit Z3 4.15.4 on `PATH` and use a fresh output directory for each
 run. No Python solver bindings are required. The same models work with the
-portable and IC kits. Selecting a target alone adds no platform rules.
+portable and IC kits. The selected kit appears as `target` in `result.json`.
+Selecting a target alone adds no platform rules.
 
 ```sh
 cdk-rsx model export --target portable kit
@@ -49,7 +50,7 @@ checks or bit vectors for machine arithmetic.
 For every integer key, the index contains the key exactly when the balance
 is positive. Setting a balance to zero leaves a stored row outside the
 index. An inadmissible update leaves both structures unchanged. The proof
-covers these mathematical operations. See the [collection checks](owner-collections.md)
+covers these mathematical operations. See the [collection checks](../../tools/owner_collections.py)
 for independent comparisons with native operations.
 
 ## Define the application
@@ -128,7 +129,7 @@ be replayed with `z3 -smt2 FILE`.
 Results trust Z3 and the supplied model. They establish no liveness,
 deadlock freedom, source correspondence, installed Wasm behavior or
 completeness of the app's transition relation. Keep the model paired with
-[implementation comparisons](reducer-graph.md) and [TLA+ scenarios](app-kit.md).
+[implementation comparisons](../../tools/reducer_graph.py) and [TLA+ scenarios](../../tools/app_kit.py).
 The runner marks the report `importable: false`.
 
 ## Check the runner in the repository

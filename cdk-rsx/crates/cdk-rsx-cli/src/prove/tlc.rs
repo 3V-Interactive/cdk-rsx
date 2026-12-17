@@ -55,7 +55,16 @@ pub(super) fn check(
     loop {
         if let Some(status) = child.try_wait()? {
             let text = fs::read_to_string(output.join(format!("{}.log", case.name)))?;
-            return classify(case, status.code(), &text);
+            return classify(case, status.code(), &text).map_err(|error| {
+                if let Some(message) = diagnostic(&text) {
+                    error.context(format!(
+                        "TLC could not check {}. See {}.log. {message}",
+                        case.module, case.name
+                    ))
+                } else {
+                    error
+                }
+            });
         }
         if start.elapsed() >= timeout {
             let _ = child.kill();
@@ -64,6 +73,52 @@ pub(super) fn check(
         }
         thread::sleep(Duration::from_millis(40));
     }
+}
+
+// Report the source location before the generic missing-census error. Leave
+// long traces, nested values and Java backtraces in the individual log.
+fn diagnostic(text: &str) -> Option<String> {
+    let mut file = None;
+    let mut lines = text
+        .lines()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .peekable();
+    while let Some(line) = lines.next() {
+        if let Some(path) = line.strip_prefix("Parsing file ") {
+            file = Path::new(path).file_name().and_then(|s| s.to_str());
+            continue;
+        }
+        let detail = if line.starts_with("***Parse Error") {
+            format!(
+                "{} {}",
+                file.unwrap_or("TLA+"),
+                lines.next().unwrap_or(line)
+            )
+        } else if line.starts_with("*** Errors:") {
+            let first = lines.next().unwrap_or(line);
+            if first.starts_with("line ") {
+                format!("{first} {}", lines.next().unwrap_or_default())
+            } else {
+                first.into()
+            }
+        } else if line.starts_with("Error: ") || line.starts_with("Lexical error") {
+            match lines.peek() {
+                Some(next) if next.starts_with("line ") => format!("{line} {next}"),
+                _ => line.to_string(),
+            }
+        } else {
+            continue;
+        };
+        return Some(
+            detail
+                .chars()
+                .take(500)
+                .map(|c| if c.is_control() { ' ' } else { c })
+                .collect(),
+        );
+    }
+    None
 }
 
 // Read the projection fields and small sets of generated node ids. Preserve the
@@ -290,6 +345,21 @@ fn classify(case: &Case, code: Option<i32>, output: &str) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn diagnostics_explain_malformed_dependencies() {
+        let parse = "Parsing file /tmp/Rules.tla\n***Parse Error***\nEncountered a token at line 30, column 37\nResidual stack trace follows:\nError: Parsing or semantic analysis failed.";
+        assert_eq!(
+            diagnostic(parse).unwrap(),
+            "Rules.tla Encountered a token at line 30, column 37"
+        );
+        let semantic =
+            "*** Errors: 1\n\nline 3, col 4 of module Orders\n\nUnknown operator: amount\n";
+        assert_eq!(
+            diagnostic(semantic).unwrap(),
+            "line 3, col 4 of module Orders Unknown operator: amount"
+        );
+        assert!(diagnostic("No error has been found.").is_none());
+    }
     #[test]
     fn trace_keeps_wrapped_app_state() {
         let mut step = json!({});

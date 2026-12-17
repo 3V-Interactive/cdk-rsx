@@ -198,6 +198,67 @@ fn inline_local_dispatch_and_result_commit_synchronously() -> Result<()> {
     assert_eq!(f.local.get(), 1);
     Ok(())
 }
+
+// Characterize the recovery edge used by WorkflowComposed. A resolution
+// that bypasses the continuation is a counterexample to normal completion.
+// If the engine starts saving next before checking size, update both this
+// control and the model's ResolveNoNext witness.
+#[test]
+fn oversized_first_local_resolution_can_end_before_the_next_action() -> Result<()> {
+    struct TwoActions(Cell<u32>);
+    impl Definition for TwoActions {
+        type Data = u64;
+        type Error = u32;
+        const ID: &'static str = "tests.local-recovery";
+        const VERSION: u32 = 1;
+        const START: u32 = 0;
+        const DATA_BYTES: Option<fn(&u64) -> usize> = Some(|n| *n as usize);
+        fn kind(&self, _: u32) -> NodeKind {
+            NodeKind::Local
+        }
+        fn step(&self, node: u32, _: &u64, _: &Context) -> Step<u64, u32> {
+            self.0.set(self.0.get() + 1);
+            match node {
+                0 => Step::Local {
+                    reply: Known::Ok(9),
+                    next: Some(1),
+                },
+                1 => Step::Local {
+                    reply: Known::Ok(3),
+                    next: None,
+                },
+                _ => unreachable!(),
+            }
+        }
+    }
+
+    for (limit, actions, result) in [(10, 2, 3), (4, 1, 2)] {
+        let host = setup(custom_settings(limit, 16), RuntimeSettings::default())?;
+        host.run(|app| {
+            let flow = TwoActions(Cell::new(0));
+            let engine = app.first();
+            let id = engine.send(&flow, 1, 0, 20)?.unwrap();
+            if limit == 4 {
+                let saved = snapshot(app.first(), id)?;
+                assert_eq!(
+                    saved.nodes[0].phase,
+                    Phase::Blocked(BlockReason::StorageLimit)
+                );
+                assert!(saved.nodes[0].uncertain);
+                assert_eq!(engine.resolve(saved.nodes[0].key, Known::Ok(2), 1)?, Ok(()));
+                for _ in 0..4 {
+                    if matches!(engine.run_one(&flow, 2)?, Run::Idle) {
+                        break;
+                    }
+                }
+            }
+            assert_eq!(snapshot(app.first(), id)?.status, Status::Succeeded(result));
+            assert_eq!(flow.0.get(), actions);
+            Ok(())
+        })?;
+    }
+    Ok(())
+}
 #[test]
 fn wait_deadline_remains_absolute_between_turns() -> Result<()> {
     let h = setup(Settings::default(), RuntimeSettings::default())?;

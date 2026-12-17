@@ -554,6 +554,9 @@ mod tests {
             assert!(!library.join("standards").exists());
             assert!(library.join("proofs/app-kit/Rechain.tla").is_file());
             assert!(library.join("tools/ModelEdges.java").is_file());
+            assert!(library.join("tools/induct.py").is_file());
+            assert!(library.join("docs/workstreams/induction.md").is_file());
+            assert!(library.join("proofs/app-kit/OwnerTurns.tla").is_file());
             assert!(library.join("contracts/targets.toml").is_file());
             let marker = library.join("contracts/selected-target.txt");
             assert_eq!(fs::read_to_string(&marker)?, format!("{}\n", target.id));

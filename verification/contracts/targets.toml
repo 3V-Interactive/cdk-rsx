@@ -8,7 +8,7 @@ shared = [
     "tools/app_kit.py", "tools/app_kit.toml", "tools/tlc_result.py", "tools/ModelEdges.java",
     "tools/reducer_graph.py", "tools/owner_laws.py", "tools/owner_collections.py",
     "proofs/owner-ordered/", "proofs/owner-indexes/", "proofs/owner-sequences/",
-    "proofs/induction/", "tools/induct.py",
+    "docs/workstreams/induction.md", "proofs/induction/", "tools/induct.py",
     "proofs/app-kit/", "proofs/nested-owner/", "proofs/owner-collections/",
     "proofs/reducer-graph/ReducerGraph.tla", "proofs/reducer-graph/reducer_graph.rs",
     "proofs/reducer-graph/Bank.tla", "proofs/reducer-graph/bank.rs",

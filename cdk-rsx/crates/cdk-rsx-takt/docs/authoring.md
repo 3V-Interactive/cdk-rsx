@@ -110,7 +110,9 @@ In `src/lib.rs`, add `OverCapacity` to `SubmitError`. In `submit`, raise the
 last argument of `engine.send` from `2` to `3` so `Route → Review → Record`
 can finish inline. Replace the snapshot check and trailing `Ok(Ok(id))`
 inside `root::with` with this match. The inner error returns a normal refusal
-to the client and commits the failed execution.
+to the client and commits the failed execution. This starter traps if
+work remains. When [sharing a scheduler with Rechain](#call-a-thunk-from-a-local-step),
+let a driver continue admitted work instead.
 
 ```rust
 match engine.snapshot(id)?.map(|saved| saved.status) {
@@ -226,6 +228,16 @@ directly with the context and borrowed stage value. Both return
 The optional [dispatch recipe](#use-the-dispatch-recipe) also compiles to a
 local step. Choose one binding per state.
 
+**Local recovery hazard.** Check that the largest successful result and
+the largest error fit the saved payload limits before enabling a local
+operation. The handler may already have written when Takt reports
+`StorageLimit`. On a first oversized result the engine has not saved
+`Next`. Supplying a smaller successful result with `resolve` can finish
+the execution or branch without running its continuation. Avoid that
+recovery action. Verify the committed business state independently and
+test the full recovery path. In a composed proof, check `ResolveNoNext`
+and require the specific downstream action in a success witness.
+
 For a [remote step](#resume-after-a-peer-call) with a declarative `"Call"`
 recipe, `Call.Request` receives the borrowed stage input and `Call.Reply`
 receives that input and the decoded peer reply. To prepare a saved request
@@ -274,30 +286,35 @@ one root, the dependencies from both manifests and the owner bindings.
 * Keep `Review` as a `Local` state with `"Handler": "ops.review"`.
   Set `"Capabilities": ["Read", "Dispatch"]`. Listing a capability
   describes the step. The app must still authorize the caller.
-* In the root, attach the notices, history, Takt runtime and permit
-  engine under separate child slots. Keep Reactor's runtime in its own
-  slot and share its scheduler with Takt. Bind the services on install
-  and restore. Check both runtimes before stopping the shared scheduler
-  once at shutdown.
+* Keep the road starter's notices, history and Reactor runtime. Add
+  separate slots for the Takt runtime, permit engine and Reactor's
+  `ReactorMemory`. The [driver recipe](timed-wait.md#give-the-workflow-a-driver)
+  shows how to create that last child. Keep this graph's two states.
 
-For example, keep `runtime` for the road starter's Reactor runtime and
-call the venue starter's separate runtime slot `takt`. Inside the road
-starter's `bind`, use the two child references from the same root.
+On install and restore, bind the three services to one scheduler. In
+the road starter's `bind`, keep `runtime` for Reactor's runtime.
 
 ```rust
-let reactor_ref = children.runtime.reference(scope)?.ok_or(Error::NotFound)?;
+let runtime_ref = children.runtime.reference(scope)?.ok_or(Error::NotFound)?;
+let reactor_ref = children.reactor.reference(scope)?.ok_or(Error::NotFound)?;
 let takt_ref = children.takt.reference(scope)?.ok_or(Error::NotFound)?;
-let scheduler = Scheduler::new(Default::default())?;
+let settings = cdk_rsx_reactor::Settings::default();
+let scheduler = Scheduler::new(settings.scheduler)?;
 let runtime = cdk_rsx_reactor::Runtime::bind(
-    scope, reactor_ref, source, READER_VERSION, scheduler,
+    scope, runtime_ref, source, READER_VERSION, scheduler,
 )?;
+let reactor = cdk_rsx_reactor::Reactor::bind(scope, reactor_ref, settings, runtime.clone())?;
 let takt = cdk_rsx_takt::Runtime::bind(takt_ref, Default::default(), runtime.scheduler.clone())?;
 ```
 
 Pass `takt` as the last argument to the venue starter's `PermitEngine::bind`.
-Keep the road starter's publication and Reactor startup. For this inline
-workflow, run the venue runtime's drain check before the road starter's
-shutdown sequence. A [timed wait](timed-wait.md) needs its own driver.
+After leaving the read frame, call `cdk_rsx_takt::driver::attach` before
+starting Reactor and Rechain. Follow the [recorded decision example](timed-wait.md#publish-a-recorded-decision-after-a-wait)
+with `Rc` handles for the permit engine, notices, history and Reactor.
+The `DefinitionFactory` builds fresh `Operations` from `self.notices.view(scope)`
+and `self.history.view(scope)` on each turn. Keep the road starter's
+guarded `reactor_turn` endpoint. Check that both runtimes have drained
+before stopping the shared scheduler once at shutdown.
 
 In `src/workflows/permit/operations.rs`, the generated handler delegates
 to `issue`. The selectors return owned values so neither read loan
@@ -354,16 +371,30 @@ let input = Permit::Progress::Application(number);
 let admission = app.permits().send(&workflow, input, cdk_rsx::api::time(), 2)?;
 ```
 
-Handle a failed execution as well as a successful decision, as in the
-[Choice example](#branch-with-ordered-choice-selectors). An admitted
-execution ID and a Rechain block index identify different things. Return
-the ID even when the admitted review ends in `Status::Failed(Failure::App(code))`.
-A status query can then distinguish that saved refusal from a successful
-`Status::Succeeded(Permit::Progress::Decision(block))`. An admission
-refusal such as `Problem::Busy` yields no execution ID. On a
-fresh chain, numbers 7, 7 and 8 should produce block 0, application error
-1 with no new block, then block 1. Check both the saved workflow result
-and the original action in each block. Test full history separately.
+The `2` allows at most two inline steps. Reactor can yield before `Review`
+starts to check higher-priority work such as Rechain certification.
+`Ok(id)` means Takt admitted the execution. Return that ID even if the
+review already failed. Remove the starter's immediate-success check.
+`Problem::Busy` refuses admission and yields no ID.
+
+`send` queues remaining work and notifies the scheduler through the
+attached Takt driver. Reactor's IC controller uses a timer to continue
+the execution. A status query alone cannot run it. Query
+`app.permits().status(id, now)?` and distinguish `Status::Running` from
+`Status::Failed(Failure::App(code))` and
+`Status::Succeeded(Permit::Progress::Decision(block))`. The execution ID
+and the Rechain block index are independent.
+
+On a fresh chain, submit numbers 7, 7 and 8 in sequence. After each
+admission, tick PocketIC and poll the ID with a bounded wait for a terminal
+result. Expect block 0, application error 1 with no new block, then block 1.
+Check the original action in each block. Test full history separately.
+
+To observe queued work reliably in a local test, use zero inline steps
+and [pause dispatch](../../cdk-rsx/docs/dispatch.md) before submitting.
+Check for `Status::Running`, resume dispatch and poll the same ID.
+Reactor wakes the driver. Takt's `engine.resume` is for eligible blocked
+tasks, so leave a queued review to the driver.
 
 The register's `notices.publish` checks the serial again in its own reducer.
 It wraps its private Store reducer with `recorded::<RoadClosures, _>` and

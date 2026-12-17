@@ -49,6 +49,9 @@ for the implementation.
 - A Takt `Local` handler can call a thunk using its existing write scope.
   Keep sequencing in workflow JSON. Carry owned input across waits,
   recheck authority and current state, and reconcile uncertain effects.
+  When sharing Reactor with Rechain, attach a Takt driver on install
+  and restore. Return the admitted ID and expose a status query.
+  Even a local graph can yield before its first step.
   See **Call a thunk from a local step** in
   `cdk-rsx docs cdk-rsx-takt docs/authoring.md` for the bindings.
 
