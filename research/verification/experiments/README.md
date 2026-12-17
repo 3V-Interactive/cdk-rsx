@@ -13,6 +13,7 @@ own notes rather than this table. Run output remains untracked.
 | [2026-12-17-proof-targets](2026-12-17-proof-targets/README.md) | Can an app check its business rules without IC libraries? |
 | [2026-12-17-owner-composition](2026-12-17-owner-composition/README.md) | When the wallet balances and the book is short |
 | [2026-12-17-optional-token-models](2026-12-17-optional-token-models/README.md) | Checking optional token models in an installed CLI |
+| [2026-12-17-icrc-defi](2026-12-17-icrc-defi/README.md) | Four DeFi rehearsals against installed ICRC ledgers |
 | [2026-12-17-ic-turns](2026-12-17-ic-turns/README.md) | IC message boundaries and callback execution |
 | [2026-12-17-ic-services](2026-12-17-ic-services/README.md) | HTTP, management calls and callback boundaries on the IC |
 | [2026-12-17-ic-coverage](2026-12-17-ic-coverage/README.md) | Which IC behaviors can change the outcome of an app? |
