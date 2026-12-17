@@ -5,6 +5,11 @@ and starts the continuation. Use it when an operation such as awarding an
 order must follow every quote. Keep a separate check for the quote values,
 the winner chosen in Rust and the peer's handling of duplicate awards.
 
+Use [WorkflowComposed](workflow-composed.md) for nested forks, child
+notifications, multiple executions or a Local task that may need explicit
+resolution. Check that the final business action happened on each path
+that authorizes settlement.
+
 ## Check an application property
 
 Suppose `Survey` starts four branches. Each calls a venue for a quote,

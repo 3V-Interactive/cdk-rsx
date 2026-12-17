@@ -14,6 +14,7 @@ own notes rather than this table. Run output remains untracked.
 | [2026-12-17-protocol-rehearsals](2026-12-17-protocol-rehearsals/README.md) | Five protocol rehearsals with the packaged RSX SDK |
 | [2026-12-17-proof-tooling](2026-12-17-proof-tooling/README.md) | Which proof gaps the packaged CLI now catches |
 | [2026-12-17-proof-targets](2026-12-17-proof-targets/README.md) | Can an app check its business rules without IC libraries? |
+| [2026-12-17-proof-lab](2026-12-17-proof-lab/README.md) | When a workflow succeeds without finishing the business action |
 | [2026-12-17-proof-friction](2026-12-17-proof-friction/README.md) | Where app authors lose time or coverage when proving a custom protocol |
 | [2026-12-17-owner-composition](2026-12-17-owner-composition/README.md) | When the wallet balances and the book is short |
 | [2026-12-17-optional-token-models](2026-12-17-optional-token-models/README.md) | Checking optional token models in an installed CLI |

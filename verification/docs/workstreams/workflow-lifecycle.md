@@ -5,6 +5,11 @@ check ordering across local tasks, choices, waits and remote calls. A witness
 shows a possible path through the generated graph. Confirm the predicates,
 handler effects, timer guards and peer behavior on the installed application.
 
+Use [WorkflowComposed](workflow-composed.md) for graphs that mix these
+steps with forks or child workflows, or when several executions share one
+owner. It also exposes recovery after a Local result exceeds its storage
+bound. An explicit success can then bypass the declared continuation.
+
 ## Try a local property
 
 Use the [timed venue starter](../../../cdk-rsx/crates/cdk-rsx-takt/docs/timed-wait.md)

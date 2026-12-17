@@ -47,6 +47,10 @@ For [concurrent workflows](workstreams/workflow-composed.md), add
 for independently scheduled owner steps and use `--progress` to check
 temporal properties on the same graph. Review fairness, cutoff states,
 and any `--compose-window` pruning.
+The [packaged rehearsals](../../research/verification/experiments/2026-12-17-proof-lab/README.md)
+show a credit invariant that passed with a window of one and failed
+without pruning. Require evidence of the final business action even
+when the workflow reports success.
 
 The [original packaged trials](../../research/verification/experiments/2026-12-16-downstream-apps/README.md)
 showed how two builds could pass the same checks with different installed
@@ -230,8 +234,16 @@ Open items track SDK implementation proofs and application-specific obligations.
   the modeled choices, waits, committed results, success and refusal paths.
   Include suspended handlers, competing successes and delayed physical retirement.
 - [x] Check [parallel joins](workstreams/workflow-parallel.md) for a single
-  fork with independent chains of tasks. Nested forks, unbounded visits and opaque
-  Rust decisions require further work.
+  fork with independent chains of tasks.
+- [x] Generate a [composed execution model](workstreams/workflow-composed.md)
+  for all eleven state kinds. Exercise nested forks, child scheduling, signals,
+  competing replies and concurrent executions of one graph. Preserve the
+  source visit, attempt and join order. Require one execution to explain
+  all installed checkpoints.
+- [x] Connect workflow steps and independent owner actions to
+  [thunk decisions and message commits](workstreams/owner-turns.md).
+  Check stale selectors, multi-dispatch refusal, trap rollback, explicit
+  resolution after a committed write and reopening the recovery watch.
 - [x] Compare [installed checkpoints](../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#match-an-installed-execution-to-a-workflow)
   against one path through either generated graph, optionally composed
   with application state. Preserve the ordinary safety search and test
@@ -275,7 +287,11 @@ Open items track SDK implementation proofs and application-specific obligations.
   of the [single-operation Order model](workstreams/delivery-induction.md)
   before claiming safety for arbitrary histories of that model. State fairness, funding,
   wakeup and peer responsiveness requirements separately for progress.
-
+- [x] Expose [application induction](workstreams/induction.md) with checks for
+  nonempty initial states and steps, invariant establishment, preservation,
+  safety and named covers. Keep the symbolic model separate from native evidence.
+- [x] Check temporal properties under explicit application fairness premises.
+  Drop the premise and require a counterexample with a cycle.
 
 ### 9. Verify a reducer through its private memory
 
@@ -324,6 +340,10 @@ the app and its expected patches, which motivated an independent owner law.
   `downstream:owner-collections`. Include guarded edits, replacement,
   removal, membership, length, neighboring keys, range endpoints,
   first-key removal and price priority with arrival order breaking ties.
+- [x] Exercise [ordered pages](workstreams/owner-ordered.md),
+  [sequence and receipt laws](workstreams/owner-sequences.md) and
+  [Ashroot projections](workstreams/owner-indexes.md) in `downstream:owner-kit`.
+  Compare actual scans and refusals with the finite model.
 - [x] Use the consumer CLI for an independent [DEX bid design](workstreams/dex-bids.md).
   Catch a cancellation that conserves wallet funds but leaves a bid
   underfunded. Check symbolic selection on a separate three-bid book.
