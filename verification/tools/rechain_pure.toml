@@ -1,15 +1,16 @@
 [sdk]
-"cdk-rsx-rechain/src/reducer.rs" = "265dcb49be9a46f7f65c2ebeabc826485397abdea1e1ee8ea8cd1cfeeac9c9cd"
-"cdk-rsx-rechain/src/reducer/pure.rs" = "a8c244f1de716dbb9be98c7615166c9d6a26a24ba7f84772818f701def217b9d"
-"cdk-rsx-store/src/binding/transition.rs" = "13d618430b7d161dfc7f37e9d728bc127e4c0d34f214ed5fe7765065ec4344fd"
+"cdk-rsx-rechain/src/reducer.rs" = "d3c696e22d5204fb30b75b1113bd1a5aa6695119c0e1e62935e9c9970efdc6c8"
+"cdk-rsx-store/src/reducer.rs" = "4f583df3b5045a9f3ab55fdc1533abca01dbd943a288a4578f964e1b4ff2141e"
+"cdk-rsx-store/src/binding/transition.rs" = "7d22ce9ff87ed99fd423579ac8a71abe1ae0bb6f82476e724a54e139e88ef043"
 
 [files]
-"rechain-pure/fixture.rs" = "794ba8cc6843aa5ef814880241342e58e3e971c91baaf56e583744e9583d1233"
-"rechain-pure/harnesses.rs" = "ebc24b0605e1052eac0c2025c7c5b6af199ba3fa16e37608e4aa67a777409d6b"
+"rechain-pure/fixture.rs" = "225cb58bb7550481a4310fcbd1e523e06833ed59bed706953def646ffd4e9db2"
+"rechain-pure/harnesses.rs" = "bd2844395271bdc5e74c3be6773812550a011aa9ef3f203fba6bbb592f57fe82"
 
 [suites.rechain-pure-proof]
 bound_transfer = ["rechain-pure/harnesses.rs::bound_transfer"]
 nested_owners = ["rechain-pure/harnesses.rs::nested_owners"]
+busy_descendant = ["rechain-pure/harnesses.rs::busy_descendant"]
 
 [suites.rechain-pure-redirect-negative]
 redirected_plan = ["rechain-pure/harnesses.rs::redirected_plan"]

@@ -1,9 +1,10 @@
 //! The unrecorded presentation preference must never affect published actions.
 pub mod memory;
-use super::{ClosureNotice, Refusal, RoadClosures};
-use cdk_rsx_reactor::Result;
-use cdk_rsx_rechain::{Commit, reducer::pure};
-use cdk_rsx_store::{Access, Detached, Scope};
+use super::{ClosureNotice, Refusal};
+use cdk_rsx_store::{
+    Access, Detached, Result, Scope,
+    reducer::{Commit, pure},
+};
 use memory::current as Mem;
 
 #[cdk_rsx::service(memory = Mem, view = View)]
@@ -36,10 +37,10 @@ impl View<'_, Scope<'_>> {
         Ok(())
     }
 
-    pub(super) fn reducer(&self) -> impl Commit<ClosureNotice, Error = Refusal> {
-        pure::<RoadClosures, _, _, _>(
+    pub(super) fn reducer(self) -> impl Commit<ClosureNotice, Error = Refusal> {
+        pure(
             self.memory,
-            |data, _| data.count.checked_add(1).ok_or(Refusal::Full),
+            |data, _: &ClosureNotice| data.count.checked_add(1).ok_or(Refusal::Full),
             |data, count| data.count = count,
         )
     }

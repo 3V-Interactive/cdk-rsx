@@ -101,7 +101,7 @@ pub struct Plan {
     total: u64,
     caller: Principal,
 }
-impl<A: Access> Prepare<Envelope<'_>> for WorkView<'_, A> {
+impl<A: Access> Prepare<Envelope<'_>, CommitToken> for WorkView<'_, A> {
     type Error = wire::BusinessError;
     type Plan = Plan;
     fn prepare(&self, e: &Envelope<'_>) -> Result<core::result::Result<Plan, Self::Error>> {
@@ -141,8 +141,8 @@ impl<A: Access> Prepare<Envelope<'_>> for WorkView<'_, A> {
         }))
     }
 }
-impl Commit<Envelope<'_>> for WorkView<'_, Scope<'_>> {
-    fn commit(&self, plan: Plan, _: u64, _: &CommitToken) -> Result<()> {
+impl Commit<Envelope<'_>, CommitToken> for WorkView<'_, Scope<'_>> {
+    fn commit(&self, plan: Self::Plan, _: &CommitToken) -> Result<()> {
         let mut state = self.state.write()?;
         state.counts = plan.counts;
         state.total = plan.total;
@@ -293,7 +293,7 @@ impl CommandsView<'_, Scope<'_>> {
 struct PruneOnly {
     canister: Principal,
 }
-impl Prepare<MaintenanceAction> for PruneOnly {
+impl Prepare<MaintenanceAction, CommitToken> for PruneOnly {
     type Error = wire::BusinessError;
     type Plan = ();
     fn prepare(&self, e: &MaintenanceAction) -> Result<core::result::Result<(), Self::Error>> {
@@ -304,8 +304,8 @@ impl Prepare<MaintenanceAction> for PruneOnly {
         })
     }
 }
-impl Commit<MaintenanceAction> for PruneOnly {
-    fn commit(&self, _: (), _: u64, _: &CommitToken) -> Result<()> {
+impl Commit<MaintenanceAction, CommitToken> for PruneOnly {
+    fn commit(&self, _: Self::Plan, _: &CommitToken) -> Result<()> {
         Ok(())
     }
 }

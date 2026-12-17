@@ -1,5 +1,5 @@
 //! Independent writable bindings with ordinary Rust runtime borrow checking.
-//! Store scope accounting, persistent data and dispatch are outside this fixture.
+//! Store scope accounting, persistent data and Rechain history are outside this fixture.
 extern crate self as cdk_rsx_reactor;
 extern crate self as cdk_rsx_store;
 
@@ -7,7 +7,9 @@ use std::cell::{Ref, RefCell, RefMut};
 use std::marker::PhantomData;
 
 pub mod reducer;
-use reducer::{Commit, CommitToken, Prepare, pure};
+mod history;
+use history::{CommitToken, recorded};
+use reducer::{Commit, Prepare, dispatch, pure};
 
 #[derive(Debug)]
 pub enum Error {
@@ -16,6 +18,9 @@ pub enum Error {
 }
 
 pub type Result<T> = core::result::Result<T, Error>;
+fn fatal(_: Error) -> ! {
+    panic!("unexpected local commit failure")
+}
 pub trait Chain {
     const ID: u8;
     type Action;
@@ -101,4 +106,16 @@ fn apply(row: &mut Row, plan: Transfer) {
 // Receiving a plan must not let a wrapper substitute its own write function.
 fn wrong_apply(row: &mut Row, _: Transfer) {
     row.1 ^= 1;
+}
+
+// Both entry points use the same parent and two child reducers.
+fn tree<'a>(
+    parent: &'a RefCell<Row>,
+    first: &'a RefCell<Row>,
+    last: &'a RefCell<Row>,
+) -> impl Commit<Tx, Error = u8> + 'a {
+    (
+        pure(view(parent), decide, apply),
+        (pure(view(first), decide, apply), pure(view(last), decide, apply)),
+    )
 }

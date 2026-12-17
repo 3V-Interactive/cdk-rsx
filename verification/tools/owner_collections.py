@@ -19,7 +19,7 @@ FILES = {
     'Ledger.smt2': '8571363219ab07cb0777ce100ec69901da3195e1cd208d934171b45396a07822',
     'OwnerCollections.smt2': 'd3ae6d37542a04e96aa59ec30e93e2e44cb2f9567bb6e7cb31a601143c9cc2ad',
     'claims.smt2': 'd6b0a9e0a0d003ff90e8f9840c97a05eb08ce5b55c791c9130c31d0a00608f05',
-    'ledger.rs': '043ce038d61bfa67f5be06eaa4135745f982de2b06caba1a12ca9065a168416e',
+    'ledger.rs': '715d6f6c8502929176474ccd1ebf7c74c403d364e7e21e93a2983a6cbd3ccd52',
     'native.rs': 'aba7a56ba07186082284d3bec20c01b359790d1057ae0b8ce0dbf9cf5456dab2',
 }
 VERSION = 'Z3 version 4.15.4 - 64 bit'

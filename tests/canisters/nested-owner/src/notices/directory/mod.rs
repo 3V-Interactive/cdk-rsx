@@ -3,8 +3,10 @@ pub mod memory;
 use super::{ClosureNotice, Refusal};
 use cdk_rsx_ashroot::{Database, Error as DbError, Text, backend::Resources};
 use cdk_rsx_reactor::{Error, Result};
-use cdk_rsx_rechain::{Commit, CommitToken, Prepare};
-use cdk_rsx_store::{Access, Detached, ModuleRef, Scope};
+use cdk_rsx_store::{
+    Access, Detached, ModuleRef, Scope,
+    reducer::{Commit, Local, Prepare},
+};
 use core::ops::Bound::Unbounded;
 use memory::current::{ByRoad, ByZone, Closure, Closures, KEY, Memory, Tables, Zone, Zones};
 
@@ -23,6 +25,13 @@ pub(super) struct Plan<'a, A> {
 
 fn integrity(_: DbError) -> Error {
     Error::Corrupt("directory constraint or storage failure")
+}
+
+fn storage(error: DbError) -> cdk_rsx_store::Error {
+    match error {
+        DbError::Store(error) => error,
+        _ => panic!("unexpected directory failure: {error:?}"),
+    }
 }
 
 pub(super) fn create<'s>(scope: &Scope<'s>) -> cdk_rsx_ashroot::Result<Detached<'s, Memory>> {
@@ -61,7 +70,7 @@ impl Directory {
 
     pub(super) fn inspect(&self, a: &impl Access) -> Result<super::IndexView> {
         // Read one beyond the history bound to catch an extra row or index entry.
-        let limit = crate::history::CAPACITY as usize + 1;
+        let limit = super::CAPACITY as usize + 1;
         self.0
             .read::<Closures, _>(a, |t| {
                 let rows = t
@@ -87,7 +96,10 @@ impl Directory {
 impl<'a, A: Access> Prepare<ClosureNotice> for Change<'a, A> {
     type Plan = Plan<'a, A>;
     type Error = Refusal;
-    fn prepare(&self, n: &ClosureNotice) -> Result<std::result::Result<Self::Plan, Refusal>> {
+    fn prepare(
+        &self,
+        n: &ClosureNotice,
+    ) -> cdk_rsx_store::Result<std::result::Result<Self::Plan, Refusal>> {
         let Ok(road) = Text::new(&n.road) else {
             return Ok(Err(Refusal::InvalidNotice));
         };
@@ -104,20 +116,17 @@ impl<'a, A: Access> Prepare<ClosureNotice> for Change<'a, A> {
             Err(DbError::DuplicatePrimary) => Ok(Err(Refusal::NumberAlreadyUsed)),
             Err(DbError::MissingParent { .. }) => Ok(Err(Refusal::UnknownZone)),
             Err(DbError::Unique { .. }) => Ok(Err(Refusal::RoadInUse)),
-            Err(error) => Err(integrity(error)),
+            Err(error) => Err(storage(error)),
         }
     }
 }
 
 impl Commit<ClosureNotice> for Change<'_, Scope<'_>> {
-    fn commit(&self, p: Self::Plan, _: u64, auth: &CommitToken) -> Result<()> {
-        if auth.chain() != crate::history::CHAIN {
-            return Err(Error::Corrupt("wrong chain"));
-        }
+    fn commit(&self, p: Self::Plan, _: &Local) -> cdk_rsx_store::Result<()> {
         // Preflight reserves nothing. The only writer still uses the checked operation.
         p.owner
             .db
             .insert::<Closures>(p.owner.access, p.id, p.row)
-            .map_err(integrity)
+            .map_err(storage)
     }
 }

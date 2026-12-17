@@ -109,7 +109,7 @@ installs the validated plan and that other writers preserve its invariant.
 
 The [private transition adapter](../../../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
 passes a reference to the real owner data and the action to the decision.
-Five [native cases](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer/pure/tests.rs)
+Five [native cases](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer/tests.rs)
 check recording and rejection, overlapping loans and wrong chains, two
 Nyxus rows with a third untouched row, mixed owners, native reverse range
 search and retention of the prepared write function. The

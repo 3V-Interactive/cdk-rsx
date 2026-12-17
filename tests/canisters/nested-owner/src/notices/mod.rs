@@ -3,12 +3,26 @@ mod directory;
 pub mod memory;
 mod totals;
 
-use crate::history::{ClosureNotice, RoadClosures};
+use crate::history::RoadClosures;
 use cdk_rsx_reactor::{Error, Result};
-use cdk_rsx_rechain::{DispatchResult, reducer::pure};
-use cdk_rsx_store::{Access, Detached, ModuleRef, Scope};
+use cdk_rsx_rechain::{DispatchResult, reducer::recorded};
+use cdk_rsx_store::{
+    Access, Detached, ModuleRef, Scope,
+    reducer::{Commit, pure},
+};
 use memory::current as Mem;
 
+pub(crate) const CAPACITY: u64 = 64;
+
+#[cdk_rsx::dto]
+pub(crate) struct ClosureNotice {
+    pub(crate) number: u64,
+    pub(crate) zone: u64,
+    pub(crate) road: String,
+    pub(crate) reason: String,
+}
+
+#[cfg_attr(test, derive(Debug, PartialEq))]
 #[cdk_rsx::dto]
 pub(crate) struct IndexView {
     rows: Vec<(u64, String, u64)>,
@@ -16,6 +30,7 @@ pub(crate) struct IndexView {
     zones: Vec<(u64, u64)>,
 }
 
+#[cfg_attr(test, derive(Debug, PartialEq))]
 #[cdk_rsx::dto]
 pub(crate) struct Snapshot {
     last: u64,
@@ -24,6 +39,7 @@ pub(crate) struct Snapshot {
     index: IndexView,
 }
 
+#[cfg_attr(test, derive(Debug, PartialEq))]
 #[cdk_rsx::dto]
 pub(crate) enum Refusal {
     InvalidNotice,
@@ -108,10 +124,20 @@ fn decide(data: &Mem::Data, action: &ClosureNotice) -> std::result::Result<u64, 
 
 impl View<'_, Scope<'_>> {
     pub(crate) fn set_compact(&self, value: bool) -> Result<()> {
-        self.service
+        Ok(self
+            .service
             .totals
             .view(self.memory.access())
-            .set_compact(value)
+            .set_compact(value)?)
+    }
+
+    // Keep this unwrapped tree private. Only publish can apply it in the canister.
+    fn reducer(&self) -> impl Commit<ClosureNotice, Error = Refusal> {
+        let serial = pure(self.memory, decide, |data, next| data.last_number = next);
+        let access = self.memory.access();
+        let totals = self.service.totals.view(access).reducer();
+        let directory = self.service.directory.change(access);
+        (serial, (totals, directory))
     }
 
     pub(crate) fn publish(
@@ -120,15 +146,8 @@ impl View<'_, Scope<'_>> {
         notice: &ClosureNotice,
         inject_trap: bool,
     ) -> Result<DispatchResult<Refusal>> {
-        let serial = pure::<RoadClosures, _, _, _>(self.memory, decide, |data, next| {
-            data.last_number = next
-        });
-        let totals = self.service.totals.view(self.memory.access());
-        let children = (
-            totals.reducer(),
-            self.service.directory.change(self.memory.access()),
-        );
-        history.dispatch::<RoadClosures, _>(notice, &(serial, children), 0, |_, _| {
+        let changes = recorded::<RoadClosures, _>(self.reducer());
+        history.dispatch::<RoadClosures, _>(notice, &changes, 0, |_, _| {
             if inject_trap {
                 cdk_rsx::trap("injected post-commit fault")
             }

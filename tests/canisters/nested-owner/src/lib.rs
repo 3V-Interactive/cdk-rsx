@@ -9,8 +9,8 @@ mod runtime;
 use cdk_rsx_rechain::{
     DispatchResult, GetBlocksResult, LibraryError, ReadContext, TransactionRange, wire,
 };
-use history::{CHAIN, ClosureNotice};
-use notices::Refusal;
+use history::CHAIN;
+use notices::{ClosureNotice, Refusal};
 
 #[cdk_rsx::update(guard = cdk_rsx::guards::controller)]
 fn publish(notice: ClosureNotice) -> DispatchResult<Refusal> {

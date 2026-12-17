@@ -18,7 +18,8 @@ class OwnerCollections(unittest.TestCase):
         for package in ('cdk-rsx-collections', 'cdk-rsx-engine-nyxus', 'cdk-rsx-engine-hylix',
                         'cdk-rsx-platform', 'cdk-rsx-store', 'cdk-rsx-rechain'):
             self.assertIn(owner.sdk.package_dir(package) / 'src/lib.rs', inventory)
-        self.assertIn(owner.sdk.package_dir('cdk-rsx-rechain') / 'src/reducer/pure.rs', inventory)
+        self.assertIn(owner.sdk.package_dir('cdk-rsx-rechain') / 'src/reducer.rs', inventory)
+        self.assertIn(owner.sdk.package_dir('cdk-rsx-store') / 'src/reducer.rs', inventory)
         self.assertIn(owner.sdk.package_dir('cdk-rsx-store') / 'src/binding/transition.rs', inventory)
         sha = owner.sha
         for name in owner.FILES:

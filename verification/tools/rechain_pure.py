@@ -17,19 +17,22 @@ import run_receipt
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/rechain-pure'
 SDK = ROOT / 'cdk-rsx/crates'
-ADAPTER = 'reducer/pure.rs'
+STORE = 'reducer.rs'
+ADAPTER = 'history.rs'
 TRANSITION = 'binding/transition.rs'
 SOURCES = {
-    'reducer.rs': 'cdk-rsx-rechain/src/reducer.rs',
-    ADAPTER: 'cdk-rsx-rechain/src/' + ADAPTER,
+    STORE: 'cdk-rsx-store/src/reducer.rs',
+    ADAPTER: 'cdk-rsx-rechain/src/reducer.rs',
     TRANSITION: 'cdk-rsx-store/src/' + TRANSITION,
 }
 MANIFEST = Path(__file__).with_suffix('.toml')
-SUITES = {'proof': {'bound_transfer', 'nested_owners'}, 'redirect-negative': {'redirected_plan'}}
+SUITES = {'proof': {'bound_transfer', 'nested_owners', 'busy_descendant'},
+          'redirect-negative': {'redirected_plan'}}
 NEGATIVES = {'redirect-negative': 'NEGATIVE_CONTROL_RECHAIN_REDIRECT'}
-SCOPE = ('Native64 Store transition and Rechain prepare/commit on three-byte RefCell owners. '
-         'One transfer with a competing loan and wrapper, or three nested reducers. '
-         'Excludes real Store backing, persistence, dispatch, collections, Hylix and IC behavior.')
+SCOPE = ('Native64 Store dispatch and Rechain recorded adapter on three-byte RefCell owners. '
+         'One transfer with a competing loan and wrapper, or three nested reducers with '
+         'typed refusals or a busy final child. Excludes real Store backing, persistence, '
+         'Rechain history and dispatch, collections, Hylix and IC behavior.')
 PREFIX = 'rechain-pure-'
 
 
@@ -60,7 +63,7 @@ def staged_sources(suite):
     kani.require({SOURCES[name]: hashlib.sha256(data).hexdigest() for name, data in sources.items()} == pins,
                  'Rechain reducer source changed since adapter review')
 
-    # Keep both the direct Store method and the Rechain tuple impls. The
+    # Keep Store dispatch, tuple composition and the recorded bridge. The
     # RefCell fixture supplies only the ordinary memory view, not Hylix.
     transition = replace_once(sources[TRANSITION].decode(), 'Scope, hylix};', 'Scope};')
     transition = replace_once(transition, 'owners!(hylix, HylixData, Read);')
@@ -69,9 +72,9 @@ def staged_sources(suite):
         # can redirect it. Keep the loan and actual commit body intact.
         transition = replace_once(transition, '    owner: B,\n    lease: B::Lease,',
                                   '    pub(crate) owner: B,\n    lease: B::Lease,')
-        sources[ADAPTER] = replace_once(
-            sources[ADAPTER].decode(), 'Ok(plan.prepared.commit()?)',
-            'let mut prepared = plan.prepared; prepared.owner = self.owner; Ok(prepared.commit()?)'
+        sources[STORE] = replace_once(
+            sources[STORE].decode(), 'plan.commit()',
+            'let mut plan = plan; plan.owner = self.owner; plan.commit()'
         ).encode()
     sources[TRANSITION] = transition.encode()
     fixture = (PROOFS / 'fixture.rs').read_text()

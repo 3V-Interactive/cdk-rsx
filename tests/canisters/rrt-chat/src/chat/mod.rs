@@ -151,7 +151,7 @@ fn duplicate(history: &Mem::History, command: &Command) -> Option<Rejection> {
         },
     )
 }
-impl<A: Access> Prepare<Action> for ChatView<'_, A> {
+impl<A: Access> Prepare<Action, CommitToken> for ChatView<'_, A> {
     type Error = Rejection;
     type Plan = Plan;
     fn prepare(&self, action: &Action) -> Result<core::result::Result<Plan, Rejection>> {
@@ -320,8 +320,8 @@ fn latency(l: &mut Mem::Latency, timestamp: u64, now: u64) {
         .unwrap_or(bounds.len());
     l.buckets[index] += 1
 }
-impl Commit<Action> for ChatView<'_, Scope<'_>> {
-    fn commit(&self, Plan { action, target }: Plan, _: u64, _: &CommitToken) -> Result<()> {
+impl Commit<Action, CommitToken> for ChatView<'_, Scope<'_>> {
+    fn commit(&self, Plan { action, target }: Plan, _: &CommitToken) -> Result<()> {
         let mut state = self.memory.write()?;
         match action.operation {
             Operation::Users(users) => {

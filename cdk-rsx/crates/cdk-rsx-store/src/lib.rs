@@ -13,6 +13,7 @@ mod catalog;
 mod children;
 pub mod hylix;
 mod module_memory;
+pub mod reducer;
 mod scope;
 
 pub use backend::{PhysicalDirectory, Store};

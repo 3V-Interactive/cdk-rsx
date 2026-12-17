@@ -17,25 +17,27 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
-def check_private_key(app):
-    # Compile in the parent module so an unrelated failure cannot satisfy
-    # the test. The original, unchanged parent already compiled in compare().
-    parent = app / 'src/notices/mod.rs'
-    parent.write_text(parent.read_text() + '\nuse directory::memory::current::KEY as _;\n')
+def check_private(app, relative, attempt, code, diagnostic):
+    # Compile each bypass separately. An unrelated failure cannot satisfy
+    # either control. The original fixture already compiled in compare().
+    file = app / relative
+    source = file.read_text()
+    file.write_text(source + '\n' + attempt + '\n')
     result = subprocess.run([
         'cargo', 'test', '--locked', '--offline', '--lib', '--no-run',
         '--manifest-path', app / 'Cargo.toml', '--message-format=json',
     ], cwd=ROOT, text=True, capture_output=True)
+    file.write_text(source)
     messages = [json.loads(line) for line in result.stdout.splitlines()]
     errors = [row['message'] for row in messages if row['reason'] == 'compiler-message'
               and row['message']['level'] == 'error']
     require(result.returncode == 101 and len(errors) == 1
-            and (errors[0].get('code') or {}).get('code') == 'E0603'
-            and '`KEY` is private' in errors[0]['message']
-            and any(span['is_primary'] and span['file_name'].endswith('src/notices/mod.rs')
+            and (errors[0].get('code') or {}).get('code') == code
+            and diagnostic in errors[0]['message']
+            and any(span['is_primary'] and span['file_name'].endswith(relative)
+                    and span['line_start'] > len(source.splitlines())
                     for span in errors[0]['spans']),
-            f'Expected only the private directory key error, saw {errors}\n{result.stderr[-2000:]}')
-    print('The parent cannot acquire the directory key.')
+            f'Expected only {code} at {relative} for {diagnostic}, saw {errors}\n{result.stderr[-2000:]}')
 
 
 def compare(root, jar, out, *, mutation=False):
@@ -92,8 +94,16 @@ def main():
         print('Expecting a replay divergence after an unlogged preference change', flush=True)
         compare(root, jar, out / 'mutation', mutation=True)
         file.write_text(source)
-        check_private_key(root / FIXTURE)
-    print('Nested owner matched. The control changed only the recorded count after a local preference update.')
+        app = root / FIXTURE
+        check_private(app, 'src/notices/mod.rs', 'use directory::memory::current::KEY as _;',
+                      'E0603', '`KEY` is private')
+        check_private(app, 'src/lib.rs', '''fn bypass() {
+    root::with(|app| {
+        let _ = app.notices().reducer();
+        Ok(())
+    })
+}''', 'E0624', '`reducer` is private')
+    print('Local and recorded trees matched. The dependency mutation and both privacy controls were detected.')
 
 
 if __name__ == '__main__':

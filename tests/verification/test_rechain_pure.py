@@ -11,7 +11,7 @@ import rechain_pure as pure
 class PureReducerTests(unittest.TestCase):
     def test_exact_store_transition_and_rechain_adapter(self):
         positive = pure.staged_sources('proof')
-        for path in ('reducer.rs', pure.ADAPTER):
+        for path in (pure.STORE, pure.ADAPTER):
             self.assertEqual(positive[path], (pure.SDK / pure.SOURCES[path]).read_bytes())
         transition = (pure.SDK / pure.SOURCES[pure.TRANSITION]).read_bytes()
         self.assertEqual(positive[pure.TRANSITION], transition.replace(b'Scope, hylix};', b'Scope};')
@@ -23,10 +23,9 @@ class PureReducerTests(unittest.TestCase):
         expected = dict(positive)
         expected[pure.TRANSITION] = positive[pure.TRANSITION].replace(
             b'    owner: B,\n    lease: B::Lease,', b'    pub(crate) owner: B,\n    lease: B::Lease,')
-        expected[pure.ADAPTER] = positive[pure.ADAPTER].replace(
-            b'Ok(plan.prepared.commit()?)',
-            b'let mut prepared = plan.prepared; prepared.owner = self.owner; Ok(prepared.commit()?)')
-        for path in (pure.TRANSITION, pure.ADAPTER):
+        expected[pure.STORE] = positive[pure.STORE].replace(
+            b'plan.commit()', b'let mut plan = plan; plan.owner = self.owner; plan.commit()')
+        for path in (pure.TRANSITION, pure.STORE):
             self.assertNotEqual(expected[path], positive[path])
         self.assertEqual(pure.staged_sources('redirect-negative'), expected)
 
@@ -49,23 +48,31 @@ class PureReducerTests(unittest.TestCase):
                             pure.audit_source()
                         path.write_bytes(original)
 
-    def test_rejects_redirect_or_changed_lease_and_write_in_staging(self):
+    def test_rejects_redirect_or_changed_lease_write_order_and_chain_in_staging(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
-            for name, data in pure.staged_sources('proof').items():
+            positive = pure.staged_sources('proof')
+            negative = pure.staged_sources('redirect-negative')
+            for name, data in positive.items():
                 path = out / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(data)
             pure.verify_stage(out, 'proof')
-            path = out / pure.TRANSITION
-            actual = path.read_bytes()
-            for altered in (pure.staged_sources('redirect-negative')[pure.TRANSITION],
-                            actual.replace(b'drop(self.lease);', b''),
-                            actual.replace(b'apply(&mut *data, change);', b'')):
-                self.assertNotEqual(altered, actual)
-                path.write_bytes(altered)
-                with self.assertRaisesRegex(RuntimeError, 'Staged input changed'):
-                    pure.verify_stage(out, 'proof')
+            for name, altered in (
+                (pure.TRANSITION, negative[pure.TRANSITION]),
+                (pure.STORE, negative[pure.STORE]),
+                (pure.TRANSITION, positive[pure.TRANSITION].replace(b'drop(self.lease);', b'')),
+                (pure.TRANSITION, positive[pure.TRANSITION].replace(b'apply(&mut *data, change);', b'')),
+                (pure.STORE, positive[pure.STORE].replace(b'Err(error) => return Ok(Err(error))',
+                                                          b'Err(error) => panic!()')),
+                (pure.ADAPTER, positive[pure.ADAPTER].replace(b'authority.chain() != C::ID', b'false')),
+            ):
+                with self.subTest(name=name):
+                    self.assertNotEqual(altered, positive[name])
+                    (out / name).write_bytes(altered)
+                    with self.assertRaisesRegex(RuntimeError, 'Staged input changed'):
+                        pure.verify_stage(out, 'proof')
+                    (out / name).write_bytes(positive[name])
 
     def test_registered_witnesses_and_counterexample(self):
         manifest = pure.audit_source()
@@ -74,7 +81,8 @@ class PureReducerTests(unittest.TestCase):
             if suite == 'proof':
                 self.assertEqual({name: (len(rows), sum(o.category == 'cover' for o in rows))
                                   for name, rows in inventory.items()},
-                                 {'bound_transfer': (30, 11), 'nested_owners': (15, 4)})
+                                 {'bound_transfer': (32, 11), 'nested_owners': (21, 4),
+                                  'busy_descendant': (11, 2)})
                 for name, obligations in inventory.items():
                     checks = [o.check() for o in obligations]
                     kani.kani_obligations.validate(checks, obligations, name)

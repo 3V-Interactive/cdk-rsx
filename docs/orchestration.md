@@ -9,7 +9,8 @@ admitted lifecycle boundaries.
 | Library | Responsibility |
 | --- | --- |
 | [Reactor](../cdk-rsx/crates/cdk-rsx-reactor/README.md) | Durable ordered delivery, response addresses, fair scheduling and callback permits |
-| [Rechain](../cdk-rsx/crates/cdk-rsx-rechain/README.md) | Typed reducers, history, replay identities, certification and archive primitives |
+| [Store](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md#decide-and-apply-a-private-change) | Private memory, bound reducers, nested composition and local dispatch |
+| [Rechain](../cdk-rsx/crates/cdk-rsx-rechain/README.md) | Recorded dispatch, history, replay identities, certification and archive primitives |
 | [Takt](../cdk-rsx/crates/cdk-rsx-takt/README.md) | Workflow graphs, saved requests, coordination, uncertainty and call accounting |
 | [Takt generator](../cdk-rsx/crates/cdk-rsx-takt-generator/README.md) | JSON validation, typed Rust generation and source maps |
 | Takt derive | Compile-time progress payload metadata, reexported by Takt |
@@ -99,17 +100,20 @@ effect. See [Wire](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md) and [status](st
 
 ## Actions and private reducers
 
-Use a thunk for caller checks, cross-owner reads, I/O, dispatch and response
-construction. A selector reads its owner's private state. A reducer consumes
-only that owner's state and the action, with no external reads or writes.
-Use [one decision and write pair](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md#decide-and-apply-a-private-change)
-over the real data. Local changes can use Store directly.
-[Rechain](../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write)
-coordinates nested private reducers in a single dispatch when history is
-needed. Include an Ashroot owner as a child and let it check its own
-constraints before any writes. Check every writer and include unrelated
-rows in the observed frame. An unlogged setting must never silently
-change what a recorded action means.
+A thunk handles application policy. It can authenticate, consult many
+read-only selectors, choose actions, start workflows and build the reply.
+After an await, revalidate facts that could have changed. For example,
+an order thunk can choose a market and route from price and account
+selectors. The balance reducer checks available funds. The book reducer
+checks the order against its own state. Each returns a plan or a refusal.
+
+[Store](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md#decide-and-apply-a-private-change)
+composes the bound reducers, including private children and Ashroot
+owners. Use a single tuple dispatch for a joint decision. If the thunk
+dispatches twice, a business refusal on the second action can leave the
+first action applied. [Rechain](../cdk-rsx/crates/cdk-rsx-rechain/README.md#compose-private-children)
+wraps a whole tree when the action needs recording. Keep that raw tree
+private. An unlogged setting must never silently change replay.
 
 [Design the protocol](../verification/docs/workstreams/app-kit.md) before
 building. Reuse its reducer rules for a

@@ -6,7 +6,7 @@ fn bound_transfer() {
     let source = RefCell::new(old);
     let neighbor = RefCell::new(other);
     let tx = Tx { authorized: kani::any(), amount: kani::any() };
-    let reducer = pure::<Transfers, _, _, _>(view(&source), decide, apply);
+    let reducer = recorded::<Transfers, _>(pure(view(&source), decide, apply));
     if kani::any::<bool>() {
         // The owner must be readable before making any business decision.
         let writer = view(&source).write().unwrap();
@@ -68,12 +68,25 @@ fn bound_transfer() {
         return;
     }
 
+    if kani::any::<bool>() {
+        // Test a competing reader at the fallible single-owner boundary.
+        // At the tuple dispatch boundary the same failure traps the turn.
+        let reader = view(&source).read().unwrap();
+        drop(plan);
+        let single = view(&source).transition(&tx, decide, apply);
+        let denied = matches!(single, Err(Error::Borrowed));
+        assert!(denied && *reader == old);
+        kani::cover!(denied, "unrelated reader prevents install");
+        drop(reader);
+        assert!(view(&source).write().is_ok());
+        return;
+    }
+
     // Both the original binding and its write function must travel with the plan.
-    let wrapper = pure::<Transfers, _, _, _>(view(&neighbor), decide, wrong_apply);
-    let held = kani::any::<bool>().then(|| view(&source).read().unwrap());
+    let wrapper = recorded::<Transfers, _>(pure(view(&neighbor), decide, wrong_apply));
     let chain: u8 = kani::any();
-    let result = wrapper.commit(plan, 0, &CommitToken { chain });
-    let accepted = chain == Transfers::ID && held.is_none();
+    let result = wrapper.commit(plan, &CommitToken { chain, block: 0 });
+    let accepted = chain == Transfers::ID;
     assert!(result.is_ok() == accepted);
     assert!(*neighbor.borrow() == other);
     let next = *source.borrow();
@@ -83,9 +96,7 @@ fn bound_transfer() {
         assert!(next == old);
     }
     kani::cover!(accepted && next.0 == 0 && next.2 == 255, "exact transfer at both limits");
-    kani::cover!(chain != Transfers::ID && held.is_none(), "wrong chain refused");
-    kani::cover!(chain == Transfers::ID && held.is_some(), "unrelated reader prevents install");
-    drop(held);
+    kani::cover!(chain != Transfers::ID, "wrong chain refused");
     assert!(view(&source).write().is_ok());
 }
 
@@ -104,13 +115,7 @@ fn nested_owners() {
     let parent = RefCell::new(before.0);
     let first = RefCell::new(before.1);
     let last = RefCell::new(before.2);
-    let owners = (
-        pure::<Transfers, _, _, _>(view(&parent), decide, apply),
-        (
-            pure::<Transfers, _, _, _>(view(&first), decide, apply),
-            pure::<Transfers, _, _, _>(view(&last), decide, apply),
-        ),
-    );
+    let owners = recorded::<Transfers, _>(tree(&parent, &first, &last));
     let tx = Tx { authorized: true, amount: 1 };
     let decision = owners.prepare(&tx).unwrap();
     let refusal = if !parent_ok {
@@ -124,6 +129,22 @@ fn nested_owners() {
     };
     assert!(decision.as_ref().err().copied() == refusal);
     assert!((*parent.borrow(), *first.borrow(), *last.borrow()) == before);
+
+    // Compare the public, unlogged Store dispatcher on a second set of owners.
+    let a = RefCell::new(before.0);
+    let b = RefCell::new(before.1);
+    let c = RefCell::new(before.2);
+    let local = dispatch(&tx, &tree(&a, &b, &c)).unwrap();
+    assert!(local.err() == refusal);
+    assert!(view(&a).write().is_ok());
+    assert!(view(&b).write().is_ok());
+    assert!(view(&c).write().is_ok());
+    let expected = if refusal.is_some() {
+        before
+    } else {
+        ((0, 1, 1), (0, 2, 255), (0, 3, 8))
+    };
+    assert!((*a.borrow(), *b.borrow(), *c.borrow()) == expected);
     kani::cover!(!parent_ok && !first_ok, "parent refusal precedes child refusal");
     kani::cover!(parent_ok && !first_ok && !last_ok, "first child refusal precedes last");
     kani::cover!(parent_ok && first_ok && !last_ok, "last child refuses after two plans");
@@ -131,16 +152,48 @@ fn nested_owners() {
         assert!(view(&parent).write().is_err());
         assert!(view(&first).write().is_err());
         assert!(view(&last).write().is_err());
-        owners.commit(plan, 0, &CommitToken { chain: Transfers::ID }).unwrap();
+        owners.commit(plan, &CommitToken { chain: Transfers::ID, block: 0 }).unwrap();
         assert!(*parent.borrow() == (0, 1, 1));
         assert!(*first.borrow() == (0, 2, 255));
         assert!(*last.borrow() == (0, 3, 8));
         kani::cover!(parent_ok && first_ok && last_ok, "all three owners commit");
     }
+    assert!((*parent.borrow(), *first.borrow(), *last.borrow()) == expected);
     // A refusal of a later leaf also drops every earlier plan.
     assert!(view(&parent).write().is_ok());
     assert!(view(&first).write().is_ok());
     assert!(view(&last).write().is_ok());
+}
+
+#[kani::proof]
+#[kani::unwind(6)]
+fn busy_descendant() {
+    // Blocking a later owner distinguishes short-circuiting from a traversal
+    // which reaches every child and only then selects the first refusal.
+    let allowed = kani::any::<bool>();
+    let parent = RefCell::new((1, 1, 0));
+    let first = RefCell::new((u8::from(allowed), 2, 0));
+    let last = RefCell::new((1, 3, 7));
+    let tx = Tx { authorized: true, amount: 1 };
+    let owners = tree(&parent, &first, &last);
+    let writer = view(&last).write().unwrap();
+    let direct = dispatch(&tx, &owners);
+    let history = recorded::<Transfers, _>(&owners);
+    let gated = history.prepare(&tx);
+    if allowed {
+        assert!(matches!(direct, Err(Error::Borrowed)));
+        assert!(matches!(gated, Err(Error::Borrowed)));
+        kani::cover!(allowed, "busy last child aborts preparation");
+    } else {
+        assert!(matches!(direct, Ok(Err(3))));
+        assert!(matches!(gated, Ok(Err(3))));
+        kani::cover!(!allowed, "first child refusal avoids busy last child");
+    }
+    assert!(*parent.borrow() == (1, 1, 0));
+    assert!(*first.borrow() == (u8::from(allowed), 2, 0));
+    assert!(*writer == (1, 3, 7));
+    assert!(view(&parent).write().is_ok());
+    assert!(view(&first).write().is_ok());
 }
 
 #[kani::proof]
@@ -150,11 +203,11 @@ fn redirected_plan() {
     let initial = (5, 7, 0);
     let source = RefCell::new(initial);
     let neighbor = RefCell::new(initial);
-    let reducer = pure::<Transfers, _, _, _>(view(&source), decide, apply);
-    let wrapper = pure::<Transfers, _, _, _>(view(&neighbor), decide, apply);
+    let reducer = recorded::<Transfers, _>(pure(view(&source), decide, apply));
+    let wrapper = recorded::<Transfers, _>(pure(view(&neighbor), decide, apply));
     let tx = Tx { authorized: true, amount: 1 };
     let plan = reducer.prepare(&tx).unwrap().unwrap();
-    wrapper.commit(plan, 0, &CommitToken { chain: Transfers::ID }).unwrap();
+    wrapper.commit(plan, &CommitToken { chain: Transfers::ID, block: 0 }).unwrap();
     assert!(
         *neighbor.borrow() == initial && *source.borrow() == (4, 7, 1),
         "NEGATIVE_CONTROL_RECHAIN_REDIRECT"

@@ -40,7 +40,7 @@ pub(super) fn key(bytes: &[u8]) -> Option<[u8; 17]> {
     key[..bytes.len()].copy_from_slice(bytes);
     Some(key)
 }
-impl<A: Access> Prepare<Action> for View<'_, A> {
+impl<A: Access> Prepare<Action, CommitToken> for View<'_, A> {
     type Plan = Option<([u8; 17], String)>;
     type Error = Error;
     fn prepare(&self, action: &Action) -> Result<core::result::Result<Self::Plan, Error>> {
@@ -59,13 +59,13 @@ impl<A: Access> Prepare<Action> for View<'_, A> {
         Ok(Ok(Some((key, name.clone()))))
     }
 }
-impl Commit<Action> for View<'_, Scope<'_>> {
-    fn commit(&self, plan: Self::Plan, block_id: u64, _: &CommitToken) -> Result<()> {
+impl Commit<Action, CommitToken> for View<'_, Scope<'_>> {
+    fn commit(&self, plan: Self::Plan, token: &CommitToken) -> Result<()> {
         if let Some((key, name)) = plan {
             self.memory.write()?.objects.insert(
                 key,
                 Mem::Object {
-                    block_id,
+                    block_id: token.block(),
                     name: cdk_rsx_collections::nyxus::SharedString::from(name),
                 },
             );

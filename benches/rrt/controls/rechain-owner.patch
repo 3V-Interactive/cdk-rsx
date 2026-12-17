@@ -1,14 +1,22 @@
 --- a/benches/rrt/canister/src/ledger/mod.rs
 +++ b/benches/rrt/canister/src/ledger/mod.rs
-@@ -12,6 +12,7 @@
+@@ -4,6 +4,7 @@
+ use cdk_rsx_store::{
+     Access, ModuleRef, Scope,
+     binding::{Memory as Binding, MemoryView},
++    reducer::pure,
+ };
+ pub mod selectors;
+ use crate::wire;
+@@ -12,6 +13,7 @@
  use cdk_rsx_rechain::{
      Commit, CommitToken, Prepare,
      idempotency::{Idempotency, Identify, ReplayError, Request},
-+    reducer::pure,
++    reducer::recorded,
  };
  use std::rc::Rc;
  pub struct Business<'a>(std::marker::PhantomData<&'a ()>);
-@@ -96,60 +97,55 @@
+@@ -96,60 +98,55 @@
          }
      }
  }
@@ -18,7 +26,7 @@
      total: u64,
      caller: Principal,
  }
--impl<A: Access> Prepare<Envelope<'_>> for WorkView<'_, A> {
+-impl<A: Access> Prepare<Envelope<'_>, CommitToken> for WorkView<'_, A> {
 -    type Error = wire::BusinessError;
 -    type Plan = Plan;
 -    fn prepare(&self, e: &Envelope<'_>) -> Result<core::result::Result<Plan, Self::Error>> {
@@ -58,8 +66,8 @@
 -        }))
 -    }
 -}
--impl Commit<Envelope<'_>> for WorkView<'_, Scope<'_>> {
--    fn commit(&self, plan: Plan, _: u64, _: &CommitToken) -> Result<()> {
+-impl Commit<Envelope<'_>, CommitToken> for WorkView<'_, Scope<'_>> {
+-    fn commit(&self, plan: Self::Plan, _: &CommitToken) -> Result<()> {
 -        let mut state = self.state.write()?;
 -        state.counts = plan.counts;
 -        state.total = plan.total;
@@ -114,12 +122,12 @@
  }
  pub struct Commands {
      chain: Rc<cdk_rsx_rechain::Runtime>,
-@@ -233,17 +229,15 @@
+@@ -233,17 +230,15 @@
              now,
              identity,
          };
 +        let work = self.commands.work.view(self.access);
-+        let reducer = pure::<Business, _, _, _>(work.state, decide, apply);
++        let reducer = recorded::<Business<'_>, _>(pure(work.state, decide, apply));
          let result = self
              .commands
              .chain

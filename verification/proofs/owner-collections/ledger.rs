@@ -3,9 +3,9 @@
 use super::{ACTORS, Arena, N, Projection, VALUES, VecMemory, cell, hylix, key, nyxus};
 use cdk_rsx_rechain::{
     Chain, ChainConfig, DispatchError, Limits, ReadContext, Runtime, TransactionRange, block,
-    memory, reducer::pure,
+    memory, reducer::recorded,
 };
-use cdk_rsx_store::{Store, binding, hylix as stable};
+use cdk_rsx_store::{Store, binding, hylix as stable, reducer};
 use std::io::Write;
 
 #[cdk_rsx_store::memory(
@@ -245,15 +245,16 @@ fn execute(before: Projection, action: Transfer, fault: Fault, route: Route) -> 
                     } else {
                         $book::apply
                     };
+                    let tree = reducer::pure(view, decide, apply);
                     if let Route::Store = route {
                         // The same domain logic runs on an independent unlogged
                         // installation. Its colocated history must stay empty.
-                        return Ok(match view.transition(&$tx, decide, apply)? {
+                        return Ok(match reducer::dispatch(&$tx, &tree)? {
                             Ok(()) => "Sent",
                             Err(reason) => reason,
                         });
                     }
-                    let reducer = pure::<Transfers, _, _, _>(view, decide, apply);
+                    let reducer = recorded::<Transfers, _>(tree);
                     let result = service
                         .view(scope)
                         .dispatch::<Transfers, _>(&$tx, &reducer, 0, |_, _| Ok(()))

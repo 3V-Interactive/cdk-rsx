@@ -2,7 +2,7 @@
 
 The original [ledger](../../../benches/rrt/canister/src/ledger/mod.rs)
 used the same instruction count before and after the SDK change. Switching
-its work owner to [`reducer::pure`](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer/pure.rs)
+its work owner to the then-current Rechain `reducer::pure`
 added **16,226,400 instructions (+0.01711%)**.
 Across 27,600 dispatches, that averages 588 extra instructions per
 dispatch. The comparison covers one small, frequently updated record.

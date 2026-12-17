@@ -151,6 +151,18 @@ business rejection before persistent writes; the IC supplies rollback when an
 execution traps. Native tests require an explicit host snapshot when simulating
 that behavior.
 
+### Synchronous reducer composition
+
+[Store reducers](../src/reducer.rs) compose transient bindings in nested
+tuples. Each leaf prepares a change from the same immutable action and
+its own data. Tuple construction has no effect on the retained memory
+layout. Applications choose which owners participate in an operation.
+The composition uses one access frame and the existing dynamic loans.
+It allocates no journal. The dispatcher supplies commit authority after
+all owners accept. Store handles local dispatch. Rechain adds history
+admission and supplies the block identity to its specialized owners.
+See [private changes](authoring.md#decide-and-apply-a-private-change).
+
 ## Nyxus native representation
 
 Nyxus containers keep their explicit allocator through growth, clone and drop.

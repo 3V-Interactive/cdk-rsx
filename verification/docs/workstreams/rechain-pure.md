@@ -5,10 +5,10 @@ change how the transfer is applied? The [Kani harness](../../proofs/rechain-pure
 gives the plan to a second wrapper with a different write function.
 
 ```rust
-let reducer = pure::<Transfers, _, _, _>(view(&source), decide, apply);
-let wrapper = pure::<Transfers, _, _, _>(view(&neighbor), decide, wrong_apply);
+let reducer = recorded::<Transfers, _>(pure(view(&source), decide, apply));
+let wrapper = recorded::<Transfers, _>(pure(view(&neighbor), decide, wrong_apply));
 let plan = reducer.prepare(&tx).unwrap().unwrap();
-wrapper.commit(plan, 0, &CommitToken { chain: Transfers::ID }).unwrap();
+wrapper.commit(plan, &CommitToken { chain: Transfers::ID, block: 0 }).unwrap();
 ```
 
 Only dispatch constructs this token in applications. The SDK test can exercise
@@ -36,9 +36,11 @@ refusal order use separate 16-bit arithmetic.
 - A live plan permits a second reader and prevents a competing writer on its
   owner. The neighbor remains writable. Abandoning the plan releases its
   loan without applying a transfer.
-- A wrong chain or another reader still holding the source prevents
-  installation. Both source and neighbor retain their initial values.
-  Once all readers leave, a writer can borrow the source again.
+- The recorded wrapper refuses a wrong chain without touching either owner.
+  A separate branch holds another reader, drops the recorded plan and tries
+  the same transfer through the single-owner `transition` method. Its internal
+  commit refuses the write and the source stays unchanged. Once all readers
+  leave, a writer can borrow the source again.
 - Otherwise the original owner reaches exactly the same state as the
   unlogged owner. The middle field and every field of the neighbor stay
   unchanged. The receiving wrapper's write function would change the
@@ -47,21 +49,28 @@ refusal order use separate 16-bit arithmetic.
 
 ### Nested owners
 
-In `nested_owners`, the SDK prepares a tuple shaped like
-`(parent, (first, last))`. The three independent records each have two
+In `nested_owners`, Store dispatches `(parent, (first, last))` locally.
+Rechain wraps the same tree over a second set of owners with identical
+initial state. The three independent records each have two
 possible initial values. For a transfer of one unit, the parent and last
 child can lack funds and the first child can overflow. The harness checks
 all eight combinations for left-to-right refusal order and unchanged state
 during preparation. It checks that refusing even the last child releases
 every earlier loan. If all three accept, the plans protect every record
 through admission and the harness checks the three final records and
-release of all loans after commit.
+release of all loans after commit. Both paths must agree with the expected
+refusal and final state, including all untouched fields.
+
+In `busy_descendant`, a writer holds the last child. A refusal by the first
+child must take precedence over the borrow error on both paths. If the
+first child accepts, the borrow error must surface. Neither outcome may
+change any record or retain a loan on either earlier owner.
 
 ## Source and application boundaries
 
 The [runner](../../tools/rechain_pure.py) stages the complete
-[Rechain adapter](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer/pure.rs)
-and [tuple implementations](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer.rs).
+[Store dispatcher and tuple implementations](../../../cdk-rsx/crates/cdk-rsx-store/src/reducer.rs)
+and [Rechain recorded adapter](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer.rs).
 It stages the [Store transition](../../../cdk-rsx/crates/cdk-rsx-store/src/binding/transition.rs)
 including the ordinary owner macro invocation. Only the Hylix import and
 macro invocation are omitted for the positive proof. The
@@ -69,13 +78,15 @@ macro invocation are omitted for the positive proof. The
 the omitted regions. Each run compares staged sources with a fresh
 reconstruction and requires every registered assertion and cover.
 
-The fixture supplies independent `RefCell` bindings and minimal Store, chain
-and error types. The loan result depends on all writes respecting that same
+The fixture supplies independent `RefCell` bindings and minimal Store and chain
+types. Store and Reactor share one fixture error type, so the checks omit
+error conversion. A panic stands in for Store's fatal commit handler.
+The loan result depends on all writes respecting that same
 borrow. Shared backing, interior mutation, aliasing between children, parent
 attachment changes, actual Store accounting and persistent storage remain
 outside the proof. Nested tuples exercise preparation and successful commit.
-They establish no rollback guarantee after a failing write. Dispatch,
-history, IC traps, async execution and Wasm correspondence require separate
+They establish no rollback guarantee after a failing write. Rechain dispatch,
+history admission, IC traps, async execution and Wasm correspondence require separate
 evidence.
 
 Check each application's own decision and write with independent selectors.
@@ -93,7 +104,7 @@ python3 -B verification/tools/checks.py audit rechain-pure
 python3 -B verification/tools/rechain_pure.py all
 ```
 
-The first two commands check source and tooling. The last runs both positive
+The first two commands check source and tooling. The last runs three positive
 harnesses and the `redirect-negative` control in separate suite directories.
 Only the control exposes the prepared owner's field to the receiving wrapper
 and substitutes its binding immediately before commit. Both owners start with

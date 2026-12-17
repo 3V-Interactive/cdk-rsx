@@ -8,8 +8,8 @@ Children == <<"count", "directory">>
 Owners == <<"last">> \o Children
 Initial == [last |-> 0, count |-> 0, directory |-> <<>>]
 GraphInitial == [chain |-> R!Start(Initial), compact |-> 0]
-GraphActions == {<<n,k,z>> : n \in 1..3, k \in 1..2, z \in 1..3}
-                \cup {<<0,0,b>> : b \in 0..1}
+Notices == {<<n,k,z>> : n \in 1..3, k \in 1..2, z \in 1..3}
+GraphActions == Notices \cup {<<0,0,b>> : b \in 0..1}
 GraphLabel(a) == a
 GraphResult(r) == <<r.reply>>
 
@@ -21,6 +21,15 @@ Reduce(owner, data, a) ==
                   ELSE R!Accept(Append(data,a))
 
 Display(owner, before, a) == R!Accept(a[3])
+
+\* The local instance stores just the business data. When history has
+\* room, the recorded path must agree on every decision and resulting row.
+SameDecision(s,a) ==
+    LET local == R!Transition(s.chain.memory, Owners, a, Reduce, FALSE)
+        recorded == R!Dispatch(s.chain, Owners, a, Reduce, TRUE, FALSE)
+    IN /\ local.kind = recorded.kind
+       /\ local.reason = recorded.reason
+       /\ local.state = recorded.state.memory
 
 \* Separate kit checks. Apply the same domain rules without a chain.
 \* An absent zone refuses after the earlier owners have prepared. A trap
@@ -46,6 +55,7 @@ GraphInvariant(s) ==
     LET m == s.chain.memory
         rows == m.directory
     IN /\ s.compact \in {0,1}
+       /\ \A a \in Notices : SameDecision(s,a)
        /\ LocalRollback(s)
        /\ R!Replays(Initial, Owners, Reduce, s.chain)
        /\ m.count = Len(rows)

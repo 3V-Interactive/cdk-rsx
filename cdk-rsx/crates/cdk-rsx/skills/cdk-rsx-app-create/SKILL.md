@@ -21,15 +21,17 @@ reachable success and try a deliberately wrong decision. Use
 `cdk-rsx model export kit` to run a different driver or compose your own
 protocol. Keep app-specific extensions with the app.
 
-Put authentication, selectors across owners and workflow coordination in
-the thunk. Each private owner decides from its data and the action, then
-applies a compact plan using native collection operations. Use
-`memory.transition(&action, decide, apply)` for local unlogged changes.
-For recorded changes use `reducer::pure(view, decide, apply)` and one
-Rechain dispatch. Compose child reducers in nested tuples. An Ashroot
-service can implement `Prepare` and `Commit` privately, checking constraints
-before admission. Test actual writes, indexes, refusals and replay with
-different local settings.
+Put authentication, selectors across owners, business policy, workflow
+coordination and responses in the thunk. Each private owner validates its
+own invariants and prepares a change or refusal. Use Store's
+`reducer::pure(view, decide, apply)` with native collection operations.
+Compose child reducers in nested tuples. Use one
+`reducer::dispatch(&action, &tree)` when local changes must succeed
+together. For recorded changes, wrap the whole tree once inside the
+service with Rechain's `recorded::<Chain, _>(tree)`. Expose only the
+authorized method. A private Ashroot service can implement Store's
+`Prepare` and `Commit` with its own plan. Test actual writes, indexes,
+refusals and replay with different local settings.
 
 1. Start from the generated typed root. In the Store authoring
    guide, use **Declare the record** for the derive's direct

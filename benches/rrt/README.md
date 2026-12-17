@@ -98,12 +98,14 @@ comparisons retain their own original formats and stated scope.
 
 ## Rechain reducer comparison
 
-The default ledger implements `Prepare` and `Commit` by hand. To measure
-the [owner transition](controls/rechain-owner.patch), apply
+The default ledger implements Store's `Prepare` and `Commit` by hand
+with Rechain's `CommitToken`. To measure the
+[owner transition](controls/rechain-owner.patch), apply
 `git apply --index benches/rrt/controls/rechain-owner.patch` in a separate
-disposable checkout of the same revision. The control passes the owner's
-borrowed record and action to `decide`, then applies the same compact plan
-through `reducer::pure`. Both versions use the same Nyxus fields, replay
+disposable checkout of the same revision. The control builds a Store
+reducer with `pure(work.state, decide, apply)`. Rechain's `recorded`
+binds it to the business chain before replay admission. Both versions
+apply the same compact plan using the same Nyxus fields, replay
 checks, publication listener and recorded actions. Keep the maintenance
 reducer and seven workflow graphs unchanged.
 

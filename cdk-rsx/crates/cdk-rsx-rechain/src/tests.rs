@@ -15,7 +15,7 @@ struct Reducer<'a> {
     seen: &'a RefCell<Vec<&'static str>>,
     reject: bool,
 }
-impl Prepare<Action> for Reducer<'_> {
+impl Prepare<Action, CommitToken> for Reducer<'_> {
     type Error = &'static str;
     type Plan = u64;
     fn prepare(&self, a: &Action) -> Result<core::result::Result<u64, Self::Error>> {
@@ -27,8 +27,8 @@ impl Prepare<Action> for Reducer<'_> {
         })
     }
 }
-impl Commit<Action> for Reducer<'_> {
-    fn commit(&self, p: u64, _: u64, t: &CommitToken) -> Result<()> {
+impl Commit<Action, CommitToken> for Reducer<'_> {
+    fn commit(&self, p: u64, t: &CommitToken) -> Result<()> {
         assert_eq!(t.chain(), 0);
         self.value.set(p);
         self.seen.borrow_mut().push("commit");
@@ -120,7 +120,7 @@ impl TestRuntime {
             })
             .unwrap()
     }
-    fn dispatch<C: Chain, R: Commit<C::Action>>(
+    fn dispatch<C: Chain, R: Commit<C::Action, CommitToken>>(
         &self,
         action: &C::Action,
         reducers: &R,
@@ -363,15 +363,15 @@ impl Chain for ReplayBusiness {
     type Action = Envelope;
 }
 struct Counter<'a>(&'a Cell<u64>);
-impl Prepare<Envelope> for Counter<'_> {
+impl Prepare<Envelope, CommitToken> for Counter<'_> {
     type Error = ();
     type Plan = ();
     fn prepare(&self, _: &Envelope) -> Result<core::result::Result<(), ()>> {
         Ok(Ok(()))
     }
 }
-impl Commit<Envelope> for Counter<'_> {
-    fn commit(&self, _: (), _: u64, _: &CommitToken) -> Result<()> {
+impl Commit<Envelope, CommitToken> for Counter<'_> {
+    fn commit(&self, _: (), _: &CommitToken) -> Result<()> {
         self.0.set(self.0.get() + 1);
         Ok(())
     }
@@ -938,7 +938,7 @@ struct PrivateReducer<'a> {
     prepares: &'a Cell<u64>,
     commits: &'a Cell<u64>,
 }
-impl Prepare<PrivateAction> for PrivateReducer<'_> {
+impl Prepare<PrivateAction, CommitToken> for PrivateReducer<'_> {
     type Error = ();
     type Plan = u64;
     fn prepare(&self, a: &PrivateAction) -> Result<core::result::Result<u64, ()>> {
@@ -946,8 +946,8 @@ impl Prepare<PrivateAction> for PrivateReducer<'_> {
         Ok(Ok(self.value.get() + a.amount))
     }
 }
-impl Commit<PrivateAction> for PrivateReducer<'_> {
-    fn commit(&self, plan: u64, _: u64, _: &CommitToken) -> Result<()> {
+impl Commit<PrivateAction, CommitToken> for PrivateReducer<'_> {
+    fn commit(&self, plan: u64, _: &CommitToken) -> Result<()> {
         self.commits.set(self.commits.get() + 1);
         self.value.set(plan);
         Ok(())

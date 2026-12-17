@@ -24,6 +24,13 @@ pub trait Writable: Owner {
 
 /// A single-use change. Dropping it releases the read loan without a write.
 /// The plan and the function that consumes it belong to the original owner.
+/// A leaf extracted from a tuple cannot be applied through a fallible call.
+/// ```compile_fail,E0624
+/// use cdk_rsx_store::binding::transition::{Prepared, Writable};
+/// fn bypass<B: Writable, P>(leaf: Prepared<B, P>) -> cdk_rsx_store::Result<()> {
+///     leaf.commit()
+/// }
+/// ```
 #[must_use = "commit the change after all decisions succeed, or drop it to abandon the change"]
 pub struct Prepared<B: Owner, P> {
     owner: B,
@@ -42,7 +49,7 @@ pub struct Prepared<B: Owner, P> {
 /// each owner once. A storage error after the first write must trap the turn.
 /// A returned error by itself does not roll back Store writes.
 #[inline(always)]
-pub fn prepare<B: Owner, A, P, E>(
+pub(crate) fn prepare<B: Owner, A, P, E>(
     owner: B,
     action: &A,
     decide: fn(&B::Data, &A) -> Decision<P, E>,
@@ -61,7 +68,7 @@ impl<B: Writable, P> Prepared<B, P> {
     /// Acquire the write loan immediately after releasing the read loan.
     /// The owner's apply function handles retirement of displaced Hylix values.
     #[inline(always)]
-    pub fn commit(self) -> Result<()> {
+    pub(crate) fn commit(self) -> Result<()> {
         drop(self.lease);
         self.owner.install(self.change, self.apply)
     }
@@ -93,7 +100,7 @@ macro_rules! owners {
         }
         impl<M: $engine::ModuleMemory> $engine::binding::MemoryView<'_, Scope<'_>, M> {
             /// Decide and immediately apply an unlogged change to this owner.
-            /// Use [prepare] for coordinated changes. Keep history-bound
+            /// Use [crate::reducer::dispatch] for coordinated changes. Keep history-bound
             /// operations behind their chain's dispatch authority.
             #[inline(always)]
             pub fn transition<A, P, E>(

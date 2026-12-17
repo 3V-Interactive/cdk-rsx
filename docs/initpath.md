@@ -121,6 +121,12 @@ under the response allowance. The generated reply first tries stack output.
    Namespace, generation, binding epoch and borrow checks protect live access.
    A pure read scope uses the private read carrier without changing module
    RefCell bookkeeping; it still validates identity and loans.
+   For a [composed action](../cdk-rsx/crates/cdk-rsx-store/src/reducer.rs),
+   each bound leaf retains its read loan through preparation. Rechain
+   may admit history before application. Each leaf then releases its
+   read loan and takes a write loan on the same binding. Both dispatchers
+   trap on a failed commit. All of this runs in the current actor frame.
+
    Module creation pops a persisted vacant-slot head or appends; retirement
    returns slots to that list. Creation does not scan unrelated live modules.
 

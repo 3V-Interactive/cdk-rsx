@@ -307,33 +307,55 @@ on IC rollback.
 
 ### Decide and apply a private change
 
-A transient service can change its own persistent data without a history.
-Use the same decision and write functions on a Nyxus or Hylix memory view.
+A transient service can update its private Nyxus or Hylix data directly.
+To compose several owners, give each one a [bound reducer](../src/reducer.rs).
+Only the module sees its writable memory. The thunk can consult selectors
+from many services and choose an action. Each decision then validates the
+action against its own current data and prepares the exact write or refuses.
 
 ```rust,ignore
-fn decide(_: &Mem::Data, compact: &bool) -> Result<bool, Refusal> {
-    Ok(*compact)
+use cdk_rsx_store::reducer::{self, Commit};
+
+fn decide(data: &Mem::Data, action: &Reserve) -> Result<u64, Refusal> {
+    data.available.checked_sub(action.amount).ok_or(Refusal::Insufficient)
 }
-fn apply(data: &mut Mem::Data, compact: bool) {
-    data.compact = compact;
+fn apply(data: &mut Mem::Data, next: u64) {
+    data.available = next;
 }
 
-// In the owner's write scope. The inner result carries a business refusal.
-let decision = self.memory.transition(&compact, decide, apply)?;
+// Inside the private service's writable view.
+fn reducer(&self) -> impl Commit<Reserve, Error = Refusal> {
+    reducer::pure(self.memory, decide, apply)
+}
 ```
 
-Read only the action and private data. A plan may carry a scalar or the few
-rows selected by a native range search. Retire displaced Hylix values.
-Use [`binding::transition::prepare`](../src/binding/transition.rs) to coordinate
-several owners locally. Prepare each once, handle all refusals first, then
-consume the plans with `commit()`. Trap on an unexpected error after the
-first mutation. Each plan retains its read loan until commit or drop. Keep
-parent links stable, exclude shared mutable aliases and never carry a plan
-across an await.
+A parent gathers its own reducer and child reducers using the same scope.
+Nesting follows the order of application and need not mirror every slot.
+The thunk can now submit one composite action.
 
-For replayable changes use Rechain's `reducer::pure(view, decide, apply)`
-and dispatch from the authorized service. An unlogged writer must preserve
-the invariants and replay of the recorded state.
+```rust,ignore
+let tree = (market.reducer(), (balances.reducer(), reservations.reducer()));
+let outcome = reducer::dispatch(&action, &tree)?;
+```
+
+The inner result carries a business refusal. Store prepares left to right
+and drops every earlier plan on refusal. On acceptance it applies the
+plans in order. Any commit error traps, since returning an error after a
+write can retain the earlier changes. Separate calls to dispatch have
+separate admission decisions. Use one dispatch when all owners must agree.
+
+A plan can hold the few rows selected by a native range search. The
+[private binding](../src/binding/transition.rs) retains the read loan
+and write function until the plan commits or drops. Include each owner
+only once. Keep parent links stable, exclude shared mutable aliases and
+never carry a plan across an await. Retire displaced Hylix values.
+
+For a single local owner, `self.memory.transition(&action, decide, apply)`
+is a shorthand that can return a write-loan error before any write.
+Specialized services can implement `Prepare<Action>` and `Commit<Action>`
+with a private plan. The commit method receives `&reducer::Local`.
+For a replayable operation, keep the same tree private and wrap it with
+Rechain's `recorded::<Chain, _>(tree)` inside the authorized service.
 
 ### Bind transient service fields
 

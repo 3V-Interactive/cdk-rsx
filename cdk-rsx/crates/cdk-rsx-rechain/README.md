@@ -30,13 +30,14 @@ timestamp or observed version, have the thunk bind it in the action. Validate
 the version against the owner that can enforce it. A caller-supplied field
 by itself conveys no authority.
 
-Use [`reducer::pure`](src/reducer/pure.rs) in the private service. Give it
+Use Store’s `reducer::pure` in the private service. Give it
 two ordinary functions. `decide` reads the real data and returns an owned
 change or a typed refusal. `apply` installs exactly that change. For example,
 a Nyxus owner can search its B-tree from the high end of a price range.
 
 ```rust,ignore
-use cdk_rsx_rechain::reducer::pure;
+use cdk_rsx_store::reducer::pure;
+use cdk_rsx_rechain::reducer::recorded;
 
 fn decide(data: &Mem::Data, bid: &Bid) -> Result<(u64, u64), Refusal> {
     let (&price, &volume) = data.levels.range(..=bid.limit).next_back()
@@ -50,7 +51,7 @@ fn apply(data: &mut Mem::Data, (price, left): (u64, u64)) {
 }
 
 // Inside the service's synchronous write method.
-let levels = pure::<Book, _, _, _>(self.memory, decide, apply);
+let levels = recorded::<Book, _>(pure(self.memory, decide, apply));
 history.dispatch::<Book, _>(bid, &levels, 0, |_, _| Ok(()))
 ```
 
@@ -61,26 +62,43 @@ Retire displaced Hylix values as required by the storage type.
 
 ### Compose private children
 
-Let each child construct its reducer behind a service method. Dispatch
-once with a nested tuple such as `&(serial, (totals, directory))`. The same
-action reaches each child. Rechain prepares left to right, stops on the
-first refusal and commits only after every decision and history admission
-succeeds. The tuple shares a refusal type. A parent coordinates the
-participants without reading their private data inside its own decision.
+Each child returns a bound Store reducer through a private service method.
+A parent composes these in a tuple. Bind the complete tree to a chain
+[once](src/reducer.rs) before exposing it for dispatch.
 
-The Store plan retains the original binding, read loan, change and write
-function. Dispatch checks the chain, releases the loan and takes the write
-loan on that binding. Dropping a refused plan releases its loan. Include
-each owner once. Overlapping read loans can block a write and trap even
-when the keys differ. Combine changes to the same owner in one plan.
+```rust,ignore
+let tree = (serial, (totals.reducer(), directory.change()));
+let changes = recorded::<RoadClosures, _>(tree);
+history.dispatch::<RoadClosures, _>(notice, &changes, 0, |_, _| Ok(()))
+```
 
-For a child backed by a specialized service, implement the existing
-[`Prepare` and `Commit` traits](src/reducer.rs) privately. An Ashroot
-owner can check all proposed inserts for one table with `check_inserts`
-during preparation, map constraint failures to typed refusals, then use
-the checked writer in order. The check reserves nothing. Keep the table
-and parent routing stable, verify the chain token and trap on unexpected
-commit failures. Never recursively dispatch from a reducer.
+Store prepares owners left to right with the same action and a common
+refusal type. A refusal drops all earlier plans. Rechain checks history
+admission, writes the record when enabled and supplies the chain and block
+number. Store then applies the prepared tree in order. An unexpected
+commit failure traps the turn. Use each owner once, keep parent links
+stable and never dispatch recursively from a reducer.
+
+Keep the raw tree private for replayable changes. Giving the thunk a raw
+writable tree would let it dispatch locally and skip history. Expose a
+method that takes the history view or return a recorded wrapper.
+
+### Specialized owners and replay
+
+A private Ashroot child can implement Store's `Prepare<Action>` and
+`Commit<Action>` directly. Check the proposed inserts as a group with
+`check_inserts`, map expected constraint failures to typed refusals and
+keep the binding and validated inputs in its plan. The check reserves
+nothing. Use the checked writer again at commit.
+
+When the operation itself needs the admitted block number, implement
+`Prepare<Action, CommitToken>` and `Commit<Action, CommitToken>`
+with the Reactor result type. Read `token.block()` and `token.chain()`
+during commit. This is the same Store composition with a different
+authority. For example, an idempotency owner can wrap the recorded
+tree and save the exact admitted block. A service that enforces a
+specific chain must check its identity. Keep all other children
+independent of Rechain.
 
 ### Keep local settings independent of replay
 
@@ -103,7 +121,7 @@ from the actual recorded payload. Keep every loan in one synchronous turn.
 The generated `--example rechain` app ships an editable TLA+ rule and a
 native comparison using the actual reducer. Extend its action set, replies
 and independent readback for your app. A finite match covers only the
-supplied observations. The [crate tests](src/reducer/pure/tests.rs) exercise
+supplied observations. The [crate tests](src/reducer/tests.rs) exercise
 native range search, competing loans, mixed owners and typed refusals.
 
 ## Record and read hooks

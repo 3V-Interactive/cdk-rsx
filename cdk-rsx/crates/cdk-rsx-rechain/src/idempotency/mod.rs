@@ -235,7 +235,7 @@ pub struct WithReplay<'a, 's, R> {
     view: View<'a, Scope<'s>>,
     reducer: R,
 }
-impl<T: Identify, R: Prepare<T>> Prepare<T> for WithReplay<'_, '_, R> {
+impl<T: Identify, R: Prepare<T, CommitToken>> Prepare<T, CommitToken> for WithReplay<'_, '_, R> {
     type Error = ReplayError<R::Error>;
     type Plan = (Plan, R::Plan);
     fn prepare(&self, action: &T) -> Result<core::result::Result<Self::Plan, Self::Error>> {
@@ -249,9 +249,10 @@ impl<T: Identify, R: Prepare<T>> Prepare<T> for WithReplay<'_, '_, R> {
         })
     }
 }
-impl<T: Identify, R: Commit<T>> Commit<T> for WithReplay<'_, '_, R> {
-    fn commit(&self, plan: Self::Plan, block: u64, authority: &CommitToken) -> Result<()> {
-        self.view.commit_plan(plan.0, block, authority)?;
-        self.reducer.commit(plan.1, block, authority)
+impl<T: Identify, R: Commit<T, CommitToken>> Commit<T, CommitToken> for WithReplay<'_, '_, R> {
+    fn commit(&self, plan: Self::Plan, authority: &CommitToken) -> Result<()> {
+        self.view
+            .commit_plan(plan.0, authority.block(), authority)?;
+        self.reducer.commit(plan.1, authority)
     }
 }

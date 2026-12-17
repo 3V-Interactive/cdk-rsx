@@ -1,16 +1,8 @@
 //! The complete fixed action is the public record. Time and caller are not inputs to replay.
+use crate::notices::{CAPACITY, ClosureNotice};
 use cdk_rsx_rechain::{Chain, ChainConfig, Limits};
 
 pub(crate) const CHAIN: u8 = 0;
-pub(crate) const CAPACITY: u64 = 64;
-
-#[cdk_rsx::dto]
-pub(crate) struct ClosureNotice {
-    pub(crate) number: u64,
-    pub(crate) zone: u64,
-    pub(crate) road: String,
-    pub(crate) reason: String,
-}
 
 pub(crate) struct RoadClosures;
 

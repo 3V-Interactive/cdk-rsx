@@ -91,15 +91,16 @@ struct Plan {
 }
 
 // For an owner whose changes must be recorded, pass this reducer to dispatch.
-let reducer = pure::<Transfers, _, _, _>(view, decide, apply);
+let reducer = recorded::<Transfers, _>(reducer::pure(view, decide, apply));
 
 // For a separate, unlogged owner with the same rules.
-let outcome = other_view.transition(&action, decide, apply)?;
+let local = reducer::pure(other_view, decide, apply);
+let outcome = reducer::dispatch(&action, &local)?;
 ```
 
-Use [Rechain dispatch](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer/pure.rs)
+Use [Rechain dispatch](../../../cdk-rsx/crates/cdk-rsx-rechain/src/reducer.rs)
 for a recorded owner. Keep its writes behind that authority. The unlogged
-[Store transition](../../../cdk-rsx/crates/cdk-rsx-store/src/binding/transition.rs)
+[Store transition](../../../cdk-rsx/crates/cdk-rsx-store/src/reducer.rs)
 lets an independent owner use the same domain rules without a log entry.
 
 The decision rejects equal accounts, zero amount, insufficient funds and

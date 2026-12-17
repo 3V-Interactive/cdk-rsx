@@ -3,8 +3,8 @@ pub mod memory;
 
 use crate::history::{ClosureNotice, RoadClosures};
 use cdk_rsx_reactor::Result;
-use cdk_rsx_rechain::{DispatchResult, reducer::pure};
-use cdk_rsx_store::{Access, Detached, Scope};
+use cdk_rsx_rechain::{DispatchResult, reducer::recorded};
+use cdk_rsx_store::{Access, Detached, Scope, reducer::pure};
 use memory::current as Mem;
 
 #[cdk_rsx::service(memory = Mem, view = View)]
@@ -56,7 +56,7 @@ impl View<'_, Scope<'_>> {
         history: cdk_rsx_rechain::View<'_, Scope<'_>>,
         notice: &ClosureNotice,
     ) -> Result<DispatchResult<Refusal>> {
-        let reducer = pure::<RoadClosures, _, _, _>(self.memory, decide, apply);
+        let reducer = recorded::<RoadClosures, _>(pure(self.memory, decide, apply));
         history.dispatch::<RoadClosures, _>(notice, &reducer, 0, |_, _| Ok(()))
     }
 }

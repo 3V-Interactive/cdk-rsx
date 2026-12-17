@@ -4,18 +4,19 @@ use crate::{
     Runtime, TransactionRange, block, memory,
 };
 use cdk_rsx_collections::nyxus::Map;
+use cdk_rsx_store::reducer::pure;
 use cdk_rsx_store::{Actor, Store, binding::Memory};
 use std::rc::Rc;
 
 #[cdk_rsx_store::memory(
-    owner = crate::reducer::pure::tests,
+    owner = crate::reducer::tests,
     data = (Map<u8, u64>, u64),
     key = TABLE_KEY
 )]
 struct Table;
 
 cdk_rsx_store::module_memory! {
-    owner = crate::reducer::pure::tests,
+    owner = crate::reducer::tests,
     data = u64,
     dependencies = [];
     struct Owner;
@@ -93,7 +94,7 @@ fn transition_dispatch_preserves_rejections_and_records_exact_action() {
             .with(|scope, root| {
                 let owner = Memory::bind(root, &KEY);
                 let reducer =
-                    pure::<Transfers, _, _, _>(owner.view(scope), add, |v, next| *v = next);
+                    recorded::<Transfers, _>(pure(owner.view(scope), add, |v, next| *v = next));
                 Ok(service
                     .view(scope)
                     .dispatch::<Transfers, _>(tx, &reducer, 0, |_, id| {
@@ -140,7 +141,7 @@ fn transition_dispatch_preserves_rejections_and_records_exact_action() {
     actor
         .read(|scope, root| {
             let owner = Memory::bind(root, &KEY);
-            let query = pure::<Transfers, _, _, _>(owner.view(scope), add, |v, next| *v = next);
+            let query = recorded::<Transfers, _>(pure(owner.view(scope), add, |v, next| *v = next));
             assert!(query.prepare(&action).unwrap().is_ok());
             let blocks = service
                 .view(scope)
@@ -179,10 +180,11 @@ fn transition_blocks_interference_and_rejects_wrong_chain() {
     actor
         .with(|scope, root| {
             let owner = Memory::bind(root, &KEY);
-            let reducer = pure::<Transfers, _, _, _>(owner.view(scope), add, |v, next| *v = next);
+            let reducer =
+                recorded::<Transfers, _>(pure(owner.view(scope), add, |v, next| *v = next));
             let prepare = || reducer.prepare(&Transfer(2, 3, 7)).unwrap().unwrap();
             assert!(matches!(
-                reducer.commit(prepare(), 0, &CommitToken { chain: 1 }),
+                reducer.commit(prepare(), &CommitToken { chain: 1, block: 0 }),
                 Err(Error::Corrupt("wrong chain for Rechain transition"))
             ));
             assert_eq!(*root.read(scope, &KEY)?, 5);
@@ -245,7 +247,7 @@ fn pair_dispatch_checks_keys_rows_summary_and_neighbors() {
     actor
         .with(|scope, _| {
             let memory = table.view(scope);
-            let reducer = pure::<Transfers, _, _, _>(memory, decide, |(rows, count), plan| {
+            let reducer = recorded::<Transfers, _>(pure(memory, decide, |(rows, count), plan| {
                 let (from, balance) = plan.debit;
                 if balance == 0 {
                     rows.remove(&from);
@@ -254,7 +256,7 @@ fn pair_dispatch_checks_keys_rows_summary_and_neighbors() {
                 }
                 rows.insert(plan.credit.0, plan.credit.1);
                 *count = plan.count;
-            });
+            }));
             let dispatch = |tx: &Transfer| {
                 service
                     .view(scope)
@@ -295,9 +297,9 @@ fn pair_dispatch_checks_keys_rows_summary_and_neighbors() {
     actor
         .with(|scope, _| {
             let memory = table.view(scope);
-            let reducer = pure::<Transfers, _, _, _>(
+            let reducer = pure(
                 memory,
-                |_, _| Ok::<_, ()>(0),
+                |_, _: &Transfer| Ok::<_, ()>(0),
                 |(_, count), next| *count = next,
             );
             let prepare = || reducer.prepare(&tx).unwrap().unwrap();
@@ -307,11 +309,11 @@ fn pair_dispatch_checks_keys_rows_summary_and_neighbors() {
                 Err(cdk_rsx_store::Error::Borrowed)
             ));
             let collision = prepare();
-            assert!(
-                reducer
-                    .commit(prepared, 0, &CommitToken { chain: 0 })
-                    .is_err()
-            );
+            drop(prepared);
+            assert!(matches!(
+                memory.write(),
+                Err(cdk_rsx_store::Error::Borrowed)
+            ));
             assert_eq!(
                 *memory.read()?,
                 ([(2, 15), (4, 17)].into_iter().collect(), 5)
@@ -338,11 +340,11 @@ fn dispatch_combines_scalar_and_table_owners() {
                 &TABLE_KEY,
             );
             let memory = table.view(scope);
-            let reducers = (
-                pure::<Transfers, _, _, _>(owner.view(scope), add, |v, next| *v = next),
-                pure::<Transfers, _, _, _>(
+            let reducers = recorded::<Transfers, _>((
+                pure(owner.view(scope), add, |v, next| *v = next),
+                pure(
                     memory,
-                    |(rows, _), tx| {
+                    |(rows, _), tx: &Transfer| {
                         let current = rows.get(&tx.0).ok_or("absent")?;
                         Ok((tx.0, current.checked_sub(tx.2).ok_or("insufficient")?))
                     },
@@ -350,7 +352,7 @@ fn dispatch_combines_scalar_and_table_owners() {
                         *rows.get_mut(&key).expect("prepared row") = balance;
                     },
                 ),
-            );
+            ));
             let send = |tx| {
                 service
                     .view(scope)
@@ -407,11 +409,13 @@ fn transition_uses_original_function_and_native_range_without_copying_table() {
             assert_eq!(view.transition(&Transfer(8, 0, 17), decide, apply)?, Ok(()));
             assert_eq!(service.view(scope).stats(0).unwrap().unwrap().next_index, 0);
             let action = Transfer(9, 0, 5);
-            let reducer = pure::<Transfers, _, _, _>(view, decide, apply);
+            let reducer = recorded::<Transfers, _>(pure(view, decide, apply));
             let plan = reducer.prepare(&action).unwrap().unwrap();
             let other =
-                pure::<Transfers, _, _, _>(view, decide, |_, _| panic!("substituted apply"));
-            other.commit(plan, 0, &CommitToken { chain: 0 }).unwrap();
+                recorded::<Transfers, _>(pure(view, decide, |_, _| panic!("substituted apply")));
+            other
+                .commit(plan, &CommitToken { chain: 0, block: 0 })
+                .unwrap();
             assert_eq!(*view.read()?, ([(4, 0), (9, 10)].into_iter().collect(), 3));
             assert!(!view.read()?.0.contains_key(&8));
             Ok(())

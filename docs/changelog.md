@@ -2,12 +2,13 @@
 
 ## 0.1.5 (unreleased)
 
-- [Private transitions](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md#decide-and-apply-a-private-change)
-  use one decision and write pair for unlogged Store updates and
-  [Rechain dispatch](../cdk-rsx/crates/cdk-rsx-rechain/README.md#keep-the-decision-separate-from-the-write).
-  Replace experimental projections with `pure(view, decide, apply)` and
-  read the owner's collections directly. Ashroot's `check_inserts` checks
-  a bounded group of inserts before admission.
+- [Store reducers](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md#decide-and-apply-a-private-change)
+  compose nested owners for local and recorded actions. Move `pure` to
+  `cdk_rsx_store::reducer`, remove its chain argument and wrap the
+  complete tree with [Rechain's `recorded::<Chain, _>`](../cdk-rsx/crates/cdk-rsx-rechain/README.md#compose-private-children).
+  Use `reducer::dispatch` for local groups. Direct Rechain implementations
+  now specify `CommitToken` on both traits and read `token.block()` in
+  commit. Ashroot's `check_inserts` checks a bounded group before admission.
 
 - [Design and compare](../cdk-rsx/crates/cdk-rsx-cli/README.md#design-an-app-before-building)
   finite TLA+ models with `cdk-rsx model`. The Rechain starter includes
