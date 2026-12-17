@@ -135,10 +135,13 @@ class FinalizationAdmission(unittest.TestCase):
 
     def test_cli_closes_ambient_environment_before_imported_native_producer(self):
         seen={}
-        with patch.dict(s.os.environ,{'CODEX_TOOL_CALL_ID':'changing','RUSTFLAGS':'ambient'},clear=True), \
+        # Exercise the CLI lock without competing with a real proof run.
+        with tempfile.TemporaryDirectory() as name, patch.object(s.kani,'TEMP',Path(name)), \
+                patch.dict(s.os.environ,{'CODEX_TOOL_CALL_ID':'changing','RUSTFLAGS':'ambient'},clear=True), \
                 patch.object(s.sys,'argv',['store_finalization.py','native']), \
                 patch.object(s.native_lower,'native_run',side_effect=lambda:seen.update(s.os.environ)):
             s.main()
+            self.assertTrue((Path(name)/'.store-finalization.lock').is_file())
         self.assertEqual(seen,s.native_lower.BASE_ENVIRONMENT)
 
     def test_shared_admission_registers_every_helper_assertion_without_new_permits(self):
