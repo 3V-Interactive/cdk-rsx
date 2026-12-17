@@ -115,6 +115,14 @@ first action applied. [Rechain](../cdk-rsx/crates/cdk-rsx-rechain/README.md#comp
 wraps a whole tree when the action needs recording. Keep that raw tree
 private. An unlogged setting must never silently change replay.
 
+Return business refusals from `prepare`. In a custom `Commit`, propagate
+every failed child write with `?` so the dispatcher can trap. Returning
+success after a write error can persist only part of the action. In a
+[three-owner rehearsal](../research/verification/experiments/2026-12-17-store-composition/README.md#a-late-write-failure-with-no-history),
+the last child could still read its balance but failed to acquire a
+write loan. Propagating the error rolled back the first two debits.
+Swallowing it kept both debits and reported success.
+
 [Design the protocol](../verification/docs/workstreams/app-kit.md) before
 building. Reuse its reducer rules for a
 [finite native comparison](../verification/docs/workstreams/reducer-graph.md).
