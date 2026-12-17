@@ -268,21 +268,28 @@ def descriptors(root=ROOT):
                                          'cdk-rsx/Cargo.toml', 'cdk-rsx/Cargo.lock'}),
         'rust': True, 'timeout': 900, 'paths': [jar],
     })
-    tasks.append({
-        'id': 'tla:model-starter', 'suite': 'tla',
-        'commands': [
-            ['cargo', 'build', '--offline', '--locked', '--manifest-path',
-             'cdk-rsx/Cargo.toml', '-p', 'cdk-rsx-cli'],
-            ['python3', '-B', 'verification/tools/model_starter.py', '--cli',
-             '{target}/{host}/debug/cdk-rsx', '--jar', jar, '--output', '{run}/tla-model-starter'],
-        ],
-        'inputs': sorted(graph_inputs | {'cdk-rsx/crates/**', 'cdk-rsx/Cargo.toml',
-                                         'cdk-rsx/Cargo.lock', 'cdk-rsx/vendor/ic-certification/**',
-                                         'tests/pocketic/strict-tick.mjs', 'tests/canisters/ashroot-probe/**',
-                                         'tests/pocketic/ashroot-scenario.mjs',
-                                         'verification/contracts/**', 'verification/proofs/**'}),
-        'rust': True, 'timeout': 900, 'paths': [jar],
-    })
+    # Both tasks check the consumer-facing CLI. Only the bid design also
+    # requires a solver for the separate symbolic price priority queries.
+    for task_id, suite, runner in (
+        ('tla:model-starter', 'tla', 'model_starter'),
+        ('downstream:dex-bids', 'downstream', 'dex_bids'),
+    ):
+        tasks.append({
+            'id': task_id, 'suite': suite,
+            'commands': [
+                ['cargo', 'build', '--offline', '--locked', '--manifest-path',
+                 'cdk-rsx/Cargo.toml', '-p', 'cdk-rsx-cli'],
+                ['python3', '-B', f'verification/tools/{runner}.py', '--cli',
+                 '{target}/{host}/debug/cdk-rsx', '--jar', jar,
+                 '--output', '{run}/' + task_id.replace(':', '-')],
+            ],
+            'inputs': sorted(graph_inputs | {'cdk-rsx/crates/**', 'cdk-rsx/Cargo.toml',
+                                             'cdk-rsx/Cargo.lock', 'cdk-rsx/vendor/ic-certification/**',
+                                             'tests/pocketic/strict-tick.mjs', 'tests/canisters/ashroot-probe/**',
+                                             'tests/pocketic/ashroot-scenario.mjs',
+                                             'verification/contracts/**', 'verification/proofs/**'}),
+            'rust': True, 'timeout': 900, 'paths': [jar],
+        })
     return tasks
 
 

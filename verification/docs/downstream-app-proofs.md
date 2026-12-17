@@ -271,6 +271,9 @@ the app and its expected patches, which motivated an independent owner law.
   `downstream:owner-collections`. Include guarded edits, replacement,
   removal, membership, length, neighboring keys, range endpoints,
   first-key removal and price priority with arrival order breaking ties.
+- [x] Use the consumer CLI for an independent [DEX bid design](workstreams/dex-bids.md).
+  Catch a cancellation that conserves wallet funds but leaves a bid
+  underfunded. Check symbolic selection on a separate three-bid book.
 - [ ] Identify every internal writer, including initialization, maintenance,
   callbacks, timers and upgrade conversion. Prove the frame across all
   reachable keys and modules, including writes outside direct dispatch.

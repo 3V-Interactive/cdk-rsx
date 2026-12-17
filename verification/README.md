@@ -79,6 +79,7 @@ Select one pair of positive and negative checks with `--task` and its name.
 | `tla:owner-laws` | [Private and joint invariants, refusal order and rollback](docs/workstreams/owner-laws.md) |
 | `tla:nested-owner` | [Native Store and Ashroot transitions over the finite graph](docs/workstreams/reducer-graph.md#check-nested-private-owners) |
 | `downstream:nested-owner` | [One installed graph path](docs/workstreams/reducer-graph.md#compare-an-installed-path), plus separate replay and populated KEEP checks |
+| `downstream:dex-bids` | [Check bid backing across private owners and symbolic price-time priority](docs/workstreams/dex-bids.md) |
 | `downstream:owner-collections` | [Symbolic collection laws and finite Nyxus and Hylix comparisons](docs/workstreams/owner-collections.md) |
 | `tla:recovery` | [Two competing orders, lost replies and final peer decisions](docs/workstreams/peer-recovery.md) |
 | `proof:takt-retry` | [Takt attempt admission, deadline, binding, saved bytes and reconciliation](docs/workstreams/takt-retry.md) |

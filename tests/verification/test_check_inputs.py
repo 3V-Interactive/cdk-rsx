@@ -141,7 +141,10 @@ class InputDescriptions(unittest.TestCase):
         nested = tasks['tla:nested-owner']
         self.assertTrue(nested['rust'])
         self.assertTrue(set(graph['inputs']) <= set(nested['inputs']))
-        self.assertIn('verification/tools/nested_owner.py', nested['commands'][0])
+        unit, compare = nested['commands']
+        self.assertEqual(unit[:2], ['cargo', 'test'])
+        self.assertIn('tests/canisters/nested-owner/Cargo.toml', unit)
+        self.assertIn('verification/tools/nested_owner.py', compare)
         for path in ('verification/proofs/nested-owner/**', 'tests/canisters/**',
                      'tests/Cargo.lock', 'cdk-rsx/crates/**'):
             self.assertIn(path, nested['inputs'])
@@ -152,6 +155,10 @@ class InputDescriptions(unittest.TestCase):
         self.assertIn('verification/tools/model_starter.py', starter['commands'][1])
         self.assertIn('tests/canisters/ashroot-probe/**', starter['inputs'])
         self.assertIn('tests/pocketic/ashroot-scenario.mjs', starter['inputs'])
+        dex = tasks['downstream:dex-bids']
+        self.assertEqual(starter['inputs'], dex['inputs'])
+        self.assertIn('verification/proofs/**', dex['inputs'])
+        self.assertIn('verification/tools/dex_bids.py', dex['commands'][1])
 
     def test_all_task_descriptions_use_the_existing_task_model(self):
         import importlib.util
