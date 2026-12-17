@@ -32,12 +32,24 @@ are under [canister/src/workflows](../benches/rrt/canister/src/workflows).
 probes are standalone test fixtures; generic host support belongs to
 [tests/pocketic](../tests/pocketic/README.md).
 
-For a new app, start from the typed Chat root with its shared Reactor
-scheduler, Rechain startup, and generated Takt registration. Its generated
-root supplies the Wasm admission export and retained catalog. The Basic
-Rechain fixture shows the lower-level admission wiring and recorded history.
-[Chat example](../tests/canisters/rrt-chat/README.md) ·
-[Basic Rechain](../tests/canisters/rrt-rechain-basic/README.md)
+## Choose a starting point
+
+Start with `cdk-rsx new app --agent codex` for one private owner. Choose a
+starter by the behavior you want to test first. You can add other components
+to the same root. After changing dependencies, run `cdk-rsx lock` and
+`cdk-rsx skills sync --agent codex` in the app.
+
+| First behavior | Starter or working example |
+| --- | --- |
+| Local updates with indexes and relationships | `--example ashroot` and [Ashroot authoring](../cdk-rsx/crates/cdk-rsx-ashroot/docs/authoring.md) |
+| Record a business action and verify the resulting history | `--example rechain` and [history verification](../cdk-rsx/crates/cdk-rsx-rechain/docs/verify-history.md) |
+| Coordinate decisions or suspend and resume work | `--example takt` starts with inline review. Add a [driver for timed waits](../cdk-rsx/crates/cdk-rsx-takt/docs/timed-wait.md). |
+| Apply one action across private modules | [Nested owners](../tests/canisters/nested-owner/README.md) combines a serial, a counter and an Ashroot directory. |
+| Call application logic from a workflow with peer delivery | [Chat](../tests/canisters/rrt-chat/README.md) binds Reactor, Rechain and Takt. Its Rechain configuration disables recording. |
+
+[Follow an action](#actions-and-private-reducers) or [start from a Takt step](#dispatch-an-action-from-takt).
+
+## Transport and storage
 
 Use IC Wire by default for public application endpoints and internal messages.
 RRT also offers an experimental Tripwire transport (`tripwire`) and the
@@ -100,12 +112,17 @@ effect. See [Wire](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md) and [status](st
 
 ## Actions and private reducers
 
-A thunk handles application policy. It can authenticate, consult many
+A thunk is an ordinary application function. It can authenticate, consult many
 read-only selectors, choose actions, start workflows and build the reply.
 After an await, revalidate facts that could have changed. For example,
 an order thunk can choose a market and route from price and account
 selectors. The balance reducer checks available funds. The book reducer
 checks the order against its own state. Each returns a plan or a refusal.
+
+Put all facts needed for replay into the action or its versioned record
+contract. For example, record the accepted quantity, price and authorized
+account. Keep the route search in the thunk. Replaying a trade must not
+ask a live price feed, rerun the thunk or issue a second payment.
 
 [Store](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md#decide-and-apply-a-private-change)
 composes the bound reducers, including private children and Ashroot
@@ -114,6 +131,34 @@ dispatches twice, a business refusal on the second action can leave the
 first action applied. [Rechain](../cdk-rsx/crates/cdk-rsx-rechain/README.md#compose-private-children)
 wraps a whole tree when the action needs recording. Keep that raw tree
 private. An unlogged setting must never silently change replay.
+
+### What gets recorded
+
+In the [nested service](../tests/canisters/nested-owner/src/notices/mod.rs),
+`self.reducer()` binds the serial, counter and directory in one write
+scope. The service can submit that tree to Rechain as follows, omitting
+the fixture's test listener.
+
+```rust
+let reducers = recorded::<RoadClosures, _>(self.reducer());
+history.dispatch::<RoadClosures, _>(notice, &reducers, 0, |_, _| Ok(()))
+```
+
+| Value | Lifetime and purpose |
+| --- | --- |
+| `notice` | Input action. With recording enabled, the default record stores the canonical action payload with block metadata. A custom `Chain::record` selects the representation. |
+| `reducers` | Temporary wrapper authorizing the tree for this chain. Constructing it performs no writes. |
+| Prepared plans | Each owner chooses a change, such as a new count or an indexed row. A refusal drops the plans. An accepted dispatch consumes them in this turn. |
+| Private memory | Holds the resulting business state and can also contain independent, unlogged data. |
+
+Use `cdk_rsx_store::reducer::dispatch(&action, &tree)` inside an owner
+for an unlogged group. A single owner can use `memory.transition`.
+With Rechain's `record: false`, dispatch still assigns a sequence number.
+The [record and read hooks](../cdk-rsx/crates/cdk-rsx-rechain/README.md#record-and-read-hooks)
+describe what each reader can recover. A redacted record may be insufficient
+for a particular projection.
+
+### Refusal and rollback
 
 Return business refusals from `prepare`. In a custom `Commit`, propagate
 every failed child write with `?` so the dispatcher can trap. Returning
@@ -127,6 +172,44 @@ Swallowing it kept both debits and reported success.
 building. Reuse its reducer rules for a
 [finite native comparison](../verification/docs/workstreams/reducer-graph.md).
 Check each canister's commit separately across asynchronous boundaries.
+
+## Dispatch an action from Takt
+
+Consider a ticket desk. The endpoint authenticates the buyer and starts a
+workflow with the verified account, order ID, quantity and agreed price.
+A `Local` handler can call the same synchronous reservation thunk as a
+direct endpoint. Pass the current scoped services into the thunk. Opening
+another root write frame inside the handler would reenter the actor.
+
+1. **Reserve.** Check the operation ID and its bound input. Read the
+   event and account selectors, then submit one action to the owning
+   service. The seat and balance owners can each refuse. On acceptance,
+   keep a receipt that lets the thunk recognize a repeat without appending
+   again. Propagate a typed refusal as a workflow result. Keep unexpected
+   write failures on the trap path.
+2. **Wait for payment.** Return a bounded, owned reservation ID. Release all
+   loans and views. Use a `Remote` state for the peer operation. A timeout,
+   transport ACK or malformed reply cannot establish whether the peer charged
+   the buyer. Preserve the request bytes and identity. Reconcile uncertainty
+   unless the participant contract permits a safe retry.
+3. **Settle.** In a fresh scope check the reservation, version and payment
+   identity again. Dispatch the next action once. A later trap cannot undo an
+   earlier committed reservation or a peer's charge. Release reserved seats
+   only when the protocol justifies it.
+
+Takt retains progress and outcomes. Rechain records only the business
+actions submitted to a recording chain. A workflow can retain a failed
+execution without appending a block. Conversely, Takt checks a local
+handler's result size **after** it runs. A storage-limit block can coexist
+with a committed action. Bound both success and error values, and check
+the receipt before recovery. `Known::Err` is a workflow outcome and does
+not reverse writes.
+
+See [the scoped handler recipe](../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md#call-a-thunk-from-a-local-step).
+In [Chat's graph](../tests/canisters/rrt-chat/src/workflows/send/send.takt.json),
+`DeliverLocal` selects `ops.deliver`. Its [Rust binding](../tests/canisters/rrt-chat/src/workflows/send/operations.rs)
+dispatches the action and returns a receipt or a typed error. Test a
+duplicate, an intervening operation and recovery with the original identity.
 
 ## History replay and archives
 

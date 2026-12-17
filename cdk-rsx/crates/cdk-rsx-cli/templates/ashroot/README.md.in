@@ -5,6 +5,15 @@ canister. V1 uses Nyxus, Hylix, and Minima. V2 rebuilds indexes with `Reindex`.
 V3 moves and converts rows with `Recode`, makes ownership nullable, and updates
 the relationship indexes. The original generated client reads both successors.
 
+This is a storage and migration example. `src/fleet/checked.rs` owns the
+checked database operations. When adapting it for a joint action with
+other modules, see **Compose a table reducer** in
+`cdk-rsx docs cdk-rsx-ashroot docs/authoring.md`. Preflight the complete
+insert group in the private owner, then use checked writes at commit.
+The batch endpoint allows a successful prefix, so it cannot substitute
+for an all-or-nothing decision. Keep the fixture's test-only trap and
+seed methods out of public apps.
+
 Use a compatible local PocketIC executable and Node.js 24 or newer. Keep the
 source tree and Cargo target fixed while building the feature variants. Each
 version has its own output directory beside the app's source tree.

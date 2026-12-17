@@ -31,7 +31,7 @@ terms for the remaining workspace.
 
 | Package guide | Responsibility |
 | --- | --- |
-| [`cdk-rsx-store`](../cdk-rsx/crates/cdk-rsx-store/README.md) | Private module ownership, scoped access and checked root lifecycle |
+| [`cdk-rsx-store`](../cdk-rsx/crates/cdk-rsx-store/README.md) | Private module ownership, scoped access, nested reducers, local dispatch and checked root lifecycle |
 | [`cdk-rsx-store-derive`](../cdk-rsx/crates/cdk-rsx-store-derive/README.md) | Owner-private memory declarations and compiled catalog contracts |
 | [`cdk-rsx-platform`](../cdk-rsx/crates/cdk-rsx-platform/README.md) | IC target memory, retained allocation and stable-memory adapters |
 | [`cdk-rsx-memory-abi`](../cdk-rsx/crates/cdk-rsx-memory-abi/README.md) | Compiler-derived physical representation and interpretation contracts |
@@ -53,7 +53,7 @@ terms for the remaining workspace.
 | Package guide | Responsibility |
 | --- | --- |
 | [`cdk-rsx-reactor`](../cdk-rsx/crates/cdk-rsx-reactor/README.md) | Durable ordered delivery, response addresses and fair scheduling |
-| [`cdk-rsx-rechain`](../cdk-rsx/crates/cdk-rsx-rechain/README.md) | Typed reducers, committed history, replay and archive primitives |
+| [`cdk-rsx-rechain`](../cdk-rsx/crates/cdk-rsx-rechain/README.md) | Sequenced dispatch, action records, replay and archive primitives |
 | [`cdk-rsx-takt`](../cdk-rsx/crates/cdk-rsx-takt/README.md) | Typed durable workflows, saved requests and uncertainty accounting |
 | [`cdk-rsx-takt-derive`](../cdk-rsx/crates/cdk-rsx-takt-derive/README.md) | Compile-time progress carrier payload metadata |
 | [`cdk-rsx-takt-generator`](../cdk-rsx/crates/cdk-rsx-takt-generator/README.md) | JSON workflow validation, typed Rust generation and source diagnostics |

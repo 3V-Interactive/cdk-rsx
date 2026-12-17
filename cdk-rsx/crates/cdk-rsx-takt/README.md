@@ -12,6 +12,13 @@ names and explicit operation `Input`/`Output` tags. Register with the generator'
 `cdk_rsx_takt::workflow!("name")`. See [Takt authoring](docs/authoring.md)
 for registration, type checks, diagnostics and create-only scaffolding.
 
+Use a [local handler](docs/authoring.md#call-a-thunk-from-a-local-step) to
+call a synchronous application thunk. The thunk can consult selectors and
+ask a private service to dispatch one action through Store or Rechain.
+Takt retains workflow progress independently of any recorded action.
+For a [peer operation](docs/authoring.md#resume-after-a-peer-call), resume
+with fresh scoped views and check the effect before retrying.
+
 Definitions, reducers and custom size functions run outside saved-row mutable
 loans. Short callback-free commits edit existing rows directly. Payloads are
 immutable after admission, and size functions must be pure and truthful.
@@ -25,8 +32,8 @@ The scheduler driver binds these functions once during startup. A raw host that
 reconstructs an engine calls `bind_definition::<ItsDefinition>()` before replying
 to or resolving saved work. Bounds are transient function pointers, with no
 persisted registry or per-reply allocation.
-Native and addressed callbacks preserve original request identity, attempt fences
-and outcome certainty. Timeouts retain physical accounting; uncertain effects
+Native and addressed callbacks track original request identity, attempt fences
+and unresolved outcomes. Timeouts retain physical accounting. Uncertain effects
 require explicit reconciliation before a drained KEEP.
 
 `PayloadContract` binds the application-owned data/error interpretation.

@@ -35,6 +35,12 @@ Require a path and symbol, the supported contract, smallest inputs, expected ver
 
 For the full round follow [candidate and playground procedure](references/rehearsals.md). Stage committed archives, then send fresh agents different app briefs. Read their notes **and inspect their code and installed results**. Fix demonstrated SDK problems, examples, docs and shipped skills where developers encounter them. Repackage affected inputs and replay, using a fresh reader for the hardest correction. Keep candid notes about assistance and remaining limitations.
 
+For an authoring or verification rehearsal, use the [prototype briefs and review questions](references/rehearsals.md#rehearse-application-invariants).
+Give builders the behavior, acceptance cases and local kit. Let them choose
+their implementation using the installed guides. Keep reviewer hints separate
+so missing guidance is visible. Preserve a short findings record before
+cleaning the playground.
+
 ## 4. Qualify the exact candidate
 
 Use [checks and upgrade procedure](references/qualification.md) to freeze the final source, verify the supported populated upgrade path, run the repository plan and compare equivalent installed work. Do the slow comparisons once the fixes and feedback have settled. Any later change needs impact review, a fresh plan and matching evidence. Preserve the difference between merge readiness, upgrade compatibility and publication readiness.

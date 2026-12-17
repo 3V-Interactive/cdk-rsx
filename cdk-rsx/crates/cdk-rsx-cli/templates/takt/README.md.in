@@ -38,6 +38,13 @@ it for generation. `operations.rs` implements venue policy and `memory/v1.rs`
 owns the persisted stages. Both stages complete in the submitting update. The
 root initializes a shared scheduler and requires drained work at shutdown.
 
+The graph's `Record` state is a Takt `Succeed` node. It saves the decision
+under its execution ID. This starter has no Rechain history. To dispatch
+an action from a workflow, see **Call a thunk from a local step** in the
+authoring guide. The example uses scoped selectors and a private owner
+from the Rechain starter. Check the workflow result and the recorded
+action separately. For asynchronous work, see **Resume after a peer call**.
+
 For express approval, ordinary review and an over-capacity refusal, follow
 **Branch with ordered Choice selectors** in the authoring guide. It includes
 a PocketIC test for the route boundaries.

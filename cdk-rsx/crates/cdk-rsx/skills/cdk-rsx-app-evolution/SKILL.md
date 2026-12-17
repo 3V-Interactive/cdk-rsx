@@ -33,6 +33,11 @@ Ashroot migrations, and an SDK package qualification suite.
    evolution guide directly. Use `cdk-rsx-rechain-evolution` for history
    changes or the Rechain history evolution guide directly. Rehearse saved
    archive routing and both certification branches when the app uses them.
+   For a changed thunk or reducer, replay previous action payloads through
+   the supported rules. Compare affected owners and indexes against retained
+   state with different local preferences. A compatible Wire shape can still
+   change a refusal or the meaning of an old action. For pending Takt work
+   check the saved caller, operation identity, exact bytes and expiry.
 3. Before freezing a baseline or shipping a Wire change, test actual DTOs,
    largest legal requests, and populated full replies on the intended Wasm
    target. Leave generous headroom above expected traffic. Test the proposed

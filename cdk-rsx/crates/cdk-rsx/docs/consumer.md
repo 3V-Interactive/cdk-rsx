@@ -28,8 +28,10 @@ Use cdk-rsx new --help to find starter examples. Run cdk-rsx docs with a
 resolved SDK crate's package name to locate its README. Read that crate's
 guides and Rust source in the same downloaded package.
 
-Implement my app, run cdk-rsx build, and test its main user flow in local
-PocketIC through the generated IC Wire client.
+State the main invariant and who can change each value. Implement my app,
+run cdk-rsx build, and test its main flow and a refusal in local PocketIC
+through the generated IC Wire client. Tell me what you checked and what
+is still assumed.
 ```
 
 ## Build Quickstart
@@ -111,12 +113,122 @@ For an install or upgrade on ICP, use the [ICP CLI deployment guide](deployment.
 
 ## Design before building
 
-Try `cdk-rsx model init proof` and `cdk-rsx model check --help` for a
-two-canister design. The `--example rechain` app has a smaller model and a
-native `model compare` test of its pure decision. Choose your own model,
-projection, command and finite domain. Use `cdk-rsx model export kit`
-to reuse the SDK's modules with an app-specific driver. State which inputs,
-outcomes, callers and other writers you actually checked.
+Start with one invariant and a way to violate it. For example, a payment
+peer can charge while the seller is waiting for a reply. What would let the
+seller safely release the goods? Try the two-canister design without a
+Cargo project. Use Python 3.11 or newer, Java 21 and the
+[TLA+ tools 1.7.4 JAR](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4).
+Set `jar` to its absolute path. Choose a new directory for the design and
+fresh outputs for each check.
+
+```sh
+run=$(mktemp -d)
+cdk-rsx model init design
+cdk-rsx model check --model design/Market.tla --tlc-jar "$jar" \
+  --witness NeverSettled --witness NeverRolledBack --out-dir "$run/market"
+```
+
+TLC must find a counterexample to each `Never…` predicate. That shows
+the intended outcomes are reachable. Change the policy in `Market.tla`
+and the private decisions in `MarketReducers.tla`. Try treating a transport
+acknowledgement as payment and check which invariant fails. Restore the
+rule and retest. Use `cdk-rsx model export kit` to inspect the shared
+modules under `kit/verification/proofs/` or supply your own driver. Keep
+domain rules and extensions with the app.
+
+## Route an action through private owners
+
+An application function called a **thunk** can read selectors from several
+modules, make policy decisions, dispatch actions and construct a reply.
+An endpoint authenticates the caller. A resumed workflow uses the identity
+bound at admission. Pass trusted inputs such as the chosen price or
+observed version in the action and have the relevant owner validate them.
+
+Each private **reducer** reads only its own data and the action. Its
+`decide` function can perform a native range search and return a few
+changed rows or a typed refusal. Its `apply` function installs the change.
+Keep globals, clocks, calls to sibling services and side effects on drop
+out of both functions. Rust can reject a capturing closure but cannot
+enforce all these conventions.
+
+In the Rechain starter, open `src/notices/mod.rs`. Inside `publish`, the
+service binds these functions to the same memory and action.
+
+```rust,ignore
+let reducer = recorded::<RoadClosures, _>(pure(self.memory, decide, apply));
+history.dispatch::<RoadClosures, _>(notice, &reducer, 0, |_, _| Ok(()))
+```
+
+`cdk_rsx_store::reducer::pure` binds a private owner.
+`cdk_rsx_rechain::reducer::recorded` binds it to a chain. Dispatch
+checks admission before applying the prepared change. The plan lasts for
+this synchronous call. With recording enabled, history carries the
+accepted action's representation and block metadata. The default record
+hook encodes the action. This starter's `src/history.rs` wraps its encoded
+notice in a `ClosureEnvelope` of kind 1.
+
+For several owners, build a tree such as `(serial, (totals, directory))`
+inside the service. Each owner appears once, with the same action and
+refusal type. Store prepares left to right before any owner writes.
+
+- **Local change.** A service can use `self.memory.transition(&action, decide, apply)`
+  for one owner or `cdk_rsx_store::reducer::dispatch(&action, &tree)` for a
+  group. A local preference may persist across upgrades without entering
+  history. Keep it independent of replay decisions.
+- **Recorded change.** Wrap the whole tree once with `recorded` and keep
+  the raw tree private. Expose a service method such as `publish`. Two
+  dispatches can have different admission outcomes. Use one dispatch
+  when the serial, count and index must change together.
+- **Specialized child.** An Ashroot service can own its database behind
+  a private Store key and child slot. Its `Prepare` can use `check_inserts`
+  to detect a duplicate road or unknown zone. The check reserves nothing.
+  Use the checked insert during `Commit` and propagate write errors so the
+  dispatcher traps. Swallowing an error can leave earlier writes in place.
+
+### Call the thunk from Takt
+
+For a permit workflow, a `Local` handler can call a thunk to issue the
+approved permit through Rechain. Declare `"Capabilities": ["Read", "Dispatch"]`
+for a step that selects and dispatches. Bind the handler to the services
+in the current write scope.
+Reuse that scope within the call. A second root entry can conflict with
+the active frame. Return the admitted result via `Known::Ok` or map a
+business refusal to `Known::Err`. Propagate infrastructure failures to a
+trap. A workflow can retain a refusal while the business owners stay
+unchanged.
+
+Put waits, remote requests and recovery in the graph. Retain owned progress,
+operation identity and exact retry bytes. Release all views, guards and
+prepared plans before suspension. On resumption, recheck mutable facts.
+A trap in the later turn cannot undo a prior turn or a peer's effect.
+See **Call a thunk from a local step** in
+`cdk-rsx docs cdk-rsx-takt docs/authoring.md` for handler bindings.
+
+## Compare the reducer with the model
+
+The generated `--example rechain` project includes the design and a
+native comparison. From its directory with dependencies resolved and
+`jar` set as above, run these against the unchanged starter.
+
+```sh
+run=$(mktemp -d)
+cdk-rsx model check --model proof/Notices.tla --witness NeverPublished \
+  --tlc-jar "$jar" --out-dir "$run/design"
+cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
+  --input src/notices/mod.rs --input proof/notices.rs --input Cargo.lock \
+  --min-states 4 --require-outcome refusal --out-dir "$run/comparison" -- \
+  cargo test --locked --lib notice_correspondence -- --ignored
+```
+
+The native driver in `proof/notices.rs` calls the actual `decide` and
+`apply` functions. Its 96 transitions include a duplicate notice with
+unchanged state. Replacing `<=` with `<` in the serial check must fail
+on the outcome or reply even if the value stays the same. Inspect
+`report.json`, restore the guard, and repeat with fresh outputs.
+For a whole owner, extend the driver to dispatch the tree and read
+back rows, indexes, unaffected neighbors and history independently.
+The comparison covers only the supplied finite inputs, observations and
+trusted native command. Check the installed endpoints separately.
 
 ## Check a workflow or installed business rule
 
@@ -140,9 +252,9 @@ SPECIFICATION Spec
 INVARIANT ReviewAfterWait
 ```
 
-Use Java 21 and the [TLA+ tools 1.7.4 JAR](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4).
-Set `jar` to its path. The CLI verifies the pinned SHA-256. Use fresh output
-directories and the same CLI for both commands.
+Set `jar` as in [Design before building](#design-before-building).
+The CLI verifies the pinned SHA-256. Use fresh output directories and
+the same CLI for both commands.
 
 ```sh
 run=$(mktemp -d)
@@ -168,9 +280,12 @@ use `NoBlindSend == safety = "Reconcile" => issuedAt = 0` with
 Select the relevant `task.pointer` in both predicates if the workflow has
 several remote tasks. Check the original request bytes, peer effect and
 receipt lifetime independently. A peer can evict a valid receipt before
-a delayed retry arrives.
+a delayed retry arrives. For a finite deduplication window, bind an
+immutable expiry to the request. Check that the peer rejects an expired
+first effect even after eviction. A timeout or later refusal leaves any
+earlier uncertain effect to be reconciled.
 
-For a fresh installation without a Takt graph, use `--installed-scenario`.
+To check a fresh installation separately from any Takt graph, use `--installed-scenario`.
 This mode requires the local test dependencies and `POCKET_IC_BIN` from
 [the local client guide](#try-the-generated-client-locally). It accepts a custom owner schedule
 or either of two fixed Wire interfaces. Store the JSON next to `test/package-lock.json`
@@ -226,8 +341,9 @@ guest request fails the controller guard.
 }
 ```
 
-Name every update exported by the prepared Wasm. Exercise at least one
-commit per method or give an explicit exclusion reason. Use `--explain`
+Include a commit, a business refusal and at least two actors. Name every
+update exported by the prepared Wasm. Exercise at least one commit per
+method or give an explicit exclusion reason. Use `--explain`
 to see the actual inventory. For a multi-row projection, include an
 unchanged neighbor on at least one commit. Write only changed query
 results in each patch. For a transfer, add a group such as
@@ -243,6 +359,23 @@ uses `"outcome":"trap"` and a `trap` substring. A guard rejection uses
 `"history":{"method":"history_page","eventType":"Transfer","chain":0}`
 and the expected `event` on each commit. Use `"fixedPage":true` in
 `history` for a start-only query with a fixed page of eight.
+
+After adding `test/owner.json` to the quickstart and installing the test
+dependencies, build with that file in the source snapshot.
+
+```sh
+run=$(mktemp -d)
+cdk-rsx build --name app --locked --out-dir "$run/image"
+cdk-rsx prove --build-manifest "$run/image/app.manifest.json" \
+  --installed-scenario test/owner.json --bounded --explain --out-dir "$run/owner"
+```
+
+For an independent invariant include a self-contained `OwnerLaw.tla`
+before building. Declare `CONSTANT Null`, `Initial(rows)` and
+`Step(before, role, method, args, kind, answer, after)`. Pass
+`--owner-law OwnerLaw.tla --tlc-jar "$jar"` with the scenario. Check the
+actual inputs, reply and observed state without consulting expected
+patches. The runner also tests whether a missing write would be detected.
 
 The CLI exports the reusable map and set model in
 `verification/proofs/owner-collections/OwnerCollections.smt2` under the
@@ -391,9 +524,9 @@ edits for review.
 
 | Skill | When to use it |
 | --- | --- |
-| `cdk-rsx-app-create` | Start a canister and prove a feature through its generated client. |
+| `cdk-rsx-app-create` | Design a feature, compose private owners and run a first user journey. |
 | `cdk-rsx-app-build` | Build prepared Wasm and generate matching Wire clients. |
-| `cdk-rsx-app-test` | Run local PocketIC tests with the prepared Wasm and generated client. |
+| `cdk-rsx-app-test` | Compare TLA+ rules with native code and test the prepared Wasm in PocketIC. |
 | `cdk-rsx-app-deploy` | Install or upgrade a canister using ICP CLI. |
 | `cdk-rsx-app-evolution` | Change an existing app or plan its first production release. |
 | `cdk-rsx-takt-evolution` | Change a workflow definition while preserving admitted executions. |
@@ -422,7 +555,7 @@ cdk-rsx docs cdk-rsx-rechain docs/verify-history.mjs
 | Task | Package | File |
 | --- | --- | --- |
 | Start and build | `cdk-rsx` | `docs/consumer.md` |
-| Declare roots, memory owners, scoped services and transient fields | `cdk-rsx-store` | `docs/authoring.md` |
+| Declare roots, private memory, nested reducers and scoped services | `cdk-rsx-store` | `docs/authoring.md` |
 | Test a pair of canisters in one PocketIC instance | `cdk-rsx` | `docs/peer-testing.md` |
 | Open or convert an installed memory contract | `cdk-rsx-store` | `docs/upgrades.md` |
 | Page through stable keys with a client cursor | `cdk-rsx-collections` | `docs/guide.md` |
@@ -457,7 +590,8 @@ For larger examples, see the [SDK's integration fixtures](../../../../tests/READ
 | --- | --- |
 | [Quickstart](../../../../tests/canisters/quickstart/README.md) | A non-unit Wire constructor, scoped Nyxus access, and original-client Wire evolution |
 | [Hylix Quickstart](../../../../tests/canisters/hylix-quickstart/README.md) | One stable-memory provider, a private Hylix owner, and KEEP |
-| [Chat](../../../../tests/canisters/rrt-chat/README.md) | A shared Reactor scheduler, Rechain reducers, and generated Takt with queued-reply KEEP |
+| [Chat](../../../../tests/canisters/rrt-chat/README.md) | Takt operations dispatching through Rechain, a shared Reactor scheduler and queued-reply KEEP |
+| [Nested owners](../../../../tests/canisters/nested-owner/README.md) | One Store tree with an Ashroot child, local and recorded actions, and replay checks |
 | [Ashroot](../../../../tests/canisters/ashroot-probe/README.md) | Mixed-engine tables, KEEP, Reindex, and Recode |
 | [Reactor peer](../../../../tests/canisters/rrt-callback-probe/README.md) | Standalone Reactor delivery and drained KEEP |
 | [Pending Takt](../../../../tests/canisters/rrt-pending-local-probe/README.md) | KEEP with pending workflow work |

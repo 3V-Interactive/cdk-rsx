@@ -5,6 +5,27 @@ publish a numbered notice. Anyone can page through the exact recorded notices
 and fetch the certified history tip. A synchronous reducer tracks the last
 issued number and refuses repeats.
 
+## Trace a publication
+
+1. The controller guard in `src/lib.rs` authorizes `publish`. Put any
+   cross-owner selector reads and action choice in an application thunk
+   before dispatch.
+2. In `src/notices/mod.rs`, `pure(self.memory, decide, apply)` binds the
+   owner. `recorded::<RoadClosures, _>` gives Rechain commit authority.
+   Binding alone performs no writes.
+3. `history.dispatch` passes the notice to `decide`. On acceptance,
+   `RoadClosures::record` in `src/history.rs` wraps the encoded notice
+   in a kind-1 envelope. The plan is just the chosen number. The block
+   preserves the road and reason too.
+4. If the record fits, Rechain appends it and commits the plan through
+   `apply` in one execution. A duplicate number or full history leaves
+   both the log and `last_number` unchanged.
+
+To add private children, bind each to the same action and refusal type,
+compose a Store tuple inside the service, then wrap the tuple once with
+`recorded`. Keep that raw tree private. Use local Store dispatch for
+unlogged actions that preserve the recorded projection.
+
 ## Check the design and reducer
 
 With Python 3.11 or newer, Java and the CLI's pinned TLA+ tools 1.7.4 JAR,
@@ -24,13 +45,13 @@ cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
 ```
 
 The design and graph use the same `NoticeRules.tla`. The graph compares
-96 transitions of the actual decision, including blank text, byte limits,
+96 transitions of the actual `decide` and `apply` functions, including blank text, byte limits,
 duplicate numbers and typed refusals. Change `<=` to `<` in the reducer
 and rerun into a new directory to see the repeated-number counterexample.
 Restore the rule. Extend both the independent model and native inputs as
 the protocol changes. Update the notice constructor in `proof/notices.rs`
-when adding a field. This check covers the decision. Test guards, history,
-writes and upgrades with the installed client below.
+when adding a field. Test guards, history, persistent writes and upgrades
+with the installed client below.
 
 ## Build and test locally
 

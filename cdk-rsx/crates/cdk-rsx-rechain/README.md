@@ -1,18 +1,40 @@
 # cdk-rsx-rechain
 
-Rechain dispatches an action through synchronous reducers and retains a bounded,
-canonical history in a private module. The application chooses Nyxus or
-[direct stable recording](#direct-stable-recording). The original action is
-prepared once. Recording, admission checks and all expected rejections finish
-before the original prepared plan is committed. A failure after persistent
-mutation traps so IC rollback covers history, reducers and synchronous listener.
-No Store view crosses an await. Services are transient, nonowning bindings.
+Rechain dispatches an action through synchronous Store reducers. With
+recording enabled, each accepted action adds one block to a bounded
+history in Nyxus or [direct stable storage](#direct-stable-recording).
+The default payload is the canonical IC Wire encoding of that action.
+Prepared plans stay in the current execution. Rechain never serializes
+them or computes a memory diff.
 
 Generate a standalone road closure register with `cdk-rsx new road-closures
 --example rechain`. Its README walks through a local KEEP rehearsal with
 populated history and a second run with a tagged payload addition. The
 starter includes the shared Reactor lifecycle, a synchronous reducer, and
 generated readers for the original record bytes.
+
+## What goes into history
+
+The starter's controller submits notice number 17 for a closed road.
+Its domain service binds the reducer and dispatches the notice.
+
+```rust,ignore
+let reducer = recorded::<RoadClosures, _>(pure(self.memory, decide, apply));
+history.dispatch::<RoadClosures, _>(notice, &reducer, 0, |_, _| Ok(()))
+```
+
+| Value | Role in this dispatch |
+| --- | --- |
+| `notice` | Action supplied to both the reducer and the chain's record hook, including the road and reason |
+| `reducer` | Transient Store binding wrapped for this chain. Calling `recorded` does no preparation, encoding or writing |
+| `17` | Temporary plan returned by `decide`. On commit, `apply` sets the owner's `last_number` to 17 |
+| Block payload | The starter's custom `Chain::record` wraps the encoded notice in a kind-1 envelope. The header carries a separate zero-based block index |
+
+For example, the first accepted notice can have number 17 and block
+index 0. A duplicate number leaves both the owner and the history
+unchanged. A full history can still refuse a valid notice after
+preparation. Inspect the [record hook](#record-and-read-hooks) to
+choose the right decoder for a custom chain.
 
 ## Keep the decision separate from the write
 
@@ -21,6 +43,11 @@ one or more owners through read-only selectors, makes decisions, dispatches
 actions, starts workflows and returns responses. Keep service access in the
 thunk. Release all views before an await. After a wait, check that a reply
 belongs to the right operation and revalidate any facts that can go stale.
+An endpoint and a Takt local handler can call the same synchronous thunk
+in their existing write scope. Give a retried business operation a stable
+identity and check for a prior result before repeating the effect.
+Replaying history runs the recorded business rules without starting
+workflows, resending calls or repeating the original thunk's selectors.
 
 A **reducer** is a deterministic transition over the action and its own
 private memory. It may refuse. It cannot consult another owner, even through
@@ -39,7 +66,7 @@ a Nyxus owner can search its B-tree from the high end of a price range.
 use cdk_rsx_store::reducer::pure;
 use cdk_rsx_rechain::reducer::recorded;
 
-fn decide(data: &Mem::Data, bid: &Bid) -> Result<(u64, u64), Refusal> {
+fn decide(data: &Mem::Data, bid: &Bid) -> std::result::Result<(u64, u64), Refusal> {
     let (&price, &volume) = data.levels.range(..=bid.limit).next_back()
         .ok_or(Refusal::NoLevel)?;
     let left = volume.checked_sub(bid.amount).ok_or(Refusal::Insufficient)?;
@@ -67,9 +94,9 @@ A parent composes these in a tuple. Bind the complete tree to a chain
 [once](src/reducer.rs) before exposing it for dispatch.
 
 ```rust,ignore
-let tree = (serial, (totals.reducer(), directory.change()));
-let changes = recorded::<RoadClosures, _>(tree);
-history.dispatch::<RoadClosures, _>(notice, &changes, 0, |_, _| Ok(()))
+let tree = (serial, (totals, directory));
+let reducers = recorded::<RoadClosures, _>(tree);
+history.dispatch::<RoadClosures, _>(notice, &reducers, 0, |_, _| Ok(()))
 ```
 
 Store prepares owners left to right with the same action and a common
@@ -83,6 +110,12 @@ Keep the raw tree private for replayable changes. Giving the thunk a raw
 writable tree would let it dispatch locally and skip history. Expose a
 method that takes the history view or return a recorded wrapper.
 
+Handle the two result layers separately. The outer `?` propagates
+infrastructure errors to the caller's trap path. The inner
+`DispatchResult<Refusal>` returns a block index, `DispatchError::App`
+or `DispatchError::Rechain`. A refusal leaves this dispatch unapplied.
+It cannot undo an earlier successful dispatch in the same frame.
+
 ### Specialized owners and replay
 
 A private Ashroot child can implement Store's `Prepare<Action>` and
@@ -90,6 +123,10 @@ A private Ashroot child can implement Store's `Prepare<Action>` and
 `check_inserts`, map expected constraint failures to typed refusals and
 keep the binding and validated inputs in its plan. The check reserves
 nothing. Use the checked writer again at commit.
+Propagate every child commit error with `?` or trap immediately.
+Returning success after a failed write can preserve a partial action
+and its block. A trap rolls back the block, owner writes and synchronous
+listener together on the IC. Earlier messages and peer effects can stand.
 
 When the operation itself needs the admitted block number, implement
 `Prepare<Action, CommitToken>` and `Commit<Action, CommitToken>`
@@ -107,7 +144,9 @@ for an unlogged change such as a display preference. Keep all writers of
 replayable state behind the chain. Replay should reconstruct the recorded
 state even when the preference differs. If the choice affects a recorded
 decision, bind it into the action and enforce its authority in the thunk.
-A chain configured without recording still runs its dispatch protocol.
+Use `cdk_rsx_store::reducer::dispatch(&action, &tree)` for a local
+group. A chain configured with `record: false` still advances the
+sequence on acceptance, but writes no block.
 
 ### Check the whole transition
 

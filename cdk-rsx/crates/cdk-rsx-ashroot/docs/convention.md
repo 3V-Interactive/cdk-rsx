@@ -12,8 +12,10 @@ Follow the SDK's canonical
 [owner folder and version layout](../../cdk-rsx-store/docs/authoring.md#owner-folders-and-versions).
 For a DAO, `governance/memory/vN.rs` owns its managed row/table/index/relationship
 declarations, interpreting rules and complete target-version converter, plus
-ordinary `Data` and `Children` when needed. A domain containing only the managed
-database can expose that opaque memory type directly. `governance/mod.rs` owns
+ordinary `Data` and `Children` when needed. Use a direct database attachment
+only where the enclosing owner may bind the database. A [private child
+slot](authoring.md#install-and-bind-through-the-owning-application) lets
+governance enforce its own write and recording rules. `governance/mod.rs` owns
 transient business methods. Endpoint handlers call those methods. There is no separate crate-wide
 `schema/` layer, and `memory/mod.rs` only selects versions.
 
@@ -30,6 +32,10 @@ closed database. Application owners attach the opaque database and call its
 services. Keep application MemoryKeys private, use the SDK's `module_memory!` for
 named attachments, and preserve the library's private database/table keys.
 Transient service sharing grants no persistent ownership or raw table access.
+Sharing a bound `Database` does let a service use its checked write API
+with a write scope. When an action must pass through a parent dispatch,
+expose read selectors and a [bound reducer](authoring.md#compose-a-table-reducer)
+to that parent. Keep the database and any alternate writers private.
 
 All logical row changes go through the database's checked write operations.
 Shared row reads and aliases must not mutate logical row contents, projected

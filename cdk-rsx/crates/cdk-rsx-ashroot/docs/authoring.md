@@ -161,8 +161,30 @@ also accepts ordinary SDK module memory markers in the same child group. Use
 it at each ancestor with named slots when an attached child contains an Ashroot
 database. This includes the application root when the database is nested in
 another domain's memory.
-When the database is the domain's entire persistent state, attach that opaque
-database directly; an extra empty persistent wrapper adds no useful ownership.
+The direct attachment above allows the root to bind the database. If a
+child must enforce its own write rules, give it a private key even when
+all its data lives in tables. In `src/board/memory/v1.rs` use the following
+declaration instead, and give the root a slot of type
+`crate::board::memory::v1::Memory`.
+
+```rust,ignore
+cdk_rsx_store::module_memory! {
+    owner = crate::board, data = (), dependencies = [];
+    pub struct Memory;
+    pub struct Children {
+        pub(in crate::board) tables: cdk_rsx_ashroot::Memory<Leaderboard>,
+    }
+}
+```
+
+When the service lives in `board/mod.rs`, write `pub Leaderboard` in
+`database!` and give the service access to the row fields and markers
+as in [the table declaration](#declare-a-row-projection-and-table).
+Only `board` uses its generated `KEY` to reach `tables`. A public alias
+for `cdk_rsx_ashroot::Memory<Leaderboard>` would let a parent with that
+reference call `Database::bind` itself. Expose a service that creates
+the child, attaches the database and reopens it after KEEP. Introducing
+a new owner around an installed database changes the retained tree.
 
 In the same Store write scope, create the database with
 `Database::<Leaderboard>::create(scope, &resources)` and attach its returned
@@ -364,6 +386,76 @@ one owner. Independent calls reserve nothing, even inside one action. Keep
 the inputs and relevant state unchanged through admission, then perform the
 ordinary checked inserts in order. Never carry the plan across an await.
 An unexpected write failure after admission must trap the whole IC execution.
+
+## Compose a table reducer
+
+For one action that also updates a counter or another owner, implement
+Store's `Prepare` and `Commit` on a private binding. In this example the
+thunk authenticates the request and selects the player ID. The board
+checks the name and ID in its own database. Use the Nyxus `Player`,
+`Players` and `Leaderboard` declarations above with the visibility needed
+by the board service.
+
+```rust,ignore
+use cdk_rsx_ashroot::{Database, Error as DbError};
+use cdk_rsx_store::{Scope, reducer::{Commit, Local, Prepare}};
+
+struct Register { id: u64, name: String }
+enum Refusal { NameTooLong, IdTaken }
+
+#[derive(Clone, Copy)]
+struct Registration<'a, 's> {
+    db: &'a Database<Leaderboard>,
+    scope: &'a Scope<'s>,
+}
+
+impl Prepare<Register> for Registration<'_, '_> {
+    type Error = Refusal;
+    type Plan = (Self, u64, Player);
+
+    fn prepare(&self, action: &Register)
+        -> cdk_rsx_store::Result<std::result::Result<Self::Plan, Refusal>>
+    {
+        let Ok(name) = Text::new(&action.name) else {
+            return Ok(Err(Refusal::NameTooLong));
+        };
+        let rows = [(action.id, Player { name, score: 0 })];
+        match self.db.check_inserts::<Players>(self.scope, &rows, 1) {
+            Ok(()) => {
+                let [(id, row)] = rows;
+                Ok(Ok((*self, id, row)))
+            }
+            Err(DbError::DuplicatePrimary) => Ok(Err(Refusal::IdTaken)),
+            Err(DbError::Store(error)) => Err(error),
+            Err(error) => panic!("unexpected board error: {error:?}"),
+        }
+    }
+}
+
+impl Commit<Register> for Registration<'_, '_> {
+    fn commit(&self, (owner, id, row): Self::Plan, _: &Local)
+        -> cdk_rsx_store::Result<()>
+    {
+        owner.db.insert::<Players>(owner.scope, id, row)
+            .expect("admitted registration must succeed");
+        Ok(())
+    }
+}
+```
+
+The plan keeps the original database and scope through admission. The
+checked insert maintains the score index. Propagate a failed commit or
+trap as above. Returning success after a failed insert can leave the
+counter advanced without its row. Map any additional expected failures
+such as `Unique` or `MissingParent` to domain refusals during preparation.
+
+Have the service return `impl Commit<Register, Error = Refusal>` to the
+parent that composes `(counter, registration)`. Both receive the same
+action. For local work call `cdk_rsx_store::reducer::dispatch`. For
+recorded work give the action its bounded Wire contract, wrap the tuple
+with `cdk_rsx_rechain::reducer::recorded` and dispatch through history.
+Test a duplicate ID after the counter accepts. Check the count, rows,
+indexes and history remain unchanged, then register a fresh ID.
 
 ## Foreign keys and bounded deletion
 

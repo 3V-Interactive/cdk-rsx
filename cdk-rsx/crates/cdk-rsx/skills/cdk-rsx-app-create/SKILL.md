@@ -1,6 +1,6 @@
 ---
 name: cdk-rsx-app-create
-description: Start a CDK RSX canister and prove its first feature through a generated IC Wire client.
+description: Design and build a CDK RSX canister with private Store modules, optional Rechain history and Takt workflows. Check its first feature through a generated IC Wire client.
 ---
 
 # Create a CDK RSX application
@@ -12,26 +12,41 @@ authority or delivery boundary.
 Use `cdk-rsx new PATH --agent codex` for Codex or `--agent claude` for Claude.
 Select `--example ashroot`, `--example takt` or `--example rechain` when the feature
 needs tables, workflows or certified history. The generated
-README shows the first build and local test. In an existing app, use
-`cdk-rsx docs cdk-rsx docs/consumer.md` to find the resolved release's guide.
+README shows the first build and local test. From the app directory,
+open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
 
-For protocols with multiple owners or asynchronous effects, try
-`cdk-rsx model init proof` before building. Edit the model, require a
-reachable success and try a deliberately wrong decision. Use
-`cdk-rsx model export kit` to run a different driver or compose your own
-protocol. Keep app-specific extensions with the app.
+## Design the action
 
-Put authentication, selectors across owners, business policy, workflow
-coordination and responses in the thunk. Each private owner validates its
-own invariants and prepares a change or refusal. Use Store's
-`reducer::pure(view, decide, apply)` with native collection operations.
-Compose child reducers in nested tuples. Use one
-`reducer::dispatch(&action, &tree)` when local changes must succeed
-together. For recorded changes, wrap the whole tree once inside the
-service with Rechain's `recorded::<Chain, _>(tree)`. Expose only the
-authorized method. A private Ashroot service can implement Store's
-`Prepare` and `Commit` with its own plan. Test actual writes, indexes,
-refusals and replay with different local settings.
+Name the invariant, who owns each fact, which changes must succeed together
+and what replay must reconstruct. For a protocol with multiple owners or
+async effects, try `cdk-rsx model init design` in a fresh directory before
+building. Adapt the rules, require reachable success and exercise a fault.
+The Rechain starter already has a model in `proof/`. See **Design before
+building** and **Route an action through private owners** in the consumer guide.
+
+- Use an ordinary application function (a thunk) for policy. Authenticate,
+  read selectors across modules, choose actions, coordinate workflows and
+  assemble the reply. Bind trusted inputs into the action.
+- A private service can bind its own reducer with
+  `cdk_rsx_store::reducer::pure(view, decide, apply)`. Decide from the
+  action and that owner's data alone. Use native searches and iterators.
+  Return an owned change or typed refusal. Apply only that change.
+- Compose distinct owners as `(parent, (child, index))` with a common action
+  and refusal type. Use one Store `reducer::dispatch(&action, &tree)` for a
+  local joint update. For recorded actions, wrap the private tree once with
+  `cdk_rsx_rechain::reducer::recorded::<Chain, _>(tree)` inside the authorized
+  service and pass it to the chain's dispatch. History stores the action
+  representation. Plans are temporary.
+- Specialized owners such as a private Ashroot directory can implement
+  Store's `Prepare` and `Commit` directly. Propagate every commit error.
+  Keep the database slot and key private to the directory.
+- A Takt `Local` handler can call a thunk using its existing write scope.
+  Keep sequencing in workflow JSON. Carry owned input across waits,
+  recheck authority and current state, and reconcile uncertain effects.
+  See **Call a thunk from a local step** in
+  `cdk-rsx docs cdk-rsx-takt docs/authoring.md` for the bindings.
+
+## Build and exercise the feature
 
 1. Start from the generated typed root. In the Store authoring
    guide, use **Declare the record** for the derive's direct
@@ -57,7 +72,9 @@ refusals and replay with different local settings.
    request and reply. Include full pages and populated optional fields when
    the app exposes them. When a job needs several log entries to finish,
    test admission near capacity with other jobs already in progress.
-   Record which build and installed checks ran.
+   Use `cdk-rsx-app-test` to check the model, writes and installed behavior.
+   For a rehearsal, keep notes from the first attempt, including commands,
+   surprising failures, fixes and gaps in the supplied guidance.
 
 Change prototype contracts in place and reinstall disposable state. Use
 `cdk-rsx-app-evolution` when planning a supported baseline or working with

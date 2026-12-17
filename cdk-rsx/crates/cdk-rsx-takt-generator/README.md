@@ -31,6 +31,13 @@ files and leaves complete schemas and adapter choices to the author.
 See [Takt authoring](../cdk-rsx-takt/docs/authoring.md) for commands, file roles
 and compiler-check boundaries, and [RRT](../../../docs/orchestration.md) for lifecycle guidance.
 
+For a `Local` state, choose a `Handler` to call a scoped application thunk,
+an `Operation` to reuse a typed adapter, or a `Dispatch` recipe to select
+and submit one action. The app supplies the services and authorizes the
+operation. The generator does not create a Rechain history or enforce
+purity. See [the handler example](../cdk-rsx-takt/docs/authoring.md#call-a-thunk-from-a-local-step)
+and [dispatch recipe](../cdk-rsx-takt/docs/authoring.md#use-the-dispatch-recipe).
+
 ## Export workflow proof inputs
 
 Run the app's locked generator from the package directory. Choose a new or
@@ -70,7 +77,8 @@ An `ops.send` obligation with `bindingKind` set to `declared` uses the
 `Types.Operations` name for navigation. Its `dispatch` field identifies
 `<Ops as Bindings>::send`. The app chooses the concrete `Ops` when it builds
 a `Workflow<Ops>`, and inspection uses its own `InspectionBindings`. The
-implementation remains unresolved. Rust defaults or backoff values that
+implementation remains unresolved. Check the concrete thunk, owner
+decisions and installed writes separately. Rust defaults or backoff values that
 prevent the model from determining the retry policy appear under `unsupported`.
 
 The canonical Wasm build evaluates each remote state's `ParticipantContract`
@@ -99,10 +107,11 @@ against the engine after timeout and manual refusal.
 
 The model varies the due time and actual wake around an optional expiry
 boundary. It does not evaluate Rust predicates, calculate absolute backoff
-times or execute peers. A peer claiming idempotency must preserve the same
-operation identity and receipt through the last possible delivery, including
-a request sent just before expiry and delivered later. Supply evidence for
-those obligations separately.
+times or execute peers. An idempotent peer must prevent another effect
+through the last possible delivery. With bounded receipts, keep each one
+until the receiver enforces the transaction's immutable expiry. Test a
+request sent just before expiry and delivered after receipt eviction. The
+sender's retry deadline alone cannot protect the receiver.
 
 ## License
 

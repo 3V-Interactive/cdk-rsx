@@ -96,6 +96,10 @@ For an operation that needs a service, put its `Rc<Service>` in the
 factory. Construct `Operations(self.0.view(scope))` in `view`, with
 `type View<'a, 's> = generated::Workflow<Operations<'a, 's>> where 's: 'a;`.
 The driver retains the factory. The service view lives only in the frame.
+To [call a thunk](authoring.md#call-a-thunk-from-a-local-step) after the
+wait, build its service views from that frame and recheck the original
+request against current state. Test an intervening update before the
+deadline and verify both the decision and any resulting record.
 
 Use this order on install and restore.
 

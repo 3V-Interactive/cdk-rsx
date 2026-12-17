@@ -23,6 +23,14 @@ A change to shared state may therefore need a Store conversion even when the
 old workflow owner can move unchanged. [Engine binding](../src/engine.rs) ·
 [Runtime registration](../src/runtime.rs)
 
+When a [local handler calls a thunk](authoring.md#call-a-thunk-from-a-local-step),
+freeze the selectors, action mapping, reducer semantics and error codes
+used by pending executions. A change to a helper can affect the next
+decision even when the JSON is identical. If the owner uses Rechain,
+preserve the ability to read and replay earlier actions independently of
+the workflow definition. A saved Takt result, execution ID and block
+index each have their own meaning and lifetime.
+
 ## Choose the supported KEEP boundary
 
 The default lifecycle drains business work and transport. A root can use

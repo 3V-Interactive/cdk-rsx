@@ -57,13 +57,14 @@ finite action set. Start with `cdk-rsx model compare --example --tlc-jar
 and four deliberately faulty variants. This example needs Rust on PATH.
 
 The `--example rechain` starter includes a second comparison. Its native
-test invokes the same reducer as the application. From that project, run
-the following after resolving its dependencies.
+test invokes the application's `decide` and `apply` functions. It does
+not exercise chain admission or read recorded blocks. From that project,
+run the following after resolving its dependencies.
 
 ```sh
 cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
   --input src/notices/mod.rs --input proof/notices.rs --input Cargo.lock \
-  --min-states 4 --require-outcome refusal --out-dir artifacts/notice-graph -- \
+  --min-states 4 --require-outcome refusal --out-dir ../notice-graph -- \
   cargo test --locked --lib notice_correspondence -- --ignored
 ```
 
@@ -79,11 +80,22 @@ them. The default comparison requires a reachable state change. Set
 Keep the decision module independent of the TLA+ state variables so it can
 be reused by the design and graph checks. Include custom writes, secondary
 indexes and unrelated keys in independent readbacks when checking an
-entire owner. Results cover the finite projection and chosen native command.
+entire owner. For [nested private reducers](../../../tests/canisters/nested-owner/README.md),
+include a refusal by the last child. Verify that every earlier owner, the
+log and the next sequence number stay unchanged. For recorded actions,
+decode the original record under the chain's hook and replay the action
+against fresh owners. Keep unlogged settings independent. Results cover
+the finite projection and chosen native command.
 For compiled workflow bindings and installed evidence continue with
 `cdk-rsx prove`.
 
 ## Check a Takt workflow with TLC
+
+When a [local handler calls a thunk](../cdk-rsx-takt/docs/authoring.md#call-a-thunk-from-a-local-step),
+check the workflow path and the business effect separately. For example,
+require a reachable review, then submit a duplicate through the installed
+app and inspect the saved outcome, private state and block count. A graph
+edge alone says nothing about a particular handler's writes.
 
 Use `cdk-rsx prove` on a completed build to check retry policy, compare
 an application invariant with a reachable execution and list the remaining

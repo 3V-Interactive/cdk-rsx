@@ -1,24 +1,45 @@
 ---
 name: cdk-rsx-app-test
-description: Test CDK RSX canisters in local PocketIC through generated IC Wire clients. Use for application behavior, populated request and reply limits, and installed lifecycle regressions.
+description: Check CDK RSX application invariants with TLA+, native reducers and local PocketIC through generated IC Wire clients. Use for workflows, replay, message limits and lifecycle regressions.
 ---
 
 # Test a CDK RSX application
 
-Use `cdk-rsx docs cdk-rsx docs/consumer.md` to find **Try the generated
-client locally**. It explains how to select a compatible PocketIC executable.
+## Choose evidence for the claim
+
+Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
+
+- **Design before building** shows how to check a TLA+ model. Require a
+  reachable witness. Include interleavings, refusal and recovery. Use
+  `cdk-rsx model export kit` to compose your own model or driver.
+- **Compare the reducer with the model** runs the Rechain starter's
+  native comparison. Exercise the actual decision and write, read back
+  through independent selectors and include unchanged neighbors and indexes.
+  Require relevant outcomes. Deliberately break a write or rejection check,
+  require the first divergent action, then restore and rerun.
+- **Check a workflow or installed business rule** covers `cdk-rsx prove`.
+  Include the property, configuration, scenario and any owner law in
+  the build inputs. For Takt, require a witness for the selected route
+  and inspect the compiled participant. Check the actual thunk separately.
+  A successful workflow step alone cannot establish a peer effect.
+
+## Test the installation
+
+**Try the generated client locally** explains how to select PocketIC.
 Start from the closest packaged example's test in **Runnable examples**.
 Use the linked fixtures for larger lifecycle or old-client rehearsals.
 For a second canister, follow `cdk-rsx docs cdk-rsx docs/peer-testing.md`.
 Check the installed module hash for each canister. The CLI report covers
 the primary image. The peer guide checks the other image in the scenario.
 If the caller retains a request, compare its bytes to the generated peer
-method's `encodeRequest(args)`. Retry the same identity and check one effect.
+method's `encodeRequest(args)`. For an admitted retry check the same
+identity, bytes and a single effect. Otherwise verify retry is denied.
 
 1. Install the prepared Wasm for the intended target with the generated
    constructor codec. Use the generated client, its matching runtime, and
    explicit caller principals. Exercise an update and read back its effect.
-   Include a realistic refusal and confirm it leaves state unchanged.
+   Include a realistic refusal and check which state must stay unchanged.
+   A workflow may retain a refusal while the business owners stay unchanged.
 2. Populate state through normal app operations. For changed requests or
    replies, check the largest legal values and a full page with a follow-up
    cursor when applicable. Assert decoded values as well as successful calls.
@@ -43,20 +64,21 @@ method's `encodeRequest(args)`. Retry the same identity and check one effect.
    When changing the SDK itself, use the checkout's `docs/testing.md` to
    select affected suites with `python3 tools/test.py`.
 
-Use `cdk-rsx model compare --help` for finite native comparisons. The
-Rechain starter includes a runnable test. Reuse the design's rule module,
-exercise the actual reducer, and read independent projections of neighbors,
-index bits and history. Resolve the owner's route again through the public
-selector after dispatch. Check that the parent still exposes the updated
-record. Require relevant outcomes. Include a mutation in the
-write path. For other proof tools use `cdk-rsx model export kit` and supply
-an app-owned driver. Record limitations of the projection and any trusted
-adapters separately from installed results.
+## Exercise the boundaries the app uses
 
-For business invariants, see **Check a workflow or installed business rule**
-in `cdk-rsx docs cdk-rsx docs/consumer.md`. Include the property, configuration
-and any installed scenario in the original build. Require a witness for the
-specific route and compiled participant. Use a negative control that changes
-the behavior under test. Report which claim failed, the first divergent
-observation, assumption owners and the limits of the model. A finite check
-cannot certify an arbitrary handler, receipt lifetime or Wasm execution.
+- For nested owners, make the final child refuse. Read all affected owners
+  through the parent, including Ashroot indexes. Retry the corrected action.
+  Inject a late write failure locally and verify rollback by fresh queries
+  after a canister trap. A native panic alone cannot establish rollback.
+- For Rechain, check the exact accepted action representation and block count.
+  Check no append on refusal. Replay actual records from a clean state with a
+  different unlogged preference and compare the replayable state.
+- For Takt, interleave another update during a wait. Test a lost or malformed
+  reply after a peer effect, a duplicate, and recovery. For expiring requests
+  check the deadline itself and delayed delivery after receipt eviction.
+  A later refusal cannot rule out an earlier effect.
+
+For a rehearsal, keep the brief, exact commands and inputs, first failures,
+workarounds, help needed and a proposed guide correction. Report model bounds,
+reachable outcomes, trusted adapters, installed observations and open
+assumptions separately. Keep changing notes outside the build inputs.

@@ -12,6 +12,9 @@ compression libraries.
 | Install or upgrade an application on ICP | [Deploy with ICP CLI](../cdk-rsx/crates/cdk-rsx/docs/deployment.md) |
 | Use an SDK release and install its skills | [Cargo CLI and package guides](../cdk-rsx/crates/cdk-rsx/docs/consumer.md) |
 | Choose an engine and compose private memories | [Engine selection](engines.md), [Store authoring](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md) |
+| Write a thunk and combine private reducers | [Actions and private reducers](orchestration.md#actions-and-private-reducers), [nested Store and Ashroot example](../tests/canisters/nested-owner/README.md) |
+| Call the same application service from Takt and an endpoint | [Workflow steps and action history](orchestration.md#dispatch-an-action-from-takt), [Takt handler](../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md#call-a-thunk-from-a-local-step) |
+| Design a protocol and check the implementation | [TLA+ kit](../cdk-rsx/crates/cdk-rsx-cli/README.md#design-an-app-before-building), [compare a Rust reducer](../cdk-rsx/crates/cdk-rsx-cli/README.md#compare-a-reducer-with-its-model), [installed observations](../cdk-rsx/crates/cdk-rsx-cli/README.md#compare-an-installed-execution) |
 | Understand the persistent module tree | [Store architecture](../cdk-rsx/crates/cdk-rsx-store/docs/architecture.md) |
 | Decide when to preserve compatibility and plan a production release | [Application evolution](evolution.md) |
 | Change memory and qualify an upgrade | [Store upgrades](../cdk-rsx/crates/cdk-rsx-store/docs/upgrades.md), [build compatibility](compatibility.md) |

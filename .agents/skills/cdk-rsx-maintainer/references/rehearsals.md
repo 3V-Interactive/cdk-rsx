@@ -43,6 +43,45 @@ Copy this brief per agent, filling in project, acceptance cases, limits and phas
 >
 > Record UTC milestones, attempts including first failures, exact diagnostics, expected results, workarounds, skills, missing examples, assistance, evidence paths and untested behavior. Leave source, locks, scenarios, a replay command accepting a fresh output directory and all relevant manifests and reports. Flag material blockers while you work.
 
+## Rehearse application invariants
+
+For an authoring trial, assign one **prototype** per fresh builder. Use
+the handoff above and a different row below. Send the brief and the shared
+acceptance criteria. Keep the review questions with the coordinator.
+Use synthetic accounts and local canisters. Supply the absolute path and
+SHA-256 of the TLC JAR pinned by the staged CLI. Set the agent's
+`TLC_JAR` to that path. No supported predecessor is implied.
+
+| Project | Brief for the builder |
+| --- | --- |
+| Vouchers | A controller can redeem a serial directly or through a Takt review. Both routes use the same policy and Rechain history. Review 7, repeat 7 directly, redeem 8 directly, then review 8. Only 7 and 8 appear, in order. A denied review retains an observable workflow result. A guest cannot redeem. |
+| Badges | Issue numbered badges for known clubs. Maintain a private serial, count and Ashroot directory with a unique alias per badge and a club relationship. An unknown club or taken alias must leave all three and the Rechain log unchanged. Reuse the refused number successfully. An unlogged display setting cannot change replay. |
+| Holds | A lending desk uses Takt to expire temporary holds. A private Store service tracks available and reserved units without a blockchain log. Cancel a hold, reuse the funds and deliver the old deadline. The old work must not release the new hold. Verify conservation, refusal on insufficient funds and one release on expiry. |
+
+Ask each builder for one app-specific invariant, a reachable success, a
+refusal and a deliberately broken control. Check a bounded design or
+native comparison and exercise the real Wasm through the generated client.
+Let them use a custom model, data structure, projection or driver. Record
+the assumptions and show how the check observes the actual app. A stock
+starter model alone cannot answer a question about a changed application.
+
+### Questions for the reviewer
+
+- Which selectors did the thunk use? Can a reducer see a sibling's
+  writable memory, read a global or consult a clock? Does the final
+  owner's refusal leave the earlier owners unchanged? Do commit errors
+  reach the trap boundary?
+- For each append, independently decode the actual record under its
+  configured hook. Can replay reconstruct the business projection without
+  a transient plan, a live selector, a preference or a repeated peer call?
+- Identify the workflow execution, the business identity and any block
+  number separately. Check a delayed step against intervening changes.
+  An execution refusal can be saved with no corresponding business record.
+- Which invariant failed on the mutant? Did the test check the reply and
+  independently read the state? Separate modeled outcomes, native Rust,
+  installed observations and properties still assumed. Include relevant
+  bounds and unvisited branches.
+
 ## Review and retest
 
 Read every note and inspect assertions before accepting a green run. Check generated clients, installed module hashes, dependency sources and checksums, and that reported data really survives the tested boundary. Read past happy paths. Can every admitted operation finish at capacity? Can an older client fail to decode a committed reply? Did the test distinguish application refusal, local frame rejection and replica trap? Verify versioned rollback retained original state and subsequent writes.

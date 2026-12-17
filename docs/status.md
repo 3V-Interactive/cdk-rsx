@@ -18,6 +18,7 @@ in the [repository license map](../LICENSE.md).
 | Persistence | One actor-owned Store tree, with Nyxus and Hylix selected per complete Memory declaration |
 | Privacy | Owner-private Data and keys, opaque child attachments and nonowning service bindings |
 | Access | Shared actor read/write frames, borrowed service views and guarded module access |
+| Actions | [Store reducer trees](orchestration.md#actions-and-private-reducers) with typed refusals, local dispatch and optional Rechain recording |
 | Lifetime | Accounted ChildSlot/ChildMap ownership, move-only Detached tickets and stale-binding checks |
 | Admission | Compiled physical/semantic catalogs with carrier interpretation dependencies, explicit predecessor acceptance and rejection before saved pointer access |
 | Lifecycle | Generated root initialization, transient teardown, guarded KEEP startup and explicit owner-local conversion |
@@ -29,6 +30,11 @@ Static layout and declared-contract checks execute at build time. Runtime checks
 remain for changing state, including ownership, generation, loans, installed
 contracts and external-input bounds. The IC supplies trap rollback; write scopes
 do not maintain an undo journal and returned errors do not reverse mutations.
+Noncapturing decision functions can still read globals or mutate shared
+state. The application must keep decisions and writes deterministic,
+exclude mutable aliases and propagate every failed child commit. Check
+[the actual writes against the model](../cdk-rsx/crates/cdk-rsx-cli/README.md#compare-a-reducer-with-its-model)
+and verify rollback through installed queries.
 
 ## Engines and collections
 

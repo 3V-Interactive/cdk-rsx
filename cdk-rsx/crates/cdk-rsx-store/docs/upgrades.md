@@ -230,6 +230,14 @@ and [ownership API](../../cdk-rsx-collections/src/hylix/ownership.rs).
 
 ## Lifecycle and pending work
 
+Reducer plans and their loans expire in the synchronous frame that
+prepared them. For recorded actions, preserve the rules needed to replay
+each supported payload version. Reopening the stored balances successfully
+does not check whether the new reducer computes the old fees. Replay
+original actions from a known starting point and compare the resulting
+balances and indexes with the installed state. See `cdk-rsx docs
+cdk-rsx-rechain docs/history-evolution.md` for reader compatibility.
+
 Use root `check`/`shutdown` callbacks to enforce the app's supported pending-work
 boundary. The generated controller switch holds new dispatch while SDK
 callbacks retire. The installed root still checks executor quiescence and each

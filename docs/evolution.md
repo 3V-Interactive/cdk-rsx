@@ -61,6 +61,15 @@ freezes the contracts those owners use to resume and replay work.
 | Reactor delivery and reader capability | Check the durable addresses, saved retry bytes, and physical callback boundary independently of the peer DTO schema. [Reactor upgrade guidance](../cdk-rsx/crates/cdk-rsx-reactor/README.md#author-bounded-replies-and-events) |
 | Rechain records and projections | Verify the same original history and certified tip across archive boundaries. Exercise older projections with actual new fields and kinds. [Record family evolution](../cdk-rsx/crates/cdk-rsx-rechain/docs/history-evolution.md) |
 
+For an [action dispatched from Takt](orchestration.md#dispatch-an-action-from-takt),
+test both boundaries together. Resume an eligible execution with its
+original identity and show that an already accepted action cannot append
+again. Replay old record bytes through the supported rule versions from
+the agreed initial state. Compare business selectors and indexes, varying
+local preferences. Prepared plans live for one synchronous turn. A change
+to the plan alone does not describe the compatibility of stored rows,
+record bytes or workflow progress.
+
 ## What the installed upgrade checks
 
 An application has one typed Store root. Its owning child slots and child

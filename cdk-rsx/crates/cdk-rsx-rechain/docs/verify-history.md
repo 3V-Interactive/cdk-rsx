@@ -16,7 +16,7 @@ resolved Rechain package.
 ```sh
 cdk-rsx new road-closures --example rechain
 cd road-closures
-cdk-rsx build
+cdk-rsx build --out-dir ../road-closures-v1
 npm install --prefix test --ignore-scripts --save-exact @noble/hashes@1.8.0
 cp "$(cdk-rsx docs cdk-rsx-rechain docs/verify-history.mjs)" test/
 ```
@@ -47,9 +47,10 @@ Pass the complete `blocks` array from `readHistory` in both calls. Use
 with a fresh report path.
 
 ```sh
-manifest=artifacts/road-closures.manifest.json
+manifest=../road-closures-v1/road-closures.manifest.json
+mkdir -p ../road-closures-checks
 cdk-rsx upgrade rehearse --baseline "$manifest" --candidate "$manifest" \
-  --scenario test/rehearse.mjs --output artifacts/verified-history.json
+  --scenario test/rehearse.mjs --output ../road-closures-checks/verified-history.json
 ```
 
 The scenario verifies nine notices before KEEP and 64 after the remaining
@@ -94,6 +95,32 @@ guarantee that a road actually closed or that a separate `last_notice`
 query is correct. Replay verified records to check a projection. A redacted
 body cannot stand in for the original, even when its header and original
 commitment link to the tip.
+
+## Compare the recorded actions with the owner
+
+Add this after the positive `verifyHistory` call inside `assertTip`.
+The helper `codecs` is part of the starter's `test/rehearse.mjs`.
+Decode the custom record envelope before interpreting its nested action.
+The transient plan never appears in the payload.
+
+```js
+const { envelope, notice } = codecs(image);
+let last = 0n;
+for (const { disclosure } of blocks) {
+  const [{ kind, payload }] = envelope.decode(disclosure.value.payload);
+  assert.equal(kind, 1);
+  const { number } = notice.decode(payload);
+  assert.ok(number > last);
+  last = number;
+}
+assert.equal(await callAs(visitor, image, 'last_notice'), last);
+```
+
+In this quiescent rehearsal the query must agree with the verified prefix.
+Keep the starter's separate checks of the road, reason and encoded bytes.
+An index counts accepted actions from zero. A notice number can skip
+values. For an app with concurrent updates, first establish a common
+position for the projection and tip before comparing them.
 
 ## Pin your own record contract
 

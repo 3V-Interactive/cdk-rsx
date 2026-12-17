@@ -14,12 +14,17 @@ in root `docs/building.md`.
    features, and target that match the app. Keep wasm64 as the default.
    With `--upgrade-from`, compare the predecessor's `canonicalBuild.features`
    and `canonicalBuild.feature_options` with the app's current defaults and flags.
-2. Run `cdk-rsx build`. After editing dependencies, run `cdk-rsx lock`
+2. After editing dependencies, run `cdk-rsx lock`
    and review the lockfile diff. Sync the matching library skills with
    `cdk-rsx skills sync --agent codex` (or `--agent claude`) before
    freezing sources. Find examples and helpers
    with `cdk-rsx docs PACKAGE relative/path` using the app's build features.
-   Once dependencies are cached, use
+   For a Takt app register each graph in `build.rs` and run
+   `cdk-rsx takt check-project` with the selected features. For
+   `cdk-rsx prove`, finish the property, configuration, owner law or
+   scenario files you intend to use before the build. Keep them in the
+   application sources and use a separate directory for results.
+   Run `cdk-rsx build`. Once dependencies are cached, use
    `cdk-rsx build --offline --locked`. Use a fresh output directory for
    each artifact you will retain. Keep growing logs and build caches
    outside the source snapshot. For a snapshot error, inspect the first

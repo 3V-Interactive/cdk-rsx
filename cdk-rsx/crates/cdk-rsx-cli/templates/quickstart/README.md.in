@@ -24,6 +24,33 @@ and increment refusals, sends truncated and oversized requests directly to
 the canister, and reads back the count of 143. Use a fresh
 `--output` path for each run.
 
+## Grow the counter into a private service
+
+The update guard in `src/lib.rs` authorizes the caller. The counter in
+`src/counter/mod.rs` owns the data and exposes `count()` as a selector.
+For a single owner you can express the same increment as a decision and
+an application of its result. Replace the body of `increment` with
+the following and rerun the scenario on a fresh install.
+
+```rust
+let result = self.memory.transition(
+    &by,
+    |data, by| match data.count.checked_add(*by) {
+        Some(next) if *by != 0 => Ok(next),
+        _ => Err(()),
+    },
+    |data, next| data.count = next,
+)?;
+Ok(result.is_ok())
+```
+
+The outer `?` propagates a storage error. Only a business refusal becomes
+`false`. When several owners must agree, let a thunk read their selectors
+and choose an action. Bind each owner's decision and write with
+`cdk_rsx_store::reducer::pure` and dispatch the tuple once. See
+**Decide and apply a private change** in the file printed by
+`cdk-rsx docs cdk-rsx-store docs/authoring.md`.
+
 ## Rehearse a KEEP upgrade
 
 To exercise retention on the populated counter, use the same prepared image

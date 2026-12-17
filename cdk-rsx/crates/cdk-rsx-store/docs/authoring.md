@@ -26,8 +26,10 @@ src/
 put its row, table, index, relationship and interpreting-rule declarations here
 too; attach its opaque database beside ordinary SDK children. These are part of
 the domain's memory contract, not a sibling application-wide `schema/` layer.
-If that database is the domain's whole persistent state, expose its opaque memory
-type directly; do not add an empty persistent wrapper just to match a layout.
+Attach the database directly if this owner may bind it. When only a
+child service should bind it, put the database slot behind that child's
+private key. Even with `data = ()`, the child's `module_memory!` declaration
+keeps its parent from reaching the slot. A type alias alone permits rebinding.
 Keep fields and `MemoryKey` private to that owner subtree. Parents receive the
 marker and intentional constructors/converters; endpoints and other domains call
 the owner's business methods instead of importing schema helpers.
@@ -309,36 +311,42 @@ on IC rollback.
 
 A transient service can update its private Nyxus or Hylix data directly.
 To compose several owners, give each one a [bound reducer](../src/reducer.rs).
-Only the module sees its writable memory. The thunk can consult selectors
-from many services and choose an action. Each decision then validates the
-action against its own current data and prepares the exact write or refuses.
+Only the module sees its writable memory. A thunk is ordinary application
+code that can consult read-only selectors from many services, choose an
+action and return a reply. Each reducer validates the action against its
+own current data and prepares the exact write or refuses. Keep calls to
+other services, time, randomness and mutable globals out of both functions.
+If a Takt handler invokes the thunk, reuse the current write scope.
 
 ```rust,ignore
 use cdk_rsx_store::reducer::{self, Commit};
 
-fn decide(data: &Mem::Data, action: &Reserve) -> Result<u64, Refusal> {
+fn decide(data: &Mem::Data, action: &Reserve) -> std::result::Result<u64, Refusal> {
     data.available.checked_sub(action.amount).ok_or(Refusal::Insufficient)
 }
 fn apply(data: &mut Mem::Data, next: u64) {
     data.available = next;
 }
 
-// Inside the private service's writable view.
-fn reducer(&self) -> impl Commit<Reserve, Error = Refusal> {
-    reducer::pure(self.memory, decide, apply)
+impl View<'_, Scope<'_>> {
+    pub(super) fn reducer(self) -> impl Commit<Reserve, Error = Refusal> {
+        reducer::pure(self.memory, decide, apply)
+    }
 }
 ```
 
 A parent gathers its own reducer and child reducers using the same scope.
-Nesting follows the order of application and need not mirror every slot.
-The thunk can now submit one composite action.
+Each leaf accepts the same action type and shares one refusal type.
+For example, the market can compose its own check with the balance and
+reservation services. Nesting specifies the application order.
 
 ```rust,ignore
-let tree = (market.reducer(), (balances.reducer(), reservations.reducer()));
-let outcome = reducer::dispatch(&action, &tree)?;
+let reducers = (market.reducer(), (balances.reducer(), reservations.reducer()));
+let outcome = reducer::dispatch(&action, &reducers)?;
 ```
 
-The inner result carries a business refusal. Store prepares left to right
+The outer `?` propagates a Store error. Return or handle `outcome`, whose
+type here is `std::result::Result<(), Refusal>`. Store prepares left to right
 and drops every earlier plan on refusal. On acceptance it applies the
 plans in order. Any commit error traps, since returning an error after a
 write can retain the earlier changes. Separate calls to dispatch have
@@ -354,8 +362,17 @@ For a single local owner, `self.memory.transition(&action, decide, apply)`
 is a shorthand that can return a write-loan error before any write.
 Specialized services can implement `Prepare<Action>` and `Commit<Action>`
 with a private plan. The commit method receives `&reducer::Local`.
-For a replayable operation, keep the same tree private and wrap it with
-Rechain's `recorded::<Chain, _>(tree)` inside the authorized service.
+Bind the plan to the original owner. Dropping it must have no business
+effect. Forward every failed child commit with `?` or trap immediately.
+If a custom committer returns success after an error, the dispatcher
+can persist earlier writes. [Mixed-engine tests](../tests/reducers.rs)
+exercise refusal order, loan release and a late write failure.
+
+For a replayable operation, keep the raw tree inside the authorized
+service. Bind it with Rechain's `recorded::<Chain, _>(reducers)` and
+dispatch through history. Rechain records the accepted action according
+to the chain's record hook. Each application of the action computes a
+fresh plan. Exposing a writable raw tree would permit unlogged dispatch.
 
 ### Bind transient service fields
 

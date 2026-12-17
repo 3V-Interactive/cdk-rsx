@@ -18,7 +18,9 @@ populated KEEP in local PocketIC. The app binds a typed root and service with
 the same Takt error type and uses `fn install(_: ())` for a unit constructor.
 Its retained progress uses explicit tags and `arbitrary_self_types_pointers`
 with the pinned compiler. The graph reviews applications in the submitting
-update and keeps the resulting decisions in the workflow owner.
+update and keeps the resulting decisions in the workflow owner. The state
+named `Record` is a Takt `Succeed` node. To publish an action through
+Rechain, [call a thunk from a local step](#call-a-thunk-from-a-local-step).
 
 For a generated peer workflow with a driver on Reactor's shared scheduler,
 see the [Chat fixture](../../../../tests/canisters/rrt-chat/README.md) in the
@@ -221,8 +223,12 @@ directly with the context and borrowed stage value. Both return
 `Known<Output, Error>`. Choose the JSON form that matches your implementation.
 [Installed local handler](../../../../tests/canisters/rrt-pending-local-probe/src/flow/flow.takt.json)
 
-For a `Remote` node with a declarative `"Call"` recipe, `Call.Request` receives
-the borrowed stage input and `Call.Reply` receives that input and the decoded
+The optional [dispatch recipe](#use-the-dispatch-recipe) also compiles to a
+local step. Choose one binding per state.
+
+For a [remote step](#resume-after-a-peer-call) with a declarative `"Call"`
+recipe, `Call.Request` receives the borrowed stage input and `Call.Reply`
+receives that input and the decoded
 peer reply. Neither receives `&Context`. When an outbound request must include
 Takt's deterministic operation key (`context.key`), attempt number, or clock
 (`context.now`), use `"Operation"` with a `RemoteOperation` implementation.
@@ -244,6 +250,181 @@ Give each parallel branch its own states and terminal paths. A branch can
 contain a nested `Parallel`, whose branches have their own states. Reuse Rules
 and Operations when branches need the same behavior. The generator rejects a
 `Branches[].StartAt` that enters another branch's states.
+
+## Call a thunk from a local step
+
+An endpoint or a Takt handler can call the same synchronous application
+method, often called a thunk. Give it scoped service views. It can read
+selectors across owners, choose a business action and call the service
+authorized to dispatch it. Each reducer sees only the action and its own
+memory. Keep the workflow engine, peer calls and selectors of other owners
+out of the reducers.
+
+Consider a controller issuing numbered permits to close Pier Road. This
+example combines parts of two fresh starters. Use the road register's
+`notices` and `history` modules from `cdk-rsx new road --example rechain`.
+Use the venue starter's `permit` graph and registration with the following
+changes. These excerpts show the handler and call site. The app supplies
+one root, the dependencies from both manifests and the owner bindings.
+
+* Keep the `Application` and `Decision` variants of `Progress`. Replace
+  their two payload structs with `pub type Application = u64;` for the
+  permit number and `pub type Decision = u64;` for the block index.
+  Keep the starter's `Error = u32` and update endpoint types accordingly.
+* Keep `Review` as a `Local` state with `"Handler": "ops.review"`.
+  Set `"Capabilities": ["Read", "Dispatch"]`. Listing a capability
+  describes the step. The app must still authorize the caller.
+* In the root, attach the notices, history, Takt runtime and permit
+  engine under separate child slots. Keep Reactor's runtime in its own
+  slot and share its scheduler with Takt. Bind the services on install
+  and restore. Check both runtimes before stopping the shared scheduler
+  once at shutdown.
+
+In `src/workflows/permit/operations.rs`, the generated handler delegates
+to `issue`. The selectors return owned values so neither read loan
+survives into publication.
+
+```rust
+use super::{generated::Bindings, memory::current::{Application, Decision, Error}};
+use crate::{history::{CHAIN, ClosureNotice}, notices};
+use cdk_rsx_rechain::DispatchError;
+use cdk_rsx_store::Scope;
+use cdk_rsx_takt::{Context, Known};
+
+pub struct Operations<'a, 's> {
+    pub(crate) notices: notices::View<'a, Scope<'s>>,
+    pub(crate) history: cdk_rsx_rechain::View<'a, Scope<'s>>,
+}
+
+impl Bindings for Operations<'_, '_> {
+    fn review(&self, _: &Context, input: &Application) -> Known<Decision, Error> {
+        self.issue(*input).expect("road permit storage failure")
+    }
+}
+
+impl Operations<'_, '_> {
+    fn issue(&self, number: u64) -> cdk_rsx_takt::Result<Known<Decision, Error>> {
+        let last = self.notices.last_number()?;
+        let chain = self.history.stats(CHAIN)?.expect("installed chain");
+        if !chain.recorded || number <= last {
+            return Ok(Known::Err(1));
+        }
+        let action = ClosureNotice {
+            number,
+            road: "Pier Road".into(),
+            reason: "Repairs".into(),
+        };
+        Ok(match self.notices.publish(self.history, &action)? {
+            Ok(block) => Known::Ok(block),
+            Err(DispatchError::App(_)) => Known::Err(2),
+            Err(DispatchError::Rechain(_)) => Known::Err(3),
+        })
+    }
+}
+```
+
+In the authorized update's existing `root::with` frame, replace the
+stateless workflow construction. Keep the [admission checks](#return-typed-admission-refusals).
+
+```rust
+let workflow = generated::Workflow::new(Operations {
+    notices: app.notices(),
+    history: app.history(),
+});
+let input = Permit::Progress::Application(number);
+let admission = app.permits().send(&workflow, input, cdk_rsx::api::time(), 2)?;
+```
+
+Handle a failed execution as well as a successful decision, as in the
+[Choice example](#branch-with-ordered-choice-selectors). An admitted
+execution ID and a Rechain block index identify different things. On a
+fresh chain, numbers 7, 7 and 8 should produce block 0, application error
+1 with no new block, then block 1. Check both the saved workflow result
+and the original action in each block. Test full history separately.
+
+The register's `notices.publish` checks the serial again in its own reducer.
+It wraps its private Store reducer with `recorded::<RoadClosures, _>` and
+submits the action. The same wrapper accepts an entire nested reducer tree.
+Rechain stores the action in the chain's record format. The prepared Store
+writes are transient. Replay uses the recorded inputs and reducer rules
+without running the thunk or sending a peer request. A private operation
+that needs no history can use Store's `reducer::dispatch` inside its owner.
+Keep that path away from state reconstructed by replay.
+
+### Handle a refusal and a trap separately
+
+`Known::Err` is a workflow outcome. Takt can retry or catch it. Returning
+it does not undo a successful dispatch. Put changes that must succeed
+together in one Store tree under one dispatch. Propagate infrastructure
+errors to a trap, as `expect` does above. A trap rolls back the current
+message's writes, including an append in that message. It cannot reverse
+an earlier message or a peer's effect.
+
+Bound both result variants before issuing an effect. Takt checks a
+`Local` result's size **after** the handler runs. An oversized result
+can leave the action committed and the task blocked with `StorageLimit`.
+Manual retry is unsafe. Check the original operation's receipt before
+resolving it. Test the largest result and the largest refusal.
+
+### Use the Dispatch recipe
+
+For a step that just builds and submits one action, the generator can
+perform the result mapping. Replace `Handler` with a `Dispatch` object.
+For example, with `I` bound to an app module that exports `Action`,
+use these fields inside the local state.
+
+```json
+{
+  "Dispatch": {
+    "ActionType": "I.Action",
+    "Plan": "ops.plan",
+    "Submit": "ops.submit",
+    "Error": "ops.dispatch_error"
+  }
+}
+```
+
+`plan(&Context, &Input)` returns `DispatchPlan<Action, Output, Error>`.
+`Done` and `Reject` skip submission. `Dispatch { action, on_success }`
+passes the action to the app's `submit` and the accepted block index to
+`on_success`. For state ID 0, for example, implement
+`type DispatchError0 = cdk_rsx_rechain::DispatchError<Refusal>;`
+on the bindings. The submit method returns
+`cdk_rsx_takt::Result<std::result::Result<u64, Self::DispatchError0>>`.
+Use the numeric suffix generated for your state. The generated
+code traps on an outer error and calls `dispatch_error` for an inner
+refusal. This transient Takt plan selects an action. Store prepares
+private writes only inside the subsequent dispatch.
+
+## Resume after a peer call
+
+Use a `Remote` state for the peer operation and a following `Local` state
+for the next business decision. Supply scoped operations through the
+[definition factory](timed-wait.md#give-the-workflow-a-driver). Do not
+reenter `root::with` inside the handler. Keep only owned data across the
+wait. On resume, check the operation identity and any version, authority
+or balance that could have changed. A delayed result can arrive after
+another action, even when the original request succeeded.
+
+* Bind the authenticated principal, business key and intended parameters
+  at admission. A new execution can carry the same business request.
+  Neither the attempt number nor a fresh execution ID deduplicates it.
+* Preserve the destination and exact saved request bytes. A logical
+  timeout leaves physical calls outstanding until they retire. An
+  undecodable reply can hide a committed peer effect. Report
+  `Reply::Unknown` and use `Safety::Reconcile` for mutations that lack
+  a safe replay contract. A later refusal alone cannot settle an earlier
+  unknown result.
+* Use `Safety::Idempotent` only when the receiver enforces the contract.
+  For bounded retention, bind an immutable expiry into the transaction.
+  Retain the receipt while the request can still be accepted and check
+  expiry at the receiver before a fresh effect, including delayed
+  delivery after eviction. A sender's `safe_until` limits new attempts.
+  It cannot recall requests in transit.
+* In a local rehearsal, interleave a second action during the wait,
+  lose or corrupt the first reply and deliver a duplicate late. Check
+  each canister's state, the saved execution, the number of effects and
+  the original recorded actions. Verify recovery with a fresh request.
 
 ## Register and include
 

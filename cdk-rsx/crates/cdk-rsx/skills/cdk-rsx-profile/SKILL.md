@@ -29,8 +29,11 @@ source build, and capture commands.
 5. Change one measured cause and replay the baseline and candidate against
    equivalent populated state, workload, limits, and observer settings. Check
    outcomes, completed work, instructions, latency, and memory with the same
-   units. Run an ordinary measurement too when detailed tracing could affect
-   timing. Rehearse supported KEEP with `cdk-rsx-app-evolution` if the change
+   units. For reducer changes match the recording policy, replay protection,
+   index maintenance and counts of accepted and refused actions. Include
+   realistic range scans or batch sizes. Run an ordinary measurement too
+   when detailed tracing could affect timing. Rehearse supported KEEP
+   with `cdk-rsx-app-evolution` if the change
    affects a retained contract.
 
 Record which costs improved, the evidence for why, and any capture limits that

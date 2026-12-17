@@ -15,7 +15,15 @@ For a timed `Wait`, use `cdk-rsx docs cdk-rsx-takt docs/timed-wait.md`
 to run the venue starter with eight pending deadlines through KEEP.
 The guide includes a patch for fresh projects and explains how to bind the
 driver. In an existing app preserve the installed contracts.
-For addressed Reactor calls, follow **Keep a queued Reactor reply**.
+For addressed Reactor calls, follow **Keep a queued Reactor reply** in
+the evolution guide.
+
+Trace each effect from JSON to its actual Rust binding. See **Call a
+thunk from a local step** and **Resume after a peer call** in the Takt
+authoring guide. Preserve any authority, version, business key and deadline
+carried across a wait. Rebuild service views in the new frame. Recheck
+mutable facts before dispatch. Include the thunk, selectors, action
+construction and owner rules when reviewing compatibility.
 
 Confirm the app phase using the app evolution workflow. Inspect each saved
 execution's definition, task, wait or address. Choose which existing
@@ -30,6 +38,14 @@ described in the resolved `cdk-rsx` package's `docs/dispatch.md`. Check that
 an eligible queued request is sent once and a known saved reply is consumed
 without a resend after automatic resume. When the app uses Reactor delivery,
 test its separately supported transport boundary and the exact request bytes.
+
+For a recorded action, also use `cdk-rsx-rechain-evolution`. Check the
+original action payload, business state, block count and Takt status
+separately. Exercise a stale request, a refusal, a full history and the
+largest result. A local handler can commit a write before Takt detects
+an oversized result. Check the original effect before resolving blocked
+work. For an unknown peer outcome, try a delayed duplicate and verify
+the receiver's deduplication or expiry rule.
 
 For changed peer methods, keep Wire budgets comfortably above expected traffic
 and test proposed tighter limits with the largest legal envelopes. Use
