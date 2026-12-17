@@ -14,6 +14,21 @@ The listener requires at least 64 KiB written before it triggers the expected
 trap. The runner repeats the test after KEEP and checks both original records
 and the entire stable image after each trap.
 
+A second chain records the authenticated caller and the original transfer.
+The [credit owner](src/credits/mod.rs) uses a private Store reducer and a
+one-slot Rechain replay index. The test supplies a deterministic receiver
+clock separately from the transfer. A real receiver must use trusted time.
+The runner compares the exact logged bytes, balance and receipt count after
+the following events.
+
+* Two submissions with only a deadline both credit the balance.
+* A listener trap rolls back the append, credit and dated receipt together.
+  The retry succeeds at the next contiguous block. A different caller,
+  amount or expiry encounters the full receipt index.
+* After KEEP, the deadline alone rejects at equality. A retained dated
+  duplicate returns its original block. At the 24-hour boundary the old
+  creation time rules out a replay even after a new commit prunes the slot.
+
 The root harness registers this as `integration:rechain-stable`.
 Run `python3 tools/test.py run --task integration:rechain-stable` from
 a prepared checkout.

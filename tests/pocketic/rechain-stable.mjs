@@ -10,7 +10,8 @@ const {values} = parseArgs({options: {artifact: {type: 'string'}, 'pocket-ic': {
 assert.ok(values.artifact && values['pocket-ic'], 'Pass --artifact STEM and --pocket-ic EXECUTABLE');
 assert.ok(!process.env.RRT_PIC_SERVER_URL, 'Use an isolated local PocketIC session');
 const binary = resolve(values['pocket-ic']);
-const {manifest, wasm, constructor, wire} = await loadGeneratedArtifact(values.artifact);
+const {manifest, wasm, constructor, wire, descriptor, createPayloadCodec} =
+  await loadGeneratedArtifact(values.artifact);
 const arg = constructor.encode([null]);
 const sender = Principal.selfAuthenticating(Uint8Array.of(17));
 const {pic, shutdown} = await createSession({binary, subnets: 1, stateDirectory: '/tmp',
@@ -51,8 +52,72 @@ try {
   assert.equal(await call(wire.append, second, false), (1n << 64n) - 1n);
   assert.equal(await call(wire.count), 3n);
   assert.deepEqual(await bytes(), full, 'capacity refusal leaves stable bytes untouched');
+
+  // The receiver's injected clock and the trap switch never enter the saved action.
+  const record = createPayloadCodec({schema: {k: 'record', fields: [
+    {name: 'caller', value: {k: 'principal'}},
+    {name: 'transfer', value: {k: 'ref', name: 'Transfer'}},
+  ]}, bytes: 256, nodes: 64, depth: 8}, descriptor.types);
+  const payments = [];
+  async function checkCredits(balance, receipts) {
+    assert.deepEqual(await call(wire.credit_stats), [balance, BigInt(payments.length), receipts]);
+    for (const [index, payment] of payments.entries()) {
+      assert.deepEqual(await call(wire.payment_payload, BigInt(index)), payment);
+    }
+  }
+  const submit = (transfer, now, trap = false, caller = sender) =>
+    callGenerated(pic, canisterId, caller, wire.submit, [transfer, now, trap]);
+  async function accept(transfer, now) {
+    assert.deepEqual(await submit(transfer, now), {ok: BigInt(payments.length)});
+    payments.push(record.encode({caller: sender.toUint8Array(), transfer}));
+  }
+  async function refuse(transfer, now, tag, value, caller = sender) {
+    // Every refusal must skip the trap listener and leave the stable append untouched.
+    const before = await bytes();
+    const {err} = await submit(transfer, now, true, caller);
+    assert.equal(err.tag, tag);
+    if (value !== undefined) assert.deepEqual(err.value, value);
+    assert.deepEqual(await bytes(), before);
+  }
+  const deadline = {amount: 7n, created: null, expires: 20n};
+  const dated = {...deadline, created: {some: 10n}};
+  await accept(deadline, 10n);
+  await accept(deadline, 11n);
+  await checkCredits(14n, 0n);
+  const before = await bytes();
+  await assert.rejects(submit(dated, 12n, true), /trap after receipt and balance commit/);
+  assert.deepEqual(await bytes(), before);
+  await checkCredits(14n, 0n);
+  await accept(dated, 13n);
+  await checkCredits(21n, 1n);
+  await refuse(dated, 14n, 'DuplicateOf', 2n);
+  const other = Principal.selfAuthenticating(Uint8Array.of(18));
+  await refuse(dated, 15n, 'Capacity', {max_records: 1n}, other);
+  await refuse({...dated, amount: 8n}, 16n, 'Capacity', {max_records: 1n});
+  await refuse({...dated, expires: 21n}, 17n, 'Capacity', {max_records: 1n});
+  const saved = await bytes();
+  await pic.upgradeCanister({canisterId, sender, wasm, arg,
+    upgradeModeOptions: {skip_pre_upgrade: [], wasm_memory_persistence: [{keep: null}]}});
+  assert.deepEqual(await bytes(), saved);
+  await checkCredits(21n, 1n);
+  await refuse(deadline, 20n, 'TransactionExpired', {ledger_time: 20n});
+  await refuse(dated, 20n, 'DuplicateOf', 2n);
+  const end = 10n + 86_400_000_000_000n;
+  await refuse(dated, end, 'TooOld');
+  await checkCredits(21n, 1n);
+  // Only a new commit prunes the expired slot. A late retry still cannot run.
+  const fresh = {...dated, created: {some: end}, expires: end + 10n};
+  await accept(fresh, end);
+  await refuse(dated, end + 1n, 'TooOld');
+  await refuse(fresh, end + 1n, 'DuplicateOf', 3n);
+  await checkCredits(28n, 1n);
+  assert.equal(await call(wire.count), 3n);
+  assert.deepEqual(await read(0n), first);
+  assert.deepEqual(await read(1n), second);
+  assert.deepEqual(await read(2n), first);
   console.log(JSON.stringify({status: 'PASS', wasmSha256: manifest.wasmSha256,
-    pocketIcSha256: await pocketIcSha256(binary), populatedStableBytes: populated.byteLength}));
+    pocketIcSha256: await pocketIcSha256(binary), populatedStableBytes: populated.byteLength,
+    paymentBlocks: payments.length}));
 } finally {
   await shutdown();
 }
