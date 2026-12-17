@@ -5,7 +5,9 @@
 - Takt saves the current Local continuation when a success or error
   exceeds its storage bound. A blocked retry clears any earlier error.
   [Review older blocked executions](../cdk-rsx/crates/cdk-rsx-takt/docs/evolution.md#inspect-an-older-storage-limit-block)
-  before attempting recovery. The composed proof now checks the
+  before attempting recovery. Use `CoordinatorView::resume_for_visit`
+  to recheck a retained child notice by its exact waiting key.
+  The composed proof now checks the
   continuation. `--compose-window` limits siblings only. Use
   `--compose-fault-limit` separately to restrict exceptional outcomes.
 

@@ -239,6 +239,7 @@ fn receiver_subscribes_before_child_admission_and_cleans_busy_subscription() -> 
 fn rejected_child_event_retains_exact_delivery_until_explicit_resume_succeeds() -> Result<()> {
     for problem in [
         Problem::Pending,
+        Problem::Missing,
         Problem::PayloadTooLarge,
         Problem::StaleKey,
     ] {
@@ -314,7 +315,19 @@ fn rejected_child_event_retains_exact_delivery_until_explicit_resume_succeeds() 
             a.runtime.readiness(0).deadline,
             (problem == Problem::Pending).then_some(1_000_000)
         );
-        assert!(a.run(|r| r.coordination().resume(0, 0))?);
+        if problem == Problem::Missing {
+            let stale = Key {
+                visit: key().visit - 1,
+                ..key()
+            };
+            assert!(!a.run(|r| r.coordination().resume_for_visit(stale, 0))?);
+            assert_eq!(a.runtime.readiness(0), Readiness::default());
+            for _ in 0..2 {
+                assert!(a.run(|r| r.coordination().resume_for_visit(key(), 0))?);
+            }
+        } else {
+            assert!(a.run(|r| r.coordination().resume(0, 0))?);
+        }
         assert_eq!(
             a.runtime.readiness(0).priority,
             Some(cdk_rsx_reactor::Priority::Control)
@@ -328,6 +341,7 @@ fn rejected_child_event_retains_exact_delivery_until_explicit_resume_succeeds() 
             })?);
             assert_eq!(r.coordination().pending()?, 0);
             assert_eq!(r.reactor().stats()?.completions, 0);
+            assert!(!r.coordination().resume_for_visit(key(), 0)?);
             assert!(
                 !r.coordination()
                     .process_one(0, |_, _, _| panic!("event repeated"))?
@@ -336,6 +350,33 @@ fn rejected_child_event_retains_exact_delivery_until_explicit_resume_succeeds() 
         })?;
         assert_eq!(a.runtime.readiness(0), Readiness::default());
     }
+    Ok(())
+}
+#[test]
+fn ambiguous_visit_does_not_queue_either_binding() -> Result<()> {
+    let a = Harness::new(1)?;
+    let b = Harness::new(2)?;
+    a.peer(b.id)?;
+    a.run(|r| {
+        for execution in [7, 8] {
+            let operation = Key { execution, ..key() };
+            let plan = Client::<u64>::new("child", 1).plan(
+                b.id,
+                a.id,
+                &37,
+                topic(),
+                WorkPriority::Interactive,
+            )?;
+            assert_eq!(r.coordination().enqueue(operation, key(), plan, 0)?, Ok(()));
+        }
+        assert!(matches!(
+            r.coordination().resume_for_visit(key(), 0),
+            Err(Error::InvalidInput(_))
+        ));
+        assert_eq!(r.coordination().pending()?, 2);
+        Ok(())
+    })?;
+    assert_eq!(a.runtime.readiness(0), Readiness::default());
     Ok(())
 }
 #[test]

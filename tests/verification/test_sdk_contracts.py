@@ -12,7 +12,15 @@ class Contracts(unittest.TestCase):
         spec = sdk.audit_source()
         self.assertEqual(len(spec['contracts']), 9)
         self.assertEqual(sum(len(prod['tests']) for contract in spec['contracts'].values()
-                             for prod in contract['producers']), 30)
+                             for prod in contract['producers']), 34)
+        local = {case for prod in spec['contracts']['takt']['producers']
+                 for case in prod['tests'] if case.startswith('oversized_local_')}
+        self.assertEqual(local, {
+            'oversized_local_success_or_error_preserves_next',
+            'oversized_local_retry_replaces_prior_error_and_next',
+            'oversized_local_branch_resumes_before_join',
+            'oversized_local_terminal_and_resolved_error_do_not_run_next',
+        })
         self.assertNotIn('cdk-rsx-cli', spec['packages'])
         self.assertNotIn('cdk-rsx-takt-generator', spec['packages'])
         self.assertEqual(spec['target'], 'x86_64-unknown-linux-gnu')

@@ -81,7 +81,7 @@ pub(super) fn assumptions(
     if let Some(limit) = bounds["faultOutcomesPerExecution"].as_u64() {
         rows.push(json!({"id":"composed-fault-limit","owner":"application","status":"conditional",
             "claims":["Composed","Operations","implementation"],
-            "justification":format!("At most {limit} exceptional outcomes per execution. StorageLimit followed by ResolvedRefuse requires two. Recheck recovery without --compose-fault-limit.")}));
+            "justification":format!("The fault limit is {limit} per execution. StorageLimit followed by ResolvedRefuse requires two. Recheck recovery without --compose-fault-limit.")}));
     }
     if workflow["states"].as_array().is_some_and(|states| {
         states

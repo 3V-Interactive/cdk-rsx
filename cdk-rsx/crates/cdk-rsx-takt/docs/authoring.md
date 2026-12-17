@@ -253,9 +253,14 @@ For applications installed before this fix, follow the
 For `ScheduleWorkflow`, verify the child was enqueued before supplying
 success. Resolving the parent cannot create a missing child. A notice
 that arrived while the parent was blocked can still be retained at
-the coordinator. Once the matching `AwaitEvent` is registered, use
-`Coordinator::resume` with that binding's address ID to process the
-notice again. Check delivery against the original producer and visit.
+the coordinator. Once the matching `AwaitEvent` is registered, an
+authorized recovery handler can call `CoordinatorView::resume_for_visit`
+with that waiting visit's full key and the current time. Use the waiting
+key, which differs from the original scheduling key. This scans outstanding
+bindings, returns false for a missing binding and rejects ambiguous matches.
+If you already have the exact address ID, use `CoordinatorView::resume`.
+Both methods queue a delivery check. Verify acceptance against the original
+producer and visit before declaring recovery complete.
 
 For a [remote step](#resume-after-a-peer-call) with a declarative `"Call"`
 recipe, `Call.Request` receives the borrowed stage input and `Call.Reply`

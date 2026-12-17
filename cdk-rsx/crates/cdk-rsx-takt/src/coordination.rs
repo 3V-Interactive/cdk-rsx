@@ -652,3 +652,29 @@ pub fn start(host: Rc<dyn Host>, runtime: Rc<Runtime>) -> Result<()> {
     *runtime.lease.borrow_mut() = Some(lease);
     Ok(())
 }
+
+impl CoordinatorView<'_, Scope<'_>> {
+    /// Queue a delivery check for the exact AwaitEvent visit after recovery.
+    /// This scans outstanding bindings only on explicit request. A missing
+    /// visit returns false and ambiguous bindings are left untouched. A true
+    /// result confirms scheduling, not acceptance. No child is sent again.
+    pub fn resume_for_visit(&self, target: Key, now: u64) -> Result<bool> {
+        let id = {
+            let bindings = self.bindings.borrow();
+            let mut matches = bindings
+                .iter()
+                .filter_map(|(&id, binding)| (binding.target == target).then_some(id));
+            let Some(id) = matches.next() else {
+                return Ok(false);
+            };
+            if matches.next().is_some() {
+                return Err(Error::InvalidInput(
+                    "multiple child bindings for workflow visit",
+                ));
+            }
+            id
+        };
+        self.runtime.queue(id, now);
+        Ok(true)
+    }
+}

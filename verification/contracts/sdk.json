@@ -522,7 +522,7 @@
     },
     "cdk-rsx-takt": {
       "version": "0.1.5",
-      "sourceSha256": "a212a3647ced182ad80c76e63b78d0700b52b3861837d890dcc6810fd8c5e946",
+      "sourceSha256": "143461e53e06be740ffd9eb17869b67fe56f1f170214e6e9ff3a39fddfac934f",
       "manifestSha256": "d1b874279e4f0c686ccdea7d73eff291665ea3c79a367f89f433bec2537be5c7"
     },
     "cdk-rsx-takt-derive": {
@@ -561,7 +561,7 @@
       "manifestSha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
     }
   },
-  "sdkSha256": "f9797cea54d9105ead56d52a64f2926433439fbf9371ee2d0e2f1c0d35b060e8",
+  "sdkSha256": "ca7f36dfb09cee3c6fd7ccb5c3e354ce838badd056d4bdc3b0e076a5672d9b67",
   "reviewedUpstream": {
     "ic-certification": {
       "version": "3.2.0",
