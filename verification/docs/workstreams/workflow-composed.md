@@ -81,8 +81,8 @@ ordinals model identities without reproducing installed keys or bytes.
 
 | Event or field | Interpretation |
 | --- | --- |
-| `Accept`, `Resolve` | Successful result accepted. On `Accept`, `detail` is the returning attempt, or zero for local or immediate preparation. `Committed(e,name)` records at least one such completion of a task with that name. |
-| `ResolveNoNext` | A fitting operator success ends a local lane without its declared continuation. Require the exact intended terminal step in success witnesses. |
+| `Accept` | Takt accepted a successful result. `detail` is the returning attempt, or zero for local or immediate preparation. `Committed(e,name)` records at least one successful completion, including an explicit `Resolve`. |
+| `Resolve` | An operator supplied a fitting success for a blocked task. For `Local` and `ScheduleWorkflow`, Takt consumes the saved continuation without invoking the handler again. |
 | `Refuse`, `ResolvedRefuse` | A typed error, or an authoritative error that fences all started attempts through this one. `detail` gives the selected retry index starting at one, or zero for no match. A previous write can survive. |
 | `UnconfirmedRefuse`, `Unknown` | An ordinary negative reply after an uncertain effect keeps the effect uncertain. Unknown and timeout select the first retry rule. An uncertain Reconcile operation cannot replay. |
 | `StorageLimit`, `Trap` | A size check can block progress even after writes. A local oversized result marks the task uncertain and prevents manual retry. A trap leaves the modeled graph unchanged except for observation and exploration bookkeeping. |
@@ -105,14 +105,30 @@ logic, signal payload checks and authority in the application proof.
 ## Check recovery and progress separately
 
 The [native regression](../../../cdk-rsx/crates/cdk-rsx-takt/tests/engine.rs)
-reproduces a local recovery hazard. The first output exceeds the storage
-bound before Takt saves the continuation. A smaller success supplied by
-an operator can then complete the lane early. The
+checks that Takt saves the current local attempt's continuation before
+checking the size of its success or error. A fitting operator success
+follows that continuation once. A task without `Next` completes its lane.
+The `LocalContinuation` invariant compares each recovered successor
+with the declared graph edge. The
 [composed regression](../../../cdk-rsx/crates/cdk-rsx-cli/src/prove/compose_tests.rs)
-reaches `StorageLimit` then `ResolveNoNext` without `Audit`. A retry after a
-fitting error may already have the continuation saved. A resolved error
-can enter normal retry or catch handling. The focused lifecycle and fork
-checks omit local operator recovery.
+checks that a hold can survive `StorageLimit` and that `Resolve` advances
+`Open` to `Audit` without another write. A mutation that drops the saved
+edge violates `LocalContinuation`. The focused lifecycle and fork checks
+omit local operator recovery.
+
+An authoritative `ResolvedRefuse` can enter normal retry or catch
+handling. A retry of a local operation that already wrote can repeat
+that write. The regression reaches this outcome with a deliberately
+non-idempotent handler. Require evidence for each resolution and protect
+the business operation against duplicate effects.
+
+`ScheduleWorkflow` can enqueue a request before the repacked result
+exceeds its bound. The model explores both an existing binding and
+an oversized error without a binding. A successful resolution enters
+`AwaitEvent` with the same binding status. It never schedules a child
+by itself. Model any existing external effects and the handling of
+duplicate enqueues in the application. The abstract lane tracks one
+binding and cannot account for every orphaned or repeated request.
 
 Check the entire accepted and refused payload bounds. Establish who can
 supply a resolution and which evidence it must carry. Keep explicit
@@ -148,14 +164,18 @@ other lanes. A stop may be a failure. Require separate success witnesses.
   explicitly when a proof depends on reaching a terminal state.
 * By default all branch interleavings within these bounds are eligible.
   `--compose-window W` restricts each fork to its first W unsettled
-  children in declaration order. It also permits at most W exceptional
+  children in declaration order. A blocked earlier branch can suspend
+  later ones. Recheck races with a wider window or omit it.
+* Independently, `--compose-fault-limit F` permits at most F exceptional
   outcomes per execution. These are the transitions through `Fault`,
   including typed and resolved refusals, uncertainty, timeouts, cleanup,
-  traps, expiry, size or capacity failures and rejected signals. A blocked
-  earlier branch can suspend later ones under this restriction.
-  `--compose-window 1` is useful for a successful wide fanout rehearsal.
-  Recheck races with a wider window or omit it. The report records both
-  limits under `inputs.composition.bounds`. A null window removes both restrictions.
+  traps, expiry, size or capacity failures and rejected signals. A
+  `StorageLimit` followed by `ResolvedRefuse` consumes two. The default
+  and `--compose-window 1` alone both allow this recovery path.
+  `--compose-window 1 --compose-fault-limit 1` can be useful for reaching
+  successful completion in a wide fanout. It excludes this two-fault
+  path. The report records both limits under `inputs.composition.bounds`.
+  A null value leaves that dimension unrestricted.
 * The scheduler interleaves individual abstract steps and permits
   stuttering. Real engine queues may run several steps inline within one
   IC message. Except for the separate timeout and its consumption, the

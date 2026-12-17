@@ -910,7 +910,7 @@ files. For a workflow whose only writer is this `Open` task, run
 ```sh
 cdk-rsx prove --build-manifest "$run/image/app.manifest.json" \
   --workflow src/workflows/local/local.takt.json --tlc-jar "$jar" \
-  --compose 2 --compose-window 1 --operations proof/VaultOps.tla \
+  --compose 2 --operations proof/VaultOps.tla \
   --invariants proof/Holds.tla --witness NeverBoth --witness NeverPartial \
   --progress FairStep --out-dir "$run/holds" --bounded
 ```
@@ -934,11 +934,13 @@ can belong to **different** executions. Use `after.execution`, `after.slot`,
 `after.visit` and `after.attempt` to find the pending work. Use
 `after.detail` for the winning attempt where applicable. A task result
 can be accepted without a peer write. An operation can write before a
-business refusal or a Takt storage limit. In particular, supplying a
-smaller success to resolve a first oversized local result can finish
-the lane without its declared continuation. Look for `ResolveNoNext`.
-Require the final business write in the witness and distinguish explicit
-resolution from the original response.
+business refusal or a Takt storage limit. A Local `Resolve` consumes
+the supplied value along the saved continuation. Do not count it as
+a second invocation. A `ResolvedRefuse` can trigger a retry after the
+first write committed. Require the final business write in a witness,
+check its uniqueness, and verify any operator evidence independently.
+Older engines may lack the saved continuation. Inspect the installed
+version before resolving work.
 
 For independent actions between workflow steps, add `--interleave` and
 define `Interleave(owner, view)` in the operation module. Return the set
@@ -954,9 +956,11 @@ delivery. A notification alone says nothing about the child’s business
 effect. Supply the publisher rule, topic, payload and evidence. The graph
 bounds visits per execution by the state count and attempts per visit by
 two. Examine `AtLimit(e)` and `inputs.composition`. Optional
-`--compose-window W` restricts both runnable siblings and exceptional
-outcomes. Report this restriction, try a wider window and remove the flag
-when feasible. Installed observations check a path. Test the actual Rust
+`--compose-window W` restricts runnable siblings at each fork. Separately,
+`--compose-fault-limit F` caps exceptional outcomes per execution. A
+limit of one excludes a storage failure followed by a resolved refusal.
+Omit the fault limit when checking recovery. Both flags together
+reproduce the old pruning behavior. Installed observations check a path. Test the actual Rust
 reducers, handlers and remote peers independently.
 
 ### Use collection laws and induction

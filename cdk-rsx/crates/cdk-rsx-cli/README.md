@@ -232,8 +232,12 @@ bindings, features, compiler, SDK or target.
 [Compose workflows and shared owners](../cdk-rsx/docs/consumer.md#compose-workflows-and-shared-owners)
 with `--compose N`, `--operations` and optional `--interleave`. Repeat
 `--module` for app helpers and `--progress` for temporal properties.
-The report records limits on visits, attempts and optional
-`--compose-window W` pruning. Check trace witnesses and fairness separately.
+The report records limits on visits and attempts. Optionally prune
+unsettled siblings with `--compose-window W` or exceptional outcomes
+per execution with `--compose-fault-limit F`. Only the latter can exclude
+the two faults in a storage block followed by a resolved refusal on a
+single lane. Recheck recovery without a fault limit. Check trace
+witnesses and fairness separately.
 
 [Use collection laws and induction](../cdk-rsx/docs/consumer.md#use-collection-laws-and-induction)
 with `model export` and `model induct`. The latter runs Z3 4.15.4 and Python

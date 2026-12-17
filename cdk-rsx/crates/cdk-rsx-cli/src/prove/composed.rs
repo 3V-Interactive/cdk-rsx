@@ -5,7 +5,7 @@ use anyhow::{Result, ensure};
 use serde_json::{Value, json};
 use std::{fs, path::Path};
 
-pub(super) const SAFETY: &str = "CompositionOK SignalBound JoinOrder";
+pub(super) const SAFETY: &str = "CompositionOK SignalBound JoinOrder LocalContinuation";
 
 pub(super) fn generate_bounded(
     model: &Path,
@@ -13,10 +13,12 @@ pub(super) fn generate_bounded(
     participants: &[Value],
     executions: usize,
     window: Option<usize>,
+    fault_limit: Option<usize>,
 ) -> Result<Value> {
     ensure!(
         (1..i32::MAX as usize).contains(&executions)
-            && window.is_none_or(|w| (1..i32::MAX as usize).contains(&w)),
+            && window.is_none_or(|w| (1..i32::MAX as usize).contains(&w))
+            && fault_limit.is_none_or(|f| (1..i32::MAX as usize).contains(&f)),
         "use positive composition bounds below 2147483647"
     );
     let states = array(workflow, "states")?;
@@ -25,9 +27,9 @@ pub(super) fn generate_bounded(
         "visitsPerExecution":states.len(),
         "attemptsPerVisit":2,
         "unsettledSiblingsPerFork":window,
-        "faultOutcomesPerExecution":window,
+        "faultOutcomesPerExecution":fault_limit,
         "cutoff":"Limit suspends a lane before starting an excess visit or retry",
-        "scope":"One registered graph, symbolic Rust decisions and time, external child completions and peer outcomes"
+        "scope":"One registered graph, symbolic Rust decisions and time, external notices and peer outcomes"
     });
     let mut modes = Vec::new();
     let mut next = Vec::new();
@@ -92,10 +94,11 @@ pub(super) fn generate_bounded(
     fs::write(
         model.join("WorkflowComposed.tla"),
         format!(
-            "---- MODULE WorkflowComposed ----\n{table}\n>>\nSafetyByNode == <<{}>>\nHasNext == {{{}}}\nExecutionCount == {executions}\nExecutions == 1..ExecutionCount\nWindow == {}\n{}",
+            "---- MODULE WorkflowComposed ----\n{table}\n>>\nSafetyByNode == <<{}>>\nHasNext == {{{}}}\nExecutionCount == {executions}\nExecutions == 1..ExecutionCount\nWindow == {}\nFaultLimit == {}\n{}",
             modes.join(", "),
             next.join(", "),
             window.unwrap_or(0),
+            fault_limit.unwrap_or(0),
             include_str!("composed.tla")
         ),
     )?;
@@ -130,11 +133,13 @@ mod tests {
              "definition":{"Type":"Remote"},"policy":{"retry":[]}},
             {"id":1,"kind":"NewKind","pointer":"/States/New","definition":{"Type":"NewKind"}}
         ]});
-        let generate = |n, w| generate_bounded(dir.path(), &source, &[], n, w);
-        assert!(generate(0, None).is_err());
-        assert!(generate(1, Some(0)).is_err());
-        let graph = generate(2, Some(1))?;
+        let generate = |n, w, f| generate_bounded(dir.path(), &source, &[], n, w, f);
+        assert!(generate(0, None, None).is_err());
+        assert!(generate(1, Some(0), None).is_err());
+        assert!(generate(1, None, Some(0)).is_err());
+        let graph = generate(2, Some(2), Some(1))?;
         assert_eq!(graph["bounds"]["visitsPerExecution"], 2);
+        assert_eq!(graph["bounds"]["unsettledSiblingsPerFork"], 2);
         assert_eq!(graph["bounds"]["faultOutcomesPerExecution"], 1);
         assert_eq!(array(&graph, "unsupported")?.len(), 2);
         assert!(array(&graph, "checks")?.is_empty());
@@ -208,7 +213,7 @@ mod tests {
         ensure!(status.success(), "generate graph");
         let workflow = serde_json::from_slice(&fs::read(model.join("workflow.json"))?)?;
         let declarations = [json!({"node":0,"pointer":"/States/Send","safety":mode})];
-        let graph = generate_bounded(model, &workflow, &declarations, n, None)?;
+        let graph = generate_bounded(model, &workflow, &declarations, n, None, None)?;
         assert_eq!(graph["unsupported"], json!([]));
         Ok(graph)
     }
@@ -310,7 +315,7 @@ NeverCached == ~(event = "ResolvedRefuse" /\ Lane.via = "Refused" /\ Lane.state 
             .status()?;
         ensure!(status.success(), "generate nested graph");
         let workflow = serde_json::from_slice(&fs::read(model.join("workflow.json"))?)?;
-        let graph = generate_bounded(&model, &workflow, &[], 1, None)?;
+        let graph = generate_bounded(&model, &workflow, &[], 1, None, None)?;
         assert_eq!(graph["unsupported"], json!([]));
         fs::write(
             model.join("Nested.tla"),
@@ -320,6 +325,10 @@ NeverDone == ~(Phase(1) = "Succeeded" /\ event = "Succeed" /\ Observation.name =
 NeverOversizedMerge == ~(event = "StorageLimit" /\ joined # <<>>)
 NeverPublished == ~(event = "NoticeReady" /\ ChildBindings = 1)
 NeverRead == ~(event = "Advance" /\ Observation.kind = "Read")
+RecoveredSchedule == event = "Resolve" /\ Observation.name = "Schedule"
+                     /\ State(runs[1].lanes[0].pc).name = "AwaitBook"
+NeverUnbound == ~(RecoveredSchedule /\ ChildBindings = 0)
+NeverRetained == ~(RecoveredSchedule /\ ChildBindings = 1)
 ===="#,
         )?;
         check_all(
@@ -331,8 +340,22 @@ NeverRead == ~(event = "Advance" /\ Observation.kind = "Read")
                 "NeverOversizedMerge",
                 "NeverPublished",
                 "NeverRead",
+                "NeverUnbound",
+                "NeverRetained",
             ],
             &[
+                (
+                    "SkipNext",
+                    "Oversize(saved,i)",
+                    "Oversize([saved EXCEPT !.lanes[i].savedNext = Len(StateData)],i)",
+                    "LocalContinuation",
+                ),
+                (
+                    "InventBinding",
+                    "[after EXCEPT !.lanes[i].child = l.child]",
+                    "Accept(r,i)",
+                    "CompositionOK",
+                ),
                 ("Stale", "seen = l.visit", "seen = 0", "SignalBound"),
                 (
                     "BeforeAwait",

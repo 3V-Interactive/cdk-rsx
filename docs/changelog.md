@@ -2,6 +2,13 @@
 
 ## 0.1.5 (unreleased)
 
+- Takt saves the current Local continuation when a success or error
+  exceeds its storage bound. A blocked retry clears any earlier error.
+  [Review older blocked executions](../cdk-rsx/crates/cdk-rsx-takt/docs/evolution.md#inspect-an-older-storage-limit-block)
+  before attempting recovery. The composed proof now checks the
+  continuation. `--compose-window` limits siblings only. Use
+  `--compose-fault-limit` separately to restrict exceptional outcomes.
+
 - [Compose Takt executions](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#compose-workflows-and-shared-owners)
   with shared owner state, nested forks, event delivery, independent
   actions and temporal properties. [Check collection and owner invariants](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#use-collection-laws-and-induction)

@@ -46,10 +46,11 @@ For [concurrent workflows](workstreams/workflow-composed.md), add
 `--operations` and your own libraries with `--module`. Add `--interleave`
 for independently scheduled owner steps and use `--progress` to check
 temporal properties on the same graph. Review fairness, cutoff states,
-and any `--compose-window` pruning.
+and any `--compose-window` or `--compose-fault-limit` pruning.
 The [packaged rehearsals](../../research/verification/experiments/2026-12-17-proof-lab/README.md)
-show a credit invariant that passed with a window of one and failed
-without pruning. Require evidence of the final business action even
+show a credit invariant that passed with a limit of one fault and failed
+without pruning. The CLI now separates the sibling window and fault
+limit. Require evidence of the final business action even
 when the workflow reports success.
 
 The [original packaged trials](../../research/verification/experiments/2026-12-16-downstream-apps/README.md)

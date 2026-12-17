@@ -81,9 +81,12 @@ pub(crate) struct Options {
     /// Allow app-defined Interleave(owner, view) steps between workflow operations.
     #[arg(long, requires_all=["operations","compose"])]
     interleave: bool,
-    /// Restrict exploration to the first W unsettled branches and W exceptional outcomes per execution.
+    /// Explore only the first W unsettled siblings of each fork. This can hide races.
     #[arg(long, requires="compose", value_name="W", value_parser=clap::value_parser!(u32).range(1..=2147483646))]
     compose_window: Option<u32>,
+    /// Allow at most F exceptional outcomes per execution. This can hide recovery failures.
+    #[arg(long, requires="compose", value_name="F", value_parser=clap::value_parser!(u32).range(1..=2147483646))]
+    compose_fault_limit: Option<u32>,
     /// Additional build-pinned TLA+ dependency for application properties or operations. Repeatable.
     #[arg(long, requires = "invariants")]
     module: Vec<PathBuf>,
@@ -828,6 +831,7 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
             &participants,
             n as usize,
             options.compose_window.map(|w| w as usize),
+            options.compose_fault_limit.map(|f| f as usize),
         )?
     } else if parallel {
         parallel::generate(&model, &workflow, &participants)?
@@ -915,7 +919,8 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     let files = inputs::hashes(&model)?;
     let inputs = json!({"proofTarget":options.target,"build":identity,"application":app,"generated":files,"sdkProofInputs":assets,
         "tlcSha256":jar.sha256,"java":String::from_utf8_lossy(&java.stderr), "checks":cases,
-        "composition":options.compose.map(|n| json!({"executions":n,"window":options.compose_window,"bounds":graph["bounds"]})),
+        "composition":options.compose.map(|n| json!({"executions":n,"window":options.compose_window,
+            "faultLimit":options.compose_fault_limit,"bounds":graph["bounds"]})),
         "participants":participants,"producerCheckout":producer_root,"replay":replay_inputs,"traceScenario":trace_inputs});
     if let Some(old) = &previous {
         let prior = options
@@ -981,7 +986,7 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
         jar == receipt::record(&jar.path)? && files == inputs::hashes(&model)?,
         "inputs changed while checking"
     );
-    let mut open = claims::assumptions(&workflow, &participants, &app)?;
+    let mut open = claims::assumptions(&workflow, &participants, &app, &graph["bounds"])?;
     if trace_inputs.is_some() {
         open.push(json!({"id":"observation-mapping","owner":"application","status":"unresolved",
             "claims":["workflowTrace","implementation"],
@@ -1054,6 +1059,9 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     receipt::write_json(&path, &report)?;
     if options.compose.is_some() {
         println!("Composed workflow bounds {}", graph["bounds"]);
+        if let Some(warning) = open.iter().find(|row| row["id"] == "composed-fault-limit") {
+            eprintln!("Warning: {}", field(warning, "justification")?);
+        }
     }
     for row in &results {
         let detail = row["reason"]

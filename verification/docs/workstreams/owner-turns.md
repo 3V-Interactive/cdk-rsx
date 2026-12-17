@@ -130,14 +130,14 @@ Use the application's manifest and workflow paths.
 ```sh
 cdk-rsx prove --build-manifest artifacts/vault.manifest.json \
   --workflow src/workflows/local/local.takt.json --tlc-jar "$jar" \
-  --compose 2 --compose-window 1 --operations proof/VaultOps.tla \
+  --compose 2 --operations proof/VaultOps.tla \
   --invariants proof/Holds.tla --witness NeverBoth --witness NeverPartial \
   --out-dir artifacts/vault-proof --bounded --explain
 ```
 
-This checks two concurrent executions over one vault with a window of one
-unsettled branch and one exceptional outcome per execution. Remove
-`--compose-window 1` to explore the full configured graph. A witness for
+This checks two concurrent executions over one vault. To restrict
+unsettled siblings use `--compose-window`. Leave `--compose-fault-limit`
+unset to include a storage failure followed by a resolved refusal. A witness for
 both holds requires that the executions can both write. A partial hold
 requires that the model includes a failure after writing.
 

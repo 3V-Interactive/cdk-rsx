@@ -8,6 +8,7 @@ pub(super) fn assumptions(
     workflow: &Value,
     participants: &[Value],
     app: &Value,
+    bounds: &Value,
 ) -> Result<Vec<Value>> {
     let mut rows = vec![
         json!({"id":"ic","owner":"SDK","justification":"The shared IC rules interpret selected specification clauses. Their refinement to a running IC implementation remains open.",
@@ -77,15 +78,19 @@ pub(super) fn assumptions(
             "claims":["Composed","Operations","implementation"],
             "justification":"Only the recorded execution count, control graph, attempt and exploration bounds are checked. Supply peer, child-effect, event payload and fairness assumptions for the application."}));
     }
+    if let Some(limit) = bounds["faultOutcomesPerExecution"].as_u64() {
+        rows.push(json!({"id":"composed-fault-limit","owner":"application","status":"conditional",
+            "claims":["Composed","Operations","implementation"],
+            "justification":format!("At most {limit} exceptional outcomes per execution. StorageLimit followed by ResolvedRefuse requires two. Recheck recovery without --compose-fault-limit.")}));
+    }
     if workflow["states"].as_array().is_some_and(|states| {
-        states.iter().any(|s| {
-            matches!(s["kind"].as_str(), Some("Local" | "ScheduleWorkflow"))
-                && s["definition"]["Next"].is_string()
-        })
+        states
+            .iter()
+            .any(|s| matches!(s["kind"].as_str(), Some("Local" | "ScheduleWorkflow")))
     }) {
         rows.push(json!({"id":"local-resolution","owner":"application","status":"unresolved",
             "claims":["Lifecycle","implementation"],
-            "justification":"Check sizes and explicit resolutions. Resolving a first oversized local result with success can end its lane without the declared Next. In the composed graph check ResolveNoNext and require the intended terminal step. The focused graphs omit this recovery path."}));
+            "justification":"Check the installed engine saves the exact Local continuation on StorageLimit. Verify the committed effect and successor input before resolving. ResolvedRefuse can trigger a retry after a write. Check for duplicate effects. The focused graphs omit local operator recovery."}));
     }
     // A user predicate may call another operator. Conservatively inherit every
     // dependency of its model, without guessing semantics from the predicate name.
@@ -168,7 +173,7 @@ mod tests {
         let graph = json!({"obligations":[{"id":"receipt","kind":"receipt-retention","pointer":"/States/Send/Contract"}]});
         let app = json!({"base":"BoundSafety","witnesses":[{"name":"NeverFirst","check":"Coverage"},{"name":"NeverSecond","check":"Coverage2"}],"claims":[{"name":"Correct","check":"Application"},{"name":"Wrong","check":"Application2"}]});
         let rows = json!([{"pointer":"/States/Send","safety":"Idempotent"}]);
-        let open = assumptions(&graph, rows.as_array().unwrap(), &app).unwrap();
+        let open = assumptions(&graph, rows.as_array().unwrap(), &app, &Value::Null).unwrap();
         let mut results = vec![
             json!({"name":"Application","status":"bounded"}),
             json!({"name":"Application2","status":"refuted"}),
@@ -202,8 +207,30 @@ mod tests {
             &graph,
             &[json!({"pointer":"/States/Send","safety":"Reconcile"})],
             &app,
+            &Value::Null,
         )
         .unwrap();
         assert!(!open.iter().any(|a| a["id"] == "receipt"));
+    }
+
+    #[test]
+    fn terminal_local_and_fault_pruning_remain_visible_to_the_claim() {
+        let workflow = json!({"obligations":[],"states":[{"kind":"Local"}]});
+        let app = json!({"graph":"Composed","base":"Operations","claims":[{"name":"PaidOnce"}]});
+        for limit in [None, Some(1)] {
+            let bounds = json!({"unsettledSiblingsPerFork":1,"faultOutcomesPerExecution":limit});
+            let rows = assumptions(&workflow, &[], &app, &bounds).unwrap();
+            let applies = |id: &str| {
+                rows.iter().any(|a| {
+                    a["id"] == id
+                        && a["claims"]
+                            .as_array()
+                            .unwrap()
+                            .contains(&json!("application:PaidOnce"))
+                })
+            };
+            assert!(applies("local-resolution"));
+            assert_eq!(applies("composed-fault-limit"), limit.is_some());
+        }
     }
 }

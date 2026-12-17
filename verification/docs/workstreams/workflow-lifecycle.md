@@ -7,8 +7,8 @@ handler effects, timer guards and peer behavior on the installed application.
 
 Use [WorkflowComposed](workflow-composed.md) for graphs that mix these
 steps with forks or child workflows, or when several executions share one
-owner. It also exposes recovery after a Local result exceeds its storage
-bound. An explicit success can then bypass the declared continuation.
+owner. It also checks that a successful resolution of an oversized Local
+result follows the saved continuation and models retry after a resolved error.
 
 ## Try a local property
 

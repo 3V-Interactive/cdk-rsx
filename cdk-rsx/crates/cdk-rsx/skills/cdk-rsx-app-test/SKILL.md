@@ -31,7 +31,9 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   selectors, multiple dispatches and host commit. Add `--module` for app
   rules and `--interleave` for independently scheduled actions. Require
   `--progress` under explicit fairness and try removing the premise.
-  Record every cutoff and any `--compose-window` pruning.
+  Record every cutoff. `--compose-window` limits siblings. A separate
+  `--compose-fault-limit` can hide multi-step recovery failures. Remove
+  it and check a storage block followed by an explicit refusal.
 - **Model a peer you depend on** uses `model check --model … --module …`.
   Keep peer rules in the app. Both check and compare find sibling
   modules. Pass each external file with `--module`. Check the actual
@@ -188,7 +190,10 @@ write. Use an explicit pause if a particular intermediate state matters.
   Poll the admitted ID for success or failure with a bounded number of
   PocketIC ticks. Compare the outcome with business state and any record.
   Exercise the largest success and refusal. An oversized result can block
-  after a write.
+  after a write. Check that successful resolution continues with the
+  correct payload and runs the next action exactly once. A resolved
+  refusal can trigger retry or catch. Verify the original write is safe
+  across both paths and check the installed engine's recovery behavior.
 - For a `Wait`, interleave another update and deliver the old deadline.
   Confirm which operation still owns the resource before releasing it.
 - For a peer call, test a lost or malformed reply after an effect, a

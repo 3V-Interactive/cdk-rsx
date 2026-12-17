@@ -228,15 +228,34 @@ directly with the context and borrowed stage value. Both return
 The optional [dispatch recipe](#use-the-dispatch-recipe) also compiles to a
 local step. Choose one binding per state.
 
-**Local recovery hazard.** Check that the largest successful result and
-the largest error fit the saved payload limits before enabling a local
-operation. The handler may already have written when Takt reports
-`StorageLimit`. On a first oversized result the engine has not saved
-`Next`. Supplying a smaller successful result with `resolve` can finish
-the execution or branch without running its continuation. Avoid that
-recovery action. Verify the committed business state independently and
-test the full recovery path. In a composed proof, check `ResolveNoNext`
-and require the specific downstream action in a success witness.
+**Recover a Local result.** Test the largest successful result and the
+largest error against the saved payload limits. An action can commit
+before Takt detects an oversized result. Takt retains the attempt's
+continuation and blocks with `StorageLimit`. The current result is
+unknown. Manual retry is refused, including for an idempotent operation.
+
+1. Authenticate the operator and match the operation key to a durable
+   business record. Check the original effect and any child binding.
+2. If the record establishes success, construct the precise progress
+   variant and value expected by the successor or terminal result.
+   `resolve` checks the key and size. The application must validate
+   the meaning. Drive the same execution. Takt consumes the supplied
+   value and follows the saved `Next` without rerunning the action.
+   A task without `Next` completes its lane.
+3. Use a resolved error only with evidence for that outcome. It cannot
+   reverse a committed write and can trigger a configured retry or catch.
+   Protect retries against duplicate effects. If evidence is insufficient,
+   keep the task blocked and investigate.
+
+For applications installed before this fix, follow the
+[predecessor recovery guidance](evolution.md#inspect-an-older-storage-limit-block).
+
+For `ScheduleWorkflow`, verify the child was enqueued before supplying
+success. Resolving the parent cannot create a missing child. A notice
+that arrived while the parent was blocked can still be retained at
+the coordinator. Once the matching `AwaitEvent` is registered, use
+`Coordinator::resume` with that binding's address ID to process the
+notice again. Check delivery against the original producer and visit.
 
 For a [remote step](#resume-after-a-peer-call) with a declarative `"Call"`
 recipe, `Call.Request` receives the borrowed stage input and `Call.Reply`

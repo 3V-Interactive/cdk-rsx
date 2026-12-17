@@ -12,6 +12,95 @@ fn check(jar: &Path, model: &Path, case: &Case) -> Result<Value> {
 
 #[test]
 #[ignore = "requires TAKT_GEN and the pinned TLC_JAR"]
+fn local_resolution_preserves_writes_and_refusal_can_retry() -> Result<()> {
+    let jar = pinned_test_jar();
+    let generator = Path::new(&std::env::var("TAKT_GEN")?).canonicalize()?;
+    let rrt = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../benches/rrt/canister");
+    for (window, fault_limit) in [(Some(1), None), (None, Some(1)), (Some(1), Some(2))] {
+        let dir = tempfile::tempdir()?;
+        let model = dir.path().join("model");
+        ensure!(
+            Command::new(&generator)
+                .current_dir(&rrt)
+                .args(["proof", "src/workflows/local/local.takt.json"])
+                .arg(&model)
+                .status()?
+                .success(),
+            "generate local recovery graph"
+        );
+        let workflow = serde_json::from_slice(&fs::read(model.join("workflow.json"))?)?;
+        let graph = composed::generate_bounded(&model, &workflow, &[], 1, window, fault_limit)?;
+        assert_eq!(graph["bounds"]["unsettledSiblingsPerFork"], json!(window));
+        assert_eq!(
+            graph["bounds"]["faultOutcomesPerExecution"],
+            json!(fault_limit)
+        );
+        let mut cases: Vec<Case> = serde_json::from_value(graph["checks"].clone())?;
+        // This deliberately non-idempotent example writes once per actual
+        // invocation, even when the local return value does not fit.
+        operation_model(
+            &model,
+            "Effects",
+            br#"---- MODULE Effects ----
+EXTENDS Naturals
+Initial(v) == {[writes |-> 0, result |-> "Initial"]}
+Advance(a,b,c) ==
+    IF c.name # "Open" THEN {a}
+    ELSE CASE c.event = "StorageLimit" /\ c.attempt = 1 ->
+                  {[writes |-> 1, result |-> "Oversize"]}
+           [] c.event \in {"Accept","Refuse","StorageLimit"} ->
+                  {[a EXCEPT !.writes = @ + 1]}
+           [] a.result = "Oversize" /\ c.event \in {"Resolve","ResolvedRefuse"} ->
+                  {[a EXCEPT !.result = c.event]}
+           [] OTHER -> {a}
+===="#,
+            false,
+            &mut cases,
+        )?;
+        fs::write(
+            model.join("Recovery.tla"),
+            r#"---- MODULE Recovery ----
+EXTENDS WorkflowOperations
+ResolvedOnce == owner.result = "Resolve" => owner.writes = 1
+NeverRecovered == ~(owner.result = "Resolve" /\ Phase(1) = "Succeeded" /\ Committed(1,"Audit"))
+NeverRefused == owner.result # "ResolvedRefuse"
+NeverRetried == ~(owner.result = "ResolvedRefuse" /\ owner.writes = 2)
+===="#,
+        )?;
+        for invariant in [
+            "ResolvedOnce",
+            "NeverRecovered",
+            "NeverRefused",
+            "NeverRetried",
+        ] {
+            fs::write(
+                model.join(format!("{invariant}.cfg")),
+                format!(
+                    "SPECIFICATION OperationSpec\nINVARIANTS {} {invariant}\n",
+                    composed::SAFETY
+                ),
+            )?;
+            let mut case = Case::safety(invariant, "Recovery");
+            let refusal =
+                matches!(invariant, "NeverRefused" | "NeverRetried") && fault_limit != Some(1);
+            if refusal || invariant == "NeverRecovered" {
+                case.kind = "witness".into();
+                case.expected_violation = Some(invariant.into());
+            }
+            let result = check(&jar, &model, &case)?;
+            assert_eq!(result["status"], "bounded");
+            assert_eq!(result["violation"], json!(case.expected_violation));
+            if refusal {
+                assert_eq!(result["trace"][1]["state"]["event"], "StorageLimit");
+                assert_eq!(result["trace"][2]["state"]["event"], "ResolvedRefuse");
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires TAKT_GEN and the pinned TLC_JAR"]
 fn composed_rrt_graphs() -> Result<()> {
     let jar = Path::new(&std::env::var("TLC_JAR")?).canonicalize()?;
     let generator = Path::new(&std::env::var("TAKT_GEN")?).canonicalize()?;
@@ -65,6 +154,7 @@ fn composed_rrt_graphs() -> Result<()> {
             &modes,
             if name == "local" { 2 } else { 1 },
             Some(1),
+            Some(1),
         )?;
         assert_eq!(graph["unsupported"], json!([]));
         let mut cases: Vec<Case> = serde_json::from_value(graph["checks"].clone())?;
@@ -75,8 +165,9 @@ fn composed_rrt_graphs() -> Result<()> {
             r#"---- MODULE Reach ----
 EXTENDS WorkflowComposed
 NeverComplete == ~(execution = 1 /\ event = "Succeed" /\ Phase(1) = "Succeeded")
-NeverShort == ~(execution = 1 /\ event = "ResolveNoNext" /\ Observation.name = "Open"
-                /\ Phase(1) = "Succeeded" /\ ~Committed(1,"Audit"))
+FollowAudit == \A e \in Executions : Phase(e) = "Succeeded" => Committed(e,"Audit")
+NeverResumed == ~(execution = 1 /\ event = "Resolve" /\ Observation.name = "Open"
+                  /\ State(runs[1].lanes[0].pc).name = "Audit" /\ attempt = 1)
 ===="#,
         )?;
         fs::write(
@@ -132,20 +223,26 @@ NeverPosted == owner # "Published"
         }
         if name == "local" {
             fs::write(
-                model.join("LocalRecovery.cfg"),
-                "SPECIFICATION Spec\nINVARIANT NeverShort\n",
+                model.join("CheckAudit.cfg"),
+                "SPECIFICATION Spec\nINVARIANT FollowAudit\n",
             )?;
-            let short = check(
+            let safety = check(&jar, &model, &Case::safety("CheckAudit", "Reach"))?;
+            assert_eq!(safety["status"], "bounded");
+            fs::write(
+                model.join("LocalRecovery.cfg"),
+                "SPECIFICATION Spec\nINVARIANT NeverResumed\n",
+            )?;
+            let resumed = check(
                 &jar,
                 &model,
                 &Case {
                     kind: "witness".into(),
-                    expected_violation: Some("NeverShort".into()),
+                    expected_violation: Some("NeverResumed".into()),
                     ..Case::safety("LocalRecovery", "Reach")
                 },
             )?;
-            assert_eq!(short["trace"][1]["state"]["event"], "StorageLimit");
-            assert_eq!(short["trace"][2]["state"]["event"], "ResolveNoNext");
+            assert_eq!(resumed["trace"][1]["state"]["event"], "StorageLimit");
+            assert_eq!(resumed["trace"][2]["state"]["event"], "Resolve");
             inputs::export(dir.path())?;
             inputs::shared_models(&dir.path().join("verification"), &model, &mut cases)?;
             operation_model(
@@ -163,6 +260,8 @@ V == INSTANCE VaultOps
 Conservation == V!Safe(owner)
 NeverBoth == ~(owner.memory.held = {1,2})
 NeverPartial == ~(owner.memory.held = {1} /\ owner.memory.notices = {})
+NeverSavedHold == ~(execution = 1 /\ event = "Resolve" /\ Observation.name = "Open"
+                    /\ owner.memory.held = {1} /\ Len(owner.history) = 1)
 FirstStep == <>(execution # 0)
 StartOne == execution = 0 /\ OperationNext
 FairStep == WF_<<vars,owner>>(StartOne) => FirstStep
@@ -176,6 +275,7 @@ Matches(sample) == event = "Accept" /\ Observation.name = sample.name /\ executi
                 "Conservation",
                 "NeverBoth",
                 "NeverPartial",
+                "NeverSavedHold",
                 "FirstStep",
                 "FairStep",
                 "FairRoots",

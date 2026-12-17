@@ -15,7 +15,8 @@ Done == {"Succeeded","Failed"}
 NewLane(id, ordinal, parent, index) ==
     [pc |-> id, visit |-> ordinal, parent |-> parent, index |-> index,
      state |-> "Ready", attempt |-> 1, via |-> "", uncertain |-> FALSE,
-     ruled |-> 0, child |-> "None", closed |-> FALSE, fenced |-> 0]
+     ruled |-> 0, child |-> "None", closed |-> FALSE, fenced |-> 0,
+     savedNext |-> Len(StateData)]
 IdleLane == [NewLane(Root,0,0,0) EXCEPT !.state = "Idle"]
 NewExecution ==
     [lanes |-> [i \in Slots |-> IF i = 0 THEN NewLane(Root,1,0,0) ELSE IdleLane],
@@ -66,10 +67,9 @@ ReplyOK(before,after,label,d) ==
       [] label = "UnconfirmedRefuse" -> before.uncertain /\ after.uncertain
       [] label = "ResolvedRefuse" ->
              ~after.uncertain /\ (before.visit = after.visit => after.fenced = before.attempt)
-      [] label = "Resolve" -> ~after.uncertain
-      [] label = "ResolveNoNext" ->
-             before.via = "LocalUnsaved" /\ before.closed /\ before.uncertain
-             /\ after.state = "Succeeded" /\ ~after.uncertain
+      [] label = "Resolve" ->
+             before.state = "Blocked" /\ before.attempt > before.fenced /\ ~after.uncertain
+             /\ (before.via = "LocalSaved" => after.child = before.child)
       [] OTHER -> TRUE
 Publish(e,i,id,v,a,label,d,r) ==
     /\ execution' = e /\ slot' = i /\ node' = id /\ visit' = v
@@ -88,8 +88,8 @@ Step(e,i,label,d,r) ==
     LET l == runs[e].lanes[i]
     IN Publish(e,i,l.pc,l.visit,l.attempt,label,d,r)
 Fault(e,i,label,d,r) ==
-    /\ (Window = 0 \/ runs[e].faults < Window)
-    /\ Step(e,i,label,d,IF Window = 0 THEN r ELSE [r EXCEPT !.faults = @ + 1])
+    /\ (FaultLimit = 0 \/ runs[e].faults < FaultLimit)
+    /\ Step(e,i,label,d,IF FaultLimit = 0 THEN r ELSE [r EXCEPT !.faults = @ + 1])
 Move(r,i,stage) == [r EXCEPT !.lanes[i].state = stage]
 Close(r,i) == [r EXCEPT !.lanes[i].state = "Blocked", !.lanes[i].closed = TRUE]
 Oversize(r,i) == [Close(r,i) EXCEPT !.lanes[i].uncertain = TRUE]
@@ -200,17 +200,29 @@ ResolveError(e,i,r,l) ==
                                   !.lanes[i].closed = FALSE,
                                   !.lanes[i].via = IF @ = "Unknown" THEN "Refused" ELSE @,
                                   !.lanes[i].fenced = l.attempt],"ResolvedRefuse")
-\* A local task starts before its output size check. On a first oversize
-\* result, engine::consume has no saved continuation to follow when an
-\* operator supplies a smaller success. This can complete the lane early.
-\* On a retry a previously saved continuation survives the size check.
+\* The local handler has already run. Store the generated continuation
+\* before deciding if its returned payload fits. Len(StateData) denotes
+\* the absence of a Next edge, including for a terminal branch task.
+LocalResult(e,i,r,l) ==
+    LET next == IF l.pc \in HasNext THEN State(l.pc).edges[1].target ELSE Len(StateData)
+        saved == [r EXCEPT !.lanes[i].via = "LocalSaved", !.lanes[i].savedNext = next]
+        \* A successful enqueue can precede a size failure when the
+        \* returned value is packed into the continuation's input type.
+        bindings == IF State(l.pc).kind = "ScheduleWorkflow"
+                    THEN {l.child,"Scheduled"} ELSE {l.child}
+    IN \/ Step(e,i,"Accept",0,Accept(saved,i))
+       \/ ErrorResult(e,i,saved,"Refuse")
+       \/ \E binding \in bindings :
+              Fault(e,i,"StorageLimit",0,[Oversize(saved,i) EXCEPT !.lanes[i].child = binding])
+\* Supplying a fitting success consumes the retained continuation. Only
+\* actually running ScheduleWorkflow can create a new child binding.
 LocalResolution(e,i,r,l) ==
-    /\ l.via \in {"LocalSaved","LocalUnsaved"} /\ l.attempt > l.fenced
+    /\ l.via = "LocalSaved" /\ l.attempt > l.fenced
     /\ \/ ResolveError(e,i,r,l)
-       \/ IF l.via = "LocalUnsaved" /\ l.pc \in HasNext
-          THEN Step(e,i,"ResolveNoNext",0,Move(RecordSuccess(r,i),i,"Succeeded"))
-          \* Explicit resolution alone does not schedule a child.
-          ELSE Step(e,i,"Resolve",0,Finish(RecordSuccess(r,i),i))
+       \/ LET success == RecordSuccess(r,i)
+              after == IF l.savedNext \in Nodes THEN Go(success,i,l.savedNext)
+                       ELSE Move(success,i,"Succeeded")
+          IN Step(e,i,"Resolve",0,[after EXCEPT !.lanes[i].child = l.child])
 Callback(e,i,r,l) ==
     LET known == [r EXCEPT !.lanes[i].uncertain = FALSE]
         old == Ticket(i,l,1)
@@ -285,12 +297,7 @@ Start(e,i,r,l,t) ==
          [] t.kind = "Wait" -> Step(e,i,"Wait",0,Move(r,i,"Waiting"))
          [] t.kind = "AwaitEvent" -> Await(e,i,r,l)
          [] t.kind = "Remote" -> Prepare(e,i,r,l,t)
-         [] OTHER ->
-                \/ Step(e,i,"Accept",0,Accept(r,i))
-                \/ ErrorResult(e,i,[r EXCEPT !.lanes[i].via = "LocalSaved"],"Refuse")
-                \/ Fault(e,i,"StorageLimit",0,
-                         [Oversize(r,i) EXCEPT !.lanes[i].via =
-                            IF @ = "LocalSaved" THEN @ ELSE "LocalUnsaved"])
+         [] OTHER -> LocalResult(e,i,r,l)
 Take(e,i,r) ==
     LET l == r.lanes[i]
         t == State(l.pc)
@@ -360,9 +367,19 @@ CompositionOK ==
     /\ \A e \in Executions :
         LET r == runs[e]
         IN /\ r.committed \subseteq Nodes /\ r.visited \in 1..Len(StateData)
-           /\ (Window # 0 => r.faults <= Window)
+           /\ (FaultLimit # 0 => r.faults <= FaultLimit)
            /\ \A i \in Slots : LaneOK(r,i)
 SignalBound == event = "Signal" => registered /\ detail = visit /\ State(node).kind = "AwaitEvent"
+\* Compare the successor to the source graph independently of the saved
+\* value used to route the operator's success, including in nested slots.
+LocalContinuation ==
+    (event = "Resolve" /\ State(node).kind \in {"Local","ScheduleWorkflow"}) =>
+        LET r == runs[execution]
+            l == r.lanes[slot]
+        IN /\ node \in r.committed
+           /\ IF node \notin HasNext THEN l.state = "Succeeded"
+              ELSE \/ l.state = "Limit" /\ r.visited = Len(StateData)
+                   \/ l.state = "Ready" /\ l.visit > visit /\ l.pc = State(node).edges[1].target
 JoinOrder ==
     (event \in {"Join","JoinFailed"} \/ joined # <<>>) =>
         /\ Len(joined) = Len(Children(node))
