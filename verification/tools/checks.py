@@ -20,10 +20,15 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[2]
 PROOFS = ROOT / 'verification/proofs'
 
+# Each of these runners supplies a read-only inputs() inventory, an
+# audit_source() gate and an all action that also requires its controls.
+_COMPOSITION = ('typed-dispatch', 'store-fields', 'nyxus-lifecycle', 'hylix-map-laws',
+                'ashroot-batch', 'rechain-admission', 'takt-persistence')
+
 # These existing functions were reviewed as path inventories. In particular,
 # minima_bytes.sources() is a generator and is deliberately absent here.
 _INPUTS = '''allocation_facade allocator_return app_kit ashroot_adapters ashroot_integrity async_delivery
-ashroot_rebuild_owner ashroot_schema_integrity buddy_owned delivery_induction delivery_replay engine_copy ic_protocol takt_retry
+ashroot_rebuild_owner ashroot_schema_integrity buddy_owned delivery_induction delivery_replay dex_bids engine_copy ic_protocol takt_retry
 executor_registry final_slab_return hylix_cache hylix_cache_coalescing
 hylix_coalescing hylix_coherence hylix_flush hylix_histories hylix_pool
 hylix_publication index_delta icrc_ledger icrc_history migration_builder migration_reuse migration_shape
@@ -33,11 +38,13 @@ nyxus_histories nyxus_slabs owner_collections packed_nodes peer_payment platform
 slab_lifetime sparse_callbacks sparse_payload stable_authority store_childmap
 store_finalization takt_keep target_configs transaction_expiry tree_deletion tree_migration tree_publication
 wasm_authority working_set_coherence working_set_load'''.split()
+_INPUTS.extend(component.replace('-', '_') for component in _COMPOSITION)
 _LIST_SOURCES = '''ashroot_stable_rows generated_owners migration_commit
 native_callbacks nested_conversion retained_regions startup_admission
 store_bindings store_children store_completion store_conversion store_dirty
 store_frame store_loans store_records store_retirement tripwire_window'''.split()
 _SOURCE_GUARDS = {
+    **{component: (component.replace('-', '_'), 'audit_source') for component in _COMPOSITION},
     'allocator-return': ('allocator_return', 'audit_source'),
     'ic-protocol': ('ic_protocol', 'audit_source'),
     'icrc-ledger': ('icrc_ledger', 'audit_source'),
@@ -45,6 +52,7 @@ _SOURCE_GUARDS = {
     'peer-payment': ('peer_payment', 'audit_source'),
     'delivery-replay': ('delivery_replay', 'audit_source'),
     'delivery-induction': ('delivery_induction', 'audit_source'),
+    'dex-bids': ('dex_bids', 'audit_source'),
     'owner-collections': ('owner_collections', 'audit_source'),
     'owner-ordered': ('app_kit', 'audit_source'),
     'owner-sequences': ('app_kit', 'audit_source'),
@@ -218,18 +226,21 @@ def descriptors(root=ROOT):
     # with a successful process exit. Only the strict release and mapper checks belong here.
     for component, actions in (
         ('migration-reuse', ('release', 'release-negative', 'mapper', 'mapper-negative')),
+        ('store-dirty', ('guard', 'flush', 'failure', 'decode-negative', 'dirty-negative', 'body')),
         ('store-finalization', ('mixed', 'mixed-negative')),
         ('rechain-reader', ('all',)),
         ('rechain-pure', ('all',)),
         ('takt-retry', ('all',)),
         ('takt-keep', ('all',)),
         ('platform-scratch', ('all',)),
+        *((component, ('all',)) for component in _COMPOSITION),
     ):
         runner = 'verification/tools/' + component.replace('-', '_') + '.py'
         tasks.append({
             'id': f'proof:{component}', 'suite': 'proof',
             'commands': [['python3', '-B', runner, action] for action in actions],
-            'inputs': _component_inputs(component, inventories), 'timeout': 900,
+            'inputs': _component_inputs(component, inventories),
+            'timeout': 1200 if component in _COMPOSITION else 900,
             'clean_checkout': True, 'paths': tool_paths,
         })
     # Keep finite design models separate from source-linked Rust proofs.

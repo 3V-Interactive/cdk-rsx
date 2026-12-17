@@ -89,9 +89,16 @@ Select one pair of positive and negative checks with `--task` and its name.
 | --- | --- |
 | `proof:kani-smoke` | Allocator geometry, page-pool equality, platform wrappers and interleaved Wasm growth under explicit primitive semantics |
 | `proof:migration-reuse` | [Hylix leaf release and reuse by a fixture mapper](docs/workstreams/migration-release.md) |
+| `proof:store-dirty` | [Whole-record write guards, flush, failed reads and retry](docs/workstreams/store-dirty-batch13.md) |
+| `proof:store-fields` | [Generated nested field offsets through Store writes and fresh decoding](docs/workstreams/store-fields.md) |
+| `proof:typed-dispatch` | [Two-owner transfer through Store guards and nested reducer dispatch](docs/workstreams/typed-dispatch.md) |
+| `proof:nyxus-lifecycle` | [Store registration and generation checks across Nyxus slot reuse](docs/workstreams/nyxus-lifecycle.md) |
+| `proof:hylix-map-laws` | [Packed search, guarded edits and neighboring values](docs/workstreams/hylix-map-laws.md) |
+| `proof:ashroot-batch` | [Insert preflight and ordered index updates](docs/workstreams/ashroot-batch.md) |
 | `proof:store-finalization` | [Two boxed record types and supplied storage](docs/workstreams/store-mixed-finalization.md) |
 | `proof:rechain-reader` | [One saved redirect and an acknowledged prefix of up to two actions](docs/workstreams/rechain-reader.md) |
 | `proof:rechain-pure` | [Pure plans, competing loans and original owner binding](docs/workstreams/rechain-pure.md) |
+| `proof:rechain-admission` | [Record transformation, capacity, sequence and two-dispatch replay](docs/workstreams/rechain-admission.md) |
 | `tla:owner-laws` | [Private and joint invariants, refusal order and rollback](docs/workstreams/owner-laws.md) |
 | `tla:ic-services`, `downstream:ic-services` | [IC platform and service models with installed comparisons](docs/workstreams/ic-services.md) |
 | `tla:ic-cycles`, `downstream:ic-cycles` | [Acceptance, refunds and separate credits](docs/workstreams/ic-cycles.md) |
@@ -104,6 +111,7 @@ Select one pair of positive and negative checks with `--task` and its name.
 | `downstream:owner-collections` | [Symbolic collection laws and finite Nyxus and Hylix comparisons](docs/workstreams/owner-collections.md) |
 | `tla:recovery` | [Two competing orders, lost replies and final peer decisions](docs/workstreams/peer-recovery.md) |
 | `proof:takt-retry` | [Takt attempt admission, deadline, binding, saved bytes and reconciliation](docs/workstreams/takt-retry.md) |
+| `proof:takt-persistence` | [Saved task changes and ready work on retry](docs/workstreams/takt-persistence.md) |
 | `proof:takt-keep` | [Queued replies in two namespaces at the Reactor and Takt KEEP gate](docs/workstreams/takt-keep.md) |
 | `proof:platform-scratch` | [Four-byte scratch loans, disjoint ranges and restoration](docs/workstreams/platform-scratch.md) |
 

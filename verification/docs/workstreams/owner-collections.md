@@ -271,8 +271,20 @@ and after each change. Two extra writes hidden behind refusals change a
 neighbor or move a membership while preserving lengths. The observer
 must detect both. After those checks the runner compares all 432 distinct
 point observations **per engine** against `ocApply` and `ocReply`, leaving
-the other keys symbolic. A changed observed value on refusal must make
-that comparison fail.
+the other keys symbolic. Each comparison also requires the model to
+preserve the map slot and membership of any other key. Changing an
+observed value on refusal or making the model remove the next key must
+now fail the comparison. The symbolic check covers the model. The Rust
+observer checks the finite populations.
+
+The Hylix test adds 4,096 cases targeting positions 26 and 27 in all
+512 dense seeds. Descending insertion promotes one of those positions
+to the root. The test edits, replaces and removes map entries and
+removes set members there. It also targets every row in descending
+trees of size 31, 32, 47 and 48, covering both sides of the first two
+splits. Each of the 158 targets gets an adjacent miss, an edit and
+replacement, then a removal. The observer reopens the Arena after
+replacement and again after removal to check order, contents and lengths.
 
 ### Compare range, first and pop
 

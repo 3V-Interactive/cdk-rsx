@@ -59,6 +59,9 @@ removal. The final two queries exhibit errors from ignoring price or reversing
 tie order. This example assumes unique increasing arrival numbers.
 
 In the repository, `downstream:dex-bids` runs the [regression](../../tools/dex_bids.py)
-against the CLI and its export. It compares the complete faulty witness
-with the counterexample from the joint check. Neither example verifies a
+against the CLI and its export. The source audit pins all three design files.
+The faulty joint check must exit with an error and write a non-importable
+`refuted` summary naming `Backed`. The runner checks the model, configuration
+and TLC identities and compares all four states with the private witness.
+Neither example verifies a
 Rust exchange, user authorization, actual fills, settlement or recovery.

@@ -83,7 +83,11 @@ class InputDescriptions(unittest.TestCase):
             'rechain-reader': ['all'], 'rechain-pure': ['all'],
             'takt-keep': ['all'], 'takt-retry': ['all'], 'platform-scratch': ['all'],
             'migration-reuse': ['release', 'release-negative', 'mapper', 'mapper-negative'],
+            'store-dirty': ['guard', 'flush', 'failure', 'decode-negative', 'dirty-negative', 'body'],
             'store-finalization': ['mixed', 'mixed-negative'],
+            'typed-dispatch': ['all'], 'store-fields': ['all'], 'nyxus-lifecycle': ['all'],
+            'hylix-map-laws': ['all'], 'ashroot-batch': ['all'], 'takt-persistence': ['all'],
+            'rechain-admission': ['all'],
         }.items():
             with self.subTest(component=component):
                 task = tasks['proof:' + component]

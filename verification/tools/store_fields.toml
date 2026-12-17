@@ -1,0 +1,24 @@
+expansion_sha256 = "306955899946935cf39230aa8fa578e8a9e680e76134b7e9b5c5ff1452a861a2"
+
+[sdk]
+"cdk-rsx/crates/cdk-rsx-engine-hylix/src/codec.rs" = "66045fe9af7ec86b147373d2c4aaab014b4d44264cca218660c03e9ac4b7d2ab"
+"cdk-rsx/crates/cdk-rsx-engine-hylix-derive/src/lib.rs" = "c8cff49bbf1b7c5d9f162c27e1aff46b25f8a3d703b48d4a4866ad7c52da66c4"
+"cdk-rsx/crates/cdk-rsx-store/src/hylix.rs" = "137279151f133cbe6c352b64b16955379e89f56e667e88e453d945ccd8516818"
+
+[files]
+"store-fields/Cargo.lock" = "59a366fec513a03f87345b2238916951eaf664b7c8d830ff413623c7acf5482f"
+"store-fields/Cargo.toml" = "dddeab2cd540ee94021e74a1912b4e6cfae56cfaa9ad2d695f66c0adc129c94d"
+"store-fields/harness.rs" = "74d02d7e982888d044261b95fb9a2b2533d50d82e3b99d307d0b6f7a232868db"
+"store-fields/layout.rs" = "dc054b78c694d87e51b93c89745635419cb8e78b18a9b12154fff443dadc8c68"
+
+[suites.store-fields-write]
+"hylix::proofs::nested_writeback" = ["store-fields/harness.rs::nested_writeback"]
+
+[suites.store-fields-native-negative]
+"hylix::proofs::nested_writeback" = ["store-fields/harness.rs::nested_writeback"]
+
+[suites.store-fields-encoded-negative]
+"hylix::proofs::nested_writeback" = ["store-fields/harness.rs::nested_writeback"]
+
+[suites.store-fields-dirty-negative]
+"hylix::proofs::nested_writeback" = ["store-fields/harness.rs::nested_writeback"]

@@ -99,6 +99,7 @@ not turn those source-builder imports into proved provider or codec contracts.
 | Tool execution and profile configuration | [kani](../tools/kani.py), [creusot](../tools/creusot.py), [verus](../tools/verus.py) |
 | Checkout identity and staged-file receipt | [run_receipt](../tools/run_receipt.py) |
 | Authenticated Kani installation and source-authored obligations | [kani_install](../tools/kani_install.py), [kani_obligations](../tools/kani_obligations.py) |
+| Fresh Rust source staging, exact harness selection, execution and result checks for the [composition proofs](composition.md#what-a-transfer-proof-covers) | [source_kani](../tools/source_kani.py) |
 | Explicit authored premise admission | [proof_admission](../tools/proof_admission.py) and its [reviewed policy](../tools/proof_admission.toml) |
 | Creusot goal enumeration and complete report admission | [creusot_report](../tools/creusot_report.py) |
 | Cross-stage artifact seals | [checkpoint_seal](../tools/checkpoint_seal.py) |

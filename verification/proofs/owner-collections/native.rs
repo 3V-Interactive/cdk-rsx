@@ -323,3 +323,85 @@ fn nyxus_owner() {
 fn hylix_owner() {
     exercise("hylix.txt", stable);
 }
+
+#[test]
+fn hylix_internal_keys() {
+    // In the 43-key population a descending split promotes position 26
+    // or 27, depending on which endpoint is present. Exercise both, with
+    // the same complete before/after observer as the normal point cases.
+    for seed in 0..8usize.pow(3) {
+        let before = Projection::seed(seed, true);
+        for i in [26, 27] {
+            for op in [Op::Edit(0), Op::Put(u64::MAX), Op::Remove, Op::Mark(false)] {
+                let call = Call {
+                    i,
+                    op,
+                    allowed: true,
+                };
+                let mut expected = before;
+                let reply = expected.predict(call);
+                assert_eq!(
+                    stable(before, &[call]),
+                    (reply, expected),
+                    "{seed} {call:?}"
+                );
+            }
+        }
+    }
+
+    // Exercise every possible target on each side of the first two
+    // descending splits, without deriving the expected rank from the SDK.
+    for n in [31u64, 32, 47, 48] {
+        for selected in 0..n {
+            let mut rows = hylix::Map::<u64, u64>::new();
+            let mut members = hylix::Set::<u64>::new();
+            let mut arena = Arena::format(VecMemory::new(), CONTRACT).unwrap();
+            let k = 2 * selected;
+            using(&mut arena, || {
+                for i in (0..n).rev() {
+                    assert_eq!(rows.insert(2 * i, i), None);
+                    assert!(members.insert(2 * i));
+                }
+                assert!(rows.get_mut(&(k + 1)).is_none());
+                assert!(!members.remove(&(k + 1)));
+                *rows.get_mut(&k).unwrap() = u64::MAX;
+                assert_eq!(rows.insert(k, 1000), Some(u64::MAX));
+                Ok(())
+            })
+            .unwrap();
+            for removed in [false, true] {
+                rows = decode(&encode(&rows)).unwrap();
+                members = decode(&encode(&members)).unwrap();
+                arena = Arena::open(arena.into_memory(), CONTRACT).unwrap();
+                using_read(&arena, || {
+                    let live = (0..n).filter(|&i| !removed || i != selected);
+                    let expected = live
+                        .clone()
+                        .map(|i| (2 * i, if i == selected { 1000 } else { i }));
+                    assert!(rows.iter().map(|(key, value)| (*key, *value)).eq(expected));
+                    assert!(members.iter().map(|key| *key).eq(live.map(|i| 2 * i)));
+                    assert_eq!(rows.len(), (n - u64::from(removed)) as usize);
+                    assert_eq!(members.len(), rows.len());
+                    assert_eq!(rows.get(&k).as_deref().copied(), (!removed).then_some(1000));
+                    assert_eq!(members.contains(&k), !removed);
+                    Ok(())
+                })
+                .unwrap();
+                if !removed {
+                    using(&mut arena, || {
+                        assert_eq!(rows.remove(&k), Some(1000));
+                        assert!(members.remove(&k));
+                        Ok(())
+                    })
+                    .unwrap();
+                }
+            }
+            using(&mut arena, || {
+                hylix::retire(rows);
+                hylix::retire(members);
+                Ok(())
+            })
+            .unwrap();
+        }
+    }
+}

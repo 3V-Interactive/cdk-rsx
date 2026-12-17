@@ -8,8 +8,25 @@ import subprocess
 from tlc_result import digest, require
 from owner_collections import solver_identity
 
-DESIGN = Path(__file__).resolve().parents[1] / 'proofs/dex-bids'
+PROOFS = Path(__file__).resolve().parents[1] / 'proofs/dex-bids'
+FILES = {
+    'Bids.cfg': '57240f40fd8a6c25e676c656183700a80801c08d2e54be725615debcbe56aebb',
+    'Bids.tla': 'ae2df63b3e3e5911828657c98d8dc94caf12430ea50e67a387fb1caf14a9db11',
+    'Priority.smt2': '8146c27ec4bc636a7b4744adb7c952841f62c7ae101bdbf8de5acf4de909ec2f',
+}
 WITNESSES = ['NeverReleased', 'NeverMismatch', 'NeverBusy', 'NeverTrap', 'NeverFunds']
+
+
+def inputs():
+    return [Path(__file__), *(PROOFS / name for name in FILES)]
+
+
+def audit_source():
+    require({p.name for p in PROOFS.iterdir()} == set(FILES), 'Unexpected bid design inventory')
+    for name, expected in FILES.items():
+        path = PROOFS / name
+        require(path.is_file() and not path.is_symlink() and digest(path.read_bytes()) == expected,
+                f'Unreviewed bid input {name}')
 
 
 def trace(text):
@@ -20,14 +37,26 @@ def trace(text):
     return states[:4]
 
 
+def check_backing_failure(code, report, log, witness):
+    failure = dict(invariant='Backed', initial=False, actions=['Next'] * 3, log='Safety.log')
+    errors = [line for line in log.splitlines() if line.startswith('Error:')]
+    require(code == 1 and report['status'] == 'refuted' and report['results'] == []
+            and report['counterexample'] == failure
+            and errors == ['Error: Invariant Backed is violated.',
+                           'Error: The behavior up to this point is:']
+            and '\nFinished in ' in log
+            and trace(log) == trace(witness), 'Expected the same three-action backing failure')
+
+
 def run(cli, jar, out):
+    audit_source()
     out.mkdir(parents=True, exist_ok=False)
     kit = out / 'kit'
     subprocess.run([cli, 'model', 'export', '--target', 'portable', kit], check=True)
     subprocess.run(['python3', '-EB', kit / 'verification/tools/owner_collections.py',
                     'model', '--output', out / 'laws'], check=True)
     lib = kit / 'verification/proofs/owner-collections'
-    files = [lib / 'OwnerCollections.smt2', lib / 'Ordered.smt2', DESIGN / 'Priority.smt2']
+    files = [lib / 'OwnerCollections.smt2', lib / 'Ordered.smt2', PROOFS / 'Priority.smt2']
     solver = solver_identity(False)
     smt = b'\n'.join(path.read_bytes() for path in files)
     result = subprocess.run([solver['path'], '-in'], input=smt, stdout=subprocess.PIPE,
@@ -41,35 +70,37 @@ def run(cli, jar, out):
         cfg = out / (name + '.cfg')
         cfg.write_text(config)
         flags = [item for witness in witnesses for item in ('--witness', witness)]
-        proc = subprocess.run([cli, 'model', 'check', '--target', 'portable', '--model', DESIGN / 'Bids.tla',
+        proc = subprocess.run([cli, 'model', 'check', '--target', 'portable', '--model', PROOFS / 'Bids.tla',
                                '--config', cfg, '--tlc-jar', jar, '--out-dir', dest, *flags])
+        report = json.loads((dest / 'summary.json').read_text())
+        require(report['schema'] == 1 and report['module'] == 'Bids'
+                and report['target'] == 'portable' and report['importable'] is False
+                and report['sourceSha256']['Bids.tla'] == FILES['Bids.tla']
+                and report['configSha256'] == digest(config.encode())
+                and report['jarSha256'] == digest(jar.read_bytes()), 'Mismatched inputs for ' + name)
         if name == 'underfunded':
             log = (dest / 'Safety.log').read_text()
             # The faulty private-only witness and the joint counterexample
             # must reach exactly the same states, including the final bid.
             witness = (out / 'private/NeverUnderfunded.log').read_text()
-            errors = [line for line in log.splitlines() if line.startswith('Error:')]
-            require(proc.returncode != 0 and not (dest / 'summary.json').exists()
-                    and errors == ['Error: Invariant Backed is violated.',
-                                   'Error: The behavior up to this point is:']
-                    and trace(log) == trace(witness), 'Expected the same three-action backing failure')
+            check_backing_failure(proc.returncode, report, log, witness)
             return
         proc.check_returncode()
-        report = json.loads((dest / 'summary.json').read_text())
         rows = report['results']
-        require(report['target'] == 'portable' and report['importable'] is False and report['status'] == 'bounded'
+        require(report['status'] == 'bounded' and 'counterexample' not in report
                 and [(r['case'], r['outcome']) for r in rows] ==
                 [('Safety', 'bounded'), *((w, 'witness') for w in witnesses)]
                 and (rows[0]['statesGenerated'], rows[0]['distinctStates']) == (3185, 199)
                 and len(rows[1]['actions']) == 3, 'Unexpected coverage for ' + name)
 
-    config = (DESIGN / 'Bids.cfg').read_text()
+    config = (PROOFS / 'Bids.cfg').read_text()
     check('correct', config, WITNESSES)
     faulty = config.replace('WrongRelease = FALSE', 'WrongRelease = TRUE')
     check('private', faulty.replace('PrivateOnly Backed', 'PrivateOnly'), ['NeverUnderfunded'])
     print('Expect the joint law to catch the same faulty cancellation', flush=True)
     check('underfunded', faulty, [])
-    report = dict(schema=1, target='portable', status='bounded', importable=False, solver=solver,
+    audit_source()
+    report = dict(schema=1, target='portable', status='bounded', importable=False, solver=solver, inputs=FILES,
                   scope='Two-slot bid design and separate three-bid symbolic selection',
                   smtSha256=digest(smt), control='Backed')
     (out / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')

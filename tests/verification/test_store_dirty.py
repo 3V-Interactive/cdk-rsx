@@ -59,6 +59,29 @@ class DirtyStoreAdmission(unittest.TestCase):
         check['location']['line']=str(int(check['location']['line'])+1)
         with self.assertRaises(RuntimeError):s.validate_report(report,'decode-negative',1,manifest)
 
+    def test_only_flush_harness_selects_flush_assertions(self):
+        obligations = s.kani.kani_obligations
+        support = s.PROOFS / 'kani/support.rs'
+        # A runtime flag in the common helper caused Kani to emit both
+        # authored flush assertions as unreachable even for guard-only runs.
+        def selects_flush(path, function):
+            return any(token.text == 'flush_after_guard'
+                       for token in obligations.function_tokens(path.read_text(), function))
+
+        self.assertFalse(selects_flush(support, 'guard_miss'))
+        flush_checks = obligations.source_obligations(support, 'flush_after_guard')
+        self.assertEqual(len(flush_checks), 2)
+        for suite, (filename, name) in s.SUITES.items():
+            with self.subTest(suite=suite):
+                self.assertEqual(selects_flush(support.parent / filename, name), suite == 'flush')
+                if suite == 'flush':
+                    continue
+                report, manifest = self.report(suite)
+                checks = report['verification_results']['results'][0]['checks']
+                checks.extend(item.check('Unreachable') for item in flush_checks)
+                with self.assertRaisesRegex(RuntimeError, 'emitted authored assertion is not registered'):
+                    s.validate_report(report, suite, int(suite in s.NEGATIVES), manifest)
+
     def test_identical_staged_symlink_is_rejected(self):
         with tempfile.TemporaryDirectory() as name:
             output=Path(name);s.stage(output,'guard');p=output/'main.rs';q=output/'copy.rs';p.rename(q);p.symlink_to(q)

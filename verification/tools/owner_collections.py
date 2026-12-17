@@ -21,7 +21,7 @@ FILES = {
     'OwnerCollections.smt2': 'd3ae6d37542a04e96aa59ec30e93e2e44cb2f9567bb6e7cb31a601143c9cc2ad',
     'claims.smt2': 'a5bffb02b73691f126764c15e72e60a386586b4c194fe54d8dff7605ec3a4872',
     'ledger.rs': '715d6f6c8502929176474ccd1ebf7c74c403d364e7e21e93a2983a6cbd3ccd52',
-    'native.rs': '8c1ce3046507ddad05732d661db7a1dcf04ca762e9a4217ca08cd4d202fe6108',
+    'native.rs': '63fdaa737e3d436f4ab16950fae921e6a31a7016e409a123d4a22fae38c33b7c',
     'ordered.rs': 'd7c97509c4d2491729373466e4a9260e97d75b7a0d8a21f1053c8bf1571be55d',
 }
 VERSION = 'Z3 version 4.15.4 - 64 bit'
@@ -131,14 +131,19 @@ BOOL = ('true', 'false')
 SLOTS = ('empty', '0', '1', MAX)
 OPS = ('(OCPut 0)', '(OCPut 1)', f'(OCPut {MAX})', 'OCRemove',
        '(OCEdit 0)', '(OCEdit 1)', f'(OCEdit {MAX})', 'OCJoin', 'OCLeave')
-# Bind the measured input at k. All other keys in background stay symbolic.
+# Bind the measured input at k. Ask whether any other key can change
+# in the logical operation, including keys outside the native population.
 OBSERVE = """
 (declare-const background OCBook)
+(declare-const other Int)
 (define-fun agrees ((k Int) (op OCOp) (allow Bool) (x OCSlot) (m Bool)
                     (ret OCReply) (y OCSlot) (n Bool)) Bool
   (let ((b (OCBookOf (store (ocMap background) k x) (store (ocSet background) k m))))
     (let ((a (ocApply b k op allow)))
-      (and (= ret (ocReply b k op allow)) (= y (ocRead a k)) (= n (ocMember a k))))))
+      (and (= ret (ocReply b k op allow)) (= y (ocRead a k)) (= n (ocMember a k))
+           (=> (distinct other k)
+               (and (= (ocRead a other) (ocRead b other))
+                    (= (ocMember a other) (ocMember b other))))))))
 """
 
 
@@ -383,7 +388,7 @@ def check_native(solver, output, library, spec):
             shutil.copyfile(PROOF / file, manifest.with_name(file))
         lock = manifest.with_name('Cargo.lock')
         resolution = sha(lock)
-        tests = ['nyxus_owner', 'hylix_owner', 'ledger::transfer', 'ordered::selection']
+        tests = ['nyxus_owner', 'hylix_owner', 'hylix_internal_keys', 'ledger::transfer', 'ordered::selection']
         sdk.run_cases(dict(package=name, target='lib', tests=tests),
                       manifest, spec['target'], env, output)
         require(sha(lock) == resolution and sha(manifest.with_name('lib.rs')) == FILES['native.rs']
@@ -395,8 +400,15 @@ def check_native(solver, output, library, spec):
         old = '0 0 false 0 false refused 0 false'
         require(rows.splitlines().count(old) == 1, f'Missing {engine} refusal control')
         altered = rows.replace(old, '0 0 false 0 false refused 1 false')
+        query = observation_query(rows)
         solve(solver, output, engine, library + OBSERVE, [
-            (observation_query(rows), 'unsat'), (observation_query(altered), 'sat')])
+            (query, 'unsat'), (observation_query(altered), 'sat')])
+        # This control agrees on every measured reply and touched key.
+        # Only the independent frame check can detect the extra deletion.
+        _, old_step, bad_step = CONTROLS['overwrite-neighbor']
+        require(library.count(old_step) == 1, 'Ambiguous point frame control')
+        solve(solver, output, engine + '-neighbor', library.replace(old_step, bad_step) + OBSERVE,
+              [(query, 'sat')])
         observations = output / f'{engine}-ledger.txt'
         queries, stats = ledger_queries(observations.read_text())
         solve(solver, output, f'{engine}-ledger', library + LEDGER_OBSERVE, queries)
@@ -407,7 +419,9 @@ def check_native(solver, output, library, spec):
         solve(solver, output, f'{engine}-ordered', library + model, queries)
         order_stats['observationsSha256'] = sha(ordered)
         reports[engine] = dict(steps=55296, pointProjections=len(rows.splitlines()), ledger=stats, ordered=order_stats,
+                               pointControls=['refusal-write', 'overwrite-neighbor'],
                                observationsSha256=sha(output / f'{engine}.txt'))
+    reports['hylix']['internalKeys'] = dict(denseCases=4096, descendingSizes=[31, 32, 47, 48], targets=158)
     sdk.check_toolchain(spec)
     return dict(engines=reports, target=spec['target'], toolchain=spec['toolchain'],
                 sdkSha256=spec['sdkSha256'], callerLockSha256=resolution)

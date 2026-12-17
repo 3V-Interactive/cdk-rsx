@@ -1,0 +1,33 @@
+[products]
+"cdk-rsx/crates/cdk-rsx-takt/src/engine.rs" = "71ed28fee137034ebb2854290ee42f60ad031ff57d8a858b540f0c9c8f097d31"
+"cdk-rsx/crates/cdk-rsx-takt/src/memory/v1.rs" = "11d73eb67ac4c4bb1a03bda6d04a935b4e23549c28224d2eebb57fd93b16ddb7"
+"cdk-rsx/crates/cdk-rsx-takt/src/types.rs" = "35e93412909d7e95655a24fcc57628a555d0c4c94416521887d82ab8b96cba9c"
+"cdk-rsx/crates/cdk-rsx-takt/src/engine/commit.rs" = "81a2fb2f3180a5bd5eedb22a5ffa961c232cc23909984664cf92445ff67092cb"
+"cdk-rsx/crates/cdk-rsx-takt/src/memory/node_table.rs" = "0e403b8d26c14b59526032332d3d525528c3166757c89a9d940ae85e3fe2bb40"
+"cdk-rsx/crates/cdk-rsx-takt/src/ready.rs" = "4cabb9ca7e3fe98b891300a7fdacc328df162e17931afddc10b870acf7ed7fd5"
+
+[files]
+"takt-persistence/carrier.rs" = "7b1402ea916d25692fdee25d9b99c584260dbea701c52724bfbb101788dec166"
+"takt-persistence/cases.rs" = "00127ae16d04bfdc006097c875380529a116c378bbcf53fe5aa669e077b216ca"
+
+[suites.takt-persistence-resume]
+resume_first = ["takt-persistence/cases.rs::resume_first", "takt-persistence/cases.rs::resume_one", "takt-persistence/cases.rs::inspect"]
+resume_last = ["takt-persistence/cases.rs::resume_last", "takt-persistence/cases.rs::resume_one", "takt-persistence/cases.rs::inspect"]
+
+[suites.takt-persistence-batch]
+batch_saved = ["takt-persistence/cases.rs::batch_saved", "takt-persistence/cases.rs::inspect"]
+
+[suites.takt-persistence-task-negative]
+resume_first = ["takt-persistence/cases.rs::resume_first", "takt-persistence/cases.rs::resume_one", "takt-persistence/cases.rs::inspect"]
+
+[suites.takt-persistence-work-negative]
+resume_last = ["takt-persistence/cases.rs::resume_last", "takt-persistence/cases.rs::resume_one", "takt-persistence/cases.rs::inspect"]
+
+[suites.takt-persistence-request-negative]
+resume_last = ["takt-persistence/cases.rs::resume_last", "takt-persistence/cases.rs::resume_one", "takt-persistence/cases.rs::inspect"]
+
+[suites.takt-persistence-duplicate-negative]
+resume_first = ["takt-persistence/cases.rs::resume_first", "takt-persistence/cases.rs::resume_one", "takt-persistence/cases.rs::inspect"]
+
+[suites.takt-persistence-refusal-negative]
+batch_saved = ["takt-persistence/cases.rs::batch_saved", "takt-persistence/cases.rs::inspect"]

@@ -5,6 +5,35 @@ guarantees when it returns. A caller proves those requirements at each call and
 then uses the guarantees to establish its own contract. This keeps each proof
 from reopening the entire implementation beneath it.
 
+## What a transfer proof covers
+
+Take an action that moves `q` units from one account to another. Keeping
+the sum constant would also allow an implementation to move the money
+in the wrong direction. The [typed dispatch proof](workstreams/typed-dispatch.md)
+checks each resulting balance, both unrelated tags, the exact refusal
+reason and readback after the old scope ends. It starts with two live
+Store cells. Run it with `python3 -B tools/test.py run --task proof:typed-dispatch`.
+
+The following checks answer different questions about the operation.
+Use only the ones that match the actual implementation.
+
+| Question | SDK check | Remaining caller obligation |
+| --- | --- | --- |
+| Can an old binding reach a reused address? | [Nyxus lifecycle](workstreams/nyxus-lifecycle.md) checks retirement and reissue against a shared vacant state. | Establish the physical ownership, allocator class and routing assumptions at the use site. |
+| Will a nested field update survive decoding? | [Store fields](workstreams/store-fields.md) checks the SDK derive, projection, dirty mark, flush and fresh decode. | Connect the actual record and provider to that byte model and the complete frame lifecycle. |
+| What if both accounts share one map? | [Hylix map laws](workstreams/hylix-map-laws.md) check packed selection and a transfer between two existing rows. | Establish the tree shape and separately justify inserts, removals and other layouts. |
+| Does approval match the eventual indexed rows? | [Ashroot batch](workstreams/ashroot-batch.md) checks bounded preflight and ordered commits. | Keep inputs and owners stable through admission. Justify the schema, custom constraints and storage representation. |
+| What if a second action fails? | [Rechain admission](workstreams/rechain-admission.md) checks transformed records, replay, disabled logging and refusal after an earlier commit. | Connect the chosen record hook, storage and host rollback to the application. |
+| What if a call needs to resume? | [Takt persistence](workstreams/takt-persistence.md) checks which task and ready work change, including the saved request. | Establish peer behavior and the application's evidence for resolving uncertainty. |
+
+These are separate bounded native checks. Running them together does not
+join their initial states, certify installed Wasm or discharge a downstream
+proof obligation. To reuse a result, identify the exact producer inputs,
+show how the application's state maps to the checked state and prove the
+preconditions for each call. Keep tests and models for the remaining gaps.
+
+## Contract instrumentation
+
 The executable [span-contract example](../proofs/allocator/kani/contracts.rs)
 experiments with this using Kani:
 

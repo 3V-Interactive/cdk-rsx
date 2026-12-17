@@ -8,7 +8,12 @@ unsafe impl crate::ModuleMemory for Module {
 }
 unsafe impl super::ModuleMemory for Module {type HylixData=Row;}
 const KEY:MemoryKey<Module>=unsafe{MemoryKey::new()};
-fn guard_miss(value:u8,flush:bool)->(bool,usize){
+// Select the continuation statically. A runtime flag left the flush
+// assertions in Kani's non-flushing harnesses as unreachable obligations.
+fn guard_miss(
+    value: u8,
+    after_guard: impl FnOnce(&scope::Context<'_>, &mut Image, Block, Block, u8) -> Result<()>,
+) -> (bool, usize) {
     let (directory,store)=backend::fixture_store(31);
     let cx=ManuallyDrop::new(scope::Context::fixture_new(&store));
     let mut image=Image::new();
@@ -31,13 +36,16 @@ fn guard_miss(value:u8,flush:bool)->(bool,usize){
         let edited=cx.records.fixture_with::<Row,_>(|row|row.dirty.get() && row.value.borrow().scalar==value && row.value.borrow().edge==edge.offset() as u8);
         assert!(edited,"actual miss snapshot keeps the guarded scalar edit dirty and its nested owner unchanged");
         assert!(image.bytes[0]==[29,0] && image.bytes[1]==[17,edge.offset() as u8] && image.bytes[2]==[73,0] && image.live==[true,true,true,false] && image.retired==[0;4],"buffered guard mutation preserves stable bytes nested ownership and exterior neighbor");
-        if flush {flush_after_guard(&cx,&mut image,block,edge,value)?;}
-        Ok(())
+        after_guard(&cx, &mut image, block, edge, value)
     }).unwrap();
     scope::assert_quiescent();let result=(cx.records.fixture_with::<Row,_>(|row|row.dirty.get()),image.reads.get());
     // The intact owner, descriptor, Context and snapshot remain at this supplied
     // boundary. No full frame/provider finish or final owner destruction claim.
     std::mem::forget(store);std::mem::forget(directory);result
+}
+
+fn keep_dirty(_: &scope::Context<'_>, _: &mut Image, _: Block, _: Block, _: u8) -> Result<()> {
+    Ok(())
 }
 
 fn flush_after_guard(cx:&scope::Context<'_>,image:&mut Image,block:Block,edge:Block,value:u8)->Result<()> {

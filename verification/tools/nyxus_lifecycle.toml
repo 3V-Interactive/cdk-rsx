@@ -1,0 +1,26 @@
+[products]
+"cdk-rsx/crates/cdk-rsx-store/src/backend.rs" = "4a8791c9706dbfd7def2f02f515f25956d0d00a719e4379ffda078c4a35544a1"
+"cdk-rsx/crates/cdk-rsx-store/src/lib.rs" = "849aafd105cf229694015f48d1202088aa0b2adea73584f390e951351c8f0802"
+"cdk-rsx/crates/cdk-rsx-store/src/scope.rs" = "b731f30c4f9cc061798bf78692ceb7ee0ce23f3d40b99208bf929cbce4d07da9"
+"cdk-rsx/crates/cdk-rsx-store/src/children.rs" = "512e68bdc4923eafab7c9ba96932c371f4e4935b2f59dd2d4a8b8d37d3768b8c"
+"cdk-rsx/crates/cdk-rsx-engine-nyxus/src/data.rs" = "80af48b75d1a24ff226f1cc4f11cd2f542f6463555a45aca76a03b728707ba35"
+"cdk-rsx/crates/cdk-rsx-engine-nyxus/src/allocator.rs" = "a20ca4bc19810bffec800b48373376fbf4f3292203a3d9b3a6ffdb085544242f"
+"cdk-rsx/crates/cdk-rsx-platform/src/transient.rs" = "ef8a693319b888f94a88c4d9fa24797a5bd367b06cec1e71bbd8a3ab50dfb291"
+"cdk-rsx/crates/cdk-rsx-platform/src/allocation.rs" = "33c040f095370bfb6c5d205ea264965d000f5bf031ecf006abe470eb840fb268"
+
+[files]
+"nyxus-lifecycle/cases.rs" = "1490fcf47a15390a1ac4e1fcd169c3fff298e5ee2255f61613b013c5696290c1"
+"nyxus-lifecycle/frame.rs" = "256e90a7c95439ff376fdc44caff289f0616e0da2ad8539c5efca3664ea98a40"
+"nyxus-lifecycle/slab.rs" = "98f6dcc5080ae877d754a6ebc4801c4c065bcef2e101e77c53a592feb11c4865"
+
+[suites.nyxus-lifecycle-retire]
+released_slot = ["nyxus-lifecycle/cases.rs::released_slot", "nyxus-lifecycle/cases.rs::first_lifetime", "nyxus-lifecycle/slab.rs::with_span"]
+
+[suites.nyxus-lifecycle-reuse]
+same_address = ["nyxus-lifecycle/cases.rs::same_address", "nyxus-lifecycle/slab.rs::with_span"]
+
+[suites.nyxus-lifecycle-generation-negative]
+same_address = ["nyxus-lifecycle/cases.rs::same_address", "nyxus-lifecycle/slab.rs::with_span"]
+
+[suites.nyxus-lifecycle-slot-negative]
+released_slot = ["nyxus-lifecycle/cases.rs::released_slot", "nyxus-lifecycle/cases.rs::first_lifetime", "nyxus-lifecycle/slab.rs::with_span"]
