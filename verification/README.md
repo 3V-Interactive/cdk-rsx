@@ -22,6 +22,7 @@ Start with these guides:
 | Checking nested forks, signals, attempts and concurrent instances | [Composed workflow model](docs/workstreams/workflow-composed.md) |
 | Checking multiple dispatches, resumed selectors and recovery | [Thunk and message boundaries](docs/workstreams/owner-turns.md) |
 | Proving safety across arbitrary finite model histories | [Application induction](docs/workstreams/induction.md) |
+| Checking each owner's invariant across other owners' steps and external effects | [Joint induction and recovery paths](docs/workstreams/induction.md#compose-owners-and-peer-effects) |
 | Checking multi-canister protocols | [Delivery and callbacks](docs/workstreams/async-delivery.md) and [recovery after a lost reply](docs/workstreams/peer-recovery.md) |
 | Checking cycle transfers across traps | [Attached cycles and installed comparison](docs/workstreams/ic-cycles.md) |
 | Choosing IC rules for a design, including queries, upgrades and recovery | [IC platform models](docs/workstreams/ic-platform.md) |

@@ -1011,6 +1011,12 @@ cdk-rsx model induct --target portable --module "$p/induction/Escrow.smt2" \
 cdk-rsx model induct --target portable --module "$p/owner-collections/OwnerCollections.smt2" \
   --model "$p/induction/IndexedOwner.smt2" --cover StoredZero \
   --cover invariant:Clear --out-dir "$run/index"
+cdk-rsx model induct --target portable --model "$p/induction/Custody.smt2" \
+  --component Books --component Backing \
+  --case LocalStep --case PeerStep --case ReplyStep \
+  --guarantee AuthorizedPay --guarantee ExactReceipt \
+  --path Reserve,Commit,Lost,Interleave,LateReceipt,Reserve,StaleReceipt \
+  --out-dir "$run/custody"
 ```
 
 The runner checks that initial states and an initial step exist, every
@@ -1023,6 +1029,23 @@ declared transition relation. Tie it to Rust using native comparisons and
 installed scenarios, including overflow, caller authorization and traps.
 For other proof strategies, keep the exported definitions and run your
 own tools against them.
+
+For several owners, use one joint state and include both local and
+external turns in `Next`. Each `--component` adds a state predicate to
+prove at initialization and after every transition. Split a large proof
+with `--case`. The runner checks that the cases cover every modeled step
+from the joint invariant. It checks every component against every case.
+Use `--guarantee` to check a transition property such as who actually
+received the money. Totals can balance even when a payment goes to the
+wrong user.
+
+The custody example uses `--path` to require one continuous execution
+through a lost reply, another user's transfer, recovery and an old receipt
+arriving during a new withdrawal. The example assumes a private peer
+with a fixed fee and a retained receipt. Replace that contract with the
+actual peer's rules. Check fees, expiry, identity and recovery in installed
+tests. See **Compose owners and peer effects** in the exported induction
+guide for the exact obligations.
 
 ### Track application state across Takt steps
 

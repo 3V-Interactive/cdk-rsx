@@ -242,8 +242,11 @@ witnesses and fairness separately.
 [Use collection laws and induction](../cdk-rsx/docs/consumer.md#use-collection-laws-and-induction)
 with `model export` and `model induct`. The latter runs Z3 4.15.4 and Python
 without Java. The application supplies the transition relation and
-strengthening invariant. Its theorem covers arbitrary finite histories
-of that model. A separate comparison is needed for compiled behavior.
+strengthening invariant. Use `--component` for joint owner invariants,
+`--case` for a checked split of that relation, `--guarantee` for properties
+of each transition and `--path` for a contiguous witness from initialization.
+The theorem covers arbitrary finite histories of that model. A separate
+comparison is needed for compiled behavior.
 
 ### Choose the model
 

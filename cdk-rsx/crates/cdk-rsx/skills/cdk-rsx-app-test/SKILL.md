@@ -25,6 +25,12 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   comparator, receipt expiry policy or foreign key. Include a mutation
   and a reachable witness. Separate induction over the SMT model from
   native or installed evidence. An invariant-state cover can be unreachable.
+  For multiple owners, check the same `Next` with repeated `--component`
+  and `--case`. Include independent peer effects and delayed callbacks.
+  Use `--guarantee` for obligations such as crediting the correct user
+  and `--path` for one continuous recovery history from initialization.
+  Try omitting a case and changing a recipient without changing totals.
+  See `proofs/induction/Custody.smt2` in the exported verification kit.
 - **Compose workflows and shared owners** uses `prove --compose N`.
   Start with one execution, add two contending for the same key, then
   test nested joins and competing callbacks. Use `OwnerTurns` for thunk

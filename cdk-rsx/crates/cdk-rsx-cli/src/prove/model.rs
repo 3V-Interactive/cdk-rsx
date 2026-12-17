@@ -44,6 +44,18 @@ pub(crate) enum Command {
         /// Require an initial step NAME or an invariant-state step invariant:NAME.
         #[arg(long)]
         cover: Vec<String>,
+        /// Prove a state predicate jointly with Invariant. Repeatable.
+        #[arg(long)]
+        component: Vec<String>,
+        /// Split Next into nonempty cases and check their coverage. Repeatable.
+        #[arg(long)]
+        case: Vec<String>,
+        /// Check a relation over every invariant-state transition. Repeatable.
+        #[arg(long)]
+        guarantee: Vec<String>,
+        /// Witness one path from Initial, e.g. Send,Drop,Recover. Repeatable.
+        #[arg(long)]
+        path: Vec<String>,
         /// Fresh result directory.
         #[arg(long)]
         out_dir: PathBuf,
@@ -338,6 +350,10 @@ pub(crate) fn run(command: Command) -> Result<()> {
             model,
             module,
             cover,
+            component,
+            case,
+            guarantee,
+            path,
             out_dir,
         } => {
             let kit = ModelKit::select(&target, &[], false)?;
@@ -354,8 +370,16 @@ pub(crate) fn run(command: Command) -> Result<()> {
             for input in module {
                 runner.arg("--module").arg(input);
             }
-            for goal in cover {
-                runner.arg("--cover").arg(goal);
+            for (flag, names) in [
+                ("--cover", cover),
+                ("--component", component),
+                ("--case", case),
+                ("--guarantee", guarantee),
+                ("--path", path),
+            ] {
+                for name in names {
+                    runner.arg(flag).arg(name);
+                }
             }
             let status = runner.status().context("start packaged induction runner")?;
             kit.verify(dir.path())?;
@@ -555,6 +579,7 @@ mod tests {
             assert!(library.join("proofs/app-kit/Rechain.tla").is_file());
             assert!(library.join("tools/ModelEdges.java").is_file());
             assert!(library.join("tools/induct.py").is_file());
+            assert!(library.join("proofs/induction/Custody.smt2").is_file());
             assert!(library.join("docs/workstreams/induction.md").is_file());
             assert!(library.join("proofs/app-kit/OwnerTurns.tla").is_file());
             assert!(library.join("contracts/targets.toml").is_file());

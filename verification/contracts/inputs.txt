@@ -30,6 +30,7 @@ proofs/ic-protocol/CallTurns.tla
 proofs/ic-protocol/DeliveryCluster.cfg
 proofs/ic-protocol/DeliveryCluster.tla
 proofs/ic-protocol/ICRules.tla
+proofs/induction/Custody.smt2
 proofs/induction/Escrow.smt2
 proofs/induction/IndexedOwner.smt2
 proofs/induction/Settlement.smt2

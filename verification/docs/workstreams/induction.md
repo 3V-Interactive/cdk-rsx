@@ -53,6 +53,53 @@ index. An inadmissible update leaves both structures unchanged. The proof
 covers these mathematical operations. See the [collection checks](../../tools/owner_collections.py)
 for independent comparisons with native operations.
 
+## Compose owners and peer effects
+
+The [custody example](../../proofs/induction/Custody.smt2) combines two
+users' spendable balances with a peer that may already have paid a
+withdrawal while the local book still holds the funds. A callback can
+trap. Other transfers can proceed while the original receipt is missing.
+
+```sh
+cdk-rsx model induct --target portable \
+  --model "$proofs/induction/Custody.smt2" \
+  --component Books --component Backing \
+  --case LocalStep --case PeerStep --case ReplyStep \
+  --guarantee AuthorizedPay --guarantee ExactReceipt \
+  --path Reserve,Commit,Lost,Interleave,LateReceipt,Reserve,StaleReceipt \
+  --out-dir tmp/custody
+```
+
+1. Define one `Next` relation for the joint state. Include every actor
+   that can change a shared balance, release a hold or publish evidence.
+   Keep independent IC messages separate. Preserve unchanged fields
+   explicitly. In the example only the peer can change actual payouts.
+2. Keep the ticket protocol in `Invariant`. Give each additional state
+   predicate its own `--component`. `Books` accounts for available, reserved
+   and settled amounts. `Backing` accounts for peer payments, fees and
+   the gap between a committed payment and its local acknowledgement.
+3. Optionally split the work with `--case`. Each case selects transitions
+   from the same `Next`. Each must admit a step from the joint invariant
+   and together they must cover every such step. Overlap is allowed.
+   Omitting recovery from the cases fails `coverage`. Omitting it from
+   `Next` itself requires independent detection, such as a recovery path
+   or comparison against the implementation.
+4. Require transition properties with `--guarantee`. Paying the wrong
+   recipient can preserve every total. `AuthorizedPay` checks the
+   reservation and the actual beneficiary. `ExactReceipt` checks the
+   evidence used to clear a pending payout, including on recovery.
+5. Use `--path` to witness a specific sequence from initialization. The
+   example pays Alice, loses the callback, processes Bob's transfer,
+   reconciles the first payout and refuses the old receipt for a second
+   withdrawal of the same amount. Try `--path Reserve,LateReceipt` alone
+   in fresh output. No payment has happened yet, so the path must fail.
+
+The peer here charges a fixed fee of one, has one private monotone ticket
+lane and retains its latest receipt. Authentication is a premise. An
+ICRC ledger can have a finite deduplication window, changing fees and
+archived blocks. Model the actual provider rules and check them against
+installed transactions before applying a claim to a ledger integration.
+
 ## Define the application
 
 Keep the files in the app. Repeat `--module` in dependency order, followed
@@ -67,6 +114,10 @@ structures. `State` and `Action` may be datatypes or sort aliases. Use
 | `Invariant(State)` | Facts needed to establish safety again after one arbitrary step |
 | `Safety(State)` | The property the user relies on |
 | Each requested cover `NAME(State, Action, State)` | An example of a particular step that should be possible |
+| `--component NAME` | `NAME(State)` strengthens the joint invariant |
+| `--case NAME` | `NAME(State, Action, State)` selects a group of steps to check |
+| `--guarantee NAME` | `NAME(State, Action, State)` must hold on every modeled step from the joint invariant |
+| `--path First,Second` | One initial execution with one step per named three-argument predicate, in order |
 
 For an asynchronous workflow, split the send, response, trap, cleanup and
 reconciliation into their actual atomic turns. Represent a pending attempt
@@ -95,6 +146,23 @@ The table uses `s`, `a` and `t` for the arbitrary state, action and successor.
 | Consequence counterexample | `Invariant(s) ∧ ¬Safety(s)` | unsat |
 | `--cover NAME` or `--cover initial:NAME` | `Initial(s) ∧ Next(s,a,t) ∧ NAME(s,a,t)` | sat |
 | `--cover invariant:NAME` | `Invariant(s) ∧ Next(s,a,t) ∧ NAME(s,a,t)` | sat |
+
+With components, replace `Invariant` in the table with the conjunction
+of all components and `Invariant` itself. The base is checked separately
+for every conjunct. For each case the runner assumes the joint prestate,
+`Next` and the case predicate. It tries to refute each successor conjunct
+and each guarantee separately. No proof can assume another component's
+postcondition. With no cases, the checks apply to all of `Next` directly.
+The runner records the selected names in `composition` and identifies
+failures such as `preservation:PeerStep:Backing` or
+`guarantee:ReplyStep:ExactReceipt`.
+
+A path query asserts `Initial(s0)`, every `Next(si,ai,si+1)` and the
+corresponding step predicates together in one solver invocation. The
+successor of one step is the prestate of the next. Repeated predicates
+are allowed. Inspect `rsxInduct_post`, `rsxInduct_post2` and later states
+in the witness. Each path is existential. Use an invariant or a guarantee
+for claims about all executions.
 
 An initial transition can be a refusal or a self-loop. Require concrete
 success and failure covers. Each witness is existential and can choose

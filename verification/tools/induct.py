@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+from typing import NamedTuple
 
 import app_kit
 
@@ -25,7 +26,7 @@ NEGATE = PREFIX + 'negate'
 HEADER = f'(define-fun {NEGATE} ((b Bool)) Bool (not b))\n'
 SYMBOLS = (f'(declare-const {PRE} State)\n(declare-const {ACTION} Action)\n'
            f'(declare-const {POST} State)\n')
-VALUES = f'(get-value ({PRE} {ACTION} {POST}))\n(get-model)\n'
+STEP_NAMES = (PRE, ACTION, POST)
 STEP_ARGS = ['State', 'Action', 'State']
 # SMT-LIB doubles quotes inside strings. Quoted symbols cannot contain a
 # backslash or vertical bar. Comments end at a line break, even between forms.
@@ -70,22 +71,49 @@ def forms(source):
     require(not stack, 'Incomplete SMT-LIB list')
 
 
+def predicate_name(name):
+    return (re.fullmatch(r'[A-Za-z_][A-Za-z_0-9-]*', name)
+            and not name.startswith(PREFIX) and name not in ('Initial', 'Invariant', 'Next', 'Safety'))
+
+
 def cover_goals(covers):
     goals = []
     for value in covers:
         scope, separator, name = value.rpartition(':')
         scope = scope if separator else 'initial'
-        require(scope in ('initial', 'invariant') and re.fullmatch(r'[A-Za-z_][A-Za-z_0-9-]*', name)
-                and not name.startswith(PREFIX) and name not in ('Initial', 'Invariant', 'Next', 'Safety'),
+        require(scope in ('initial', 'invariant') and predicate_name(name),
                 f'Expected NAME, initial:NAME or invariant:NAME for --cover, got {value!r}')
         require((scope, name) not in goals, f'Duplicate cover {scope}:{name}')
         goals.append((scope, name))
     return goals
 
 
-def definitions(sources, goals):
-    required = dict(Initial=['State'], Invariant=['State'], Next=STEP_ARGS, Safety=['State'])
-    required.update({name: STEP_ARGS for _, name in goals})
+class Composition(NamedTuple):
+    components: tuple[str, ...] = ()
+    cases: tuple[str, ...] = ()
+    guarantees: tuple[str, ...] = ()
+    paths: tuple[str, ...] = ()
+
+    def signatures(self, goals):
+        required = dict(Initial=['State'], Invariant=['State'], Next=STEP_ARGS, Safety=['State'])
+        required.update({name: STEP_ARGS for _, name in goals})
+        require(len(self.paths) == len(set(self.paths)), 'Duplicate --path')
+        for path in self.paths:
+            for name in path.split(','):
+                require(predicate_name(name), f'Expected comma-separated predicate names for --path, got {path!r}')
+                required[name] = STEP_ARGS
+        for option, names, args in [('component', self.components, ['State']),
+                                    ('case', self.cases, STEP_ARGS),
+                                    ('guarantee', self.guarantees, STEP_ARGS)]:
+            require(len(set(names)) == len(names), f'Duplicate --{option} predicate')
+            for name in names:
+                require(predicate_name(name), f'Invalid --{option} predicate {name!r}')
+                require(required.setdefault(name, args) == args, f'Conflicting signatures for {name}')
+        return required
+
+
+def definitions(sources, goals, composition=Composition()):
+    required = composition.signatures(goals)
     found = set()
     lines = []
     for path, data in sources.items():
@@ -115,27 +143,79 @@ def definitions(sources, goals):
 
 
 def audit_source():
-    """Admit both packaged models with the same premise checks as app inputs."""
+    """Admit the packaged models with the same premise checks as app inputs."""
     proofs = Path(__file__).resolve().parents[1] / 'proofs'
     for module, app, covers in [
             ('induction/Escrow', 'Settlement', ['Reserve', 'Refuse', 'invariant:Complete', 'invariant:Uncertain']),
             ('owner-collections/OwnerCollections', 'IndexedOwner', ['StoredZero', 'invariant:Clear'])]:
         files = [proofs / f'{module}.smt2', proofs / 'induction' / f'{app}.smt2']
         definitions({p: p.read_bytes() for p in files}, cover_goals(covers))
+    custody = proofs / 'induction/Custody.smt2'
+    composition = Composition(('Books', 'Backing'), ('LocalStep', 'PeerStep', 'ReplyStep'),
+                              ('AuthorizedPay', 'ExactReceipt'),
+                              ('Reserve,Commit,Lost,Interleave,LateReceipt,Reserve,StaleReceipt',))
+    definitions({custody: custody.read_bytes()}, [], composition)
 
 
-def obligations(goals):
+def obligations(goals, composition=Composition()):
     initial = f'(Initial {PRE})'
-    invariant = f'(Invariant {PRE})'
-    step = f'(Next {PRE} {ACTION} {POST})'
+    components = ('Invariant', *composition.components)
+    invariant = [f'({name} {PRE})' for name in components]
+
+    def transition(name):
+        return f'({name} {PRE} {ACTION} {POST})'
+
+    def negate(term):
+        return f'({NEGATE} {term})'
+
+    step = transition('Next')
     yield 'initial', 'sat', [initial]
     yield 'initialStep', 'sat', [initial, step]
-    yield 'base', 'unsat', [initial, f'({NEGATE} {invariant})']
-    yield 'preservation', 'unsat', [invariant, step, f'({NEGATE} (Invariant {POST}))']
-    yield 'consequence', 'unsat', [invariant, f'({NEGATE} (Safety {PRE}))']
+    for name, term in zip(components, invariant):
+        label = 'base' if name == 'Invariant' else f'base:{name}'
+        yield label, 'unsat', [initial, negate(term)]
+
+    # Splitting Next must not remove a transition. Overlapping cases are safe.
+    # Each query assumes only prestate components, never another postcondition.
+    if composition.cases:
+        missing = [negate(transition(name)) for name in composition.cases]
+        yield 'coverage', 'unsat', [*invariant, step, *missing]
+    for case in composition.cases or (None,):
+        terms = [*invariant, step]
+        suffix = ''
+        if case:
+            terms.append(transition(case))
+            yield f'case:{case}', 'sat', terms
+            suffix = f':{case}'
+        for name in components:
+            label = 'preservation' + suffix
+            if case or name != 'Invariant':
+                label += f':{name}'
+            yield label, 'unsat', [*terms, negate(f'({name} {POST})')]
+        for name in composition.guarantees:
+            yield f'guarantee{suffix}:{name}', 'unsat', [*terms, negate(transition(name))]
+    yield 'consequence', 'unsat', [*invariant, negate(f'(Safety {PRE})')]
     for scope, name in goals:
-        precondition = initial if scope == 'initial' else invariant
-        yield f'cover:{scope}:{name}', 'sat', [precondition, step, f'({name} {PRE} {ACTION} {POST})']
+        preconditions = [initial] if scope == 'initial' else invariant
+        yield f'cover:{scope}:{name}', 'sat', [*preconditions, step, transition(name)]
+
+
+def path_query(path):
+    """Use one solver world and the same state on both sides of each join."""
+    pre = PRE
+    names = [pre]
+    declarations = []
+    terms = [f'(Initial {pre})']
+    for i, predicate in enumerate(path.split(','), start=1):
+        require(predicate_name(predicate), f'Invalid path predicate {predicate!r}')
+        action, post = ACTION, POST
+        if i > 1:
+            action, post = f'{ACTION}{i}', f'{POST}{i}'
+            declarations.extend([f'(declare-const {action} Action)\n', f'(declare-const {post} State)\n'])
+        names.extend([action, post])
+        terms.extend([f'(Next {pre} {action} {post})', f'({predicate} {pre} {action} {post})'])
+        pre = post
+    return ''.join(declarations), terms, names
 
 
 def identity():
@@ -162,12 +242,11 @@ def solve(solver, output, stem, source):
     return result.stdout.decode('utf-8'), evidence
 
 
-def validate_witness(text):
+def validate_witness(text, names=STEP_NAMES):
     answer, _, payload = text.partition('\n')
     require(answer == 'sat', 'Z3 did not reproduce sat')
     rows = [form for form, _ in forms(payload)]
-    names = (PRE, ACTION, POST)
-    require(len(rows) == 2 and len(rows[0]) == 3
+    require(len(rows) == 2 and len(rows[0]) == len(names)
             and all(isinstance(pair, list) and len(pair) == 2 and pair[0] == name
                     for pair, name in zip(rows[0], names))
             and rows[1] and all(isinstance(item, list) and item and item[0] in
@@ -178,7 +257,7 @@ def validate_witness(text):
                     for item in rows[1]) == 1, f'Missing or duplicate model assignment for {name}')
 
 
-def check(solver, output, source, index, name, expected, terms):
+def check(solver, output, source, index, name, expected, terms, names=STEP_NAMES):
     query = source + ''.join(f'(assert {term})\n' for term in terms) + '(check-sat)\n'
     stem = f'{index:03d}'
     text, evidence = solve(solver, output, stem, query)
@@ -188,13 +267,14 @@ def check(solver, output, source, index, name, expected, terms):
     if actual == 'sat':
         # Asking for a model on an unsat result is itself a solver error.
         # Recheck in a fresh process, retaining the valuations and free symbols.
-        model, files = solve(solver, output, stem + '-model', query + VALUES)
-        validate_witness(model)
+        values = f'(get-value ({" ".join(names)}))\n(get-model)\n'
+        model, files = solve(solver, output, stem + '-model', query + values)
+        validate_witness(model, names)
         row['witness' if row['passed'] else 'counterexample'] = files
     return row
 
 
-def run(model, modules, covers, output):
+def run(model, modules, covers, output, composition=Composition()):
     output.mkdir(parents=True, exist_ok=False)
     report = dict(status='error', scope='SMT-LIB transition system, arbitrary finite histories',
                   importable=False, results=[], timeoutSecondsPerQuery=SECONDS)
@@ -208,10 +288,16 @@ def run(model, modules, covers, output):
         report['runnerSha256'] = digest(Path(__file__).read_bytes())
         goals = cover_goals(covers)
         report['covers'] = [f'{scope}:{name}' for scope, name in goals]
-        source = definitions(sources, goals)
+        report['composition'] = {key: list(names) for key, names in composition._asdict().items()}
+        source = definitions(sources, goals, composition)
         solver = report['solver'] = identity()
-        for index, (name, expected, terms) in enumerate(obligations(goals)):
+        for index, (name, expected, terms) in enumerate(obligations(goals, composition)):
             row = check(solver, output, source, index, name, expected, terms)
+            report['results'].append(row)
+        for path in composition.paths:
+            declarations, terms, names = path_query(path)
+            row = check(solver, output, source + declarations, len(report['results']),
+                        f'path:{path}', 'sat', terms, names)
             report['results'].append(row)
         require(all(p.read_bytes() == data for p, data in sources.items())
                 and digest(Path(__file__).read_bytes()) == report['runnerSha256']
@@ -231,10 +317,19 @@ def main():
                         help='Shared SMT-LIB declarations and definitions in dependency order')
     parser.add_argument('--cover', action='append', default=[],
                         help='Require an initial step NAME or an invariant-state step invariant:NAME')
+    parser.add_argument('--component', action='append', default=[],
+                        help='Prove this state predicate jointly with Invariant (repeatable)')
+    parser.add_argument('--case', action='append', default=[],
+                        help='Split Next into nonempty cases and check their coverage (repeatable)')
+    parser.add_argument('--guarantee', action='append', default=[],
+                        help='Require this relation on every invariant-state transition (repeatable)')
+    parser.add_argument('--path', action='append', default=[],
+                        help='Witness one contiguous path from Initial, e.g. Send,Drop,Recover (repeatable)')
     parser.add_argument('--out-dir', type=Path, required=True, help='Fresh results directory')
     args = parser.parse_args()
     try:
-        report = run(args.model, args.module, args.cover, args.out_dir)
+        composition = Composition(tuple(args.component), tuple(args.case), tuple(args.guarantee), tuple(args.path))
+        report = run(args.model, args.module, args.cover, args.out_dir, composition)
     except OSError as error:
         parser.exit(2, f'Cannot create induction evidence: {error}\n')
     print(f'{report["status"]}: {args.out_dir / "result.json"}')

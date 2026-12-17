@@ -88,6 +88,71 @@ class Induction(unittest.TestCase):
              [inv, step, '(Complete rsxInduct_pre rsxInduct_action rsxInduct_post)']),
         ])
 
+    def test_composition_signatures(self):
+        induct.audit_source()
+        for spec in (induct.Composition(components=('Reserve',)),
+                     induct.Composition(components=('Invariant',)),
+                     induct.Composition(components=('Book',), paths=('Book',)),
+                     induct.Composition(cases=('initial:Reserve',)),
+                     induct.Composition(cases=('Reserve', 'Reserve')),
+                     induct.Composition(guarantees=('Missing',)),
+                     induct.Composition(guarantees=('rsxInduct_pre',)),
+                     induct.Composition(paths=('Reserve,',)),
+                     induct.Composition(paths=('Reserve,Next',)),
+                     induct.Composition(paths=('Reserve', 'Reserve')),
+                     induct.Composition(paths=('Reserve) (assert false)',))):
+            with self.subTest(spec=spec), self.assertRaises(ValueError):
+                induct.definitions(SOURCES, [], spec)
+
+    def test_joint_induction_requires_every_case_and_component(self):
+        spec = induct.Composition(('Books', 'Backing'), ('Pay', 'Reply'), ('Authorized',))
+        rows = list(induct.obligations([('invariant', 'Complete')], spec))
+        self.assertEqual(len(rows), 18)
+        checks = {name: (answer, terms) for name, answer, terms in rows}
+        pre, action, post = induct.STEP_NAMES
+        step = f'{pre} {action} {post}'
+        names = ('Invariant', 'Books', 'Backing')
+        joint = [f'({name} {pre})' for name in names]
+        premise = [*joint, f'(Next {step})']
+        self.assertEqual(checks['base:Books'],
+                         ('unsat', [f'(Initial {pre})', f'(rsxInduct_negate (Books {pre}))']))
+        self.assertEqual(checks['coverage'],
+                         ('unsat', [*premise, *(f'(rsxInduct_negate ({name} {step}))' for name in spec.cases)]))
+        for case in spec.cases:
+            terms = [*premise, f'({case} {step})']
+            self.assertEqual(checks[f'case:{case}'], ('sat', terms))
+            for name in names:
+                self.assertEqual(checks[f'preservation:{case}:{name}'],
+                                 ('unsat', [*terms, f'(rsxInduct_negate ({name} {post}))']))
+            self.assertEqual(checks[f'guarantee:{case}:Authorized'],
+                             ('unsat', [*terms, f'(rsxInduct_negate (Authorized {step}))']))
+        self.assertEqual(checks['consequence'], ('unsat', [*joint, f'(rsxInduct_negate (Safety {pre}))']))
+        self.assertEqual(checks['cover:invariant:Complete'], ('sat', [*premise, f'(Complete {step})']))
+
+    def test_no_case_split_still_checks_the_whole_relation(self):
+        spec = induct.Composition(components=('Books',), guarantees=('Exact',))
+        checks = {name: terms for name, _, terms in induct.obligations([], spec)}
+        self.assertNotIn('coverage', checks)
+        self.assertEqual(checks['preservation:Books'][:-1], checks['guarantee:Exact'][:-1])
+        self.assertIn('(Next rsxInduct_pre rsxInduct_action rsxInduct_post)', checks['guarantee:Exact'])
+
+    def test_path_witness_joins_adjacent_steps_and_checks_all_values(self):
+        declarations, terms, names = induct.path_query('Hold,Pay,Hold')
+        self.assertEqual(len(names), 7)
+        self.assertEqual(len(set(names)), len(names))
+        self.assertEqual(declarations.count('(declare-const '), 4)
+        self.assertEqual(terms[0], '(Initial rsxInduct_pre)')
+        for i, predicate in enumerate(('Hold', 'Pay', 'Hold')):
+            triple = ' '.join(names[2*i:2*i+3])
+            self.assertEqual(terms[2*i+1:2*i+3], [f'(Next {triple})', f'({predicate} {triple})'])
+        assignments = ' '.join(f'({name} {i})' for i, name in enumerate(names))
+        model = ' '.join(f'(define-fun {name} () Int {i})' for i, name in enumerate(names))
+        induct.validate_witness(f'sat\n({assignments})\n({model})', names)
+        with self.assertRaises(ValueError):
+            induct.validate_witness(WITNESS, names)
+        with self.assertRaises(ValueError):
+            induct.validate_witness(f'sat\n({assignments})\n({model.replace(names[-1], names[0])})', names)
+
     def test_strict_solver_protocol_and_timeout(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp)

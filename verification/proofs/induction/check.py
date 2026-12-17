@@ -15,6 +15,7 @@ BOOK = HERE.parent / 'owner-collections/OwnerCollections.smt2'
 MODEL = HERE / 'Settlement.smt2'
 ESCROW = HERE / 'Escrow.smt2'
 INDEX = HERE / 'IndexedOwner.smt2'
+CUSTODY = HERE / 'Custody.smt2'
 COMMON = ['initial', 'initialStep', 'base', 'preservation', 'consequence']
 
 
@@ -31,23 +32,40 @@ def mutate(output, name, path, old, new):
     return result
 
 
-def exercise(output, name, model, module, covers=(), failures=()):
+def exercise(output, name, model, module=None, covers=(), failures=(), *, composition=None):
     target = output / name
-    cmd = [sys.executable, '-B', RUNNER, '--module', module, '--model', model, '--out-dir', target]
+    cmd = [sys.executable, '-B', RUNNER, '--model', model, '--out-dir', target]
+    if module:
+        cmd.extend(['--module', module])
+    names = COMMON.copy()
+    if composition:
+        for option, values in composition.items():
+            for value in values:
+                cmd.extend(['--' + option.removesuffix('s'), value])
+        names = ['initial', 'initialStep', 'base', 'base:Books', 'base:Backing', 'coverage']
+        for case in composition['cases']:
+            names.append(f'case:{case}')
+            names.extend(f'preservation:{case}:{part}' for part in ('Invariant', 'Books', 'Backing'))
+            names.extend(f'guarantee:{case}:{part}' for part in ('AuthorizedPay', 'ExactReceipt'))
+        names.append('consequence')
     for cover in covers:
         cmd.extend(['--cover', cover])
+        names.append('cover:' + (cover if ':' in cover else 'initial:' + cover))
+    if composition:
+        names.extend('path:' + path for path in composition['paths'])
     run = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
     report = json.loads((target / 'result.json').read_text())
     require(run.returncode == int(bool(failures)) and report['importable'] is False
             and report['status'] == ('refuted' if failures else 'inductive'),
             f'{name}: wrong solver outcome, see {target} ({run.stderr})')
     rows = report['results']
-    names = COMMON + ['cover:' + (goal if ':' in goal else 'initial:' + goal) for goal in covers]
+    if composition:
+        require(report['composition'] == composition, f'{name}: wrong recorded inputs')
     require([row['name'] for row in rows] == names
             and [row['name'] for row in rows if not row['passed']] == list(failures),
             f'{name}: wrong failed obligations, see {target}')
     for row in rows:
-        expected = 'unsat' if row['name'] in COMMON[2:] else 'sat'
+        expected = 'sat' if row['name'].split(':')[0] in ('initial', 'initialStep', 'case', 'cover', 'path') else 'unsat'
         require(row['expected'] == expected and row['passed'] == (expected == row['actual']),
                 f'{name}: unexpected obligation {row}')
         evidence = [row]
@@ -59,6 +77,33 @@ def exercise(output, name, model, module, covers=(), failures=()):
                 require(record[field + 'Sha256'] == hashlib.sha256(data).hexdigest(),
                         f'{name}: stale {field}')
     print(f'{name}: {report["status"]}', flush=True)
+
+
+def check_custody(output):
+    checks = dict(components=['Books', 'Backing'], cases=['LocalStep', 'PeerStep', 'ReplyStep'],
+                  guarantees=['AuthorizedPay', 'ExactReceipt'], paths=[])
+    path = 'Reserve,Commit,Lost,Interleave,LateReceipt,Reserve,StaleReceipt'
+    exercise(output, 'custody', CUSTODY, covers=('Reserve', 'invariant:LateReceipt', 'invariant:StaleReceipt'),
+             composition=dict(checks, paths=[path]))
+    # Each step exists, but together they skip the external payment.
+    exercise(output, 'unpaid-receipt', CUSTODY, failures=('path:Reserve,LateReceipt',),
+             composition=dict(checks, paths=['Reserve,LateReceipt']))
+    controls = [
+        ('wrong-cash', '(Remote (total b)', '(Remote (+ 1 (total b))', ('base:Backing',)),
+        ('missing-recovery', '(or ((_ is Reply) a) (= a Recover))',
+         '(or ((_ is Reply) a) (and (= a Recover) (= s t)))', ('coverage',)),
+        ('empty-case', 'Bool (= a Execute)', 'Bool false', ('coverage', 'case:PeerStep')),
+        ('extra-fee', '(charge 1)', '(charge 2)', ('preservation:PeerStep:Backing',)),
+        ('wrong-payee', '(u (recipient q))', '(u (other (recipient q)))', ('guarantee:PeerStep:AuthorizedPay',)),
+        ('lost-rollback', '(ite trap b (consume b r ok))', '(consume b r ok)',
+         ('guarantee:ReplyStep:ExactReceipt',)),
+        ('ignored-ticket', '(active q) (= r q)',
+         '(active q) (= (recipient r) (recipient q)) (= (amount r) (amount q))',
+         ('preservation:ReplyStep:Invariant', 'preservation:ReplyStep:Backing', 'guarantee:ReplyStep:ExactReceipt')),
+    ]
+    for name, old, new, failures in controls:
+        changed = mutate(output, name, CUSTODY, old, new)
+        exercise(output, name, changed, failures=failures, composition=checks)
 
 
 def main():
@@ -85,6 +130,7 @@ def main():
         model = MODEL if original == ESCROW else changed
         module = BOOK if original == INDEX else changed if original == ESCROW else ESCROW
         exercise(output, name, model, module, failures=failures)
+    check_custody(output)
 
 
 if __name__ == '__main__':
