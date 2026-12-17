@@ -283,6 +283,23 @@ children, such as a private text store, in ordinary private fields and call thei
 views inside the owner. Bind their opaque attachments during startup without
 exposing a path that bypasses the owner's public methods.
 
+For example, a register can hold a private `count: count::Count` field.
+The generated view has a private `self.access()` method for borrowing that
+child in the current frame. The parent can expose the child's count
+without exposing its binding or write methods.
+
+```rust,ignore
+impl<A: Access> View<'_, A> {
+    pub fn issued(&self) -> Result<u64> {
+        self.service.count.view(self.access()).issued()
+    }
+}
+```
+
+In a write view, `self.service.count.view(self.access()).reducer()`
+can supply the count leaf of the [private tree](#decide-and-apply-a-private-change).
+Construct it before dispatch. Each leaf still decides from its own data.
+
 For synchronous processing of large values, the owner can keep its data guard
 and lend a read-only projection through a callback instead of cloning a DTO.
 A signature such as `impl for<'row> FnOnce(&'row str)` prevents the lent text

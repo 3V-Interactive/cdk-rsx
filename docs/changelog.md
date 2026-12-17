@@ -15,6 +15,10 @@
 - [Design and compare](../cdk-rsx/crates/cdk-rsx-cli/README.md#design-an-app-before-building)
   finite TLA+ models with `cdk-rsx model`. The Rechain starter includes
   a runnable comparison of its Rust reducer with the same design rules.
+- The packaged guides and app skills now show how to [call a thunk from
+  Takt](../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md#call-a-thunk-from-a-local-step),
+  [distinguish recorded actions from private writes](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#route-an-action-through-private-owners)
+  and [check an installed counter against a TLA+ rule](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#check-an-independent-rule-on-the-installed-counter).
 - [Rechain](../cdk-rsx/crates/cdk-rsx-rechain/README.md#direct-stable-recording)
   can record blocks directly in stable memory for a fresh owner.
   Existing owners should keep their storage mode. Reader now resumes at

@@ -51,6 +51,13 @@ and choose an action. Bind each owner's decision and write with
 **Decide and apply a private change** in the file printed by
 `cdk-rsx docs cdk-rsx-store docs/authoring.md`.
 
+To check the installed counter against a separate TLA+ rule, open
+`cdk-rsx docs cdk-rsx docs/consumer.md` and follow **Check a private
+owner** and **Check an independent rule on the installed counter**.
+The example checks the initial state, a guest rejection, a successful
+write and a business refusal. It also checks that the rule would detect
+a lost write.
+
 ## Rehearse a KEEP upgrade
 
 To exercise retention on the populated counter, use the same prepared image

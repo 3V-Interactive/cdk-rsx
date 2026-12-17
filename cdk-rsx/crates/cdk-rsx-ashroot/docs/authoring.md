@@ -449,9 +449,33 @@ trap as above. Returning success after a failed insert can leave the
 counter advanced without its row. Map any additional expected failures
 such as `Unique` or `MissingParent` to domain refusals during preparation.
 
-Have the service return `impl Commit<Register, Error = Refusal>` to the
-parent that composes `(counter, registration)`. Both receive the same
-action. For local work call `cdk_rsx_store::reducer::dispatch`. For
+To compose this board with a private counter, put `Register` and
+`Refusal` in the parent and import them in the board module. The board
+can lend a reducer without exposing its database.
+
+```rust,ignore
+pub(super) struct Board(Database<Leaderboard>);
+
+impl Board {
+    pub(super) fn reducer<'a, 's>(&'a self, scope: &'a Scope<'s>)
+        -> impl Commit<Register, Error = Refusal>
+    {
+        Registration { db: &self.0, scope }
+    }
+}
+```
+
+In the parent's write view, borrow both private fields in the current
+frame. The Store service macro supplies `self.access()`.
+
+```rust,ignore
+let counter = self.service.count.view(self.access()).reducer();
+let registration = self.service.board.reducer(self.access());
+let tree = (counter, registration);
+```
+
+Both receive the same action. For local work call
+`cdk_rsx_store::reducer::dispatch(&action, &tree)`. For
 recorded work give the action its bounded Wire contract, wrap the tuple
 with `cdk_rsx_rechain::reducer::recorded` and dispatch through history.
 Test a duplicate ID after the counter accepts. Check the count, rows,

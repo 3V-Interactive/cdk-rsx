@@ -280,6 +280,25 @@ one root, the dependencies from both manifests and the owner bindings.
   and restore. Check both runtimes before stopping the shared scheduler
   once at shutdown.
 
+For example, keep `runtime` for the road starter's Reactor runtime and
+call the venue starter's separate runtime slot `takt`. Inside the road
+starter's `bind`, use the two child references from the same root.
+
+```rust
+let reactor_ref = children.runtime.reference(scope)?.ok_or(Error::NotFound)?;
+let takt_ref = children.takt.reference(scope)?.ok_or(Error::NotFound)?;
+let scheduler = Scheduler::new(Default::default())?;
+let runtime = cdk_rsx_reactor::Runtime::bind(
+    scope, reactor_ref, source, READER_VERSION, scheduler,
+)?;
+let takt = cdk_rsx_takt::Runtime::bind(takt_ref, Default::default(), runtime.scheduler.clone())?;
+```
+
+Pass `takt` as the last argument to the venue starter's `PermitEngine::bind`.
+Keep the road starter's publication and Reactor startup. For this inline
+workflow, run the venue runtime's drain check before the road starter's
+shutdown sequence. A [timed wait](timed-wait.md) needs its own driver.
+
 In `src/workflows/permit/operations.rs`, the generated handler delegates
 to `issue`. The selectors return owned values so neither read loan
 survives into publication.
@@ -337,7 +356,11 @@ let admission = app.permits().send(&workflow, input, cdk_rsx::api::time(), 2)?;
 
 Handle a failed execution as well as a successful decision, as in the
 [Choice example](#branch-with-ordered-choice-selectors). An admitted
-execution ID and a Rechain block index identify different things. On a
+execution ID and a Rechain block index identify different things. Return
+the ID even when the admitted review ends in `Status::Failed(Failure::App(code))`.
+A status query can then distinguish that saved refusal from a successful
+`Status::Succeeded(Permit::Progress::Decision(block))`. An admission
+refusal such as `Problem::Busy` yields no execution ID. On a
 fresh chain, numbers 7, 7 and 8 should produce block 0, application error
 1 with no new block, then block 1. Check both the saved workflow result
 and the original action in each block. Test full history separately.

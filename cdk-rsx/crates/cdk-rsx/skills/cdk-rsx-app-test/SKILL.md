@@ -22,6 +22,9 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   the build inputs. For Takt, require a witness for the selected route
   and inspect the compiled participant. Check the actual thunk separately.
   A successful workflow step alone cannot establish a peer effect.
+- **Check an independent rule on the installed counter** shows how to
+  write a TLA+ law over actual calls and query results. Keep the law
+  independent of expected patches and require it to catch a lost write.
 
 ## Test the installation
 
@@ -72,11 +75,18 @@ identity, bytes and a single effect. Otherwise verify retry is denied.
   after a canister trap. A native panic alone cannot establish rollback.
 - For Rechain, check the exact accepted action representation and block count.
   Check no append on refusal. Replay actual records from a clean state with a
-  different unlogged preference and compare the replayable state.
-- For Takt, interleave another update during a wait. Test a lost or malformed
-  reply after a peer effect, a duplicate, and recovery. For expiring requests
-  check the deadline itself and delayed delivery after receipt eviction.
-  A later refusal cannot rule out an earlier effect.
+  different unlogged preference and compare the replayable state. See
+  **Replay into a second installation** in
+  `cdk-rsx docs cdk-rsx-rechain docs/verify-history.md`.
+- For a Takt `Local` handler that dispatches, compare the saved execution
+  outcome with the business state and any record. Exercise the largest
+  success and refusal. An oversized result can block after a write.
+- For a `Wait`, interleave another update and deliver the old deadline.
+  Confirm which operation still owns the resource before releasing it.
+- For a peer call, test a lost or malformed reply after an effect, a
+  duplicate and recovery. For expiring requests check the deadline itself
+  and delayed delivery after receipt eviction. A later refusal cannot rule
+  out an earlier effect.
 
 For a rehearsal, keep the brief, exact commands and inputs, first failures,
 workarounds, help needed and a proposed guide correction. Report model bounds,

@@ -166,7 +166,9 @@ native range search, competing loans, mixed owners and typed refusals.
 ## Record and read hooks
 
 A chain declares `Action`, `CONTRACT`, `record` and `read`. The defaults record the
-canonical ICWire action and allow original reads. Custom hooks declare explicit
+canonical IC Wire action and allow original reads. See [Decode the default
+action record](docs/verify-history.md#decode-the-default-action-record)
+for a typed client check. Custom hooks declare explicit
 schema, record-hook and read-hook identifiers in `RecordContract`. These are
 application-selected semantic identities. See [Pin your own record contract](docs/verify-history.md#pin-your-own-record-contract)
 for the identity defaults and a matching test client.

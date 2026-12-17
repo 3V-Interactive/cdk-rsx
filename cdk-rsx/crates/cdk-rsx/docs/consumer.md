@@ -102,6 +102,9 @@ for the exact rejection messages and how to distinguish a client-side error.
 For two canisters, [install a peer and test a cross-canister call](peer-testing.md).
 The example uses a separate Wire client for each image, explicit callers,
 an unavailable peer, a successful update and a replay.
+For a replay test using the same Wasm twice, [install a clean copy](peer-testing.md#install-a-clean-copy-of-the-same-app)
+from the scenario's `baseline` image. Both `call` and `callAs` still
+target the original canister.
 
 When writing your own test, use the generated constructor codec even for a
 unit constructor. A constructor taking a Rust `(u64, u32)` tuple has one
@@ -197,6 +200,10 @@ business refusal to `Known::Err`. Propagate infrastructure failures to a
 trap. A workflow can retain a refusal while the business owners stay
 unchanged.
 
+Bound both result variants before dispatch. Takt checks a `Local` result
+after the handler returns. A `StorageLimit` block can coexist with a
+committed action. Inspect the business receipt before resolving the task.
+
 Put waits, remote requests and recovery in the graph. Retain owned progress,
 operation identity and exact retry bytes. Release all views, guards and
 prepared plans before suspension. On resumption, recheck mutable facts.
@@ -205,6 +212,27 @@ See **Call a thunk from a local step** in
 `cdk-rsx docs cdk-rsx-takt docs/authoring.md` for handler bindings.
 
 ## Compare the reducer with the model
+
+Store services can use the native comparison without adding Rechain.
+For a local owner, run `cdk-rsx model export kit` in a fresh directory.
+Open `kit/verification/proofs/reducer-graph/`. Start with `Bank.tla` and
+`bank.rs` for a standalone comparison, or adapt `NoticeRules.tla` and
+`notices.rs` for a private test module. Include `reducer_graph.rs` in
+the native test. Keep your domain rules in the app.
+
+- Use `GraphInitial`, `GraphActions` and `GraphStep` for the starting
+  state, finite inputs and independent transition rule. Express the
+  property with `GraphInvariant`.
+- Match the action, observable state and result in `GraphLabel`,
+  `GraphProject` and `GraphResult` to the integer vectors supplied to
+  Rust's `explore`. Include every distinction that changes future
+  behavior. For example, two loans can reserve the same amount but have
+  different IDs. Include the active ID and challenge it with an old expiry.
+- Give `explore` a fresh owner and call the actual business code for each
+  step. Pass the adapter and the sources it exercises as `--input` files.
+  Keep the model and expected outcomes fixed when testing a broken write.
+
+### Run the Rechain example
 
 The generated `--example rechain` project includes the design and a
 native comparison. From its directory with dependencies resolved and
@@ -370,13 +398,6 @@ cdk-rsx prove --build-manifest "$run/image/app.manifest.json" \
   --installed-scenario test/owner.json --bounded --explain --out-dir "$run/owner"
 ```
 
-For an independent invariant include a self-contained `OwnerLaw.tla`
-before building. Declare `CONSTANT Null`, `Initial(rows)` and
-`Step(before, role, method, args, kind, answer, after)`. Pass
-`--owner-law OwnerLaw.tla --tlc-jar "$jar"` with the scenario. Check the
-actual inputs, reply and observed state without consulting expected
-patches. The runner also tests whether a missing write would be detected.
-
 The CLI exports the reusable map and set model in
 `verification/proofs/owner-collections/OwnerCollections.smt2` under the
 proof output. Recheck its laws separately with Z3 4.15.4 and
@@ -385,6 +406,54 @@ from that output directory. Choose a fresh output path.
 Your queries and expected transitions are still application obligations.
 Only the supplied schedule and observed projection are checked. Hidden
 writers, peers, callbacks and upgrades need separate evidence.
+
+### Check an independent rule on the installed counter
+
+A wrong expected patch can agree with a wrong write. For the quickstart
+schedule above, check the installed observations against a second rule.
+Save this self-contained module as `OwnerLaw.tla` next to `Cargo.toml`.
+It assumes small increments and a total that fits. The generated client
+test also exercises the counter's overflow refusal.
+
+```tla
+---------------------------- MODULE OwnerLaw ----------------------------
+EXTENDS Naturals, Sequences
+CONSTANT Null
+
+Initial(rows) == rows = [total |-> 7]
+
+Step(before, role, method, args, kind, answer, after) ==
+    /\ method = "increment"
+    /\ IF role # "controller"
+       THEN kind = "reject" /\ answer = "controller required" /\ after = before
+       ELSE /\ kind = "reply"
+            /\ IF args[1] = 0
+               THEN answer = FALSE /\ after = before
+               ELSE answer = TRUE /\ after = [total |-> before.total + args[1]]
+========================================================================
+```
+
+Keep `test/owner.json` and the law in the app before building. Set `jar`
+as in [Design before building](#design-before-building). From the app
+directory, run the schedule and law together on one prepared image.
+
+```sh
+run=$(mktemp -d)
+cdk-rsx build --name app --locked --out-dir "$run/image"
+cdk-rsx prove --build-manifest "$run/image/app.manifest.json" \
+  --installed-scenario test/owner.json --owner-law OwnerLaw.tla \
+  --tlc-jar "$jar" --bounded --explain --out-dir "$run/law"
+```
+
+TLC checks the initial query and three calls. `Step` receives the observed
+values and the actor's role. It has no access to the expected patches.
+A contradiction refutes the law. For every scheduled commit the runner
+also substitutes the old state for the new state. A law that still accepts
+that lost write is unresolved. Try replacing the final `ELSE` expression
+with `answer = TRUE`, rebuild, and inspect `OwnerTrace.log` and `report.json`
+for the failed control. Restore the rule and rerun with fresh outputs.
+The check covers this schedule and the chosen queries. Other schedules
+need their own tests or a [design model](#design-before-building).
 
 ## Build a supported KEEP candidate
 

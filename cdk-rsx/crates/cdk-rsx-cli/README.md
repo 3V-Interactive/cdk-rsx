@@ -240,41 +240,13 @@ conserved totals and optional Rechain history. The `deadline` and
 These finite samples use the prepared image, generated clients and a fresh
 installation on every run. See the [consumer guide](../cdk-rsx/docs/consumer.md#check-a-workflow-or-installed-business-rule).
 
-For an independent check, include a self-contained `OwnerLaw.tla` in
-your app before building and pass `--owner-law OwnerLaw.tla --tlc-jar "$jar"`
-alongside `--installed-scenario` on both runs. The module declares
-`CONSTANT Null`, `Initial(rows)` and
-`Step(before, role, method, args, kind, answer, after)`.
-The example below checks a controller-only counter. It does not read
-the expected patches.
-
-```tla
----------------------------- MODULE OwnerLaw ----------------------------
-EXTENDS Naturals, Sequences
-CONSTANT Null
-
-Initial(rows) == rows = [total |-> 7]
-
-Step(before, role, method, args, kind, answer, after) ==
-    /\ method = "increment"
-    /\ IF role # "controller"
-       THEN kind = "reject" /\ answer = "controller required" /\ after = before
-       ELSE /\ kind = "reply"
-            /\ IF args[1] = 0
-               THEN answer = FALSE /\ after = before
-               ELSE answer = TRUE /\ after = [total |-> before.total + args[1]]
-========================================================================
-```
-
-This example assumes small amounts. Specify overflow behavior separately for
-a larger domain. The driver supplies string-keyed records, one-based sequences
-and `Null` for JSON null. BigInts keep their `$int:` encoding. The kind is
-`"reply"`, `"trap"` or `"reject"`. The answer is the actual reply or message.
-TLC checks each installed transition and asks whether the rule would still
-accept a successful write if its state change disappeared. A rule that
-allows this remains unresolved. A mismatch on the real trace refutes the
-law. In both cases inspect `OwnerTrace.log` and the checkpoint in `report.json`.
-This mode checks the finite trace. It does not enumerate alternative schedules.
+For an independent invariant, add a self-contained `OwnerLaw.tla` before
+building. Pass `--owner-law OwnerLaw.tla --tlc-jar "$jar"` alongside
+`--installed-scenario` on both runs. Follow the [counter example](../cdk-rsx/docs/consumer.md#check-an-independent-rule-on-the-installed-counter)
+for the module, commands and missing-write control. The driver supplies
+string-keyed records, one-based sequences and `Null` for JSON null.
+BigInts keep their `$int:` encoding. The kind is `"reply"`, `"trap"` or
+`"reject"`. The answer is the actual reply or message.
 
 For a successful duplicate, use `"outcome":"replay"` with the original
 actor, method, arguments and reply. The earlier commit must be observed.
