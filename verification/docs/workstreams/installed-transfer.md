@@ -48,9 +48,40 @@ code on error, and offsets 8, 16 and 24 for the successful plan. Only
 the observed loads, stores, integer operations and immediate-return
 blocks are supported. Any other instruction stops the check. The
 argument trusts this ABI interpretation, the compiler's name metadata,
-the SDK origin map, WABT, the translator and Z3. It does not prove the
-caller's pointer setup, branch order, installation of a plan, general
-compiler correctness or arbitrary Wasm execution.
+the SDK origin map, WABT, the translator and Z3.
+
+## Can the caller skip the second write?
+
+The checker also binds the compiled `move_units` caller to both binaries.
+It follows the acyclic instruction range from staging the amount to the
+local success marker, before the Store frame closes. Both decisions must
+use the same request and result slots. The caller must save the debit
+plan before credit reuses the result slot.
+
+The check follows both edges of every conditional branch and every
+branch-table target within this range. Every path to the marker must pass
+16 steps in order. Each decision must be called, take its accepted edge
+and save three plan fields. Each install must pass the original balance
+and tag checks, then store the matching next balance at offset eight of
+its owner. A path to the marker must exist. The checker treats branches
+as potentially feasible, so a new instruction pattern or even an
+infeasible bypass may require review.
+
+The negative control changes only the decoded caller instructions. It
+branches around the credit store for an amount of 17. Both decisions
+remain intact. Z3 checks that the debit from 20 and credit to 0 each
+accept 17, an amount absent from the installed histories. The checker
+must reject a path to success that completes exactly the first 15 steps.
+The modified caller runs through the same analysis and is never installed.
+
+This is a control-flow and local-data check for this fixture. It assumes
+valid distinct owner bases, disjoint stack space, correctly routed loans
+and the expected effects of counter operations and Store helpers. Seeing
+two distinct owner locals cannot establish pointer non-aliasing. The check
+does not establish which inputs reach the marker, the outcome of an exit
+from this range, frame closure, persistence, reply encoding or rollback.
+The [native harness](typed-dispatch.md) checks refusals and ownership
+separately under its own assumptions.
 
 ## What was observed in PocketIC?
 

@@ -169,18 +169,22 @@ def check(scratch, out, binary):
     vectors_path = out / 'vectors.json'
     vectors_path.write_text(json.dumps(cases, indent=2) + '\n')
     rows = expected(cases)
+    require(all(int(row['amount']) != transfer_wasm.SKIP_AMOUNT for row in rows),
+            'The caller control must exercise an amount outside the installed histories')
     native_info = native(scratch / 'native', rows)
     images = [installed(scratch, out / target, vectors_path, rows, binary, target, checkout)
               for target in TARGETS]
     require(run_receipt.checkout(ROOT) == checkout and source_kani.snapshot(inputs()) == before,
             'Transfer inputs changed during comparison')
     report = dict(schema=1, checkout=checkout, status='checked', importable=False,
-                  scope='Decision bodies under a disjoint ABI and finite installed transfer histories',
+                  scope='Decision arithmetic, ordered caller stores under the fixture ABI, '
+                        'and finite installed transfer histories',
                   sources=before, native=native_info, images=images,
                   installsPerTarget=len(cases['cases']), stepsPerTarget=len(rows),
                   trapsPerTarget=sum(row['trap'] for row in rows))
     (out / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
-    print(f'Checked two decisions and {len(rows)} installed steps per target on {len(images)} targets')
+    print(f'Checked two decisions, their caller and {len(rows)} installed steps '
+          f'per target on {len(images)} targets')
 
 
 if __name__ == '__main__':
