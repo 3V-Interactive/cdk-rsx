@@ -199,66 +199,180 @@ fn inline_local_dispatch_and_result_commit_synchronously() -> Result<()> {
     Ok(())
 }
 
-// Characterize the recovery edge used by WorkflowComposed. A resolution
-// that bypasses the continuation is a counterexample to normal completion.
-// If the engine starts saving next before checking size, update both this
-// control and the model's ResolveNoNext witness.
-#[test]
-fn oversized_first_local_resolution_can_end_before_the_next_action() -> Result<()> {
-    struct TwoActions(Cell<u32>);
-    impl Definition for TwoActions {
-        type Data = u64;
-        type Error = u32;
-        const ID: &'static str = "tests.local-recovery";
-        const VERSION: u32 = 1;
-        const START: u32 = 0;
-        const DATA_BYTES: Option<fn(&u64) -> usize> = Some(|n| *n as usize);
-        fn kind(&self, _: u32) -> NodeKind {
-            NodeKind::Local
-        }
-        fn step(&self, node: u32, _: &u64, _: &Context) -> Step<u64, u32> {
-            self.0.set(self.0.get() + 1);
-            match node {
-                0 => Step::Local {
-                    reply: Known::Ok(9),
-                    next: Some(1),
-                },
-                1 => Step::Local {
-                    reply: Known::Ok(3),
-                    next: None,
-                },
-                _ => unreachable!(),
-            }
+// A blocked action may already have written. Its resolution must consume
+// the supplied result once, using the continuation of that exact attempt.
+#[derive(Clone, Copy)]
+enum RecoveryCase {
+    Success,
+    Error,
+    Terminal,
+    Branch,
+    Retry,
+}
+struct LocalRecovery {
+    case: RecoveryCase,
+    actions: Cell<u32>,
+    continuations: Cell<u32>,
+}
+impl Definition for LocalRecovery {
+    type Data = u64;
+    type Error = u32;
+    const ID: &'static str = "tests.local-recovery";
+    const VERSION: u32 = 1;
+    const START: u32 = 0;
+    const DATA_BYTES: Option<fn(&u64) -> usize> = Some(|n| *n as usize);
+    const ERROR_BYTES: Option<fn(&u32) -> usize> = Some(|n| *n as usize);
+    fn kind(&self, node: u32) -> NodeKind {
+        match (self.case, node) {
+            (RecoveryCase::Branch, 0) | (_, 3) => NodeKind::Control,
+            _ => NodeKind::Local,
         }
     }
-
-    for (limit, actions, result) in [(10, 2, 3), (4, 1, 2)] {
-        let host = setup(custom_settings(limit, 16), RuntimeSettings::default())?;
-        host.run(|app| {
-            let flow = TwoActions(Cell::new(0));
-            let engine = app.first();
-            let id = engine.send(&flow, 1, 0, 20)?.unwrap();
-            if limit == 4 {
-                let saved = snapshot(app.first(), id)?;
-                assert_eq!(
-                    saved.nodes[0].phase,
-                    Phase::Blocked(BlockReason::StorageLimit)
-                );
-                assert!(saved.nodes[0].uncertain);
-                assert_eq!(engine.resolve(saved.nodes[0].key, Known::Ok(2), 1)?, Ok(()));
-                for _ in 0..4 {
-                    if matches!(engine.run_one(&flow, 2)?, Run::Idle) {
-                        break;
-                    }
+    fn step(&self, node: u32, input: &u64, ctx: &Context) -> Step<u64, u32> {
+        match node {
+            0 if matches!(self.case, RecoveryCase::Branch) => Step::Parallel {
+                branches: vec![(1, *input), (3, *input)],
+                next: None,
+            },
+            0 | 1 => {
+                self.actions.set(self.actions.get() + 1);
+                match self.case {
+                    // A retry can return a different continuation.
+                    RecoveryCase::Retry if ctx.attempt == 1 => Step::Local {
+                        reply: Known::Err(1),
+                        next: Some(3),
+                    },
+                    case => Step::Local {
+                        reply: if matches!(case, RecoveryCase::Error) {
+                            Known::Err(9)
+                        } else {
+                            Known::Ok(9)
+                        },
+                        next: (!matches!(case, RecoveryCase::Terminal)).then_some(2),
+                    },
                 }
             }
-            assert_eq!(snapshot(app.first(), id)?.status, Status::Succeeded(result));
-            assert_eq!(flow.0.get(), actions);
-            Ok(())
-        })?;
+            2 => {
+                self.continuations.set(self.continuations.get() + 1);
+                Step::Local {
+                    reply: Known::Ok(*input + 1),
+                    next: None,
+                }
+            }
+            3 => Step::Succeed(*input),
+            _ => unreachable!(),
+        }
+    }
+    fn retry_rule(&self, _: u32, error: &Failure<u32>) -> Option<(u8, Backoff)> {
+        (matches!(self.case, RecoveryCase::Retry) && *error == Failure::App(1)).then_some((
+            0,
+            Backoff {
+                interval_millis: 1,
+                multiplier: 1,
+                max_delay_millis: 1,
+                max_retries: 1,
+            },
+        ))
+    }
+    fn join(&self, _: u32, _: &u64, values: &[u64]) -> u64 {
+        assert_eq!(values, [3, 1]);
+        values.iter().sum()
+    }
+}
+
+fn recover_local(
+    case: RecoveryCase,
+    resolution: Known<u64, u32>,
+    expected: Status<u64, u32>,
+) -> Result<()> {
+    let host = setup(custom_settings(4, 4), RuntimeSettings::default())?;
+    let flow = LocalRecovery {
+        case,
+        actions: Cell::new(0),
+        continuations: Cell::new(0),
+    };
+    let now = 1_000_000;
+    let attempts = if matches!(case, RecoveryCase::Retry) {
+        2
+    } else {
+        1
+    };
+    let id = host.run(|app| {
+        let engine = app.first();
+        let id = engine.send(&flow, 1, 0, 20)?.unwrap();
+        pump(engine, &flow, now)?;
+        Ok(id)
+    })?;
+    let continuation =
+        matches!(resolution, Known::Ok(_)) && !matches!(case, RecoveryCase::Terminal);
+    host.run(|app| {
+        let engine = app.first();
+        let saved = snapshot(app.first(), id)?;
+        let blocked = saved
+            .nodes
+            .iter()
+            .find(|node| node.phase == Phase::Blocked(BlockReason::StorageLimit))
+            .unwrap();
+        assert_eq!(blocked.attempt, attempts);
+        assert!(blocked.uncertain);
+        assert_eq!(blocked.failure, None);
+        assert_eq!(blocked.data, 1);
+        assert_eq!(flow.actions.get(), attempts);
+        assert_eq!(engine.resume(blocked.key, now)?, Err(Problem::UnsafeRetry));
+        assert_eq!(engine.retry_execution(id, now)?, Err(Problem::UnsafeRetry));
+        assert_eq!(
+            engine.resolve(blocked.key, Known::Ok(5), now)?,
+            Err(Problem::PayloadTooLarge)
+        );
+        assert_eq!(
+            engine.resolve(blocked.key, Known::Err(5), now)?,
+            Err(Problem::PayloadTooLarge)
+        );
+        assert_eq!(engine.resolve(blocked.key, resolution, now)?, Ok(()));
+        assert_eq!(
+            engine.resolve(blocked.key, Known::Ok(2), now)?,
+            Err(Problem::NotBlocked)
+        );
+        Ok(())
+    })?;
+    host.run(|app| {
+        pump(app.first(), &flow, now + 1)?;
+        assert_eq!(snapshot(app.first(), id)?.status, expected);
+        assert_eq!(flow.actions.get(), attempts);
+        assert_eq!(flow.continuations.get(), u32::from(continuation));
+        assert_eq!(app.runtime().stats()?.pending, 0);
+        Ok(())
+    })
+}
+
+#[test]
+fn oversized_local_success_or_error_preserves_next() -> Result<()> {
+    for case in [RecoveryCase::Success, RecoveryCase::Error] {
+        recover_local(case, Known::Ok(2), Status::Succeeded(3))?;
     }
     Ok(())
 }
+
+#[test]
+fn oversized_local_retry_replaces_prior_error_and_next() -> Result<()> {
+    recover_local(RecoveryCase::Retry, Known::Ok(2), Status::Succeeded(3))
+}
+
+#[test]
+fn oversized_local_branch_resumes_before_join() -> Result<()> {
+    recover_local(RecoveryCase::Branch, Known::Ok(2), Status::Succeeded(4))
+}
+
+#[test]
+fn oversized_local_terminal_and_resolved_error_do_not_run_next() -> Result<()> {
+    recover_local(RecoveryCase::Terminal, Known::Ok(2), Status::Succeeded(2))?;
+    recover_local(
+        RecoveryCase::Success,
+        Known::Err(2),
+        Status::Failed(Failure::App(2)),
+    )
+}
+
 #[test]
 fn wait_deadline_remains_absolute_between_turns() -> Result<()> {
     let h = setup(Settings::default(), RuntimeSettings::default())?;

@@ -1470,6 +1470,13 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                         }
                     }
                     Step::Local { reply, next } => {
+                        // The handler has run. A later resolution must follow this
+                        // attempt's continuation without invoking it again.
+                        let t = n
+                            .task
+                            .as_mut()
+                            .ok_or(Error::Corrupt("generated local node kind mismatch"))?;
+                        t.next = next.into();
                         let fits = match &reply {
                             Known::Ok(d) => Self::data_fits(def, d, self.settings.max_data_bytes),
                             Known::Err(e) => {
@@ -1477,17 +1484,12 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                             }
                         };
                         if !fits {
-                            if let Some(t) = n.task.as_mut() {
-                                t.uncertain = true;
-                            }
+                            // A retry can still carry the previous attempt's error.
+                            t.reply = None.into();
+                            t.uncertain = true;
                             self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
                             false
                         } else {
-                            let t = n
-                                .task
-                                .as_mut()
-                                .ok_or(Error::Corrupt("generated local node kind mismatch"))?;
-                            t.next = (next).into();
                             t.reply = (Some(match reply {
                                 Known::Ok(d) => SharedOutcome::Ok(SavedRc::new(d)),
                                 Known::Err(e) => SharedOutcome::Err(Failure::App(SavedRc::new(e))),

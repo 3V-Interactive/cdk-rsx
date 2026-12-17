@@ -184,16 +184,22 @@
           "tests": [
             "timeout_keeps_physical_slot_until_callback_exits",
             "retry_keeps_exact_request_and_operation_key",
-            "ordinary_rejection_cannot_erase_prior_uncertainty"
+            "ordinary_rejection_cannot_erase_prior_uncertainty",
+            "oversized_local_success_or_error_preserves_next",
+            "oversized_local_retry_replaces_prior_error_and_next",
+            "oversized_local_branch_resumes_before_join",
+            "oversized_local_terminal_and_resolved_error_do_not_run_next"
           ]
         }
       ],
       "preconditions": [
-        "Default native engine and runtime settings. The remote test flow declares Idempotent. Retry cases use one or two configured retries."
+        "The remote cases use default settings and declare Idempotent. Retry cases use one or two configured retries.",
+        "The Local recovery cases measure payload size by scalar value and use limits of four for both success and error."
       ],
       "guarantees": [
         "Timeout leaves zero logical calls and one physical call until the unique exit. Repeated exit cannot free another slot.",
-        "The second attempt preserves saved request and operation key. An ordinary rejection after an unknown result leaves the task uncertain and blocked."
+        "The second attempt preserves saved request and operation key. An ordinary rejection after an unknown result leaves the task uncertain and blocked.",
+        "Oversized Local results block manual replay. Resolving with success follows the latest continuation once, including before a branch join. The blocked retry reports no stale failure."
       ],
       "trust": [
         "Fixture-defined flow and retry rule",
@@ -201,7 +207,7 @@
         "Synthetic outcomes and physical exits"
       ],
       "bounds": [
-        "One operation per case",
+        "One blocked operation per Local case, with at most two branches",
         "At most two attempts observed per operation"
       ],
       "exclusions": [
@@ -516,7 +522,7 @@
     },
     "cdk-rsx-takt": {
       "version": "0.1.5",
-      "sourceSha256": "5f58b6a0a929efceab24bd50195288e18e482e15cdecbb0e0c61fc91c087e432",
+      "sourceSha256": "a212a3647ced182ad80c76e63b78d0700b52b3861837d890dcc6810fd8c5e946",
       "manifestSha256": "d1b874279e4f0c686ccdea7d73eff291665ea3c79a367f89f433bec2537be5c7"
     },
     "cdk-rsx-takt-derive": {
@@ -555,7 +561,7 @@
       "manifestSha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
     }
   },
-  "sdkSha256": "c95bef549fe8ccae22f3da0b5da67bbc895ed0d5781b291355613140e56612d2",
+  "sdkSha256": "f9797cea54d9105ead56d52a64f2926433439fbf9371ee2d0e2f1c0d35b060e8",
   "reviewedUpstream": {
     "ic-certification": {
       "version": "3.2.0",
