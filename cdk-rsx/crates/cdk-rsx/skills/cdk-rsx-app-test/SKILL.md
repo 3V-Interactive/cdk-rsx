@@ -27,6 +27,14 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   use `ICHttpOutcall`. Test duplicate delivery of a single replicated
   POST, transform failure and a late effect. Verify the provider's actual
   deduplication and receipt checks separately.
+- **Model IC execution and recovery** maps IC assumptions to kit examples.
+  Check the relevant import context with `ICSystemAPI`. Explore both
+  profiles where the replica and spec differ. Exercise a query, timer
+  or code change between dispatch and response when relevant. Try
+  `SnapshotDesk` and `ClockDesk` for retries. Restore only one participant,
+  preserve the original expiry, and check duplicate suppression through
+  the receiver's cutoff. Verify the app's own recovery path on installed
+  Wasm. Keep unresolved methods and symbolic inputs explicit.
 - **Choose a token standard** shows how to opt into ICRC-1 and ICRC-2
   transfers and allowances, and ICRC-3 history.
   Run `cdk-rsx model export kit --standard icrc`. Choose an example

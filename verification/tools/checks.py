@@ -229,9 +229,7 @@ def descriptors(root=ROOT):
     reactor = 'cdk-rsx/crates/cdk-rsx-reactor/spec'
     for name, runner, inputs in (
         ('app-kit', 'verification/tools/app_kit.py', _component_inputs('app-kit', inventories)),
-        ('ic-services', 'verification/tools/ic_services.py',
-         sorted({*_component_inputs('app-kit', inventories), 'verification/tools/ic_services.py',
-                 'verification/tools/ic_services.toml'})),
+        ('ic-services', 'verification/tools/ic_services.py', _component_inputs('app-kit', inventories)),
         ('ic-cycles', 'verification/tools/ic_cycles.py',
          sorted({*_component_inputs('app-kit', inventories), 'verification/tools/ic_cycles.py'})),
         ('icrc-ledger', 'verification/tools/icrc_ledger.py', _component_inputs('icrc-ledger', inventories)),
@@ -253,7 +251,8 @@ def descriptors(root=ROOT):
     ):
         tasks.append({
             'id': f'tla:{name}', 'suite': 'tla',
-            'commands': [['python3', '-B', runner, '--jar', jar, '--output', '{run}/tla-' + name]],
+            'commands': [['python3', '-B', runner, '--jar', jar, '--output', '{run}/tla-' + name,
+                          *(['--jobs', '3'] if name == 'ic-services' else [])]],
             'inputs': inputs, 'timeout': 600, 'paths': [jar],
         })
     graph_inputs = {'verification/proofs/reducer-graph/**',

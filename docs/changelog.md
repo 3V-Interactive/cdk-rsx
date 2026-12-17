@@ -2,6 +2,10 @@
 
 ## 0.1.5 (unreleased)
 
+- [Model IC execution and recovery](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#model-ic-execution-and-recovery)
+  before writing Rust. The kit adds System API context checks and examples
+  for authorization, query effects, callbacks across upgrades, timers,
+  snapshot replay, asynchronous services and receiver-side expiry.
 - [Model HTTP and management calls](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#model-ic-services)
   with the packaged TLA+ kit. Track sibling callbacks after an early reply,
   request ordering across retries and separate cycle credits after timeouts.

@@ -20,8 +20,16 @@ SHARED = {
     'ic_protocol': ('ICRules', 'CallTurns', 'DeliveryCluster'),
 }
 LIBRARIES = ('Rechain.tla', 'OwnerLaws.tla', 'Recovery.tla', 'ICCycles.tla', 'ICContext.tla',
-             'ICManagement.tla', 'ICHttpGateway.tla', 'ICHttpOutcall.tla')
-SERVICES = ('ManagementDesk', 'OutcallDesk', 'GatewayDesk', 'ContextDesk', 'StopDuringHttp')
+             'ICManagement.tla', 'ICHttpGateway.tla', 'ICHttpOutcall.tla',
+             'ICSystemAPI.tla', 'ICCallBuilder.tla', 'ICClock.tla', 'ICCertification.tla',
+             'ICIngress.tla', 'ICQuery.tla', 'ICSystemTasks.tla', 'ICStable.tla',
+             'ICInstall.tla', 'ICChunks.tla', 'ICSnapshot.tla', 'ICResources.tla',
+             'ICProvision.tla', 'ICRandom.tla', 'ICEnvelope.tla', 'ICFlexibleHttp.tla',
+             'ICChainKey.tla', 'ICVisibility.tla')
+SERVICES = ('ManagementDesk', 'OutcallDesk', 'GatewayDesk', 'ContextDesk', 'StopDuringHttp',
+            'ApiDesk', 'BuilderDesk', 'ClockDesk', 'CertifiedDesk', 'IngressDesk', 'QueryDesk',
+            'WakeDesk', 'StableDesk', 'UpgradeDesk', 'ChunkDesk', 'SnapshotDesk', 'ResourceDesk',
+            'ProvisionDesk', 'DrawDesk', 'EnvelopeDesk', 'FlexibleDesk', 'KeyDesk', 'VisibilityDesk')
 EXAMPLE = ('Market.tla', 'MarketReducers.tla', 'Market.cfg', 'RecoveryDesk.tla', 'RecoveryDesk.cfg',
            'CycleCall.tla', 'CycleCall.cfg', *(f'{m}.{ext}' for m in SERVICES for ext in ('tla', 'cfg')))
 WITNESSES = ('NeverSettled', 'NeverReconciledSale', 'NeverRejected', 'NeverDuplicate',
@@ -37,6 +45,7 @@ NAME = r'[a-zA-Z][a-zA-Z0-9_]*'
 
 def inputs():
     paths = [Path(__file__), MANIFEST, TOOLS / 'async_delivery.py',
+             TOOLS / 'ic_services.py', TOOLS / 'ic_services.toml', TOOLS / 'ic_coverage.py',
              *(PROOFS / f for f in LIBRARIES + EXAMPLE)]
     for source, modules in SHARED.items():
         paths.append(TOOLS / (source + '.toml'))

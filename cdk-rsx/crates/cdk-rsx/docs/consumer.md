@@ -276,6 +276,60 @@ execution. `CycleCall.tla` explores both. A `SYS_UNKNOWN` callback with
 zero refund does not rule out a separate, unattributed balance credit.
 Reconcile using business evidence for that operation.
 
+## Model IC execution and recovery
+
+A backup on A can still say “pending” after B has paid. Run the
+following checks with the export and JAR from [Model IC services](#model-ic-services).
+
+```sh
+cdk-rsx model check --model "$examples/SnapshotDesk.tla" --tlc-jar "$jar" \
+  --witness NeverReplay --witness NeverExpired --out-dir restore
+cdk-rsx model check --model "$examples/ClockDesk.tla" --tlc-jar "$jar" \
+  --witness NeverLate --out-dir deadline
+```
+
+Open `restore/NeverReplay.log`. Restoring A rewinds its payment record.
+B sees the same operation twice and applies it once. Keep the original
+key, terms and expiry across retries. B checks expiry on every delivery
+and keeps receipts until it stops accepting the operation. In
+`deadline/NeverLate.log`, A times out before B applies the effect.
+A cannot infer nonpayment from its own clock. If B can also be restored,
+model how it recovers its receipts or blocks replay.
+
+Choose the modules that can affect your invariants. Each example has
+a matching `.cfg` in the same directory. To import a library in your
+model, write e.g. `Q == INSTANCE ICQuery` and call `Q!Enter`. Inspect
+the exported module for its inputs and assumptions.
+
+| Library | Example | Check |
+| --- | --- | --- |
+| `ICSystemAPI` | `ApiDesk` | Is this import available at this Wasm width and in this execution context? A listed call can still trap. |
+| `ICEnvelope` | `EnvelopeDesk` | Bind delegation, identity and issuer to the intended request. |
+| `ICIngress` | `IngressDesk` | Recheck permissions in the update, including when a peer bypasses inspection. |
+| `ICCallBuilder` | `BuilderDesk` | A failed second send can leave the first one intact. A trap can discard both. |
+| `ICQuery` | `QueryDesk` | A replicated query can accept cycles and discard memory writes. Revalidate stale reads. |
+| `ICCertification` | `CertifiedDesk` | Bind evidence to a canister, request, path and business period. |
+| `ICClock` | `ClockDesk` | Keep transport timeouts and receiver expiry separate. |
+| `ICSystemTasks` | `WakeDesk` | Check timer loss, repeated heartbeat and the low-memory threshold. Keep jobs durable. |
+| `ICStable` | `StableDesk` | Distinguish a failed grow from a trapping access. |
+| `ICInstall` | `UpgradeDesk` | Check busy upgrades, hook traps and callbacks entering replacement code. |
+| `ICChunks` | `ChunkDesk` | Recheck availability, ordering and content after listing chunks. |
+| `ICSnapshot` | `SnapshotDesk` | A restore can leave the peer and callback registrations ahead of the restored image. |
+| `ICProvision` | `ProvisionDesk` | A creation callback can trap after the child exists. |
+| `ICResources` | `ResourceDesk` | Funding can resume a frozen canister or reach an empty one. |
+| `ICVisibility` | `VisibilityDesk` | Logs can survive traps and become readable under a new policy. |
+| `ICFlexibleHttp` | `FlexibleDesk` | An empty success or two identical samples need independent settlement evidence. |
+| `ICRandom` | `DrawDesk` | Bind each reply to the draw and its frozen roster. |
+| `ICChainKey` | `KeyDesk` | Bind the key, request and current grant before releasing a result. |
+
+Run `python3 -B kit/verification/tools/ic_services.py --jar "$jar" --design ApiDesk --output inventory`
+for the System API table check and the management method inventory.
+Inspect `managementInventory` in `inventory/summary.json` for partial
+projections and open methods. The examples take verified cryptographic
+facts and resource inputs from the app. Where a public rule and a
+tested implementation differ, exercise both profiles. Require witnesses
+and test the chosen behavior on your target.
+
 ## Choose a token standard
 
 The host CLI includes optional TLA+ libraries. Select a family on each

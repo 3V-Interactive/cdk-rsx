@@ -20,6 +20,7 @@ Start with these guides:
 | Checking ordered Map and Set operations | [Ranges, first keys and price priority](docs/workstreams/owner-collections.md#choose-the-best-crossing-order) |
 | Checking multi-canister protocols | [Delivery and callbacks](docs/workstreams/async-delivery.md) and [recovery after a lost reply](docs/workstreams/peer-recovery.md) |
 | Checking cycle transfers across traps | [Attached cycles and installed comparison](docs/workstreams/ic-cycles.md) |
+| Choosing IC rules for a design, including queries, upgrades and recovery | [IC platform models](docs/workstreams/ic-platform.md) |
 | Modeling HTTP, management calls or sibling callbacks | [IC service models and PocketIC probes](docs/workstreams/ic-services.md) |
 | Using optional token standards | [Payment retries](docs/workstreams/peer-payment.md), [ICRC-1/2](docs/workstreams/icrc-ledger.md) and [ICRC-3](docs/workstreams/icrc-history.md) |
 | Confirmed implementation fixes | [Runtime-fix ledger](docs/runtime-fixes.md) |
@@ -82,7 +83,7 @@ Select one pair of positive and negative checks with `--task` and its name.
 | `proof:rechain-reader` | [One saved redirect and an acknowledged prefix of up to two actions](docs/workstreams/rechain-reader.md) |
 | `proof:rechain-pure` | [Pure plans, competing loans and original owner binding](docs/workstreams/rechain-pure.md) |
 | `tla:owner-laws` | [Private and joint invariants, refusal order and rollback](docs/workstreams/owner-laws.md) |
-| `tla:ic-services`, `downstream:ic-services` | [HTTP in both directions, management decisions, callbacks and installed comparisons](docs/workstreams/ic-services.md) |
+| `tla:ic-services`, `downstream:ic-services` | [IC platform and service models with installed comparisons](docs/workstreams/ic-services.md) |
 | `tla:ic-cycles`, `downstream:ic-cycles` | [Acceptance, refunds and separate credits](docs/workstreams/ic-cycles.md) |
 | `tla:nested-owner` | [Native Store and Ashroot transitions over the finite graph](docs/workstreams/reducer-graph.md#check-nested-private-owners) |
 | `downstream:nested-owner` | [One installed graph path](docs/workstreams/reducer-graph.md#compare-an-installed-path), plus separate replay and populated KEEP checks |

@@ -66,8 +66,11 @@ canonical example entry point is `bash tests/tools/run-examples.sh`; see the
 [testing guide](../../docs/testing.md) for fixture selection and limits.
 
 The System API fixtures use small Wasm modules compiled with `wat2wasm`.
-Run `downstream:ic-services` for [two inbound POSTs](ic-gateway/README.md)
-and [stop during an HTTPS request](ic-services/README.md). Run
+Run `downstream:ic-services` for [two inbound POSTs](ic-gateway/README.md),
+[stop and transform during HTTPS](ic-services/README.md),
+[ingress inspection](ic-ingress/README.md), [query effects](ic-queries/README.md),
+[system tasks](ic-wake/README.md), [code changes](ic-upgrade-model/README.md)
+and [snapshot replay](ic-snapshot/README.md). Run
 `downstream:ic-cycles` for [cycle acceptance and refunds](ic-cycles/README.md).
 
 `store-directory-lifecycle.mjs` uses the unchanged [Shop fixture](../canisters/shop/README.md)

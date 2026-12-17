@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import app_kit
+import ic_coverage as coverage
 import ic_services as services
 
 
@@ -18,7 +19,7 @@ class Services(unittest.TestCase):
     def test_examples_are_exported_and_all_controls_check_a_named_law(self):
         files, _, _ = services.audit_source()
         kit = set((app_kit.TOOLS.parent / 'contracts/inputs.txt').read_text().splitlines())
-        self.assertTrue({'tools/ic_services.toml', 'tools/ic_services.py'} <= kit)
+        self.assertTrue({'tools/ic_services.toml', 'tools/ic_services.py', 'tools/ic_coverage.py'} <= kit)
         self.assertTrue({'proofs/app-kit/' + name for name in app_kit.LIBRARIES + app_kit.EXAMPLE} <= kit)
         counts = {}
         for module in app_kit.SERVICES:
@@ -32,8 +33,83 @@ class Services(unittest.TestCase):
                     self.assertIn(f'Fault = "{name}"', cfg)
                     self.assertIn(law, app_kit.configuration(cfg)[0])
             counts[module] = len(cases)
-        self.assertEqual(counts, dict(ManagementDesk=13, OutcallDesk=17, GatewayDesk=27,
-                                      ContextDesk=14, StopDuringHttp=9))
+        self.assertEqual(counts, dict(
+            ManagementDesk=13, OutcallDesk=17, GatewayDesk=27, ContextDesk=14, StopDuringHttp=9,
+            ApiDesk=11, BuilderDesk=15, CertifiedDesk=25, IngressDesk=24, QueryDesk=24, WakeDesk=25,
+            UpgradeDesk=18, SnapshotDesk=18, ChunkDesk=18, ClockDesk=11, ResourceDesk=25,
+            StableDesk=22, ProvisionDesk=22, DrawDesk=17, EnvelopeDesk=18,
+            FlexibleDesk=24, KeyDesk=28, VisibilityDesk=24))
+
+    def test_selected_checks_must_exist_in_the_requested_mode(self):
+        for selected, jobs, binary in [
+                (['ApiDesk'], 1, 'pocket-ic'), (['ApiDesk', 'ApiDesk'], 1, None),
+                (['Typo'], 1, None), ([], 0, None)]:
+            with self.assertRaisesRegex(ValueError, 'distinct designs'):
+                services.run(None, None, {}, binary, jobs, selected)
+
+    def test_management_methods_are_classified_once(self):
+        self.assertEqual(len(coverage.methods()), 45)
+        self.assertLessEqual(coverage.PROJECTED.keys(), services.DESIGNS.keys())
+        with patch.dict(coverage.OPEN, {'extra': ('deposit_cycles',)}), self.assertRaises(ValueError):
+            coverage.methods()
+
+    def test_safety_projections_are_required_and_unambiguous(self):
+        files, *_ = services.audit_source()
+        for module, (_, parse) in services.PROBES.items():
+            with self.subTest(module=module):
+                key = module + '.tla'
+                changed = files[key].replace(b'Trace ==', b'Absent ==')
+                with self.assertRaisesRegex(ValueError, 'projection'):
+                    list(services.cases(module, {**files, key: changed}))
+                with self.assertRaises(ValueError):
+                    parse('Model checking completed.')
+                safety, *others = list(services.cases(module, files))
+                self.assertIn('INVARIANT Trace', safety[1])
+                self.assertFalse(any('INVARIANT Trace' in config for _, config, _ in others))
+
+    def test_matrix_requires_every_cell_and_the_reviewed_classification(self):
+        lines = ['<<"IMPORT", "call_new", "U", 64, "listed">>',
+                 '<<"IMPORT", "call_new", "C", 64, "trap">>']
+        expected = b'[["call_new", "C", 64, "trap"], ["call_new", "U", 64, "listed"]]'
+        pins = {'matrix': services.digest(expected)}
+        with patch.object(coverage, 'CELLS', 2):
+            self.assertEqual(coverage.matrix('\n'.join(lines), pins)['cells'], 2)
+            for bad in [lines[:1], lines[:1] * 2, lines + [lines[0]],
+                        [lines[0], lines[1].replace('trap', 'listed')], lines + ['<<"IMPORT", bogus>>']]:
+                with self.assertRaises(ValueError):
+                    coverage.matrix('\n'.join(bad), pins)
+
+    def test_spec_parser_preserves_start_width_and_undefined_query_context(self):
+        with tempfile.TemporaryDirectory() as work:
+            base = Path(work) / 'ic-interface-spec'
+            base.mkdir()
+            methods = base / 'management-canister.md'
+            methods.write_text(''.join(f'### IC method `{m}`\n' for m in coverage.methods()))
+            table = base / 'canister-interface.md'
+            table.write_text('### Overview of imports\n    ic0.time : () -> i64; // *\n'
+                             '    ic0.msg_deadline : () -> i64; // U Q\n'
+                             'The following System API functions are only available if ...\n'
+                             '    ic0.stable_read : (...) -> (); // * s\nThe comment after each')
+            rows = set(coverage.table(Path(work)))
+            self.assertIn(('msg_deadline', 'NRQ', 64, 'ambiguous'), rows)
+            self.assertIn(('time', 's', 64, 'trap'), rows)
+            self.assertIn(('stable_read', 's', 64, 'absent'), rows)
+            self.assertIn(('stable_read', 's', 32, 'listed'), rows)
+            methods.write_text(methods.read_text() + '### IC method `new_method`\n')
+            with self.assertRaisesRegex(ValueError, 'inventory'):
+                coverage.table(Path(work))
+
+    def test_restoring_a_desk_cannot_erase_the_peer_or_rewind_the_timer(self):
+        log = '\n'.join(['<<"BACKUP", "pending", 0, 0, 3, 0, 0>>',
+                         '<<"BACKUP", "paid", 1, 1, 4, 1, 1>>',
+                         '<<"BACKUP", "restored", 0, 0, 4, 1, 1>>',
+                         '<<"BACKUP", "replayed", 1, 1, 4, 2, 1>>'])
+        rows = services.snapshot_projections(log)
+        for change in (dict(timer=3), dict(effects=0), dict(stable=1)):
+            with self.assertRaises(ValueError):
+                services.compare(rows, rows[:2] + [rows[2] | change, rows[3]])
+        with self.assertRaises(ValueError):
+            services.snapshot_projections(log.replace('"paid"', '"pending"'))
 
     def test_missing_law_witness_or_variant_cannot_pass(self):
         files, *_ = services.audit_source()

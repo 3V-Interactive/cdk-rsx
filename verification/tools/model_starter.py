@@ -113,6 +113,12 @@ def main():
         ('StopDuringHttp', 'NeverTrapStop', ['ICManagement', 'ICHttpOutcall', 'ICRules']),
         ('GatewayDesk', 'NeverAfterConfirmation', ['ICHttpGateway']),
         ('ContextDesk', 'NeverLateWrite', ['ICContext', 'ICCycles', 'ICRules']),
+        ('ApiDesk', 'NeverTransform', ['ICSystemAPI']),
+        ('BuilderDesk', 'NeverBusy', ['ICCallBuilder', 'ICSystemAPI', 'ICContext']),
+        ('UpgradeDesk', 'NeverLate', ['ICInstall', 'ICManagement']),
+        ('QueryDesk', 'NeverBounded', ['ICQuery', 'ICCycles', 'ICRules']),
+        ('SnapshotDesk', 'NeverReplay', ['ICSnapshot', 'ICManagement']),
+        ('ClockDesk', 'NeverLate', ['ICClock']),
     ):
         design(out, f'sdk/verification/proofs/app-kit/{model}.tla', witness, imports)
     subprocess.run([cli, 'new', 'road', '--example', 'rechain'], cwd=out, check=True)

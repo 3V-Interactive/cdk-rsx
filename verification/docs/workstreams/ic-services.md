@@ -89,7 +89,10 @@ the example's symbolic signature check with your provider's actual policy.
 
 The model assumes accurate sizes, verified vote identities and correct
 funding inputs. It omits network and cryptographic implementations,
-equivocating signers, exact pricing and `flexible_http_request`. See the
+equivocating signers and exact pricing. For `flexible_http_request`,
+use [ICFlexibleHttp](../../proofs/app-kit/ICFlexibleHttp.tla) separately.
+[FlexibleDesk](../../proofs/app-kit/FlexibleDesk.tla) checks disagreement,
+duplicate answers and empty success. See the
 [reviewed rules and scope](../../../research/verification/experiments/2026-12-17-ic-services/outcalls.md).
 
 ## Management calls
@@ -111,8 +114,9 @@ stops. A status observation can already be stale when the caller uses it.
 cases with two waiters, a withdrawal callback and three rounds.
 [StopDuringHttp](../../proofs/app-kit/StopDuringHttp.tla) composes a
 pending GET with stop, optional restart and callback success or trap.
-It fixes a short run with no stop timeout. Code installation, subnet
-migration and arbitrary management methods are outside these examples.
+It fixes a short run with no stop timeout. Use the [platform models](ic-platform.md)
+for installation, snapshots, provisioning and other management decisions.
+Subnet migration remains outside these examples.
 
 ## Two outstanding callbacks
 
@@ -142,13 +146,15 @@ python3 -B tools/test.py run --task downstream:ic-services --output tmp/service-
 
 The [runner](../../tools/ic_services.py) requires a full finite search,
 a fixed state count, each named reachable schedule and the intended failure
-of every fault. The second task repeats the gateway and combined designs
-and compares their TLC projections with fresh installed observations.
-See the [gateway](../../../tests/pocketic/ic-gateway/README.md) and
-[stop during HTTP](../../../tests/pocketic/ic-services/README.md) fixtures.
+of every fault. The second task runs the seven [installed designs](../../../tests/pocketic/README.md)
+and matches the complete set of projected rows for each one. The
+transform and duplicate-payment controls exercise additional behavior.
+To select designs or run independent searches in parallel, use
+[`--design` and `--jobs`](ic-platform.md#check-the-coverage-of-a-design).
 
 The [reference inventory](../../tools/ic_services.toml) records the source
-bytes inspected during the [review](../../../research/verification/experiments/2026-12-17-ic-services/README.md).
+bytes inspected during the [service](../../../research/verification/experiments/2026-12-17-ic-services/README.md)
+and [platform](../../../research/verification/experiments/2026-12-17-ic-coverage/README.md) reviews.
 The default run works offline without those checkouts. Add any of
 `--replica`, `--spec`, `--gateway` and `--protocol` to the Python runner
 to recheck their bytes. The spec root is `docs/references` in developer-docs.

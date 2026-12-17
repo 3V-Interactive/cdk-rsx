@@ -56,6 +56,7 @@ saved request and the native proof fixture. Interpret the results by scope.
 | Can the SDK publish a blind retry? | [Takt source harnesses](workstreams/takt-retry.md) and [generated policy model](../../cdk-rsx/crates/cdk-rsx-takt-generator/README.md) | One task with saved bytes and a selected policy. Rust predicates remain obligations. |
 | What survives a trap or an upgrade? | [IC rules and three-canister model](workstreams/ic-protocol.md) | Pinned spec correspondence with bounded operations, permits and symbolic funding. |
 | How many attached cycles return? | [Cycle accounting](workstreams/ic-cycles.md) | A two-turn peer and twelve installed schedules. An optional balance credit is distinct from a callback refund. Fees are outside the model. |
+| Can restoring one participant repeat a payment? | [Restore and expiry](workstreams/ic-platform.md#can-restoring-the-sender-pay-twice) | One sender image and a separate receiver. Includes an installed replay and a control without duplicate suppression. |
 | Can another callback run after we reply? | [Sibling callbacks](workstreams/ic-services.md#two-outstanding-callbacks) | One incoming call, two child calls and one optional third call. |
 | Can we stop while waiting for HTTPS? | [Management calls](workstreams/ic-services.md#management-calls) | One target, concurrent stop requests, status, deposits, timeouts and restart. Four installed stop and callback schedules. |
 | Does an HTTP retry duplicate the business effect? | [Inbound HTTP](workstreams/ic-services.md#inbound-http) and [outbound HTTPS](workstreams/ic-services.md#outbound-https) | Two inbound submissions or one replicated outcall can reach an operation more than once. The application supplies authentication and receipt semantics. |
@@ -136,6 +137,11 @@ Open items track SDK implementation proofs and application-specific obligations.
   sources. Exercise sibling callbacks, management stop and restart, HTTP
   upgrades, streamed replies, outcall decisions and late charges. Compare
   selected schedules to installed canisters.
+- [x] Inventory [System API contexts and management methods](workstreams/ic-platform.md).
+  Check identity, query side effects, system tasks, memory, resource limits,
+  code replacement, snapshot replay and asynchronous service results.
+- [ ] Extend recovery to uploaded snapshot metadata and data. Check
+  provenance, partial upload and replay after restoring the receiver.
 - [ ] Establish correspondence beyond the tested schedules, including
   actual gateway certification, validator behavior and outcall pricing.
 

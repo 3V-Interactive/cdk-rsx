@@ -51,6 +51,7 @@ ordinary TLA+ modules on the model search path.
 | Different scheduling or more than one operation | Instantiate [ICCall](../../proofs/async-delivery/ICCall.tla), [ReactorFrame](../../proofs/async-delivery/ReactorFrame.tla) and [TaktRemote](../../proofs/async-delivery/TaktRemote.tla) over your own records |
 | Entry, suspension, callback, cleanup and timer boundaries | [ICRules](../../proofs/ic-protocol/ICRules.tla) supplies commit and rollback operators. [CallTurns](../../proofs/ic-protocol/CallTurns.tla) shows a complete example. |
 | Attached cycles, refunds and unknown outcomes | [ICCycles](ic-cycles.md) separates attachment accounting from fees and caller writes. |
+| IC execution, identity and recovery | [IC platform models](ic-platform.md) cover ingress, queries, storage, timers, code changes, clocks and snapshots. |
 | Multiple callbacks for one incoming call | [ICContext](ic-services.md#two-outstanding-callbacks) tracks which siblings remain after a reply or trap. |
 | Stop, start, status and deposits | [ICManagement](ic-services.md#management-calls) models management decisions and outstanding work. |
 | An HTTP client calling a canister | [ICHttpGateway](ic-services.md#inbound-http) separates the query, upgrade, ingress and streaming evidence. |

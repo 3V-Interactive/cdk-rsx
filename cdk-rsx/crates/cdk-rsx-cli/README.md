@@ -46,6 +46,9 @@ the design directory. Import it with `INSTANCE` or `EXTENDS`. Inspect
 For [IC services](../cdk-rsx/docs/consumer.md#model-ic-services), try
 `StopDuringHttp.tla` in the exported kit. It combines an HTTPS request,
 management stop and restart, and a callback that can trap.
+For [IC execution and recovery](../cdk-rsx/docs/consumer.md#model-ic-execution-and-recovery),
+start with `SnapshotDesk.tla` and `--witness NeverReplay`. It restores
+one participant while a peer retains a completed payment.
 
 For [token models](../cdk-rsx/docs/consumer.md#choose-a-token-standard),
 pass `--standard icrc` to `model check` or `model compare`. To inspect

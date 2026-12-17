@@ -19,18 +19,25 @@ const sender = Principal.selfAuthenticating(Uint8Array.of(42));
 const management = Principal.managementCanister();
 assert.equal(management.toText(), 'aaaaa-aa');
 const url = 'https://example.invalid/';
+const blob = IDL.Vec(IDL.Nat8);
+const headers = IDL.Vec(IDL.Record({name: IDL.Text, value: IDL.Text}));
+const response = IDL.Record({status: IDL.Nat, body: blob, headers});
+const transform = IDL.Record({function: IDL.Func([IDL.Record({response, context: blob})], [response], ['query']),
+  context: blob});
 const request = IDL.Record({url: IDL.Text, max_response_bytes: IDL.Opt(IDL.Nat64),
-  method: IDL.Variant({get: IDL.Null}), headers: IDL.Vec(IDL.Record({name: IDL.Text, value: IDL.Text}))});
-const args = IDL.encode([request], [{url, max_response_bytes: [1024n], method: {get: null}, headers: []}]);
-const response = IDL.Record({status: IDL.Nat, body: IDL.Vec(IDL.Nat8)});
+  method: IDL.Variant({get: IDL.Null}), headers, transform: IDL.Opt(transform)});
 const stop = IDL.Record({canister_id: IDL.Principal});
 const session = await createSession({binary: resolve(binary), stateDirectory: '/tmp', subnets: 1});
 const {pic} = session;
 const observations = [];
 
-async function run(cancel, trap) {
+async function run(cancel, trap, checkTransform = false) {
   const canisterId = await pic.createCanister({sender, cycles: 100_000_000_000_000n});
-  await pic.installCode({sender, canisterId, wasm, arg: new Uint8Array()});
+  const body201 = Uint8Array.of(23);
+  const arg = IDL.encode([response], [{status: 201n, headers: [], body: body201}]);
+  await pic.installCode({sender, canisterId, wasm, arg});
+  const args = IDL.encode([request], [{url, max_response_bytes: [1024n], method: {get: null}, headers: [],
+    transform: checkTransform ? [{function: [canisterId, 'transform'], context: new Uint8Array()}] : []}]);
   const phase = async () => {
     const {moduleHash, status} = await canisterStatus(pic, canisterId, sender);
     assert.equal(moduleHash, wasmSha256);
@@ -67,8 +74,8 @@ async function run(cancel, trap) {
   } else {
     const result = await pic.client.awaitCall(sent);
     const [reply] = IDL.decode([response], result.body);
-    assert.equal(reply.status, 200n);
-    assert.deepEqual(reply.body, body);
+    assert.equal(reply.status, checkTransform ? 201n : 200n);
+    assert.deepEqual(reply.body, checkTransform ? body201 : body);
   }
   if (!cancel) await pic.client.awaitCall(waiter);
   const after = await phase();
@@ -78,11 +85,13 @@ async function run(cancel, trap) {
   }
   const bytes = await ping();
   assert.equal(bytes.length, 1);
-  observations.push({cancel, trap, during, after, marker: bytes[0]});
+  if (!checkTransform) observations.push({cancel, trap, during, after, marker: bytes[0]});
 }
 
 try {
   for (const cancel of [false, true]) for (const trap of [false, true]) await run(cancel, trap);
+  // An extra transform control beyond the four stop projections.
+  await run(true, false, true);
 } finally {
   await session.shutdown();
 }
