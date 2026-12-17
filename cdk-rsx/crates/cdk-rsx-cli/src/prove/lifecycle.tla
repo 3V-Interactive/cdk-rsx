@@ -5,11 +5,13 @@
 IC == INSTANCE ICRules
 FS == INSTANCE FiniteSets
 Nodes == 0..(Len(StateData) - 1)
-VARIABLES retained, node, visit, safety, phase, route, committed, waited, effects, priorEffects, interleaved,
+VARIABLES retained, handlerRace, raceOpen, node, visit, safety, phase, route, committed, waited, effects, priorEffects, interleaved,
           attempt, used, transport, saved, issued, pending, physical, uncertain, late,
           expired, retry, result, resolvedThrough, lateCatch
 here == <<node, visit, safety, priorEffects, lateCatch>>
-events == <<route, committed, waited, effects, interleaved>>
+markers == <<route, committed, waited, effects, interleaved>>
+race == <<handlerRace, raceOpen>>
+events == <<markers, race>>
 history == <<events, retained>>
 request == <<attempt, used, transport, saved, issued>>
 account == <<pending, physical, uncertain, late, resolvedThrough>>
@@ -25,7 +27,7 @@ Logical == Polling \/ phase \in {"Calling", "Callback", "Suspended", "Stranded"}
 \* may issue zero, one or many internal calls in its own Rust future.
 TaskEffects == effects - priorEffects
 Init ==
-    /\ retained = {}
+    /\ retained = {} /\ handlerRace = <<>> /\ raceOpen = FALSE
     /\ node \in Nodes /\ task.name = StartAt /\ visit = 1 /\ phase = "Ready"
     /\ committed = {} /\ waited = {} /\ effects = 0 /\ route = <<>> /\ interleaved = FALSE
     /\ safety = SafetyByNode[node + 1] /\ priorEffects = 0
@@ -56,7 +58,7 @@ Finish(status) == phase' = status /\ UNCHANGED current
 Branch ==
     /\ phase = "Ready" /\ task.kind = "Choice"
     /\ \E i \in DOMAIN task.edges : Enter(i) /\ route' = <<node, i - 1>>
-    /\ UNCHANGED <<committed, waited, effects, interleaved, retained>>
+    /\ UNCHANGED <<committed, waited, effects, interleaved, retained, race>>
 Simple ==
     /\ phase = "Ready"
     /\ CASE task.kind \in {"Transform", "Read"} -> Enter(1)
@@ -68,11 +70,11 @@ Simple ==
 Deadline == phase = "Waiting" /\ Finish("Due") /\ UNCHANGED history
 Wake ==
     /\ phase = "Due" /\ Enter(1) /\ waited' = waited \cup {node}
-    /\ UNCHANGED <<route, committed, effects, interleaved, retained>>
+    /\ UNCHANGED <<route, committed, effects, interleaved, retained, race>>
 OtherUpdate ==
     /\ phase \in {"Waiting", "Calling", "Callback", "Suspended"} /\ ~interleaved
     /\ interleaved' = TRUE
-    /\ UNCHANGED <<current, phase, route, committed, waited, effects, retained>>
+    /\ UNCHANGED <<current, phase, route, committed, waited, effects, retained, race>>
 
 \* Local replies and short-circuit preparation replies require no IC dispatch.
 \* A retry of a cached preparation reply consumes the same result.
@@ -135,7 +137,7 @@ Peer ==
     /\ phase' = IF late THEN phase ELSE "Callback"
     /\ late' = FALSE
     /\ UNCHANGED <<here, request, pending, physical, uncertain, resolvedThrough, expired, retry, result,
-                   route, committed, waited, interleaved, retained>>
+                   route, committed, waited, interleaved, retained, race>>
 
 \* A Reactor result is an addressed business reply, never a transport ACK.
 \* NativeGuard cleanup reports Unknown. A second trap retains the native slot.
@@ -148,6 +150,12 @@ MapReply(reply) ==
       [] OTHER -> reply
 Cleanup(old) ==
     [old EXCEPT !.reply = "Unknown", !.uncertain = safety # "ReadOnly", !.physical = FALSE]
+\* One admitted execution, two attempts. A retained ticket from another
+\* visit or at/below the resolution fence cannot win this task.
+Overlap ==
+    /\ transport = "Handler" /\ physical /\ attempt = 2
+    /\ <<visit, 1>> \in retained /\ 1 > resolvedThrough /\ result # "Ok"
+Win(winner) == handlerRace' = <<node, visit, winner>> /\ raceOpen' = TRUE
 Receive ==
     /\ (phase = "Callback" \/ Polling) /\ attempt > resolvedThrough
     /\ \E reply \in Replies :
@@ -166,7 +174,22 @@ Receive ==
                                     THEN attempt ELSE resolvedThrough
              /\ retry' = IF outcome = "Trap" THEN "Cleanup"
                         ELSE IF phase = "Resuming" /\ outcome = "Return" THEN "Resumed" ELSE retry
-    /\ UNCHANGED <<here, history, request, late, expired>>
+             /\ IF Overlap /\ actual.reply = "Ok" THEN Win(attempt) ELSE UNCHANGED race
+    /\ UNCHANGED <<here, markers, retained, request, late, expired>>
+
+\* The old generated handler completes during a suspension of attempt 2.
+\* apply_reply_to consumes the current logical call and cancels its wake.
+\* Only handler_exit for the returning ticket retires physical capacity.
+\* A Resolved(Ok) fences through the latest started attempt, even here.
+LateHandlerSuccess ==
+    /\ phase = "Suspended" /\ Overlap
+    /\ Win(1)
+    /\ phase' = "Received" /\ result' = "Ok" /\ uncertain' = FALSE
+    /\ \E reply \in {"Ok", "ResolvedOk"} :
+        resolvedThrough' = IF Resolved(reply) THEN attempt ELSE resolvedThrough
+    /\ physical' = FALSE
+    /\ retained' = (retained \ {<<visit, 1>>}) \cup {<<visit, attempt>>}
+    /\ UNCHANGED <<here, markers, request, pending, late, expired, retry>>
 
 \* The logical deadline does not cancel a physical call or an external address.
 \* This search serializes retirement of a timed-out native attempt before retry.
@@ -198,7 +221,7 @@ Accept ==
     /\ phase = "Received" /\ result = "Ok"
     /\ IF node \in HasNext THEN Enter(1) ELSE Finish("Succeeded")
     /\ committed' = committed \cup {node}
-    /\ UNCHANGED <<route, waited, effects, interleaved, retained>>
+    /\ UNCHANGED <<route, waited, effects, interleaved, retained, race>>
 CatchOrFail ==
     \/ Finish("Failed")
     \/ /\ result = "AppError"
@@ -239,17 +262,20 @@ Reconcile ==
     /\ UNCHANGED <<here, history, request, pending, physical, late, expired>>
 \* A handler has no outstanding Reactor address. The timeout can be
 \* consumed before the old future exits. Keep its physical identity across
-\* later attempts and visits. This path models late noncontributing returns.
-\* A positive reply racing a later attempt is outside this projection.
+\* later attempts and visits. RetireHandler covers noncontributing exits,
+\* including either losing ticket after a positive result was accepted.
 DetachHandler ==
     /\ phase = "Overdue" /\ transport = "Handler"
     /\ retained' = retained \cup {<<visit, attempt>>}
     /\ phase' = "Received" /\ physical' = FALSE
     /\ UNCHANGED <<here, events, request, pending, uncertain, late,
                    resolvedThrough, expired, retry, result>>
+Loser == <<handlerRace[2], 3 - handlerRace[3]>>
 RetireHandler ==
-    /\ \E ticket \in retained : retained' = retained \ {ticket}
-    /\ UNCHANGED <<current, events, phase>>
+    /\ \E ticket \in retained :
+        /\ retained' = retained \ {ticket}
+        /\ raceOpen' = IF raceOpen THEN ticket # Loser ELSE FALSE
+    /\ UNCHANGED <<current, markers, handlerRace, phase>>
 Rest == phase \in {"Succeeded", "Failed", "Stranded", "Limit"} /\ UNCHANGED vars
 \* Keep actions as top-level alternatives so TLC preserves their names in traces.
 Next ==
@@ -257,7 +283,7 @@ Next ==
     \/ Expire \/ ExpiredReplay \/ (\E status \in {0, 1} : Dispatch(status))
     \/ LaunchHandler \/ SuspendHandler \/ ResumeHandler
     \/ Peer \/ Receive \/ Timeout \/ LateReply \/ Accept \/ Reject \/ Retry \/ Reconcile \/ Rest
-    \/ DetachHandler \/ RetireHandler
+    \/ DetachHandler \/ RetireHandler \/ LateHandlerSuccess
 Spec == Init /\ [][Next]_vars
 
 TypeOK ==
@@ -309,6 +335,13 @@ HandlerAccounting ==
     /\ retained \subseteq ((1..visit) \X (1..2))
     /\ \A ticket \in retained : ticket[1] = visit =>
         (ticket[2] <= attempt /\ (physical => ticket[2] # attempt))
+    /\ IF handlerRace = <<>> THEN ~raceOpen
+       ELSE /\ handlerRace[1] \in Nodes /\ handlerRace[2] \in 1..visit /\ handlerRace[3] \in 1..2
+            /\ <<handlerRace[2], handlerRace[3]>> \notin retained
+            /\ raceOpen = (Loser \in retained)
+            /\ handlerRace[2] = visit =>
+                /\ node = handlerRace[1] /\ result = "Ok" /\ attempt = 2
+                /\ resolvedThrough \in {0, 2} /\ ~Logical /\ ~physical /\ ~uncertain
     /\ (Polling \/ phase = "Suspended") => transport = "Handler"
     /\ transport = "Handler" =>
           /\ task.transport = "Handler" /\ saved = 0 /\ issued = 0 /\ ~pending
@@ -328,3 +361,11 @@ HandlerStranded(id) == node = id /\ phase = "Stranded" /\ physical
 HandlerDenied(id) ==
     /\ node = id /\ safety = "Reconcile" /\ phase = "Blocked" /\ uncertain
     /\ retry = "UnsafeRetry" /\ result = "Unknown" /\ attempt = 1
+HandlerWon(id, winner) ==
+    IF handlerRace = <<>> THEN FALSE ELSE handlerRace[1] = id /\ handlerRace[3] = winner
+HandlerLoserHeld(id) ==
+    IF handlerRace = <<>> THEN FALSE ELSE handlerRace[1] = id /\ Loser \in retained
+HandlerRaceReceived(id, winner) ==
+    /\ node = id /\ phase = "Received" /\ used = 1 /\ attempt = 2
+    /\ handlerRace = <<id, visit, winner>> /\ HandlerLoserHeld(id)
+    /\ IF winner = 1 THEN retry = "Automatic" ELSE retry = "Resumed"

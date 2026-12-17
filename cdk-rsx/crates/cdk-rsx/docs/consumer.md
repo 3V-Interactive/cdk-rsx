@@ -932,12 +932,108 @@ Change `!.paid = ~a.changed` to `!.paid = TRUE`, rebuild and check that
 with a revocation during suspension. The model alone leaves that Rust
 correspondence open.
 
-For a workflow starting with a fork, use `EXTENDS WorkflowParallel` and
-`SPECIFICATION Spec` without `--operations`. Each branch runs one Local
-or saved Remote task and a Succeed. The continuation runs a straight
-sequence ending at Succeed. Check ordering with predicates such as
-`Committed("Award") => Committed("QuoteA") /\ Committed("QuoteB")`.
-Exercise actual prices, winner selection and peer effects separately.
+For a workflow starting with a fork, use `EXTENDS WorkflowParallel` with
+`SPECIFICATION Spec` to check control flow. Each disjoint branch runs a
+sequence of Local or saved Remote tasks and a Succeed. The continuation
+runs a straight sequence ending at Succeed. Each retry rule has a separate
+literal budget. Check ordering with predicates such as
+`Committed("Award") => Committed("ValidateA") /\ Committed("ValidateB")`.
+
+To carry application state through this fork, use the same `--operations`
+interface and `OperationSpec` as above. In the parallel observation, `c.node`
+identifies the step just taken. Test `c.node \in c.committed /\ c.node \notin b.committed`
+for a newly accepted task. Use `c.names[i]` and `c.progress[i]` for the
+current task and status of slot `i` in `c.branches` or `c.continuation`.
+A slot in `"Retrying"` combines scheduling and reissue. Model both a
+missing effect and a lost confirmation when both are possible. Check
+actual prices, winner selection and peer effects separately.
+
+### Match an installed execution to a workflow
+
+Separate witnesses can describe mutually exclusive paths. Use
+`--trace-scenario` to require one path through the generated graph that
+visits the installed checkpoints in order. The CLI runs all safety checks
+and required witnesses first. It then runs the named local scenario on a
+fresh PocketIC installation using the same build. Use the
+[local client setup](#try-the-generated-client-locally) and verify each peer's module hash.
+
+Suppose a ReadOnly `Poll` handler at node 1 times out and automatically
+retries once. Each attempt obtains different votes. While the second
+attempt is suspended the first can still succeed. Use an attempt tag in
+the accepted votes to identify the winner. The current attempt stays at
+2 during this race whichever reply wins.
+
+In `test/rehearse.mjs`, collect values from actual queries. Include the
+queried execution ID on every row. Here `overlap` and `paid` are snapshots
+from the scenario, and `paid.winner` comes from the accepted votes.
+Use a fresh file after the scenario's own assertions pass.
+
+```js
+import {writeFile} from "node:fs/promises"
+
+// Inside the scenario
+const checkpoints = [overlap, paid].map(s => ({
+  step: s.step, execution: String(s.id), physical: s.physical,
+  ...(s.step === "Paid" ? {winner: s.winner} : {attempt: s.attempt})
+}))
+await writeFile(process.env.CDK_RSX_OBSERVATIONS, JSON.stringify({
+  workflow: "treasury.credit.v1", version: 1, execution: String(id), checkpoints
+}), {flag: "wx"})
+```
+
+Include at least two checkpoints with distinct names and at least one
+observation each. Use booleans, integers from 0 to 2147483647 or printable
+ASCII strings. Use decimal strings for execution IDs and large balances.
+Write the mapping in `proof/Race.tla`. Match the generated graph's
+zero-based node IDs and your own terminal states.
+
+```tla
+---------------------------- MODULE Race ----------------------------
+EXTENDS WorkflowLifecycle
+AfterPoll == Committed("Settle") => Committed("Poll")
+Posted == phase = "Succeeded" /\ Committed("Settle")
+NeverPaid == ~(Posted /\ HandlerWon(1,1) /\ HandlerLoserHeld(1))
+TraceSteps == <<"Overlap","Paid">>
+Matches(o) ==
+    /\ o.physical = PhysicalSlots
+    /\ IF o.step = "Overlap"
+       THEN task.name = "Poll" /\ phase = "Suspended" /\ attempt = o.attempt /\ attempt = 2
+       ELSE Posted /\ HandlerWon(1,o.winner) /\ HandlerLoserHeld(1)
+=====================================================================
+```
+
+Select `SPECIFICATION Spec` and `INVARIANT AfterPoll` in `proof/Race.cfg`.
+For a parallel or composed graph, use the corresponding extension and
+configuration. A composed property can compare observations directly to
+`owner`.
+
+```sh
+run=$(mktemp -d)
+cdk-rsx build --name app --locked --out-dir "$run/image" \
+  --source-file proof/Race.tla --source-file proof/Race.cfg \
+  --source-file test/rehearse.mjs --source-file test/package-lock.json
+cdk-rsx prove --build-manifest "$run/image/app.manifest.json" \
+  --workflow src/workflows/draw/draw.takt.json --tlc-jar "$jar" \
+  --invariants proof/Race.tla --witness NeverPaid \
+  --trace-scenario test/rehearse.mjs --bounded --explain --out-dir "$run/proof"
+```
+
+Read `workflowTrace.matches` in `report.json` for the matched model steps
+and workflow pointers. Each checkpoint consumes a distinct state change
+after admission. Unobserved steps can occur between checkpoints. One
+PocketIC tick can contain several model steps. `matched` means such a
+path exists. A completed search with no path gives `refuted`. Check the
+model bounds and the observation mapping before diagnosing a runtime
+problem. Missing data, mapping errors and timeouts leave the check
+unresolved. Use `--check` with a fresh output directory to rerun the
+scenario and compare evidence.
+
+The app owns both the measurements and `Matches`. Require the actual
+winning payload, physical counts and peer effects relevant to your
+claim. Add a drained checkpoint and deliberately change its mapping to
+require the opposite winner. Both winners can be reachable separately,
+but that combined path must fail. A matching path leaves unobserved
+effects, other executions and general Wasm correspondence open.
 
 ### Check an installed business rule
 

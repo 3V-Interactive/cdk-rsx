@@ -48,7 +48,7 @@ pub(super) fn assumptions(
             {
                 (
                     "application",
-                    "Check every internal await, resumed read, request, peer effect and cleanup of this async handler. Takt retains its input but does not cache requests constructed inside the future. The workflow effect counter excludes these calls. Timed-out futures can overlap later work. The projection omits successful old replies racing newer attempts and stops at a double trap.",
+                    "Check every internal await, resumed read, request, peer effect and cleanup of this async handler. Takt retains its input but does not cache requests constructed inside the future. The workflow effect counter excludes these calls. Timed-out futures can overlap later work. The model covers selected overlapping successes on one visit, and stops at a double trap. Check actual payload provenance, sizes and callback order separately.",
                 )
             }
             "participant" => (
@@ -81,7 +81,9 @@ pub(super) fn assumptions(
             if shared_with_join {
                 bases.push(json!("Parallel"));
             }
-            bases.push(json!("Operations"));
+            if app["graph"] != "Parallel" || shared_with_join {
+                bases.push(json!("Operations"));
+            }
         }
         if bases.contains(&app["base"]) {
             for claim in array(app, "claims")? {

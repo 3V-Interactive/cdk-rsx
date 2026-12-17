@@ -1,6 +1,6 @@
 //! Finite observations of a fresh installation. The app maps its Wire fields
 //! to a fixed schedule. It cannot provide a successful test report as input.
-mod law;
+pub(super) mod law;
 mod owner;
 
 use super::{Options, array, field, inputs};

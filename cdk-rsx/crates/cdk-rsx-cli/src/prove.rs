@@ -11,6 +11,7 @@ mod participant;
 mod producer;
 mod replay;
 mod tlc;
+mod trace;
 
 use crate::{compat, receipt};
 use anyhow::{Context, Result, ensure};
@@ -52,6 +53,10 @@ pub(crate) struct Options {
     /// Run a build-pinned .mjs scenario on PocketIC against a generated trace.
     #[arg(long, requires = "workflow")]
     replay_scenario: Option<PathBuf>,
+    /// Match a fresh PocketIC execution to one path through the selected workflow.
+    /// The property module supplies TraceSteps and Matches(sample).
+    #[arg(long, requires_all = ["workflow", "invariants"], conflicts_with_all = ["replay_scenario", "takt_producer"])]
+    trace_scenario: Option<PathBuf>,
     /// Select a named trace for --replay-scenario.
     #[arg(long, requires = "replay_scenario")]
     replay_case: Option<String>,
@@ -277,20 +282,48 @@ fn operation_model(model: &Path, module: &str, body: &[u8], cases: &mut Vec<Case
         identifier(module)
             && !matches!(
                 module,
-                "WorkflowOperations" | "TLC" | "Naturals" | "Sequences" | "FiniteSets"
+                "WorkflowOperations"
+                    | "WorkflowTrace"
+                    | "TLC"
+                    | "Naturals"
+                    | "Sequences"
+                    | "FiniteSets"
             )
             && !path.exists(),
         "invalid or reserved operation module name"
     );
+    let (parent, transition, observation, config) = if cases.iter().any(|c| c.name == "Parallel") {
+        (
+            "WorkflowParallel",
+            r#"Next("None")"#,
+            include_str!("prove/parallel-observation.tla"),
+            format!(
+                "SPECIFICATION OperationSpec\nINVARIANTS {}\n",
+                parallel::SAFETY
+            ),
+        )
+    } else {
+        ensure!(
+            cases.iter().any(|c| c.name == "Lifecycle"),
+            "missing generated workflow"
+        );
+        (
+            "WorkflowLifecycle",
+            "Next",
+            include_str!("prove/sequential-observation.tla"),
+            lifecycle::SAFETY.replacen("SPECIFICATION Spec", "SPECIFICATION OperationSpec", 1),
+        )
+    };
     fs::write(path, body)?;
     fs::write(
         model.join("WorkflowOperations.tla"),
-        include_str!("prove/operations.tla").replace("@MODULE@", module),
+        include_str!("prove/operations.tla")
+            .replace("@MODULE@", module)
+            .replace("@BASE@", parent)
+            .replace("@NEXT@", transition)
+            .replace("@OBSERVATION@", observation.trim_end()),
     )?;
-    fs::write(
-        model.join("Operations.cfg"),
-        "SPECIFICATION OperationSpec\nINVARIANTS TypeOK PendingPreserved ReplaySafe HandlerAccounting\n",
-    )?;
+    fs::write(model.join("Operations.cfg"), config)?;
     cases.push(Case::safety("Operations", "WorkflowOperations"));
     Ok(())
 }
@@ -336,6 +369,16 @@ fn app_cases(
         (base == "Operations") == options.operations.is_some(),
         "use --operations with EXTENDS WorkflowOperations and SPECIFICATION OperationSpec"
     );
+    let graph = cases
+        .iter()
+        .find(|c| matches!(c.name.as_str(), "Lifecycle" | "Parallel"))
+        .map(|c| c.name.clone());
+    if options.trace_scenario.is_some() {
+        ensure!(
+            matches!(base, "Operations" | "Parallel" | "Lifecycle") && module != "WorkflowTrace",
+            "--trace-scenario needs a workflow property module with TraceSteps and Matches(sample)"
+        );
+    }
     let operations = if let Some(path) = &options.operations {
         let name = path
             .file_stem()
@@ -348,7 +391,7 @@ fn app_cases(
             "expected separate operation and property .tla modules"
         );
         let file = build.source(path)?;
-        if cases.iter().any(|c| c.name == "Lifecycle") {
+        if graph.is_some() {
             operation_model(model, name, &crate::preflight::verified_bytes(file)?, cases)?;
         }
         Some(file)
@@ -402,7 +445,7 @@ fn app_cases(
         witnesses.push(json!({"name":name, "check":label}));
     }
     Ok(
-        json!({"source":source,"config":config,"operations":operations,"base":base,
+        json!({"source":source,"config":config,"operations":operations,"base":base,"graph":graph,"module":module,
         "invariants":claims,"claims":application_checks,"witnesses":witnesses}),
     )
 }
@@ -470,6 +513,9 @@ fn explain_changes(step: &Value) -> String {
         "effects",
         "physical",
         "retained",
+        "handlerRace",
+        "raceOpen",
+        "traceIndex",
         "pending",
         "remaining",
         "joined",
@@ -730,20 +776,28 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     if let Some(base) = app["base"].as_str()
         && !cases.iter().any(|c| c.name == base)
     {
-        let why = if base == "BoundSafety" {
-            "Retry properties need a compiled remote task. Use EXTENDS WorkflowLifecycle for local states."
-        } else if parallel {
-            "Use EXTENDS WorkflowParallel for a supported fork and join. Check the listed branch limitations."
-        } else {
-            "The selected application model has no supported transition system."
-        };
-        unsupported.push(limitation(why));
+        // A rejected graph already has precise, source-located diagnostics.
+        if !matches!(base, "Operations" | "Parallel" | "Lifecycle") || app["graph"].is_string() {
+            let why = if base == "BoundSafety" {
+                "Retry properties need a compiled remote task. Use EXTENDS WorkflowLifecycle for local states."
+            } else if parallel {
+                "Use EXTENDS WorkflowParallel for a supported fork and join."
+            } else {
+                "Use EXTENDS WorkflowLifecycle for a sequential workflow."
+            };
+            unsupported.push(limitation(why));
+        }
         cases.retain(|c| !c.name.starts_with("Application") && !c.name.starts_with("Coverage"));
     }
     let replay_inputs = options
         .replay_scenario
         .as_ref()
         .map(|p| replay::inputs(p, &build, options.replay_case.as_deref()))
+        .transpose()?;
+    let trace_inputs = options
+        .trace_scenario
+        .as_ref()
+        .map(|path| replay::inputs(path, &build, None))
         .transpose()?;
     let java = std::process::Command::new("java")
         .arg("-version")
@@ -753,7 +807,7 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     let files = inputs::hashes(&model)?;
     let inputs = json!({"proofTarget":options.target,"build":identity,"application":app,"generated":files,"sdkProofInputs":assets,
         "tlcSha256":jar.sha256,"java":String::from_utf8_lossy(&java.stderr), "checks":cases,
-        "participants":participants,"producerCheckout":producer_root,"replay":replay_inputs});
+        "participants":participants,"producerCheckout":producer_root,"replay":replay_inputs,"traceScenario":trace_inputs});
     if let Some(old) = &previous {
         let prior = options
             .check
@@ -770,6 +824,9 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
             old["inputs"] == inputs,
             "stale proof inputs (build, workflow, application properties, SDK, target, tool or IC model)"
         );
+        if trace_inputs.is_some() && !old["workflowTrace"]["generated"].is_null() {
+            trace::verify_previous(prior, &old["workflowTrace"])?;
+        }
     }
     let results = run_cases(
         &cases,
@@ -797,6 +854,18 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     } else {
         Value::Null
     };
+    let path_check = if trace_inputs.is_some() {
+        if unsupported.is_empty() && results.iter().all(|r| r["status"] == "bounded") {
+            trace::run(&build, &out, &jar.path, &inputs, &workflow, options.timeout).unwrap_or_else(
+                |error| json!({"status":"unresolved","reason":format!("{error:#}")}),
+            )
+        } else {
+            json!({"status":"unresolved","reason":"complete the generated safety checks and witnesses first"})
+        }
+    } else {
+        Value::Null
+    };
+    let path_ok = path_check.is_null() || path_check["status"] == "matched";
     build.verify()?;
     inputs::verify_export(&out)?;
     ensure!(
@@ -804,6 +873,11 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
         "inputs changed while checking"
     );
     let mut open = claims::assumptions(&workflow, &participants, &app)?;
+    if trace_inputs.is_some() {
+        open.push(json!({"id":"observation-mapping","owner":"application","status":"unresolved",
+            "claims":["workflowTrace","implementation"],
+            "justification":"Check that the scenario reads one execution from the intended canisters and Matches compares the observed fields, including winner provenance and peer effects. Path existence alone cannot establish that mapping."}));
+    }
     if observed["status"] == "refuted" {
         for row in &mut open {
             let failed = match observed["failedProperty"].as_str() {
@@ -820,7 +894,8 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
             }
         }
     }
-    let supported = unsupported.is_empty()
+    let supported = path_ok
+        && unsupported.is_empty()
         && results
             .iter()
             .filter(|r| {
@@ -831,20 +906,23 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
             })
             .all(|r| r["status"] == "bounded");
     let claims = claims::application(&app, &results, &open, supported)?;
-    let checked = unsupported.is_empty()
+    let checked = path_ok
+        && unsupported.is_empty()
         && results.iter().all(|r| r["status"] == "bounded")
         && native
             .as_ref()
             .is_none_or(|n| native_admitted(n, &observed))
         && (observed.is_null() || observed["status"] == "observed");
-    let status =
-        if results.iter().any(|r| r["status"] == "refuted") || observed["status"] == "refuted" {
-            "refuted"
-        } else if checked {
-            "conditional"
-        } else {
-            "unresolved"
-        };
+    let status = if results.iter().any(|r| r["status"] == "refuted")
+        || observed["status"] == "refuted"
+        || path_check["status"] == "refuted"
+    {
+        "refuted"
+    } else if checked {
+        "conditional"
+    } else {
+        "unresolved"
+    };
     let locations = array(&workflow, "states")?;
     let contracts = compat::load_document(&sdk.join("contracts/sdk.json"))?;
     let mut sdk_requirements:Vec<_>=contracts["contracts"].as_object().context("missing SDK contract families")?
@@ -861,7 +939,7 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     }
     let report = json!({"schema":"cdk-rsx-app-proof-v2","sdkContracts":sdk_requirements,"inputs":inputs,"workflow":workflow["workflow"],
         "locations":locations,"checks":results,"assumptions":open,"unsupported":unsupported,"claims":claims,
-        "status":status,"implementation":"unresolved","unconditional":false,"replay":observed});
+        "status":status,"implementation":"unresolved","unconditional":false,"replay":observed,"workflowTrace":path_check});
     let path = out.join("report.json");
     receipt::write_json(&path, &report)?;
     for row in &results {
@@ -902,6 +980,25 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
                     step["source"]["pointer"].as_str().unwrap_or(""),
                     step["state"]["phase"].as_str().unwrap_or(""),
                     explain_changes(step)
+                );
+            }
+        }
+    }
+    if !path_check.is_null() {
+        println!(
+            "installed workflow path  {}  {}",
+            field(&path_check, "status")?,
+            field(&path_check, "reason")?
+        );
+        if options.explain
+            && let Some(matches) = path_check["matches"].as_array()
+        {
+            for step in matches {
+                println!(
+                    "  {}  model step {}  {}",
+                    field(step, "step")?,
+                    step["modelStep"],
+                    field(step, "pointer")?
                 );
             }
         }

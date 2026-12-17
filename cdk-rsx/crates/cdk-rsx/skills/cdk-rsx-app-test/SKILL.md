@@ -103,6 +103,13 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   can deliver several callbacks. Gate a reply or use a bounded timer
   when you need an update between two awaits. Check logical work and
   outstanding physical calls separately, including after timeout.
+- **Match an installed execution to a workflow** shows how to use
+  `--trace-scenario` with `WorkflowLifecycle`, `WorkflowParallel` or
+  `WorkflowOperations`. Attach the queried execution ID to each observation.
+  Tag competing replies with distinct payloads. The current attempt number
+  can differ from the winning attempt. Check a deliberate mapping error
+  that requires two incompatible observations on the same path. Report
+  which calls, payloads and writes the mapping leaves out.
 - **Check an independent rule on the installed counter** shows how to
   write a TLA+ law over actual calls and query results. Keep the law
   independent of expected patches and require it to catch a lost write.

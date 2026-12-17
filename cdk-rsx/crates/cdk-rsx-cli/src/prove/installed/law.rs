@@ -21,7 +21,7 @@ pub(super) fn binding(options: &Options, build: &inputs::Build, out: &Path) -> R
 
 // Do not splice identifiers or unquoted strings into TLA+. JSON objects
 // become functions over string keys, arrays are one-based TLA+ sequences.
-fn literal(v: &Value) -> Result<String> {
+pub(in crate::prove) fn literal(v: &Value) -> Result<String> {
     Ok(match v {
         Value::Null => "Null".into(),
         Value::Bool(v) => v.to_string().to_uppercase(),

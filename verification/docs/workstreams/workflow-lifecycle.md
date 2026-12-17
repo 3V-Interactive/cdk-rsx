@@ -60,7 +60,8 @@ generator's percent escapes for special bytes.
 | `route` | Most recent Choice node and selected route. Each selection assumes earlier selectors returned None. |
 | `safety`, `transport` | Compiled Remote participant mode and selected request transport. Declarative calls fix the transport. An Operation can prepare either transport in Rust. |
 | `Logical`, `physical`, `pending` | Live logical call, current native or handler ticket and outstanding Reactor address. A deadline can end the logical call while the address or slot remains live. |
-| `retained`, `PhysicalSlots` | Timed-out handler tickets still held by (visit, attempt) and total physical slots including the current ticket. |
+| `retained`, `PhysicalSlots` | Handler tickets still running outside the current logical call, keyed by (visit, attempt), and total physical slots including the current ticket. |
+| `handlerRace`, `raceOpen` | The latest success with two eligible handler attempts as `<<node, visit, winningAttempt>>`, initially empty, and whether the losing future is still running. These observations survive a change of state. |
 | `saved`, `issued`, `visit`, `attempt` | Symbolic saved and dispatched request tokens, graph visit and attempt within that visit. A retry reuses the saved token. |
 | `resolvedThrough` | The highest attempt settled by a resolution in this visit, initially zero. A second result for a settled attempt cannot change the outcome. |
 | `effects`, `TaskEffects` | Possible writes by saved requests across the execution and in the current visit. Handler-internal calls are excluded. ReadOnly assumes a peer that makes no writes. Idempotent allows a peer that lost its receipt. |
@@ -94,13 +95,63 @@ start before the old future exits. A late noncontributing return releases
 only its own ticket. `HandlerCleanupN` requires Unknown after a resumed
 poll traps and cleanup succeeds. `HandlerStrandedN` stops after a second
 trap with the ticket held. A Reconcile task also requires manual refusal
-under uncertainty. The model omits successful old replies racing a newer
-attempt, subsequent deadline handling after a double trap and internal
-peer behavior. For custom early sinks see [installed replay](delivery-replay.md).
+under uncertainty. The model stops at a double trap and leaves internal
+peer behavior to the application. For custom early sinks see
+[installed replay](delivery-replay.md).
+
+### Which attempt supplied the result?
+
+Suppose the first attempt times out, the handler keeps running and an
+automatic retry starts a second future. Both hold physical slots. While
+attempt 2 is suspended, a positive reply from attempt 1 can settle the
+same visit. The [engine](../../../cdk-rsx/crates/cdk-rsx-takt/src/engine.rs)
+accepts a fitting `Reply::Ok` or `Reply::Resolved(Known::Ok)` from an
+unfenced attempt if no success is already saved. It ends the current
+logical call and removes its deadline. The [driver](../../../cdk-rsx/crates/cdk-rsx-takt/src/driver.rs)
+releases only the returning future's ticket. The other future can finish
+after the workflow succeeds.
+
+| Transition | Logical calls | Physical slots | Ticket still running |
+| --- | ---: | ---: | --- |
+| Attempt 1 times out and detaches | 0 | 1 | Attempt 1 |
+| Attempt 2 starts and suspends | 1 | 2 | Both |
+| `LateHandlerSuccess` accepts attempt 1 | 0 | 1 | Attempt 2 |
+| Alternatively, `Receive` accepts attempt 2 first | 0 | 1 | Attempt 1 |
+| `RetireHandler` releases the loser | 0 | 0 | Neither |
+
+These counts assume no other calls. At `Received`, `attempt` still
+equals 2 in either order. The winning reply determines the result.
+An ordinary success leaves `resolvedThrough` unchanged. A resolved
+success fences both started attempts through 2, even if attempt 1 won.
+An older negative reply cannot settle the newer attempt. For Reconcile,
+an explicit resolution can fence attempt 1 before the retry starts.
+Both slots may still be held, but only attempt 2 can supply the result
+and this pair does not set `handlerRace`.
+
+For a ReadOnly handler with an automatic timeout retry, `HandlerOlderWinsN`
+and `HandlerNewerWinsN` require both orders with the losing slot held at
+`Received`. To witness the older result reaching settlement in an app
+whose Poll node is 1, use this predicate in a lifecycle module.
+
+```tla
+NeverSettledFromFirst ==
+    ~(phase = "Succeeded" /\ Committed("Poll") /\ Committed("Settle")
+      /\ HandlerWon(1, 1) /\ HandlerLoserHeld(1))
+```
+
+Use `HandlerWon(1, 2)` for a retry win. Replace `HandlerLoserHeld(1)`
+with `PhysicalSlots = 0` for a drained result. Compare actual replies
+using an attempt tag in the payload. This projection covers one prior
+timeout in the same visit and a live second attempt. It omits successful
+old replies during backoff, while queued, after a second timeout or
+after a newer negative reply. Slot capacity, payload sizes and inner
+calls need separate checks. The `downstream:workflow-ops` negative control
+keeps the right slot count but releases the wrong ticket, which must
+violate `HandlerAccounting`.
 
 To track authorization or votes across logical steps, use
 [an app operation module](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#track-application-state-across-takt-steps).
-The [observation record](../../../cdk-rsx/crates/cdk-rsx-cli/src/prove/operations.tla)
+The [observation record](../../../cdk-rsx/crates/cdk-rsx-cli/src/prove/sequential-observation.tla)
 lists the available fields. A stuttering step preserves the app record.
 Model the commit or discard of tentative state explicitly. Keep a witness
 for every required path with repeated `--witness`. Accepted results can
@@ -151,7 +202,7 @@ further work. It allows peer execution after the logical timeout. A native
 callback trap followed by successful cleanup supplies Unknown. A second trap
 ends that path with the slot held. Reactor results abstract transport details.
 Reconciliation uses a possible operator result after address retirement.
-Evidence authenticity, concurrent attempts, arbitrarily late effects,
+Evidence authenticity, other overlapping attempts, arbitrarily late effects,
 batching, upgrade behavior and installed Rust refinement need separate checks.
 
 Use [WorkflowParallel](workflow-parallel.md) for a supported initial fork.

@@ -240,8 +240,8 @@ For an independent protocol with new actions, start from the exported
 | --- | --- | --- |
 | `EXTENDS WorkflowData` or `EXTENDS BoundWorkflow` | `CONSTANT Mode = "Safety"` | Unknown outcome or outstanding address at a remote task with the compiled safety mode |
 | `EXTENDS WorkflowLifecycle` | No constants | One execution from StartAt through choices, waits, tasks, callbacks and recovery |
-| `EXTENDS WorkflowParallel` | No constants | One initial fork with single-task branches, a join in declaration order and a linear continuation |
-| `EXTENDS WorkflowOperations` | Use `SPECIFICATION OperationSpec` instead, no constants | Sequential lifecycle with an app-supplied `--operations` module |
+| `EXTENDS WorkflowParallel` | No constants | One initial fork with disjoint linear branches, a join in declaration order and a linear continuation |
+| `EXTENDS WorkflowOperations` | Use `SPECIFICATION OperationSpec` instead, no constants | Either generated workflow graph with an app-supplied `--operations` module |
 | `EXTENDS CallTurns` | `CONSTANT Bug = "None"` | IC commit, trap, cleanup, timer and upgrade turns |
 | `EXTENDS AsyncDelivery` | `CONSTANTS Bug = "None" CleanupCanTrap = TRUE` | One frame and business operation |
 | `EXTENDS DeliveryCluster` | `CONSTANTS Capacity = 4 Bug = "None"` | Three operations across three canisters |
@@ -257,9 +257,19 @@ writes from saved requests and verify the actual writes on installed peers.
 Async handlers hold one Takt slot across their internal awaits. Their calls
 are outside this effect count. Model them with
 [application transitions](../cdk-rsx/docs/consumer.md#track-application-state-across-takt-steps).
-The fork model only checks control flow. It assumes accepted dispatch and
-permits at most one literal retry rule with one retry. Nested forks, handler
-branches and Catch edges are outside its scope.
+The fork model assumes accepted dispatch and open retry deadlines. It tracks
+each literal retry budget separately. Nested forks, handler branches and
+Catch edges are outside its scope. In the sequential model, a timed-out
+handler can win while its retry is suspended. Inspect the winning payload
+and the remaining physical ticket independently.
+
+Use [`--trace-scenario test/rehearse.mjs`](../cdk-rsx/docs/consumer.md#match-an-installed-execution-to-a-workflow)
+with one of the three workflow graphs to check whether a single modeled
+path explains an ordered series of observations on fresh PocketIC canisters.
+The app supplies `TraceSteps` and `Matches(sample)`. A missing path refutes
+that correspondence. The scenario and observation mapping remain trusted.
+Use `--replay-scenario` separately to drive an installed manual retry from
+a generated counterexample.
 
 The generic policy controls vary modes. The CLI substitutes the constants
 emitted by rustc for application checks and witnesses. Review `inputs.participants`

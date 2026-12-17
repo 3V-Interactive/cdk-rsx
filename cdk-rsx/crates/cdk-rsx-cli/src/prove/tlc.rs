@@ -92,6 +92,9 @@ fn observe(block: &str, step: &mut Value) {
                     | "saved"
                     | "issued"
                     | "retained"
+                    | "handlerRace"
+                    | "raceOpen"
+                    | "traceIndex"
                     | "physical"
                     | "uncertain"
                     | "late"
@@ -218,6 +221,15 @@ fn classify(case: &Case, code: Option<i32>, output: &str) -> Result<Value> {
             } else {
                 anyhow::bail!("unexpected invariant or missing non-initial trace: {errors:?}");
             }
+        }
+        (Some(0), Some(_))
+            if case.kind == "observation"
+                && errors.is_empty()
+                && distinct > 1
+                && queue == 0
+                && output.contains("Model checking completed. No error has been found.") =>
+        {
+            "refuted"
         }
         (Some(0), Some(name)) => {
             anyhow::bail!("required counterexample or witness was unreachable: {name}")

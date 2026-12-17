@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use std::{fmt::Write as _, fs, path::Path};
 
 const MODEL: &str = "WorkflowLifecycle";
-const SAFETY: &str =
+pub(super) const SAFETY: &str =
     "SPECIFICATION Spec\nINVARIANTS TypeOK PendingPreserved ReplaySafe HandlerAccounting\n";
 
 pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -> Result<Value> {
@@ -58,6 +58,15 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
                     }
                     if mode == "Reconcile" {
                         witnesses.push((format!("HandlerDenied{id}"),format!("HandlerDenied({id})")));
+                    }
+                    // The generator resolves rule zero for a timeout, including defaults.
+                    if mode == "ReadOnly" && state["policy"]["automatic"] == true {
+                        for (label, attempt) in [("Older", 1), ("Newer", 2)] {
+                            witnesses.push((
+                                format!("Handler{label}Wins{id}"),
+                                format!("HandlerRaceReceived({id}, {attempt})"),
+                            ));
+                        }
                     }
                 } else if matches!(transport, Some("Operation" | "Reactor" | "Native")) {
                     witnesses.push((format!("ReachRemote{id}"), format!("UnknownAfterDispatch({id})")));
@@ -310,12 +319,7 @@ mod handler_tests {
         );
     }
 
-    #[test]
-    #[ignore = "downstream:workflow-ops uses pinned TLC and the locked generator"]
-    fn generated_handler_and_application_projection() {
-        let out = tempfile::tempdir().unwrap();
-        let model = out.path().join("model");
-        let jar = pinned_test_jar();
+    fn handler_workflow(model: &Path) -> Value {
         let generator = std::env::var_os("TAKT_GEN").unwrap();
         assert!(
             Command::new(generator)
@@ -323,7 +327,7 @@ mod handler_tests {
                     "proof",
                     "../cdk-rsx-takt-generator/tests/fixtures/handler.takt.json"
                 ])
-                .arg(&model)
+                .arg(model)
                 .args(["--scope", "crate::handler"])
                 .status()
                 .unwrap()
@@ -336,6 +340,90 @@ mod handler_tests {
             inputs::asset("proofs/ic-protocol/ICRules.tla").unwrap(),
         )
         .unwrap();
+        workflow
+    }
+
+    #[test]
+    #[ignore = "downstream:workflow-ops uses pinned TLC and the locked generator"]
+    fn generated_read_only_handler_races() {
+        let out = tempfile::tempdir().unwrap();
+        let model = out.path().join("model");
+        let jar = pinned_test_jar();
+        let workflow = handler_workflow(&model);
+        let reader = [json!({"node":0,"safety":"ReadOnly","pointer":"/States/Send"})];
+        let graph = generate(&model, &workflow, &reader).unwrap();
+        let cases: Vec<Case> = serde_json::from_value(graph["checks"].clone()).unwrap();
+        let check = |case: &Case| {
+            tlc::check(&jar, &model, out.path(), case, Duration::from_secs(30)).unwrap_or_else(
+                |e| {
+                    let log = out.path().join(format!("{}.log", case.name));
+                    panic!("{e}: {}", fs::read_to_string(log).unwrap())
+                },
+            )
+        };
+        let generated = |name: &str| cases.iter().find(|c| c.name == name).unwrap();
+        assert_eq!(check(generated("Lifecycle"))["status"], "bounded");
+        for (name, action) in [
+            ("HandlerOlderWins0", "LateHandlerSuccess"),
+            ("HandlerNewerWins0", "Receive"),
+        ] {
+            let result = check(generated(name));
+            let trace = result["trace"].as_array().unwrap();
+            let last = trace.last().unwrap();
+            assert_eq!(last["action"], action);
+            assert_eq!(last["state"]["attempt"], 2);
+            assert_eq!(last["state"]["physical"], false);
+            assert!(trace.iter().any(|s| s["action"] == "DetachHandler"));
+            assert!(trace.iter().any(|s| s["action"] == "Retry"));
+        }
+
+        fs::write(
+            model.join("Race.tla"),
+            r#"---- MODULE Race ----
+EXTENDS WorkflowLifecycle
+NeverFenced == ~(HandlerRaceReceived(0, 1) /\ resolvedThrough = 2)
+NeverHeld == ~(phase = "Succeeded" /\ HandlerWon(0, 2) /\ HandlerLoserHeld(0))
+NeverDrained == ~(phase = "Succeeded" /\ HandlerWon(0, 1) /\ PhysicalSlots = 0)
+===="#,
+        )
+        .unwrap();
+        for name in ["NeverFenced", "NeverHeld", "NeverDrained"] {
+            fs::write(
+                model.join(format!("{name}.cfg")),
+                format!("{SAFETY}INVARIANT {name}\n"),
+            )
+            .unwrap();
+            check(&Case {
+                kind: "witness".into(),
+                expected_violation: Some(name.into()),
+                ..Case::safety(name, "Race")
+            });
+        }
+
+        // Keep the correct slot count but release the retry's ticket instead
+        // of the winner's. Identity accounting must catch the wrong owner.
+        let path = model.join("WorkflowLifecycle.tla");
+        let module = fs::read_to_string(&path).unwrap();
+        let mutant = module.replace(
+            r"retained' = (retained \ {<<visit, 1>>}) \cup {<<visit, attempt>>}",
+            "retained' = retained",
+        );
+        assert_ne!(module, mutant);
+        fs::write(path, mutant).unwrap();
+        let fault = check(generated("Lifecycle"));
+        assert_eq!(fault["status"], "refuted");
+        assert_eq!(fault["violation"], "HandlerAccounting");
+        let trace = fault["trace"].as_array().unwrap();
+        assert_eq!(trace.last().unwrap()["action"], "LateHandlerSuccess");
+    }
+
+    #[test]
+    #[ignore = "downstream:workflow-ops uses pinned TLC and the locked generator"]
+    fn generated_handler_and_application_projection() {
+        let out = tempfile::tempdir().unwrap();
+        let model = out.path().join("model");
+        let jar = pinned_test_jar();
+        let workflow = handler_workflow(&model);
         let rows = [json!({"node":0,"safety":"Reconcile","pointer":"/States/Send"})];
         let graph = generate(&model, &workflow, &rows).unwrap();
         assert_eq!(graph["unsupported"], json!([]));
@@ -355,13 +443,23 @@ Advance(n, b, c) ==
             r#"---- MODULE App ----
 EXTENDS WorkflowOperations
 AtMostTwo == owner <= 2
+FirstFenced == ~HandlerWon(0, 1)
+NeverFencedRetry == ~(phase = "Suspended" /\ attempt = 2 /\ resolvedThrough = 1
+                     /\ <<visit, 1>> \in retained /\ PhysicalSlots = 2)
 NeverResumed == ~(phase = "Succeeded" /\ owner = 2 /\ attempt = 0 /\ interleaved)
 ===="#,
         )
         .unwrap();
         fs::write(
             model.join("Application.cfg"),
-            "SPECIFICATION OperationSpec\nINVARIANT AtMostTwo\n",
+            "SPECIFICATION OperationSpec\nINVARIANTS AtMostTwo FirstFenced\n",
+        )
+        .unwrap();
+        // A Reconcile task needs an explicit resolution before retry. The
+        // original future can still run, but its result is now fenced.
+        fs::write(
+            model.join("Fence.cfg"),
+            "SPECIFICATION OperationSpec\nINVARIANT NeverFencedRetry\n",
         )
         .unwrap();
         fs::write(
@@ -370,6 +468,11 @@ NeverResumed == ~(phase = "Succeeded" /\ owner = 2 /\ attempt = 0 /\ interleaved
         )
         .unwrap();
         checks.push(Case::safety("Application", "App"));
+        checks.push(Case {
+            kind: "witness".into(),
+            expected_violation: Some("NeverFencedRetry".into()),
+            ..Case::safety("Fence", "App")
+        });
         checks.push(Case {
             kind: "witness".into(),
             expected_violation: Some("NeverResumed".into()),

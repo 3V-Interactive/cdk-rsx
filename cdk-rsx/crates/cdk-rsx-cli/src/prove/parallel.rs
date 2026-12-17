@@ -1,12 +1,13 @@
-//! One fork with independent tasks, then an acyclic continuation. The locked
-//! generator owns branch isolation, edge order and the retry policy table.
+//! One fork with disjoint linear branches and a linear continuation. The
+//! locked generator supplies ordered edges and resolved retry policies.
 use super::{array, field, state_table};
 use anyhow::{Context, Result, ensure};
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, fs, path::Path};
 
 const MODEL: &str = "WorkflowParallel";
-const SAFETY: &str = "TypeOK WaitForAll SuccessfulMerge SourceOrder FirstFailure";
+pub(super) const SAFETY: &str =
+    "TypeOK WaitForAll SuccessfulMerge SourceOrder FirstFailure PathOrder";
 
 pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -> Result<Value> {
     let states = array(workflow, "states")?;
@@ -27,6 +28,7 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
     }
 
     let mut modes = Vec::new();
+    let mut budgets = Vec::new();
     let mut retry = false;
     let mut mutating = false;
     for (id, state) in states.iter().enumerate() {
@@ -47,6 +49,7 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
             );
         }
         let mut mode = "";
+        let mut limits = Vec::new();
         match kind {
             "Parallel" if state["name"] == start => {
                 let branches = array(definition, "Branches")?;
@@ -95,15 +98,23 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
                         "Parallel checks require concrete task defaults",
                     );
                 }
-                for (i, rule) in array(policy, "retry")?.iter().enumerate() {
-                    if i != 0 || !matches!(rule["backoff"]["MaxRetries"].as_u64(), Some(0 | 1)) {
+                for rule in array(policy, "retry")? {
+                    if let Some(max) = rule["backoff"]["MaxRetries"].as_u64() {
+                        // TLC integers are signed. Keep the generator's full
+                        // u32 range without rounding or clipping the budget.
+                        ensure!(
+                            max <= u64::from(u32::MAX),
+                            "invalid retry budget at {pointer}"
+                        );
+                        limits.push(format!("<<{}, {}>>", max >> 16, max & 0xffff));
+                        retry |= max > 0;
+                    } else {
                         reject(
                             field(rule, "pointer")?,
-                            "Parallel checks allow one literal rule with at most one retry per task",
+                            "Parallel checks require a literal retry budget",
                         );
                     }
                 }
-                retry |= policy["automatic"] == true;
             }
             _ => reject(
                 pointer,
@@ -111,6 +122,7 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
             ),
         }
         modes.push(format!("\"{mode}\""));
+        budgets.push(format!("<<{}>>", limits.join(", ")));
     }
     if !unsupported.is_empty() {
         return Ok(json!({"unsupported":unsupported, "checks":[]}));
@@ -137,37 +149,65 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
         root["pointer"]
     );
     let mut remote_branches = 0;
-    for (i, branch) in branches.iter().enumerate() {
-        let task = target(root, i + 1, &branch["StartAt"])?;
-        if !matches!(task["kind"].as_str(), Some("Local" | "Remote"))
-            || target(task, 0, &task["definition"]["Next"])?["kind"] != "Succeed"
-        {
-            unsupported.push(
-                json!({"pointer":format!("{}/Branches/{i}/StartAt",field(root,"pointer")?),
-                "reason":"A branch must run one Local or saved Remote, then Succeed"}),
+    let mut multi_step = false;
+    let mut paths = Vec::new();
+    let mut seen = BTreeSet::from([field(root, "name")?]);
+    // TLA+ slots are in Branches order followed by the continuation.
+    for edge in (1..=branches.len()).chain([0]) {
+        let (entry, pointer) = if edge == 0 {
+            (
+                &root["definition"]["Next"],
+                field(root, "pointer")?.to_owned(),
+            )
+        } else {
+            (
+                &branches[edge - 1]["StartAt"],
+                format!("{}/Branches/{}/StartAt", field(root, "pointer")?, edge - 1),
+            )
+        };
+        let mut state = target(root, edge, entry)?;
+        let mut remote = false;
+        let mut path = Vec::new();
+        loop {
+            if !seen.insert(field(state, "name")?) {
+                unsupported.push(json!({"pointer":pointer,
+                    "reason":format!("Parallel paths must be disjoint and acyclic. Revisited {}", state["pointer"])}));
+                break;
+            }
+            path.push(state["id"].to_string());
+            if state["kind"] == "Succeed" {
+                if edge != 0 && path.len() == 1 {
+                    unsupported.push(json!({"pointer":pointer,
+                        "reason":"A parallel branch needs at least one Local or saved Remote before Succeed"}));
+                }
+                break;
+            }
+            remote |= state["kind"] == "Remote";
+            ensure!(
+                array(state, "edges")?.len() == 1,
+                "unexpected generated edges at {}",
+                state["pointer"]
             );
+            state = target(state, 0, &state["definition"]["Next"])?;
         }
-        remote_branches += usize::from(task["kind"] == "Remote");
-    }
-    let mut tail = target(root, 0, &root["definition"]["Next"])?;
-    let mut seen = BTreeSet::new();
-    while tail["kind"] != "Succeed" {
-        if tail["kind"] == "Parallel" || !seen.insert(field(tail, "name")?) {
-            unsupported.push(
-                json!({"pointer":tail["pointer"], "reason":"Parallel continuation must not loop"}),
-            );
-            break;
-        }
-        tail = target(tail, 0, &tail["definition"]["Next"])?;
+        remote_branches += usize::from(edge != 0 && remote);
+        multi_step |= edge != 0 && path.len() > 2;
+        paths.push(format!("<<{}>>", path.join(", ")));
     }
     if !unsupported.is_empty() {
         return Ok(json!({"unsupported":unsupported, "checks":[]}));
     }
+    ensure!(
+        seen.len() == states.len(),
+        "unvisited state in generated Parallel graph"
+    );
 
     let data = state_table(model)?;
     let module = format!(
-        "---- MODULE {MODEL} ----\n{data}\n>>\nSafetyByNode == <<{}>>\n{}",
+        "---- MODULE {MODEL} ----\n{data}\n>>\nSafetyByNode == <<{}>>\nBudgets == <<{}>>\nPaths == <<{}>>\n{}",
         modes.join(", "),
+        budgets.join(", "),
+        paths.join(", "),
         include_str!("parallel.tla")
     );
     fs::write(model.join("WorkflowParallel.tla"), module)?;
@@ -191,6 +231,7 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
         ("ParallelSuccess", true),
         ("ParallelFailure", true),
         ("ParallelReordered", true),
+        ("ParallelStepFailure", multi_step),
         ("ParallelOverlap", remote_branches >= 2),
         ("ParallelRetry", retry),
         ("ParallelBlocked", mutating),
@@ -206,6 +247,9 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
         ("LastFailure", "FirstFailure"),
     ] {
         check(name, "mutant", &format!("{name}Spec"), Some(goal))?;
+    }
+    if multi_step {
+        check("SkipTask", "mutant", "SkipTaskSpec", Some("PathOrder"))?;
     }
     Ok(json!({"unsupported":[], "checks":checks}))
 }
@@ -272,13 +316,14 @@ mod tests {
         let mut workflow = graph();
         workflow["states"][1]["definition"]["Catch"] = json!([{"Next":"One"}]);
         workflow["states"][3]["policy"]["retry"] =
-            json!([{"pointer":"/States/B/Retry/0","backoff":{"MaxRetries":2}}]);
+            json!([{"pointer":"/States/B/Retry/0","backoff":"R.backoff"}]);
         unsupported(&workflow, &[participant()], "/States/A/Catch");
         unsupported(&workflow, &[participant()], "/States/B/Retry/0");
         let mut workflow = graph();
         workflow["states"][2]["kind"] = json!("Local");
         workflow["states"][2]["definition"] = json!({"Type":"Local","Next":"One"});
         workflow["states"][2]["policy"] = json!({"retry":[]});
+        workflow["states"][2]["edges"] = json!([{"target":2}]);
         unsupported(
             &workflow,
             &[participant()],
@@ -288,6 +333,44 @@ mod tests {
         workflow["states"][0]["definition"]["Next"] = json!("Fork");
         workflow["states"][0]["edges"][0]["target"] = json!(0);
         unsupported(&workflow, &[participant()], "/States/Fork");
+    }
+
+    #[test]
+    fn reject_shared_terminal_and_branch_entry_in_continuation() {
+        let mut workflow = graph();
+        workflow["states"][1]["definition"]["Next"] = json!("Two");
+        workflow["states"][1]["edges"][0]["target"] = json!(4);
+        unsupported(
+            &workflow,
+            &[participant()],
+            "/States/Fork/Branches/1/StartAt",
+        );
+        let mut workflow = graph();
+        workflow["states"][0]["definition"]["Next"] = json!("A");
+        workflow["states"][0]["edges"][0]["target"] = json!(1);
+        unsupported(&workflow, &[participant()], "/States/Fork");
+    }
+
+    #[test]
+    fn preserve_branch_order_and_full_literal_retry_width() -> Result<()> {
+        let mut workflow = graph();
+        workflow["states"][3]["policy"]["retry"] = json!([
+            {"backoff":{"MaxRetries":0}}, {"backoff":{"MaxRetries":u32::MAX}}
+        ]);
+        let dir = tempfile::tempdir()?;
+        fs::write(
+            dir.path().join("WorkflowData.tla"),
+            "---- MODULE WorkflowData ----\nEXTENDS Naturals, Sequences\nStateData == <<\n  [id |-> 0]\n>>\n====\n",
+        )?;
+        let result = generate(dir.path(), &workflow, &[participant()])?;
+        assert_eq!(result["unsupported"], json!([]));
+        let cases = array(&result, "checks")?;
+        assert!(cases.iter().any(|c| c["name"] == "ParallelRetry"));
+        assert!(!cases.iter().any(|c| c["name"] == "SkipTask"));
+        let module = fs::read_to_string(dir.path().join("WorkflowParallel.tla"))?;
+        assert!(module.contains("Paths == <<<<3, 4>>, <<1, 2>>, <<5>>>>"));
+        assert!(module.contains("<<<<0, 0>>, <<65535, 65535>>>>"));
+        Ok(())
     }
 
     #[test]
@@ -321,7 +404,10 @@ mod tests {
                 "Survey":{"Type":"Parallel","Input":"Book","Next":"Select","Branches":[
                     {"StartAt":"B","Result":"Quote","Merge":"R.merge"},
                     {"StartAt":"A","Result":"Quote","Merge":"R.merge"}]},
-                "A":{"Type":"Remote","Operation":"ops.left","Contract":"R.read","Input":"Book","Output":"Quote","Next":"One"},
+                "A":{"Type":"Remote","Operation":"ops.left","Contract":"R.read","Input":"Book","Output":"Quote","Next":"Validate"},
+                "Validate":{"Type":"Remote","Operation":"ops.validate","Contract":"R.check","Input":"Quote","Output":"Quote","Next":"One",
+                    "Retry":[{"When":"R.transient","Backoff":{"IntervalMillis":1,"MaxDelayMillis":2,"MaxRetries":2}},
+                             {"When":"R.slow","Backoff":{"IntervalMillis":2,"MaxDelayMillis":4,"MaxRetries":1}}]},
                 "B":{"Type":"Remote","Operation":"ops.right","Contract":"R.read","Input":"Book","Output":"Quote","Next":"Two"},
                 "One":{"Type":"Succeed","Input":"Quote"},"Two":{"Type":"Succeed","Input":"Quote"},
                 "Select":{"Type":"Local","Handler":"ops.select","Capabilities":["Read"],"Input":"Book","Output":"Book","Next":"Award"},
@@ -347,8 +433,64 @@ mod tests {
             .collect();
         let projection = generate(&model, &workflow, &modes)?;
         assert_eq!(projection["unsupported"], json!([]));
-        let cases: Vec<Case> = serde_json::from_value(projection["checks"].clone())?;
-        assert_eq!(cases.len(), 11);
+        let mut cases: Vec<Case> = serde_json::from_value(projection["checks"].clone())?;
+        assert_eq!(cases.len(), 13);
+        assert!(
+            cases
+                .iter()
+                .any(|c| c.name == "SkipTask"
+                    && c.expected_violation.as_deref() == Some("PathOrder"))
+        );
+        fs::write(
+            model.join("Quoting.tla"),
+            r#"---- MODULE Quoting ----
+EXTENDS WorkflowParallel
+Ordered == Committed("Validate") => Committed("A")
+NeverBoth == ~(\E i \in Branches : Task(i).name = "Validate" /\ used[i] = <<<<0, 2>>, <<0, 1>>>>)
+===="#,
+        )?;
+        fs::write(
+            model.join("Order.cfg"),
+            "SPECIFICATION Spec\nINVARIANT Ordered\n",
+        )?;
+        cases.push(Case::safety("Order", "Quoting"));
+        fs::write(
+            model.join("Both.cfg"),
+            "SPECIFICATION Spec\nINVARIANT NeverBoth\n",
+        )?;
+        cases.push(Case {
+            kind: "witness".into(),
+            expected_violation: Some("NeverBoth".into()),
+            ..Case::safety("Both", "Quoting")
+        });
+        crate::prove::operation_model(
+            &model,
+            "Venue",
+            br#"---- MODULE Venue ----
+EXTENDS Naturals
+Initial(v) == {0}
+Advance(a,b,c) ==
+    IF c.name = "Validate" /\ c.node \in c.committed \ b.committed
+    THEN {a + 1} ELSE {a}
+===="#,
+            &mut cases,
+        )?;
+        fs::write(
+            model.join("Trade.tla"),
+            r#"---- MODULE Trade ----
+EXTENDS WorkflowOperations
+TraceSteps == <<"validated","posted">>
+Matches(o) == owner = o.count /\ (IF o.step = "validated" THEN phase = "Joining" ELSE phase = "Succeeded")
+===="#,
+        )?;
+        cases.push(crate::prove::trace::generate(
+            &model,
+            &json!({"base":"Operations","module":"Trade"}),
+            &[
+                json!({"step":"validated","count":1}),
+                json!({"step":"posted","count":1}),
+            ],
+        )?);
         for case in cases {
             let result = tlc::check(&jar, &model, dir.path(), &case, Duration::from_secs(60))
                 .with_context(|| case.name.clone())?;
