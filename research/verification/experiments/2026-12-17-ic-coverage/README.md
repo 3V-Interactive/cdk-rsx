@@ -81,7 +81,7 @@ portable transform should avoid depending on these calls.
 | Know what an answer means | [Queries](queries.md) split persistent effects from transient frames. [Certification](certification.md) binds replies and published records to the request, canister, path and period. |
 | Dispatch exactly the intended operation | [Call construction and clocks](calls.md) distinguish a refused send from a trap and receiver expiry from sender timeout. |
 | Wake and persist safely | [System tasks](tasks.md) explore timer replacement and low-memory hooks. [Stable memory](stable.md) distinguishes a failed grow from a trapping access. |
-| Recover pending work | [Code changes](upgrade.md), [chunk assembly](chunks.md) [ordinary snapshots](snapshot.md) and [uploaded images](image.md) expose incompatible callbacks, mutable staging, independent peer histories and missing receipts. |
+| Recover pending work | [Code changes](upgrade.md), [chunk assembly](chunks.md), [ordinary snapshots](snapshot.md) and [uploaded images](image.md) expose incompatible callbacks, mutable staging, independent peer histories and missing receipts. |
 | Operate a canister fleet | [Provisioning](provision.md) covers a lost child ID. [Resources](resources.md) separate freezing from deletion of code. [Visibility](visibility.md) checks retained logs and changing access. [Fleet observations](fleet.md) can lag a worker’s actual capacity. |
 | Bind asynchronous services | [Randomness](random.md) binds the entrant roster. [Chain keys](keys.md) recheck the grant and request. [Flexible HTTPS](flexible.md) distinguishes a returned sample from payment evidence. |
 
@@ -106,3 +106,77 @@ Signatures, certificate primitives, transport encoding, Wasm validation
 and provider behavior still require their own checks. Selected installed
 observations can refute a model. Agreement on those observations does
 not prove every replica transition or any downstream application's Wasm.
+
+## Reproducing the checks
+
+Use the [repository tasks](../../../../verification/docs/workstreams/ic-services.md#check-the-suite)
+for the full service suite and the installed projections. With local
+copies of the four reviewed trees, run this from an exported kit's parent.
+Use a fresh output directory and the [pinned verifier](../../../../verification/docs/workstreams/async-delivery.md#run-the-checks).
+
+```sh
+cdk-rsx model export kit
+python3 -B kit/verification/tools/ic_services.py --jar "$jar" --jobs 3 \
+  --replica "$ic" --spec "$developer_docs/docs/references" \
+  --gateway "$gateway" --protocol "$protocol" --output reviewed
+```
+
+Source checks compare the specific bytes in the inventory. A plain
+checkout of the IC base can differ from the instrumented files. Omit
+a source option to run the models without checking that tree. Inspect
+`checkedSourceFiles` for exactly which checks ran.
+
+## Packaged rehearsal
+
+We tested commit `c215912074cf4bbbbc988a78e04d6182d31eb9f5` and SDK
+tree `9ea803d7b774e34e98760fa8c5598c5348fbaacf`. All 184 selected
+tasks passed, including 1,607 verification tests, the static and TLA+
+suites, five proof audits, native CLI and release documentation tests,
+and the downstream payment, IC service and cycle checks.
+
+The [packaging tools](../../../../tests/tools/rehearse-packaged-sdk.py)
+staged 67 crates using `cargo package --locked --offline --no-verify`.
+A fresh Cargo home outside the checkout installed the host CLI from a
+local vendor directory using `cargo install --locked --offline --debug`.
+The installed CLI exported the kit and checked safety and one witness
+for every service design. This tested the packaged host tools. No SDK
+release was qualified or published.
+
+| Input | SHA-256 |
+| --- | --- |
+| SDK source manifest, 2,214 files | `7a684e0e7daefb31e80a9ccf32cf83959a4fc4df07ea35a8d155e3527adeed48` |
+| SDK tools archive 0.1.5 | `f962b72ef9ab1f54695687281aa3562799cc8e8c766b2d6aa23e290cea0b284a` |
+| CLI crate 0.1.5 | `ef736819c61e8bb8e22f427fd36534c1b918b1d636d4979f0a69df2fc6db5c9a` |
+
+Both the checkout and exported runner completed 513 searches with
+identical results, projections and model and tool hashes. The 25
+safety searches visited 20,099 distinct states summed across designs.
+TLC reached all 236 required schedules and rejected each of 252
+deliberate faults at its designated invariant. The exported run also
+verified all 108 reference files. Eight PocketIC fixtures matched
+61 projected observations. The separate cycle suite matched 12.
+The HTTP transform, callback heap growth and duplicate payment controls
+are additional checks outside those counts.
+
+### App-owned policy trial
+
+A disposable DAO grant model imported `ICManagement`, `ICSnapshot`,
+`ICCycles` and `ICClock`. A separate policy module supplied with
+`--module` decided whether to issue a grant. The sender took one
+snapshot while the grant was reserved. The peer kept one receipt
+until its clock reached 2. Both clocks ranged independently from 0 to 2.
+Each of two attempts attached one unit. The peer's minimum was one or
+two at execution. Each round trip was a single step between stopped,
+drained images. The first grant count was recorded separately to
+require a paid first attempt in each witness.
+
+The CLI rejected the first draft for leaving the clock unspecified
+in the send action. After declaring it unchanged, TLC explored 108
+states and reached three outcomes after restoring the sender. A retry
+could find a receipt, be refused by a raised minimum, or arrive after
+expiry and pruning. With duplicate suppression disabled, two grants
+violated the one-payment invariant. Releasing the reservation on code 5
+violated the evidence invariant with one prior payment. **A refund for
+the latest attempt cannot settle an earlier attempt.** This exercised
+application composition in TLC only. It omitted actual DAO code, votes,
+concurrent grants, message loss and restoring the receiver.
