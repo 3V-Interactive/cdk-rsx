@@ -30,6 +30,52 @@ and [history reader](icrc-history.md) examples
 exercise different provider assumptions. None establishes a deployed
 ledger's behavior.
 
+## Settle two equal amounts
+
+[PairedOrders](../../proofs/peer-payment/PairedOrders.tla) sends three
+units to Ada and three to Bob. Each transfer has a different operation
+key, memo and beneficiary. They can share a ledger or use different
+ledgers. In the second case both successful payments can have transaction
+index zero. A receipt belongs to a ledger and an index together.
+
+```sh
+cdk-rsx model check --target ic --standard icrc \
+  --model kit/verification/standards/icrc/examples/PairedOrders.tla \
+  --tlc-jar "$jar" --out-dir paired \
+  --witness NeverSeparate --witness NeverInterleaved --witness NeverRetry \
+  --witness NeverHeld --witness NeverLateCommit --witness NeverFenced
+```
+
+In this design a direct `Ok` or `Duplicate` reply supplies the index.
+The authenticated callback context binds the peer and original request.
+The model represents them together as a receipt. A caller cannot take
+an arbitrary index from a client and supply the missing context itself.
+The [recovery predicate](../../proofs/app-kit/Recovery.tla) compares the
+authenticated origin separately from the evidence body and checks the
+entire saved request before posting the decision once.
+
+An empty lookup leaves the hold intact. `NeverLateCommit` demonstrates
+that the original transfer can still commit afterward. With `fencing`
+enabled, a stronger peer can atomically prevent any future execution at
+the same point where it applies transfers. Only that peer's final fence
+permits release here. Standard ICRC transfers alone provide no such
+fence. The model also checks the profile with fencing disabled.
+
+The desk only needs its order record and the evidence for that order.
+The independent observer checks the indexed entry, exact beneficiary
+balances and fees, one use per ledger/index pair and one local posting
+per order. It never gives the desk access to the ledger's internal state.
+The uniqueness argument assumes that different orders produce distinct
+ledger requests. An app that can reuse the same request for several orders
+must establish a separate binding or reject reuse.
+
+This example checks two orders, two ledger identities, at most one exact
+retry per order, a fixed fee of one and time zero. It exercises misrouted,
+stale and unauthenticated input, and trusts a matching authenticated reply
+from an honest provider. It models neither receipt certification nor an
+adapter that can atomically fence writes to a separate ledger canister.
+Use the checkout example for expiry, callback traps and dropped delivery.
+
 ## How to specify your own peer
 
 1. **Write a state transition for the provider.** Define the trusted
@@ -75,11 +121,26 @@ in another output directory.
 | `RefundOnTrap` | `NoDoublePayout` | A failed caller callback can follow a committed payment. |
 | `Overtake` | `Ordered` | The design allowed a delivery order forbidden for this pair. |
 
+To test the two-order design, change `Fault` in a copy of
+[PairedOrders.cfg](../../proofs/peer-payment/PairedOrders.cfg).
+
+| Fault | Expected violation | Why |
+| --- | --- | --- |
+| `TrustBody` | `Authenticated` | The caller trusts the claimed peer over the actual sender. |
+| `IgnorePayload` | `Authenticated` | An older memo under the same business key passes. |
+| `MatchAmount` | `Authenticated` | A receipt for another order of equal value passes. |
+| `ReleaseUnseen` | `FinalRelease` | A snapshot is treated as a final decision. |
+| `ReplayPost` | `SinglePost` | Replayed evidence posts the same order twice. |
+| `ReuseIndex` | `UniqueReceipt` | The second payment records the first receipt index on the same ledger. |
+| `WrongPayee` | `Balances` | The transfer credits the other beneficiary. |
+| `PayAfterFence` | `Balances` | Late delivery executes a fenced transfer. |
+
 The [CLI regression](../../tools/peer_payment.py) requires 1,143 distinct
-checkout states, six witnesses and those four counterexamples. Run
+checkout states and 685 two-order states. It checks six witnesses for
+each design and all twelve designated counterexamples. Run
 `python3 -B tools/test.py run --task downstream:peer-payment --output tmp/payments`
 with the provisioned tools. It also checks the other two provider
-examples and an application-owned module. All searches are bounded. This checkout uses one withdrawal,
+examples and an application-owned module. All searches are bounded. Checkout uses one withdrawal,
 one retry at time 1, clock values 0 through 2 and honest ledger replies.
 It omits certified recovery, upgrades, concurrent withdrawals and progress.
 The results describe a design. The runner executes no ledger Rust or Wasm.

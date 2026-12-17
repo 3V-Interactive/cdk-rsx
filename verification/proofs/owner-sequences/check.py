@@ -18,16 +18,18 @@ from tlc_result import digest, require, validate
 def receipts(jar, out):
     files, pin, module, config = app_kit.design(HERE / 'ReceiptQueue.tla', None)
     require(digest(jar.read_bytes()) == pin, 'Expected the pinned TLC jar')
-    goals = ['NeverFull', 'NeverConflict', 'NeverReplay', 'NeverReuse', 'NeverExpired']
+    goals = ['NeverFull', 'NeverConflict', 'NeverReplay', 'NeverReuse', 'NeverExpired',
+             'NeverBlockedTail', 'NeverFifoReuse']
     checks = list(app_kit.cases(config.decode(), goals))
     for fault, law in [('Late', 'NoExpired'), ('Repeat', 'NoRepeat'),
-                       ('Evict', 'Retention'), ('Recompute', 'Replies')]:
+                       ('Evict', 'Retention'), ('Recompute', 'Replies'), ('Compact', 'Replies')]:
         checks.append((fault, config.decode().replace('"None"', f'"{fault}"'), law))
     results = []
     for name, cfg, expected in checks:
         code, log = app_kit.execute(jar, out, files, module, name, cfg)
         results.append(validate(name, expected, code, log))
-    require(results[0]['queuedAtExit'] == 0, 'Receipt search did not finish')
+    require(results[0]['queuedAtExit'] == 0 and results[0]['distinctStates'] == 2946,
+            'Incomplete receipt search or changed policy census')
     return results
 
 

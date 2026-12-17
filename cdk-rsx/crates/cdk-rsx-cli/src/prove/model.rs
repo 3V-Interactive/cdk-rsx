@@ -50,6 +50,12 @@ pub(crate) enum Command {
         /// Split Next into nonempty cases and check their coverage. Repeatable.
         #[arg(long)]
         case: Vec<String>,
+        /// Require a Next successor for every input selected by NAME(State, Action).
+        #[arg(long)]
+        enabled: Option<String>,
+        /// Also require the reference successor NAME(State, Action) for each enabled input.
+        #[arg(long, requires = "enabled")]
+        successor: Option<String>,
         /// Check a relation over every invariant-state transition. Repeatable.
         #[arg(long)]
         guarantee: Vec<String>,
@@ -352,6 +358,8 @@ pub(crate) fn run(command: Command) -> Result<()> {
             cover,
             component,
             case,
+            enabled,
+            successor,
             guarantee,
             path,
             out_dir,
@@ -369,6 +377,12 @@ pub(crate) fn run(command: Command) -> Result<()> {
                 .arg(model);
             for input in module {
                 runner.arg("--module").arg(input);
+            }
+            if let Some(name) = enabled {
+                runner.arg("--enabled").arg(name);
+            }
+            if let Some(name) = successor {
+                runner.arg("--successor").arg(name);
             }
             for (flag, names) in [
                 ("--cover", cover),
@@ -505,6 +519,35 @@ pub(crate) fn run(command: Command) -> Result<()> {
 mod tests {
     use super::*;
     use clap::Parser;
+
+    #[test]
+    fn induction_can_require_an_independent_input_domain() -> Result<()> {
+        let args = [
+            "cdk-rsx",
+            "model",
+            "induct",
+            "--model",
+            "app.smt2",
+            "--out-dir",
+            "result",
+        ];
+        let parse = |extra: &[&str]| crate::Cli::try_parse_from(args.iter().chain(extra));
+        assert!(parse(&[]).is_ok());
+        assert!(parse(&["--enabled", "Legal"]).is_ok());
+        assert!(parse(&["--successor", "Apply"]).is_err());
+        let cli = parse(&["--enabled", "Legal", "--successor", "Apply"])?;
+        let crate::Operation::Model {
+            command: Command::Induct {
+                enabled, successor, ..
+            },
+        } = cli.command
+        else {
+            unreachable!()
+        };
+        assert_eq!(enabled.as_deref(), Some("Legal"));
+        assert_eq!(successor.as_deref(), Some("Apply"));
+        Ok(())
+    }
 
     #[test]
     fn an_observation_or_partial_candidate_cannot_be_a_combined_match() -> Result<()> {

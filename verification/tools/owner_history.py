@@ -17,8 +17,8 @@ PROOF = owner.PROOF
 FILES = {
     'OwnerCollections.smt2': owner.FILES['OwnerCollections.smt2'],
     'Ledger.smt2': owner.FILES['Ledger.smt2'],
-    'HistoryPoint.smt2': 'd161733248b1ff4b0c4f4a241069011bb12550653d1aed62ffc3b2e23a7d01ae',
-    'HistoryLedger.smt2': '702d501811fd4f4d87a5149c6a3c79153c998beeeba96776c433c6cbabcab1fe',
+    'HistoryPoint.smt2': 'f57bf80c9d4b25d6fe09e31a69140d8362da9e67583a2e0b51d26fbd67400a38',
+    'HistoryLedger.smt2': 'f34ae0958b9ea13ddb0706703081357b7ca55db3d284c70693579dadacc38489',
 }
 
 
@@ -30,11 +30,12 @@ class Proof(NamedTuple):
 
 PROOFS = {
     'point': Proof(('OwnerCollections.smt2', 'HistoryPoint.smt2'), (),
-                   induct.Composition(guarantees=('ExactReply', 'Frame'),
+                   induct.Composition(enabled='Enabled', guarantees=('ExactReply', 'Frame'),
                                       paths=('Miss,StoreZero,Mark,Mark,EditZero,Other,Refuse,Erase,Erase,Unmark,StoreZero',))),
     'ledger': Proof(('OwnerCollections.smt2', 'Ledger.smt2', 'HistoryLedger.smt2'),
                     ('Maximum', 'NoRoom', 'Self', 'NoUnits'),
-                    induct.Composition(guarantees=('Decision', 'MatchesTransfer', 'Frame', 'ExactMovement'),
+                    induct.Composition(enabled='Enabled', successor='Expected',
+                                       guarantees=('Decision', 'MatchesTransfer', 'Frame', 'ExactMovement'),
                                        paths=('FundZero,Partial,Overdraft,Exhaust,Refund',
                                               'Maximum,ReturnMaximum,PastMaximum'))),
 }
@@ -111,21 +112,60 @@ def audit_source():
         require(definitions(proof, fault) != definitions(proof), 'Ineffective history mutation')
 
 
-def validate(report, proof, solver, target):
-    require(report['status'] == 'inductive' and report['importable'] is False
+def validate(report, proof, solver, target, *, omitted=None):
+    status = 'refuted' if omitted else 'inductive'
+    require(report['status'] == status and report['importable'] is False
             and report['solver'] == solver and report['target'] == target,
             f'History induction failed for {proof.files[-1]}: {report.get("error", report["status"])}')
-    require([row['sha256'] for row in report['inputs']] == [FILES[name] for name in proof.files],
+    hashes = [FILES[name] for name in proof.files]
+    if omitted:
+        hashes[-1] = omitted
+    require([row['sha256'] for row in report['inputs']] == hashes,
             'Unexpected input to history induction')
-    expected = [('initial', 'sat'), ('initialStep', 'sat'), ('base', 'unsat'), ('preservation', 'unsat')]
+    expected = [('initial', 'sat'), ('initialStep', 'sat'), ('base', 'unsat'),
+                ('enabled', 'sat'), ('inputCoverage', 'unsat')]
+    if proof.composition.successor:
+        expected.append(('expectedSuccessor', 'unsat'))
+    expected.append(('preservation', 'unsat'))
     expected.extend((f'guarantee:{name}', 'unsat') for name in proof.composition.guarantees)
     expected.append(('consequence', 'unsat'))
     expected.extend((f'cover:initial:{name}', 'sat') for name in proof.covers)
     expected.extend((f'path:{path}', 'sat') for path in proof.composition.paths)
-    require([(r['name'], r['actual']) for r in report['results']] == expected
-            and all(r['passed'] is True and r['expected'] == r['actual']
-                    and (r['actual'] != 'sat' or 'witness' in r) for r in report['results']),
-            f'Unexpected history obligation results for {proof.files[-1]}')
+    require([(r['name'], r['expected']) for r in report['results']] == expected,
+            f'Unexpected history obligations for {proof.files[-1]}')
+    for row in report['results']:
+        if omitted and row['name'] == 'inputCoverage':
+            require(row['actual'] == 'sat' and row['passed'] is False and 'counterexample' in row,
+                    'Expected a missing input counterexample')
+        else:
+            require(row['passed'] is True and row['expected'] == row['actual']
+                    and (row['actual'] != 'sat' or 'witness' in row),
+                    f'Unexpected history obligation result for {proof.files[-1]}: {row["name"]}')
+
+
+def omitted_transfer(output, solver, target):
+    # A missing input has no path ending in that step. Run all ordinary
+    # obligations on a narrower Next, leaving the domain and reference intact.
+    proof = PROOFS['ledger']
+    *modules, model = [PROOF / item for item in proof.files]
+    source = model.read_bytes()
+    guard = b'(and (ocU64 (src a)) (ocU64 (dst a)) (ocU64 (units a))\n'
+    require(source.count(guard) == 1, 'Ambiguous transfer omission')
+    edited = source.replace(guard, guard + b'         (distinct (units a) 17)\n')
+    changed = output / 'omit-17.smt2'
+    changed.write_bytes(edited)
+    result = output / 'omit-17'
+    report = induct.run(changed, modules, proof.covers, result, proof.composition)
+    validate(report, proof, solver, target, omitted=induct.digest(edited))
+    row = next(row for row in report['results'] if row['name'] == 'inputCoverage')
+    counterexample = row['counterexample']
+    data = (result / counterexample['values']).read_bytes()
+    require(induct.digest(data) == counterexample['valuesSha256'], 'Missing input values changed')
+    trace = json.loads(data)
+    require(trace['obligation'] == 'inputCoverage' and len(trace['states']) == len(trace['actions']) == 1
+            and trace['actions'][0][0] == 'Send' and trace['actions'][0][-1] == '17',
+            'Expected an omitted 17-unit transfer')
+    return dict(report='omit-17/result.json', sha256=owner.sha(result / 'result.json'), claim='inputCoverage')
 
 
 def control(output, solver, fault):
@@ -156,6 +196,7 @@ def run(output):
         results[name] = dict(report=f'{name}/result.json', sha256=owner.sha(output / name / 'result.json'),
                              obligations=[row['name'] for row in report['results']])
     controls = {name: control(output / name, solver, fault) for name, fault in CONTROLS.items()}
+    controls['omit-17'] = omitted_transfer(output, solver, target)
     require(snapshot() == before and induct.identity() == solver and app_kit.target_name() == target,
             'History inputs, solver or target changed during execution')
     summary = dict(schemaVersion=1, status='inductive', importable=False, target=target,

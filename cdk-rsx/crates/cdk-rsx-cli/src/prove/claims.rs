@@ -1,8 +1,47 @@
 //! Keep the result of a finite check separate from its interpretation as an
 //! application claim. Unknown Rust dependencies are included conservatively.
 use super::{array, field};
-use anyhow::Result;
+use anyhow::{Result, ensure};
 use serde_json::{Value, json};
+use std::collections::BTreeSet;
+
+/// Check the associations before writing a TLC config. One operator runs
+/// once, even when the author has assigned it to several claims.
+pub(super) fn witnesses<'a>(
+    claims: &[&'a str],
+    arguments: &'a [String],
+) -> Result<Vec<(&'a str, Vec<&'a str>)>> {
+    let mut operators = BTreeSet::new();
+    let mut covered = BTreeSet::new();
+    let mut goals = Vec::new();
+    for argument in arguments {
+        let (names, operator) = match argument.split_once('=') {
+            Some((names, op)) => (names.split(',').collect::<Vec<_>>(), op),
+            None if claims.len() == 1 => (claims.to_vec(), argument.as_str()),
+            None => anyhow::bail!(
+                "multiple claims need explicit witnesses, e.g. --witness Paid=NeverPaid or --witness Paid,Settled=NeverPaid"
+            ),
+        };
+        ensure!(
+            super::property_name(operator)
+                && !claims.contains(&operator)
+                && operators.insert(operator),
+            "expected a distinct witness operator, got {operator:?}"
+        );
+        for (i, &name) in names.iter().enumerate() {
+            ensure!(
+                claims.contains(&name) && !names[..i].contains(&name),
+                "unknown or repeated claim {name:?} for witness {operator}"
+            );
+            covered.insert(name);
+        }
+        goals.push((operator, names));
+    }
+    for &name in claims {
+        ensure!(covered.contains(name), "missing --witness for claim {name}");
+    }
+    Ok(goals)
+}
 
 pub(super) fn assumptions(
     workflow: &Value,
@@ -128,15 +167,23 @@ pub(super) fn application(
         return Ok(vec![]);
     }
     let check = |name: &Value| checks.iter().find(|r| r["name"] == *name);
-    let coverage = array(app, "witnesses")?;
-    let witnessed = !coverage.is_empty()
-        && coverage.iter().all(|goal| {
-            check(&goal["check"])
-                .is_some_and(|r| r["status"] == "bounded" && r["violation"] == goal["name"])
-        });
+    let witnesses = array(app, "witnesses")?;
     let mut rows = Vec::new();
     for claim in array(app, "claims")? {
         let name = field(claim, "name")?;
+        let coverage: Vec<_> = witnesses
+            .iter()
+            .filter(|goal| {
+                goal["claims"]
+                    .as_array()
+                    .is_some_and(|names| names.contains(&claim["name"]))
+            })
+            .collect();
+        let witnessed = !coverage.is_empty()
+            && coverage.iter().all(|goal| {
+                check(&goal["check"])
+                    .is_some_and(|r| r["status"] == "bounded" && r["violation"] == goal["name"])
+            });
         let id = json!(format!("application:{name}"));
         let dependencies: Vec<_> = assumptions
             .iter()
@@ -169,9 +216,62 @@ pub(super) fn application(
 mod tests {
     use super::*;
     #[test]
+    fn multi_claim_witnesses_require_an_explicit_trigger_for_each_claim() {
+        let names = ["Paid", "Refund"];
+        for bad in [
+            "NeverPaid",
+            "Paid=NeverPaid",
+            "Paid,Typo=NeverPaid",
+            "Paid,Paid,Refund=NeverPaid",
+            "Paid,Refund=Paid",
+            "Paid,Refund=NeverPaid=Other",
+            "Paid,Refund=NeverPaid\nINIT Bad",
+        ] {
+            assert!(witnesses(&names, &[bad.into()]).is_err(), "{bad}");
+        }
+        assert!(
+            witnesses(
+                &names,
+                &["Paid=NeverPaid".into(), "Refund=NeverPaid".into()]
+            )
+            .is_err()
+        );
+        assert!(witnesses(&["Paid"], &["Paid".into()]).is_err());
+        assert!(witnesses(&["Paid"], &["NeverPaid".into()]).is_ok());
+        assert_eq!(
+            witnesses(&names, &["Paid,Refund=NeverSettled".into()]).unwrap(),
+            vec![("NeverSettled", names.to_vec())]
+        );
+    }
+
+    #[test]
+    fn payment_does_not_witness_an_unreachable_refund() {
+        let app = json!({"base":"Composed","claims":[
+            {"name":"Paid","check":"Application"},{"name":"Refund","check":"Progress1","kind":"temporal"}],
+            "witnesses":[{"name":"NeverPaid","check":"Coverage","claims":["Paid"]},
+                         {"name":"NeverRefund","check":"Coverage2","claims":["Refund"]}]});
+        let mut results = vec![
+            json!({"name":"Application","status":"bounded"}),
+            json!({"name":"Progress1","status":"bounded"}),
+            json!({"name":"Coverage","status":"bounded","violation":"NeverPaid"}),
+            json!({"name":"Coverage2","status":"unresolved"}),
+        ];
+        let rows = application(&app, &results, &[], true).unwrap();
+        assert_eq!(rows[0]["status"], "bounded");
+        assert_eq!(rows[1]["status"], "unresolved");
+        assert_eq!(rows[1]["witnessReached"], false);
+        assert_eq!(rows[1]["witnesses"], json!([app["witnesses"][1]]));
+        results[3] = json!({"name":"Coverage2","status":"bounded","violation":"NeverRefund"});
+        assert_eq!(
+            application(&app, &results, &[], true).unwrap()[1]["status"],
+            "bounded"
+        );
+    }
+
+    #[test]
     fn separate_claims_inherit_only_relevant_retention_obligations() {
         let graph = json!({"obligations":[{"id":"receipt","kind":"receipt-retention","pointer":"/States/Send/Contract"}]});
-        let app = json!({"base":"BoundSafety","witnesses":[{"name":"NeverFirst","check":"Coverage"},{"name":"NeverSecond","check":"Coverage2"}],"claims":[{"name":"Correct","check":"Application"},{"name":"Wrong","check":"Application2"}]});
+        let app = json!({"base":"BoundSafety","witnesses":[{"name":"NeverFirst","check":"Coverage","claims":["Correct","Wrong"]},{"name":"NeverSecond","check":"Coverage2","claims":["Correct"]}],"claims":[{"name":"Correct","check":"Application"},{"name":"Wrong","check":"Application2"}]});
         let rows = json!([{"pointer":"/States/Send","safety":"Idempotent"}]);
         let open = assumptions(&graph, rows.as_array().unwrap(), &app, &Value::Null).unwrap();
         let mut results = vec![

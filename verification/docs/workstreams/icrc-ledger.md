@@ -88,6 +88,10 @@ remains in the underlying map.
 The example selects these provider rules. Check each against the actual
 ledger you plan to use.
 
+* This profile checks self-approval first, then the fee, then the request
+  timestamp. The example crosses those checks, including a stale transfer
+  with a bad fee. Each refusal must preserve the entire ledger image.
+
 * `Policy(fee, maxAge, drift, directOwnerPull)` accepts dated requests
   from `now - maxAge` through `now + drift`, inclusively. The recommended
   ICRC-1 lower cutoff uses the transaction window plus drift. The reference
@@ -118,8 +122,8 @@ clock values 2 through 4 and a fixed one-unit fee. It tries every ordered
 pair from eight sends and every ordered triple from five approval, pull
 and revocation choices. Separate cases cover time boundaries, alternative
 sources, competing callers and insufficient funds. The safety search has
-255 distinct states. The [runner](../../tools/icrc_ledger.py) requires 12
-witnesses and 12 designated faults in addition to the complete search.
+264 distinct states. The [runner](../../tools/icrc_ledger.py) requires 14
+witnesses and 14 designated faults in addition to the complete search.
 Three further controls require an assertion if the model omits the
 payee, spender or delegated payee. TLA+ function updates cannot add a
 missing key. Silently continuing could debit one account without crediting

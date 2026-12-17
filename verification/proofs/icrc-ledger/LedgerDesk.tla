@@ -52,10 +52,11 @@ AfterGrant ==
      Request(4, "desk", Spend)}
 Edges ==
     {Action("alice", [Default EXCEPT !.created = t]) : t \in 0..4}
-    \cup {Action("alice", [Default EXCEPT !.fee = 0]),
-          Action("alice", [Default EXCEPT !.amount = 8]),
+    \cup {Action("alice", [Default EXCEPT !.fee = 0, !.created = t]) : t \in 0..4}
+    \cup {Action("alice", [Grant EXCEPT !.spender = Vault, !.fee = f, !.created = t]) :
+          f \in {0, Nil}, t \in {0, 2, 4}}
+    \cup {Action("alice", [Default EXCEPT !.amount = 8]),
           Action("alice", [Grant EXCEPT !.amount = 9]),
-          Action("alice", [Grant EXCEPT !.spender = Vault]),
           Action("desk", [Grant EXCEPT !.spender = Alice])}
 Limit == CASE group = "race" -> 3 [] group = "edges" -> 1 [] OTHER -> 2
 Inputs == CASE group = "race" -> Race
@@ -94,6 +95,10 @@ Observe(s, q) ==
          [] Fault = "OverfundGrant" /\ a.op = "approve" /\ a.amount = 9 ->
                 [actual EXCEPT !.state = s, !.status = "InsufficientFunds", !.value = 8]
          [] Fault = "WrongIndex" /\ actual.status = "Duplicate" -> [actual EXCEPT !.value = @ + 1]
+         [] Fault = "AgeBeforeFee" /\ a = [Default EXCEPT !.fee = 0, !.created = 0] ->
+                call(Policy, q.at, q.caller, [a EXCEPT !.fee = Nil])
+         [] Fault = "FeeBeforeSelf" /\ a.op = "approve" /\ a.spender.owner = q.caller
+              /\ a.fee = 0 -> [actual EXCEPT !.status = "BadFee", !.value = 1]
          [] OTHER -> actual
 
 \* Check each observable field independently, including untouched accounts.
@@ -139,7 +144,10 @@ Check(s, q, result) ==
         replay |-> IF same /\ fresh
                    THEN result.status = "Duplicate" /\ result.value + 1 \in prior
                    ELSE result.status # "Duplicate",
-        time |-> fresh \/ result.status = (IF a.created < q.at THEN "TooOld" ELSE "CreatedInFuture"),
+        \* This provider checks self-approval and fee before the clock.
+        time |-> IF approve /\ a.spender.owner = q.caller THEN result.status = "SelfApprovalTrap"
+                 ELSE IF a.fee \notin {Nil, 1} THEN result.status = "BadFee"
+                 ELSE fresh \/ result.status = (IF a.created < q.at THEN "TooOld" ELSE "CreatedInFuture"),
         authority |-> ~ok \/ (/\ a.fee \in {Nil, 1}
                               /\ (~delegated \/ active >= amount + 1)
                               /\ s.balances[source] >= amount + 1
@@ -204,4 +212,6 @@ NeverFeeShort == ~(group = "boundary" /\ Len(trace) = 2 /\ trace[2].arg.amount =
                    /\ last = "InsufficientAllowance")
 NeverRevoke == ~(group = "race" /\ last = "Ok" /\ trace[Len(trace)].arg.amount = 0)
 NeverOverBalance == ~(last = "Ok" /\ trace[Len(trace)].arg.amount = 9)
+NeverBadFeeAndOld == ~(last = "BadFee" /\ trace = <<Action("alice", [Default EXCEPT !.fee = 0, !.created = 0])>>)
+NeverSelfAndBadFee == ~(last = "SelfApprovalTrap" /\ trace[Len(trace)].arg.fee = 0)
 =============================================================================

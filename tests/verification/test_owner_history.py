@@ -26,7 +26,10 @@ class OwnerHistory(unittest.TestCase):
             obligations = [(label, answer) for label, answer, _ in
                            induct.obligations(induct.cover_goals(proof.covers), proof.composition)]
             obligations.extend((f'path:{path}', 'sat') for path in proof.composition.paths)
-            self.assertEqual(len(obligations), {'point': 8, 'ledger': 15}[name])
+            self.assertEqual(len(obligations), {'point': 10, 'ledger': 18}[name])
+            self.assertIn(('enabled', 'sat'), obligations)
+            self.assertIn(('inputCoverage', 'unsat'), obligations)
+            self.assertEqual(('expectedSuccessor', 'unsat') in obligations, name == 'ledger')
             self.assertEqual([len(path.split(',')) for path in proof.composition.paths],
                              {'point': [11], 'ledger': [5, 3]}[name])
             results = [dict(name=label, actual=answer, expected=answer, passed=True, witness={})
@@ -53,6 +56,32 @@ class OwnerHistory(unittest.TestCase):
                     row['actual'] = 'unknown'
                 with self.subTest(index=index), self.assertRaises(ValueError):
                     validate(altered)
+
+    def test_omitted_transfer_must_only_refute_input_coverage(self):
+        proof = history.PROOFS['ledger']
+        obligations = [(label, answer) for label, answer, _ in
+                       induct.obligations(induct.cover_goals(proof.covers), proof.composition)]
+        obligations.extend((f'path:{path}', 'sat') for path in proof.composition.paths)
+        inputs = [dict(sha256=history.FILES[file]) for file in proof.files]
+        inputs[-1]['sha256'] = 'edited'
+        report = dict(status='refuted', importable=False, solver={}, target='ic', inputs=inputs,
+                      results=[dict(name=label, actual=answer, expected=answer, passed=True, witness={})
+                               for label, answer in obligations])
+        row = next(item for item in report['results'] if item['name'] == 'inputCoverage')
+        row.update(passed=False, actual='sat', counterexample={})
+
+        def validate(candidate):
+            history.validate(candidate, proof, {}, 'ic', omitted='edited')
+
+        validate(report)
+        for label in ('inputCoverage', 'preservation', 'enabled', 'expectedSuccessor'):
+            bad = deepcopy(report)
+            next(item for item in bad['results'] if item['name'] == label)['actual'] = 'unknown'
+            with self.subTest(name=label), self.assertRaises(ValueError):
+                validate(bad)
+        row.pop('counterexample')
+        with self.assertRaises(ValueError):
+            validate(report)
 
     def test_controls_share_the_same_path_and_only_refute_the_final_claim(self):
         self.assertEqual(len(history.CONTROLS), 9)

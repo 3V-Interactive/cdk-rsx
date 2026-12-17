@@ -21,6 +21,7 @@ WITNESSES = {
     'NeverAgeSplit': 1, 'NeverAliasPair': 2, 'NeverSpent': 2, 'NeverRace': 3,
     'NeverDuplicate': 3, 'NeverExpired': 2, 'NeverUntagged': 2, 'NeverDifferentCaller': 2,
     'NeverRenewed': 2, 'NeverFeeShort': 2, 'NeverRevoke': 2, 'NeverOverBalance': 1,
+    'NeverBadFeeAndOld': 1, 'NeverSelfAndBadFee': 1,
 }
 FAULTS = {
     'DropMemo': ('Dedup', 2), 'DropCaller': ('Dedup', 2), 'BlindReset': ('Authority', 3),
@@ -28,6 +29,7 @@ FAULTS = {
     'AliasOwner': ('Authority', 2), 'AllowOld': ('Clock', 1), 'LeakFee': ('RefusalFrame', 1),
     'FreeSpendFee': ('Allowances', 2), 'DoubleCredit': ('Balances', 1),
     'OverfundGrant': ('Justified', 1), 'WrongIndex': ('Dedup', 2),
+    'AgeBeforeFee': ('Clock', 1), 'FeeBeforeSelf': ('Clock', 1),
 }
 MISSING_ACCOUNTS = {
     'MissingPayee': 'L!Transfer(Nil, Missing, 2, Nil, 0, 2)',
@@ -76,7 +78,7 @@ def check(name, expected, depth, code, transcript):
     require('Finished in ' in transcript and row['actions'] == ['Submit'] * depth,
             f'{name}: truncated output or wrong sequence')
     if not expected:
-        require((row['statesGenerated'], row['distinctStates']) == (467, 255)
+        require((row['statesGenerated'], row['distinctStates']) == (485, 264)
                 and 'The depth of the complete state graph search is 4.' in transcript,
                 'Ledger state census changed')
         return dict(row, outcome='bounded')

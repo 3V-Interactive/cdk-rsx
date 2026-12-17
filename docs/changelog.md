@@ -2,6 +2,18 @@
 
 ## 0.1.5 (unreleased)
 
+- Workflow proofs with several claims now require explicit witness
+  assignments. Use `--witness Paid=NeverPaid` or name every claim sharing a
+  path with `--witness Paid,Charged=NeverPaid`. Single-claim commands still
+  accept bare witness names. See the [CLI guide](../cdk-rsx/crates/cdk-rsx-cli/README.md#check-a-takt-workflow-with-tlc).
+
+- [Induction](../verification/docs/workstreams/induction.md) can check an
+  independent action domain and reference result with `--enabled` and
+  `--successor`. This catches a transition that omits an entire class of
+  valid inputs while preserving its invariant on everything it accepts.
+  The optional [paired payment model](../verification/docs/workstreams/peer-payment.md)
+  checks receipt ownership across equal amounts, beneficiaries and ledgers.
+
 - Takt saves the current Local continuation when a success or error
   exceeds its storage bound. A blocked retry clears any earlier error.
   [Review older blocked executions](../cdk-rsx/crates/cdk-rsx-takt/docs/evolution.md#inspect-an-older-storage-limit-block)

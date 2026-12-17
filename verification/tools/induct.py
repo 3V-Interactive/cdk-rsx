@@ -39,6 +39,10 @@ def require(ok, message):
         raise ValueError(message)
 
 
+class Inconclusive(ValueError):
+    """The solver did not decide an obligation within the available resources."""
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -93,6 +97,8 @@ class Composition(NamedTuple):
     cases: tuple[str, ...] = ()
     guarantees: tuple[str, ...] = ()
     paths: tuple[str, ...] = ()
+    enabled: str | None = None
+    successor: str | None = None
 
     def signatures(self, goals):
         required = dict(Initial=['State'], Invariant=['State'], Next=STEP_ARGS, Safety=['State'])
@@ -109,12 +115,19 @@ class Composition(NamedTuple):
             for name in names:
                 require(predicate_name(name), f'Invalid --{option} predicate {name!r}')
                 require(required.setdefault(name, args) == args, f'Conflicting signatures for {name}')
+        require(self.successor is None or self.enabled is not None, '--successor requires --enabled')
+        for option, name in [('enabled', self.enabled), ('successor', self.successor)]:
+            if name is not None:
+                require(predicate_name(name), f'Invalid --{option} function {name!r}')
+                require(name not in required, f'Conflicting signatures for {name}')
+                required[name] = ['State', 'Action']
         return required
 
 
 def definitions(sources, goals, composition=Composition()):
     required = composition.signatures(goals)
     found = set()
+    uses_next = {'Next'}
     lines = []
     for path, data in sources.items():
         try:
@@ -126,12 +139,18 @@ def definitions(sources, goals, composition=Composition()):
                         f'{PREFIX} names are reserved for the runner')
                 if command == 'define-fun' and len(form) >= 2 and isinstance(form[1], str):
                     name = form[1].strip('|')
+                    # In these nonrecursive inputs helpers precede their callers.
+                    # Catch circular specifications such as Enabled = ∃t. Next.
+                    # Shared logic and the intended domain still need review.
+                    if composition.enabled and any(word.strip('|') in uses_next for word in tokens[3:]):
+                        uses_next.add(name)
                     if name in required:
                         require(name not in found, f'Duplicate definition of {name}')
-                        require(len(form) == 5 and form[3] == 'Bool' and isinstance(form[2], list)
+                        result = 'State' if name == composition.successor else 'Bool'
+                        require(len(form) == 5 and form[3] == result and isinstance(form[2], list)
                                 and all(isinstance(p, list) and len(p) == 2 for p in form[2])
                                 and [p[1] for p in form[2]] == required[name],
-                                f'Expected {name}({", ".join(required[name])}) returning Bool')
+                                f'Expected {name}({", ".join(required[name])}) returning {result}')
                         found.add(name)
                 # Re-emit validated tokens only. Comments and module boundaries
                 # cannot swallow or splice a generated obligation.
@@ -139,6 +158,8 @@ def definitions(sources, goals, composition=Composition()):
         except ValueError as error:
             raise ValueError(f'{path}: {error}') from error
     require(found == set(required), f'Missing define-fun for {sorted(set(required) - found)}')
+    for name in (composition.enabled, composition.successor):
+        require(name not in uses_next, f'{name} must be independent of Next')
     return HEADER + ''.join(lines) + SYMBOLS
 
 
@@ -174,6 +195,19 @@ def obligations(goals, composition=Composition()):
     for name, term in zip(components, invariant):
         label = 'base' if name == 'Invariant' else f'base:{name}'
         yield label, 'unsat', [initial, negate(term)]
+
+    # Start outside Next. A case split or preservation premise would hide
+    # an input for which the application forgot every possible successor.
+    if composition.enabled:
+        domain = [*invariant, f'({composition.enabled} {PRE} {ACTION})']
+        yield 'enabled', 'sat', domain
+        yield 'inputCoverage', 'unsat', [*domain, negate(f'(exists (({POST} State)) {step})')]
+        if composition.successor:
+            # The existence query already covers missing inputs. For pairs
+            # with a successor, separately check inclusion of the reference
+            # outcome. This split avoids a costly disjunction in Z3.
+            expected = f'({composition.successor} {PRE} {ACTION})'
+            yield 'expectedSuccessor', 'unsat', [*domain, step, negate(f'(Next {PRE} {ACTION} {expected})')]
 
     # Splitting Next must not remove a transition. Overlapping cases are safe.
     # Each query assumes only prestate components, never another postcondition.
@@ -264,6 +298,8 @@ def check(solver, output, source, index, name, expected, terms, names=STEP_NAMES
     query = source + ''.join(f'(assert {term})\n' for term in terms) + '(check-sat)\n'
     stem = f'{index:03d}'
     text, evidence = solve(solver, output, stem, query)
+    if text in ('unknown\n', 'timeout\n'):
+        raise Inconclusive(f'{name}: Z3 returned {text.strip()}, see {evidence["log"]}')
     require(text in ('sat\n', 'unsat\n'), f'Expected one sat or unsat, see {evidence["log"]}')
     actual = text.strip()
     row = dict(name=name, expected=expected, actual=actual, passed=actual == expected, **evidence)
@@ -272,6 +308,8 @@ def check(solver, output, source, index, name, expected, terms, names=STEP_NAMES
         # Recheck in a fresh process, retaining the valuations and free symbols.
         values = f'(get-value ({" ".join(names)}))\n(get-model)\n'
         model, files = solve(solver, output, stem + '-model', query + values)
+        if model in ('unknown\n', 'timeout\n'):
+            raise Inconclusive(f'{name}: witness replay returned {model.strip()}, see {files["log"]}')
         terms = validate_witness(model, names)
         trace = dict(schema=1, obligation=name, querySha256=files['querySha256'],
                      logSha256=files['logSha256'], states=terms[::2], actions=terms[1::2])
@@ -297,11 +335,15 @@ def run(model, modules, covers, output, composition=Composition()):
         report['runnerSha256'] = digest(Path(__file__).read_bytes())
         goals = cover_goals(covers)
         report['covers'] = [f'{scope}:{name}' for scope, name in goals]
-        report['composition'] = {key: list(names) for key, names in composition._asdict().items()}
+        report['composition'] = {key: list(value) if isinstance(value, tuple) else value
+                                 for key, value in composition._asdict().items() if value is not None}
         source = definitions(sources, goals, composition)
         solver = report['solver'] = identity()
         for index, (name, expected, terms) in enumerate(obligations(goals, composition)):
-            row = check(solver, output, source, index, name, expected, terms)
+            # Input witnesses have no observed successor. Never report an
+            # unrelated value of the free poststate as a transition.
+            names = (PRE, ACTION) if name in ('enabled', 'inputCoverage') else STEP_NAMES
+            row = check(solver, output, source, index, name, expected, terms, names)
             report['results'].append(row)
         for path in composition.paths:
             declarations, terms, names = path_query(path)
@@ -313,6 +355,8 @@ def run(model, modules, covers, output, composition=Composition()):
                 and app_kit.target_name() == report['target'] and identity() == solver,
                 'Inputs, target or solver changed during induction')
         report['status'] = 'inductive' if all(r['passed'] for r in report['results']) else 'refuted'
+    except (Inconclusive, subprocess.TimeoutExpired) as error:
+        report.update(status='unresolved', error=str(error))
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         report['error'] = str(error)
     (output / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
@@ -334,10 +378,13 @@ def main():
                         help='Require this relation on every invariant-state transition (repeatable)')
     parser.add_argument('--path', action='append', default=[],
                         help='Witness one contiguous path from Initial, e.g. Send,Drop,Recover (repeatable)')
+    parser.add_argument('--enabled', help='Check that Next admits every input selected by NAME(State, Action)')
+    parser.add_argument('--successor', help='Require the successor NAME(State, Action) for each enabled input')
     parser.add_argument('--out-dir', type=Path, required=True, help='Fresh results directory')
     args = parser.parse_args()
     try:
-        composition = Composition(tuple(args.component), tuple(args.case), tuple(args.guarantee), tuple(args.path))
+        composition = Composition(tuple(args.component), tuple(args.case), tuple(args.guarantee), tuple(args.path),
+                                  args.enabled, args.successor)
         report = run(args.model, args.module, args.cover, args.out_dir, composition)
     except OSError as error:
         parser.exit(2, f'Cannot create induction evidence: {error}\n')

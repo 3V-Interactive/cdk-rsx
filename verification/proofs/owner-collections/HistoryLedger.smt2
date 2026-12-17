@@ -18,6 +18,18 @@
     (ite (= (units a) 0) Zero
       (ite (< (ocBalance b (src a)) (units a)) Insufficient
         (ite (< (- 18446744073709551615 (ocBalance b (dst a))) (units a)) Overflow Sent)))))
+
+; The public input domain includes requests that must be refused.
+; Compute the required successor from the logical transfer and the
+; observer's independent rule, before introducing the two-edit plan.
+(define-fun Enabled ((s State) (a Action)) Bool
+  (and (ocU64 (src a)) (ocU64 (dst a)) (ocU64 (units a))))
+(define-fun Expected ((s State) (a Action)) State
+  (let ((q (ite (= (rule (book s) a) Sent) (units a) 0)))
+    (View (ocTransfer (book s) (src a) (dst a) (units a)) (opening s)
+          (ite (= (dst a) watch) (+ (incoming s) q) (incoming s))
+          (ite (= (src a) watch) (+ (outgoing s) q) (outgoing s)))))
+
 (define-fun applyPlan ((b OCBook) (a Action)) OCBook
   (let ((x (src a)) (y (dst a)) (q (units a)))
     (ite (= (ocStatus b x y q) Sent)

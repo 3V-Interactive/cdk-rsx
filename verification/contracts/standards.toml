@@ -8,6 +8,8 @@ examples = [
     "proofs/icrc-history/HistoryReader.cfg",
     "proofs/peer-payment/Checkout.tla",
     "proofs/peer-payment/Checkout.cfg",
+    "proofs/peer-payment/PairedOrders.tla",
+    "proofs/peer-payment/PairedOrders.cfg",
 ]
 
 # Each library uses the pin from its reviewed standalone suite.

@@ -47,9 +47,11 @@ Unique(s, Key(_)) == \A i, j \in DOMAIN s : Key(s[i]) = Key(s[j]) => i = j
 \* Optional transaction policy. The key must bind the original expiry,
 \* or a separate replay fence must prevent reuse with a later deadline.
 \* Only a new effect changes memory. Replay returns the original receipt.
-Admit(s, item, now, limit, Key(_), Expires(_), Same(_, _)) ==
-    LET live == Live(s, now, Expires)
-        matches == SelectSeq(live, LAMBDA v : Key(v) = Key(item))
+LOCAL Admission(s, item, now, limit, Key(_), Expires(_), Same(_, _), fifo) ==
+    LET lookup == IF fifo THEN s ELSE Live(s, now, Expires)
+        matches == SelectSeq(lookup, LAMBDA v : Key(v) = Key(item))
+        kept == IF fifo /\ s # <<>> /\ Len(s) = limit /\ now >= Expires(Head(s))
+                THEN Tail(s) ELSE lookup
         stop(kind) == [kind |-> kind, state |-> s, receipt |-> <<>>]
     IN IF Assert(Len(s) <= limit /\ Unique(s, Key), "Invalid receipt history")
        THEN IF now >= Expires(item) THEN stop("expired")
@@ -57,8 +59,17 @@ Admit(s, item, now, limit, Key(_), Expires(_), Same(_, _)) ==
             THEN IF Expires(matches[1]) = Expires(item) /\ Same(matches[1], item)
                  THEN [kind |-> "duplicate", state |-> s, receipt |-> matches]
                  ELSE stop("conflict")
-            ELSE IF Len(live) >= limit THEN stop("full")
-                 ELSE [kind |-> "new", state |-> PushBack(live, item),
+            ELSE IF Len(kept) >= limit THEN stop("full")
+                 ELSE [kind |-> "new", state |-> PushBack(kept, item),
                        receipt |-> <<item>>]
        ELSE stop("invalid")
+
+Admit(s, item, now, limit, Key(_), Expires(_), Same(_, _)) ==
+    Admission(s, item, now, limit, Key, Expires, Same, FALSE)
+
+\* Remove only the oldest receipt, and only if a fresh insertion needs
+\* that slot. A live head blocks reuse of an expired tail. A changed
+\* deadline on a still-retained key conflicts even if its old copy expired.
+AdmitFIFO(s, item, now, limit, Key(_), Expires(_), Same(_, _)) ==
+    Admission(s, item, now, limit, Key, Expires, Same, TRUE)
 =============================================================================

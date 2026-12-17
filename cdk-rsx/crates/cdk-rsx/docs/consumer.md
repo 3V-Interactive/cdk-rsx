@@ -974,9 +974,17 @@ files. For a workflow whose only writer is this `Open` task, run
 cdk-rsx prove --build-manifest "$run/image/app.manifest.json" \
   --workflow src/workflows/local/local.takt.json --tlc-jar "$jar" \
   --compose 2 --operations proof/VaultOps.tla \
-  --invariants proof/Holds.tla --witness NeverBoth --witness NeverPartial \
+  --invariants proof/Holds.tla --witness Conservation,FairStep=NeverBoth \
+  --witness Conservation=NeverPartial \
   --progress FairStep --out-dir "$run/holds" --bounded
 ```
+
+When the configuration and `--progress` flags name more than one claim,
+prefix each witness with the names of the claims it exercises. In this
+example both claims use the path to two holds. The partial hold exercises
+only `Conservation`. A single claim can use plain `--witness NeverBoth`.
+Inspect each claim's `witnessReached` alongside its `modelStatus`.
+An unreachable witness leaves its claims unresolved and fails the run.
 
 `FairStep` says only that some initial step eventually runs under weak
 fairness. Remove the premise to see a stuttering counterexample. Check real
@@ -1064,6 +1072,9 @@ cdk-rsx model induct --target portable --module "$p/induction/Escrow.smt2" \
 cdk-rsx model induct --target portable --module "$p/owner-collections/OwnerCollections.smt2" \
   --model "$p/induction/IndexedOwner.smt2" --cover StoredZero \
   --cover invariant:Clear --out-dir "$run/index"
+cdk-rsx model induct --target portable --module "$p/owner-collections/OwnerCollections.smt2" \
+  --module "$p/owner-collections/Ledger.smt2" --model "$p/owner-collections/HistoryLedger.smt2" \
+  --enabled Enabled --successor Expected --guarantee MatchesTransfer --out-dir "$run/transfers"
 cdk-rsx model induct --target portable --model "$p/induction/Custody.smt2" \
   --component Books --component Backing \
   --case LocalStep --case PeerStep --case ReplyStep \
@@ -1082,6 +1093,14 @@ declared transition relation. Tie it to Rust using native comparisons and
 installed scenarios, including overflow, caller authorization and traps.
 For other proof strategies, keep the exported definitions and run your
 own tools against them.
+
+An invariant can still hold when `Next` omits a valid amount or a refusal.
+Write `Enabled(state, action)` independently from `Next` to describe the
+input domain. Use `--enabled Enabled` to require a successor for every
+such input in an invariant state. For a deterministic reference, also
+give `--successor Expected` to require that particular result. Keep
+`--guarantee` checks on **every** permitted outcome, especially if
+several outcomes are legal.
 
 For several owners, use one joint state and include both local and
 external turns in `Next`. Each `--component` adds a state predicate to

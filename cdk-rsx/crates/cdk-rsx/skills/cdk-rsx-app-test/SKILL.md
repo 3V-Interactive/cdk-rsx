@@ -32,6 +32,9 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   Replay the hash-checked `witness.values` states and actions against
   real code. Keep amounts exact and identify unobservable steps.
   Try omitting a case and changing a recipient without changing totals.
+  Supply an independent input domain with `--enabled Enabled` and, for
+  deterministic steps, an expected outcome with `--successor Expected`.
+  Delete one legal amount from `Next` and check that coverage fails.
   See `proofs/induction/Custody.smt2` in the exported verification kit.
 - **Compose workflows and shared owners** uses `prove --compose N`.
   Start with one execution, add two contending for the same key, then
@@ -122,7 +125,10 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   Include the property, configuration, scenario and any owner law in
   the build inputs. For Takt, require a witness for the selected route
   and inspect the compiled participant. Check the actual thunk separately.
-  Repeat `--witness` for success, recovery and refusal. Require the
+  Repeat `--witness` for success, recovery and refusal. When `prove`
+  checks multiple claims, assign paths explicitly, e.g.
+  `--witness Paid=NeverPaid --witness Refund=NeverRefund`.
+  Share a path only if it exercises each named trigger. Require the
   expected peer writes explicitly. An accepted result can skip dispatch.
   **Track application state across Takt steps** shows how to model
   handler-specific state with `--operations` and when to use

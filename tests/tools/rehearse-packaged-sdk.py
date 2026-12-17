@@ -862,6 +862,7 @@ EXTENDS WorkflowData
 ReceiptPolicy == safety = "Idempotent"
 OneEffect == effects <= 1
 NeverRetried == ~(phase = "Delivered" /\ safety = "Idempotent")
+NeverReconciled == ~(phase = "Denied" /\ safety = "Reconcile")
 ====
 """)
     (proof / "ReceiptDelivery.cfg").write_text(
@@ -924,6 +925,7 @@ def check_chat_proof(result, mode, witness, properties):
     assumptions = result["assumptions"]
     if ([c["name"] for c in claims] != properties or len({c["check"] for c in claims}) != len(properties)
             or any(c["status"] != "conditional" or c["modelStatus"] != "bounded" or not c["witnessReached"]
+                   or c["witnesses"] != [{"name": witness, "check": "Coverage", "claims": properties}]
                    or checks[c["check"]]["scope"] != "compiled-policy" for c in claims)
             or any(not a["owner"] or not a["justification"] or not a["claims"] for a in assumptions)):
         raise ValueError(f"{mode}: missing named claims or assumption ownership")
@@ -975,8 +977,12 @@ NeverRefused == ~(phase = "Denied" /\ ~pending)
         return directory / f"{name}.manifest.json"
 
     def prove(manifest, module="ChatDelivery", witness="NeverRefusedDelivery"):
+        claims = {"ChatDelivery": "MatchingOperation,NoSecondDelivery",
+                  "ReceiptDelivery": "ReceiptPolicy,OneEffect",
+                  "RetryControl": "IssuedFirst,OneEffect",
+                  "AlwaysRetry": "RequireRetry"}[module]
         return [cli, "prove", "--build-manifest", manifest, "--workflow", "src/workflows/send/send.takt.json",
-                "--invariants", f"proof/{module}.tla", "--witness", witness, "--offline", "--tlc-jar", jar]
+                "--invariants", f"proof/{module}.tla", "--witness", f"{claims}={witness}", "--offline", "--tlc-jar", jar]
 
     def check(consumer, args, folder, status, code):
         directory = output / folder
@@ -1062,6 +1068,18 @@ NeverRefused == ~(phase = "Denied" /\ ~pending)
     retried = prove(second, "ReceiptDelivery", "NeverRetried")
     policy = check(variant, retried, "idempotent-proof", "conditional", 0)
     check_chat_proof(policy, "Idempotent", "NeverRetried", ["ReceiptPolicy", "OneEffect"])
+    separate = retried.copy()
+    separate[separate.index("--witness") + 1] = "ReceiptPolicy=NeverRetried"
+    separate.extend(["--witness", "OneEffect=NeverReconciled"])
+    partial = check(variant, separate, "separate-witnesses", "unresolved", 1)
+    reached, missing = partial["claims"]
+    if (reached["status"] != "conditional" or not reached["witnessReached"]
+            or missing["status"] != "unresolved" or missing["witnessReached"]
+            or [w["name"] for w in reached["witnesses"]] != ["NeverRetried"]
+            or [w["name"] for w in missing["witnesses"]] != ["NeverReconciled"]
+            or any(c["modelStatus"] != "bounded" for c in partial["claims"])):
+        raise ValueError("a reachable delivery must not cover an unreachable reconciliation")
+    controls.append("separate-witnesses")
     windows = {r["name"]: r for r in policy["checks"]}
     ident = policy["inputs"]["participants"][0]["node"]
     for case, phase, now in (("DeliveryBefore", "Delivered", 1), ("DeliveryAt", "Delivered", 2),

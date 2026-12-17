@@ -136,6 +136,51 @@ class Induction(unittest.TestCase):
         self.assertEqual(checks['preservation:Books'][:-1], checks['guarantee:Exact'][:-1])
         self.assertIn('(Next rsxInduct_pre rsxInduct_action rsxInduct_post)', checks['guarantee:Exact'])
 
+    def test_domain_and_reference_have_independent_signatures(self):
+        declarations = b'''(define-fun Legal ((s State) (a Action)) Bool true)
+                           (define-fun Compute ((s State) (a Action)) State s)'''
+        sources = {**SOURCES, 'extra': declarations}
+        spec = induct.Composition(enabled='Legal', successor='Compute')
+        induct.definitions(sources, [], spec)
+        for invalid in [spec._replace(enabled=None), spec._replace(enabled='Missing'),
+                        spec._replace(enabled='Initial'), spec._replace(enabled='Legal) (assert false'),
+                        spec._replace(enabled='rsxInduct_action'), spec._replace(successor='Legal'),
+                        spec._replace(successor='Next'), spec._replace(cases=('Legal',)),
+                        spec._replace(components=('Compute',)), spec._replace(successor='Refuse')]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                induct.definitions(sources, [], invalid)
+        for old, new in [(b' Bool true', b' State s'), (b' State s)', b' Bool false)'),
+                         (b'(a Action)', b'(a State)'), (b'(s State)', b'')]:
+            with self.subTest(new=new), self.assertRaises(ValueError):
+                induct.definitions({**SOURCES, 'extra': declarations.replace(old, new)}, [], spec)
+        circular = b'(define-fun Via ((s State) (a Action)) Bool (exists ((t State)) (|Next| s a t)))\n'
+        for bad in [declarations.replace(b'true', b'(Next s a s)'),
+                    declarations.replace(b'true', b'(Via s a)'),
+                    declarations.replace(b'State s)', b'State (ite (Via s a) s s))')]:
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, 'independent of Next'):
+                induct.definitions({**SOURCES, 'extra': circular + bad}, [], spec)
+
+    def test_input_coverage_starts_outside_next_and_cases(self):
+        spec = induct.Composition(components=('Books',), cases=('Move',), enabled='Legal')
+        pre, action, post = induct.STEP_NAMES
+        step = f'(Next {pre} {action} {post})'
+        joint = [f'(Invariant {pre})', f'(Books {pre})']
+        domain = [*joint, f'(Legal {pre} {action})']
+        for successor in (None, 'Compute'):
+            checks = {name: (answer, terms)
+                      for name, answer, terms in induct.obligations([], spec._replace(successor=successor))}
+            self.assertEqual(checks['enabled'], ('sat', domain))
+            self.assertEqual(checks['inputCoverage'],
+                             ('unsat', [*domain, f'(rsxInduct_negate (exists (({post} State)) {step}))']))
+            self.assertEqual(checks['coverage'][1][:3], [*joint, step])
+            self.assertEqual(checks['preservation:Move:Books'][1][:3], [*joint, step])
+            if successor:
+                self.assertEqual(checks['expectedSuccessor'],
+                                 ('unsat', [*domain, step,
+                                            f'(rsxInduct_negate (Next {pre} {action} (Compute {pre} {action})))']))
+            else:
+                self.assertNotIn('expectedSuccessor', checks)
+
     def test_path_witness_joins_adjacent_steps_and_checks_all_values(self):
         declarations, terms, names = induct.path_query('Hold,Pay,Hold')
         self.assertEqual(len(names), 7)
@@ -198,15 +243,25 @@ class Induction(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     induct.run(MODEL, [MODULE], [], output)
 
-    def test_unknown_drift_and_missing_solver_are_errors(self):
+    def test_unknown_and_timeout_are_unresolved(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(induct, 'identity', return_value={}):
+            for answer in ['unknown', 'timeout']:
+                with patch.object(induct, 'solve', return_value=(answer + '\n', {'log': '000.log'})):
+                    report = induct.run(MODEL, [MODULE], [], Path(tmp) / answer)
+                self.assertEqual(report['status'], 'unresolved')
+                self.assertIn(answer, report['error'])
+                self.assertFalse(report['importable'])
+            with patch.object(induct, 'solve', side_effect=subprocess.TimeoutExpired('z3', 25)):
+                report = induct.run(MODEL, [MODULE], [], Path(tmp) / 'process')
+            self.assertEqual(report['status'], 'unresolved')
+
+    def test_drift_and_missing_solver_are_errors(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(induct, 'identity', return_value={}) as identity:
             root = Path(tmp)
-            for i, error in enumerate((ValueError('unknown'), subprocess.TimeoutExpired('z3', 25),
-                                       FileNotFoundError('z3'))):
-                with patch.object(induct, 'solve', side_effect=error):
-                    report = induct.run(MODEL, [MODULE], [], root / str(i))
-                self.assertEqual(report['status'], 'error')
-                self.assertIn('error', report)
+            with patch.object(induct, 'solve', side_effect=FileNotFoundError('z3')):
+                report = induct.run(MODEL, [MODULE], [], root / 'missing')
+            self.assertEqual(report['status'], 'error')
+            self.assertIn('error', report)
             with patch.object(induct, 'check', return_value={'passed': True}):
                 identity.side_effect = [{'sha256': 'first'}, {'sha256': 'second'}]
                 report = induct.run(MODEL, [MODULE], [], root / 'drift')

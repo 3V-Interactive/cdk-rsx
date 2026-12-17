@@ -214,8 +214,14 @@ The witness is a deliberately false predicate. TLC must reach a state that
 violates it. A misspelled pointer that prevents the refusal from ever being
 observed cannot pass this check. Repeat `--witness` for independent paths
 such as clean completion, refusal and recovery. Each must fail its own
-negated predicate after the initial state. The report lists them under
-`claims[].witnesses`. Omit both property flags to inspect the
+negated predicate after the initial state. With multiple claims, assign
+each path to the invariants or temporal properties it exercises, for example
+`--witness Paid=NeverPaid --witness Refund=NeverRefund`. Share a path
+explicitly with `--witness Paid,Charged=NeverPaid`. Every claim needs at
+least one witness. Each operator runs once. Inspect `claims[].witnesses`
+and `witnessReached` to see which paths support each result. A witness
+records a path through the model. The author still needs to check that its
+predicate tests the intended trigger. Omit both property flags to inspect the
 generated obligations before writing an invariant. For a lockfile resolved
 from a directory source, supply the original SDK crate archives to
 `build --compatibility-package-archives DIRECTORY`. The generator and Rust
@@ -245,6 +251,9 @@ without Java. The application supplies the transition relation and
 strengthening invariant. Use `--component` for joint owner invariants,
 `--case` for a checked split of that relation, `--guarantee` for properties
 of each transition and `--path` for a contiguous witness from initialization.
+Use `--enabled Legal` to check that `Next` covers every input selected by
+an independent `Legal(State, Action)` predicate, including refusals. Add
+`--successor Expected` to require a specific reference outcome for each.
 The theorem covers arbitrary finite histories of that model. A separate
 comparison is needed for compiled behavior.
 

@@ -32,7 +32,8 @@ def mutate(output, name, path, old, new):
     return result
 
 
-def exercise(output, name, model, module=None, covers=(), failures=(), *, composition=None):
+def exercise(output, name, model, module=None, covers=(), failures=(), *, composition=None,
+             enabled=None, successor=None):
     target = output / name
     cmd = [sys.executable, '-B', RUNNER, '--model', model, '--out-dir', target]
     if module:
@@ -48,6 +49,14 @@ def exercise(output, name, model, module=None, covers=(), failures=(), *, compos
             names.extend(f'preservation:{case}:{part}' for part in ('Invariant', 'Books', 'Backing'))
             names.extend(f'guarantee:{case}:{part}' for part in ('AuthorizedPay', 'ExactReceipt'))
         names.append('consequence')
+    if enabled:
+        cmd.extend(['--enabled', enabled])
+        extra = ['enabled', 'inputCoverage']
+        if successor:
+            cmd.extend(['--successor', successor])
+            extra.append('expectedSuccessor')
+        offset = 3 + len((composition or {}).get('components', []))
+        names[offset:offset] = extra
     for cover in covers:
         cmd.extend(['--cover', cover])
         names.append('cover:' + (cover if ':' in cover else 'initial:' + cover))
@@ -59,13 +68,18 @@ def exercise(output, name, model, module=None, covers=(), failures=(), *, compos
             and report['status'] == ('refuted' if failures else 'inductive'),
             f'{name}: wrong solver outcome, see {target} ({run.stderr})')
     rows = report['results']
-    if composition:
-        require(report['composition'] == composition, f'{name}: wrong recorded inputs')
+    selected = dict(composition or dict(components=[], cases=[], guarantees=[], paths=[]))
+    if enabled:
+        selected['enabled'] = enabled
+    if successor:
+        selected['successor'] = successor
+    require(report['composition'] == selected, f'{name}: wrong recorded inputs')
     require([row['name'] for row in rows] == names
             and [row['name'] for row in rows if not row['passed']] == list(failures),
             f'{name}: wrong failed obligations, see {target}')
     for row in rows:
-        expected = 'sat' if row['name'].split(':')[0] in ('initial', 'initialStep', 'case', 'cover', 'path') else 'unsat'
+        expected = 'sat' if row['name'].split(':')[0] in (
+            'initial', 'initialStep', 'enabled', 'case', 'cover', 'path') else 'unsat'
         require(row['expected'] == expected and row['passed'] == (expected == row['actual']),
                 f'{name}: unexpected obligation {row}')
         evidence = [row]
@@ -79,12 +93,31 @@ def exercise(output, name, model, module=None, covers=(), failures=(), *, compos
             if record is not row:
                 trace = json.loads((target / record['values']).read_bytes())
                 length = row['name'].count(',') + 1
+                successor_count = 0 if row['name'] in ('enabled', 'inputCoverage') else 1
                 require(trace['schema'] == 1 and trace['obligation'] == row['name']
                         and trace['querySha256'] == record['querySha256']
                         and trace['logSha256'] == record['logSha256']
-                        and len(trace['states']) == length + 1 and len(trace['actions']) == length,
+                        and len(trace['states']) == length + successor_count and len(trace['actions']) == length,
                         f'{name}: invalid state/action values')
     print(f'{name}: {report["status"]}', flush=True)
+
+
+def check_inputs(output):
+    model = output / 'domain.smt2'
+    model.write_text(MODEL.read_text() + """
+(define-fun All ((s State) (a Action)) Bool true)
+(define-fun NoneEnabled ((s State) (a Action)) Bool false)
+(define-fun LostReply ((s State) (a Action)) Bool (= a Unknown))
+(define-fun Unchanged ((s State) (a Action)) State s)
+""")
+    exercise(output, 'all-inputs', model, ESCROW, enabled='All')
+    exercise(output, 'lost-unchanged', model, ESCROW, enabled='LostReply', successor='Unchanged')
+    exercise(output, 'empty-domain', model, ESCROW, enabled='NoneEnabled', failures=('enabled',))
+    exercise(output, 'wrong-successor', model, ESCROW, enabled='All', successor='Unchanged',
+             failures=('expectedSuccessor',))
+    missing = mutate(output, 'lost-omitted', model, '(= t (applyAction s a))',
+                     '(and (distinct a Unknown) (= t (applyAction s a)))')
+    exercise(output, 'lost-omitted', missing, ESCROW, enabled='All', failures=('inputCoverage',))
 
 
 def check_custody(output):
@@ -143,6 +176,7 @@ def main():
         model = MODEL if original == ESCROW else changed
         module = BOOK if original == INDEX else changed if original == ESCROW else ESCROW
         exercise(output, name, model, module, failures=failures)
+    check_inputs(output)
     check_custody(output)
 
 

@@ -93,8 +93,9 @@ pub(crate) struct Options {
     /// Check a named temporal property separately on the same workflow. Repeatable.
     #[arg(long, requires = "invariants")]
     progress: Vec<String>,
-    /// Negated reachability operator, e.g. NeverShipped. Repeat to require multiple paths.
-    #[arg(long, requires = "invariants")]
+    /// Negated reachability operator. For multiple claims use Shipped=NeverShipped
+    /// or Shipped,Charged=NeverShipped to share a path. Repeat for more paths.
+    #[arg(long, requires = "invariants", value_name = "[CLAIM,...=]OPERATOR")]
     witness: Vec<String>,
     /// Regenerate and rerun before comparing to an earlier report.
     #[arg(long)]
@@ -238,11 +239,7 @@ fn property_name(name: &str) -> bool {
     identifier(name) && name.bytes().any(|b| b.is_ascii_lowercase())
 }
 
-fn property_config<'a>(
-    source: &str,
-    text: &'a str,
-    witness: &str,
-) -> Result<(&'static str, Vec<&'a str>)> {
+fn property_config<'a>(source: &str, text: &'a str) -> Result<(&'static str, Vec<&'a str>)> {
     let code = |s: &str| {
         s.lines()
             .map(|line| line.split("\\*").next().unwrap().trim())
@@ -290,10 +287,8 @@ fn property_config<'a>(
     ensure!(
         !claims.is_empty()
             && claims.iter().all(|w| property_name(w))
-            && property_name(witness)
-            && !claims.contains(&witness)
             && claims.iter().collect::<BTreeSet<_>>().len() == claims.len(),
-        "use distinct named invariants and a negated witness, each containing a lowercase letter"
+        "use distinct named invariants, each containing a lowercase letter"
     );
     Ok((model, claims.to_vec()))
 }
@@ -404,19 +399,13 @@ fn app_cases(
     let text = std::str::from_utf8(&contents)?;
     let bytes = crate::preflight::verified_bytes(source)?;
     let src = std::str::from_utf8(&bytes)?;
-    let witness = options
-        .witness
-        .first()
-        .context("missing application witness")?;
-    let (base, claims) = property_config(src, text, witness)?;
-    ensure!(
-        options
-            .witness
-            .iter()
-            .all(|w| property_name(w) && !claims.contains(&w.as_str()))
-            && options.witness.iter().collect::<BTreeSet<_>>().len() == options.witness.len(),
-        "use distinct witness names separate from the safety invariants"
-    );
+    let (base, claims) = property_config(src, text)?;
+    let claim_names: Vec<_> = claims
+        .iter()
+        .copied()
+        .chain(options.progress.iter().map(String::as_str))
+        .collect();
+    let goals = claims::witnesses(&claim_names, &options.witness)?;
     ensure!(
         (base == "Operations") == options.operations.is_some(),
         "use --operations with EXTENDS WorkflowOperations and SPECIFICATION OperationSpec"
@@ -494,8 +483,7 @@ fn app_cases(
         ensure!(
             property_name(name)
                 && !options.progress[..i].contains(name)
-                && !claims.contains(&name.as_str())
-                && !options.witness.contains(name),
+                && !claims.contains(&name.as_str()),
             "use separate named progress properties, invariants and witnesses"
         );
         let label = format!("Progress{}", i + 1);
@@ -510,7 +498,7 @@ fn app_cases(
         });
     }
     let mut witnesses = Vec::new();
-    for (i, name) in options.witness.iter().enumerate() {
+    for (i, (name, owners)) in goals.into_iter().enumerate() {
         let label = if i == 0 {
             "Coverage".to_string()
         } else {
@@ -522,10 +510,10 @@ fn app_cases(
         )?;
         cases.push(Case {
             kind: "witness".into(),
-            expected_violation: Some(name.clone()),
+            expected_violation: Some(name.to_owned()),
             ..Case::safety(&label, module)
         });
-        witnesses.push(json!({"name":name, "check":label}));
+        witnesses.push(json!({"name":name, "check":label, "claims":owners}));
     }
     Ok(
         json!({"source":source,"config":config,"operations":operations,"base":base,"graph":graph,"module":module,
@@ -1017,7 +1005,7 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
                     && r["kind"] != "temporal"
                     && !r["name"]
                         .as_str()
-                        .is_some_and(|s| s.starts_with("Application"))
+                        .is_some_and(|s| s.starts_with("Application") || s.starts_with("Coverage"))
             })
             .all(|r| r["status"] == "bounded");
     let claims = claims::application(&app, &results, &open, supported)?;
@@ -1226,11 +1214,10 @@ mod tests {
     fn standalone_specs_and_constraints_cannot_narrow_the_property_search() {
         let src = "---- MODULE App ----\nEXTENDS WorkflowData\nOk == TRUE";
         let cfg = r#"SPECIFICATION Spec CONSTANT Mode = "Safety" INVARIANTS Ok"#;
-        assert!(property_config(src, cfg, "NeverSent").is_ok());
-        assert!(property_config(src, &cfg.replace("Spec", "Other"), "NeverSent").is_err());
-        assert!(property_config(src, &format!("{cfg} CONSTRAINT Limit"), "NeverSent").is_err());
-        assert!(property_config(src, cfg, "Ok").is_err());
-        assert!(property_config("---- MODULE App ----", cfg, "NeverSent").is_err());
+        assert!(property_config(src, cfg).is_ok());
+        assert!(property_config(src, &cfg.replace("Spec", "Other")).is_err());
+        assert!(property_config(src, &format!("{cfg} CONSTRAINT Limit")).is_err());
+        assert!(property_config("---- MODULE App ----", cfg).is_err());
     }
 
     #[test]

@@ -8,7 +8,7 @@ from unittest.mock import patch
 import icrc_ledger as ledger
 
 SUCCESS = """Model checking completed. No error has been found.
-467 states generated, 255 distinct states found, 0 states left on queue.
+485 states generated, 264 distinct states found, 0 states left on queue.
 The depth of the complete state graph search is 4.
 Finished in 00s
 """
@@ -33,7 +33,7 @@ class Ledger(unittest.TestCase):
         self.assertEqual(set(tools), {'icrc_ledger.py', 'icrc_ledger.toml',
                                       'app_kit.py', 'async_delivery.py', 'tlc_result.py'})
         rows = list(ledger.cases(cfg))
-        self.assertEqual((len(ledger.WITNESSES), len(ledger.FAULTS), len(rows)), (12, 12, 25))
+        self.assertEqual((len(ledger.WITNESSES), len(ledger.FAULTS), len(rows)), (14, 14, 29))
         self.assertEqual(len({settings for _, settings, _, _ in rows}), len(rows))
         for name, settings, target, _ in rows:
             if name in ledger.FAULTS:
@@ -72,7 +72,7 @@ class Ledger(unittest.TestCase):
 
     def test_rejects_different_state_space_or_incomplete_search(self):
         self.assertEqual(ledger.check('Safety', None, 0, 0, SUCCESS)['outcome'], 'bounded')
-        for original, change in [('255', '254'), ('467', '466'), ('0 states', '1 states'),
+        for original, change in [('264', '263'), ('485', '484'), ('0 states', '1 states'),
                                  ('Finished in', 'stopped')]:
             with self.subTest(original=original), self.assertRaises(ValueError):
                 ledger.check('Safety', None, 0, 0, SUCCESS.replace(original, change))

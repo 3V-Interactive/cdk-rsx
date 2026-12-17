@@ -82,8 +82,8 @@ cdk-rsx model induct --target portable \
    from the same `Next`. Each must admit a step from the joint invariant
    and together they must cover every such step. Overlap is allowed.
    Omitting recovery from the cases fails `coverage`. Omitting it from
-   `Next` itself requires independent detection, such as a recovery path
-   or comparison against the implementation.
+   `Next` itself requires [an independent domain](#check-for-missing-inputs),
+   a recovery path or comparison against the implementation.
 4. Require transition properties with `--guarantee`. Paying the wrong
    recipient can preserve every total. `AuthorizedPay` checks the
    sender's debit, which owner can change and the actual beneficiary.
@@ -107,7 +107,7 @@ installed transactions before applying a claim to a ledger integration.
 Keep the files in the app. Repeat `--module` in dependency order, followed
 by one model. Choose your own sorts, action cases, relations and data
 structures. `State` and `Action` may be datatypes or sort aliases. Use
-`define-fun` for these Boolean predicates with the indicated argument sorts.
+`define-fun` for these functions. They return `Bool` unless specified.
 
 | Predicate | Meaning |
 | --- | --- |
@@ -118,6 +118,8 @@ structures. `State` and `Action` may be datatypes or sort aliases. Use
 | Each requested cover `NAME(State, Action, State)` | An example of a particular step that should be possible |
 | `--component NAME` | `NAME(State)` strengthens the joint invariant |
 | `--case NAME` | `NAME(State, Action, State)` selects a group of steps to check |
+| `--enabled NAME` | `NAME(State, Action)` identifies inputs that must have a successor |
+| `--successor NAME` | `NAME(State, Action)` returns a required successor of sort `State`. Requires `--enabled` |
 | `--guarantee NAME` | `NAME(State, Action, State)` must hold on every modeled step from the joint invariant |
 | `--path First,Second` | One initial execution with one step per named three-argument predicate, in order |
 
@@ -134,6 +136,42 @@ and the reserved `rsxInduct_` namespace. Free constants and uninterpreted
 functions have no hidden axioms. The universal checks range over all their
 interpretations. Encode changing values in the state.
 
+## Check for missing inputs
+
+A transfer model could omit every request for 17 units and still balance
+on all remaining steps. Supply `--enabled` with the input domain from the
+application contract. Include requests that should reach a business
+refusal. For example, the [ledger](../../proofs/owner-collections/HistoryLedger.smt2)
+admits every triple of unsigned 64-bit values, even a zero amount or an
+overdraft. It uses a separate reference transfer to calculate the required
+outcome of a send.
+
+```sh
+p=kit/verification/proofs/owner-collections
+cdk-rsx model induct --target portable \
+  --module "$p/OwnerCollections.smt2" --module "$p/Ledger.smt2" \
+  --model "$p/HistoryLedger.smt2" --enabled Enabled --successor Expected \
+  --guarantee MatchesTransfer --out-dir tmp/transfer-inputs
+```
+
+For nondeterministic protocols, `--enabled` alone requires at least one
+possible successor per selected input. Add `--successor` when a particular
+outcome must be among those allowed. The checker still permits other
+outcomes. To enforce determinism, also pass `--guarantee Exact` with a
+predicate such as
+
+```smt2
+(define-fun Exact ((s State) (a Action) (t State)) Bool
+  (=> (Enabled s a) (= t (Expected s a))))
+```
+
+The runner rejects references to `Next` from the domain or reference
+function, including references through earlier helper definitions. It
+cannot detect a missing operation copied into both specifications.
+Review shared helpers and check each important input class with an
+initial witness or a path. A nonempty domain alone can miss an entire
+operation family. Compare the model with the application entry points.
+
 ## Read the evidence
 
 Each obligation runs in a fresh Z3 process with a 20-second solver limit.
@@ -144,10 +182,19 @@ The table uses `s`, `a` and `t` for the arbitrary state, action and successor.
 | Initial population | `Initial(s)` | sat |
 | Initial transition | `Initial(s) ∧ Next(s,a,t)` | sat |
 | Base counterexample | `Initial(s) ∧ ¬Invariant(s)` | unsat |
+| `enabled` | `Invariant(s) ∧ Enabled(s,a)` | sat |
+| `inputCoverage` | `Invariant(s) ∧ Enabled(s,a) ∧ ¬∃t. Next(s,a,t)` | unsat |
+| `expectedSuccessor` | `Invariant(s) ∧ Enabled(s,a) ∧ Next(s,a,t) ∧ ¬Next(s,a,Expected(s,a))` | unsat |
 | Preservation counterexample | `Invariant(s) ∧ Next(s,a,t) ∧ ¬Invariant(t)` | unsat |
 | Consequence counterexample | `Invariant(s) ∧ ¬Safety(s)` | unsat |
 | `--cover NAME` or `--cover initial:NAME` | `Initial(s) ∧ Next(s,a,t) ∧ NAME(s,a,t)` | sat |
 | `--cover invariant:NAME` | `Invariant(s) ∧ Next(s,a,t) ∧ NAME(s,a,t)` | sat |
+
+The first two input checks run with `--enabled`. Only `--successor` adds
+`expectedSuccessor`. Splitting the checks distinguishes an absent step
+from an existing step with the wrong result. Together they require the
+reference successor for every selected input. They leave preservation
+and guarantees unrestricted by the domain.
 
 With components, replace `Invariant` in the table with the conjunction
 of all components and `Invariant` itself. The base is checked separately
@@ -209,13 +256,15 @@ as well as the app. If a pair of modeled steps finishes before the next
 query, compare the observable boundary and record which steps remain
 unseen. A counterexample to preservation can start in an unreachable
 state. The values for an initial population or consequence check do
-not describe a transition.
+not describe a transition. The `enabled` and `inputCoverage` queries record
+one prestate and one action. They make no observation of a successor.
 
 * `inductive` means all obligations passed for this model.
 * `refuted` identifies failed obligations, including empty populations or
   impossible covers. These do not all imply a safety violation.
-* `error` indicates an invalid input, changed source, timeout, unknown answer
-  or solver failure. Both error and refutation return a nonzero exit code.
+* `unresolved` indicates a timeout or unknown solver answer.
+* `error` indicates an invalid input, changed source or solver failure.
+  Only `inductive` returns a zero exit code.
 
 Results trust Z3 and the supplied model. They establish no liveness,
 deadlock freedom, source correspondence, installed Wasm behavior or
@@ -232,5 +281,6 @@ python3 -B verification/proofs/induction/check.py --output tmp/induction
 
 The [real solver controls](../../proofs/induction/check.py) require the exact
 failed obligations for an impossible initial completion, empty population,
-stuck system, bad initial balance, overpayment, lost index update and a false
+stuck system, omitted lost reply, empty input domain, wrong reference
+successor, bad initial balance, overpayment, lost index update and a false
 safety claim with a shadowed negation operator.

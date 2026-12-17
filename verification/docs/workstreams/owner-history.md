@@ -23,10 +23,11 @@ python3 -EB kit/verification/tools/owner_history.py --output tmp/owner-history
 
 In the repository, run `python3 -B verification/tools/owner_history.py --output tmp/owner-history`.
 The summary links the two induction reports and records the paired control
-queries. A successful run checks 23 obligations, including reachable paths.
+queries. A successful run checks 28 obligations, including reachable paths.
 Each of nine deliberately altered models must violate its designated claim
 on the last step of a path from initialization. The same violation must be
-impossible on that path in the original model.
+impossible on that path in the original model. A tenth control omits an
+entire input class from the ledger.
 
 ## Replay a single key
 
@@ -37,6 +38,7 @@ Initialize them from the corresponding map slot and membership bit. Update
 them from each admitted operation on this key, independently of `ocApply`.
 The watcher never influences the book or the choice of actions.
 
+Every key, operation and permission combination must have a successor.
 After every prefix the observed slot and bit must agree with the registers.
 An edit of an absent key cannot create a row. A zero value still occupies
 a row. Marks and unmarks leave that row intact. `ExactReply` checks the
@@ -67,6 +69,15 @@ One connected witness transfers the maximum amount, returns it and sends
 it again. Another funds a stored zero, spends part, refuses an overdraft,
 spends the rest and receives funds after the row has been removed.
 
+The [input coverage checks](induction.md#check-for-missing-inputs) start
+from the complete unsigned input domain. Every such request must have a
+successor. `Expected` uses the logical transfer and the observer's rule to
+specify a required successor, including unchanged state on refusal. The
+omission control removes every send of 17 units from `Next`. Z3 must
+identify a 17-unit request with no successor and refute only
+`inputCoverage`. Its prestate satisfies the invariant and may be
+unreachable. There is no final ledger transition to replay.
+
 The following command checks the ledger directly, including four extra
 step guarantees. `Decision` checks refusal precedence and no writes on
 rejection. `MatchesTransfer` compares the complete updated collections to
@@ -77,7 +88,7 @@ endpoint. `Frame` protects every unrelated account, including stored zeros.
 p=kit/verification/proofs/owner-collections
 cdk-rsx model induct --target portable \
   --module "$p/OwnerCollections.smt2" --module "$p/Ledger.smt2" \
-  --model "$p/HistoryLedger.smt2" \
+  --model "$p/HistoryLedger.smt2" --enabled Enabled --successor Expected \
   --guarantee Decision --guarantee MatchesTransfer --guarantee Frame \
   --guarantee ExactMovement --cover Maximum --cover NoRoom --cover Self --cover NoUnits \
   --path FundZero,Partial,Overdraft,Exhaust,Refund \

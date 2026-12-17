@@ -53,7 +53,8 @@ Choose a fresh output directory and set `jar` to the
 ```sh
 cdk-rsx prove --build-manifest artifacts/auction.manifest.json \
   --workflow src/workflows/auction/auction.takt.json --tlc-jar "$jar" \
-  --invariants proof/Join.tla --witness NeverFilled --witness NeverUnconfirmed \
+  --invariants proof/Join.tla --witness OrderedValidators,SettleAfterValidation=NeverFilled \
+  --witness SettleAfterValidation=NeverUnconfirmed \
   --out-dir artifacts/auction-proof --bounded --explain
 ```
 

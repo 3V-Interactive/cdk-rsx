@@ -34,6 +34,14 @@ A `"duplicate"` returns the original serial, even if the table is full.
 returns `[kind, state, receipt]` with the next sequence and either a singleton
 receipt or `<<>>`. Only new and duplicate requests return a receipt.
 
+Use `Q!AdmitFIFO` with the same arguments for a fixed ring that replaces
+only the head. It keeps expired records until an insertion needs the slot.
+At capacity, a live head blocks a new effect even if a later record has
+expired. An expired head may be replaced at exact expiry. A key retained
+with a different deadline conflicts. The model uses a sequence for lookup.
+The application can maintain a bounded key index and inspect just the
+victim for eviction.
+
 The owner starts with unique keys and a fixed nonnegative capacity. Bind
 the sender, amount and absolute deadline to the authorized request. Assume
 monotone time and an atomic commit of the effect and receipt. In this example
@@ -69,14 +77,15 @@ cdk-rsx model export --target portable kit
 cdk-rsx model check --target portable --tlc-jar "$jar" \
   --model kit/verification/proofs/owner-sequences/ReceiptQueue.tla \
   --witness NeverFull --witness NeverConflict --witness NeverReplay \
-  --witness NeverReuse --witness NeverExpired --out-dir receipts
+  --witness NeverReuse --witness NeverExpired --witness NeverBlockedTail \
+  --witness NeverFifoReuse --out-dir receipts
 ```
 
-TLC visits 1,601 states with two slots, times 0 through 2, two senders,
+TLC visits 2,946 states across both policies with two slots, times 0 through 2, two senders,
 one nonce, two deadlines and two amounts. The example uses an independent
 effect history to check replies, uniqueness, live retention and the activity
-feed. The five witnesses require reachable examples including a duplicate
-at capacity and reuse of expired space.
+feed. The seven witnesses include a duplicate at capacity, refusal with
+a live head and expired tail, and repeated FIFO reuse.
 
 From a provisioned SDK checkout with Z3 4.15.4 (64 bit) run the
 [comparison](../../proofs/owner-sequences/check.py).
@@ -88,9 +97,10 @@ python3 -B verification/proofs/owner-sequences/check.py --native \
   --jar "$jar" --output tmp/sequence-check
 ```
 
-The runner requires four mutations to fail their intended invariants.
-They charge at expiry, repeat a charge, evict a live entry or recompute a
-duplicate reply. [Window.smt2](../../proofs/owner-sequences/Window.smt2)
+The runner requires five mutations to fail their intended invariants.
+They charge at expiry, repeat a charge, evict a live entry, recompute a
+duplicate reply or compact an expired tail despite a live FIFO head.
+[Window.smt2](../../proofs/owner-sequences/Window.smt2)
 checks an induction over mathematical indices for arbitrary history length
 and fixed nonnegative capacity. Starting empty, one append and any required
 front drop preserve the suffix length and each retained element's original

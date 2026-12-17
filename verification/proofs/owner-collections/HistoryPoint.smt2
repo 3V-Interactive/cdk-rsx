@@ -25,6 +25,8 @@
 (define-fun Initial ((s State)) Bool
   (and (= (slot s) (select (ocMap (book s)) watch))
        (= (marked s) (select (ocSet (book s)) watch))))
+; Every combination of key, operation and permission must have a successor.
+(define-fun Enabled ((s State) (a Action)) Bool true)
 (define-fun Next ((s State) (a Action) (t State)) Bool
   (= t (View (ocApply (book s) (key a) (op a) (admitted a))
              (newSlot s a) (newBit s a))))
