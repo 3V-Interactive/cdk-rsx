@@ -20,7 +20,7 @@ CALLERS = {
     'call-adapter': ('paused-consumer', CALLER, ('cdk-rsx',)),
     'collections': ('collections-consumer', COLLECTIONS_CALLER, ('cdk-rsx', 'cdk-rsx-collections')),
 }
-MANIFEST_SHA256 = '9c697f87980c83feb2f35128b6e4fdb8877134af5516c458a5c23f09b1420c63'
+MANIFEST_SHA256 = '6ee5ac6e41dfe4d6249d2f715418143d1d96a7ac4291810f45eca1601a2da3be'
 FAMILIES = ('call-adapter', 'executor', 'store', 'reactor', 'takt', 'wire', 'rechain', 'collections', 'memory-engines')
 SPECIAL = {'ic-certification': 'vendor/ic-certification',
            'cdk-rsx-crypto-hash': 'crates/crypto/hash',
@@ -244,7 +244,9 @@ def run_cases(producer, manifest, target, env, output):
     command = ['cargo', 'test', '--offline', '--locked', '--manifest-path', str(manifest),
                '--target', target, '-p', name, *selection, '--', '--test-threads=1',
                '--exact', *producer['tests']]
-    result = invoke(command, env, output / (name + '.log'))
+    # A package can supply both library and integration scenarios.
+    log = name if producer['target'] == 'lib' else f"{name}.{producer['target']}"
+    result = invoke(command, env, output / (log + '.log'))
     verify_tests(result, producer['tests'])
     print(f"{name}: {len(producer['tests'])} checked", flush=True)
 

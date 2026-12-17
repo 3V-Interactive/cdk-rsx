@@ -105,25 +105,39 @@
             "tests::read_only_aliases_exclude_nested_root_frames_and_keep_the_loan_fence",
             "tests::write_frame_keeps_both_directions_of_dynamic_alias_rejection"
           ]
+        },
+        {
+          "package": "cdk-rsx-store",
+          "target": "reducers",
+          "tests": [
+            "read_scope_can_prepare_a_nested_tree_and_drop_it",
+            "refusal_precedes_later_borrow_error_and_both_release_earlier_loans",
+            "late_write_failure_traps_after_ordered_application"
+          ]
         }
       ],
       "preconditions": [
-        "Installed native fixture with a single selected root record and two aliases in one synchronous frame."
+        "The alias fixture selects a single root record through two aliases in one synchronous frame.",
+        "The nested fixture uses three distinct private records in a fixed tree, with a checked subtraction on each and one synchronous dispatch."
       ],
       "guarantees": [
-        "Root reentry fails while reads are live. Conflicting reads and writes fail in either direction. The quiescence check succeeds after scope exit."
+        "Root reentry fails while reads are live. Conflicting reads and writes fail in either direction. The quiescence check succeeds after scope exit.",
+        "A query can prepare and discard the tree. A prior refusal wins over a later busy owner. Refusal and preparation errors leave the three records unchanged and release the earlier loans. The accepted action updates all three records.",
+        "Keeping an extra reader on the last record causes a panic after the first two writes. The native instance is discarded."
       ],
       "trust": [
         "Native fixture installation",
         "Rust ownership and unwind semantics"
       ],
       "bounds": [
-        "One record and two simultaneous readers"
+        "Alias fixture with one record and two simultaneous readers",
+        "One Nyxus parent, one Nyxus child and one Hylix child with initial values 9, 6 and 3"
       ],
       "exclusions": [
         "Persistent rollback",
         "Loans across suspension",
-        "Arbitrary data graphs"
+        "Arbitrary data graphs",
+        "Arbitrary user implementations of Prepare or Commit"
       ]
     },
     "reactor": {
@@ -541,7 +555,7 @@
       "manifestSha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
     }
   },
-  "sdkSha256": "64c4e9caffedd51c18c47588680fb0b78091e42808242395ced3198ff3796c57",
+  "sdkSha256": "8c81cf5de8a9b3c162537924acc0cbb17b113cbf8bbc0d9eded33b21616b8384",
   "reviewedUpstream": {
     "ic-certification": {
       "version": "3.2.0",

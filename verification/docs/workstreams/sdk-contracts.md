@@ -64,13 +64,22 @@ matching producer sources even when dependency behavior remains unproved.
 | --- | --- | --- |
 | Call adapter | Paused refusal, callback count and preservation of explicit cleanup origin | No System API dispatch |
 | Executor | Cancelling a protected waiter under recovery and retaining other callback contexts | One native query and one update |
-| Store | Mutual exclusion of nested root frames and conflicting loans | Synchronous local record |
+| Store | Conflicting loans, ordered decisions, refusal and late write failure | Single record or three private Nyxus and Hylix owners in one frame |
 | Reactor | Lost acknowledgement, shorter retransmission and saved reply bytes | Retained identities on one stream |
 | Takt | Logical timeout, physical exit, retry identity and uncertainty after rejection | Idempotent fixture with at most two observed attempts |
 | Wire | Budget and trailing-byte rejection | Three exact vectors |
 | Rechain | Preparation before commits, rejection, full history, receipt expiry and pruning on reopen | Two cell reducers or one bounded replay table |
 | Collections | Nyxus Map and Set, serialization after split and append, principal keys | Native standard library and pinned allocator |
 | Memory engines | Nyxus growth, Hylix error and panic behavior, Minima ownership and reuse | Selected sizes and native providers |
+
+The [Store reducer scenarios](../../../cdk-rsx/crates/cdk-rsx-store/tests/reducers.rs)
+prepare a nested tuple under a read scope and discard it. In a write scope,
+an early refusal takes precedence over a later busy owner. The next valid
+dispatch updates all three values. A separate test keeps the last owner
+readable through commit. The trace shows two writes followed by a panic.
+The native test discards the failed instance. It cannot establish IC rollback.
+The [bounded Kani proof](rechain-pure.md) checks refusal order and plan
+binding with modeled loans.
 
 The [paused consumer](../../contracts/paused_consumer.rs) is a real separate
 crate built against the checked SDK. It uses only the bounded-wait clause of
@@ -145,7 +154,7 @@ python3 -B verification/tools/sdk_contracts.py check \
 
 Select `--contract collections` for just its producer and consumer. Selection
 is repeatable. Other families get the status `not-selected`. A complete run
-requires 27 named SDK tests across eleven packages and two separate callers.
+requires 30 named SDK tests across eleven packages and two separate callers.
 The runner accepts only exact passing test names and counts. A changed source
 or tool, zero tests, ignored cases, build failure or failed caller prevents a
 success summary. Local logs and summaries are disposable evidence.

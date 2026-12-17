@@ -12,7 +12,7 @@ class Contracts(unittest.TestCase):
         spec = sdk.audit_source()
         self.assertEqual(len(spec['contracts']), 9)
         self.assertEqual(sum(len(prod['tests']) for contract in spec['contracts'].values()
-                             for prod in contract['producers']), 27)
+                             for prod in contract['producers']), 30)
         self.assertNotIn('cdk-rsx-cli', spec['packages'])
         self.assertNotIn('cdk-rsx-takt-generator', spec['packages'])
         self.assertEqual(spec['target'], 'x86_64-unknown-linux-gnu')
@@ -20,6 +20,7 @@ class Contracts(unittest.TestCase):
         self.assertIn(sdk.CALLER, inputs)
         self.assertIn(sdk.COLLECTIONS_CALLER, inputs)
         self.assertIn(sdk.package_dir('cdk-rsx-collections') / 'tests/collections.rs', inputs)
+        self.assertIn(sdk.package_dir('cdk-rsx-store') / 'tests/reducers.rs', inputs)
         for family, (_, path, _) in sdk.CALLERS.items():
             self.assertEqual(spec['contracts'][family]['consumer']['file'], path.name)
             self.assertIn('contracts/' + path.name, (sdk.MANIFEST.parent / 'inputs.txt').read_text().splitlines())
@@ -37,10 +38,24 @@ class Contracts(unittest.TestCase):
             with patch.object(sdk, 'MANIFEST', manifest), self.assertRaisesRegex(ValueError, 'Unreviewed'):
                 sdk.read_manifest()
         sha = sdk.sha
-        for fixture in (sdk.CALLER, sdk.COLLECTIONS_CALLER):
+        for fixture in (sdk.CALLER, sdk.COLLECTIONS_CALLER,
+                        sdk.package_dir('cdk-rsx-store') / 'tests/reducers.rs'):
             with self.subTest(fixture=fixture), patch.object(sdk, 'sha', lambda p: 'changed' if p == fixture else sha(p)):
                 with self.assertRaisesRegex(ValueError, 'fixture drift'):
                     sdk.audit_source()
+
+    def test_store_library_and_nested_reducer_runs_retain_separate_logs(self):
+        spec = sdk.read_manifest()
+        producers = spec['contracts']['store']['producers']
+        self.assertEqual([p['target'] for p in producers], ['lib', 'reducers'])
+        with patch.object(sdk, 'invoke') as invoke:
+            for producer in producers:
+                cases = producer['tests']
+                invoke.return_value = ''.join(f'test {case} ... ok\n' for case in cases) + (
+                    f'test result: ok. {len(cases)} passed; 0 failed; 0 ignored; 0 measured;\n')
+                sdk.run_cases(producer, Path('Cargo.toml'), spec['target'], {}, Path('logs'))
+            self.assertEqual([call.args[2].name for call in invoke.call_args_list],
+                             ['cdk-rsx-store.log', 'cdk-rsx-store.reducers.log'])
 
     def test_wrong_compiler_or_target_stops_before_cargo_test(self):
         with patch.object(sdk.subprocess, 'check_output', return_value='host: wasm32-unknown-unknown\n'):
