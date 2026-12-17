@@ -169,6 +169,25 @@ commands = [
 ]
 
 [[task]]
+id = "qualification:ashroot-scale"
+suite = "qualification"
+owner = "cdk-rsx-ashroot"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 3600
+dependencies = ["prepare:wire-runtime"]
+packages = ["tests/canisters/ashroot-probe/Cargo.toml"]
+inputs = ["tests/pocketic/**", "benches/minima-graph/measurement.mjs", "benches/minima/pic-http.mjs"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/ashroot-probe/Cargo.toml", "--features", "mixed", "--name", "fleet-v1", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/ashroot-probe/Cargo.toml", "--features", "mixed,v3,trap-upgrade", "--name", "fleet-trap", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/ashroot-probe/Cargo.toml", "--features", "mixed,v3", "--name", "fleet-v3", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/ashroot-evolution.mjs", "--scale-only", "--large-rows=22000", "--source-root={root}", "--pocket-ic={pocketic}", "--mixed={scratch}/artifacts/fleet-v1", "--mixed-v3-trap={scratch}/artifacts/fleet-trap", "--mixed-v3={scratch}/artifacts/fleet-v3", "--output={scratch}/migration"]
+]
+
+[[task]]
 id = "integration:wire-evolution"
 suite = "integration"
 owner = "cdk-rsx-wire"

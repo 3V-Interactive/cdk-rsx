@@ -54,8 +54,9 @@ registry's default set, also available as `--suite pr`.
 | `tla` | Optional [TLA+ checks](../verification/docs/workstreams/async-delivery.md) for Reactor, IC execution, delivery and order induction, the [design kit](../verification/docs/workstreams/app-kit.md), [native reducer comparisons](../verification/docs/workstreams/reducer-graph.md) and generated Rechain starter using pinned TLC |
 | `downstream` | Optional [SDK contract checks and installed delivery replay](../verification/docs/downstream-app-proofs.md) using the native compiler, pinned TLC, [Z3 4.15.4](../verification/docs/workstreams/owner-collections.md) and PocketIC |
 | `benchmark-full` | 13 optional suites awaiting a common comparison adapter; selecting one reports blocked |
+| `qualification` | The [Ashroot migration at scale](../tests/canisters/ashroot-probe/README.md#fresh-generation-v3-evolution-and-sustained-operations) compares a late trap with a successful multi-slice upgrade |
 
-All suites above except `proof`, `tla`, `downstream` and `benchmark-full` belong to the local default set.
+All suites above except `proof`, `tla`, `downstream`, `qualification` and `benchmark-full` belong to the local default set.
 `--suite ci` adds `tla` and `downstream` before applying change selection.
 The [hosted checks](../.github/workflows/tests.yml) use this selection on
 pull requests and run the complete CI selection weekly. They install
