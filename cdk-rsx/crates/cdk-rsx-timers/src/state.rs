@@ -288,6 +288,47 @@ mod cancellation_tests {
     }
 
     #[test]
+    fn rearming_past_a_cancelled_prefix_preserves_the_next_live_generation() {
+        for count in [0, 1, 249, 250, 251, 4096] {
+            for deferred in [false, true] {
+                reset();
+                let head = once(9);
+                let cancelled: Vec<_> = (0..count).map(|_| once(10)).collect();
+                for id in &cancelled {
+                    crate::clear_timer(*id);
+                }
+                // Reuse a task slot while its old heap entry is still pending.
+                let next = once(11);
+                let later = once(11);
+                assert_eq!(TEST_IC0_TIMER.get(), (9, 1));
+                assert_eq!(TIMERS.with_borrow(BinaryHeap::len), count + 3);
+                if deferred {
+                    // Clearing inside a heap borrow defers the entire cleanup
+                    // to rearm. Neither path is bounded by the call quota.
+                    TIMERS.with_borrow_mut(|_| crate::clear_timer(head));
+                    assert_eq!(TIMERS.with_borrow(BinaryHeap::len), count + 3);
+                    rearm_ic0_timer();
+                } else {
+                    crate::clear_timer(head);
+                }
+                assert_eq!(TEST_IC0_TIMER.get(), (11, 2));
+                assert_eq!(TIMERS.with_borrow(BinaryHeap::len), 2);
+                assert_eq!(TIMERS.with_borrow(|q| q.peek().unwrap().task), next);
+                for id in cancelled {
+                    crate::clear_timer(id);
+                }
+                assert_eq!(TASKS.with_borrow(SlotMap::len), 2);
+                crate::clear_timer(next);
+                assert_eq!(TIMERS.with_borrow(|q| q.peek().unwrap().task), later);
+                crate::clear_timer(later);
+                assert!(TIMERS.with_borrow(BinaryHeap::is_empty));
+                assert_eq!(TEST_IC0_TIMER.get(), (0, 3));
+            }
+        }
+        reset();
+    }
+
+    #[test]
     fn equal_deadline_survives_cancellation_and_forced_rearm() {
         reset();
         let first = once(10);

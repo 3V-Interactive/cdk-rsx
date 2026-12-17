@@ -137,6 +137,23 @@ tree and save the exact admitted block. A service that enforces a
 specific chain must check its identity. Keep all other children
 independent of Rechain.
 
+### Distinguish expiry from duplicate suppression
+
+The [replay index](src/idempotency/mod.rs) uses `created_at_time` to
+identify dated requests. With no creation time and no memo, `expire_at`
+alone allows the same action to commit twice before the deadline. A memo
+requires a creation time.
+
+For retryable writes, keep the original caller, creation time, expiry,
+memo and business identity fixed. Include the operation and effect-bearing
+fields in that identity. While the dated identity is retained and within
+its window, a duplicate returns the original block, even at the admission
+deadline. At the end of the 24-hour window it returns `TooOld`. Changing
+the expiry changes the fingerprint. If callers can issue a fresh request
+for an old business operation, enforce the application's own key or
+sequence rule too. A later refusal cannot establish what an earlier
+attempt committed.
+
 ### Keep local settings independent of replay
 
 A private service can use Store's `self.memory.transition(&action, decide, apply)`

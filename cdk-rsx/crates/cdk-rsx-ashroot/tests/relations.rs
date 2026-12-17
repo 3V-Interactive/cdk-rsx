@@ -359,6 +359,86 @@ fn row_edge_and_byte_limits_leave_every_part_of_the_relation_unchanged() {
     }
 }
 
+#[test]
+fn exact_delete_limits_include_superseded_intents_and_grouped_survivors() {
+    use cdk_rsx_ashroot::{RowId, index::Indexes, planner::Nullify};
+    use core::mem::size_of;
+
+    // Both tables have keys 1 and 2. A and B point to parent 1, C cascades
+    // from parent 2. Reversing root order changes temporary planning work,
+    // but leaves the same grouped edit on row 3 and the same final indexes.
+    for roots in [[1, 2, 1], [2, 1, 2]] {
+        let f = Fixture::new();
+        for id in 1..=3 {
+            f.parent(id);
+        }
+        f.row(1, Row::new(Some(1), Some(1), Some(2), 1));
+        f.row(2, Row::new(Some(1), None, Some(2), 2));
+        let mut survivor = Row::new(Some(1), Some(1), Some(3), 3);
+        survivor.require_pair = true;
+        f.row(3, survivor);
+        let bystander = Row::new(Some(3), None, Some(3), 4);
+        f.row(4, bystander);
+        let before = f.snapshot();
+
+        // Derive the logical charge from this fixed graph, independently of
+        // the planner's reverse lookups. The first order stages three edits
+        // on rows later deleted. Both orders clear two fields on one survivor.
+        let (intents, staged_rows) = if roots[0] == 1 { (5, 3) } else { (2, 1) };
+        let deleted = 4;
+        let edits = 2;
+        let planning = (2 * deleted + staged_rows) * size_of::<RowId<u64>>()
+            + 2 * intents * size_of::<Nullify<u64>>();
+        // The native preparation record carries a key, index delta and list
+        // of field positions. Model the two copies and selected key sets too.
+        type Delta = <<Rows as TableSpec>::Indexes as Indexes<Rows>>::Delta;
+        let change = size_of::<(u64, Delta, Vec<usize>)>();
+        let preparation =
+            edits * (2 * change + size_of::<usize>()) + (edits + deleted) * size_of::<u64>();
+        let exact = Limits {
+            rows: deleted + 1,
+            edges: 7,
+            bytes: planning + preparation,
+        };
+        let remove = |limits| f.write(|scope| f.db.remove_many::<Parents>(scope, roots, limits));
+        for short in [
+            Limits {
+                rows: exact.rows - 1,
+                ..exact
+            },
+            Limits {
+                edges: exact.edges - 1,
+                ..exact
+            },
+            Limits {
+                bytes: exact.bytes - 1,
+                ..exact
+            },
+        ] {
+            assert_eq!(remove(short), Err(Error::Limit), "{roots:?}, {short:?}");
+            assert_eq!(f.snapshot(), before);
+        }
+        assert_eq!(
+            remove(exact),
+            Ok(RemoveOutcome {
+                deleted,
+                nullified: 1
+            })
+        );
+        survivor.a_set = false;
+        survivor.b_set = false;
+        assert_eq!(
+            f.snapshot(),
+            Snapshot {
+                parents: vec![3],
+                rows: vec![(3, survivor), (4, bystander)],
+                unique: vec![((0, 0, 3), 3), ((3, 0, 4), 4)],
+                references: [vec![(3, 4)], vec![], vec![(3, 3), (3, 4)]],
+            }
+        );
+    }
+}
+
 mod cyclic {
     use super::*;
     #[derive(Clone, Copy, Debug, PartialEq, Eq, NyxusData)]

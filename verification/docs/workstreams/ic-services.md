@@ -92,7 +92,11 @@ funding inputs. It omits network and cryptographic implementations,
 equivocating signers and exact pricing. For `flexible_http_request`,
 use [ICFlexibleHttp](../../targets/ic/ICFlexibleHttp.tla) separately.
 [FlexibleDesk](../../targets/ic/examples/FlexibleDesk.tla) checks disagreement,
-duplicate answers and empty success. See the
+duplicate answers and empty success. It also tracks a provider effect across a
+timeout and a local reply decode failure. The caller keeps the operation on
+hold until it receives authenticated evidence. The `DecodeAsPreflight` control
+exposes the unsafe assumption that an unreadable reply rules out an effect.
+The model assumes authentication. See the
 [reviewed rules and scope](../../../research/verification/experiments/2026-12-17-ic-services/outcalls.md).
 
 ## Management calls

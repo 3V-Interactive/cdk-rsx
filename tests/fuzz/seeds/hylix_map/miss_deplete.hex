@@ -1,0 +1,10 @@
+# With seven keys per node the eighth insert splits, promoting 57. Removing
+# 0 leaves two minimal leaves [3, 20, 37] and [74, 94, 111]. Retain a share of 20.
+13 08
+08 14 00 00  02 00 00 00
+# Missing key 1 causes a merge and root collapse. Check a fresh read frame.
+02 01 00 00  0b 00 00 00
+# Set 37 to zero. Re-split, remove 0 and fully debit 20 to 37, adding
+# 37 to the funded set and collapsing the root again. Then reopen.
+00 25 00 00  00 00 00 00  03 00 00 00  01 14 25 80  0b 00 00 00
+00 25 09 07  04 00 00 00  09 00 00 00

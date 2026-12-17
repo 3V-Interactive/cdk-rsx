@@ -5,7 +5,7 @@ tools = ["tools/async_delivery.py", "tools/ic_services.py", "tools/ic_services.t
 
 [reviews]
 "tools/async_delivery.toml" = "c6958a8c1dbdb495dded0f0396326ed26c785058c440c17dc04dd9d19a999c95"
-"tools/ic_protocol.toml" = "41c26432e4f664f7efceabb852f9846c3701a2e326ced0a1a12eb33d2716afb5"
+"tools/ic_protocol.toml" = "8218e97324d956b04a8d46e06006642de721abf7c69f32fd5de402a37583d987"
 
 [libraries]
 "targets/ic/ICCallBuilder.tla" = "cbc52551e35e9c485573930643f47d214632c18db65f687d0e2fd92e61bdc69a"
@@ -58,8 +58,8 @@ tools = ["tools/async_delivery.py", "tools/ic_services.py", "tools/ic_services.t
 "targets/ic/examples/EnvelopeDesk.tla" = "d373778edb6c9bddadfb4841e2c78431a4acbd21736069455144bb17319f1b39"
 "targets/ic/examples/FleetDesk.cfg" = "e592ac0c94ffa5413efe10906a406f3c27e73a035e1ca06cb5ffce587578fe0c"
 "targets/ic/examples/FleetDesk.tla" = "7791d44ed700531ab2066faa267c49e2b434fba5fe3387d0f7d25c8da6aac248"
-"targets/ic/examples/FlexibleDesk.cfg" = "9996d2685d88058fe4ea96c376ce3492ae4b5bcc69c55d71ea45e856a022642f"
-"targets/ic/examples/FlexibleDesk.tla" = "b7ed79dedb1592f4f016d9baa20170defce5363c7f4c9fb5e02996765ed35dc3"
+"targets/ic/examples/FlexibleDesk.cfg" = "2f93bff66c6de7af0c1862d3897c99fad152b0e83a655624d1903bde7309c32d"
+"targets/ic/examples/FlexibleDesk.tla" = "a9932d622ab1328b10f7852a1920f572c6e19435665dc8340b3c56703d2118c6"
 "targets/ic/examples/GatewayDesk.cfg" = "b1db13555316ab92f8026dc0eaec2d87c9e75047eb5487fcfc5f995b1d3c1656"
 "targets/ic/examples/GatewayDesk.tla" = "b953d6aea82dc876d85c1b24197649905c746bfbd50571e4e0dc06f4eeedd527"
 "targets/ic/examples/ImageDesk.cfg" = "93f39030e6c0f6d8f031dd04268245f049fbdf29304094c2e40618e18ae1c086"
@@ -102,3 +102,5 @@ tools = ["tools/async_delivery.py", "tools/ic_services.py", "tools/ic_services.t
 "proofs/ic-protocol/CallTurns.tla" = "3858d1e57d0102076dcd3703bc1aeec93074e7ddb4e99e11b09d99cbe2da867a"
 "proofs/ic-protocol/DeliveryCluster.tla" = "9231a3cfad70d8bbe0cc707abe1e6aa504b46521f740d08f4a53f32d80c48867"
 "proofs/ic-protocol/ICRules.tla" = "2b8090213f117bb221b7a38b77ba0121ed3b21c6553f09376052a94f74664fd5"
+"proofs/ic-protocol/NativeCallbacks.tla" = "2733ba6a8fe18d78f06aee07d11a0cee75f9a2fa75dcb44f0b43deeb4bf504fc"
+"proofs/ic-protocol/PriorityAcks.tla" = "c636a66d78b2ab1465ae4c7760b120e8146227053d762572eefa050d6d41da4f"

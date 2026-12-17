@@ -31,6 +31,10 @@ proofs/ic-protocol/CallTurns.tla
 proofs/ic-protocol/DeliveryCluster.cfg
 proofs/ic-protocol/DeliveryCluster.tla
 proofs/ic-protocol/ICRules.tla
+proofs/ic-protocol/NativeCallbacks.cfg
+proofs/ic-protocol/NativeCallbacks.tla
+proofs/ic-protocol/PriorityAcks.cfg
+proofs/ic-protocol/PriorityAcks.tla
 proofs/induction/Custody.smt2
 proofs/induction/Escrow.smt2
 proofs/induction/IndexedOwner.smt2

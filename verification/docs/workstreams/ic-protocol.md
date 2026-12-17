@@ -22,8 +22,10 @@ python3 -B tests/verification/run.py test_ic_protocol
 python3 -B tools/test.py run --task tla:ic-protocol --output tmp/ic-protocol-run
 ```
 
-The [runner](../../tools/ic_protocol.py) checks three complete safety
-searches, 34 required paths and 22 deliberate faults. Each required path
+The [runner](../../tools/ic_protocol.py) checks five complete safety
+searches, 43 required paths and 38 deliberate faults. It also checks
+conditional progress and requires a counterexample for unconditional
+drain after a skipped callback. Each required path
 contradicts a specific `Never…` predicate. Each fault must violate its
 designated invariant. A deadlock, unexpected violation, empty search, timeout
 or missing trace fails the check. The separate `proof-audit:ic-protocol`
@@ -170,6 +172,94 @@ definition, address, route, deadline and reader compatibility. It also checks
 refusal with live work, missing replies or uncertainty. This complements
 [the KEEP snapshots](takt-keep.md) by reaching every candidate through
 ordinary execution.
+
+## Which callback owns the result and the slot
+
+[NativeCallbacks](../../proofs/ic-protocol/NativeCallbacks.tla) follows one
+operation through a native call. A peer execution commits the effect once
+and retains the receipt across the modeled attempts. The caller either has an idempotent
+retry with room for two outstanding tickets, or one physical slot and an
+explicit reconciliation policy. The latter uses a truthful positive
+receipt as a premise. The example abstracts timeout handling to the
+blocked or retryable state, and treats each ticket as two callback units.
+
+* `MapReply` and `Capture` run inside one callback. A mapper can write
+  to another owner or resolve the operation reentrantly before the
+  outer result is considered. `FinishCallback` commits the image or
+  rolls it back and tries cleanup against the previous image. A separate
+  `Consume` publishes the winning result. `NeverLosingEffect` exposes
+  a committed mapper write even though the old ticket lost. Use pure
+  mappers and check the owner again when applying the winning result.
+* `SkippedDrain` has a required temporal counterexample. The peer commits,
+  the IC consumes a response without executing Wasm, and the sender
+  resolves the timed-out task. The slot stays occupied, the physical KEEP
+  check refuses and the second operation stays queued. Weak fairness of
+  the competing driver cannot run a callback the system no longer owes.
+  `NeverDelayedWake` reaches the contrasting case where the old callback
+  eventually executes. `AvailableProgress` checks that the competitor
+  launches under that fairness premise once capacity becomes available.
+
+The [native tests](../../../cdk-rsx/crates/cdk-rsx-takt/tests/engine.rs)
+drive two actual tickets through `receive` with and without a mapper that
+starts another workflow. A separate case withholds callback execution,
+checks the [runtime gate](../../../cdk-rsx/crates/cdk-rsx-takt/src/runtime.rs)
+after resolution, then supplies a delayed callback as a positive control.
+This tests the local state visible when no callback has run. It cannot
+determine why a callback is absent or reproduce replica prepayment changes.
+The model checks a physical prerequisite for KEEP, excluding other root
+owners, migrations and the installed shutdown sequence.
+
+## What survives a partial acknowledgement
+
+[PriorityAcks](../../proofs/ic-protocol/PriorityAcks.tla) starts with two
+frames each on Control and Interactive for one peer. A batch fits four
+frames. Each lane can gain a third entry during the exchange. Only a
+fresh frame uses receiver budget. The model varies this budget from zero
+to four and tries accepted, lost and trapped acknowledgements. A trap
+has successful cleanup. Frame pairs represent lane and sequence. One
+effect per fresh frame abstracts successful in-order processing.
+
+The [native Reactor regression](../../../cdk-rsx/crates/cdk-rsx-reactor/src/tests.rs)
+and `NeverMixedDrain` exercise the same sequence of prefixes.
+
+| Exchange | Sent through Control / Interactive | Receiver cursor | Sender retires through |
+| --- | --- | --- | --- |
+| Acknowledgement lost during queue growth | 2 / 2 | 2 / 2 | 0 / 0 |
+| Shorter Interactive retry, no budget for Control 3 | 3 / 1 | 2 / 2 | 2 / 1 |
+| Remaining frames | 3 / 3 | 3 / 3 | 3 / 3 |
+
+The middle response caps its Interactive acknowledgement at the last
+offered sequence. The receiver retains its higher cursor, so Interactive 2
+has one effect even after redelivery. The native test checks the actual
+frame values, event results, notification order and permit counts.
+The finite model excludes byte limits, scheduling delay, malformed
+acknowledgements, Maintenance and handlers that block or retry.
+
+Both modules are available to `ic` target designs. To add an app property,
+extend one module and use its adjacent safety configuration with the new
+invariant added. Keep an appropriate witness such as `NeverLosingEffect`
+or `NeverMixedDrain`. The two modules are separate finite examples.
+Connecting either one to a particular workflow requires a mapping from the
+app's tickets, owner writes and receipt rules to the chosen example.
+
+## What the scheduler budget covers
+
+[Scheduler tests](../../../cdk-rsx/crates/cdk-rsx-reactor/tests/scheduler_load.rs)
+charge one synthetic unit per readiness poll and step. After registration
+they vary the number of idle entries up to 2,048, combine due work with
+duplicate notifications and release a permit. The driver budget can be
+exhausted by reconciliation before dispatch starts. The tests require
+one new poll per affected driver, no unrelated polls and delivery of the
+next wake even after a yield or stale ticket compaction.
+
+The [timer heap tests](../../../cdk-rsx/crates/cdk-rsx-timers/src/state.rs)
+cover up to 4,096 cancelled entries behind a live head. Cancelling the head
+or rearming after a deferred update can discard that entire prefix.
+[The busy serial test](../../../cdk-rsx/crates/cdk-rsx-timers/src/global_timer.rs)
+uses the implementation's rescheduling path and synthetic yield points
+to check when an independently due timer reaches the front. It stops
+before the IC self-call. These tests count specific operations. Instruction
+cost, funded dispatch and unconditional progress require separate evidence.
 
 ## Trace correspondence and limits
 

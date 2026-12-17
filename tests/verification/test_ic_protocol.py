@@ -40,14 +40,23 @@ class ProtocolChecks(unittest.TestCase):
         self.assertEqual(item['suite'], 'tla')
         self.assertEqual(item['inputs'], tasks['proof-audit:ic-protocol']['inputs'])
         self.assertIn('verification/proofs/ic-protocol/ICRules.tla', item['inputs'])
+        for module in ('NativeCallbacks', 'PriorityAcks'):
+            for suffix in ('cfg', 'tla'):
+                self.assertIn(f'verification/proofs/ic-protocol/{module}.{suffix}', item['inputs'])
         self.assertIn('verification/tools/ic_protocol.toml', item['inputs'])
         self.assertIn('{run}', item['commands'][0][-1])
 
     def test_case_inventory_and_negative_controls(self):
         cases = {n: (m, cfg, err) for n, m, cfg, err in model.cases(self.files)}
-        self.assertEqual(len(cases), 59)
+        self.assertEqual(len(cases), 88)
         self.assertEqual({n for n, (_, _, err) in cases.items() if not err},
-                         {'CallTurnsSafety', 'DeliveryClusterSafety', 'ContentionSafety'})
+                         {'CallTurnsSafety', 'DeliveryClusterSafety', 'ContentionSafety',
+                          'NativeCallbacksSafety', 'PriorityAcksSafety', 'AvailableProgress'})
+        for prop, expected in (('AvailableProgress', None), ('SkippedDrain', 'SkippedDrain')):
+            module, config, violation = cases[prop]
+            self.assertEqual((module, violation), ('NativeCallbacks', expected))
+            self.assertEqual(config, cases['NativeCallbacksSafety'][1].replace(
+                'SPECIFICATION Spec', 'SPECIFICATION FairSpec') + f'PROPERTY {prop}\n')
         for module, controls in model.MUTANTS.items():
             for bug, prop in controls.items():
                 m, config, expected = cases[bug]
@@ -56,7 +65,10 @@ class ProtocolChecks(unittest.TestCase):
                 self.assertEqual(config.replace(f'"{bug}"', '"None"'), cases[base][1])
         for name in ('NeverFullCycle', 'NeverContended', 'NeverLateAfterRestore',
                      'NeverRefusedUncertain', 'NeverEffectAfterCallback', 'NeverDoubleTrap',
-                     'NeverPeerCallbackTrap', 'NeverExpiredContext', 'NeverSkippedCallback'):
+                     'NeverPeerCallbackTrap', 'NeverExpiredContext', 'NeverSkippedCallback',
+                     'NeverStuck', 'NeverOldWins', 'NeverLosingEffect', 'NeverDiscardedInner',
+                     'NeverInnerWins', 'NeverDelayedWake', 'NeverMixedDrain',
+                     'NeverShorterRetry', 'NeverPartialTrap'):
             self.assertEqual(cases[name][-1], name)
             self.assertTrue(cases[name][1].endswith(name + '\n'))
         rules = self.manifest['rules']
@@ -174,3 +186,35 @@ class ProtocolChecks(unittest.TestCase):
             _, _, _, fixture = model.context('CallTurns', action, {'phase': old}, state)
             self.assertEqual(fixture,
                 'tests/pocketic/lifecycle/timer-recovery.mjs#observations.' + name if name else None)
+
+    def test_traces_distinguish_competitors_and_lane_local_sequences(self):
+        state = dict(phase='done', other='queued', gate=[False, 2], net=['skipped', 'new'])
+        self.assertEqual(model.context('NativeCallbacks', 'Compete', {}, state),
+                         ('sender', [2], 'queued', None))
+        self.assertEqual(model.context('NativeCallbacks', 'ProbeKeep', {}, state),
+                         ('sender', [1], 'denied', None))
+        self.assertEqual(model.context('NativeCallbacks', 'SkipResponse',
+                                       dict(net=['reply', 'new']), state),
+                         ('IC', [1], 'skipped', None))
+        before = dict(ack=[2, 1], packet=[[[1, 3]], [[2, 2], [2, 3]]])
+        self.assertEqual(model.context('PriorityAcks', 'Receive', before, dict(receipt=[3, 3])),
+                         ('peer-A', [3, 5, 6], [3, 3], None))
+
+    def test_skipped_drain_requires_a_stuck_trace_even_under_fair_competition(self):
+        actions = ['Launch', 'Deadline', 'PeerCommit', 'SkipResponse', 'Reconcile',
+                   'Consume', 'ProbeKeep', 'Compete']
+        row = dict(case='SkippedDrain', expectedViolation='SkippedDrain', actions=actions)
+        final = dict(net=['skipped', 'new'], phase='done', effects=1, published=77,
+                     logical=0, units=2, gate=[False, 2], other='queued')
+
+        def check(log='State 10: Stuttering', **updates):
+            trace = [dict(action=name) for name in ['Init', *actions]]
+            trace[-1]['observations'] = dict(final, **updates)
+            with patch.object(model, 'decode_trace', return_value=trace):
+                return model.check_trace(row, 'NativeCallbacks', log, self.files, self.manifest)
+
+        self.assertEqual(check()[-1]['observations'], final)
+        for changes in (dict(log='State 9: Stuttering'), dict(net=['reply', 'new']),
+                        dict(other='started'), dict(gate=[True, 2]), dict(units=0)):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                check(**changes)

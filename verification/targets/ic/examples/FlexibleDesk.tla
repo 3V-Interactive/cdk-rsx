@@ -3,8 +3,8 @@ EXTENDS Naturals, Sequences, FiniteSets
 F == INSTANCE ICFlexibleHttp
 H == INSTANCE ICHttpOutcall
 CONSTANT Fault
-VARIABLES phase, step, message, money, trusted, settled
-vars == <<phase, step, message, money, trusted, settled>>
+VARIABLES phase, step, message, money, trusted, settled, provider, decode
+vars == <<phase, step, message, money, trusted, settled, provider, decode>>
 
 \* Symbolic rates with an independently supplied byte and extra-body
 \* tariff. Four-node subnet, three selected nodes, 2000000 units each.
@@ -96,10 +96,14 @@ Check(k, call) ==
     IN F!Evaluate(call, v, claim, Order(k), extra, elapsed, room, profile)
 
 Init ==
+    /\ provider = "outside" /\ decode = "none"
     /\ phase = "open" /\ step = "" /\ message = [kind |-> "", reason |-> "", responses |-> <<>>, details |-> {}]
     /\ money = Open(Normal).money /\ trusted = FALSE /\ settled = FALSE
 Collect(k) ==
     /\ phase = "open" /\ step' = k /\ phase' = "collected"
+    \* Ghost effect for one success and one delivered error. Neither a
+    \* response sample nor the absence of one tells us what was committed.
+    /\ provider' \in IF k \in {"agree", "timeout"} THEN {"applied", "absent"} ELSE {"outside"}
     /\ LET call == Issue(k)
            result == Check(k, call)
            msg == result.message
@@ -110,20 +114,27 @@ Collect(k) ==
                           [] OTHER -> msg
           /\ money' = result.money
           /\ settled' = (Fault = "TrustEmpty" /\ k = "fire" /\ msg.kind = "ok")
-    /\ UNCHANGED trusted
+    /\ UNCHANGED <<trusted, decode>>
 Late(i) ==
     /\ phase = "collected" /\ message.kind \in {"ok", "err"}
     /\ i \in money.nodes \ money.reported /\ phase' = "reported"
     /\ money' = H!Report(money, {i}, IF i \in DOMAIN Shares(step) THEN Shares(step)[i].spent ELSE 3)
-    /\ UNCHANGED <<message, step, trusted, settled>>
+    /\ UNCHANGED <<message, step, trusted, settled, provider, decode>>
+DecodeFailure ==
+    /\ phase \in {"collected", "reported"} /\ provider # "outside"
+    /\ message.kind \in {"ok", "err"} /\ phase' = "unreadable"
+    /\ decode' = IF Fault = "DecodeAsPreflight" THEN "retry" ELSE "hold"
+    /\ UNCHANGED <<message, step, money, trusted, settled, provider>>
 Close(receipt) ==
-    /\ phase \in {"collected", "reported"} /\ message.kind \in {"ok", "err"}
+    /\ phase \in {"collected", "reported", "unreadable"} /\ message.kind \in {"ok", "err"}
+    /\ receipt => provider # "absent"
     /\ phase' = "closed" /\ money' = H!ReleaseMissing(money, IF Fault = "Leak" THEN 59 ELSE 60)
     /\ trusted' = receipt /\ settled' = receipt
-    /\ UNCHANGED <<message, step>>
+    /\ UNCHANGED <<message, step, provider, decode>>
 Next ==
     \/ \E k \in Cases : Collect(k)
     \/ \E i \in 1..3 : Late(i)
+    \/ DecodeFailure
     \/ \E receipt \in BOOLEAN : Close(receipt)
     \/ (phase # "open" /\ (phase = "closed" \/ message.kind \in {"reject", "pending"})) /\ UNCHANGED vars
 
@@ -154,6 +165,9 @@ Spend == phase = "collected" =>
     /\ (step = "split" => money.reported = {1, 2} /\ money.used = 390)
 Accounting == H!Accounting(money) /\ (phase = "closed" => H!Outstanding(money) = 0)
 Settlement == settled => trusted
+DecodeSafety == decode # "none" =>
+    /\ decode = "hold" /\ message.kind \in {"ok", "err"}
+    /\ (settled => provider = "applied" /\ trusted)
 
 NeverFire == ~(step = "fire" /\ message.kind = "ok" /\ message.responses = <<>>)
 NeverEmptyProof == ~(step = "validate" /\ message.kind = "ok")
@@ -164,4 +178,6 @@ NeverExhausted == ~(message.reason = "out_of_cycles" /\ message.kind = "err")
 NeverTooLarge == ~(message.reason = "responses_too_large" /\ message.kind = "err")
 NeverLate == ~(step = "timeout" /\ phase = "reported" /\ money.used > 0)
 NeverSettled == ~(step = "too_many_rejects" /\ settled /\ trusted)
+NeverUnreadableEffect == ~(phase = "unreadable" /\ provider = "applied" /\ step = "timeout")
+NeverUnreadableReceipt == ~(decode = "hold" /\ settled /\ step = "agree")
 =============================================================================

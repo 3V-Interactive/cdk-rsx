@@ -82,6 +82,18 @@ fn regressions(name: &str, seeds: &BTreeMap<PathBuf, Vec<u8>>) {
                 graph_nyxus::check_seed(file, required(file));
             }
         }
+        "minima_collections" => newstack_fuzz::targets::minima_collections::check_bitmap_seed(
+            required("bitmap_bounds.hex"),
+        ),
+        "minima_graph" => newstack_fuzz::targets::minima_graph::check_interruption_seed(required(
+            "interrupted.hex",
+        )),
+        "hylix_map" => {
+            newstack_fuzz::targets::hylix_map::check_deletion_seed(required("miss_deplete.hex"))
+        }
+        "ashroot_relations" => newstack_fuzz::targets::ashroot_relations::check_boundary_seed(
+            required("tight_delete.hex"),
+        ),
         "hylix_transform" => hylix_transform::assert_reuse_witness(required("mapper_reuse.hex")),
         "takt_calls" => {
             for file in [

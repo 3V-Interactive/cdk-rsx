@@ -4,6 +4,7 @@
 //! insert,replace,upsert,remove,remove_many(id,a,b),clear_table,clear_all,audit.
 //! flags bits0..4 enable the five references; bit5 requires the nullable pair
 //! to have equal presence. code bit7 requests zero limits on delete/clear.
+//! On valid graph deletions bit6 checks exact and one-short work limits.
 //! Consecutive audits also propose inserts in groups of up to three. Each
 //! checks the group so far with the top two code bits as its length limit.
 //! Oracle computes complete closure/final candidates. If simultaneous final
@@ -12,8 +13,8 @@
 use super::ashroot_support::{self as support, POLICY};
 use crate::{MAX_STEPS, input::Input};
 use cdk_rsx_ashroot::{
-    Cascade, Database, DatabaseSpec, Error, Foreign, I0, I1, I2, I3, I4, I5, Projection,
-    PutOutcome, RemoveOutcome, Restrict, Result, SetNull, TableSpec, Unique,
+    Cascade, Database, DatabaseSpec, Error, Foreign, I0, I1, I2, I3, I4, I5, Limits, Projection,
+    PutOutcome, RemoveOutcome, Restrict, Result, RowId, SetNull, TableSpec, Unique,
 };
 use cdk_rsx_store::{Actor, Store};
 use std::{
@@ -285,7 +286,69 @@ fn audit(actor: &Actor<root::Memory>, db: &Database<App>, rows: &BTreeMap<u64, R
         })
         .unwrap();
 }
+// Compute successful planning work from the forward references alone. Rows
+// count every distinct affected identity, but the input must also fit before
+// deduplication. Repeated edges each count, even in cycles and diamonds.
+fn boundaries(
+    rows: &BTreeMap<u64, Row>,
+    next: &BTreeMap<u64, Row>,
+    roots: &[u64],
+) -> (Limits, Vec<Limits>) {
+    let affected = rows.iter().filter(|(k, v)| next.get(k) != Some(*v)).count();
+    let mut edges = 0;
+    let mut nullable = false;
+    for row in rows.values() {
+        for (index, (present, parent)) in links(row).into_iter().enumerate() {
+            if present && !next.contains_key(&parent) {
+                edges += 1;
+                nullable |= index >= 3;
+            }
+        }
+    }
+    let mut exact = Limits {
+        rows: affected.max(roots.len()).max(1),
+        edges: edges.max(1),
+        ..Limits::default()
+    };
+    // Temporary SetNull intent charges depend on discovery order. The
+    // two-table integration test checks both orders with known byte totals.
+    if !nullable {
+        exact.bytes = (2 * affected * size_of::<RowId<u64>>()).max(1);
+    }
+    let mut short = vec![
+        Limits {
+            rows: exact.rows - 1,
+            ..exact
+        },
+        Limits {
+            edges: exact.edges - 1,
+            ..exact
+        },
+    ];
+    if !nullable {
+        short.push(Limits {
+            bytes: exact.bytes - 1,
+            ..exact
+        });
+    }
+    (exact, short)
+}
+
+#[derive(Default)]
+struct Coverage {
+    restricted: bool,
+    mixed: bool,
+    duplicate_roots: bool,
+}
+pub fn check_boundary_seed(data: &[u8]) {
+    let seen = exercise(data);
+    assert!(seen.restricted && seen.mixed && seen.duplicate_roots);
+}
 pub fn run(data: &[u8]) {
+    exercise(data);
+}
+fn exercise(data: &[u8]) -> Coverage {
+    let mut coverage = Coverage::default();
     let (actor, db) = root::install();
     let mut rows = BTreeMap::new();
     let mut proposed = Vec::new();
@@ -344,19 +407,38 @@ pub fn run(data: &[u8]) {
                 };
                 let reject = code & 128 != 0;
                 let (next, effects, errors) = deletion(&rows, &roots, reject);
-                let actual = actor
-                    .with(|s, _| {
-                        Ok(match op % 8 {
-                            3 => db.remove_with_effects::<Nodes>(s, id, support::limits(reject)),
-                            4 => db.remove_many::<Nodes>(
-                                s,
-                                roots.iter().copied(),
-                                support::limits(reject),
-                            ),
-                            _ => db.clear_table::<Nodes>(s, support::limits(reject)),
+                let remove = |limits| {
+                    actor
+                        .with(|s, _| {
+                            Ok(match op % 8 {
+                                3 => db.remove_with_effects::<Nodes>(s, id, limits),
+                                4 => db.remove_many::<Nodes>(s, roots.iter().copied(), limits),
+                                _ => db.clear_table::<Nodes>(s, limits),
+                            })
                         })
-                    })
-                    .unwrap();
+                        .unwrap()
+                };
+                let limits = if errors.is_empty() && code & 64 != 0 {
+                    let (exact, short) = boundaries(&rows, &next, &roots);
+                    for limits in short {
+                        assert_eq!(remove(limits), Err(Error::Limit), "{limits:?}");
+                        audit(&actor, &db, &rows);
+                    }
+                    coverage.mixed |= effects
+                        == RemoveOutcome {
+                            deleted: 4,
+                            nullified: 1,
+                        }
+                        && exact.edges == 8;
+                    coverage.duplicate_roots |= roots.len() == 3
+                        && effects.deleted == 1
+                        && exact.bytes == 2 * size_of::<RowId<u64>>();
+                    exact
+                } else {
+                    support::limits(reject)
+                };
+                let actual = remove(limits);
+                coverage.restricted |= matches!(actual, Err(Error::Restricted { .. }));
                 if errors.is_empty() {
                     assert_eq!(actual, Ok(effects));
                     rows = next;
@@ -403,4 +485,5 @@ pub fn run(data: &[u8]) {
         .unwrap();
     drop(db);
     drop(actor);
+    coverage
 }

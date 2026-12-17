@@ -150,14 +150,15 @@ DESIGNS = {
         SkipBinding='Validation', FinalLink='Validation', OldTime='Validation',
         AnyIssuer='Publication', AnyClaim='Publication', SkipRevocation='Publication',
         OldPermit='Publication', CarryClaim='PeerIsolation')),
-    'FlexibleDesk': (92, (
+    'FlexibleDesk': (126, (
         'NeverFire', 'NeverEmptyProof', 'NeverDisagree', 'NeverDuplicate',
-        'NeverExtra', 'NeverExhausted', 'NeverTooLarge', 'NeverLate', 'NeverSettled'), dict(
+        'NeverExtra', 'NeverExhausted', 'NeverTooLarge', 'NeverLate', 'NeverSettled',
+        'NeverUnreadableEffect', 'NeverUnreadableReceipt'), dict(
         LooseMethod='Admission', Legacy='Admission', RepeatSigner='Evidence',
         InclusiveTimeout='Evidence', NoShare='Evidence', EarlySize='Evidence',
         EarlySpend='Evidence', DropExtra='Sampling', RejectError='Errors',
         Merge='Sampling', Consensus='Sampling', Labelled='Sampling', Leak='Accounting',
-        TrustEmpty='Settlement')),
+        TrustEmpty='Settlement', DecodeAsPreflight='DecodeSafety')),
     'VisibilityDesk': (202, (
         'NeverHidden', 'NeverViewer', 'NeverEnvironment', 'NeverCloud', 'NeverPath',
         'NeverDisabled', 'NeverTrapped', 'NeverQuery', 'NeverLocal', 'NeverCopy'), dict(

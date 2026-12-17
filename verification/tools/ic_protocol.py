@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check bounded IC execution rules and a three-canister delivery lifecycle."""
+"""Check bounded IC execution rules, delivery, native callback and lane accounting."""
 import argparse
 import json
 from pathlib import Path
@@ -9,13 +9,15 @@ import tempfile
 import tomllib
 
 import async_delivery as tlc
+import tlc_result
 
 ROOT = Path(__file__).resolve().parents[2]
 PROOFS = ROOT / 'verification/proofs/ic-protocol'
 MANIFEST = Path(__file__).with_suffix('.toml')
 # Refresh only after reviewing the rule ranges, source correspondence and model.
-REVIEWED = '41c26432e4f664f7efceabb852f9846c3701a2e326ced0a1a12eb33d2716afb5'
-MODULES = ('CallTurns', 'DeliveryCluster')
+REVIEWED = '8218e97324d956b04a8d46e06006642de721abf7c69f32fd5de402a37583d987'
+MODULES = ('CallTurns', 'DeliveryCluster', 'NativeCallbacks', 'PriorityAcks')
+TEMPORAL = {'AvailableProgress': None, 'SkippedDrain': 'SkippedDrain'}
 MUTANTS = {
     'CallTurns': dict(LeakLoan='NoEscapedLoan', ReadyCommits='LocalAtomicity',
                       RollbackError='LocalAtomicity', CallbackOnRefusal='LocalAtomicity',
@@ -28,6 +30,15 @@ MUTANTS = {
                             KeepTrappedAck='AckRetained', CrossRoute='Ownership',
                             FreeOnDeadline='Accounting', UnsafeUpgrade='SafeUpgrade',
                             ForgetWatch='SafeUpgrade', CommitFailedUpgrade='SafeUpgrade'),
+    'NativeCallbacks': dict(OverwriteWinner='OneWinner', UndoLosingMapper='MapperCommit',
+                            Impure='MapperCommit', CommitTrappedMapper='OneWinner',
+                            ExitOnSkip='PhysicalSlots', ResolveReleases='PhysicalSlots',
+                            LogicalKeep='KeepGate', LogicalCapacity='PhysicalSlots',
+                            RetrySkipped='AttemptLimit'),
+    'PriorityAcks': dict(ReplaceBytes='SavedBytes', RewindCursor='LaneEffects',
+                         ApplyDuplicate='LaneEffects', WholeFlight='LanePrefixes',
+                         MixLanes='LanePrefixes', CommitAckOnTrap='LanePrefixes',
+                         LeakOnLoss='OneExchange'),
 }
 require = tlc.require
 digest = tlc.digest
@@ -108,6 +119,10 @@ def cases(files):
         for name, prop in MUTANTS[module].items():
             base = tight if name == 'Overbook' else cfg
             yield name, module, base.replace('"None"', f'"{name}"'), prop
+        if module == 'NativeCallbacks':
+            for name, expected in TEMPORAL.items():
+                fair = cfg.replace('SPECIFICATION Spec', 'SPECIFICATION FairSpec')
+                yield name, module, fair + f'PROPERTY {name}\n', expected
 
 
 # TLC 1.7.4 prints the finite values used here as simple scalars and tuples.
@@ -139,6 +154,33 @@ def context(module, action, before, state):
     actor, keys, result, fixture = 'sender', [], None, None
     if action == 'Init':
         return 'network', keys, result, fixture
+    if module == 'NativeCallbacks':
+        if action == 'PeerCommit':
+            actor = 'peer-A'
+        if action == 'SkipResponse':
+            actor = 'IC'
+        result = state['phase']
+        if action in ('MapReply', 'Capture'):
+            result = state['stage'][2]
+        elif action in ('FinishCallback', 'SkipResponse', 'LateExit'):
+            attempt = changed_index(before['net'], state['net'])
+            result = state['net'][attempt - 1]
+        elif action == 'ProbeKeep':
+            result = 'allowed' if state['gate'][0] else 'denied'
+        elif action == 'Compete':
+            return actor, [2], state['other'], fixture
+        return actor, [1], result, fixture
+    if module == 'PriorityAcks':
+        # Frame keys 1..3 are Control, 4..6 Interactive. Use positions
+        # rather than payloads, which a negative control can corrupt.
+        if action == 'Grow':
+            return actor, [3, 6], 'appended', fixture
+        packet = state['packet'] if action == 'Prepare' else before['packet']
+        keys = [3 * lane + before['ack'][lane] + i + 1
+                for lane, frames in enumerate(packet) for i in range(len(frames))]
+        if action == 'Receive':
+            actor = 'peer-A'
+        return actor, keys, state['receipt'] if action == 'Receive' else state['ack'], fixture
     if module == 'CallTurns':
         if action in ('LateCommit', 'Peer', 'PeerSuspend', 'PeerCallbackTrap'):
             actor = 'peer-A'
@@ -222,10 +264,25 @@ def decode_trace(module, log, files, manifest):
 
 
 def check_trace(row, module, log, files, manifest):
+    if row['case'] == 'SkippedDrain':
+        # Require the actual permanent loss of a slot. An unfair trace
+        # ignoring a still-runnable callback would not establish this.
+        end = f"State {len(row['actions']) + 2}: Stuttering"
+        require(log.splitlines().count(end) == 1, 'Expected one terminal stuttering step')
+        log = log.replace(end, '')
     trace = decode_trace(module, log, files, manifest)
     actions = [step['action'] for step in trace[1:]]
     require(actions == row['actions'] and bool(trace) == bool(row['expectedViolation']),
             'Unexpected or incomplete trace')
+    if row['case'] == 'SkippedDrain':
+        final = trace[-1]['observations']
+        require({'PeerCommit', 'SkipResponse', 'Deadline', 'Reconcile', 'Consume',
+                 'ProbeKeep', 'Compete'} <= set(actions)
+                and final['net'] == ['skipped', 'new'] and final['effects'] == 1
+                and final['phase'] == 'done' and final['published'] == 77
+                and final['logical'] == 0 and final['units'] == 2
+                and final['gate'] == [False, 2] and final['other'] == 'queued',
+                'Missing reconciled operation with a stranded physical slot')
     for name, rule in manifest['rules'].items():
         if rule['witness'] == row['case']:
             require(rule['action'] in actions, f'{name}: witness missed required action')
@@ -257,9 +314,10 @@ def run(jar, output, spec_source=None, replica_source=None):
                 proc = subprocess.run(command, cwd=stage, stdout=stream, stderr=subprocess.STDOUT,
                                       timeout=120)
             text = log.read_text()
-            row = tlc.validate(name, expected, proc.returncode, text)
+            row = tlc_result.validate(name, expected, proc.returncode, text,
+                                      temporal=name in TEMPORAL)
             trace = check_trace(row, module, text, files, manifest)
-            outcome = 'checked' if not expected else 'witness' if name == expected else 'expected counterexample'
+            outcome = 'checked' if not expected else 'witness' if name.startswith('Never') else 'expected counterexample'
             results.append({**row, 'module': module, 'outcome': outcome, 'trace': trace,
                             'configSha256': digest(cfg.encode()), 'logSha256': digest(log.read_bytes())})
             print(f"{name}: {outcome}, {row['distinctStates']} distinct states", flush=True)

@@ -6,7 +6,9 @@
 //! 37-byte values, whose width leaves unused node tails; 9..12 SlotArena: allocate,
 //! batch allocate, remove or remove_discard, then reads through live and stale ids,
 //! with exact LIFO free-list reuse and generations;
-//! 13..15 BitmapSet: scalar, grouped and paged range; 16..18 build, query and retire
+//! 13..15 BitmapSet: scalar, grouped and paged range. Bits 5 and 7 of the ID
+//! selector choose the original small IDs, either half of a 20-bit domain, or
+//! explicit node, block and rejection boundaries. 16..18 build, query and retire
 //! FrozenPrefixSums, FrozenSortedMap and FrozenHashMap sized by a. Full checks run at
 //! FULL_CHECK_INTERVAL and at the end; every operation asserts its own result.
 use crate::{MAX_STEPS, input::Input};
@@ -14,12 +16,48 @@ use cdk_rsx_collections_minima::{
     Arena, BitmapSet, Error, FixedBytes, FixedVec, FrozenHashMap, FrozenPrefixSums,
     FrozenSortedMap, HashBuildConfig, NodeBuffer, SlotArena, SlotId, SortedBuildConfig, Workspace,
 };
-use cdk_rsx_platform::memory::VecMemory;
+use cdk_rsx_platform::memory::{Memory, MemoryResult, VecMemory};
 use std::collections::{BTreeMap, BTreeSet};
 
 type Wide = FixedBytes<37>;
 const ID_BOUND: u64 = 600_000;
+const BLOCK_BITS: u64 = cdk_rsx_collections_minima::BLOCK_BYTES * 8;
+const NODE_BITS: u64 = cdk_rsx_collections_minima::NODE_BYTES as u64 * 8;
 const MAX_VALUES: usize = 12_000;
+
+// A rejected insert must never touch the provider, even if a later write
+// would restore its original contents or allocation reused a free block.
+struct Observed {
+    memory: VecMemory,
+    mutations: usize,
+}
+// SAFETY: this wrapper owns the only VecMemory and forwards all byte operations.
+unsafe impl Memory for Observed {
+    fn len(&self) -> u64 {
+        self.memory.len()
+    }
+    fn grow_to(&mut self, len: u64) -> MemoryResult<()> {
+        self.mutations += 1;
+        self.memory.grow_to(len)
+    }
+    fn read(&self, at: u64, out: &mut [u8]) -> MemoryResult<()> {
+        self.memory.read(at, out)
+    }
+    fn write(&mut self, at: u64, bytes: &[u8]) -> MemoryResult<()> {
+        self.mutations += 1;
+        self.memory.write(at, bytes)
+    }
+}
+fn snapshot(arena: &Arena<Observed>, set: &BitmapSet) -> (usize, u64, usize, u64) {
+    (arena.with_memory(|m| m.mutations), arena.root().allocated_blocks(), set.block_count(), set.len())
+}
+
+#[derive(Default)]
+struct Coverage {
+    rejected_scalar: bool,
+    rejected_suffix: bool,
+    second_block: bool,
+}
 
 fn value(seed: u64, i: u64) -> u64 {
     seed.wrapping_mul(0x9e37_79b9_7f4a_7c15).wrapping_add(i.wrapping_mul(0xbf58_476d_1ce4_e5b9))
@@ -46,7 +84,7 @@ impl State {
             (self.high_water - 1, 1)
         })
     }
-    fn check(&self, arena: &Arena<VecMemory>, w: &mut Workspace) {
+    fn check(&self, arena: &Arena<Observed>, w: &mut Workspace) {
         assert_eq!(self.vec.len(), self.mv.len() as u64);
         let mut seen = 0;
         let count = self
@@ -85,24 +123,83 @@ impl State {
             assert!(!self.slots.contains(arena, *id).unwrap());
         }
         assert_eq!(self.bits.len(), self.mb.len() as u64);
-        for id in self.mb.iter().take(32) {
-            assert!(self.bits.contains(arena, *id, w).unwrap());
+        self.range(arena, 0, ID_BOUND, 256, 8, w);
+    }
+    fn range(
+        &self,
+        arena: &Arena<Observed>,
+        mut start: u64,
+        end: u64,
+        mut width: usize,
+        mut budget: usize,
+        w: &mut Workspace,
+    ) {
+        let mut out = [0; 256];
+        // After the first call each page must consume an ID or finish a node.
+        for _ in 0..self.mb.len() + ID_BOUND.div_ceil(NODE_BITS) as usize + 2 {
+            let result = self.bits.range(arena, start, end, &mut out[..width], budget, w);
+            if start > end || end > ID_BOUND {
+                assert_eq!(result, Err(Error::Bounds));
+                return;
+            }
+            let page = result.unwrap();
+            assert!(page.nodes_read <= budget && page.written <= width);
+            let stop = page.next.unwrap_or(end);
+            assert!((start..=end).contains(&stop));
+            assert!(out[..page.written].iter().eq(self.mb.range(start..stop)), "bitmap page");
+            let Some(next) = page.next else { return };
+            assert!(next < end && (next > start || width == 0 || budget == 0));
+            start = next;
+            width = out.len();
+            budget = 8;
         }
+        panic!("bitmap pagination made no progress");
     }
 }
 fn id(a: u8, b: u8, c: u8) -> u64 {
     ((a as u64) << 8 | b as u64) * (1 + (c as u64 & 7))
 }
+fn bitmap_id(a: u8, b: u8, c: u8) -> u64 {
+    const EDGES: &[u64] = &[
+        0,
+        7,
+        8,
+        NODE_BITS - 1,
+        NODE_BITS,
+        BLOCK_BITS - 1,
+        BLOCK_BITS,
+        BLOCK_BITS + 1,
+        ID_BOUND - 1,
+        ID_BOUND,
+        ID_BOUND + 1,
+        u64::MAX,
+    ];
+    let low = id(a, b, 0) | (u64::from(c & 7) << 16);
+    match c & 0xa0 {
+        0x20 => low,
+        0x80 => low | (1 << 19),
+        0xa0 => EDGES[b as usize % EDGES.len()],
+        _ => id(a, b, c),
+    }
+}
 fn sorted_ids(a: u8, b: u8, c: u8, n: usize) -> Vec<u64> {
     let mut ids: Vec<u64> = (0..n as u64)
-        .map(|i| id(a.wrapping_add((i / 3) as u8), b.wrapping_add(i as u8), c))
+        .map(|i| bitmap_id(a.wrapping_add((i / 3) as u8), b.wrapping_add(i as u8), c))
         .collect();
     ids.sort_unstable();
     ids
 }
 pub fn run(data: &[u8]) {
+    exercise(data);
+}
+pub fn check_bitmap_seed(data: &[u8]) {
+    let coverage = exercise(data);
+    assert!(coverage.rejected_scalar && coverage.rejected_suffix && coverage.second_block);
+}
+fn exercise(data: &[u8]) -> Coverage {
+    let mut coverage = Coverage::default();
     let mut input = Input::new(data);
-    let mut arena = Arena::format(VecMemory::new()).unwrap();
+    let mut arena = Arena::format(Observed { memory: VecMemory::new(), mutations: 0 }).unwrap();
     let mut buffer = NodeBuffer::new();
     let w = &mut buffer.workspace();
     let mut s = State {
@@ -302,14 +399,21 @@ pub fn run(data: &[u8]) {
                 assert!(s.slots.get(&arena, foreign_id, w).is_err(), "foreign slot admitted");
             }
             13 => {
-                let target = id(a, b, c);
+                let target = bitmap_id(a, b, c);
                 match c >> 3 & 3 {
                     0 | 1 => {
+                        let before = (target >= ID_BOUND).then(|| snapshot(&arena, &s.bits));
                         let result = s.bits.insert(&mut arena, target, w);
-                        if target < ID_BOUND {
-                            assert_eq!(result.unwrap(), s.mb.insert(target));
-                        } else {
+                        if let Some(before) = before {
                             assert_eq!(result, Err(Error::Bounds));
+                            assert_eq!(snapshot(&arena, &s.bits), before);
+                            coverage.rejected_scalar = true;
+                        } else {
+                            assert_eq!(result.unwrap(), s.mb.insert(target));
+                            if target >= BLOCK_BITS {
+                                assert_eq!(s.bits.block_count(), 2);
+                                coverage.second_block = true;
+                            }
                         }
                     }
                     2 => assert_eq!(s.bits.remove(&mut arena, target, w).unwrap(), s.mb.remove(&target)),
@@ -318,14 +422,18 @@ pub fn run(data: &[u8]) {
             }
             14 => {
                 let ids = sorted_ids(a, b, c, 1 + a as usize % 60);
-                let admitted: Vec<u64> = ids.iter().copied().filter(|i| *i < ID_BOUND).collect();
                 if c & 64 == 0 {
+                    let before = ids.iter().any(|id| *id >= ID_BOUND).then(|| snapshot(&arena, &s.bits));
                     let result = s.bits.insert_grouped(&mut arena, &ids, w);
-                    if admitted.len() == ids.len() {
+                    if let Some(before) = before {
+                        assert_eq!(result, Err(Error::Bounds));
+                        assert_eq!(snapshot(&arena, &s.bits), before);
+                        coverage.rejected_suffix |= ids.len() > 1
+                            && ids[ids.len() - 2] < ID_BOUND
+                            && !s.mb.contains(&ids[ids.len() - 2]);
+                    } else {
                         let fresh = ids.iter().filter(|i| s.mb.insert(**i)).count();
                         assert_eq!(result.unwrap(), fresh as u64);
-                    } else {
-                        assert_eq!(result, Err(Error::Bounds));
                     }
                 } else {
                     let gone = ids.iter().filter(|i| s.mb.remove(*i)).count();
@@ -337,37 +445,9 @@ pub fn run(data: &[u8]) {
                     assert_eq!(present, s.mb.contains(i));
                 }
             }
-            15 => {
-                let start = id(a, b, 0).min(ID_BOUND);
-                let end = id(b, c, a).min(ID_BOUND);
-                let mut out = vec![0; a as usize % 40];
-                let budget = b as usize % 5;
-                let result = s.bits.range(&arena, start, end, &mut out, budget, w);
-                if start > end {
-                    assert_eq!(result, Err(Error::Bounds));
-                } else {
-                    let page = result.unwrap();
-                    assert!(page.nodes_read <= budget && page.written <= out.len());
-                    let expect: Vec<u64> =
-                        s.mb.range(start..end).copied().take(page.written).collect();
-                    assert_eq!(&out[..page.written], expect, "range page");
-                    let mut rest = vec![0; 256];
-                    let mut got = out[..page.written].to_vec();
-                    let mut next = page.next;
-                    while let Some(from) = next {
-                        assert!(from > start || got.is_empty() && from == start);
-                        let more = s.bits.range(&arena, from, end, &mut rest, 8, w).unwrap();
-                        got.extend_from_slice(&rest[..more.written]);
-                        next = more.next;
-                    }
-                    if page.next.is_some() || got.len() == s.mb.range(start..end).count() {
-                        let all: Vec<u64> = s.mb.range(start..end).copied().collect();
-                        assert_eq!(got, all, "resumed range");
-                    } else {
-                        panic!("range ended early without a resume point");
-                    }
-                }
-            }
+            15 => s.range(
+                &arena, bitmap_id(a, b, c), bitmap_id(b, c, a), a as usize % 40, b as usize % 5, w,
+            ),
             16 => {
                 let n = a as u64 * 11;
                 let scale = if c & 1 == 0 { 0xffff } else { u64::MAX / 512 };
@@ -497,4 +577,6 @@ pub fn run(data: &[u8]) {
     slots.retire(&mut arena).unwrap();
     foreign.retire(&mut arena).unwrap();
     bits.retire(&mut arena).unwrap();
+    assert_eq!(arena.root().allocated_blocks(), 0);
+    coverage
 }

@@ -655,6 +655,85 @@ fn timeout_keeps_physical_slot_until_callback_exits() -> Result<()> {
     })
 }
 #[test]
+fn reconciliation_without_an_executed_callback_still_owns_the_only_native_slot() -> Result<()> {
+    let h = setup(
+        Settings::default(),
+        RuntimeSettings {
+            max_physical: 1,
+            ..Default::default()
+        },
+    )?;
+    let mut f = Flow::new(Mode::Remote);
+    f.safety = Safety::Reconcile;
+    let original = h.run(|app| {
+        app.first().send(&f, 9, 0, 20)?.unwrap();
+        Ok(pump(app.first(), &f, 0)?.remove(0))
+    })?;
+    // No receive, cleanup or physical_exit. Locally this prefix is also
+    // possible when a response was consumed without executing Wasm.
+    h.run(|app| {
+        assert!(pump(app.first(), &f, 1_000_000)?.is_empty());
+        let key = original.context.key;
+        let saved = snapshot(app.first(), 0)?;
+        assert_eq!(saved.nodes[0].phase, Phase::Blocked(BlockReason::Timeout));
+        assert!(saved.nodes[0].uncertain);
+        assert_eq!(
+            app.first().resume(key, 1_000_000)?,
+            Err(Problem::UnsafeRetry)
+        );
+        app.first().resolve(key, Known::Ok(77), 1_000_000)?.unwrap();
+        assert!(pump(app.first(), &f, 1_000_000)?.is_empty());
+        assert_eq!(snapshot(app.first(), 0)?.status, Status::Succeeded(77));
+        Ok(())
+    })?;
+    h.run(|app| {
+        let stats = app.runtime().stats()?;
+        assert_eq!(
+            (stats.pending, stats.logical_calls, stats.physical_calls),
+            (0, 0, 1)
+        );
+        let scheduler = app.engines.runtime.scheduler().stats();
+        assert_eq!((scheduler.permits, scheduler.callback_units), (1, 2));
+        assert_eq!(
+            app.engines
+                .runtime
+                .check_local_upgrade(&app.scope.read_only()),
+            Err(Error::InvalidInput(
+                "local-work KEEP requires physical and call drain"
+            ))
+        );
+        let other = app.second().send(&f, 11, 1_000_000, 20)?.unwrap();
+        assert!(pump(app.second(), &f, 1_000_000)?.is_empty());
+        assert_eq!(
+            snapshot(app.second(), other)?.nodes[0].phase,
+            Phase::QueuedCall
+        );
+        Ok(())
+    })?;
+
+    // Positive control for a *delayed* response. Only this branch has
+    // executable Wasm that can exit the ticket and admit the next call.
+    h.run(|app| {
+        let late = ReplyObserver {
+            reply: Box::new(|_| panic!("a retired task cannot run the mapper")),
+        };
+        assert!(!app.first().receive(&late, &original, &[], 1_000_001)?);
+        assert!(app.first().physical_exit(&original)?);
+        let other = pump(app.second(), &f, 1_000_001)?.remove(0);
+        assert_eq!(other.request.args(), &11u64.to_le_bytes());
+        assert!(app.second().reply(&other, Reply::Ok(88), 1_000_002)?);
+        assert!(app.second().physical_exit(&other)?);
+        pump(app.second(), &f, 1_000_002)?;
+        assert_eq!(snapshot(app.first(), 0)?.status, Status::Succeeded(77));
+        assert_eq!(snapshot(app.second(), 0)?.status, Status::Succeeded(88));
+        app.engines
+            .runtime
+            .check_local_upgrade(&app.scope.read_only())?;
+        Ok(())
+    })
+}
+
+#[test]
 fn retry_keeps_exact_request_and_operation_key() -> Result<()> {
     let h = setup(Settings::default(), RuntimeSettings::default())?;
     let mut f = Flow::new(Mode::Remote);
@@ -1870,6 +1949,82 @@ fn reply_mapper_reads_original_calling_node_and_reenters_admission_before_commit
         assert_eq!(app.runtime().stats()?.pending, 0);
         Ok(())
     })
+}
+
+#[test]
+fn fenced_attempt_can_run_a_mapper_before_its_result_is_discarded() -> Result<()> {
+    for effectful in [false, true] {
+        let h = setup(Settings::default(), RuntimeSettings::default())?;
+        let mut f = Flow::new(Mode::Remote);
+        f.retries = 1;
+        let now = 2_000_000;
+        let old = h.run(|app| {
+            app.first().send(&f, 9, 0, 20)?.unwrap();
+            let first = pump(app.first(), &f, 0)?.remove(0);
+            pump(app.first(), &f, 1_000_000)?;
+            let second = pump(app.first(), &f, now)?.remove(0);
+            assert_eq!(first.context.key, second.context.key);
+            assert_eq!(first.request, second.request);
+            assert_eq!(app.runtime().stats()?.physical_calls, 2);
+            let winner = ReplyObserver {
+                reply: Box::new(|context| {
+                    assert_eq!(context.attempt, 2);
+                    Reply::Resolved(Known::Ok(77))
+                }),
+            };
+            assert!(app.first().receive(&winner, &second, &[], now)?);
+            assert!(app.first().physical_exit(&second)?);
+            Ok(first)
+        })?;
+        // The task still exists until consumption. Even though callback
+        // capture is fenced, mapping runs in a new write scope first.
+        let mapped = Cell::new(0);
+        h.run(|app| {
+            let before = snapshot(app.first(), 0)?;
+            assert_eq!(before.nodes[0].phase, Phase::Received);
+            assert!(before.nodes[0].confirmed_success);
+            let loser = ReplyObserver {
+                reply: Box::new(|context| {
+                    assert_eq!(context.attempt, 1);
+                    mapped.set(mapped.get() + 1);
+                    if effectful {
+                        assert_eq!(
+                            app.second()
+                                .send(&Flow::new(Mode::Local), 10, now, 20)
+                                .unwrap(),
+                            Ok(0)
+                        );
+                    }
+                    Reply::Ok(42)
+                }),
+            };
+            assert!(!app.first().receive(&loser, &old, &[], now)?);
+            assert_eq!(mapped.get(), 1);
+            assert_eq!(app.runtime().stats()?.logical_calls, 0);
+            assert_eq!(app.runtime().stats()?.physical_calls, 1);
+            assert!(app.first().physical_exit(&old)?);
+            assert!(!app.first().physical_exit(&old)?);
+            Ok(())
+        })?;
+        h.run(|app| {
+            if effectful {
+                assert_eq!(snapshot(app.second(), 0)?.status, Status::Succeeded(11));
+            } else {
+                assert!(app.second().snapshot(0)?.is_none());
+            }
+            assert!(pump(app.first(), &f, now)?.is_empty());
+            assert_eq!(snapshot(app.first(), 0)?.status, Status::Succeeded(77));
+            let stats = app.runtime().stats()?;
+            assert_eq!(
+                (stats.pending, stats.logical_calls, stats.physical_calls),
+                (0, 0, 0)
+            );
+            let scheduler = app.engines.runtime.scheduler().stats();
+            assert_eq!((scheduler.permits, scheduler.callback_units), (0, 0));
+            Ok(())
+        })?;
+    }
+    Ok(())
 }
 
 #[test]

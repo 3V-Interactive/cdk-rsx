@@ -161,7 +161,7 @@ python3 -B verification/tools/sdk_contracts.py check \
 
 Select `--contract collections` for just its producer and consumer. Selection
 is repeatable. Other families get the status `not-selected`. A complete run
-requires 34 named SDK tests across eleven packages and two separate callers.
+requires 38 named SDK tests across eleven packages and two separate callers.
 The runner accepts only exact passing test names and counts. A changed source
 or tool, zero tests, ignored cases, build failure or failed caller prevents a
 success summary. Local logs and summaries are disposable evidence.

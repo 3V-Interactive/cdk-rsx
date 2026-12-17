@@ -493,6 +493,13 @@ another action, even when the original request succeeded.
   `Reply::Unknown` and use `Safety::Reconcile` for mutations that lack
   a safe replay contract. A later refusal alone cannot settle an earlier
   unknown result.
+* Keep the reply mapper pure. While the task still exists,
+  [`receive`](../src/engine.rs) can run the mapper for an older attempt
+  before deciding that its result loses. Writes or nested admissions by
+  the mapper can survive that decision. Decode and validate the reply
+  there, then apply the business change in the following `Local` state.
+  Test a second successful attempt followed by the first callback both
+  before and after the workflow consumes the winning result.
 * Use `Safety::Idempotent` only when the receiver enforces the contract.
   For bounded retention, bind an immutable expiry into the transaction.
   Retain the receipt while the request can still be accepted and check

@@ -149,16 +149,19 @@
           "target": "lib",
           "tests": [
             "tests::shorter_lost_ack_retry_does_not_lower_cursor_or_repeat_effects",
-            "tests::admitted_reply_commits_once_and_keeps_exact_bytes_after_ack_loss"
+            "tests::admitted_reply_commits_once_and_keeps_exact_bytes_after_ack_loss",
+            "tests::partial_control_ack_and_shorter_interactive_retry_retire_only_their_own_prefixes"
           ]
         }
       ],
       "preconditions": [
         "Registered peers on the interactive stream with unchanged identities and ordered frames.",
-        "The reply case uses the 1024-byte batch limit and a retained request."
+        "The reply case uses the 1024-byte batch limit and a retained request.",
+        "The partial acknowledgement case combines Control and Interactive frames with a concurrent append and lost acknowledgement."
       ],
       "guarantees": [
-        "A shorter retransmission cannot repeat the drained effects. Repeated request delivery and lost acknowledgement preserve one reply effect and its bytes."
+        "A shorter retransmission cannot repeat the drained effects. Repeated request delivery and lost acknowledgement preserve one reply effect and its bytes.",
+        "A shorter retry retires exactly the acknowledged prefix on each lane. The fixture checks residual bytes and observes each effect once."
       ],
       "trust": [
         "Native peer fixture and in-process delivery",
@@ -166,7 +169,8 @@
       ],
       "bounds": [
         "Frames 1 through 5 in the cursor case",
-        "One request and one reply in the replay case"
+        "One request and one reply in the replay case",
+        "Two priorities, four initial frames and a shorter retry"
       ],
       "exclusions": [
         "Peer business idempotency",
@@ -188,18 +192,22 @@
             "oversized_local_success_or_error_preserves_next",
             "oversized_local_retry_replaces_prior_error_and_next",
             "oversized_local_branch_resumes_before_join",
-            "oversized_local_terminal_and_resolved_error_do_not_run_next"
+            "oversized_local_terminal_and_resolved_error_do_not_run_next",
+            "reconciliation_without_an_executed_callback_still_owns_the_only_native_slot",
+            "fenced_attempt_can_run_a_mapper_before_its_result_is_discarded"
           ]
         }
       ],
       "preconditions": [
-        "The remote cases use default settings and declare Idempotent. Retry cases use one or two configured retries.",
+        "The retry cases use Idempotent with one or two configured retries. The skipped callback prefix uses Reconcile and physical capacity one. The mapper case varies the side effect on the first attempt after the second resolves.",
         "The Local recovery cases measure payload size by scalar value and use limits of four for both success and error."
       ],
       "guarantees": [
         "Timeout leaves zero logical calls and one physical call until the unique exit. Repeated exit cannot free another slot.",
         "The second attempt preserves saved request and operation key. An ordinary rejection after an unknown result leaves the task uncertain and blocked.",
-        "Oversized Local results block manual replay. Resolving with success follows the latest continuation once, including before a branch join. The blocked retry reports no stale failure."
+        "Oversized Local results block manual replay. Resolving with success follows the latest continuation once, including before a branch join. The blocked retry reports no stale failure.",
+        "Explicit reconciliation without physical exit leaves the permit occupied and prevents both KEEP and a second launch. A separate delayed exit permits progress.",
+        "A fenced reply can run the mapper before receive returns false. The effectful mapper starts another workflow without changing the winning result."
       ],
       "trust": [
         "Fixture-defined flow and retry rule",
@@ -208,7 +216,8 @@
       ],
       "bounds": [
         "One blocked operation per Local case, with at most two branches",
-        "At most two attempts observed per operation"
+        "At most two attempts observed per operation",
+        "Two engines, one withheld callback or two competing attempts with callbacks in separate scopes"
       ],
       "exclusions": [
         "Generated application retry policy",
@@ -256,6 +265,7 @@
           "target": "lib",
           "tests": [
             "tests::replay_returns_original_even_after_admission_expiry",
+            "tests::replay_deadline_only_and_dated_requests_have_distinct_effects",
             "tests::replay_capacity_rejection_and_expired_prefix_pruning_survive_reopen",
             "tests::all_reducers_prepare_before_any_commit_and_listener",
             "tests::rejecting_second_reducer_leaves_everything_unchanged",
@@ -269,12 +279,12 @@
         }
       ],
       "preconditions": [
-        "ReplayBusiness fixture on the same recorded chain with a retained operation identity. The capacity case uses its own bounded replay table.",
+        "ReplayBusiness fixture on the same recorded chain. The deadline comparison keeps caller and request identity fixed, with no memo and either a fixed created_at_time or none. The capacity case uses its own bounded replay table.",
         "Two cell reducers and one recorded action, or one reducer on a chain with one record of capacity.",
         "Decisions and writes use only private data and the supplied action or plan. Owners have stable bindings and no shared mutable aliases. The recorded service keeps the raw Store tree private."
       ],
       "guarantees": [
-        "A replay after admission expiry reports the original record without a second effect. The capacity and pruning case observes the retained state on reopen.",
+        "Expiry alone accepts two early submissions. With created_at_time and a live retained identity the second submission and a repeat at expiry return DuplicateOf(0) with one commit and one listener call. At the end of the creation window the dated request returns TooOld. The capacity and pruning case observes the retained state on reopen.",
         "Both prepares precede both commits and the listener. Second-reducer rejection leaves both values and next index unchanged. StorageFull preserves the first committed value and index.",
         "The scalar fixture preserves its value and index on business refusal, transform failure and StorageFull. Acceptance writes the expected value and records the exact action. The wrong chain is rejected. A live plan blocks competing writes until it is dropped.",
         "Two selected Nyxus rows and a counter follow the plan on insert, replacement and removal. The unselected row is unchanged. Duplicate keys and insufficient funds are rejected. Overlapping plans block the write.",
@@ -492,12 +502,12 @@
     },
     "cdk-rsx-reactor": {
       "version": "0.1.5",
-      "sourceSha256": "837abc4307185117500cec11375309413e067f90754dd93345d2fa3fcdc0c0f9",
+      "sourceSha256": "0176ea47aab48e668d1e62b9d6cf2d7eb71d9ec37fdf3ae6767da1c7ff123e1c",
       "manifestSha256": "0015c2c94495b888c64c94488c3868499fdf47cf550751a35592087bb05b1bc9"
     },
     "cdk-rsx-rechain": {
       "version": "0.1.5",
-      "sourceSha256": "fb28a87c800cbb1825804f20987246b7d93cd81d1e516a08ec9405c9eda16586",
+      "sourceSha256": "8aa38a64d937e7e843de3382a1a24783fa4ccfc1df1d877416b29b7ed7987a0b",
       "manifestSha256": "5cde34ce4518fcf0e8ea7221d60c59e41491be64f4edef5b56febe21ecfa2105"
     },
     "cdk-rsx-source-policy": {
@@ -532,7 +542,7 @@
     },
     "cdk-rsx-timers": {
       "version": "0.1.5",
-      "sourceSha256": "09c120a6b2d64fbc14ed2dd4a8f216bce4783608faa18e5276c17b409ff250a8",
+      "sourceSha256": "05a4715122561cec04b294680ad56f11dd28b01dbe74a3d292c3dbfd5d34e079",
       "manifestSha256": "177b42ae86d2d09e38c20a87cfd7a89ffa2a83078c7676b71b5126e1e018b424"
     },
     "cdk-rsx-tripwire": {
@@ -561,7 +571,7 @@
       "manifestSha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
     }
   },
-  "sdkSha256": "ca7f36dfb09cee3c6fd7ccb5c3e354ce838badd056d4bdc3b0e076a5672d9b67",
+  "sdkSha256": "16cfb93616b7a3e2a8d597529e280269a9c7793c4301d2200cb8c8c96011c2b6",
   "reviewedUpstream": {
     "ic-certification": {
       "version": "3.2.0",

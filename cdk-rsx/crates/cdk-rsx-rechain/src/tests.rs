@@ -442,6 +442,73 @@ fn replay_returns_original_even_after_admission_expiry() {
         .unwrap();
 }
 #[test]
+fn replay_deadline_only_and_dated_requests_have_distinct_effects() {
+    for created in [None, Some(10)] {
+        let chain = runtime(Limits::default());
+        let replay = chain.replay(1);
+        let count = Cell::new(0);
+        let listeners = Cell::new(0);
+        for now in [10, 11, 20, 10 + idempotency::WINDOW_NANOS] {
+            let mut action = envelope(now);
+            action.metadata.memo = None;
+            action.metadata.created_at_time = created;
+            chain
+                .actor
+                .with(|cx, _| {
+                    let result = chain
+                        .service
+                        .view(cx)
+                        .dispatch::<ReplayBusiness, _>(
+                            &action,
+                            &replay.view(cx).with(Counter(&count)),
+                            now,
+                            |_, _| {
+                                listeners.set(listeners.get() + 1);
+                                Ok(())
+                            },
+                        )
+                        .unwrap();
+                    let refused = |e| Err(DispatchError::App(ReplayError::Idempotency(e)));
+                    let expected = match (created, now) {
+                        (_, 10) => Ok(0),
+                        (None, 11) => Ok(1),
+                        (None, _) => {
+                            refused(idempotency::Error::TransactionExpired { ledger_time: now })
+                        }
+                        (Some(_), 11 | 20) => refused(idempotency::Error::DuplicateOf(0)),
+                        (Some(_), _) => refused(idempotency::Error::TooOld),
+                    };
+                    assert_eq!(result, expected);
+                    Ok(())
+                })
+                .unwrap();
+            // Read through a new scope. An expired record may still occupy
+            // its slot until a subsequent commit performs bounded pruning.
+            let effects = if created.is_none() && now > 10 { 2 } else { 1 };
+            assert_eq!(count.get(), effects);
+            assert_eq!(listeners.get(), effects);
+            let stats = chain.stats(0).unwrap().unwrap();
+            assert_eq!(stats.next_index, effects);
+            assert_eq!(stats.local_records, effects);
+            chain
+                .actor
+                .read(|cx, _| {
+                    assert_eq!(
+                        replay.view(cx).retained_count().unwrap(),
+                        u64::from(created.is_some())
+                    );
+                    assert_eq!(
+                        replay.view(cx).next_expiry().unwrap(),
+                        created.map(|t| t + idempotency::WINDOW_NANOS)
+                    );
+                    Ok(())
+                })
+                .unwrap();
+        }
+    }
+}
+
+#[test]
 fn replay_fingerprint_ignores_receipt_time_but_preserves_identity() {
     let a = envelope(10);
     let b = envelope(11);

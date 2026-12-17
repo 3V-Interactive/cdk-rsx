@@ -12,7 +12,7 @@ class Contracts(unittest.TestCase):
         spec = sdk.audit_source()
         self.assertEqual(len(spec['contracts']), 9)
         self.assertEqual(sum(len(prod['tests']) for contract in spec['contracts'].values()
-                             for prod in contract['producers']), 34)
+                             for prod in contract['producers']), 38)
         local = {case for prod in spec['contracts']['takt']['producers']
                  for case in prod['tests'] if case.startswith('oversized_local_')}
         self.assertEqual(local, {
