@@ -126,6 +126,23 @@ class AppKit(unittest.TestCase):
             self.assertTrue({'Tick.tla', 'Rechain.tla', 'Counter.tla'} <= files.keys())
             self.assertFalse({'Notices.tla', 'ICRules.tla'} & files.keys())
             self.assertEqual(kit.target_spec()['witness'], 'NeverOne')
+            catalog = contracts / 'targets.toml'
+            explicit = '"targets/test-host/kit.toml", "targets/test-host/Tick.tla", "targets/test-host/examples/"'
+            catalog.write_text(catalog.read_text().replace('"targets/test-host/"', explicit))
+            self.assertEqual(kit.design(None, None)[0], files)
+
+    def test_ic_catalog_witness_must_be_exercised(self):
+        folder = self.export('ic')
+        catalog = folder / 'contracts/targets.toml'
+        catalog.write_text(catalog.read_text().replace('NeverSettled', 'NeverTypo'))
+        jar = folder / 'test.jar'
+        jar.write_bytes(b'fake verifier')
+        files, _ = kit.audit_source('ic')
+        with (patch.object(kit, 'TOOLS', folder / 'tools'),
+              patch.object(kit, 'audit_source', return_value=(files, kit.digest(jar.read_bytes()))),
+              self.assertRaisesRegex(ValueError, 'starter witness')):
+            kit.run(jar, folder / 'result')
+        self.assertFalse((folder / 'result').exists())
 
     def test_target_inventory_and_source_pins(self):
         self.assertEqual(kit.target_name(), 'ic')

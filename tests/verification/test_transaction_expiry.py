@@ -38,7 +38,7 @@ Finished in 01s
 class TransactionExpiry(unittest.TestCase):
     def test_inventory_and_offline_audit_do_not_require_tlc(self):
         self.assertEqual(set(model.inputs()), {model.MODEL, Path(model.tlc.__file__),
-                                               model.tlc.MANIFEST, Path(model.__file__)})
+                                               model.tlc.RESULTS, model.tlc.MANIFEST, Path(model.__file__)})
         with patch.object(model.subprocess, 'run') as run:
             source, jar_hash = model.audit_source()
             self.assertEqual(source, model.MODEL.read_bytes())

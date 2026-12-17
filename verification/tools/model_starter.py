@@ -89,8 +89,14 @@ def main():
     require(catalog['default'] == 'ic' and targets['ic']['installed'] and 'icrc' in targets['ic']['standards']
             and not targets['portable']['installed'] and 'icrc' not in targets['portable']['standards'],
             'Incorrect proof target capabilities')
-    subprocess.run([cli, 'model', 'init', 'neutral', '--target', 'portable'], cwd=out, check=True)
-    design(out, 'neutral/Notices.tla', targets['portable']['witness'], ['NoticeRules'], target='portable')
+    # Exercise exactly the command advertised for each starter, including
+    # targets added by a catalog change. Also cover the implicit default.
+    for name, spec in targets.items():
+        folder = 'starter-' + name
+        flags = [] if name == catalog['default'] else ['--target', name]
+        subprocess.run([cli, 'model', 'init', folder, *flags], cwd=out, check=True)
+        model = Path(folder) / Path(spec['starter'][0]).name
+        design(out, model, spec['witness'], target=name)
     subprocess.run([cli, 'model', 'export', 'portable', '--target', 'portable'], cwd=out, check=True)
     portable = out / 'portable/verification'
     require((portable / 'contracts/selected-target.txt').read_bytes() == b'portable\n'
@@ -102,8 +108,6 @@ def main():
     require(report['target'] == 'portable' and report['module'] == 'Notices'
             and report['results'][0]['distinctStates'] == 7
             and report['results'][1]['outcome'] == 'witness', 'Portable export cannot run on its own')
-    subprocess.run([cli, 'model', 'init', 'design'], cwd=out, check=True)
-    design(out, 'design/Market.tla', 'NeverSettled')
     # These three mistakes all used to report only an empty state search.
     # Exercise the exported runner, including errors in a sibling module.
     broken = out / 'broken'

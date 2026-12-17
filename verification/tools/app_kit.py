@@ -52,8 +52,12 @@ def manifests(target):
     """A target can use only the shared modules or add its own audited kit."""
     name, spec = selection(target)
     paths = [TOOLS / 'app_kit.toml']
-    if f'targets/{name}/' in spec['include']:
-        paths.append(TOOLS.parent / 'targets' / name / 'kit.toml')
+    manifest = f'targets/{name}/kit.toml'
+    # Match the CLI's exact-file and directory selectors, even for an
+    # authoring checkout where all targets exist on disk.
+    if any(path == manifest or (path.endswith('/') and manifest.startswith(path))
+           for path in spec['include']):
+        paths.append(TOOLS.parent / manifest)
     return {path: tomllib.loads(path.read_text()) for path in paths}
 
 
@@ -267,27 +271,28 @@ def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=
     snapshot = design(model, config, extra, standards, target)
     files, pin, module, cfg = snapshot
     require(digest(jar.read_bytes()) == pin, 'TLC jar digest mismatch')
-    market = model is None and target == 'ic'
+    suite = None
     if model is None:
         require(not witnesses, 'Use --model to select your own witnesses')
         witnesses = [target_spec(target)['witness']]
-    if market:
-        import ic_market
-        ic_market.audit(files)
-        witnesses = ic_market.WITNESSES
+        if target == 'ic' and module == 'Market':
+            import ic_market as suite
+            suite.audit(files)
+            require(witnesses[0] in suite.WITNESSES, 'Unknown IC starter witness')
+            witnesses = suite.WITNESSES
     text = cfg.decode()
     checks = list(cases(text, witnesses))
     invariants, properties = configuration(text)
-    if market:
-        checks.extend(ic_market.controls(text, invariants))
+    if suite:
+        checks.extend(suite.controls(text, invariants))
     output.mkdir(parents=True, exist_ok=False)
     results = []
     loaded = []
     for name, settings, expected in checks:
-        modules = ic_market.sources(files, name) if market else files
+        modules = suite.sources(files, name) if suite else files
         code, transcript = execute(jar, output, modules, module, name, settings)
-        if market and name in ic_market.PREFLIGHT:
-            ic_market.check_preflight(name, code, transcript)
+        if suite and name in suite.PREFLIGHT:
+            suite.check_preflight(name, code, transcript)
             print(f'{name}: expected preflight refusal', flush=True)
             results.append(dict(case=name, outcome='preflight control', exitCode=code,
                                 mutationSha256={k: digest(v) for k, v in modules.items() if v != files[k]}))
@@ -305,8 +310,8 @@ def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=
             loaded = sorted(set(re.findall(rf'^Semantic processing of module ({NAME})$',
                                            transcript, re.M)))
             require(module in loaded, f'Missing TLA+ module inventory for {module}')
-        if not expected and market:
-            ic_market.census(row)
+        if not expected and suite:
+            suite.census(row)
         outcome = 'bounded' if not expected else 'witness' if name == expected else 'control'
         print(f"{name}: {outcome}, {row['distinctStates']} distinct states", flush=True)
         results.append({**row, 'outcome': outcome, 'configSha256': digest(settings.encode())})

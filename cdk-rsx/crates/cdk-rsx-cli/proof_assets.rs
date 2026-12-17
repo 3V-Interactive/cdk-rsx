@@ -84,6 +84,7 @@ fn targets(
         } = target;
         if !valid_id(&id)
             || description.trim().is_empty()
+            || witness == "Never"
             || !witness.starts_with("Never")
             || !witness
                 .bytes()
