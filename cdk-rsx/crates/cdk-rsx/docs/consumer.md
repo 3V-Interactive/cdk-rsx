@@ -814,6 +814,31 @@ returns index 2. Compare `installed.steps` and
 `--min-states` applies to the model. Each required outcome must also
 occur on the installed path.
 
+### Reuse matched transitions
+
+For your own checker, read `matchedEdges` in the top-level `report.json`
+after a successful `model compare`. Require `final = true`, `status = bounded`,
+the intended target, phase, modules and source hashes, and
+`native.status = matched`. For installed observations also require
+`phase = installed`, `installed.status = matched` and the expected Wasm
+and receipt hashes.
+
+Schema 1 gives the initial vector and a `native` file descriptor, plus
+`installed` when requested. Resolve each `file` relative to the final
+report. Verify `sha256` over the file bytes and `rows` against the record
+count. Each line is a JSON object with `before`, `action`, `kind`, `reply`
+and `after`. The native file has one row per state and action pair.
+The installed file keeps actual path order, including repeated attempts.
+
+For example, project the balances and outstanding holds in each row into
+your own SMT model. Require the projected action and both endpoint states
+to satisfy its transition rule. For one installed operation covering several
+messages, join those steps in order. Check that the successor of each step
+is the next step's input. Try a wrong beneficiary that leaves totals intact.
+Report which fields and branches your adapter actually checked.
+
+### Map a scenario to public operations
+
 For a failing control in a disposable copy, change only `test/graph.mjs`
 to report `Number(result.ok) + 1` for a commit. Rebuild and compare in
 fresh directories. Require an installed refutation on the first commit

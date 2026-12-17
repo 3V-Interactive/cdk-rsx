@@ -192,6 +192,37 @@ def compare_trace(model, trace, required):
                 outcomes=outcomes, scope='Only the observed path. The app maps Wire calls and selectors.')
 
 
+def export_edges(out, graph, trace):
+    """Serialize only the validated projections. The final report owns the verdict."""
+    # Installed runs stage the candidate in comparison/ below the CLI's report.
+    root = out if trace is None else out.parent
+
+    def write(name, rows):
+        path = out / name
+        sha = hashlib.sha256()
+        count = 0
+        with path.open('xb') as stream:
+            for row in rows:
+                data = (json.dumps(row, separators=(',', ':')) + '\n').encode()
+                stream.write(data)
+                sha.update(data)
+                count += 1
+        return dict(file=path.relative_to(root).as_posix(), rows=count, sha256=sha.hexdigest())
+
+    def installed_rows():
+        before = trace['initial']
+        for step in trace['steps']:
+            yield dict(before=before, **step)
+            before = step['after']
+
+    native = (dict(before=before, action=action, kind=edge.kind, reply=edge.reply, after=edge.after)
+              for (before, action), edge in sorted(graph.edges.items()))
+    exports = dict(schema=1, initial=graph.initial, native=write('native.ndjson', native))
+    if trace is not None:
+        exports['installed'] = write('installed.ndjson', installed_rows())
+    return exports
+
+
 def execute(command, log, *, cwd=None, env=None):
     with log.open('xb') as stream:
         run = subprocess.run(command, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT,
@@ -309,7 +340,7 @@ def check(args, out, result=None):
     hashes = source_hashes(args, selection)
     result.update(phase='model', files=hashes)
     try:
-        run(args, out, result, *selection)
+        matched = run(args, out, result, *selection)
     finally:
         # Two targets can share all their files. Recheck the selection itself too.
         phase = result['phase']
@@ -317,6 +348,7 @@ def check(args, out, result=None):
         require(selection == target_inputs(args) and hashes == source_hashes(args, selection),
                 'Input changed during check')
         result['phase'] = phase
+    result['matchedEdges'] = export_edges(out, *matched)
     return result
 
 
@@ -343,7 +375,8 @@ def run(args, out, result, target, standards):
                 out / 'rustc.log', env=env)
         command = [str(binary)]
         result['command'] = command
-    compare(model, *observe(command, out, 'native', model, env))
+    native, overflow = observe(command, out, 'native', model, env)
+    compare(model, native, overflow)
     controls = {}
     if args.example:
         # Require a counterexample at the intended transition. An arbitrary
@@ -358,6 +391,7 @@ def run(args, out, result, target, standards):
             else:
                 raise ValueError(f'Accepted faulty native variant {fault}')
     result.update(native=dict(status='matched'), controls=controls)
+    trace = None
     if args.installed_report:
         # The CLI admits the build, runs the test afresh and verifies its receipt.
         # This standalone checker only compares the supplied observations.
@@ -365,7 +399,9 @@ def run(args, out, result, target, standards):
         report = json.loads(args.installed_report.read_text())
         require(isinstance(report, dict) and report.get('status') == 'PASS'
                 and report.get('assertionsPassed') is True, 'Failed installed observation')
-        result['installed'] = compare_trace(model, report.get('graph'), required)
+        trace = report.get('graph')
+        result['installed'] = compare_trace(model, trace, required)
+    return native, trace
 
 
 def main():

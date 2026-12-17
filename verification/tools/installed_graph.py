@@ -48,6 +48,7 @@ def compare(cli, jar, root, manifest, out, faulty=False):
     if faulty:
         require(proc.returncode != 0 and report['status'] == report['installed']['status'] == 'refuted',
                 'Expected a semantic divergence on the installed path')
+        require('matchedEdges' not in report, 'A refuted comparison advertised matched edges')
         edge = report['counterexample']
         require(edge['stage'] == 'installed' and edge['prefix'] == [] and edge['action'] == [0, 0, 1]
                 and edge['expected']['after'][2] == 1 and edge['observed']['after'] == edge['before']
@@ -60,6 +61,22 @@ def compare(cli, jar, root, manifest, out, faulty=False):
                 and report['installed']['steps'] == report['installed']['distinctTransitions'] == 8
                 and report['installed']['outcomes'] == {'commit': 4, 'refusal': 4},
                 'Missing native or installed coverage')
+        exports = report['matchedEdges']
+        observed = observation['graph']
+        require(exports['schema'] == 1 and exports['initial'] == observed['initial'],
+                'Wrong exported initial state')
+        rows = {}
+        for name, count in [('native', report['transitions']), ('installed', report['installed']['steps'])]:
+            identity = exports[name]
+            body = (out / identity['file']).read_bytes()
+            rows[name] = [json.loads(line) for line in body.splitlines()]
+            require(hashlib.sha256(body).hexdigest() == identity['sha256']
+                    and len(rows[name]) == identity['rows'] == count, f'Invalid {name} export')
+        before = observed['initial']
+        for step, edge in zip(observed['steps'], rows['installed'], strict=True):
+            require(edge == dict(before=before, **step) and edge in rows['native'],
+                    'Installed path diverged from readback or native graph')
+            before = edge['after']
     return wasm, report['graphSha256']
 
 

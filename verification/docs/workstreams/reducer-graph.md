@@ -330,3 +330,10 @@ Each requested outcome must occur in both. The command trusts the adapter,
 scenario, selectors and mapping from actions to calls. It checks one
 fresh path, with no inference about hidden state, unvisited schedules,
 other binaries or general compiler correctness.
+
+The [matched transition export](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#reuse-matched-transitions)
+provides a sorted native graph and the installed path in observation
+order. Use the digest and row count for each in the final report.
+The nested scenario checks the installed file against the original
+readbacks and the corresponding native rows. A failed comparison has
+no matched export in the final report.

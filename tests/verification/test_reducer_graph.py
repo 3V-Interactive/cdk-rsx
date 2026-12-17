@@ -155,14 +155,16 @@ class ReducerGraphTests(unittest.TestCase):
             jar.write_text('jar')
             for target in ('portable', 'ic'):
                 ic = target == 'ic'
-                out = root / target
+                report_dir = root / target
+                out = report_dir / 'comparison' if ic else report_dir
                 argv = ['compare', '--output', str(out), '--jar', str(jar), '--model', str(model),
                         '--module', str(custom), '--target', target]
                 if ic:
                     installed = root / 'installed.json'
                     step = dict(action=[1, 0], kind='commit', reply=[], after=[1])
+                    steps = [step, dict(step, kind='busy'), dict(step, kind='busy')]
                     installed.write_text(json.dumps(dict(status='PASS', assertionsPassed=True,
-                                                         graph=dict(initial=[0], steps=[step]))))
+                                                         graph=dict(initial=[0], steps=steps))))
                     argv.extend(['--standard', 'icrc', '--installed-report', str(installed)])
                 argv.extend(['--', 'app-driver'])
                 kit, _ = rg.app_kit.audit_source(target)
@@ -178,6 +180,24 @@ class ReducerGraphTests(unittest.TestCase):
                     self.assertEqual(result['phase'], 'installed' if ic else 'native')
                     self.assertEqual(result['native']['status'], 'matched')
                     self.assertEqual(result['loadedModules'], ['ReducerGraph', 'Rule'])
+                    exports = result['matchedEdges']
+                    self.assertEqual((exports['schema'], exports['initial']), (1, [0]))
+                    self.assertEqual('installed' in exports, ic)
+                    for kind in (['native', 'installed'] if ic else ['native']):
+                        path = out / f'{kind}.ndjson'
+                        rows = [json.loads(row) for row in path.read_bytes().splitlines()]
+                        self.assertEqual(exports[kind], dict(file=path.relative_to(report_dir).as_posix(),
+                                                             rows=len(rows), sha256=rg.digest(path)))
+                        if kind == 'native':
+                            self.assertEqual(rows, [
+                                dict(before=[0], action=[1, 0], kind='commit', reply=[], after=[1]),
+                                dict(before=[0], action=[1, 1], kind='refusal', reply=[2], after=[0]),
+                                dict(before=[1], action=[1, 0], kind='busy', reply=[], after=[1]),
+                                dict(before=[1], action=[1, 1], kind='trap', reply=[], after=[1]),
+                            ])
+                        else:
+                            self.assertEqual(rows, [dict(before=[v], **row)
+                                                    for v, row in zip((0, 1, 1), steps, strict=True)])
                     if ic:
                         self.assertEqual(result['installed']['status'], 'matched')
                         self.assertIn(str(installed.resolve()), result['files'])
@@ -222,6 +242,8 @@ class ReducerGraphTests(unittest.TestCase):
                     result = json.loads((out / 'pending.json').read_text())
                     self.assertIs(result['final'], False)
                     self.assertEqual(result['status'], status)
+                    self.assertNotIn('matchedEdges', result)
+                    self.assertFalse(list(out.glob('*.ndjson')))
                     self.assertEqual(result['phase'], 'installed')
                     self.assertEqual(result['installed']['status'], status)
                     self.assertEqual(result['native']['status'], 'matched')
@@ -270,6 +292,8 @@ class ReducerGraphTests(unittest.TestCase):
                     result = json.loads((out / 'report.json').read_text())
                     self.assertIs(result['final'], True)
                     self.assertEqual((result['phase'], result['status']), (phase, status))
+                    self.assertNotIn('matchedEdges', result)
+                    self.assertFalse(list(out.glob('*.ndjson')))
                     self.assertEqual('counterexample' in result, status == 'refuted')
                     self.assertNotIn('installed', result)
                     if phase == 'native':
@@ -285,12 +309,30 @@ class ReducerGraphTests(unittest.TestCase):
         def digest(path):
             return 'changed' if run.called and path.name == 'ICClock.tla' else original(path)
 
-        with patch.object(rg, 'run') as run, patch.object(rg, 'digest', digest):
-            rg.check(args, None)
+        with tempfile.TemporaryDirectory() as temp, patch.object(rg, 'digest', digest), \
+                patch.object(rg, 'run', return_value=(rg.model_graph(log()), None)) as run:
+            rg.check(args, Path(temp))
             run.reset_mock()
             args.target = 'ic'
+            out = Path(temp) / 'ic'
+            out.mkdir()
             with self.assertRaisesRegex(ValueError, 'Input changed'):
-                rg.check(args, None)
+                rg.check(args, out)
+            self.assertFalse(list(out.iterdir()))
+
+    def test_native_export_is_canonical_and_lossless(self):
+        bounds = '<<-2147483648,2147483647>>'
+        rows = [row.replace('<<2>>', bounds) for row in ROWS]
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp)
+            graph = rg.parse(rows)
+            first = rg.export_edges(out, graph, None)
+            path = out / first['native']['file']
+            self.assertEqual(json.loads(path.read_bytes().splitlines()[1])['reply'], [-2**31, 2**31 - 1])
+            with self.assertRaises(FileExistsError):
+                rg.export_edges(out, graph, None)
+            path.unlink()
+            self.assertEqual(first, rg.export_edges(out, rg.parse(reversed(rows)), None))
 
     def test_changed_target_invalidates_even_identical_file_hashes(self):
         args = SimpleNamespace(example=True, jar=Path(__file__), standard=[], installed_report=None,

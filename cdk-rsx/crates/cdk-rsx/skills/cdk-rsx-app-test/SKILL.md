@@ -110,6 +110,9 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   `installed.status` equal to `matched`. A `PASS` in `installed-test.json`
   only means observations were collected. Read the failure phase and
   counterexample. Report installed coverage separately from native coverage.
+  To compare the same edges against another model, use **Reuse matched
+  transitions**. Verify the file digests and row counts in `matchedEdges`.
+  Recheck every affected Rust branch after a model or implementation change.
   For nested owners, compose typed snapshots with `Owners` and check both
   private predicates and cross-owner invariants. Include a mutation that
   breaks the relationship while leaving each child locally valid.
