@@ -1,5 +1,9 @@
 # When a workflow succeeds without finishing the business action
 
+This report describes the original revisions. See the [runtime repair and
+recovery tests](../2026-12-17-local-recovery/README.md) for the later engine,
+proof bounds and installed upgrade results.
+
 Five builders tried the packaged SDK on local prototypes. We also replayed
 the [nine-canister treasury](../2026-12-17-takt-network/README.md).
 The most useful failures came from checking the owner's records alongside

@@ -191,3 +191,49 @@ other lanes. A stop may be a failure. Require separate success witnesses.
   [parallel](workflow-parallel.md) and [manual retry](takt-retry.md)
   checks for their separate scopes. The composed check is bounded safety
   evidence for this model.
+
+## Reduce a large safety check
+
+When a fault cap removes the recovery path you need, try a separate TLC
+run with an application-specific `VIEW`. Keep the original CLI report
+and copy its generated model directory to fresh scratch. Extend your
+application module there, retain the same specification and invariants,
+and add `VIEW SafetyView` to the copied TLC configuration. Record the
+module hashes and the reason each omitted field is irrelevant.
+
+For example, the [auction rehearsal](../../../research/verification/experiments/2026-12-17-local-recovery/README.md)
+used this projection for **its own** safety checks. The module extended
+the app's `VerifiedBook`, which defined `EveryCreditBest` and
+`ExactRecovery` over `WorkflowOperations`.
+
+```tla
+Current(r,k) ==
+    LET l == r.lanes[k[1]]
+    IN /\ k[2] = l.pc /\ k[3] = l.visit
+       /\ l.state \notin (Done \cup {"Idle"})
+Lane(l,i) ==
+    IF i # 0 /\ l.state \in Done THEN <<l.state,l.parent,l.index>> ELSE l
+Control(r) ==
+    [r EXCEPT !.held = {k \in r.held : Current(r,k)},
+              !.lanes = [i \in Slots |-> Lane(r.lanes[i],i)]]
+SafetyView ==
+    <<[e \in Executions |-> Control(runs[e])], CompositionOK, SignalBound,
+      JoinOrder, LocalContinuation, owner, EveryCreditBest, ExactRecovery,
+      event = "Resolve" /\ Observation.name = "Select">>
+```
+
+TLC explores one representative per view. Show why states with the
+same view agree on the checks and have equivalent future behavior for
+those checks. In this example a detached ticket can only retire. Its
+visit cannot recur, no admission guard reads the physical count, and
+retirement leaves the owner unchanged. A finished branch affects the
+join through its position and result status. The app preserves the
+entire owner, including peer deliveries, and the resolution label used
+by its invariant. Its independent steps read only the owner.
+
+Revisit that argument whenever the model, operations or claims change.
+For example, a guard on physical capacity needs the omitted tickets.
+Keep the full graph for physical accounting, trace matching, witnesses
+and progress. Test the reduced check with deliberate faults such as a
+lost continuation and acceptance of a wrong winner. Report the separate
+TLC result alongside any original timeout.

@@ -50,8 +50,9 @@ and any `--compose-window` or `--compose-fault-limit` pruning.
 The [packaged rehearsals](../../research/verification/experiments/2026-12-17-proof-lab/README.md)
 show a credit invariant that passed with a limit of one fault and failed
 without pruning. The CLI now separates the sibling window and fault
-limit. Require evidence of the final business action even
-when the workflow reports success.
+limit. The [recovery trials](../../research/verification/experiments/2026-12-17-local-recovery/README.md)
+check the installed repair and compare the auction policies. Require evidence
+of the final business action even when the workflow reports success.
 
 The [original packaged trials](../../research/verification/experiments/2026-12-16-downstream-apps/README.md)
 showed how two builds could pass the same checks with different installed
