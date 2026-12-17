@@ -9,6 +9,7 @@ own notes rather than this table. Run output remains untracked.
 | Record | Recorded subject |
 | --- | --- |
 | [sdk-verification-fuzz-20261216.md](sdk-verification-fuzz-20261216.md) | Formal verification and fuzz review, 16 December 2026 |
+| [sdk-storage-to-business-20261217.md](sdk-storage-to-business-20261217.md) | From Rust memory to business invariants in RSX, 17 December 2026 |
 | [resize-owning-review-batch8.md](resize-owning-review-batch8.md) | Resize owning-caller review follow-up (batch 8) |
 | [physical-review-batch8.md](physical-review-batch8.md) | Physical proof-leaf review follow-up |
 | [opus-final-batch8.md](opus-final-batch8.md) | Final batch-8 source review |
