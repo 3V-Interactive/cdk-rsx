@@ -26,6 +26,9 @@ use std::{
 
 #[derive(Args)]
 pub(crate) struct Options {
+    /// Proof environment for the built canister. Use 'model' for other targets.
+    #[arg(long, default_value = "ic", value_parser = ["ic"])]
+    target: String,
     /// Completed .manifest.json from cdk-rsx build.
     #[arg(long)]
     build_manifest: PathBuf,
@@ -538,7 +541,7 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
         let reason = "No Takt registration for this source in the selected build. For an installed reducer or timer use --installed-scenario.";
         let report = json!({"schema":"cdk-rsx-app-proof-v2", "status":"unresolved",
             "implementation":"unresolved","unconditional":false,"claims":[],"checks":[],
-            "inputs":{"build":build.completed.manifest_record,"workflow":selected},
+            "inputs":{"proofTarget":options.target,"build":build.completed.manifest_record,"workflow":selected},
             "unsupported":[{"document":selected.path,"reason":reason}]});
         receipt::write_json(&path, &report)?;
         println!("unsupported  {reason}  {}", path.display());
@@ -616,7 +619,7 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
         .context("run java -version")?;
     ensure!(java.status.success(), "java -version failed");
     let files = inputs::hashes(&model)?;
-    let inputs = json!({"build":identity,"application":app,"generated":files,"sdkProofInputs":assets,
+    let inputs = json!({"proofTarget":options.target,"build":identity,"application":app,"generated":files,"sdkProofInputs":assets,
         "tlcSha256":jar.sha256,"java":String::from_utf8_lossy(&java.stderr), "checks":cases,
         "participants":participants,"producerCheckout":producer_root,"replay":replay_inputs});
     if let Some(old) = &previous {

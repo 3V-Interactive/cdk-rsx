@@ -2,6 +2,11 @@
 
 ## 0.1.5 (unreleased)
 
+- [Choose a proof target](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-proof-target)
+  with `cdk-rsx model targets`. The default `ic` kit includes IC services.
+  Use `--target portable` for platform-independent designs and native
+  comparisons. IC examples moved to `verification/targets/ic/examples/`.
+
 - [Model IC execution and recovery](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#model-ic-execution-and-recovery)
   before writing Rust. The kit adds System API context checks and examples
   for authorization, query effects, callbacks across upgrades, timers,

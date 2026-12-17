@@ -1,6 +1,6 @@
 # A POST can take effect after the canister sees a timeout
 
-In the [outcall example](../../../../verification/proofs/app-kit/OutcallDesk.tla),
+In the [outcall example](../../../../verification/targets/ic/examples/OutcallDesk.tla),
 `NeverLate` reaches a management timeout, a callback that keeps the order
 on hold and then the first delivery to the HTTPS server. `ReleaseTimeout`
 shows another failure. The server already charged the order when the
@@ -70,7 +70,7 @@ records reviewed bytes. This was a source review without a replica build.
 
 ## Checked scope
 
-The [library](../../../../verification/proofs/app-kit/ICHttpOutcall.tla)
+The [library](../../../../verification/targets/ic/ICHttpOutcall.tla)
 models ordinary `http_request`. Applications provide accurate sizes,
 fee quotes, budget decisions and verified signer identities. In this
 fixture one order has one immutable key, guaranteed wait, four nodes or one

@@ -18,8 +18,8 @@ With the [pinned TLC JAR](async-delivery.md#run-the-checks)
 in `jar`, use fresh directories.
 
 ```sh
-cdk-rsx model export kit --standard icrc
-cdk-rsx model check --standard icrc --tlc-jar "$jar" \
+cdk-rsx model export --target ic kit --standard icrc
+cdk-rsx model check --target ic --standard icrc --tlc-jar "$jar" \
   --model kit/verification/standards/icrc/examples/LedgerDesk.tla \
   --witness NeverSpent --witness NeverRace --witness NeverDuplicate \
   --witness NeverAgeSplit --out-dir ledger-result

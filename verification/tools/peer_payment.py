@@ -24,11 +24,11 @@ FAULTS = {'Refresh': 'Once', 'ExpiryProvesMiss': 'NoDoublePayout',
 
 def inputs():
     return [Path(__file__), CATALOG, CHECKOUT, CHECKOUT.with_suffix('.cfg'),
-            *icrc_ledger.inputs(), *icrc_history.inputs(), *app_kit.inputs()]
+            *icrc_ledger.inputs(), *icrc_history.inputs(), *app_kit.inputs('ic')]
 
 
 def audit_source():
-    files, jar_hash, _, cfg = app_kit.design(CHECKOUT, None, standards=['icrc'])
+    files, jar_hash, _, cfg = app_kit.design(CHECKOUT, None, standards=['icrc'], target='ic')
     require(icrc_ledger.audit_source()[2] == icrc_history.audit_source()[2] == jar_hash,
             'Provider examples require different verifiers')
     source = files[CHECKOUT.name].decode()
@@ -53,7 +53,7 @@ def run(cli, jar, out):
     subprocess.run([cli, 'model', 'export', selected, '--standard', 'icrc'], cwd=out, check=True)
     group = selected / 'verification/standards/icrc'
     examples = group / 'examples'
-    library = {p.name for p in app_kit.standard_paths(['icrc'])}
+    library = {p.name for p in app_kit.standard_paths(['icrc'], 'ic')}
     require({p for p in group.rglob('*') if p.is_file()} ==
             {group / 'modules.toml', *(group / n for n in library), *(examples / n for n in expected.keys() - library)},
             'Unexpected files in the exported ICRC family')
@@ -69,7 +69,7 @@ def run(cli, jar, out):
                         '--out-dir', target, *flags], cwd=out, check=True)
         report = json.loads((target / 'summary.json').read_text())
         rows = report['results']
-        require(report['status'] == 'bounded' and report['importable'] is False
+        require(report['target'] == 'ic' and report['status'] == 'bounded' and report['importable'] is False
                 and report['standards'] == ([] if custom else ['icrc'])
                 and set(report['loadedModules']) & {Path(n).stem for n in library} == set(imports)
                 and rows[0]['distinctStates'] == count

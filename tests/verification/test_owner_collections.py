@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import owner_collections as owner
+import sdk_contracts as sdk
 
 
 class OwnerCollections(unittest.TestCase):
@@ -17,10 +18,10 @@ class OwnerCollections(unittest.TestCase):
         inventory = set(owner.inputs())
         for package in ('cdk-rsx-collections', 'cdk-rsx-engine-nyxus', 'cdk-rsx-engine-hylix',
                         'cdk-rsx-platform', 'cdk-rsx-store', 'cdk-rsx-rechain'):
-            self.assertIn(owner.sdk.package_dir(package) / 'src/lib.rs', inventory)
-        self.assertIn(owner.sdk.package_dir('cdk-rsx-rechain') / 'src/reducer.rs', inventory)
-        self.assertIn(owner.sdk.package_dir('cdk-rsx-store') / 'src/reducer.rs', inventory)
-        self.assertIn(owner.sdk.package_dir('cdk-rsx-store') / 'src/binding/transition.rs', inventory)
+            self.assertIn(sdk.package_dir(package) / 'src/lib.rs', inventory)
+        self.assertIn(sdk.package_dir('cdk-rsx-rechain') / 'src/reducer.rs', inventory)
+        self.assertIn(sdk.package_dir('cdk-rsx-store') / 'src/reducer.rs', inventory)
+        self.assertIn(sdk.package_dir('cdk-rsx-store') / 'src/binding/transition.rs', inventory)
         sha = owner.sha
         for name in owner.FILES:
             artifact = owner.PROOF / name
@@ -106,9 +107,10 @@ class OwnerCollections(unittest.TestCase):
             report = json.loads((output / 'summary.json').read_text())
             self.assertFalse(report['importable'])
             self.assertNotIn('native', report)
+            self.assertNotIn('sdk_contracts.py', report['tools'])
             with self.assertRaises(FileExistsError):
                 owner.run('model', output)
-            with patch.object(owner.sdk, 'audit_source', side_effect=[{}, {'changed': True}]), \
+            with patch.object(sdk, 'audit_source', side_effect=[{}, {'changed': True}]), \
                     self.assertRaisesRegex(ValueError, 'SDK inputs changed'):
                 owner.run('check', Path(tmp) / 'drift')
             self.assertFalse((Path(tmp) / 'drift/summary.json').exists())

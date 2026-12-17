@@ -1,7 +1,7 @@
 # An inspection hook cannot grant publication rights
 
 An editor submits a document for review. A node accepts the request using
-an older copy of the permission list. The [desk](../../../../verification/proofs/app-kit/IngressDesk.tla)
+an older copy of the permission list. The [desk](../../../../verification/targets/ic/examples/IngressDesk.tla)
 checks the editor again on entry and after the review. The inspector
 cannot reserve a slot or pass an authorization flag through memory.
 A canister can call the update without going through inspection.
@@ -24,9 +24,9 @@ before the request expires. It still prevents re-execution of that ID.
 Later the whole entry can disappear, leaving an absent path even for a
 successful request.
 
-The [ingress library](../../../../verification/proofs/app-kit/ICIngress.tla)
+The [ingress library](../../../../verification/targets/ic/ICIngress.tla)
 tracks one request ID. The example uses
-[certified lookups](../../../../verification/proofs/app-kit/ICCertification.tla)
+[certified lookups](../../../../verification/targets/ic/ICCertification.tla)
 for a fresh direct certificate. Only a verified, typed refusal allows a
 replacement request. A deployed app must establish this refusal contract
 and handle uncertain outcomes with an application receipt or reconciliation.

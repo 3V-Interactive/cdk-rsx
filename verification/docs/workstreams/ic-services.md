@@ -11,9 +11,9 @@ To edit an example, export it into a fresh directory, copy its `.tla`
 and `.cfg` to your app and keep your own business invariants there.
 
 ```sh
-cdk-rsx model export kit
-examples=kit/verification/proofs/app-kit
-cdk-rsx model check --model "$examples/OutcallDesk.tla" --tlc-jar "$jar" \
+cdk-rsx model export --target ic kit
+examples=kit/verification/targets/ic/examples
+cdk-rsx model check --target ic --model "$examples/OutcallDesk.tla" --tlc-jar "$jar" \
   --witness NeverDivergence --witness NeverLate --witness NeverAgedQuorum \
   --out-dir outcall
 ```
@@ -28,8 +28,8 @@ the provider has charged the order.
 
 ## Inbound HTTP
 
-[ICHttpGateway](../../proofs/app-kit/ICHttpGateway.tla) models calls
-*to* your canister. In [GatewayDesk](../../proofs/app-kit/GatewayDesk.tla)
+[ICHttpGateway](../../targets/ic/ICHttpGateway.tla) models calls
+*to* your canister. In [GatewayDesk](../../targets/ic/examples/GatewayDesk.tla)
 the query asks for an update. The gateway forwards the original request,
 discarding the query response body. The update rechecks authority and
 expiry. A caller can invoke the update directly.
@@ -55,9 +55,9 @@ expiry. A caller can invoke the update directly.
 
 ## Outbound HTTPS
 
-[ICHttpOutcall](../../proofs/app-kit/ICHttpOutcall.tla) models ordinary
+[ICHttpOutcall](../../targets/ic/ICHttpOutcall.tla) models ordinary
 `aaaaa-aa.http_request` from a canister. One replicated request can cause
-multiple deliveries to the remote server. [OutcallDesk](../../proofs/app-kit/OutcallDesk.tla)
+multiple deliveries to the remote server. [OutcallDesk](../../targets/ic/examples/OutcallDesk.tla)
 uses a provider that authenticates a fixed key, remembers the effect and
 signs a receipt. A single delegated node can fabricate a response. Replace
 the example's symbolic signature check with your provider's actual policy.
@@ -90,14 +90,14 @@ the example's symbolic signature check with your provider's actual policy.
 The model assumes accurate sizes, verified vote identities and correct
 funding inputs. It omits network and cryptographic implementations,
 equivocating signers and exact pricing. For `flexible_http_request`,
-use [ICFlexibleHttp](../../proofs/app-kit/ICFlexibleHttp.tla) separately.
-[FlexibleDesk](../../proofs/app-kit/FlexibleDesk.tla) checks disagreement,
+use [ICFlexibleHttp](../../targets/ic/ICFlexibleHttp.tla) separately.
+[FlexibleDesk](../../targets/ic/examples/FlexibleDesk.tla) checks disagreement,
 duplicate answers and empty success. See the
 [reviewed rules and scope](../../../research/verification/experiments/2026-12-17-ic-services/outcalls.md).
 
 ## Management calls
 
-[ICManagement](../../proofs/app-kit/ICManagement.tla) handles
+[ICManagement](../../targets/ic/ICManagement.tla) handles
 `stop_canister`, `start_canister`, `canister_status` and `deposit_cycles`.
 `M!Target` describes one target and its effective policy. Pass the
 authenticated caller separately to `M!Apply`. The management address is
@@ -110,9 +110,9 @@ to `M!EndRound`. Each stop has its own deadline. A busy target can remain
 stopping after its last waiter times out. A start cancels outstanding
 stops. A status observation can already be stale when the caller uses it.
 
-[ManagementDesk](../../proofs/app-kit/ManagementDesk.tla) exercises these
+[ManagementDesk](../../targets/ic/examples/ManagementDesk.tla) exercises these
 cases with two waiters, a withdrawal callback and three rounds.
-[StopDuringHttp](../../proofs/app-kit/StopDuringHttp.tla) composes a
+[StopDuringHttp](../../targets/ic/examples/StopDuringHttp.tla) composes a
 pending GET with stop, optional restart and callback success or trap.
 It fixes a short run with no stop timeout. Use the [platform models](ic-platform.md)
 for installation, snapshots, provisioning and other management decisions.
@@ -120,14 +120,14 @@ Subnet migration remains outside these examples.
 
 ## Two outstanding callbacks
 
-[ICContext](../../proofs/app-kit/ICContext.tla) tracks an incoming update
+[ICContext](../../targets/ic/ICContext.tla) tracks an incoming update
 with multiple child calls. `C!Enter` takes the incoming attachment and
 IDs of successful dispatches. `C!Callback` consumes one outstanding ID
 even if the callback traps. Supply fresh child IDs and the amount accepted
 before staging a reply. Apply `C!Commits` and `IC!HandleResponse` to the
 same application turn. A successful cleanup can write after a trap.
 
-In [ContextDesk](../../proofs/app-kit/ContextDesk.tla), the first callback
+In [ContextDesk](../../targets/ic/examples/ContextDesk.tla), the first callback
 can trap and the second can still reply. A reply can also reach the caller
 before another sibling commits a write. Check `C!Drained` separately
 from response production. The fixture has two siblings, at most one

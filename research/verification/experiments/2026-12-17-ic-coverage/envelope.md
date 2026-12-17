@@ -5,7 +5,7 @@ allows queries only. A later one grants all permissions. The device can
 read via `/query`, but even a query method submitted through `/call` is
 refused. Every link must authorize the target and kind of request.
 
-In [EnvelopeDesk](../../../../verification/proofs/app-kit/EnvelopeDesk.tla)
+In [EnvelopeDesk](../../../../verification/targets/ic/examples/EnvelopeDesk.tla)
 the device can also hold an unrestricted delegation. The first link
 expires at tick 1 and the signed request expires at tick 3.
 `NeverDelegated` reaches publication at tick 2 because validation already
@@ -19,7 +19,7 @@ platform's assertion about the original user.
 
 ## What the library assumes
 
-[ICEnvelope](../../../../verification/proofs/app-kit/ICEnvelope.tla)
+[ICEnvelope](../../../../verification/targets/ic/ICEnvelope.tla)
 starts after structural decoding of ordinary `/call` and `/query` requests.
 Model the anonymous principal as `"anonymous"` and other principals as
 distinct string labels. Reserve `""` for an absent issuer or permission.

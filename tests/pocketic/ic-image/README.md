@@ -14,7 +14,7 @@ snapshot by uploading metadata, checks read access, uploads the complete
 module and sets the heap marker. The newly allocated stable page reads
 as zeros. The test reads the staged data and loads the snapshot.
 
-| Schedule in [ImageDesk](../../../verification/proofs/app-kit/ImageDesk.tla) | Heap | Stable | Timer in 10¹⁸ ns |
+| Schedule in [ImageDesk](../../../verification/targets/ic/examples/ImageDesk.tla) | Heap | Stable | Timer in 10¹⁸ ns |
 | --- | --- | --- | --- |
 | Skip the stable marker | 1 | 0 | 4 |
 | Upload both markers | 1 | 1 | 4 |

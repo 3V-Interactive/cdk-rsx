@@ -1,8 +1,7 @@
 ---------------------------- MODULE Rechain -----------------------------
 EXTENDS Naturals, Sequences, TLC
-LOCAL IC == INSTANCE ICRules
 
-\* An image of one recorded chain in one canister. Each participating owner
+\* An image of one recorded chain in one host. Each participating owner
 \* occurs once. The rest of the memory is part of the frame.
 Start(memory) == [memory |-> memory, history |-> <<>>]
 Accept(next) == [ok |-> TRUE, value |-> next]
@@ -29,11 +28,11 @@ Transition(memory, owners, action, Reduce(_, _, _), trap) ==
     LET plan == Prepare(memory, owners, action, Reduce)
     IN IF ~plan.ok THEN [kind |-> "refusal", reason |-> plan.value, state |-> memory]
        ELSE [kind |-> IF trap THEN "trap" ELSE "commit", reason |-> "",
-             state |-> IC!Commit(memory, plan.value, ~trap, TRUE)]
+             state |-> IF trap THEN memory ELSE plan.value]
 
-\* A business refusal wins before history admission. A trap after mutation
-\* rolls back the complete local message, including history. Only this
-\* dispatch writes the modeled image during the turn.
+\* A business refusal wins before history admission. The host must commit
+\* or roll back the owner and history writes together. Verify that contract
+\* on the selected platform. No other write changes this image in the turn.
 Dispatch(before, owners, action, Reduce(_, _, _), admitted, trap) ==
     LET plan == Prepare(before.memory, owners, action, Reduce)
         stopped(kind, reason) == [kind |-> kind, reason |-> reason, state |-> before]
@@ -41,7 +40,7 @@ Dispatch(before, owners, action, Reduce(_, _, _), admitted, trap) ==
        ELSE IF ~admitted THEN stopped("busy", "")
        ELSE LET changed == [memory |-> plan.value, history |-> Append(before.history, action)]
             IN [kind |-> IF trap THEN "trap" ELSE "commit", reason |-> "",
-                state |-> IC!Commit(before, changed, ~trap, TRUE)]
+                state |-> IF trap THEN before ELSE changed]
 
 \* Reuse on an observed result or one modified by a competing writer.
 Frame(before, owners, action, result) ==

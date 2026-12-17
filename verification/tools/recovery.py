@@ -37,7 +37,7 @@ FAULTS = {
 
 
 def audit_source():
-    files, jar_hash = app_kit.audit_source()
+    files, jar_hash = app_kit.audit_source('ic')
     model = files['RecoveryDesk.tla'].decode()
     cfg = files['RecoveryDesk.cfg'].decode()
     require(tuple(re.findall(r'^(Never\w+) ==', model, re.M)) == tuple(WITNESSES)
@@ -83,7 +83,7 @@ def check(name, expected, code, transcript):
 
 
 def tool_hashes():
-    return {**app_kit.tool_hashes(), 'recovery.py': digest(Path(__file__).read_bytes())}
+    return {**app_kit.tool_hashes('ic'), 'recovery.py': digest(Path(__file__).read_bytes())}
 
 
 def run(jar, output):

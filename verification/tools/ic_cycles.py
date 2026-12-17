@@ -26,12 +26,12 @@ CONTROLS = {'KeepTrap': 'Acceptance', 'RewindFirst': 'Acceptance', 'UndoReject':
 
 
 def snapshot():
-    files, jar_hash = app_kit.audit_source()
+    files, jar_hash = app_kit.audit_source('ic')
     model = files['CycleCall.tla'].decode()
     require(tuple(re.findall(r'^(Never\w+) ==', model, re.M)) == WITNESSES
             and set(re.findall(r'Fault = "(\w+)"', model)) == set(CONTROLS),
             'Changed cycle witnesses or controls')
-    tools = {**app_kit.tool_hashes(), 'ic_cycles.py': digest(Path(__file__).read_bytes())}
+    tools = {**app_kit.tool_hashes('ic'), 'ic_cycles.py': digest(Path(__file__).read_bytes())}
     return ({f: files[f] for f in ('ICRules.tla', 'ICCycles.tla', 'CycleCall.tla')},
             files['CycleCall.cfg'].decode(), jar_hash, tools)
 

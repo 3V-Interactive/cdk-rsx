@@ -18,7 +18,7 @@ DRIVER = PROOF / 'nested.rs'
 def compare(cli, jar, root, manifest, out, faulty=False):
     app = root / FIXTURE / 'Cargo.toml'
     proc = subprocess.run([
-        cli, 'model', 'compare', '--tlc-jar', jar, '--model', MODEL, '--input', DRIVER,
+        cli, 'model', 'compare', '--target', 'ic', '--tlc-jar', jar, '--model', MODEL, '--input', DRIVER,
         '--input', HELPER, '--build-manifest', manifest, '--installed-scenario', SCENARIO,
         '--offline', '--require-outcome', 'commit', '--require-outcome', 'refusal',
         '--min-states', '74', '--out-dir', out, '--',
@@ -27,7 +27,7 @@ def compare(cli, jar, root, manifest, out, faulty=False):
     ], cwd=ROOT)
     report = json.loads((out / 'report.json').read_text())
     wasm = json.loads(manifest.read_text())['wasmSha256']
-    require(report['importable'] is False and report['installation']['wasmSha256'] == wasm,
+    require(report['target'] == 'ic' and report['importable'] is False and report['installation']['wasmSha256'] == wasm,
             'Expected an observation of this exact image')
     if faulty:
         require(proc.returncode != 0 and report['status'] == 'refuted',

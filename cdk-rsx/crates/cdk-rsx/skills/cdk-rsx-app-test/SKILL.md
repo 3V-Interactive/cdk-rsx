@@ -9,9 +9,17 @@ description: Check CDK RSX application invariants with TLA+, native reducers and
 
 Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
 
+- **Choose a proof target** with `cdk-rsx model targets --json`. Pass
+  `--target portable` on each `model init`, `model check`, `model compare` or `model export`
+  for shared rules, custom host models and native graphs. If a trap
+  discards a dispatch in your model, verify that the host rolls back
+  all writes and history together. Use `--target ic` (the default) for
+  canister behavior, ICRC, build comparisons and `cdk-rsx prove`. Check
+  `target` in model and graph results and `inputs.proofTarget` in proof reports.
 - **Design before building** shows how to check a TLA+ model. Require a
   reachable witness. Include interleavings, refusal and recovery. Use
-  `cdk-rsx model export kit` to compose your own model or driver.
+  `cdk-rsx model export --target ic kit` for canister examples under
+  `kit/verification/targets/ic/examples/`.
 - **Model a peer you depend on** uses `model check --model … --module …`.
   Keep peer rules in the app. Check the actual provider version and
   configuration. Verify `loadedModules`, require a successful effect and
@@ -20,7 +28,7 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   For attached cycles use `ICCycles`. Distinguish same-message rollback,
   acceptance before suspension, fees and unconfirmed refunds after
   `SYS_UNKNOWN`. Compare those predictions with installed observations.
-- **Model IC services** uses the default kit. Track siblings with
+- **Model IC services** uses the `ic` target. Track siblings with
   `ICContext` after a reply or callback trap. Accept cycles before replying.
   Exercise stop, restart and timeout with `ICManagement`. For inbound HTTP
   use `ICHttpGateway` and recheck authority on upgrade. For outbound HTTPS
@@ -37,7 +45,7 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   Wasm. Keep unresolved methods and symbolic inputs explicit.
 - **Choose a token standard** shows how to opt into ICRC-1 and ICRC-2
   transfers and allowances, and ICRC-3 history.
-  Run `cdk-rsx model export kit --standard icrc`. Choose an example
+  Run `cdk-rsx model export --target ic kit --standard icrc`. Choose an example
   under `kit/verification/standards/icrc/examples/`. Pass the same
   `--standard icrc` to `model check` or `model compare`. Check the
   provider's exact fees, caller identity, expiry and deduplication.

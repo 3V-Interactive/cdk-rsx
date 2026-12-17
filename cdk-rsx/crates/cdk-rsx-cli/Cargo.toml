@@ -31,5 +31,6 @@ walkdir = "2"
 wasmparser = "=0.262.0"
 
 [build-dependencies]
+serde.workspace = true
 sha2 = "0.10"
 toml = "1.1"

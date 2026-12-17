@@ -10,6 +10,7 @@ import tomllib
 
 import app_kit
 import ic_coverage
+import ic_market
 from async_delivery import digest, require, validate
 
 REFERENCES = Path(__file__).with_suffix('.toml')
@@ -17,6 +18,11 @@ REVIEWED = '659f9006592662c887786851b70459b80c09a83d4467dae143dcabff5aa64d6d'
 COMPOSED = 'StopDuringHttp'
 # Distinct states, required reachability predicates and deliberately faulty
 # variants. An invariant violation must be exactly the one named here.
+SERVICES = ('ManagementDesk', 'OutcallDesk', 'GatewayDesk', 'ContextDesk', 'StopDuringHttp',
+            'ApiDesk', 'BuilderDesk', 'ClockDesk', 'CertifiedDesk', 'IngressDesk', 'QueryDesk',
+            'WakeDesk', 'StableDesk', 'UpgradeDesk', 'ChunkDesk', 'SnapshotDesk', 'ResourceDesk',
+            'ProvisionDesk', 'DrawDesk', 'EnvelopeDesk', 'FlexibleDesk', 'KeyDesk', 'VisibilityDesk',
+            'ImageDesk', 'FleetDesk')
 DESIGNS = {
     'ManagementDesk': (1364, (
         'NeverCancelledBoth', 'NeverSplit', 'NeverReadyWins', 'NeverStoppedLater',
@@ -200,14 +206,15 @@ def cases(module, files):
 
 
 def audit_source():
-    files, jar_hash = app_kit.audit_source()
-    require(DESIGNS.keys() == set(app_kit.SERVICES) and PROBES.keys() <= DESIGNS.keys()
+    files, jar_hash = app_kit.audit_source('ic')
+    ic_market.audit(files)
+    require(DESIGNS.keys() == set(SERVICES) and PROBES.keys() <= DESIGNS.keys()
             and ic_coverage.PROJECTED.keys() <= DESIGNS.keys(), 'Missing IC service example')
     ic_coverage.methods()
     for module in DESIGNS:
         list(cases(module, files))
     require(digest(REFERENCES.read_bytes()) == REVIEWED, 'Review and pin IC service references')
-    return files, jar_hash, app_kit.tool_hashes()
+    return files, jar_hash, app_kit.tool_hashes('ic')
 
 
 def verify_sources(roots):
@@ -408,7 +415,7 @@ def run(jar, out, roots, binary=None, jobs=1, selected=()):
     def search(module):
         folder = out / module
         folder.mkdir()
-        sources = app_kit.sources(files, 'Safety')
+        sources = {name: data for name, data in files.items() if name.endswith('.tla')}
         results, projection = [], None
         for name, settings, violation in cases(module, files):
             code, log = app_kit.execute(jar, folder, sources, module, name, settings)

@@ -124,6 +124,10 @@ class InputDescriptions(unittest.TestCase):
             self.assertTrue(set(tasks['tla:app-kit']['inputs']) <= set(task['inputs']))
             self.assertIn('verification/proofs/app-kit/OwnerLaws.tla', task['inputs'])
             self.assertIn('verification/proofs/app-kit/Recovery.tla', task['inputs'])
+            self.assertIn('verification/contracts/targets.toml', task['inputs'])
+            self.assertIn('verification/targets/ic/kit.toml', task['inputs'])
+            self.assertIn('verification/targets/ic/ICClock.tla', task['inputs'])
+            self.assertIn('verification/tools/tlc_result.py', task['inputs'])
             self.assertIn(task['commands'][0][2], task['inputs'])
         for name in ('delivery-induction', 'ic-protocol', 'async-delivery', 'transaction-expiry',
                      'icrc-ledger', 'icrc-history', 'app-kit'):

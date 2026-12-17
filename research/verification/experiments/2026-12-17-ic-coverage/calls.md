@@ -28,12 +28,12 @@ describe the following boundaries.
   admission. Recompute available capacity for each attempt, even after
   receiving the payment back.
 
-[ICCallBuilder](../../../../verification/proofs/app-kit/ICCallBuilder.tla)
+[ICCallBuilder](../../../../verification/targets/ic/ICCallBuilder.tla)
 models replicated calls with a fixed liquid reserve, supplied capacities
 and prepayment quotes, valid destinations, argument memory and callbacks.
 Its timeout is a capped duration. The model omits timestamp encoding,
 actual fee calculation and callback scheduling.
-[BuilderDesk](../../../../verification/proofs/app-kit/BuilderDesk.tla)
+[BuilderDesk](../../../../verification/targets/ic/examples/BuilderDesk.tla)
 explores 190 states with five entry contexts, one two-byte payment and
 an optional second send. Eight witnesses cover replacement, cancellation
 and admission outcomes. Six controls include falsely reporting success
@@ -49,7 +49,7 @@ lines 121–132 keep a nondecreasing batch timestamp on the subnet. That
 shared implementation detail cannot justify synchronized time across
 different subnets.
 
-[ClockDesk](../../../../verification/proofs/app-kit/ClockDesk.tla) lets
+[ClockDesk](../../../../verification/targets/ic/examples/ClockDesk.tla) lets
 either clock advance independently from 0 to 3. Two immutable copies
 expire at 2 on B. In one execution A has already timed out when B first
 applies a copy. In another B closes without an effect while A still

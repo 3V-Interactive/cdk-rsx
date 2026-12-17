@@ -11,7 +11,7 @@ python3 -B tools/test.py run --task downstream:ic-services --output tmp/query-co
 [The runner](run.mjs) installs the [same Wasm](desk.wat) on two
 canisters on one subnet and one on a second subnet. It compares twelve
 observations with the replica profile of
-[QueryDesk](../../../verification/proofs/app-kit/QueryDesk.tla).
+[QueryDesk](../../../verification/targets/ic/examples/QueryDesk.tla).
 
 - An update sends ten billion cycles to a peer's ordinary query. The query
   tries to accept four billion and save a marker before returning a reply,
@@ -35,7 +35,7 @@ observations with the replica profile of
 
 An additional control grows the heap in a reply callback. The next update
 fails while a direct query still reports the two pages. After raising the
-limit to match, an update succeeds. See the [resource model](../../../verification/proofs/app-kit/ICResources.tla).
+limit to match, an update succeeds. See the [resource model](../../../verification/targets/ic/ICResources.tla).
 
 The fixture uses raw System API calls and a fixed one-byte application
 state. It tests a pinned local server. It does not authenticate certificates,

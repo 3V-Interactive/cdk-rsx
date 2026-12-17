@@ -49,18 +49,19 @@ def main():
     os.environ['CARGO_NET_OFFLINE'] = 'true'
     os.environ['RUSTUP_AUTO_INSTALL'] = '0'
 
-    def design(cwd, model, witness, imports=()):
-        result = out / Path(model).stem
-        subprocess.run([cli, 'model', 'check', '--model', model, '--witness', witness,
+    def design(cwd, model, witness, imports=(), *, target='ic'):
+        result = out / f'{target}-{Path(model).stem}'
+        subprocess.run([cli, 'model', 'check', '--target', target, '--model', model, '--witness', witness,
                         '--tlc-jar', jar, '--out-dir', result], cwd=cwd, check=True)
         report = json.loads((result / 'summary.json').read_text())
         cases = [(row['case'], row['outcome']) for row in report['results']]
-        require(report['importable'] is False
+        require(report['importable'] is False and report['target'] == target
                 and set(imports) <= set(report['loadedModules'])
                 and cases == [('Safety', 'bounded'), (witness, 'witness')],
                 f'Expected bounded safety and a reachable witness in {result}')
 
-    def compare(cwd, name, model, inputs, command, *, status='bounded', required=(), min_states=None):
+    def compare(cwd, name, model, inputs, command, *, status='bounded', required=(), min_states=None,
+                target='ic'):
         destination = out / name
         flags = [arg for path in inputs for arg in ('--input', path)]
         flags += [arg for kind in required for arg in ('--require-outcome', kind)]
@@ -68,10 +69,10 @@ def main():
             flags += ['--min-states', str(min_states)]
         if status != 'bounded':
             print(f'Expecting {status} for {name}', flush=True)
-        run = subprocess.run([cli, 'model', 'compare', '--model', model, '--tlc-jar', jar,
+        run = subprocess.run([cli, 'model', 'compare', '--target', target, '--model', model, '--tlc-jar', jar,
                               '--out-dir', destination, *flags, '--', *command], cwd=cwd)
         report = json.loads((destination / 'report.json').read_text())
-        require(report['status'] == status and report['importable'] is False
+        require(report['status'] == status and report['importable'] is False and report['target'] == target
                 and (run.returncode == 0) == (status == 'bounded'),
                 f'Expected {status} in {destination}')
         if status == 'bounded':
@@ -83,6 +84,24 @@ def main():
                         f'Missing or stale input digest for {path}')
         return report
 
+    catalog = json.loads(subprocess.check_output([cli, 'model', 'targets', '--json'], cwd=out))
+    targets = {target['id']: target for target in catalog['targets']}
+    require(catalog['default'] == 'ic' and targets['ic']['installed'] and 'icrc' in targets['ic']['standards']
+            and not targets['portable']['installed'] and 'icrc' not in targets['portable']['standards'],
+            'Incorrect proof target capabilities')
+    subprocess.run([cli, 'model', 'init', 'neutral', '--target', 'portable'], cwd=out, check=True)
+    design(out, 'neutral/Notices.tla', targets['portable']['witness'], ['NoticeRules'], target='portable')
+    subprocess.run([cli, 'model', 'export', 'portable', '--target', 'portable'], cwd=out, check=True)
+    portable = out / 'portable/verification'
+    require((portable / 'contracts/selected-target.txt').read_bytes() == b'portable\n'
+            and not (portable / 'targets/ic').exists() and not (portable / 'tools/async_delivery.py').exists()
+            and not list(portable.rglob('IC*.tla')), 'Portable export includes platform assumptions')
+    subprocess.run(['python3', '-EB', portable / 'tools/app_kit.py', '--jar', jar,
+                    '--output', out / 'standalone'], cwd=out, check=True)
+    report = json.loads((out / 'standalone/summary.json').read_text())
+    require(report['target'] == 'portable' and report['module'] == 'Notices'
+            and report['results'][0]['distinctStates'] == 7
+            and report['results'][1]['outcome'] == 'witness', 'Portable export cannot run on its own')
     subprocess.run([cli, 'model', 'init', 'design'], cwd=out, check=True)
     design(out, 'design/Market.tla', 'NeverSettled')
     # These three mistakes all used to report only an empty state search.
@@ -109,6 +128,13 @@ def main():
                         ('Safety.log', diagnostic, location, 'module Rules')),
                 f'Missing {case} diagnostic or accepted invalid design: {failure.stderr}')
     subprocess.run([cli, 'model', 'export', 'sdk'], cwd=out, check=True)
+    # An IC service example depends on libraries outside the portable kit.
+    invalid = out / 'incompatible'
+    query = 'sdk/verification/targets/ic/examples/QueryDesk.tla'
+    check = subprocess.run([cli, 'model', 'check', '--target', 'portable', '--model', query,
+                            '--tlc-jar', jar, '--out-dir', invalid], cwd=out, capture_output=True)
+    require(check.returncode != 0 and not (invalid / 'summary.json').exists()
+            and 'ICQuery' in (invalid / 'Safety.log').read_text(), 'Expected a missing ICQuery dependency')
     for model, witness, imports in (
         ('StopDuringHttp', 'NeverTrapStop', ['ICManagement', 'ICHttpOutcall', 'ICRules']),
         ('GatewayDesk', 'NeverAfterConfirmation', ['ICHttpGateway']),
@@ -122,7 +148,7 @@ def main():
         ('FleetDesk', 'NeverBusy', ['ICObservations', 'ICManagement']),
         ('ClockDesk', 'NeverLate', ['ICClock']),
     ):
-        design(out, f'sdk/verification/proofs/app-kit/{model}.tla', witness, imports)
+        design(out, f'sdk/verification/targets/ic/examples/{model}.tla', witness, imports)
     subprocess.run([cli, 'new', 'road', '--example', 'rechain'], cwd=out, check=True)
     app = out / 'road'
     for name in ('NoticeRules.tla', 'Notices.tla', 'Notices.cfg', 'notices.rs', 'reducer_graph.rs'):
@@ -139,6 +165,11 @@ def main():
                      required=['refusal'], min_states=7)
     require((result['states'], result['actions'], result['transitions']) == (7, 24, 168)
             and result['outcomes'] == {'commit': 14, 'refusal': 154}, 'Notice coverage changed')
+
+    portable = compare(app, 'portable-match', 'proof/NoticeRules.tla', inputs, command,
+                       required=['refusal'], min_states=7, target='portable')
+    require(all(portable[k] == result[k] for k in ('states', 'actions', 'transitions', 'outcomes')),
+            'Host-independent reducer graph changed across targets')
 
     # The serial stays the same on replay, but the mutant appends a second record.
     mutated = shutil.copytree(app, out / 'road-mutant', ignore=shutil.ignore_patterns('target'))

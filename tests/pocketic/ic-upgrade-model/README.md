@@ -17,7 +17,7 @@ with the local subnet key and samples memory, globals, version and timer
 in one final update. Reading the previous timer also deactivates it.
 
 [The runner](../../../verification/tools/ic_services.py) compares 15
-observations to [UpgradeDesk](../../../verification/proofs/app-kit/UpgradeDesk.tla).
+observations to [UpgradeDesk](../../../verification/targets/ic/examples/UpgradeDesk.tla).
 Twelve schedules cover KEEP, replace, skipped pre-upgrade, post-upgrade
 publication, reinstall, a public marker, three trapping stages, a missing
 option, a missing marker and an incompatible memory minimum.

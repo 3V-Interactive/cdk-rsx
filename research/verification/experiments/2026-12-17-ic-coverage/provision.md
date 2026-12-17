@@ -64,12 +64,12 @@ at dispatch. It cannot protect against later changes on the target.
 A mismatched version fails the [abstract commit condition](https://github.com/dfinity/developer-docs/blob/5f3d36255d60e6eab4ff1127643b394bd63e7beb/docs/references/ic-interface-spec/abstract-behavior.md#L1386-L1389).
 The reviewed replica can instead enqueue a local rejection
 (`sandbox_safe_system_state.rs` lines 345–364 and 584–592). The
-[provisioning library](../../../../verification/proofs/app-kit/ICProvision.tla)
+[provisioning library](../../../../verification/targets/ic/ICProvision.tla)
 distinguishes both outcomes. Neither routes the invalid request.
 
 ## Checks and boundaries
 
-[ProvisionDesk](../../../../verification/proofs/app-kit/ProvisionDesk.tla)
+[ProvisionDesk](../../../../verification/targets/ic/examples/ProvisionDesk.tla)
 checked 236 states, twelve reachable scenarios and nine designated faults
 with TLC 1.7.4. The paid example sends twelve units. Two go to the
 creation fee and one to storage reservation. Deleting the child discards

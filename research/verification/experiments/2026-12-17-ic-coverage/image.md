@@ -8,7 +8,7 @@ successfully loaded the image. Its stable marker was zero. Setting the
 timer in the metadata replaced the live deadline. Omitting it left the
 live deadline unchanged.
 
-[ImageDesk](../../../../verification/proofs/app-kit/ImageDesk.tla)
+[ImageDesk](../../../../verification/targets/ic/examples/ImageDesk.tla)
 treats the stable marker as the desk's only local receipt. Restarting
 based on the heap marker alone lets the same request pay again.
 An independent ledger knows that there was one payment. In the example
@@ -63,10 +63,10 @@ pins the following paths under `rs/`.
 
 ## Checked scope
 
-[ICImageTransfer](../../../../verification/proofs/app-kit/ICImageTransfer.tla)
-uses the [ordinary catalog](../../../../verification/proofs/app-kit/ICSnapshot.tla),
-[stable pages](../../../../verification/proofs/app-kit/ICStable.tla) and
-[chunk store](../../../../verification/proofs/app-kit/ICChunks.tla).
+[ICImageTransfer](../../../../verification/targets/ic/ICImageTransfer.tla)
+uses the [ordinary catalog](../../../../verification/targets/ic/ICSnapshot.tla),
+[stable pages](../../../../verification/targets/ic/ICStable.tla) and
+[chunk store](../../../../verification/targets/ic/ICChunks.tla).
 Use its own `Take` and `Load` to preserve provenance in a mixed catalog.
 Read and write authority is evaluated on each operation.
 

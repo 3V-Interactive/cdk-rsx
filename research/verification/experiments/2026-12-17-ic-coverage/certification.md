@@ -7,7 +7,7 @@ desk waits for a receipt that names the right customer, event and season.
 If both a poll and a later query prove the same purchase, the desk issues
 one pass.
 
-[CertifiedDesk](../../../../verification/proofs/app-kit/CertifiedDesk.tla)
+[CertifiedDesk](../../../../verification/targets/ic/examples/CertifiedDesk.tla)
 checks these cases separately. `NeverReconciled` reaches a grant after a
 reject. `NeverDeferred` requires two queries with a publication between
 them. `NeverReplay` gets two valid proofs for one business decision.
@@ -34,7 +34,7 @@ them. `NeverReplay` gets two valid proofs for one business decision.
   The example uses its own receipt path. A real composed proof must
   include the sibling in the digest.
 
-[ICCertification](../../../../verification/proofs/app-kit/ICCertification.tla)
+[ICCertification](../../../../verification/targets/ic/ICCertification.tla)
 takes symbolic results from a trusted decoder and verifier. Pass the
 signer and signature result for the same tree. Pin the root independently.
 For a [single delegation](https://github.com/dfinity/developer-docs/blob/5f3d36255d60e6eab4ff1127643b394bd63e7beb/docs/references/ic-interface-spec/certification.md#L138-L178),

@@ -20,9 +20,9 @@ class Services(unittest.TestCase):
         files, _, _ = services.audit_source()
         kit = set((app_kit.TOOLS.parent / 'contracts/inputs.txt').read_text().splitlines())
         self.assertTrue({'tools/ic_services.toml', 'tools/ic_services.py', 'tools/ic_coverage.py'} <= kit)
-        self.assertTrue({'proofs/app-kit/' + name for name in app_kit.LIBRARIES + app_kit.EXAMPLE} <= kit)
+        self.assertTrue({p.relative_to(app_kit.TOOLS.parent).as_posix() for p in app_kit.inputs('ic')} <= kit)
         counts = {}
-        for module in app_kit.SERVICES:
+        for module in services.SERVICES:
             _, witnesses, controls = services.DESIGNS[module]
             cases = list(services.cases(module, files))
             self.assertEqual(len(set(n for n, *_ in cases)), len(cases))

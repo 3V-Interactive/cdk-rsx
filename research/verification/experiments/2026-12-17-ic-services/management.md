@@ -50,9 +50,9 @@ began at harness `4507930a31708f4de112f539515fdf4767fbe6fe`, SDK tree
 
 ## What the model checks
 
-[ICManagement](../../../../verification/proofs/app-kit/ICManagement.tla)
+[ICManagement](../../../../verification/targets/ic/ICManagement.tla)
 separates service decisions from subsequent response delivery.
-[ManagementDesk](../../../../verification/proofs/app-kit/ManagementDesk.tla)
+[ManagementDesk](../../../../verification/targets/ic/examples/ManagementDesk.tla)
 uses one target, one open callback and its context, six one-use calls,
 three rounds and a one-tick timeout. Pinned TLC 1.7.4 reached 1,364 states
 and all six witnesses. Six mutations violated the intended invariants,

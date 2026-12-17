@@ -83,7 +83,7 @@ digest = tlc.digest
 
 
 def inputs():
-    return [Path(__file__), Path(tlc.__file__), tlc.MANIFEST, MANIFEST, *MODULES, PINS,
+    return [Path(__file__), Path(tlc.__file__), tlc.RESULTS, tlc.MANIFEST, MANIFEST, *MODULES, PINS,
             *SOURCES, *RUNNERS.values()]
 
 

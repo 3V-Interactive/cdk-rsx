@@ -1,13 +1,24 @@
 //! Model-only and finite native comparisons do not need a build manifest.
 //! Always run the tools shipped in this CLI with the corresponding libraries.
-use super::{inputs, installed};
+use super::{
+    inputs::{self, ModelKit},
+    installed,
+};
 use crate::{compat, project, receipt};
 use anyhow::{Context, Result, ensure};
 use clap::{Args, Subcommand};
-use std::{ffi::OsString, fs, path::PathBuf, process};
+use std::{
+    ffi::OsString,
+    fs,
+    path::{Path, PathBuf},
+    process,
+};
 
 #[derive(Args)]
 pub(crate) struct Run {
+    /// Proof environment. See 'cdk-rsx model targets' for capabilities.
+    #[arg(long, default_value = inputs::DEFAULT_TARGET, value_parser = inputs::target_names())]
+    target: String,
     /// Pinned TLA+ tools 1.7.4 jar.
     #[arg(long)]
     tlc_jar: PathBuf,
@@ -18,16 +29,28 @@ pub(crate) struct Run {
 
 #[derive(Subcommand)]
 pub(crate) enum Command {
-    /// Create an editable marketplace design in a new directory.
-    Init { path: PathBuf },
-    /// Write the packaged verification library for IDEs and standalone tools.
+    /// List proof environments, starter models, standards and installed support.
+    Targets {
+        /// Emit the default and target metadata as JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Create the selected target's editable starter in a new directory.
+    Init {
+        path: PathBuf,
+        #[arg(long, default_value = inputs::DEFAULT_TARGET, value_parser = inputs::target_names())]
+        target: String,
+    },
+    /// Write one target's verification library for IDEs and standalone tools.
     Export {
         path: PathBuf,
+        #[arg(long, default_value = inputs::DEFAULT_TARGET, value_parser = inputs::target_names())]
+        target: String,
         /// Include an optional token standard family and its examples. Repeatable.
         #[arg(long, value_parser = inputs::standard_names())]
         standard: Vec<String>,
     },
-    /// Explore a finite design with TLC. Without --model, run the kit's controls.
+    /// Explore a finite design with TLC. Without --model, check the selected starter.
     Check {
         #[command(flatten)]
         run: Run,
@@ -72,7 +95,7 @@ pub(crate) enum Command {
         /// Minimum reachable model states. Use 1 for intentionally unchanged state.
         #[arg(long, default_value_t = 2, value_parser = clap::value_parser!(u32).range(1..))]
         min_states: u32,
-        /// Compare an installed path as well. Use the same CLI that built the image.
+        /// Compare an installed IC path as well. Use the same CLI that built the image.
         #[arg(long, requires_all = ["model", "input", "installed_scenario"])]
         build_manifest: Option<PathBuf>,
         /// Build-pinned .mjs calling observeGraph on a fresh install. Set POCKET_IC_BIN.
@@ -87,21 +110,26 @@ pub(crate) enum Command {
     },
 }
 
-fn execute(run: Run, tool: &str, standards: &[String], args: Vec<OsString>) -> Result<()> {
+fn execute(run: Run, tool: &str, kit: &ModelKit<'_>, args: Vec<OsString>) -> Result<()> {
     let dir = tempfile::tempdir()?;
-    inputs::export_models(dir.path(), standards)?;
+    kit.export(dir.path())?;
     let status = process::Command::new("python3")
         .args(["-B", "-E", "-s"])
         .arg(dir.path().join("verification/tools").join(tool))
+        .args(["--target", kit.target.id])
         .arg("--jar")
         .arg(&run.tlc_jar)
         .arg("--output")
         .arg(&run.out_dir)
-        .args(standards.iter().flat_map(|id| ["--standard", id.as_str()]))
+        .args(
+            kit.standards
+                .iter()
+                .flat_map(|id| ["--standard", id.as_str()]),
+        )
         .args(args)
         .status()
         .context("start packaged model runner with Python 3.11 or newer")?;
-    inputs::verify_models(dir.path(), standards)?;
+    kit.verify(dir.path())?;
     ensure!(
         status.success(),
         "model runner failed ({status}). See {}",
@@ -110,7 +138,7 @@ fn execute(run: Run, tool: &str, standards: &[String], args: Vec<OsString>) -> R
     Ok(())
 }
 
-pub(crate) fn notice_example(app: &std::path::Path) -> Result<()> {
+pub(crate) fn notice_example(app: &Path) -> Result<()> {
     let dir = app.join("proof");
     fs::create_dir(&dir)?;
     for file in [
@@ -128,35 +156,68 @@ pub(crate) fn notice_example(app: &std::path::Path) -> Result<()> {
     Ok(())
 }
 
-pub(crate) fn run(command: Command) -> Result<()> {
-    match &command {
-        Command::Check { standard, .. }
-        | Command::Compare { standard, .. }
-        | Command::Export { standard, .. } => inputs::validate_standards(standard)?,
-        Command::Init { .. } => {}
+fn starter_name(file: &str) -> &str {
+    // The catalog uses slash-separated paths and checks basename collisions.
+    file.rsplit_once('/').map_or(file, |(_, name)| name)
+}
+
+fn list_targets(json: bool) -> Result<()> {
+    if json {
+        let catalog =
+            serde_json::json!({"default": inputs::DEFAULT_TARGET, "targets": inputs::TARGETS});
+        println!("{}", serde_json::to_string_pretty(&catalog)?);
+    } else {
+        for target in inputs::TARGETS {
+            let default = if target.id == inputs::DEFAULT_TARGET {
+                " (default)"
+            } else {
+                ""
+            };
+            println!("{}{default}  {}", target.id, target.description);
+            println!(
+                "  starter {}  witness {}  standards {}  installed {}",
+                starter_name(target.starter[0]),
+                target.witness,
+                if target.standards.is_empty() {
+                    "none".into()
+                } else {
+                    target.standards.join(", ")
+                },
+                if target.installed { "yes" } else { "no" }
+            );
+        }
     }
+    Ok(())
+}
+
+pub(crate) fn run(command: Command) -> Result<()> {
     match command {
-        Command::Init { path } => {
+        Command::Targets { json } => list_targets(json),
+        Command::Init { path, target } => {
+            let target = ModelKit::select(&target, &[], false)?.target;
             project::populate_directory(&path, |stage| {
-                for file in ["Market.tla", "MarketReducers.tla", "Market.cfg"] {
-                    fs::write(
-                        stage.join(file),
-                        inputs::asset(&format!("proofs/app-kit/{file}"))?,
-                    )?;
+                for file in target.starter {
+                    fs::write(stage.join(starter_name(file)), inputs::asset(file)?)?;
                 }
                 Ok(())
             })?;
             println!(
-                "Created {}. Check with --model {} --witness NeverSettled",
+                "Created {}. Check with --target {} --model {} --witness {}",
                 path.display(),
-                path.join("Market.tla").display()
+                target.id,
+                path.join(starter_name(target.starter[0])).display(),
+                target.witness
             );
             Ok(())
         }
-        Command::Export { path, standard } => project::populate_directory(&path, |stage| {
-            inputs::export_models(stage, &standard)?;
-            inputs::verify_models(stage, &standard)
-        }),
+        Command::Export {
+            path,
+            target,
+            standard,
+        } => {
+            let kit = ModelKit::select(&target, &standard, false)?;
+            project::populate_directory(&path, |stage| kit.export(stage))
+        }
         Command::Check {
             run,
             model,
@@ -165,6 +226,7 @@ pub(crate) fn run(command: Command) -> Result<()> {
             config,
             witness,
         } => {
+            let kit = ModelKit::select(&run.target, &standard, false)?;
             let mut args = vec![];
             if let Some(model) = model {
                 args.extend(["--model".into(), model.into_os_string()]);
@@ -178,7 +240,7 @@ pub(crate) fn run(command: Command) -> Result<()> {
             for name in witness {
                 args.extend(["--witness".into(), name.into()]);
             }
-            execute(run, "app_kit.py", &standard, args)
+            execute(run, "app_kit.py", &kit, args)
         }
         Command::Compare {
             mut run,
@@ -194,6 +256,7 @@ pub(crate) fn run(command: Command) -> Result<()> {
             installed_scenario,
             offline,
         } => {
+            let kit = ModelKit::select(&run.target, &standard, build_manifest.is_some())?;
             let mut args = vec!["--min-states".into(), min_states.to_string().into()];
             for kind in require_outcome {
                 args.extend(["--require-outcome".into(), kind.into()]);
@@ -238,7 +301,7 @@ pub(crate) fn run(command: Command) -> Result<()> {
                 args.push("--".into());
                 args.extend(native);
             }
-            let status = execute(run, "reducer_graph.py", &standard, args);
+            let status = execute(run, "reducer_graph.py", &kit, args);
             if let Some((out, build, binary, test)) = installation {
                 // A native driver is trusted code. Still detect changed inputs
                 // and keep partial results out of the combined report.
@@ -251,6 +314,10 @@ pub(crate) fn run(command: Command) -> Result<()> {
                 let path = out.join("comparison/pending.json");
                 if path.is_file() {
                     let mut result = compat::load_document(&path)?;
+                    ensure!(
+                        result["target"] == kit.target.id,
+                        "wrong target in installed comparison"
+                    );
                     ensure!(
                         (status.is_ok()
                             && result["status"] == "pending"
@@ -298,23 +365,142 @@ mod tests {
     #[test]
     fn design_and_export_use_the_same_packaged_inputs() -> Result<()> {
         let root = tempfile::tempdir()?;
-        let path = root.path().join("proof");
-        run(Command::Init { path: path.clone() })?;
-        let sdk = root.path().join("sdk");
-        run(Command::Export {
-            path: sdk.clone(),
-            standard: vec![],
-        })?;
-        assert!(!sdk.join("verification/standards").exists());
-        for file in ["Market.tla", "MarketReducers.tla", "Market.cfg"] {
-            assert_eq!(
-                fs::read(path.join(file))?,
-                fs::read(sdk.join("verification/proofs/app-kit").join(file))?
-            );
+        for target in inputs::TARGETS {
+            let path = root.path().join(target.id);
+            let init = || {
+                run(Command::Init {
+                    path: path.clone(),
+                    target: target.id.into(),
+                })
+            };
+            init()?;
+            let sdk = root.path().join(format!("{}-sdk", target.id));
+            run(Command::Export {
+                path: sdk.clone(),
+                target: target.id.into(),
+                standard: vec![],
+            })?;
+            let library = sdk.join("verification");
+            assert!(!library.join("standards").exists());
+            assert!(library.join("proofs/app-kit/Rechain.tla").is_file());
+            assert!(library.join("contracts/targets.toml").is_file());
+            let marker = library.join("contracts/selected-target.txt");
+            assert_eq!(fs::read_to_string(&marker)?, format!("{}\n", target.id));
+            assert_eq!(fs::read_dir(&path)?.count(), target.starter.len());
+            for file in target.starter {
+                assert_eq!(
+                    fs::read(path.join(Path::new(file).file_name().unwrap()))?,
+                    fs::read(library.join(file))?
+                );
+            }
+            let model = path.join(starter_name(target.starter[0]));
+            fs::write(&model, "my changes")?;
+            assert!(init().is_err());
+            assert_eq!(fs::read_to_string(model)?, "my changes");
+            let kit = ModelKit::select(target.id, &[], false)?;
+            fs::write(library.join("tools/extra.py"), "unexpected")?;
+            assert!(kit.verify(&sdk).is_err());
+            fs::remove_file(library.join("tools/extra.py"))?;
+            fs::write(&marker, "other\n")?;
+            assert!(kit.verify(&sdk).is_err());
         }
-        fs::write(path.join("Market.tla"), "my changes")?;
-        assert!(run(Command::Init { path: path.clone() }).is_err());
-        assert_eq!(fs::read_to_string(path.join("Market.tla"))?, "my changes");
+        Ok(())
+    }
+
+    #[test]
+    fn portable_kit_excludes_ic_and_rejects_installed_comparison_before_loading_build() -> Result<()>
+    {
+        let root = tempfile::tempdir()?;
+        let kit = ModelKit::select("portable", &[], false)?;
+        kit.export(root.path())?;
+        let library = root.path().join("verification");
+        for path in [
+            "targets/ic",
+            "proofs/ic-protocol",
+            "tools/ic_protocol.py",
+            "proofs/async-delivery/ICCall.tla",
+            "contracts/sdk.json",
+            "standards",
+        ] {
+            assert!(!library.join(path).exists(), "unexpected {path}");
+        }
+        let path = root.path().join("result");
+        let invalid = run(Command::Export {
+            path: path.clone(),
+            target: "portable".into(),
+            standard: vec!["icrc".into()],
+        });
+        assert!(
+            invalid
+                .unwrap_err()
+                .to_string()
+                .contains("does not support model standard")
+        );
+        let cli = crate::Cli::try_parse_from([
+            "cdk-rsx",
+            "model",
+            "compare",
+            "--target",
+            "portable",
+            "--tlc-jar",
+            "tools.jar",
+            "--out-dir",
+            path.to_str().unwrap(),
+            "--model",
+            "App.tla",
+            "--input",
+            "driver.rs",
+            "--build-manifest",
+            "missing.json",
+            "--installed-scenario",
+            "test.mjs",
+            "--",
+            "test",
+        ])?;
+        let crate::Operation::Model { command } = cli.command else {
+            unreachable!()
+        };
+        assert!(
+            run(command)
+                .unwrap_err()
+                .to_string()
+                .contains("does not support installed")
+        );
+        assert!(!path.exists());
+        Ok(())
+    }
+
+    #[test]
+    fn target_selection_defaults_to_ic_and_keeps_prove_ic_only() -> Result<()> {
+        let cli = crate::Cli::try_parse_from(["cdk-rsx", "model", "init", "proof"])?;
+        let crate::Operation::Model {
+            command: Command::Init { target, .. },
+        } = cli.command
+        else {
+            unreachable!()
+        };
+        assert_eq!(target, "ic");
+        assert!(crate::Cli::try_parse_from(["cdk-rsx", "model", "targets", "--json"]).is_ok());
+        assert!(
+            crate::Cli::try_parse_from([
+                "cdk-rsx", "model", "export", "dir", "--target", "missing"
+            ])
+            .is_err()
+        );
+        let args = [
+            "cdk-rsx",
+            "prove",
+            "--build-manifest",
+            "app.json",
+            "--installed-scenario",
+            "scenario.mjs",
+            "--out-dir",
+            "result",
+        ];
+        let parse = |extra: &[&str]| crate::Cli::try_parse_from(args.iter().chain(extra));
+        assert!(parse(&[]).is_ok());
+        assert!(parse(&["--target", "ic"]).is_ok());
+        assert!(parse(&["--target", "portable"]).is_err());
         Ok(())
     }
 
@@ -325,6 +511,7 @@ mod tests {
         let export = |names| {
             run(Command::Export {
                 path: path.clone(),
+                target: "ic".into(),
                 standard: names,
             })
         };
@@ -335,7 +522,11 @@ mod tests {
         assert!(group.join("examples/LedgerDesk.cfg").is_file());
         assert!(group.join("modules.toml").is_file());
         fs::write(group.join("ICRCLedger.tla"), "changed")?;
-        assert!(inputs::verify_models(&path, &["icrc".into()]).is_err());
+        assert!(
+            ModelKit::select("ic", &["icrc".into()], false)?
+                .verify(&path)
+                .is_err()
+        );
         let args = [
             "cdk-rsx",
             "model",

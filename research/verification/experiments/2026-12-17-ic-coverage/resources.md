@@ -7,7 +7,7 @@ exceeds both balances and the reviewed scheduler removes its code, durable
 orders and local snapshots. A later deposit still succeeds. The sponsor
 has funded an empty canister.
 
-[ResourceDesk](../../../../verification/proofs/app-kit/ResourceDesk.tla)
+[ResourceDesk](../../../../verification/targets/ic/examples/ResourceDesk.tla)
 checks both schedules. `NeverSaved` reaches the same nine-unit bill with
 an earlier deposit. `NeverRetired` gets a response after a new installation.
 The refund arrives but the old callback cannot run. A missing order on a
@@ -88,7 +88,7 @@ and assumes sufficient memory and cycles for the growth.
 
 ## Checked scope
 
-[ICResources](../../../../verification/proofs/app-kit/ICResources.tla)
+[ICResources](../../../../verification/targets/ic/ICResources.tla)
 wraps a management target. Supply current costs, the gross freezing limit
 and one accurate quote per resource change. `Receive` stops at callback
 admission. Model any later execution refund and application writes

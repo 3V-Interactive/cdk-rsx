@@ -102,7 +102,7 @@ def vectors():
 
 
 def inputs():
-    return [Path(__file__), Path(app_kit.__file__), Path(async_delivery.__file__), MANIFEST,
+    return [Path(__file__), Path(app_kit.__file__), Path(async_delivery.__file__), async_delivery.RESULTS, MANIFEST,
             *(PROOFS / name for name in FILES)]
 
 

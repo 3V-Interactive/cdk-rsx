@@ -27,9 +27,15 @@ The model commands run without an app manifest, a canister installation or
 a network connection. Use Python 3.11 or newer, Java and the pinned TLC JAR
 below. Set `jar` to an absolute path and use a fresh output directory per run.
 
+Run `cdk-rsx model targets` to list [proof targets](../cdk-rsx/docs/consumer.md#choose-a-proof-target).
+Use `--json` to read the default, starters and supported standards in a script.
+Select a target on each `model init`, `model check`, `model compare` or
+`model export`. The default `ic` includes canister execution and delivery.
+The build chooses the Wasm architecture independently.
+
 ```sh
-cdk-rsx model init proof
-cdk-rsx model check --model proof/Market.tla --tlc-jar "$jar" \
+cdk-rsx model init --target ic proof
+cdk-rsx model check --target ic --model proof/Market.tla --tlc-jar "$jar" \
   --witness NeverSettled --witness NeverRolledBack --out-dir market-run
 ```
 
@@ -37,6 +43,19 @@ Edit the stock and sale rules in `MarketReducers.tla`. The top-level model
 adds the caller, a payment peer, interleavings, refusal, rollback and
 reconciliation. Try releasing a sale on the transport ACK and inspect the
 counterexample. Keep a witness that requires success to be reachable.
+
+To start with business rules alone, run the bundled `Notices` design.
+The `portable` target includes shared owner, replay and recovery rules.
+It leaves host execution to your model. If your rule assumes atomic
+rollback on a trap, check that behavior on the intended host separately.
+
+```sh
+cdk-rsx model check --target portable --tlc-jar "$jar" --out-dir notices-run
+```
+
+Use `cdk-rsx model init --target portable notices` to edit the design,
+then repeat the check with `--model notices/Notices.tla`,
+`--witness NeverPublished` and a fresh output directory.
 
 To [model a peer](../cdk-rsx/docs/consumer.md#model-a-peer-you-depend-on),
 add `--module providers/Tickets.tla` for each application module outside
@@ -51,18 +70,19 @@ start with `SnapshotDesk.tla` and `--witness NeverReplay`. It restores
 one participant while a peer retains a completed payment.
 
 For [token models](../cdk-rsx/docs/consumer.md#choose-a-token-standard),
-pass `--standard icrc` to `model check` or `model compare`. To inspect
-the modules and editable examples, run `cdk-rsx model export kit --standard icrc`
-and open `kit/verification/standards/icrc/`. The family covers ICRC-1
-and ICRC-2 ledger operations and ICRC-3 history.
+pass `--target ic --standard icrc` to `model check` or `model compare`.
+Run `cdk-rsx model export --target ic kit --standard icrc` to inspect
+the modules and examples under `kit/verification/standards/icrc/`. The
+family covers ICRC-1 and ICRC-2 ledger operations and ICRC-3 history.
 
 Use the [application kit](../../../verification/docs/workstreams/app-kit.md)
 to compose your own protocol. The shared modules are available on the
 checker's library path. For a different configuration, proof strategy, or
-an optimization experiment, run `cdk-rsx model export kit`. Use the TLA+
-modules under `kit/verification/proofs` and the scripts under
-`kit/verification/tools` from your own driver. You can instantiate a smaller
-model, add actions and assumptions explicitly, or run TLC directly.
+an optimization experiment, run `cdk-rsx model export --target ic kit`.
+Under `kit/verification/`, use the modules in `proofs/` and `targets/ic/`,
+the designs in `targets/ic/examples/` and the scripts in `tools/`.
+You can instantiate a smaller model, add actions and assumptions
+explicitly, or run TLC directly.
 Keep app-specific checks in the app. Preserve the inputs and identify which
 results came from a custom tool.
 
@@ -70,9 +90,12 @@ results came from a custom tool.
 
 Use the [graph comparison](../../../verification/docs/workstreams/reducer-graph.md)
 to check every observed outcome, reply and destination for a supplied
-finite action set. Start with `cdk-rsx model compare --example --tlc-jar
-"$jar" --out-dir bank-run` to exercise a bank model, a native Rust program
-and four deliberately faulty variants. This example needs Rust on PATH.
+finite action set. Start with a bank model, a native Rust program and
+four deliberately faulty variants. This example needs Rust on PATH.
+
+```sh
+cdk-rsx model compare --target portable --example --tlc-jar "$jar" --out-dir bank-run
+```
 
 The `--example rechain` starter includes a second comparison. Its native
 test runs the application's recorded dispatch against a fresh Store.
@@ -81,7 +104,7 @@ refusal. Check block contents separately with the installed client.
 From that project, run the following after resolving its dependencies.
 
 ```sh
-cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
+cdk-rsx model compare --target portable --model proof/NoticeRules.tla --tlc-jar "$jar" \
   --input src/notices/mod.rs --input src/root/mod.rs --input src/history.rs \
   --input proof/notices.rs --input proof/reducer_graph.rs --input Cargo.lock \
   --min-states 7 --require-outcome refusal --out-dir ../notice-graph -- \
@@ -99,8 +122,9 @@ them. The default comparison requires a reachable state change. Set
 
 To check the same design through an installed endpoint, follow
 [Compare an installed path](../cdk-rsx/docs/consumer.md#compare-an-installed-path).
-Add `--build-manifest` and `--installed-scenario test/graph.mjs` to the
-comparison and set `POCKET_IC_BIN`. Build with the model, `--module` and
+Use `--target ic` for any build comparison. Add `--build-manifest`
+and `--installed-scenario test/graph.mjs` to the comparison and set
+`POCKET_IC_BIN`. Build with the model, `--module` and
 `--input` files and scenario in its source inventory. The CLI starts a
 fresh install, then checks replies and state changes against the graph.
 Each required outcome must occur on the installed path too. The state
@@ -126,7 +150,7 @@ require a reachable review, then submit a duplicate through the installed
 app and inspect the saved outcome, private state and block count. A graph
 edge alone says nothing about a particular handler's writes.
 
-Use `cdk-rsx prove` on a completed build to check retry policy, compare
+Use `cdk-rsx prove --target ic` on a completed build to check retry policy, compare
 an application invariant with a reachable execution and list the remaining
 Rust and peer obligations. The command needs Java on PATH and the
 [TLA+ tools 1.7.4 JAR](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4).
@@ -163,7 +187,7 @@ outside the source tree. Every run creates a fresh directory.
 
 ```sh
 cdk-rsx build --name app --locked --out-dir artifacts
-cdk-rsx prove --build-manifest artifacts/app.manifest.json \
+cdk-rsx prove --target ic --build-manifest artifacts/app.manifest.json \
   --workflow src/workflows/send/send.takt.json --tlc-jar "$jar" \
   --invariants proof/Delivery.tla --witness NeverRefused \
   --out-dir artifacts/check --bounded --explain

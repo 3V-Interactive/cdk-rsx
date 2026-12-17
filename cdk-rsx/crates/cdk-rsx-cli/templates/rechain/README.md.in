@@ -30,15 +30,16 @@ unlogged actions that preserve the recorded projection.
 
 With Python 3.11 or newer, Java and the CLI's pinned TLA+ tools 1.7.4 JAR,
 set `jar` to the absolute JAR path. The design check can run before Rust.
+Use `--target portable` for these business rules and the native test.
 The graph check uses your app's Rust toolchain. Resolve dependencies once
 with `cdk-rsx lock` if the project does not have a lockfile yet.
 Use fresh sibling directories to keep unrelated outputs out of the source
 inventory. `--upgrade-from` still tracks the required predecessor files.
 
 ```sh
-cdk-rsx model check --model proof/Notices.tla --witness NeverPublished \
+cdk-rsx model check --target portable --model proof/Notices.tla --witness NeverPublished \
   --tlc-jar "$jar" --out-dir ../@APP_NAME@-checks/design
-cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
+cdk-rsx model compare --target portable --model proof/NoticeRules.tla --tlc-jar "$jar" \
   --input src/notices/mod.rs --input src/root/mod.rs --input src/history.rs \
   --input proof/notices.rs --input proof/reducer_graph.rs --input Cargo.lock \
   --min-states 7 --require-outcome refusal --out-dir ../@APP_NAME@-checks/comparison -- \
@@ -60,7 +61,8 @@ with the installed client below.
 ## Compare a path through installed Wasm
 
 Use the same design and native test above with Node.js 24 or newer and
-PocketIC. Keep the output outside this project. The installed path covers
+PocketIC. Select `--target ic` for the installed comparison.
+Keep the output outside this project. The installed path covers
 a blank road, a publish, a duplicate, an oversized reason and a second
 publish at both byte limits. Each reply and both state coordinates must
 match the same graph as the native test.
@@ -72,7 +74,7 @@ cdk-rsx build --locked --out-dir ../@APP_NAME@-checks/image \
   --source-file proof/NoticeRules.tla --source-file proof/notices.rs \
   --source-file proof/reducer_graph.rs --source-file test/graph.mjs \
   --source-file test/package-lock.json
-cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
+cdk-rsx model compare --target ic --model proof/NoticeRules.tla --tlc-jar "$jar" \
   --input proof/notices.rs --input proof/reducer_graph.rs \
   --build-manifest ../@APP_NAME@-checks/image/@APP_NAME@.manifest.json --installed-scenario test/graph.mjs \
   --min-states 7 --require-outcome commit --require-outcome refusal \

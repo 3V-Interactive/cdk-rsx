@@ -1,6 +1,6 @@
 # An empty successful HTTP sample cannot settle an order
 
-[FlexibleDesk](../../../../verification/proofs/app-kit/FlexibleDesk.tla)
+[FlexibleDesk](../../../../verification/targets/ic/examples/FlexibleDesk.tla)
 asks three nodes about an external order. Two nodes can return different
 answers and still satisfy a minimum of two. Another selection delivers
 the same answer twice. The caller sees the two bodies without signer
@@ -47,9 +47,9 @@ for harness and SDK source identities.
 
 ## Sizing, spending and scope
 
-[ICFlexibleHttp](../../../../verification/proofs/app-kit/ICFlexibleHttp.tla)
+[ICFlexibleHttp](../../../../verification/targets/ic/ICFlexibleHttp.tla)
 shares request checks, transform bounds and the accounting ledger with
-[ICHttpOutcall](../../../../verification/proofs/app-kit/ICHttpOutcall.tla).
+[ICHttpOutcall](../../../../verification/targets/ic/ICHttpOutcall.tla).
 
 - `https_outcalls/client/src/client.rs` lines 217–264 and 360–381 apply
   node limits. A raw body can exceed its affordable size while still

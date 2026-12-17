@@ -62,7 +62,7 @@ A version change alone cannot identify a particular business write.
 
 ## Three differences worth exercising
 
-[ICQuery](../../../../verification/proofs/app-kit/ICQuery.tla) keeps two
+[ICQuery](../../../../verification/targets/ic/ICQuery.tla) keeps two
 profiles. `Spec` follows the [published call traversal](https://github.com/dfinity/developer-docs/blob/5f3d36255d60e6eab4ff1127643b394bd63e7beb/docs/references/ic-interface-spec/abstract-behavior.md#L4853-L4947).
 `Replica` covers the following observed implementation choices.
 
@@ -91,7 +91,7 @@ The [minimum payment setting](https://github.com/dfinity/developer-docs/blob/5f3
 is checked at the receiving canister. The [abstract rule](https://github.com/dfinity/developer-docs/blob/5f3d36255d60e6eab4ff1127643b394bd63e7beb/docs/references/ic-interface-spec/abstract-behavior.md#L1049-L1075)
 and `execution_environment/src/execution_environment.rs` lines 2674–2755
 place the check before choosing a replicated query or update.
-[ICCycles](../../../../verification/proofs/app-kit/ICCycles.tla) applies
+[ICCycles](../../../../verification/targets/ic/ICCycles.tla) applies
 the current minimum at execution. The model admits a change after dispatch.
 Ingress and self-calls bypass this check. Responses and system tasks
 have separate paths.
@@ -106,7 +106,7 @@ For the self-call the version also includes the outer update and callback.
 
 ## Results and limits
 
-[QueryDesk](../../../../verification/proofs/app-kit/QueryDesk.tla) explored
+[QueryDesk](../../../../verification/targets/ic/examples/QueryDesk.tla) explored
 42 states with TLC 1.7.4, reached 17 required cases and detected 12
 deliberate faults at their designated invariants. It models one price
 change, a maximum of two child levels, two siblings in a fixed order

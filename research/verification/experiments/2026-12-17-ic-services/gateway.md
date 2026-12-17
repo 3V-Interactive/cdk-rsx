@@ -1,6 +1,6 @@
 # A second HTTP request can run the same business action twice
 
-The [gateway example](../../../../verification/proofs/app-kit/GatewayDesk.tla)
+The [gateway example](../../../../verification/targets/ic/examples/GatewayDesk.tla)
 models a signed claim with one application key. In `NeverAfterConfirmation`
 the first submission leaves the client uncertain. A fresh submission
 executes and receives confirmation. The original then reaches the canister.
@@ -73,7 +73,7 @@ can certify an opt-out or cover the response alone.
 
 ## Model scope
 
-[ICHttpGateway](../../../../verification/proofs/app-kit/ICHttpGateway.tla)
+[ICHttpGateway](../../../../verification/targets/ic/ICHttpGateway.tla)
 separates a strict profile from the inspected v0.6.1 behavior. The strict
 consumer requires same-canister callbacks and verified coverage of every
 relevant request and response field. It needs access to this evidence.

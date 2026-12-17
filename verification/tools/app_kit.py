@@ -9,75 +9,108 @@ import subprocess
 import tempfile
 import tomllib
 
-from async_delivery import digest, require, validate
+from tlc_result import digest, require, validate
 
 TOOLS = Path(__file__).resolve().parent
-ROOT = TOOLS.parents[1]
+# Primary source area for verification/tools/checks.py input discovery.
 PROOFS = TOOLS.parent / 'proofs/app-kit'
-MANIFEST = Path(__file__).with_suffix('.toml')
-SHARED = {
-    'async_delivery': ('AsyncDelivery', 'ICCall', 'ReactorFrame', 'TaktRemote'),
-    'ic_protocol': ('ICRules', 'CallTurns', 'DeliveryCluster'),
-}
-LIBRARIES = ('Rechain.tla', 'OwnerLaws.tla', 'Recovery.tla', 'ICCycles.tla', 'ICContext.tla',
-             'ICManagement.tla', 'ICHttpGateway.tla', 'ICHttpOutcall.tla',
-             'ICSystemAPI.tla', 'ICCallBuilder.tla', 'ICClock.tla', 'ICCertification.tla',
-             'ICIngress.tla', 'ICQuery.tla', 'ICSystemTasks.tla', 'ICStable.tla',
-             'ICInstall.tla', 'ICChunks.tla', 'ICSnapshot.tla', 'ICResources.tla',
-             'ICProvision.tla', 'ICRandom.tla', 'ICEnvelope.tla', 'ICFlexibleHttp.tla',
-             'ICChainKey.tla', 'ICVisibility.tla', 'ICImageTransfer.tla', 'ICObservations.tla')
-SERVICES = ('ManagementDesk', 'OutcallDesk', 'GatewayDesk', 'ContextDesk', 'StopDuringHttp',
-            'ApiDesk', 'BuilderDesk', 'ClockDesk', 'CertifiedDesk', 'IngressDesk', 'QueryDesk',
-            'WakeDesk', 'StableDesk', 'UpgradeDesk', 'ChunkDesk', 'SnapshotDesk', 'ResourceDesk',
-            'ProvisionDesk', 'DrawDesk', 'EnvelopeDesk', 'FlexibleDesk', 'KeyDesk', 'VisibilityDesk',
-            'ImageDesk', 'FleetDesk')
-EXAMPLE = ('Market.tla', 'MarketReducers.tla', 'Market.cfg', 'RecoveryDesk.tla', 'RecoveryDesk.cfg',
-           'CycleCall.tla', 'CycleCall.cfg', *(f'{m}.{ext}' for m in SERVICES for ext in ('tla', 'cfg')))
-WITNESSES = ('NeverSettled', 'NeverReconciledSale', 'NeverRejected', 'NeverDuplicate',
-             'NeverBusy', 'NeverRolledBack')
-CONTROLS = dict(ShipOnAck='PaidBeforeSale', ShipOnTimeout='PaidBeforeSale',
-                LeakRefusal='OwnerIsolation', LeakTrap='OwnerIsolation',
-                Clobber='OwnerIsolation', MissReserve='Conservation')
-PREFLIGHT = ('HiddenRead', 'WrongRefusal')
 STANDARD = {'Bags', 'FiniteSets', 'Integers', 'Naturals', 'Randomization', 'RealTime',
             'Reals', 'Sequences', 'TLC', 'Toolbox'}
 NAME = r'[a-zA-Z][a-zA-Z0-9_]*'
 
 
-def inputs():
-    paths = [Path(__file__), MANIFEST, TOOLS / 'async_delivery.py',
-             TOOLS / 'ic_services.py', TOOLS / 'ic_services.toml', TOOLS / 'ic_coverage.py',
-             *(PROOFS / f for f in LIBRARIES + EXAMPLE)]
-    for source, modules in SHARED.items():
-        paths.append(TOOLS / (source + '.toml'))
-        paths.extend(PROOFS.parent / source.replace('_', '-') / (m + '.tla') for m in modules)
+def selection(target):
+    """A standalone export is bound to the target chosen at export time."""
+    contracts = TOOLS.parent / 'contracts'
+    catalog = tomllib.loads((contracts / 'targets.toml').read_text())
+    marker = contracts / 'selected-target.txt'
+    if marker.is_file() and not marker.is_symlink():
+        data = marker.read_bytes()
+        selected = data.decode().removesuffix('\n')
+        require(data == (selected + '\n').encode() and selected in catalog['target'],
+                'Invalid exported target marker')
+        require(target is None or target == selected, f'Kit exported for target {selected}, got {target}')
+        target = selected
+    else:
+        require(not marker.exists() and not marker.is_symlink() and (contracts / 'inputs.txt').is_file(),
+                'Missing or invalid exported target marker')
+    name = catalog['default'] if target is None else target
+    require(re.fullmatch(r'[a-z0-9][a-z0-9-]*', name) and name in catalog['target'],
+            f'Unknown model target {name}')
+    return name, catalog['target'][name]
+
+
+def target_name(target=None):
+    return selection(target)[0]
+
+
+def target_spec(target=None):
+    return selection(target)[1]
+
+
+def manifests(target):
+    """A target can use only the shared modules or add its own audited kit."""
+    name, spec = selection(target)
+    paths = [TOOLS / 'app_kit.toml']
+    if f'targets/{name}/' in spec['include']:
+        paths.append(TOOLS.parent / 'targets' / name / 'kit.toml')
+    return {path: tomllib.loads(path.read_text()) for path in paths}
+
+
+def libraries(target=None):
+    return {Path(path).name for pins in manifests(target).values()
+            for group in ('libraries', 'imports') for path in pins.get(group, {})}
+
+
+def inputs(target=None):
+    root = TOOLS.parent
+    paths = [TOOLS / 'app_kit.py', TOOLS / 'tlc_result.py', root / 'contracts/targets.toml']
+    marker = root / 'contracts/selected-target.txt'
+    if marker.is_file():
+        paths.append(marker)
+    for manifest, pins in manifests(target).items():
+        paths.append(manifest)
+        for group in ('libraries', 'examples', 'imports', 'reviews', 'tools'):
+            paths.extend(root / path for path in pins.get(group, ()))
     return paths
 
 
-def audit_source():
-    pins = tomllib.loads(MANIFEST.read_text())
-    files = {path.name: path.read_bytes() for path in inputs() if path.parent == PROOFS}
-    require({p.name for p in PROOFS.iterdir() if p.suffix in ('.cfg', '.tla')} == set(files)
-            and {n: digest(b) for n, b in files.items()} == pins['files'],
-            'Review changes to the app kit or example before refreshing its inventory')
-    jars = set()
-    for source, modules in SHARED.items():
-        manifest = (TOOLS / (source + '.toml')).read_bytes()
-        require(digest(manifest) == pins[source], f'Changed shared manifest {source}')
-        shared = tomllib.loads(manifest.decode())
-        jars.add(shared['jar_sha256'])
-        for module in modules:
-            name = module + '.tla'
-            body = (PROOFS.parent / source.replace('_', '-') / name).read_bytes()
-            require(name not in files and digest(body) == shared['files'][name],
-                    f'Shared library conflict or changed source {name}')
-            files[name] = body
-    require(len(jars) == 1, 'Kit components require different TLC versions')
-    example = files['Market.tla'].decode()
-    require(tuple(re.findall(r'^(Never\w+) ==', example, re.M)) == WITNESSES
-            and set(re.findall(r'Fault = "(\w+)"', example)) == set(CONTROLS),
-            'Marketplace witnesses or controls changed')
-    return files, jars.pop()
+def audit_source(target=None):
+    root = TOOLS.parent
+    selected = manifests(target)
+    jar = selected[TOOLS / 'app_kit.toml']['jar_sha256']
+    files, seen, examples = {}, set(), set()
+    for manifest, pins in selected.items():
+        folder = root / 'proofs/app-kit' if manifest.parent == TOOLS else manifest.parent
+        inventoried = {root / path for group in ('libraries', 'examples')
+                       for path in pins.get(group, {}) if (root / path).is_relative_to(folder)}
+        require({p for p in folder.rglob('*') if p.suffix in ('.cfg', '.tla')} == inventoried,
+                f'Review changes to {folder} before refreshing its inventory')
+        reviewed = {}
+        for path, expected in pins.get('reviews', {}).items():
+            data = (root / path).read_bytes()
+            require(digest(data) == expected, f'Changed shared manifest {path}')
+            suite = tomllib.loads(data.decode())
+            require(jar == suite['jar_sha256'], 'Kit components require different TLC versions')
+            reviewed.update(suite['files'])
+        examples.update(pins.get('examples', {}))
+        for group in ('libraries', 'examples', 'imports'):
+            for path, expected in pins.get(group, {}).items():
+                source = root / path
+                name = source.name
+                require(source.is_file() and not source.is_symlink() and name.casefold() not in seen,
+                        f'Missing or duplicate kit source {path}')
+                body = source.read_bytes()
+                require(digest(body) == expected, f'Review changes to {path} before refreshing its inventory')
+                if group == 'imports':
+                    require(reviewed.get(name) == expected, f'Unreviewed library {path}')
+                files[name] = body
+                seen.add(name.casefold())
+        for name in files.keys() & reviewed.keys():
+            require(digest(files[name]) == reviewed[name], f'Conflicting reviews of {name}')
+    require(set(target_spec(target)['starter']) <= examples,
+            'Missing starter in target inventory')
+    return files, jar
 
 
 def configuration(text):
@@ -103,7 +136,7 @@ def configuration(text):
     return sections[0].split(), sections[1].split() if len(sections) == 2 else []
 
 
-def standard_paths(standards):
+def standard_paths(standards, target=None):
     """Resolve only explicitly selected libraries. Never load the example designs."""
     if not standards:
         return []
@@ -113,7 +146,9 @@ def standard_paths(standards):
     # the chosen families, with their examples in a separate subdirectory.
     groups = tomllib.loads(catalog.read_text()) if catalog.is_file() else None
     paths = []
+    allowed = target_spec(target)['standards']
     for name in standards:
+        require(name in allowed, f'Target {target_name(target)} does not support model standard {name}')
         require(re.fullmatch(r'[a-z0-9][a-z0-9-]*', name) and standards.count(name) == 1,
                 f'Invalid or repeated standard {name}')
         if groups is None:
@@ -134,18 +169,21 @@ def standard_paths(standards):
     return paths
 
 
-def design(model, config, extra=(), standards=()):
-    files, jar_hash = audit_source()
+def design(model, config, extra=(), standards=(), target=None):
+    files, jar_hash = audit_source(target)
+    selected = libraries(target)
+    modules = {name: files[name] for name in sorted(selected)}
     if model is None:
         require(config is None and not extra, '--config and --module need --model')
         require(not standards, '--standard needs --model')
-        return files, jar_hash, 'Market', files['Market.cfg']
-    modules = {name: body for name, body in files.items() if name not in EXAMPLE}
+        starter = [Path(path) for path in target_spec(target)['starter']]
+        modules.update({p.name: files[p.name] for p in starter if p.suffix == '.tla'})
+        return modules, jar_hash, starter[0].stem, files[starter[0].with_suffix('.cfg').name]
     reserved = {name.casefold() for name in STANDARD} | {Path(name).stem.casefold() for name in modules}
     require(model.suffix == '.tla' and model.is_file(), f'Expected a .tla file at {model}')
     siblings = sorted(model.parent.glob('*.tla'))
-    optional = standard_paths(standards)
-    libraries = {*LIBRARIES, *(path.name for path in optional)}
+    optional = standard_paths(standards, target)
+    selected.update(path.name for path in optional)
 
     def stage(path, *, sibling=False):
         require(path.suffix == '.tla' and path.is_file() and not path.is_symlink() and re.fullmatch(NAME, path.stem),
@@ -153,7 +191,7 @@ def design(model, config, extra=(), standards=()):
         body = path.read_bytes()
         # A model may live inside an exported kit. Always use the CLI's
         # library and reject any stale or edited sibling with its name.
-        if sibling and path.name in libraries and body == modules[path.name]:
+        if sibling and path.name in selected and body == modules[path.name]:
             return
         require(path.stem.casefold() not in reserved, f'{path.name} shadows another module')
         reserved.add(path.stem.casefold())
@@ -167,12 +205,11 @@ def design(model, config, extra=(), standards=()):
         stage(path, sibling=True)
     for path in extra:
         stage(path)
-    require(model.name in modules and model.name not in libraries
-            and model.name not in set(files) - set(EXAMPLE), 'Select an app module')
+    require(model.name in modules and model.name not in selected, 'Select an app module')
     return modules, jar_hash, model.stem, (config or model.with_suffix('.cfg')).read_bytes()
 
 
-def cases(text, witnesses, example):
+def cases(text, witnesses):
     invariants, properties = configuration(text)
     require(len(set(witnesses)) == len(witnesses) and all(
         re.fullmatch(r'Never[A-Za-z0-9_]+', name) and name not in invariants + properties
@@ -180,45 +217,11 @@ def cases(text, witnesses, example):
     yield 'Safety', text, None
     for name in witnesses:
         yield name, text + f'\nINVARIANT {name}\n', name
-    if example:
-        for name, target in CONTROLS.items():
-            require(target in invariants and text.count('Fault = "None"') == 1,
-                    f'Missing market control {name}')
-            yield name, text.replace('Fault = "None"', f'Fault = "{name}"'), target
-        for name in PREFLIGHT:
-            yield name, text, None
 
 
-def sources(files, case):
-    modules = {name: body for name, body in files.items() if name.endswith('.tla')}
-    if case == 'HiddenRead':
-        # Capture a variable outside both the action and inventory through INSTANCE.
-        modules['MarketReducers.tla'] = modules['MarketReducers.tla'].replace(
-            b'EXTENDS Naturals', b'EXTENDS Naturals\nVARIABLE pending').replace(
-            b'IF stock.available', b'IF pending \\/ stock.available')
-        modules['Market.tla'] = modules['Market.tla'].replace(
-            b'INSTANCE MarketReducers', b'INSTANCE MarketReducers WITH pending <- tx.pending')
-    if case == 'WrongRefusal':
-        modules['Market.tla'] = modules['Market.tla'].replace(b'"Unauthorized"', b'"Duplicate"', 1)
-    return modules
-
-
-def check_preflight(name, code, transcript):
-    errors = re.findall(r'^Error: (.*)$', transcript, re.M)
-    if name == 'HiddenRead':
-        found = (code == 150 and errors == ['Parsing or semantic analysis failed.']
-                 and re.findall(r'^\*\*\* Errors: (\d+)$', transcript, re.M) == ['1']
-                 and re.search(r'of module Market\s+Level error: assumptions must be level 0 '
-                               r'\(Constant\),\s+but this one has level 1\.', transcript))
-    else:
-        found = (code == 10 and len(errors) == 1 and re.fullmatch(
-            r'Assumption line \d+, col \d+ to line \d+, col \d+ of module Market is false\.', errors[0]))
-    require(found and 'Computing initial states' not in transcript,
-            f'{name}: missing designated preflight failure')
-
-
-def tool_hashes():
-    return {path.name: digest(path.read_bytes()) for path in inputs() if path.parent == TOOLS}
+def tool_hashes(target=None):
+    return {p.relative_to(TOOLS.parent).as_posix(): digest(p.read_bytes())
+            for p in inputs(target) if p.suffix not in ('.cfg', '.tla')}
 
 
 def first_diagnostic(transcript):
@@ -258,55 +261,60 @@ def execute(jar, output, modules, module, name, settings):
         return proc.returncode, log.read_text()
 
 
-def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=()):
-    tools = tool_hashes()
-    snapshot = design(model, config, extra, standards)
+def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=(), target=None):
+    target = target_name(target)
+    tools = tool_hashes(target)
+    snapshot = design(model, config, extra, standards, target)
     files, pin, module, cfg = snapshot
     require(digest(jar.read_bytes()) == pin, 'TLC jar digest mismatch')
+    market = model is None and target == 'ic'
     if model is None:
         require(not witnesses, 'Use --model to select your own witnesses')
-        witnesses = WITNESSES
+        witnesses = [target_spec(target)['witness']]
+    if market:
+        import ic_market
+        ic_market.audit(files)
+        witnesses = ic_market.WITNESSES
     text = cfg.decode()
-    checks = list(cases(text, witnesses, model is None))
+    checks = list(cases(text, witnesses))
     invariants, properties = configuration(text)
+    if market:
+        checks.extend(ic_market.controls(text, invariants))
     output.mkdir(parents=True, exist_ok=False)
     results = []
     loaded = []
     for name, settings, expected in checks:
-        modules = sources(files, name)
+        modules = ic_market.sources(files, name) if market else files
         code, transcript = execute(jar, output, modules, module, name, settings)
-        if name in PREFLIGHT:
-            check_preflight(name, code, transcript)
+        if market and name in ic_market.PREFLIGHT:
+            ic_market.check_preflight(name, code, transcript)
             print(f'{name}: expected preflight refusal', flush=True)
             results.append(dict(case=name, outcome='preflight control', exitCode=code,
                                 mutationSha256={k: digest(v) for k, v in modules.items() if v != files[k]}))
             continue
         try:
-            row = validate(name, expected, code, transcript)
+            row = validate(name, expected, code, transcript, temporal=not expected and bool(properties))
         except ValueError as error:
             # SANY can fail before TLC produces any state counts. Explain
             # the failure only after the normal verifier has rejected it.
             detail = first_diagnostic(transcript)
             hint = f'\n{detail}' if detail and detail not in str(error) else ''
             raise ValueError(f'{error} ({name}.log){hint}') from error
-        if not expected and properties:
-            require('Finished checking temporal properties' in transcript,
-                    'Temporal check did not finish')
         if name == 'Safety':
             # Staging an unused helper does not cause SANY to load it.
             loaded = sorted(set(re.findall(rf'^Semantic processing of module ({NAME})$',
                                            transcript, re.M)))
             require(module in loaded, f'Missing TLA+ module inventory for {module}')
-        if not expected and model is None:
-            require(row['distinctStates'] == 766, 'Marketplace state census changed')
+        if not expected and market:
+            ic_market.census(row)
         outcome = 'bounded' if not expected else 'witness' if name == expected else 'control'
         print(f"{name}: {outcome}, {row['distinctStates']} distinct states", flush=True)
         results.append({**row, 'outcome': outcome, 'configSha256': digest(settings.encode())})
-    require(snapshot == design(model, config, extra, standards)
-            and digest(jar.read_bytes()) == pin and tools == tool_hashes(),
+    require(snapshot == design(model, config, extra, standards, target)
+            and digest(jar.read_bytes()) == pin and tools == tool_hashes(target),
             'Design, shared models or verifier changed during execution')
     report = dict(schema=1, status='bounded', scope='finite TLA+ design only', importable=False,
-                  module=module, standards=standards, loadedModules=loaded, invariants=invariants, properties=properties,
+                  target=target, module=module, standards=standards, loadedModules=loaded, invariants=invariants, properties=properties,
                   jarSha256=pin, toolSha256=tools, sourceSha256={k: digest(v) for k, v in files.items()},
                   configSha256=digest(cfg), results=results)
     (output / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
@@ -314,6 +322,7 @@ def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--target', help='Proof environment. Defaults to the exported or catalog target.')
     parser.add_argument('--jar', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--model', type=Path, help='Top-level app module. Omit for the kit regression suite.')
@@ -325,6 +334,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         run(args.jar.resolve(), args.output.resolve(), args.model.absolute() if args.model else None,
-            args.config, args.witness, args.module, args.standard)
+            args.config, args.witness, args.module, args.standard, args.target)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f'App model check failed: {error}. See {args.output}\n')

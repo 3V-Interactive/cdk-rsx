@@ -10,8 +10,8 @@ import shutil
 import subprocess
 import tempfile
 
-import sdk_contracts as sdk
-from sdk_contracts import require, sha
+import tlc_result
+from tlc_result import require
 
 ROOT = Path(__file__).resolve().parents[2]
 PROOF = Path(__file__).resolve().parents[1] / 'proofs/owner-collections'
@@ -66,8 +66,13 @@ CONTROLS = {
 }
 
 
+def sha(path):
+    return tlc_result.digest(path.read_bytes())
+
+
 def inputs():
-    return [Path(__file__), *(PROOF / name for name in FILES), *sdk.inputs()]
+    import sdk_contracts as sdk
+    return [Path(__file__), Path(tlc_result.__file__), *(PROOF / name for name in FILES), *sdk.inputs()]
 
 
 def reviewed():
@@ -79,6 +84,7 @@ def reviewed():
 
 
 def audit_source():
+    import sdk_contracts as sdk
     reviewed()
     return sdk.audit_source()
 
@@ -357,6 +363,7 @@ def ordered_queries(text):
 
 
 def check_native(solver, output, library, spec):
+    import sdk_contracts as sdk
     sdk.check_toolchain(spec)
     name = 'owner-collections-native'
     with tempfile.TemporaryDirectory(dir=output) as temp:
@@ -409,8 +416,15 @@ def check_native(solver, output, library, spec):
 def run(operation, output):
     native = operation == 'check'
     library, claims = reviewed()
-    spec = sdk.audit_source() if native else None
-    runners = [Path(__file__), Path(sdk.__file__)]
+    runners = [Path(__file__), Path(tlc_result.__file__)]
+    if native:
+        # Model exports contain the mathematical laws. Native qualification
+        # requires the SDK source tree and its reviewed consumer inventory.
+        require(Path(__file__).with_name('sdk_contracts.py').is_file(),
+                'The native check needs an SDK checkout. Use model for the exported laws.')
+        import sdk_contracts as sdk
+        spec = sdk.audit_source()
+        runners.append(Path(sdk.__file__))
     tools = {path.name: sha(path) for path in runners}
     solver = solver_identity(native)
     output.mkdir(parents=True, exist_ok=False)

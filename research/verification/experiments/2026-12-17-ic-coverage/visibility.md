@@ -22,7 +22,7 @@ numbers refer to the local working copy, which includes cost instrumentation.
 
 The abstract execution rule appends logs in the return branch and leaves
 the trap branch underspecified relative to the method description and
-replica. [ICVisibility](../../../../verification/proofs/app-kit/ICVisibility.tla)
+replica. [ICVisibility](../../../../verification/targets/ic/ICVisibility.tla)
 follows the replica for an executed message with sufficient resources.
 
 - `rs/embedders/src/wasmtime_embedder/system_api.rs` lines 1695–1844
@@ -78,7 +78,7 @@ verification of a returned certificate.
 
 ## Checks and boundaries
 
-[VisibilityDesk](../../../../verification/proofs/app-kit/VisibilityDesk.tla)
+[VisibilityDesk](../../../../verification/targets/ic/examples/VisibilityDesk.tla)
 checked 202 states, ten reachability witnesses and thirteen designated
 faults with TLC 1.7.4. The example uses six roles, five access profiles,
 six routes, four execution modes, three completion kinds and a

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from async_delivery import digest, require
+from tlc_result import digest, require
 from owner_collections import solver_identity
 
 DESIGN = Path(__file__).resolve().parents[1] / 'proofs/dex-bids'
@@ -23,7 +23,9 @@ def trace(text):
 def run(cli, jar, out):
     out.mkdir(parents=True, exist_ok=False)
     kit = out / 'kit'
-    subprocess.run([cli, 'model', 'export', kit], check=True)
+    subprocess.run([cli, 'model', 'export', '--target', 'portable', kit], check=True)
+    subprocess.run(['python3', '-EB', kit / 'verification/tools/owner_collections.py',
+                    'model', '--output', out / 'laws'], check=True)
     lib = kit / 'verification/proofs/owner-collections'
     files = [lib / 'OwnerCollections.smt2', lib / 'Ordered.smt2', DESIGN / 'Priority.smt2']
     solver = solver_identity(False)
@@ -39,7 +41,7 @@ def run(cli, jar, out):
         cfg = out / (name + '.cfg')
         cfg.write_text(config)
         flags = [item for witness in witnesses for item in ('--witness', witness)]
-        proc = subprocess.run([cli, 'model', 'check', '--model', DESIGN / 'Bids.tla',
+        proc = subprocess.run([cli, 'model', 'check', '--target', 'portable', '--model', DESIGN / 'Bids.tla',
                                '--config', cfg, '--tlc-jar', jar, '--out-dir', dest, *flags])
         if name == 'underfunded':
             log = (dest / 'Safety.log').read_text()
@@ -55,7 +57,7 @@ def run(cli, jar, out):
         proc.check_returncode()
         report = json.loads((dest / 'summary.json').read_text())
         rows = report['results']
-        require(report['importable'] is False and report['status'] == 'bounded'
+        require(report['target'] == 'portable' and report['importable'] is False and report['status'] == 'bounded'
                 and [(r['case'], r['outcome']) for r in rows] ==
                 [('Safety', 'bounded'), *((w, 'witness') for w in witnesses)]
                 and (rows[0]['statesGenerated'], rows[0]['distinctStates']) == (3185, 199)
@@ -67,7 +69,7 @@ def run(cli, jar, out):
     check('private', faulty.replace('PrivateOnly Backed', 'PrivateOnly'), ['NeverUnderfunded'])
     print('Expect the joint law to catch the same faulty cancellation', flush=True)
     check('underfunded', faulty, [])
-    report = dict(schema=1, status='bounded', importable=False, solver=solver,
+    report = dict(schema=1, target='portable', status='bounded', importable=False, solver=solver,
                   scope='Two-slot bid design and separate three-bid symbolic selection',
                   smtSha256=digest(smt), control='Backed')
     (out / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')

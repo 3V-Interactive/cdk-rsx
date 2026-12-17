@@ -16,7 +16,7 @@ the same canister to the same target, [request ordering](https://docs.internetco
 precludes that overtaking when both are delivered. See the [direct
 payment example](peer-payment.md).
 
-The [desk model](../../proofs/app-kit/RecoveryDesk.tla) instead asks the
+The [desk model](../../targets/ic/examples/RecoveryDesk.tla) instead asks the
 issuer to **fence** the operation. In one issuer turn, return the recorded
 decision if one exists. Otherwise store a permanent refusal for that key.
 All copies arriving afterward must honor it. Now the desk can release funds
@@ -27,14 +27,14 @@ on a verified refusal, even if a copy is still in flight and valid.
 Use the [application kit](app-kit.md) and set `jar` to the absolute path
 of the [pinned TLC JAR](async-delivery.md#run-the-checks). From a fresh
 directory, copy the example and its configuration. The CLI supplies the
-shared [Recovery](../../proofs/app-kit/Recovery.tla) and
-[ICRules](../../proofs/ic-protocol/ICRules.tla) modules.
+shared [Recovery](../../proofs/app-kit/Recovery.tla) rules.
+The `ic` target also supplies [ICRules](../../proofs/ic-protocol/ICRules.tla).
 
 ```sh
-cdk-rsx model export kit
+cdk-rsx model export --target ic kit
 mkdir desk
-cp kit/verification/proofs/app-kit/RecoveryDesk.* desk/
-cdk-rsx model check --model desk/RecoveryDesk.tla --tlc-jar "$jar" \
+cp kit/verification/targets/ic/examples/RecoveryDesk.* desk/
+cdk-rsx model check --target ic --model desk/RecoveryDesk.tla --tlc-jar "$jar" \
   --witness NeverLostChargeRecovered --witness NeverLateAfterRefund \
   --witness NeverStaleMiss --out-dir desk-run
 ```
@@ -47,7 +47,7 @@ In `NeverLateAfterRefund.log`, the fence wins. The delayed order arrives
 while there is still time and supply to fulfill it. The issuer declines it.
 
 To see an unsafe design, change `Fault = "None"` to `Fault = "IgnoreFence"`
-in [RecoveryDesk.cfg](../../proofs/app-kit/RecoveryDesk.cfg). Rerun with
+in [RecoveryDesk.cfg](../../targets/ic/examples/RecoveryDesk.cfg). Rerun with
 a fresh output directory and inspect the `NoFalseRefund` counterexample in
 `Safety.log`. The issuer applies an order after promising to refuse it.
 
@@ -75,7 +75,7 @@ Writing a fence after forgetting a success would allow a false refund.
 ## What TLC checks
 
 The [runner](../../tools/recovery.py) checks safety without fairness and
-runs the [shipped configuration](../../proofs/app-kit/RecoveryDesk.cfg)
+runs the [shipped configuration](../../targets/ic/examples/RecoveryDesk.cfg)
 with progress enabled. Both searches cover 2,895 distinct states. From
 the directory where you exported the kit, run all 21 cases together.
 

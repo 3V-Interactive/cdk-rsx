@@ -1,6 +1,6 @@
 # A list of stored chunks cannot reserve a deployment
 
-In [ChunkDesk](../../../../verification/proofs/app-kit/ChunkDesk.tla),
+In [ChunkDesk](../../../../verification/targets/ic/examples/ChunkDesk.tla),
 a controller lists two chunks, A and B. The approved release contains
 A, B and A again. A store clear before the management service captures
 the request makes the install fail. A clear after capture on the separate
@@ -56,8 +56,8 @@ instrumentation.
 
 ## Limits and checks
 
-[ICChunks](../../../../verification/proofs/app-kit/ICChunks.tla) delegates
-successful assembly to [ICInstall](../../../../verification/proofs/app-kit/ICInstall.tla).
+[ICChunks](../../../../verification/targets/ic/ICChunks.tla) delegates
+successful assembly to [ICInstall](../../../../verification/targets/ic/ICInstall.tla).
 The fixture uses two storage slots, three references per install, one
 optional clear, and at most two deployments. TLC 1.7.4 explored 120 states,
 reached seven required scenarios and caught ten injected faults.

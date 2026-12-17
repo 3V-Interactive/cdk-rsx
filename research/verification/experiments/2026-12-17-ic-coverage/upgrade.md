@@ -25,7 +25,7 @@ failed. Omitting the memory option after a private V1 failed too.
 
 The local replica strips both visibility prefixes and stores visibility
 separately. The upgrade guard only looks up the resulting name.
-[ICInstall](../../../../verification/proofs/app-kit/ICInstall.tla) lets
+[ICInstall](../../../../verification/targets/ic/ICInstall.tla) lets
 an app explore `Spec` and `Replica` for this distinction. Both profiles
 check memory geometry against the reviewed replica. A two-page successor
 minimum failed against the one-page retained heap. Use the private marker
@@ -73,7 +73,7 @@ define the expected effects.
 
 ## Checked scope
 
-[UpgradeDesk](../../../../verification/proofs/app-kit/UpgradeDesk.tla)
+[UpgradeDesk](../../../../verification/targets/ic/examples/UpgradeDesk.tla)
 explored 152 states with TLC 1.7.4. All nine witnesses were reachable and
 eight faults violated their designated invariants. Two PocketIC runs
 produced identical reports, matching all 15 projections. WABT 1.0.36

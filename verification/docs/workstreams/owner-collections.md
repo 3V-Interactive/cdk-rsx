@@ -11,10 +11,11 @@ its own Rust operations, decisions and installed behavior to this model.
 
 ## Use the logical model
 
-Use the repository's `verification/` directory or the `verification/` directory
-exported in a workflow or installed proof's output. Run this command from that directory
-with Python 3.11 or newer, 64-bit Z3 4.15.4 on PATH and a fresh output path
-outside the exported inputs.
+Run `cdk-rsx model export --target portable kit` and enter `kit/verification/`.
+You can also use the `verification/` directory in an IC export, the repository
+or a workflow or installed proof's output. The logical checks need Python
+3.11 or newer, 64-bit Z3 4.15.4 on PATH and a fresh output path outside
+the exported inputs. The native `check` command requires an SDK checkout.
 
 ```sh
 python3 -B tools/owner_collections.py model --output "$scratch/owner-model"

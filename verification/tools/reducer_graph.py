@@ -196,26 +196,25 @@ def execute(command, log, *, cwd=None, env=None):
     require(run.returncode == 0, f'Command exited {run.returncode}, see {log}')
 
 
-def check_model(model, modules, jar, out, required=(), min_states=2):
+def check_model(model, modules, jar, out, required=(), min_states=2, *, target=None):
+    kit, pin = app_kit.audit_source(target)
+    require(digest(jar) == pin, 'Expected the pinned TLC jar')
     stage = out / 'model'
     stage.mkdir()
-    kit, pin = app_kit.audit_source()
-    require(digest(jar) == pin, 'Expected the pinned TLC jar')
-    for name, body in kit.items():
-        if name not in app_kit.EXAMPLE:
-            (stage / name).write_bytes(body)
+    for name in app_kit.libraries(target):
+        (stage / name).write_bytes(kit[name])
     wrapper = (HERE / 'ReducerGraph.tla').read_text()
     (stage / 'ReducerGraph.tla').write_text(wrapper.replace('RG_APP_MODULE', model.stem))
     (stage / 'ReducerGraph.cfg').write_text('INIT Init\nNEXT Next\nINVARIANT Invariant\n')
     reserved = {name.casefold() for name in app_kit.STANDARD}
     reserved.update(path.stem.casefold() for path in stage.glob('*.tla'))
     for source in (model, *modules):
-        target = stage / source.name
+        destination = stage / source.name
         require(re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*\.tla', source.name)
                 and source.stem.casefold() not in reserved and not source.is_symlink()
-                and not target.exists(), f'Invalid or duplicate module {source}')
+                and not destination.exists(), f'Invalid or duplicate module {source}')
         reserved.add(source.stem.casefold())
-        target.write_bytes(source.read_bytes())
+        destination.write_bytes(source.read_bytes())
     log = out / 'tlc.log'
     execute(['java', '-XX:+UseParallelGC', '-Xmx512m', f'-Djava.io.tmpdir={stage}',
              '-cp', str(jar.resolve()), 'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1',
@@ -249,16 +248,24 @@ def observe(command, out, tag, model, env):
     return native_graph(path.read_text(), nonce)
 
 
-def source_hashes(args):
+def target_inputs(args):
+    target = app_kit.target_name(args.target)
+    if args.installed_report:
+        require(app_kit.target_spec(target)['installed'],
+                f'Target {target} does not support --installed-report')
+    return target, app_kit.standard_paths(args.standard, target)
+
+
+def source_hashes(args, selection=None):
     # CLI exports live in a fresh temporary directory for each invocation.
     # Identify packaged inputs by their inventory names, and preserve the
     # actual resolved locations of caller-selected files.
-    bundled = [Path(__file__), HELPER, HERE / 'ReducerGraph.tla', *app_kit.inputs()]
-    bundled.extend(app_kit.standard_paths(getattr(args, 'standard', ())))
+    target, standards = selection or target_inputs(args)
+    bundled = [Path(__file__), HELPER, HERE / 'ReducerGraph.tla', *app_kit.inputs(target), *standards]
     if args.example:
         bundled.extend([HERE / 'Bank.tla', HERE / 'bank.rs'])
     external = [args.jar] if args.example else [args.jar, args.model, *args.module, *args.input]
-    if getattr(args, 'installed_report', None):
+    if args.installed_report:
         external.append(args.installed_report)
     seen = set()
     for path in external:
@@ -271,19 +278,22 @@ def source_hashes(args):
 
 
 def check(args, out):
-    hashes = source_hashes(args)
+    selection = target_inputs(args)
+    hashes = source_hashes(args, selection)
     try:
-        return run(args, out, hashes)
+        return run(args, out, hashes, *selection)
     finally:
-        require(hashes == source_hashes(args), 'Input changed during check')
+        # Two targets can share all their files. Recheck the selection itself too.
+        require(selection == target_inputs(args) and hashes == source_hashes(args, selection),
+                'Input changed during check')
 
 
-def run(args, out, hashes):
+def run(args, out, hashes, target, standards):
     model_path = HERE / 'Bank.tla' if args.example else args.model
     command = args.native[1:] if args.native[:1] == ['--'] else args.native
     required = KINDS if args.example else sorted(set(args.require_outcome))
-    modules = [*app_kit.standard_paths(args.standard), *args.module]
-    model = check_model(model_path, modules, args.jar, out, required, args.min_states)
+    modules = [*standards, *args.module]
+    model = check_model(model_path, modules, args.jar, out, required, args.min_states, target=target)
     env = dict(os.environ, CDK_RSX_GRAPH_HELPER=str(HELPER))
     if args.example:
         binary = out / 'bank'
@@ -308,10 +318,10 @@ def run(args, out, hashes):
                 states=len(model.edges) // len(model.actions), actions=len(model.actions),
                 transitions=len(model.edges), outcomes=Counter(e.kind for e in model.edges.values()),
                 graphSha256=model.fingerprint(), command=command, cwd=str(Path.cwd()),
-                files=hashes, standards=args.standard, controls=controls,
+                target=target, files=hashes, standards=args.standard, controls=controls,
                 requiredOutcomes=required, minStates=args.min_states,
                 scope='One replay prefix per projected state, finite supplied actions. Native command '
-                      'and projection are trusted. No hidden state, purity or Wasm guarantee.')
+                      'and projection are trusted. No hidden state, purity, platform or Wasm guarantee.')
     if args.installed_report:
         # The CLI admits the build, runs the test afresh and verifies its receipt.
         # This standalone checker only compares the supplied observations.
@@ -327,6 +337,7 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--model', type=Path)
     source.add_argument('--example', action='store_true')
+    parser.add_argument('--target', help='Proof target. Defaults to the exported target or catalog default.')
     parser.add_argument('--module', action='append', type=Path, default=[])
     parser.add_argument('--standard', action='append', default=[], help='Optional token standard family')
     parser.add_argument('--installed-report', type=Path, help=argparse.SUPPRESS)
@@ -348,14 +359,15 @@ def main():
         parser.error('Supply -- <trusted native test command>')
     out = args.output.resolve()
     try:
+        target, _ = target_inputs(args)
         out.mkdir(parents=True, exist_ok=False)
-    except OSError as error:
+    except (OSError, ValueError) as error:
         parser.error(str(error))
     try:
         result = check(args, out)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         result = dict(schema=1, status='refuted' if isinstance(error, Mismatch) else 'unresolved',
-                      importable=False, reason=str(error))
+                      target=target, importable=False, reason=str(error))
         if isinstance(error, Mismatch):
             result['counterexample'] = error.details
     # Only the CLI can validate the installation and recheck the build

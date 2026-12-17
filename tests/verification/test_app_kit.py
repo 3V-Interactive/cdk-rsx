@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import app_kit as kit
 import checks
+import ic_market
 
 
 class AppKit(unittest.TestCase):
@@ -18,31 +19,32 @@ class AppKit(unittest.TestCase):
         self.addCleanup(run.cleanup)
         self.path = Path(run.name)
         self.model = self.path / 'Market.tla'
-        for name in kit.EXAMPLE:
-            shutil.copyfile(kit.PROOFS / name, self.path / name)
+        for name in kit.target_spec('ic')['starter']:
+            shutil.copyfile(kit.TOOLS.parent / name, self.path / Path(name).name)
 
     def test_inventory_and_obligations(self):
         checks.audit('app-kit')
         files, _ = kit.audit_source()
         cfg = files['Market.cfg'].decode()
-        rows = {name: (text, fail) for name, text, fail in kit.cases(cfg, kit.WITNESSES, True)}
+        cases = [*kit.cases(cfg, ic_market.WITNESSES), *ic_market.controls(cfg, kit.configuration(cfg)[0])]
+        rows = {name: (text, fail) for name, text, fail in cases}
         self.assertEqual(len(rows), 15)
         self.assertEqual(rows['Safety'], (cfg, None))
-        for name in kit.WITNESSES:
+        for name in ic_market.WITNESSES:
             self.assertEqual(rows[name], (cfg + f'\nINVARIANT {name}\n', name))
-        for name, target in kit.CONTROLS.items():
+        for name, target in ic_market.CONTROLS.items():
             self.assertEqual(rows[name][0].replace(f'"{name}"', '"None"'), cfg)
             self.assertEqual(rows[name][1], target)
-        for name in kit.PREFLIGHT:
-            self.assertNotEqual(kit.sources(files, name), kit.sources(files, 'Safety'))
+        for name in ic_market.PREFLIGHT:
+            self.assertNotEqual(ic_market.sources(files, name), ic_market.sources(files, 'Safety'))
 
     def test_no_stale_sdk_or_shadow_modules(self):
         modules, _, name, _ = kit.design(self.model, None)
         self.assertEqual(name, 'Market')
-        for file in ('ICCall.tla', 'MarketReducers.tla', *kit.LIBRARIES):
+        for file in ('ICCall.tla', 'MarketReducers.tla', *kit.libraries()):
             self.assertIn(file, modules)
         for name in ('ICRules', 'TaktRemote', 'TLC', 'Sequences', 'DeliveryCluster',
-                     *(Path(file).stem for file in kit.LIBRARIES)):
+                     *(Path(file).stem for file in kit.libraries())):
             path = self.path / (name + '.tla')
             path.write_text(f'---- MODULE {name} ----\n====\n')
             with self.assertRaisesRegex(ValueError, 'shadows'):
@@ -52,14 +54,99 @@ class AppKit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'disagree'):
             kit.design(self.model, None)
         lib = self.path / 'app-kit'
-        shutil.copytree(kit.PROOFS, lib)
+        root = kit.TOOLS.parent
+        shutil.copytree(root / 'proofs/app-kit', lib)
+        for suffix in ('.tla', '.cfg'):
+            shutil.copy(root / 'targets/ic/examples' / ('RecoveryDesk' + suffix), lib)
         _, _, name, _ = kit.design(lib / 'RecoveryDesk.tla', None)
         self.assertEqual(name, 'RecoveryDesk')
         (lib / 'Rechain.tla').write_text('---- MODULE Rechain ----\n====\n')
         with self.assertRaisesRegex(ValueError, 'shadows'):
             kit.design(lib / 'RecoveryDesk.tla', None)
-        with patch.object(kit, 'PROOFS', lib), self.assertRaisesRegex(ValueError, 'inventory'):
+
+    def export(self, target):
+        folder = self.path / 'export'
+        for path in kit.inputs(target):
+            dst = folder / path.relative_to(kit.TOOLS.parent)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, dst)
+        (folder / 'contracts/selected-target.txt').write_text(target + '\n')
+        return folder
+
+    def test_portable_export_is_standalone(self):
+        folder = self.export('portable')
+        self.assertFalse((folder / 'targets/ic').exists())
+        self.assertFalse((folder / 'tools/async_delivery.py').exists())
+        with patch.object(kit, 'TOOLS', folder / 'tools'):
+            self.assertEqual(kit.target_name(), 'portable')
+            self.assertEqual(kit.libraries(), {'Rechain.tla', 'OwnerLaws.tla', 'Recovery.tla',
+                                               'TaktRemote.tla', 'ReactorFrame.tla'})
+            files, _, name, _ = kit.design(None, None)
+            self.assertEqual(name, 'Notices')
+            self.assertEqual(set(files), kit.libraries() | {'Notices.tla', 'NoticeRules.tla'})
+            with self.assertRaisesRegex(ValueError, 'exported for target'):
+                kit.audit_source('ic')
+            with self.assertRaisesRegex(ValueError, 'does not support'):
+                kit.design(self.model, None, standards=['icrc'])
+            marker = folder / 'contracts/selected-target.txt'
+            for data in ('portable', 'PORTABLE\n', 'ic\nportable\n', 'other\n'):
+                marker.write_text(data)
+                with self.assertRaisesRegex(ValueError, 'marker'):
+                    kit.audit_source()
+            marker.unlink()
+            with self.assertRaisesRegex(ValueError, 'marker'):
+                kit.audit_source()
+
+    def test_another_target_can_add_rules_without_runner_edits(self):
+        folder = self.export('portable')
+        platform = folder / 'targets/test-host'
+        (platform / 'examples').mkdir(parents=True)
+        rule = platform / 'Tick.tla'
+        rule.write_text('---- MODULE Tick ----\nEXTENDS Naturals\nInc(n) == n + 1\n====\n')
+        model = platform / 'examples/Counter.tla'
+        model.write_text("---- MODULE Counter ----\nEXTENDS Tick\nVARIABLE x\nInit == x = 0\n"
+                         "Next == x' = IF x = 0 THEN Inc(x) ELSE x\nSmall == x <= 1\n"
+                         "NeverOne == x # 1\n====\n")
+        cfg = model.with_suffix('.cfg')
+        cfg.write_text('INIT Init NEXT Next INVARIANT Small\n')
+        (platform / 'kit.toml').write_text(
+            f'[libraries]\n"targets/test-host/Tick.tla" = "{kit.digest(rule.read_bytes())}"\n'
+            f'[examples]\n"targets/test-host/examples/Counter.tla" = "{kit.digest(model.read_bytes())}"\n'
+            f'"targets/test-host/examples/Counter.cfg" = "{kit.digest(cfg.read_bytes())}"\n')
+        contracts = folder / 'contracts'
+        (contracts / 'selected-target.txt').write_text('test-host\n')
+        with (contracts / 'targets.toml').open('a') as catalog:
+            catalog.write('\n[target.test-host]\ndescription = "Counter"\ninclude = ["targets/test-host/"]\n'
+                          'starter = ["targets/test-host/examples/Counter.tla", '
+                          '"targets/test-host/examples/Counter.cfg"]\nwitness = "NeverOne"\n'
+                          'installed = false\nstandards = []\n')
+        with patch.object(kit, 'TOOLS', folder / 'tools'):
+            files, _, name, _ = kit.design(None, None)
+            self.assertEqual(name, 'Counter')
+            self.assertTrue({'Tick.tla', 'Rechain.tla', 'Counter.tla'} <= files.keys())
+            self.assertFalse({'Notices.tla', 'ICRules.tla'} & files.keys())
+            self.assertEqual(kit.target_spec()['witness'], 'NeverOne')
+
+    def test_target_inventory_and_source_pins(self):
+        self.assertEqual(kit.target_name(), 'ic')
+        for bad in ('../ic', '', 'unknown', 'IC'):
+            with self.assertRaisesRegex(ValueError, 'target'):
+                kit.design(None, None, target=bad)
+        folder = self.export('ic')
+        with patch.object(kit, 'TOOLS', folder / 'tools'):
             kit.audit_source()
+            for path in ('targets/ic/Extra.tla', 'proofs/app-kit/Extra.tla',
+                         'targets/ic/ICClock.tla', 'proofs/app-kit/Rechain.tla',
+                         'proofs/async-delivery/ReactorFrame.tla', 'targets/ic/examples/Market.tla'):
+                file = folder / path
+                before = file.read_bytes() if file.exists() else None
+                file.write_bytes(b'changed')
+                with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'inventory'):
+                    kit.audit_source()
+                if before is None:
+                    file.unlink()
+                else:
+                    file.write_bytes(before)
 
     def test_app_owned_imports_are_explicit_and_unambiguous(self):
         peer = self.path / 'peer'
@@ -92,7 +179,7 @@ class AppKit(unittest.TestCase):
                 kit.configuration(bad)
         for names in (['Paid'], ['Never../wrong'], ['NeverSold'] * 2):
             with self.assertRaises(ValueError):
-                list(kit.cases(cfg, names, False))
+                list(kit.cases(cfg, names))
 
     def test_standard_selection_keeps_app_modules_independent(self):
         helpers = {'ICRCLedger.tla', 'ICRCHistory.tla'}
@@ -102,7 +189,7 @@ class AppKit(unittest.TestCase):
                 kit.design(self.model, None, standards=names)
         with self.assertRaisesRegex(ValueError, 'needs --model'):
             kit.design(None, None, standards=['icrc'])
-        desk = kit.PROOFS.parent / 'icrc-ledger/LedgerDesk.tla'
+        desk = kit.TOOLS.parent / 'proofs/icrc-ledger/LedgerDesk.tla'
         modules, *_ = kit.design(desk, None, standards=['icrc'])
         self.assertTrue(helpers <= modules.keys())
         self.assertNotIn('HistoryReader.tla', modules)
@@ -123,6 +210,11 @@ class AppKit(unittest.TestCase):
             source = folder / (name + '.tla')
             source.write_text(f'---- MODULE {name} ----\n====\n')
             (folder / 'modules.toml').write_text(f'"{source.name}" = "{kit.digest(source.read_bytes())}"')
+        contracts = self.path / 'contracts'
+        contracts.mkdir()
+        (contracts / 'selected-target.txt').write_text('test-host\n')
+        (contracts / 'targets.toml').write_text(
+            'default = "test-host"\n[target.test-host]\nstandards = ["first", "second"]\n')
         with patch.object(kit, 'TOOLS', self.path / 'tools'):
             selected = ['first', 'second']
             self.assertEqual([p.stem for p in kit.standard_paths(selected)], ['Alpha', 'Beta'])
@@ -174,11 +266,11 @@ class AppKit(unittest.TestCase):
                   'Error: Parsing or semantic analysis failed.\n')
         wrong = 'Error: Assumption line 13, col 8 to line 16, col 73 of module Market is false.\n'
         for name, rc, log in [('HiddenRead', 150, hidden), ('WrongRefusal', 10, wrong)]:
-            kit.check_preflight(name, rc, log)
+            ic_market.check_preflight(name, rc, log)
             for code, text in [(0, log), (rc, log.replace('Market', 'Other')),
                                (rc, log + 'Error: Another error\n')]:
                 with self.assertRaises(ValueError):
-                    kit.check_preflight(name, code, text)
+                    ic_market.check_preflight(name, code, text)
 
 
 if __name__ == '__main__':

@@ -501,7 +501,7 @@ node = true
 pocketic = true
 timeout = 300
 paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
-inputs = ["verification/proofs/app-kit/**", "verification/proofs/ic-protocol/**", "verification/proofs/async-delivery/**", "verification/tools/**", "tests/pocketic/**", "benches/ci/config.json"]
+inputs = ["verification/contracts/targets.toml", "verification/targets/ic/**", "verification/proofs/reducer-graph/**", "verification/proofs/app-kit/**", "verification/proofs/ic-protocol/**", "verification/proofs/async-delivery/**", "verification/tools/**", "tests/pocketic/**", "benches/ci/config.json"]
 commands = [
   ["python3", "-B", "verification/tools/ic_services.py", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/installed-services", "--pocket-ic", "{pocketic}", "--jobs", "3"]
 ]
@@ -515,7 +515,7 @@ node = true
 pocketic = true
 timeout = 600
 paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
-inputs = ["verification/proofs/app-kit/**", "verification/proofs/ic-protocol/**", "verification/proofs/async-delivery/**", "verification/tools/**", "tests/pocketic/**"]
+inputs = ["verification/contracts/targets.toml", "verification/targets/ic/**", "verification/proofs/reducer-graph/**", "verification/proofs/app-kit/**", "verification/proofs/ic-protocol/**", "verification/proofs/async-delivery/**", "verification/tools/**", "tests/pocketic/**"]
 commands = [
   ["python3", "-B", "verification/tools/ic_cycles.py", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/installed-cycles", "--pocket-ic", "{pocketic}"]
 ]
@@ -533,7 +533,7 @@ pocketic = true
 timeout = 1800
 paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
 packages = ["tests/canisters/nested-owner/Cargo.toml", "cdk-rsx/crates/cdk-rsx-cli/Cargo.toml"]
-inputs = ["verification/contracts/**", "verification/proofs/**", "verification/tools/**", "tests/pocketic/**", "cdk-rsx/tools/**"]
+inputs = ["verification/contracts/**", "verification/proofs/**", "verification/targets/**", "verification/tools/**", "tests/pocketic/**", "cdk-rsx/tools/**"]
 commands = [
   ["node", "--test", "cdk-rsx/crates/cdk-rsx-cli/tests/graph.test.mjs"],
   ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-cli"],
@@ -555,7 +555,7 @@ pocketic = true
 timeout = 1200
 paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
 packages = ["tests/canisters/quickstart/Cargo.toml", "cdk-rsx/crates/cdk-rsx-cli/Cargo.toml"]
-inputs = ["verification/contracts/**", "verification/proofs/**", "verification/tools/**", "tests/pocketic/**", "cdk-rsx/tools/**"]
+inputs = ["verification/contracts/**", "verification/proofs/**", "verification/targets/**", "verification/tools/**", "tests/pocketic/**", "cdk-rsx/tools/**"]
 commands = [
   ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-cli"],
   ["{target}/{host}/debug/cdk-rsx", "build", "--manifest-path", "tests/canisters/quickstart/Cargo.toml", "--name", "scores", "--out-dir", "{scratch}/artifacts", "--source-file", "tests/pocketic/package-lock.json", "--source-file", "tests/pocketic/owner-scores.json", "--source-file", "tests/pocketic/verification/OwnerLaw.tla", "--offline", "--locked"],
@@ -578,7 +578,7 @@ timeout = 2400
 dependencies = ["prepare:wire-runtime"]
 paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
 packages = ["tests/canisters/rrt-chat/Cargo.toml", "tests/canisters/rrt-callback-probe/Cargo.toml", "tests/canisters/async-probe/Cargo.toml"]
-inputs = ["verification/proofs/**", "verification/tools/**", "tests/pocketic/**", "cdk-rsx/tools/**"]
+inputs = ["verification/proofs/**", "verification/targets/**", "verification/tools/**", "tests/pocketic/**", "cdk-rsx/tools/**"]
 commands = [
   ["python3", "-B", "verification/tools/delivery_replay.py", "preflight", "{pocketic}"],
   ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-chat/Cargo.toml", "--features", "delivery-pilot", "--name", "chat-pilot-v1", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
@@ -598,7 +598,7 @@ owner = "cdk-rsx-takt-generator"
 rust = true
 timeout = 600
 paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
-inputs = ["verification/tools/automatic_retry.py", "verification/tools/async_delivery.*", "cdk-rsx/crates/cdk-rsx-takt-generator/**"]
+inputs = ["verification/tools/automatic_retry.py", "verification/tools/tlc_result.py", "verification/tools/async_delivery.*", "cdk-rsx/crates/cdk-rsx-takt-generator/**"]
 commands = [
   ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-takt-generator", "--bin", "takt-gen"],
   ["python3", "-B", "verification/tools/automatic_retry.py", "--generator", "{target}/{host}/debug/takt-gen", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/automatic-retry"]

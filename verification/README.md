@@ -25,10 +25,14 @@ Start with these guides:
 | Using optional token standards | [Payment retries](docs/workstreams/peer-payment.md), [ICRC-1/2](docs/workstreams/icrc-ledger.md) and [ICRC-3](docs/workstreams/icrc-history.md) |
 | Confirmed implementation fixes | [Runtime-fix ledger](docs/runtime-fixes.md) |
 
-Run `cdk-rsx model export kit` in a fresh directory to get the packaged
-models, examples and runners under `kit/verification/`.
-Add [`--standard icrc`](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-token-standard)
+Run `cdk-rsx model targets` to [choose a proof target](docs/workstreams/app-kit.md#choose-a-proof-target).
+Use `cdk-rsx model export --target portable kit` for shared rules and
+native comparisons. Select `ic` (the default) for canister execution,
+delivery and installed comparisons. Each export writes the selected
+models, examples and runners under `kit/verification/` in a fresh directory.
+On `ic`, add [`--standard icrc`](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-token-standard)
 to include the ICRC models under `kit/verification/standards/icrc/`.
+
 A passing result applies to its declared source, target, assumptions and bounds.
 Native tests, installed IC tests and formal proofs retain distinct scopes.
 Verification-tool test counts are not application correctness percentages.
@@ -38,7 +42,8 @@ Verification-tool test counts are not application correctness percentages.
 | Path | Keep in Git |
 | --- | --- |
 | `proofs/<component>/` | Active proof/specification source, controls and reproducible fixtures |
-| `contracts/` | Versioned SDK scenario contracts, the CLI proof inventory and consumer examples |
+| `targets/<id>/` | Platform models, reviewed input hashes and examples such as the [IC kit](targets/ic/kit.toml) |
+| `contracts/` | Versioned SDK scenario contracts, the CLI proof inventory, [target catalog](contracts/targets.toml) and consumer examples |
 | `tools/` | Runners, source inventories, admission checks and pinned configurations |
 | `../tests/verification/` | Unit tests for verification tools; these do not execute proofs |
 | `docs/` | Active contracts, scope specifications and reproduction guidance |

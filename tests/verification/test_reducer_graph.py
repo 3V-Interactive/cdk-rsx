@@ -1,4 +1,6 @@
 """Finite graph admission controls. No verifier or compiler is launched here."""
+import io
+import json
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -67,8 +69,10 @@ class ReducerGraphTests(unittest.TestCase):
             path = Path(temp)
             for name in ('tool.jar', 'MyRule.tla', 'MyDesign.tla', 'owner.rs', 'Cargo.lock'):
                 (path / name).write_text(name)
-            args = SimpleNamespace(example=False, jar=path / 'tool.jar', model=path / 'MyRule.tla',
+            args = SimpleNamespace(example=False, target=None, standard=[], installed_report=None,
+                                   jar=path / 'tool.jar', model=path / 'MyRule.tla',
                                    module=[path / 'MyDesign.tla'], input=[path / 'owner.rs', path / 'Cargo.lock'])
+            self.assertEqual(rg.target_inputs(args), ('ic', []))
             files = rg.source_hashes(args)
             self.assertIn('verification/tools/reducer_graph.py', files)
             self.assertIn('verification/proofs/app-kit/Rechain.tla', files)
@@ -87,6 +91,90 @@ class ReducerGraphTests(unittest.TestCase):
                 with self.subTest(duplicate=duplicate), self.assertRaisesRegex(ValueError, 'duplicate input'):
                     rg.source_hashes(args)
                 args.input.pop()
+
+    def test_incompatible_targets_exit_before_creating_output_or_running_commands(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(rg, 'execute') as execute:
+            out = Path(temp) / 'results'
+            for options in (['--target', 'missing'], ['--target', 'portable', '--standard', 'icrc'],
+                            ['--target', 'portable', '--installed-report', 'install.json']):
+                argv = ['compare', '--output', str(out), '--jar', 'tool.jar', '--model', 'Rule.tla',
+                        *options, '--', 'app-driver']
+                with self.subTest(options=options), patch('sys.argv', argv), \
+                        patch('sys.stderr', new_callable=io.StringIO):
+                    with self.assertRaises(SystemExit) as caught:
+                        rg.main()
+                    self.assertEqual(caught.exception.code, 2)
+                    self.assertFalse(out.exists())
+            execute.assert_not_called()
+
+    def test_comparison_stages_and_hashes_only_the_selected_projection(self):
+        def replay(_command, path, *, env, cwd=None):
+            if cwd:
+                path.write_text(log())
+            else:
+                rows = observed().replace('challenge', env['CDK_RSX_GRAPH_NONCE'])
+                Path(env['CDK_RSX_GRAPH_OUT']).write_text(rows)
+
+        with tempfile.TemporaryDirectory() as temp, patch.object(rg, 'execute', replay):
+            root = Path(temp)
+            model, custom, jar = (root / f for f in ('Rule.tla', 'MyLibrary.tla', 'tool.jar'))
+            for path in (model, custom, jar):
+                path.write_text(path.name)
+            for target in ('portable', 'ic'):
+                ic = target == 'ic'
+                out = root / target
+                argv = ['compare', '--output', str(out), '--jar', str(jar), '--model', str(model),
+                        '--module', str(custom), '--target', target]
+                if ic:
+                    installed = root / 'installed.json'
+                    step = dict(action=[1, 0], kind='commit', reply=[], after=[1])
+                    installed.write_text(json.dumps(dict(status='PASS', assertionsPassed=True,
+                                                         graph=dict(initial=[0], steps=[step]))))
+                    argv.extend(['--standard', 'icrc', '--installed-report', str(installed)])
+                argv.extend(['--', 'app-driver'])
+                kit, _ = rg.app_kit.audit_source(target)
+                with self.subTest(target=target), patch('sys.argv', argv), \
+                        patch('sys.stdout', new_callable=io.StringIO), \
+                        patch.object(rg.app_kit, 'audit_source', return_value=(kit, rg.digest(jar))) as audit:
+                    rg.main()
+                    audit.assert_called_once_with(target)
+                    result = json.loads((out / ('pending.json' if ic else 'report.json')).read_text())
+                    self.assertEqual(result['target'], target)
+                    self.assertEqual(result['status'], 'pending' if ic else 'bounded')
+                    if ic:
+                        self.assertEqual(result['installed']['status'], 'matched')
+                        self.assertIn(str(installed.resolve()), result['files'])
+                        self.assertFalse((out / 'report.json').exists())
+                    staged = {p.name for p in (out / 'model').glob('*.tla')}
+                    hashed = {Path(p).name for p in result['files']}
+                    for names in (staged, hashed):
+                        self.assertTrue({'Rechain.tla', 'Rule.tla', 'MyLibrary.tla'} <= names)
+                        for name in ('ICCall.tla', 'ICRules.tla', 'ICClock.tla', 'ICRCLedger.tla'):
+                            self.assertEqual(name in names, ic, name)
+                    self.assertFalse({'Notices.tla', 'Market.tla', 'LedgerDesk.tla'} & staged)
+
+    def test_ic_source_drift_only_invalidates_ic_comparison(self):
+        args = SimpleNamespace(example=True, jar=Path(__file__), standard=[], installed_report=None,
+                               target='portable')
+        original = rg.digest
+
+        def digest(path):
+            return 'changed' if run.called and path.name == 'ICClock.tla' else original(path)
+
+        with patch.object(rg, 'run') as run, patch.object(rg, 'digest', digest):
+            rg.check(args, None)
+            run.reset_mock()
+            args.target = 'ic'
+            with self.assertRaisesRegex(ValueError, 'Input changed'):
+                rg.check(args, None)
+
+    def test_changed_target_invalidates_even_identical_file_hashes(self):
+        args = SimpleNamespace(example=True, jar=Path(__file__), standard=[], installed_report=None,
+                               target='portable')
+        with patch.object(rg.app_kit, 'inputs', return_value=[]), \
+                patch.object(rg, 'run', side_effect=lambda *_: setattr(args, 'target', 'ic')), \
+                self.assertRaisesRegex(ValueError, 'Input changed'):
+            rg.check(args, None)
 
     def test_exact_correspondence_ignores_enumeration_order(self):
         actual = rg.native_graph(observed(ROWS[::-1]), 'challenge')
@@ -164,6 +252,7 @@ class ReducerGraphTests(unittest.TestCase):
             kit = {'Rechain.tla': b'', 'ICRules.tla': b''}
             with patch.object(rg, 'execute', side_effect=AssertionError('unexpected command')), \
                     patch.object(rg.app_kit, 'audit_source', return_value=(kit, 'pinned')), \
+                    patch.object(rg.app_kit, 'libraries', return_value=set(kit)), \
                     patch.object(rg, 'digest', return_value='pinned'):
                 for name in ('ReducerGraph', 'Rechain', 'ICRules', 'Sequences', 'TLC', 'Bad-Name'):
                     output = path / name

@@ -32,7 +32,7 @@ We used two mechanical checks to find omissions and preserve the
 differences when updating the sources. The [inventory reader](../../../../verification/tools/ic_coverage.py)
 extracts headings and import rows from the specification and reads
 the management DID and the two Wasm import maps from Rust. Independently,
-TLC enumerates the [handwritten access rules](../../../../verification/proofs/app-kit/ICSystemAPI.tla).
+TLC enumerates the [handwritten access rules](../../../../verification/targets/ic/ICSystemAPI.tla).
 The runner checks each complete table against the same reviewed digest.
 Names and pointer widths are checked against the validator. Rust type
 signatures and dynamic trap behavior require separate review.

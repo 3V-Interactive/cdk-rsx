@@ -13,15 +13,15 @@ Run this with the [pinned TLC JAR](async-delivery.md#run-the-checks) in
 `jar` and fresh output directories. It needs no Rust project.
 
 ```sh
-cdk-rsx model export kit
-examples=kit/verification/proofs/app-kit
-cdk-rsx model check --model "$examples/SnapshotDesk.tla" --tlc-jar "$jar" \
+cdk-rsx model export --target ic kit
+examples=kit/verification/targets/ic/examples
+cdk-rsx model check --target ic --model "$examples/SnapshotDesk.tla" --tlc-jar "$jar" \
   --witness NeverReplay --witness NeverExpired --out-dir restore
-cdk-rsx model check --model "$examples/ClockDesk.tla" --tlc-jar "$jar" \
+cdk-rsx model check --target ic --model "$examples/ClockDesk.tla" --tlc-jar "$jar" \
   --witness NeverLate --witness NeverWaiting --out-dir clocks
 ```
 
-1. In [SnapshotDesk](../../proofs/app-kit/SnapshotDesk.tla) a backup
+1. In [SnapshotDesk](../../targets/ic/examples/SnapshotDesk.tla) a backup
    contains a pending payment. A pays B and then restores the backup.
    Open `restore/NeverReplay.log`. B sees two calls with the same key
    and applies one effect. Only A's image went back in time.
@@ -33,7 +33,7 @@ cdk-rsx model check --model "$examples/ClockDesk.tla" --tlc-jar "$jar" \
 3. B can discard a receipt **after** it stops accepting every copy
    of this operation. `NeverExpired` covers the rejection. Preserve the
    immutable expiry and the exact operation across retries and restores.
-   [ClockDesk](../../proofs/app-kit/ClockDesk.tla) advances the clocks
+   [ClockDesk](../../targets/ic/examples/ClockDesk.tla) advances the clocks
    independently. A's timeout can precede B's first effect. A missing
    receipt after pruning cannot justify releasing A's reservation.
 
@@ -43,8 +43,8 @@ If B can also roll back, add that transition. Require independent
 reconciliation or block admissions until B's history is safe again.
 The example assumes B retains its history until expiry.
 
-For imported backups, [ImageDesk](../../proofs/app-kit/ImageDesk.tla)
-uses the mixed catalog in [ICImageTransfer](../../proofs/app-kit/ICImageTransfer.tla).
+For imported backups, [ImageDesk](../../targets/ic/examples/ImageDesk.tla)
+uses the mixed catalog in [ICImageTransfer](../../targets/ic/ICImageTransfer.tla).
 Use its `Take` and `Load` together. The `NeverPartial` witness loads valid
 code with a missing receipt byte. The controller checks independent
 evidence before allowing the restored receiver to serve. Validate memory
@@ -56,19 +56,19 @@ also distinguishes a supplied timer from an omitted one.
 
 | Decision | Operators and obligations |
 | --- | --- |
-| Can this endpoint run? | Check [envelope identity](../../proofs/app-kit/ICEnvelope.tla) and [ingress](../../proofs/app-kit/ICIngress.tla) admission separately. Recheck permissions in the update. A peer can bypass inspection. |
-| Is the System API available here? | Use [ICSystemAPI](../../proofs/app-kit/ICSystemAPI.tla) with an import name, execution mode and pointer width. `Access("call_new", "C", 32)` yields `"trap"` for cleanup. `"absent"` means unavailable at this width. Treat `"ambiguous"` as unresolved. A listed operation can still fail. |
-| Which calls escaped? | Build each request with [ICCallBuilder](../../proofs/app-kit/ICCallBuilder.tla). Pass only `Finish(...).sent` to [delivery](async-delivery.md). Track each callback with [ICContext](ic-services.md#two-outstanding-callbacks). A failed second perform can leave the first send intact. A trap rolls the turn back. |
-| Will the peer execute? | Apply [ICCycles](../../proofs/app-kit/ICCycles.tla) `Admit` with the receiver’s current minimum before entering a replicated query or update. An underfunded call and a trap can both yield code 5 and a full refund. |
-| What survived? | Apply a single commit decision across application state, [stable writes](../../proofs/app-kit/ICStable.tla) and outgoing messages. Handle a refused grow explicitly. [Query frames](../../proofs/app-kit/ICQuery.tla) have separate rules, including replicated cycle acceptance. |
-| Can work resume? | Store jobs durably. Choose [system tasks](../../proofs/app-kit/ICSystemTasks.tla) separately from callbacks. A timer can be consumed before a trap. Refresh the low-memory condition after applying execution results, even on failure, and after settings changes. Add explicit funding and fairness conditions for progress. |
-| Which image sees a late reply? | Apply [installation](../../proofs/app-kit/ICInstall.tla) and [snapshot](../../proofs/app-kit/ICSnapshot.tla) actions between dispatch and delivery. Keep callbacks outside the saved user image. Check drain or compatibility of pending state, callback indices and signatures. |
-| Is a worker still available? | Treat [metrics and listing](../../proofs/app-kit/ICObservations.tla) as observations. Recheck authority, capacity, funding and [heap limits](../../proofs/app-kit/ICResources.tla) at execution. A callback can grow past the limit for the next update. |
-| What authorizes settlement? | Recheck the intended principal, order, grant and terms after suspension. [Certification](../../proofs/app-kit/ICCertification.tla) takes verified inputs. Check the exact path, request and freshness. A valid certificate alone can refer to an older business record. |
+| Can this endpoint run? | Check [envelope identity](../../targets/ic/ICEnvelope.tla) and [ingress](../../targets/ic/ICIngress.tla) admission separately. Recheck permissions in the update. A peer can bypass inspection. |
+| Is the System API available here? | Use [ICSystemAPI](../../targets/ic/ICSystemAPI.tla) with an import name, execution mode and pointer width. `Access("call_new", "C", 32)` yields `"trap"` for cleanup. `"absent"` means unavailable at this width. Treat `"ambiguous"` as unresolved. A listed operation can still fail. |
+| Which calls escaped? | Build each request with [ICCallBuilder](../../targets/ic/ICCallBuilder.tla). Pass only `Finish(...).sent` to [delivery](async-delivery.md). Track each callback with [ICContext](ic-services.md#two-outstanding-callbacks). A failed second perform can leave the first send intact. A trap rolls the turn back. |
+| Will the peer execute? | Apply [ICCycles](../../targets/ic/ICCycles.tla) `Admit` with the receiver’s current minimum before entering a replicated query or update. An underfunded call and a trap can both yield code 5 and a full refund. |
+| What survived? | Apply a single commit decision across application state, [stable writes](../../targets/ic/ICStable.tla) and outgoing messages. Handle a refused grow explicitly. [Query frames](../../targets/ic/ICQuery.tla) have separate rules, including replicated cycle acceptance. |
+| Can work resume? | Store jobs durably. Choose [system tasks](../../targets/ic/ICSystemTasks.tla) separately from callbacks. A timer can be consumed before a trap. Refresh the low-memory condition after applying execution results, even on failure, and after settings changes. Add explicit funding and fairness conditions for progress. |
+| Which image sees a late reply? | Apply [installation](../../targets/ic/ICInstall.tla) and [snapshot](../../targets/ic/ICSnapshot.tla) actions between dispatch and delivery. Keep callbacks outside the saved user image. Check drain or compatibility of pending state, callback indices and signatures. |
+| Is a worker still available? | Treat [metrics and listing](../../targets/ic/ICObservations.tla) as observations. Recheck authority, capacity, funding and [heap limits](../../targets/ic/ICResources.tla) at execution. A callback can grow past the limit for the next update. |
+| What authorizes settlement? | Recheck the intended principal, order, grant and terms after suspension. [Certification](../../targets/ic/ICCertification.tla) takes verified inputs. Check the exact path, request and freshness. A valid certificate alone can refer to an older business record. |
 
 When a design includes a specification and a replica profile, explore
-both before relying on one. [QueryDesk](../../proofs/app-kit/QueryDesk.tla)
-tests a bounded replicated query. [ApiDesk](../../proofs/app-kit/ApiDesk.tla)
+both before relying on one. [QueryDesk](../../targets/ic/examples/QueryDesk.tla)
+tests a bounded replicated query. [ApiDesk](../../targets/ic/examples/ApiDesk.tla)
 tests caller information in an HTTPS transform. Keep the conditions
 that distinguish those behaviors visible in your model.
 

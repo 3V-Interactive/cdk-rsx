@@ -1,6 +1,6 @@
 # Keep the roster and draw identity through a random call
 
-[DrawDesk](../../../../verification/proofs/app-kit/DrawDesk.tla)
+[DrawDesk](../../../../verification/targets/ic/examples/DrawDesk.tla)
 locks two pairs of entrants, sends two `raw_rand` requests and accepts
 new enrollments. The second answer can be handled first. Using the
 latest draw for both callbacks or selecting from the current roster
@@ -50,7 +50,7 @@ based on `49a94778d9aff90139cadc4f9c14b98b2aae42a4`.
 
 ## Checked scope
 
-[ICRandom](../../../../verification/proofs/app-kit/ICRandom.tla) accepts
+[ICRandom](../../../../verification/targets/ic/ICRandom.tla) accepts
 symbolic result labels. The desk projects one bit to two possible winners
 and explores all combinations, including equal labels. Only the first
 call uses a bounded wait. The example starts after a committed send,

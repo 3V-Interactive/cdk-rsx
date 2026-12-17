@@ -3,7 +3,7 @@
 A supervisor reads a worker's cycle counters and the subnet's replica
 and registry versions. By the time the supervisor acts, a competing job
 can occupy the slot or an operator can revoke the lease. Neither requires
-a registry change. In [FleetDesk](../../../../verification/proofs/app-kit/FleetDesk.tla),
+a registry change. In [FleetDesk](../../../../verification/targets/ic/examples/FleetDesk.tla),
 the worker checks capacity and authority together when it grants the
 reservation. `NeverBusy` and `NeverRevoked` reach both refusals.
 `RelyOnCounter` and `TrustRegistry` grant unsafe reservations.
@@ -71,7 +71,7 @@ lines 2135–2167, 2207–2249 and 2286–2315.
 
 ## Checks and boundaries
 
-[ICObservations](../../../../verification/proofs/app-kit/ICObservations.tla)
+[ICObservations](../../../../verification/targets/ic/ICObservations.tla)
 uses decoded input validity, authenticated callers, effective admin sets
 and numeric IDs. It takes raw resource counters and one sample per
 observed UTC day as inputs. Combine it with delivery rules for timeouts,

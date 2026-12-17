@@ -1,6 +1,6 @@
 use super::{Options, array, field};
 use crate::{cargo, compat, preflight, receipt, takt};
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
@@ -8,45 +8,110 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[derive(serde::Serialize)]
+pub(super) struct ModelTarget {
+    pub id: &'static str,
+    pub description: &'static str,
+    pub starter: &'static [&'static str],
+    pub witness: &'static str,
+    pub standards: &'static [&'static str],
+    pub installed: bool,
+    #[serde(skip)]
+    files: &'static [&'static str],
+}
+
 include!(concat!(env!("OUT_DIR"), "/proof-inputs.rs"));
+
+pub(super) fn target_names() -> clap::builder::PossibleValuesParser {
+    clap::builder::PossibleValuesParser::new(TARGETS.iter().map(|t| t.id))
+}
 
 pub(super) fn standard_names() -> clap::builder::PossibleValuesParser {
     clap::builder::PossibleValuesParser::new(STANDARDS.iter().copied())
 }
 
-pub(super) fn validate_standards(standards: &[String]) -> Result<()> {
-    for (i, id) in standards.iter().enumerate() {
-        ensure!(
-            STANDARDS.contains(&id.as_str()) && !standards[..i].contains(id),
-            "unknown or repeated model standard {id}"
-        );
-    }
-    Ok(())
+pub(super) struct ModelKit<'a> {
+    pub target: &'static ModelTarget,
+    pub standards: &'a [String],
+    marker: String,
 }
 
-pub(super) fn export_models(out: &Path, standards: &[String]) -> Result<()> {
-    export(out)?;
-    for &(id, relative, bytes) in STANDARD_INPUTS {
-        if standards.iter().any(|name| name == id) {
+impl<'a> ModelKit<'a> {
+    pub fn select(id: &str, standards: &'a [String], installed: bool) -> Result<Self> {
+        let target = TARGETS
+            .iter()
+            .find(|t| t.id == id)
+            .with_context(|| format!("unknown model target {id}"))?;
+        ensure!(
+            !installed || target.installed,
+            "target {id} does not support installed comparisons"
+        );
+        for (i, name) in standards.iter().enumerate() {
+            ensure!(
+                target.standards.contains(&name.as_str()),
+                "target {id} does not support model standard {name}"
+            );
+            ensure!(
+                !standards[..i].contains(name),
+                "repeated model standard {name}"
+            );
+        }
+        Ok(Self {
+            target,
+            standards,
+            marker: format!("{id}\n"),
+        })
+    }
+
+    fn files(&self) -> impl Iterator<Item = (&'static str, &[u8])> {
+        PROOF_INPUTS
+            .iter()
+            .copied()
+            .filter(|(path, _)| self.target.files.binary_search(path).is_ok())
+            .chain(STANDARD_INPUTS.iter().filter_map(|&(id, path, bytes)| {
+                self.standards
+                    .iter()
+                    .any(|name| name == id)
+                    .then_some((path, bytes))
+            }))
+            .chain([("contracts/selected-target.txt", self.marker.as_bytes())])
+    }
+
+    pub fn export(&self, out: &Path) -> Result<()> {
+        for (relative, bytes) in self.files() {
             let path = out.join("verification").join(relative);
             fs::create_dir_all(path.parent().unwrap())?;
             fs::write(path, bytes)?;
         }
+        self.verify(out)
     }
-    Ok(())
-}
 
-pub(super) fn verify_models(out: &Path, standards: &[String]) -> Result<()> {
-    verify_export(out)?;
-    for &(id, relative, bytes) in STANDARD_INPUTS {
-        if standards.iter().any(|name| name == id) {
+    pub fn verify(&self, out: &Path) -> Result<()> {
+        let root = out.join("verification");
+        let mut files: BTreeMap<_, _> = self
+            .files()
+            .map(|(name, bytes)| (root.join(name), bytes))
+            .collect();
+        for entry in walkdir::WalkDir::new(&root).follow_root_links(false) {
+            let entry = entry?;
+            if entry.file_type().is_dir() {
+                continue;
+            }
+            let path = entry.path();
+            let expected = files
+                .remove(path)
+                .with_context(|| format!("unexpected model input {}", path.display()))?;
             ensure!(
-                fs::read(out.join("verification").join(relative))? == bytes,
-                "stale {id} model input {relative}"
+                entry.file_type().is_file() && fs::read(path)? == expected,
+                "stale model input {}",
+                path.display()
             );
         }
+        if let Some(path) = files.keys().next() {
+            bail!("missing model input {}", path.display());
+        }
+        Ok(())
     }
-    Ok(())
 }
 
 pub(super) fn asset(name: &str) -> Result<&'static [u8]> {

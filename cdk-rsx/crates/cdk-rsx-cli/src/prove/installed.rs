@@ -454,6 +454,7 @@ pub(super) fn run(
     let canonical = &manifest["canonicalBuild"];
     let wasm = &build.completed.output("wasm")?.sha256;
     let mut inputs = json!({
+        "proofTarget":options.target,
         "build":{"manifest":build.completed.manifest_record,"package":manifest["package"],"compiler":manifest["compiler"],
             "target":canonical["target"],"features":canonical["features"],"cliSha256":canonical["wasm_tool_sha256"],
             "sourceClosureSha256":receipt::hash_bytes(&compat::canonical_bytes(&manifest["sources"])),

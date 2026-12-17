@@ -26,5 +26,5 @@ observes committed writes, not the invocation count of a trapping task.
 A separate sequence of seven management settings checks the cumulative
 low-memory hook count through threshold equality, sustained pressure,
 relief, renewed pressure and an explicit zero limit with zero threshold.
-The [model](../../../verification/proofs/app-kit/WakeDesk.tla) also covers
+The [model](../../../verification/targets/ic/examples/WakeDesk.tla) also covers
 an unfunded hook and recovery paths outside those installed observations.

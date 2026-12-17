@@ -36,7 +36,7 @@ digest = tlc.digest
 def inputs():
     # The reference Chat mapping is optional in a standalone proof package.
     example = tomllib.loads(MANIFEST.read_text())['example']
-    return [Path(__file__), Path(tlc.__file__), MANIFEST, PROOFS / 'ICRules.tla',
+    return [Path(__file__), Path(tlc.__file__), tlc.RESULTS, MANIFEST, PROOFS / 'ICRules.tla',
             *(PROOFS / f'{module}.{suffix}' for module in MODULES for suffix in ('cfg', 'tla')),
             *(ROOT / example[k] for k in ('file', 'binding') if (ROOT / example[k]).is_file())]
 

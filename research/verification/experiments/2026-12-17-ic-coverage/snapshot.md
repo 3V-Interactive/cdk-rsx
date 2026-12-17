@@ -44,12 +44,12 @@ restored, A cannot assume that B still has its receipt. A restore protocol
 must first reestablish the receipt history or prevent replay while any
 pre-restore operation could still be accepted.
 
-[ICSnapshot](../../../../verification/proofs/app-kit/ICSnapshot.tla)
+[ICSnapshot](../../../../verification/targets/ic/ICSnapshot.tla)
 projects one ordinary application subnet, live controller checks, opaque
 images, callbacks and distinct snapshot IDs per source. It excludes
 uploads, optional uninstall during take, fees, privileged cloud admins,
 and the internal representation of Wasm images. Resource checks enter as
-one decision. [SnapshotDesk](../../../../verification/proofs/app-kit/SnapshotDesk.tla)
+one decision. [SnapshotDesk](../../../../verification/targets/ic/examples/SnapshotDesk.tla)
 has 22 states, nine witnesses and eight designated faults. It fixes a
 single operation and a single backup slot. The version step between
 observations is illustrative. The installed comparison checks increase,

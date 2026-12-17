@@ -5,7 +5,7 @@ The query writes a sentinel and returns `claim=9`. The update captures
 the original request, increments the run count and applies a fixed claim
 only if it has no receipt. Two HTTP submissions should produce two update
 executions and one effect, as in the
-[GatewayDesk](../../../verification/proofs/app-kit/GatewayDesk.tla)
+[GatewayDesk](../../../verification/targets/ic/examples/GatewayDesk.tla)
 `NeverNewIngress` example.
 
 [The runner](run.mjs) starts a private PocketIC instance and its embedded

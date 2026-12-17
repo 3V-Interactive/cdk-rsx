@@ -33,10 +33,10 @@ These are application inputs. Use the consumer CLI for the libraries.
 With the [pinned jar](async-delivery.md#run-the-checks) and Z3 4.15.4, run
 
 ```sh
-cdk-rsx model check --model Bids.tla --tlc-jar "$jar" --out-dir correct \
+cdk-rsx model check --target portable --model Bids.tla --tlc-jar "$jar" --out-dir correct \
   --witness NeverReleased --witness NeverMismatch --witness NeverBusy \
   --witness NeverTrap --witness NeverFunds
-cdk-rsx model export kit
+cdk-rsx model export --target portable kit
 lib=kit/verification/proofs/owner-collections
 cat "$lib/OwnerCollections.smt2" "$lib/Ordered.smt2" Priority.smt2 | z3 -in
 ```

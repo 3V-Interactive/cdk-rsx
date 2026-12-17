@@ -19,8 +19,8 @@ With the [pinned TLC JAR](async-delivery.md#run-the-checks) in `jar`
 and fresh output paths, run the following.
 
 ```sh
-cdk-rsx model export kit
-cdk-rsx model check --model kit/verification/proofs/app-kit/CycleCall.tla \
+cdk-rsx model export --target ic kit
+cdk-rsx model check --target ic --model kit/verification/targets/ic/examples/CycleCall.tla \
   --tlc-jar "$jar" --out-dir cycles \
   --witness NeverFullRefund --witness NeverEarlierCredit \
   --witness NeverUnknownCredit --witness NeverUnknownCleanup \
@@ -33,7 +33,7 @@ Open `cycles/NeverEarlierCredit.log`. Compare the first committed
 system credit moves to `flow.refunded` before application writes.
 
 Use `C == INSTANCE ICCycles` in your own model. Keep one
-[record](../../proofs/app-kit/ICCycles.tla) per call.
+[record](../../targets/ic/ICCycles.tla) per call.
 
 1. Start with `C!Start(amount)` after the sender commits the outgoing call.
    An immediate refusal creates no callback. Use nonnegative integer units.
@@ -78,7 +78,7 @@ individual business operation.
 
 ## Compare the design with installed Wasm
 
-The [example](../../proofs/app-kit/CycleCall.tla) uses ten units,
+The [example](../../targets/ic/examples/CycleCall.tla) uses ten units,
 at most two receiving turns and one caller response. It explores 17,602
 states including partial acceptance, a system rejection before delivery,
 limits above the remaining amount, budget failure and cleanup failure.

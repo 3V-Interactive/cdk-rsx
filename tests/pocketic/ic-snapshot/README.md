@@ -1,6 +1,6 @@
 # Replay after restoring the sender
 
-The [snapshot model](../../../verification/proofs/app-kit/SnapshotDesk.tla)
+The [snapshot model](../../../verification/targets/ic/examples/SnapshotDesk.tla)
 has a sender A and a receiver B. The [fixture](desk.wat) fixes one
 operation with key 7. A sends to a specific B. B checks the caller and
 the entire one-byte payload. Only the test driver submits work to A.

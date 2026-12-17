@@ -12,8 +12,8 @@ separate provider module. With the [pinned JAR](async-delivery.md#run-the-checks
 in `jar`, choose fresh directories.
 
 ```sh
-cdk-rsx model export kit --standard icrc
-cdk-rsx model check --standard icrc \
+cdk-rsx model export --target ic kit --standard icrc
+cdk-rsx model check --target ic --standard icrc \
   --model kit/verification/standards/icrc/examples/Checkout.tla \
   --tlc-jar "$jar" --out-dir checkout \
   --witness NeverRecovered --witness NeverExpiredRetry --witness NeverLate \

@@ -4,7 +4,7 @@ Alice authorizes an order. While the vault waits for a signature, her
 permission is revoked and then granted again. The signature checks out,
 and Alice has permission again. Should the vault release it?
 
-[KeyDesk](../../../../verification/proofs/app-kit/KeyDesk.tla) requires the
+[KeyDesk](../../../../verification/targets/ic/examples/KeyDesk.tla) requires the
 original grant to remain in force. `NeverRegranted` reaches the withheld
 reply. `IgnoreEpoch` returns the old signature under the new grant and
 violates `CurrentGrant`. This policy only governs the vault's release
@@ -62,7 +62,7 @@ profiling and cost accounting edits. This was a source review.
 
 ## Checked scope
 
-[ICChainKey](../../../../verification/proofs/app-kit/ICChainKey.tla) takes
+[ICChainKey](../../../../verification/targets/ic/ICChainKey.tla) takes
 exact symbolic byte identities, decoded canister IDs, trusted service
 facts and an independent verification result. `Identity` includes the
 method, owner, key ID, path or context, input and any Schnorr auxiliary

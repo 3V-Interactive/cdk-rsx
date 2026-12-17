@@ -79,9 +79,9 @@ spec revision see also `canister-interface.md` lines 106, 152–187 and
   1125–1130, `execution_environment.rs` lines 2598–2612 and tests in
   `execution_environment/tests/canister_task.rs` lines 578–612 and 1201–1316.
 
-[ICSystemTasks](../../../../verification/proofs/app-kit/ICSystemTasks.tla)
+[ICSystemTasks](../../../../verification/targets/ic/ICSystemTasks.tla)
 separates eligibility, a captured task set and application commit.
-[WakeDesk](../../../../verification/proofs/app-kit/WakeDesk.tla) covers
+[WakeDesk](../../../../verification/targets/ic/examples/WakeDesk.tla) covers
 one order, two timer turns, either order with one heartbeat, an optional
 missed opportunity and a possible repair. Memory checks cover one heap,
 seven settings, one optional prepayment failure and a callback recheck.

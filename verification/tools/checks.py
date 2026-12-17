@@ -297,7 +297,8 @@ def descriptors(root=ROOT):
                                              'cdk-rsx/Cargo.lock', 'cdk-rsx/vendor/ic-certification/**',
                                              'tests/pocketic/strict-tick.mjs', 'tests/canisters/ashroot-probe/**',
                                              'tests/pocketic/ashroot-scenario.mjs',
-                                             'verification/contracts/**', 'verification/proofs/**'}),
+                                             'verification/contracts/**', 'verification/proofs/**',
+                                             'verification/targets/**'}),
             'rust': True, 'timeout': 900, 'paths': [jar],
         })
     return tasks
@@ -317,7 +318,8 @@ def tooling_inputs(path, root=ROOT):
         return sorted({_relative(path), *_COMMON, *inventories[name][1]})
     # Unclassified source-bound tool tests remain conservative. This is a
     # selection boundary, not a claim that every parser unit reads all SDK code.
-    return [_relative(path), *_COMMON, 'verification/proofs/**',
+    return [_relative(path), *_COMMON, 'verification/proofs/**', 'verification/targets/**',
+            'verification/contracts/targets.toml',
             'cdk-rsx/crates/**', 'cdk-rsx/compatibility/**']
 
 

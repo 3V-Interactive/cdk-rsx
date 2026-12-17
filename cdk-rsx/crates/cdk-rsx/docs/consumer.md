@@ -142,8 +142,8 @@ fresh outputs for each check.
 
 ```sh
 run=$(mktemp -d)
-cdk-rsx model init design
-cdk-rsx model check --model design/Market.tla --tlc-jar "$jar" \
+cdk-rsx model init --target ic design
+cdk-rsx model check --target ic --model design/Market.tla --tlc-jar "$jar" \
   --witness NeverSettled --witness NeverRolledBack --out-dir "$run/market"
 ```
 
@@ -151,15 +151,53 @@ TLC must find a counterexample to each `Never…` predicate. That shows
 the intended outcomes are reachable. Change the policy in `Market.tla`
 and the private decisions in `MarketReducers.tla`. Try treating a transport
 acknowledgement as payment and check which invariant fails. Restore the
-rule and retest. Use `cdk-rsx model export kit` to inspect the shared
-modules under `kit/verification/proofs/` or supply your own driver. Keep
-domain rules and extensions with the app.
+rule and retest. Keep domain rules and extensions with the app.
 
 Read `summary.json` for the state counts and witness results. If the
 search fails before counting states, check the module and line in the
 diagnostic and open `Safety.log` in the output directory. A parse error
 cannot establish a counterexample. For a failed witness inspect its
 own log in that directory.
+
+## Choose a proof target
+
+Run `cdk-rsx model targets` to see which rules your CLI ships. Use
+`cdk-rsx model targets --json` in scripts. A proof target selects
+the execution assumptions and model libraries. The build chooses
+the Wasm architecture separately. Pass `--target` on each
+`model init`, `model check`, `model compare` and `model export` command.
+Omitting it selects `ic`, even if you started the design with `portable`.
+
+| Target | When to use it | Starter |
+| --- | --- | --- |
+| `ic` | Canister calls, callbacks, traps, upgrades or IC services | `Market.tla` |
+| `portable` | Business rules, private owner invariants, native reducer comparisons or an app-defined protocol | `Notices.tla` |
+
+Both targets include `Rechain`, `OwnerLaws`, `Recovery`, `ReactorFrame` and
+`TaktRemote`. For example, check that notice numbers increase using
+the [same JAR](#design-before-building).
+
+```sh
+cdk-rsx model init --target portable notices
+cdk-rsx model check --target portable --model notices/Notices.tla \
+  --tlc-jar "$jar" --witness NeverPublished --out-dir notices-run
+```
+
+In `notices-run/NeverPublished.log`, find the state where `last = 3`.
+Skipping numbers is legal. The check makes no assumptions about
+IC delivery. If you use Rechain's trap rule, show separately that the
+host rolls back the participating writes and history together. Supply
+your own host or peer rules with `--module`. Use `--target ic` for
+`--standard icrc`, comparisons against a build and `cdk-rsx prove`.
+Check `target` in model summaries and graph reports. Proof reports
+record the selection as `inputs.proofTarget` alongside the build information.
+
+For a custom driver, run `cdk-rsx model export --target portable kit`.
+Under `kit/verification/`, check `contracts/selected-target.txt` and look
+in `proofs/app-kit/` for owner and recovery rules. An IC export adds
+platform libraries in `targets/ic/` and designs in `targets/ic/examples/`.
+See `proofs/ic-protocol/` for IC turn boundaries and
+`proofs/async-delivery/` for delivery and callback rules.
 
 ## Model a peer you depend on
 
@@ -214,7 +252,7 @@ From the parent of both directories, run the following.
 
 ```sh
 printf 'INIT Init\nNEXT Next\nINVARIANT Once\n' > scanner/Gate.cfg
-cdk-rsx model check --model scanner/Gate.tla --module providers/Tickets.tla \
+cdk-rsx model check --target ic --model scanner/Gate.tla --module providers/Tickets.tla \
   --tlc-jar "$jar" --witness NeverRetriedAfterEntry --out-dir "$run/tickets"
 ```
 
@@ -232,20 +270,20 @@ caller, request identity, fees, time bounds, refusal order and retention.
 Model an earlier call still in flight, a callback that traps or never runs,
 and a retry rejected after expiry. Expiry alone cannot settle the earlier
 attempt. Use `IC!HandleResponse` for callback and cleanup and `INSTANCE ICCycles`
-for attached cycles. In the exported kit, see `proofs/app-kit/CycleCall.tla`
+for attached cycles. In the exported kit, see `targets/ic/examples/CycleCall.tla`
 under `verification/`. Compare predicted outcomes with installed canisters.
 A bounded design check leaves those implementation obligations open.
 
 ## Model IC services
 
-The default kit includes the IC service models. With the
+The `ic` target includes the IC service models. With the
 [pinned JAR](#design-before-building) in `jar`, try stopping a canister
 that has an HTTPS outcall in flight. Use fresh output directories.
 
 ```sh
-cdk-rsx model export kit
-examples=kit/verification/proofs/app-kit
-cdk-rsx model check --model "$examples/StopDuringHttp.tla" \
+cdk-rsx model export --target ic kit
+examples=kit/verification/targets/ic/examples
+cdk-rsx model check --target ic --model "$examples/StopDuringHttp.tla" \
   --tlc-jar "$jar" --witness NeverTrapStop --witness NeverCancelled \
   --out-dir stopping
 ```
@@ -282,9 +320,9 @@ A backup on A can still say “pending” after B has paid. Run the
 following checks with the export and JAR from [Model IC services](#model-ic-services).
 
 ```sh
-cdk-rsx model check --model "$examples/SnapshotDesk.tla" --tlc-jar "$jar" \
+cdk-rsx model check --target ic --model "$examples/SnapshotDesk.tla" --tlc-jar "$jar" \
   --witness NeverReplay --witness NeverExpired --out-dir restore
-cdk-rsx model check --model "$examples/ClockDesk.tla" --tlc-jar "$jar" \
+cdk-rsx model check --target ic --model "$examples/ClockDesk.tla" --tlc-jar "$jar" \
   --witness NeverLate --out-dir deadline
 ```
 
@@ -338,16 +376,17 @@ and test the chosen behavior on your target.
 
 The host CLI includes optional TLA+ libraries. Select a family on each
 `model check`, `model compare` or `model export` command with
-`--standard`. Use `--help` to see the available names. Each family
-has its own directory under `verification/standards/`. These files stay
-out of the default kit and add no canister dependency.
+`--standard`. Run `cdk-rsx model targets` to see which families a target
+supports. ICRC requires `ic`. Each family has its own directory under
+`verification/standards/`. These files stay out of the default kit and
+add no canister dependency.
 
 Try a payment retry with the [same tools](#design-before-building).
 Use fresh directories for the export and result.
 
 ```sh
-cdk-rsx model export kit --standard icrc
-cdk-rsx model check --standard icrc \
+cdk-rsx model export --target ic kit --standard icrc
+cdk-rsx model check --target ic --standard icrc \
   --model kit/verification/standards/icrc/examples/Checkout.tla \
   --tlc-jar "$jar" --witness NeverRecovered --witness NeverExpiredRetry \
   --witness NeverLate --out-dir checkout
@@ -462,11 +501,12 @@ See **Call a thunk from a local step** in
 ## Compare the reducer with the model
 
 Store services can use the native comparison without adding Rechain.
-For a local owner, run `cdk-rsx model export kit` in a fresh directory.
+Run `cdk-rsx model export --target ic kit` in a fresh directory.
 Open `kit/verification/proofs/reducer-graph/`. Start with `Bank.tla` and
-`bank.rs` for a standalone comparison, or adapt `NoticeRules.tla` and
-`notices.rs` for a private test module. Include `reducer_graph.rs` in
-the native test. Keep your domain rules in the app.
+`bank.rs` for a standalone comparison. These also ship with `portable`.
+For a private test module in a canister, adapt `NoticeRules.tla` and
+`notices.rs`. Include `reducer_graph.rs` in the native test.
+Keep your domain rules in the app.
 
 - Use `GraphInitial`, `GraphActions` and `GraphStep` for the starting
   state, finite inputs and independent transition rule. Express the
@@ -505,9 +545,10 @@ In the exported kit, `proofs/app-kit/OwnerLaws.tla` under `verification/`
 checks each child and the joint predicate, unrelated memory and the
 recorded or local action. Specify the required owners independently of
 the implementation. See `proofs/nested-owner/Nested.tla` for an example.
-For peer recovery, start with `proofs/app-kit/RecoveryDesk.tla`. A stale
-lookup that found no receipt cannot justify a refund. The example uses a
-durable peer decision to exclude a later issue. Check its progress
+For peer recovery, see `targets/ic/examples/RecoveryDesk.tla` in the IC
+export. A stale lookup that found no receipt cannot justify a refund.
+The example uses a durable peer decision to exclude a later issue.
+Check its progress
 assumptions separately from safety.
 
 ### Run the Rechain example
@@ -518,9 +559,9 @@ native comparison. From its directory with dependencies resolved and
 
 ```sh
 run=$(mktemp -d)
-cdk-rsx model check --model proof/Notices.tla --witness NeverPublished \
+cdk-rsx model check --target portable --model proof/Notices.tla --witness NeverPublished \
   --tlc-jar "$jar" --out-dir "$run/design"
-cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
+cdk-rsx model compare --target portable --model proof/NoticeRules.tla --tlc-jar "$jar" \
   --input src/notices/mod.rs --input src/root/mod.rs --input src/history.rs \
   --input proof/notices.rs --input proof/reducer_graph.rs --input Cargo.lock \
   --min-states 7 --require-outcome refusal --out-dir "$run/comparison" -- \
@@ -557,7 +598,7 @@ cdk-rsx build --name roads --locked --out-dir "$run/image" \
   --source-file proof/NoticeRules.tla --source-file proof/notices.rs \
   --source-file proof/reducer_graph.rs --source-file test/graph.mjs \
   --source-file test/package-lock.json
-cdk-rsx model compare --model proof/NoticeRules.tla --tlc-jar "$jar" \
+cdk-rsx model compare --target ic --model proof/NoticeRules.tla --tlc-jar "$jar" \
   --input proof/notices.rs --input proof/reducer_graph.rs \
   --build-manifest "$run/image/roads.manifest.json" --installed-scenario test/graph.mjs \
   --min-states 7 --require-outcome commit --require-outcome refusal \
@@ -614,7 +655,7 @@ the same CLI for both commands.
 ```sh
 run=$(mktemp -d)
 cdk-rsx build --name app --locked --out-dir "$run/image"
-cdk-rsx prove --build-manifest "$run/image/app.manifest.json" \
+cdk-rsx prove --target ic --build-manifest "$run/image/app.manifest.json" \
   --workflow src/workflows/permit/permit.takt.json --tlc-jar "$jar" \
   --invariants proof/Venue.tla --witness NeverReviewed \
   --out-dir "$run/proof" --explain --bounded

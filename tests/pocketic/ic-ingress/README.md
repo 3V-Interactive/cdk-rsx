@@ -1,6 +1,6 @@
 # Inspection, peer calls and publication
 
-Run the [ingress desk](../../../verification/proofs/app-kit/IngressDesk.tla)
+Run the [ingress desk](../../../verification/targets/ic/examples/IngressDesk.tla)
 comparison with the [local PocketIC tools](../README.md), `wat2wasm`
 and the [pinned TLC JAR](../../../verification/docs/workstreams/async-delivery.md#run-the-checks).
 

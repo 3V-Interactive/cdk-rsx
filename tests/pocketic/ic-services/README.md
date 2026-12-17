@@ -26,7 +26,7 @@ information and successful zero-length copies of both fields. The
 This is a local implementation check, separate from the four stop rows.
 
 The [comparison](../../../verification/tools/ic_services.py) checks all
-four projections of [StopDuringHttp](../../../verification/proofs/app-kit/StopDuringHttp.tla)
+four projections of [StopDuringHttp](../../../verification/targets/ic/examples/StopDuringHttp.tla)
 and the two [gateway observations](../ic-gateway/README.md). It exercises
 local management, scheduling and rollback. It bypasses actual HTTPS traffic,
 node voting, certificate validation and pricing.

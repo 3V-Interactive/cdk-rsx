@@ -19,11 +19,11 @@ From a new directory, export the kit and copy the two editable modules.
 The CLI supplies the shared library.
 
 ```sh
-cdk-rsx model export kit
+cdk-rsx model export --target portable kit
 mkdir proof
 cp kit/verification/proofs/nested-owner/*.tla proof/
 printf 'INIT Init\nNEXT Next\nINVARIANT Safety\n' > proof/OwnerChecks.cfg
-cdk-rsx model check --model proof/OwnerChecks.tla --tlc-jar "$jar" \
+cdk-rsx model check --target portable --model proof/OwnerChecks.tla --tlc-jar "$jar" \
   --witness NeverCommitted --witness NeverStopped --out-dir result
 ```
 

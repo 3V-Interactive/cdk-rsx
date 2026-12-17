@@ -9,15 +9,19 @@ should have to assume what commits across an asynchronous call or a trap.
 
 Use [the application kit](workstreams/app-kit.md) before building. The
 [CLI model commands](../../cdk-rsx/crates/cdk-rsx-cli/README.md#design-an-app-before-building)
-ship the execution models. Run `cdk-rsx model export kit` in a fresh
-directory. Under `kit/verification/`, `proofs/` contains the TLA+ and
-SMT-LIB definitions, worked examples and Rust helpers. The matching
-runners live in `tools/`. Use [`--standard icrc`](../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-token-standard)
-to select the optional token modules under `standards/icrc/`.
+ship the execution models. Run `cdk-rsx model targets` to inspect the
+[target catalog](../contracts/targets.toml). Use `--target portable` for
+business decisions and native comparisons without platform assumptions.
+For canisters, run `cdk-rsx model export --target ic kit` in a fresh
+directory. Under `kit/verification/`, start with the designs in
+`targets/ic/examples/`, the platform rules in `targets/ic/` and the
+shared libraries and protocol models in `proofs/`. The matching runners
+live in `tools/`. Use [`--standard icrc`](../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-token-standard)
+with `ic` to select the optional token modules under `standards/icrc/`.
 
 Reuse the decision operators with `cdk-rsx model compare`. The
 [native comparison](workstreams/reducer-graph.md) checks every supplied
-action at every reachable projected state. Add `--build-manifest` and
+action at every reachable projected state. On `ic`, add `--build-manifest` and
 `--installed-scenario` to compare [one PocketIC path](workstreams/reducer-graph.md#compare-an-installed-path)
 with the same graph. The app supplies the mapping from calls, replies
 and selectors to graph coordinates. Unvisited Wasm transitions and

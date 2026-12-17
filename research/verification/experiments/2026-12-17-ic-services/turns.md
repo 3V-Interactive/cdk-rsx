@@ -30,7 +30,7 @@ callback. They do not prove replica conformance or bound completion time.
 
 ## When siblings share a call context
 
-The separate [ContextDesk](../../../../verification/proofs/app-kit/ContextDesk.tla)
+The separate [ContextDesk](../../../../verification/targets/ic/examples/ContextDesk.tla)
 accepts one of six attached units and dispatches two children. One child
 can trigger a third call. In `NeverTrapThenReply`, callback 1 stages a
 reply and traps. Cleanup records its own write. Callback 2 then accepts
@@ -39,7 +39,7 @@ one unit and answers. The caller receives the remaining four units. In
 received the answer. A reply is insufficient evidence that the peer
 has finished its work.
 
-[ICContext](../../../../verification/proofs/app-kit/ICContext.tla) keeps
+[ICContext](../../../../verification/targets/ic/ICContext.tla) keeps
 the answer, pending callback IDs and incoming cycle attachment separate.
 The model checked 372 states, seven witnesses and six deliberate faults.
 The example assumes a guaranteed incoming call, funded execution and

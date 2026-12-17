@@ -31,7 +31,7 @@ class Ledger(unittest.TestCase):
         self.assertEqual(set(modules), {'ICRCLedger.tla', 'LedgerDesk.tla'})
         self.assertRegex(pin, r'^[0-9a-f]{64}$')
         self.assertEqual(set(tools), {'icrc_ledger.py', 'icrc_ledger.toml',
-                                      'app_kit.py', 'async_delivery.py'})
+                                      'app_kit.py', 'async_delivery.py', 'tlc_result.py'})
         rows = list(ledger.cases(cfg))
         self.assertEqual((len(ledger.WITNESSES), len(ledger.FAULTS), len(rows)), (12, 12, 25))
         self.assertEqual(len({settings for _, settings, _, _ in rows}), len(rows))

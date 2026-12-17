@@ -6,14 +6,37 @@ late delivery, trapped callback or rejected reservation can happen along
 the way. Design the business rules and explore those schedules before
 creating a Cargo project.
 
+## Choose a proof target
+
+Run `cdk-rsx model targets` to see the available targets, starters and
+standards. For automation, read `cdk-rsx model targets --json`. A target
+chooses the execution model independently of the compiler's Wasm target.
+
+- Use `ic` (the default) for the marketplace below, IC delivery and
+  service rules, optional ICRC models and comparisons with a build.
+  `cdk-rsx prove` currently supports only `ic`.
+- Use `portable` for [a notice register](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-proof-target),
+  [nested owners](owner-laws.md), [native graphs](reducer-graph.md) or
+  your own protocol. It supplies no runtime model. Provide any required
+  host behavior in the design and check it separately.
+
+Both targets share [Rechain](../../proofs/app-kit/Rechain.tla),
+[OwnerLaws](../../proofs/app-kit/OwnerLaws.tla), [Recovery](../../proofs/app-kit/Recovery.tla),
+[ReactorFrame](../../proofs/async-delivery/ReactorFrame.tla) and
+[TaktRemote](../../proofs/async-delivery/TaktRemote.tla).
+Set `--target` on each `model init`, `model check`, `model compare` and
+`model export`. The selection appears as `target` in model and graph
+results, `inputs.proofTarget` in proof reports and `contracts/selected-target.txt`
+under the exported `verification/` tree.
+
 ## Run the first model
 
 Use Python 3.11 or newer, Java and the [pinned TLC JAR](async-delivery.md#run-the-checks).
 Set `jar` to its absolute path. From a new directory, run the following.
 
 ```sh
-cdk-rsx model init proof
-cdk-rsx model check --model proof/Market.tla --tlc-jar "$jar" \
+cdk-rsx model init --target ic proof
+cdk-rsx model check --target ic --model proof/Market.tla --tlc-jar "$jar" \
   --witness NeverSettled --witness NeverRolledBack --out-dir result
 ```
 
@@ -21,9 +44,9 @@ The app owns all three editable files.
 
 | File | What to change |
 | --- | --- |
-| [MarketReducers.tla](../../proofs/app-kit/MarketReducers.tla) | Private initial memory and pure reducers for inventory and sales |
-| [Market.tla](../../proofs/app-kit/Market.tla) | The thunk, interleavings, invariants and negated reachability questions |
-| [Market.cfg](../../proofs/app-kit/Market.cfg) | Constants and the properties to check |
+| [MarketReducers.tla](../../targets/ic/examples/MarketReducers.tla) | Private initial memory and pure reducers for inventory and sales |
+| [Market.tla](../../targets/ic/examples/Market.tla) | The thunk, interleavings, invariants and negated reachability questions |
+| [Market.cfg](../../targets/ic/examples/Market.cfg) | Constants and the properties to check |
 
 The full safety search visits 766 distinct states. A witness is a separate
 search for a counterexample to a predicate such as `NeverSettled == ~Sold`.
@@ -41,7 +64,7 @@ to see settlement after an undecodable reply and explicit reconciliation.
 
 ## Choose a boundary
 
-Use only the modules your design needs. The kit supplies the following
+Use only the modules your design needs. The `ic` target supplies the following
 ordinary TLA+ modules on the model search path.
 
 | Need | Starting point |
@@ -106,6 +129,9 @@ stops preparation. If all accept, a failed admission produces `"busy"`.
 A successful dispatch changes all participating owners and appends exactly
 one action. A listener trap discards the entire local change. Only
 `"refusal"` carries the application reason. Other kinds use the empty string.
+This models atomic rollback. Verify that the host discards every local
+write and the history append together on a trap. If a host can leave a
+partial write, model the intermediate state and recovery explicitly.
 
 For nested private services, concatenate the child sequences in preparation
 order. For example, `Owners == <<"serial">> \o <<"count", "directory">>`
@@ -143,13 +169,13 @@ the two writers preserve each other's fields.
 ## Use an optional token library
 
 The [catalog](../../contracts/standards.toml) lists the reviewed sources and
-examples for each family. `cdk-rsx model export kit --standard icrc` writes
+examples for each family. `cdk-rsx model export --target ic kit --standard icrc` writes
 the selected modules and their hashes under `kit/verification/standards/icrc/`.
 The editable designs live in its `examples/` subdirectory. Choose
 [transfers and allowances](icrc-ledger.md), [history](icrc-history.md),
 or [a retry across IC calls](peer-payment.md).
 
-For an application, pass `--standard icrc` to `model check` or `model compare`
+For an application, pass `--target ic --standard icrc` to `model check` or `model compare`
 and import the relevant operators. The CLI uses its own copies. A custom
 module with a conflicting name will fail. To change the contract, leave
 that family unselected and pass your own files with `--module`. On every
@@ -160,7 +186,8 @@ mapped to their reviewed manifests and a list of example files. Each
 manifest pins its source in `[files]` by filename and SHA-256. Use distinct
 module names for families designed to run together. Keep the sources,
 bounded tests and negative controls with the corresponding verification
-workstream. The default CLI inventory stays independent of these families.
+workstream. List the family under `standards` on each supported proof
+target in the [target catalog](../../contracts/targets.toml).
 
 ## Bring your own model or checker
 
@@ -172,8 +199,10 @@ Use `INSTANCE` or `EXTENDS` to import it. In `summary.json`, compare
 `sourceSha256` for all staged inputs with `loadedModules` for modules
 processed in the safety run. An import alone does not establish coverage.
 Require relevant witnesses and try a deliberately broken rule.
-Give files simple matching module
-names. Keep standard and SDK module names reserved. The adjacent `.cfg` is
+Match each filename to its module name. Avoid collisions with TLA+
+standard modules, the selected target's libraries and any selected
+token modules. A portable model can supply its own protocol without
+reserving the names of unselected IC libraries. The adjacent `.cfg` is
 the default. Use `--config` for another set of bounds. Supply
 `SPECIFICATION` or `INIT` and `NEXT`, optional `CONSTANTS` with literal
 natural numbers, booleans, simple strings or finite sets of them, then
@@ -190,13 +219,14 @@ edits or Rust build are required. For example, on Linux or macOS with
 the app files above and an absolute JAR path, run the following.
 
 ```sh
-cdk-rsx model export kit
-lib="$PWD/kit/verification/proofs"
+cdk-rsx model export --target ic kit
+kit="$PWD/kit/verification"
+lib="$kit/proofs"
 run=$(mktemp -d)
 (
   cd proof
   java -Djava.io.tmpdir="$run" -XX:+UseParallelGC -Xmx512m \
-    -DTLA-Library="$lib/app-kit:$lib/ic-protocol:$lib/async-delivery" \
+    -DTLA-Library="$lib/app-kit:$kit/targets/ic:$lib/ic-protocol:$lib/async-delivery" \
     -cp "$jar" tlc2.TLC -workers 1 -fp 0 -seed 1 \
     -metadir "$run/states" -config Market.cfg Market.tla
 )
@@ -207,6 +237,29 @@ alternative storage, build a custom workflow interpreter, use symmetry
 reduction or drive your own schedule explorer. Review the resolved module
 paths and document any changes or state constraints. Raw tool runs have
 their own scope and skip the kit's inventory and report checks.
+
+## Add a proof target
+
+For an app-specific protocol, start with `--target portable` and import
+your own modules. To ship a reusable target in the SDK, follow the
+[target catalog](../../contracts/targets.toml) and [IC manifest](../../targets/ic/kit.toml).
+
+1. Put the platform rules in `targets/<id>/` and editable designs in its
+   `examples/` directory. Pin the reviewed files in `kit.toml` and add
+   the inputs to the [packaging inventory](../../contracts/inputs.txt).
+   Pin common operators in the [shared manifest](../../tools/app_kit.toml)
+   only when they work without any platform imports.
+2. Register `[target.<id>]`. Give it a description, `include` paths,
+   starter files, a `Never…` witness and supported standards. A trailing
+   slash selects inventoried files below that directory. Put the main
+   `.tla` file first in `starter` and include its matching `.cfg` and any
+   editable helpers. Use distinct filenames in the starter.
+3. Keep `installed = false` for model-only support. Installed checks
+   require a runner that can bind the build, verify the installed
+   artifact and observe transitions on that host.
+4. Check the packaged starter and a deliberate invariant violation.
+   Export each target, verify the file lists and exercise a custom
+   module. Check that unavailable standards and installed checks fail.
 
 ## Keep the design connected to implementation
 

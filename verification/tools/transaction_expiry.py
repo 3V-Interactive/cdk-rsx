@@ -23,7 +23,7 @@ MUTANTS = {'DropLive': 1, 'SkipExpiry': 2}
 
 
 def inputs():
-    return [MODEL, Path(tlc.__file__), tlc.MANIFEST, Path(__file__)]
+    return [MODEL, Path(tlc.__file__), tlc.RESULTS, tlc.MANIFEST, Path(__file__)]
 
 
 def audit_source():

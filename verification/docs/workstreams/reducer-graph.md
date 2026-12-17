@@ -13,7 +13,7 @@ With Python 3.11 or newer, Rust, Java and the [pinned TLC jar](async-delivery.md
 set `jar` to the jar's path and run the following in a fresh directory.
 
 ```sh
-cdk-rsx model compare --example --tlc-jar "$jar" --out-dir result
+cdk-rsx model compare --target portable --example --tlc-jar "$jar" --out-dir result
 ```
 
 [Bank.tla](../../proofs/reducer-graph/Bank.tla) uses the
@@ -83,7 +83,11 @@ for example `proof/Votes.tla`. Bind constants inside the module. Keep
 `VARIABLES` in a separate design module that extends this one. The runner
 supplies `INIT`, `NEXT` and the invariant, with no user state constraints.
 Pass additional application modules with repeated `--module path/to/Rules.tla`.
-Shared IC, Reactor, Takt and Rechain modules come from the packaged kit.
+Both [proof targets](app-kit.md#choose-a-proof-target) supply Rechain,
+owner laws, recovery, Reactor frames and Takt remote rules. Use
+`--target portable` for native comparisons without a platform model.
+Select `--target ic` for IC modules or a comparison bound to a build.
+Check the `target` field in `report.json`.
 
 | Operator | Contract |
 | --- | --- |

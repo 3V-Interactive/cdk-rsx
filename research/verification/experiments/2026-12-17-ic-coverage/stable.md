@@ -6,7 +6,7 @@ commit the attempt. Publishing a pointer to the missing page would
 corrupt the example's index. A later trap in that same update discards
 the attempt, growth and provisional bytes together.
 
-[StableDesk](../../../../verification/proofs/app-kit/StableDesk.tla)
+[StableDesk](../../../../verification/targets/ic/examples/StableDesk.tla)
 writes across a 64 KiB boundary. It reads two bytes back into a
 different heap location before publishing their presence. A later
 invalid access tests rollback even after publication. A second turn
@@ -26,7 +26,7 @@ can observe staged writes within its execution but cannot persist them.
    end with length zero is legal. The specification tests the ends of
    both ranges, including when a start alone is beyond the end.
    The reviewed replica returns immediately on zero length before
-   either check. [ICStable](../../../../verification/proofs/app-kit/ICStable.tla)
+   either check. [ICStable](../../../../verification/targets/ic/ICStable.tla)
    models both interpretations. It uses the System API argument order
    and stated copy direction. The last assignment of the pinned
    [abstract read rule](https://github.com/dfinity/developer-docs/blob/5f3d36255d60e6eab4ff1127643b394bd63e7beb/docs/references/ic-interface-spec/abstract-behavior.md#L6119-L6124)

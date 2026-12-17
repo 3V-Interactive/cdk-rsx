@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 
 import app_kit
-from async_delivery import digest, require, validate
+from tlc_result import digest, require, validate
 
 PROOFS = Path(__file__).resolve().parents[1] / 'proofs/nested-owner'
 # Shortest path lengths include turning on compact display. Run each
@@ -19,7 +19,7 @@ CONTROLS = {'PrivateLaw': 2, 'JointLaw': 1, 'ChildLaw': 1, 'OwnerOrder': 1,
 
 def snapshot():
     files, pin = app_kit.audit_source()
-    modules = {name: files[name] for name in ('OwnerLaws.tla', 'Rechain.tla', 'ICRules.tla')}
+    modules = {name: files[name] for name in ('OwnerLaws.tla', 'Rechain.tla')}
     for name in ('Nested.tla', 'OwnerChecks.tla'):
         require(name not in files, f'Conflicting module {name}')
         modules[name] = (PROOFS / name).read_bytes()

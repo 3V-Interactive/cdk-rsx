@@ -12,8 +12,8 @@ the example. Set `jar` to the [pinned JAR](async-delivery.md#run-the-checks)
 and choose fresh directories.
 
 ```sh
-cdk-rsx model export kit --standard icrc
-cdk-rsx model check --standard icrc --tlc-jar "$jar" \
+cdk-rsx model export --target ic kit --standard icrc
+cdk-rsx model check --target ic --standard icrc --tlc-jar "$jar" \
   --model kit/verification/standards/icrc/examples/HistoryReader.tla \
   --witness NeverArchivedRead --witness NeverFork --witness NeverExtended \
   --out-dir history-check
