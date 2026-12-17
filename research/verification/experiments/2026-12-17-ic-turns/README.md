@@ -145,3 +145,40 @@ The generic value helper encodes positive signed 64 differently from
 the ICRC-3 signed-integer rule. The ledger uses a separate block hashing
 path. Neither observation establishes how a deployed ledger behaves.
 The examples stay outside the SDK inventory.
+
+## Packaged rehearsal
+
+I staged 67 local crate archives from harness
+`bf5f9d7f324d53b4a8ef59ef09aed5ea767b4582`, SDK tree
+`f4875a14d46415b29a2b29baa29a67996343d463`. The table records the
+SHA-256 digests for this trial. The packaging check used
+`cargo package --no-verify` and an offline, locked debug installation
+of the CLI from those archives. It did not qualify every crate for
+release or publish any packages.
+
+| Input | SHA-256 |
+| --- | --- |
+| SDK source archive | `5be5e7bfd91ef28e129df4c87d81b75cf761d25fa51cd4f75261e09ff210ff5e` |
+| SDK source manifest, 2,126 entries | `d2a92ea86c5a076d3cbb8830cd0f81da30bcb4e3b635e5975ac6c6412c847d50` |
+| CLI crate 0.1.5 | `7ba3b6e6be14466c93a233b659fcf1b6980a97617a86ecee080e836f55be0774` |
+
+All 85 proof inventory entries matched the exported bytes. The SDK
+archives and export excluded the provider and checkout model files.
+The [packaged ticket exercise](../../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#model-a-peer-you-depend-on)
+visited 11 states and reached a retry after a committed entry. Deriving
+the ID from the attempt broke `Once`. A second trial supplied a separate
+identity module and an unused module. Only the imported helper appeared
+in the list of modules loaded by TLC. The installed CLI also reproduced
+the transfer, history and payment results. The exported IC runner verified
+the two documents and eight replica files and passed all 59 cases.
+The exported cycle runner reached 9,433 states, seven witnesses and
+seven designated violations.
+
+The first harness run exposed a missing source audit for the payment
+example. The correction at `97d27e0f205e23149f42601dd32af89f55716efa`
+changed only repository checks and the test runner. The SDK tree and
+exported inputs stayed unchanged.
+All 178 selected tasks passed on the corrected commit, including the
+1,590 verification-tool tests, 56 native CLI tests, 15 release documentation
+tests, ten TLA+ tasks and both downstream trials. The installed cycle
+reports from the original and corrected commits were byte-identical.
