@@ -88,6 +88,35 @@ Have the builder weaken the rule as instructed, then restore and rerun it.
 Keep the [observed outcomes](../../../../research/verification/experiments/2026-12-17-authoring-trials/README.md#checking-the-counter-rule)
 with the reviewer until the builder reports.
 
+### Rehearse a protocol
+
+For a deeper review, hand out one of these briefs per builder. Use
+disposable local prototypes and synthetic assets. Give the builder the
+brief and the staged skills. Keep past results with the reviewer until
+the independent run is complete.
+
+| App | Brief |
+| --- | --- |
+| Grant DAO | Require two distinct members out of three before a deadline. Use Takt to settle after voting. Approve two grants whose sum exceeds the treasury. Prevent double payment under new execution IDs, reject late and duplicate votes and fund a later affordable grant. Reconstruct payouts from Rechain. |
+| Ledger | Transfer between authenticated senders with a fee and two receipt slots. Preserve supply at the numeric limit. Challenge a live duplicate, conflicting reuse, both slots full, eviction and delivery of the original bytes at and after expiry. Try extending the expiry on the same key. |
+| Order book | Match by price then arrival, with separate book and wallet owners. Exercise a partial fill across makers, a late wallet refusal, cancellation, stale quotes and replay into a fresh installation. Preserve both assets. Explain how an order can still be cancelled near the history bound. |
+| Marketplace | Race two buyers for one item. Have a separate payment canister apply the charge but return an unusable receipt. Recover using peer state. Check both installations, a repeated delivery, the losing buyer and a later purchase of another item. |
+| Lending | Keep indexed Ashroot positions and private totals. Authorize price updates. Try the liquidation threshold, a stale quote after repayment, a price change, two attempts to close and a failure after both writes. Check the neighbor and the ordered index. |
+
+Ask for a small protocol design before implementation. Require reachable
+success and rejection or recovery. Compare the real Rust operation against
+an independent rule. Change a single guard or write in a disposable copy
+and demand a counterexample for that change. Restore it and repeat. Use
+the generated client to test boundaries outside the native comparison.
+For async work, state which turns are modeled and which were observed.
+
+As a reviewer, challenge a different path. For example, lose a successful
+buy reply while enough quantity remains to fill the same order again.
+Compare retrying an identified operation with submitting the same values
+as a new order. Check every participant's balance and the original records.
+Read the [first protocol trials](../../../../research/verification/experiments/2026-12-17-protocol-rehearsals/README.md)
+for tested bounds and unresolved properties.
+
 ### Questions for the reviewer
 
 - Which selectors did the thunk use? Can a reducer see a sibling's
