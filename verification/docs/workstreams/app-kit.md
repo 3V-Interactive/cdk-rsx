@@ -57,7 +57,13 @@ A missing witness fails the run. Each invocation needs a fresh output directory.
 
 To test a bad design, change `Fault = "None"` to `Fault = "ShipOnAck"`
 in your configuration and run the same check with another output directory.
-Read the counterexample in `Safety.log`. The peer stores the request and
+Read the counterexample in `Safety.log`. For an app model, a confirmed
+safety violation produces a nonzero exit and a `refuted` summary. Inspect
+`counterexample.invariant`, `initial` and `actions` in `summary.json`.
+Edge export is skipped. A parse error or missing witness cannot establish
+a safety violation.
+
+The peer stores the request and
 acknowledges transport. The shop can now reserve a unit while the payment
 is still queued. Restore `Fault = "None"` and try `--witness NeverReconciledSale`
 to see settlement after an undecodable reply and explicit reconciliation.

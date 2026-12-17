@@ -462,6 +462,31 @@ fn limitation(reason: impl Into<String>) -> Value {
     json!({"pointer":"/States","reason":reason.into()})
 }
 
+// Keep traces readable for repeated polls, branches and application state.
+// The complete modeled state is also in the named TLC log.
+fn explain_changes(step: &Value) -> String {
+    let mut detail = String::new();
+    for field in [
+        "effects",
+        "physical",
+        "retained",
+        "pending",
+        "remaining",
+        "joined",
+        "rejected",
+        "owner",
+    ] {
+        if step["changed"]
+            .as_array()
+            .is_some_and(|keys| keys.iter().any(|k| k == field))
+        {
+            let value = &step["state"][field];
+            detail.push_str(&format!("  {field}={value}"));
+        }
+    }
+    detail
+}
+
 fn run_cases(
     cases: &[Case],
     jar: &Path,
@@ -871,11 +896,12 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
             }
             for step in trace {
                 println!(
-                    "  {}  {}  {}  {}",
+                    "  {}  {}  {}  {}{}",
                     step["step"],
                     step["action"].as_str().unwrap_or(""),
                     step["source"]["pointer"].as_str().unwrap_or(""),
-                    step["state"]["phase"].as_str().unwrap_or("")
+                    step["state"]["phase"].as_str().unwrap_or(""),
+                    explain_changes(step)
                 );
             }
         }
@@ -952,6 +978,17 @@ fn pinned_test_jar() -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn explain_includes_only_changed_workflow_observations() {
+        let step = json!({"changed":["node","effects","physical","owner"],
+            "state":{"node":2, "effects":1, "physical":false, "owner":"[paid |-> TRUE]", "pending":false}});
+        assert_eq!(
+            explain_changes(&step),
+            r#"  effects=1  physical=false  owner="[paid |-> TRUE]""#
+        );
+        assert!(explain_changes(&json!({"state":{"effects":0}})).is_empty());
+    }
 
     #[test]
     fn observed_request_can_exclude_a_successful_native_result() {

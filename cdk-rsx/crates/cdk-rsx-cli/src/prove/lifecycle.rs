@@ -393,6 +393,13 @@ NeverResumed == ~(phase = "Succeeded" /\ owner = 2 /\ attempt = 0 /\ interleaved
                 fs::read_to_string(out.path().join(r["log"].as_str().unwrap())).unwrap()
             );
         }
+        let detached = results
+            .iter()
+            .find(|r| r["name"] == "HandlerDetached0")
+            .unwrap();
+        let steps = detached["trace"].as_array().unwrap();
+        assert_eq!(steps.last().unwrap()["action"], "DetachHandler");
+        assert!(steps.iter().any(|s| s["action"] == "Timeout"));
         let trace = results.last().unwrap()["trace"].as_array().unwrap();
         assert!(
             trace

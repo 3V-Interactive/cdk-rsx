@@ -155,5 +155,6 @@ Evidence authenticity, concurrent attempts, arbitrarily late effects,
 batching, upgrade behavior and installed Rust refinement need separate checks.
 
 Use [WorkflowParallel](workflow-parallel.md) for a supported initial fork.
-Event waits, child scheduling, opaque Rust defaults or backoff, and missing compiled safety declarations
-prevent a lifecycle check. The report lists the unsupported JSON locations.
+Event waits, child scheduling, opaque Rust defaults or backoff, and
+missing compiled safety declarations prevent a lifecycle check. The report
+lists the unsupported JSON locations.

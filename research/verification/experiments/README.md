@@ -8,6 +8,7 @@ own notes rather than this table. Run output remains untracked.
 
 | Record | Recorded subject |
 | --- | --- |
+| [2026-12-17-takt-fleet](2026-12-17-takt-fleet/README.md) | Checking Takt payouts, async approvals and parallel quotes on 17 canisters |
 | [2026-12-17-store-composition](2026-12-17-store-composition/README.md) | When the same Store reducer tree runs with and without history |
 | [2026-12-17-protocol-rehearsals](2026-12-17-protocol-rehearsals/README.md) | Five protocol rehearsals with the packaged RSX SDK |
 | [2026-12-17-proof-tooling](2026-12-17-proof-tooling/README.md) | Which proof gaps the packaged CLI now catches |

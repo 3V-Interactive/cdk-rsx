@@ -9,12 +9,12 @@ VARIABLES retained, node, visit, safety, phase, route, committed, waited, effect
           attempt, used, transport, saved, issued, pending, physical, uncertain, late,
           expired, retry, result, resolvedThrough, lateCatch
 here == <<node, visit, safety, priorEffects, lateCatch>>
-history == <<route, committed, waited, effects, interleaved>>
+events == <<route, committed, waited, effects, interleaved>>
+history == <<events, retained>>
 request == <<attempt, used, transport, saved, issued>>
 account == <<pending, physical, uncertain, late, resolvedThrough>>
 current == <<here, request, account, expired, retry, result>>
-core == <<current, history, phase>>
-vars == <<core, retained>>
+vars == <<current, history, phase>>
 PhysicalSlots == FS!Cardinality(retained) + (IF physical THEN 1 ELSE 0)
 task == StateData[node + 1]
 Committed(name) == \E i \in committed : StateData[i + 1].name = name
@@ -56,7 +56,7 @@ Finish(status) == phase' = status /\ UNCHANGED current
 Branch ==
     /\ phase = "Ready" /\ task.kind = "Choice"
     /\ \E i \in DOMAIN task.edges : Enter(i) /\ route' = <<node, i - 1>>
-    /\ UNCHANGED <<committed, waited, effects, interleaved>>
+    /\ UNCHANGED <<committed, waited, effects, interleaved, retained>>
 Simple ==
     /\ phase = "Ready"
     /\ CASE task.kind \in {"Transform", "Read"} -> Enter(1)
@@ -68,11 +68,11 @@ Simple ==
 Deadline == phase = "Waiting" /\ Finish("Due") /\ UNCHANGED history
 Wake ==
     /\ phase = "Due" /\ Enter(1) /\ waited' = waited \cup {node}
-    /\ UNCHANGED <<route, committed, effects, interleaved>>
+    /\ UNCHANGED <<route, committed, effects, interleaved, retained>>
 OtherUpdate ==
     /\ phase \in {"Waiting", "Calling", "Callback", "Suspended"} /\ ~interleaved
     /\ interleaved' = TRUE
-    /\ UNCHANGED <<current, phase, route, committed, waited, effects>>
+    /\ UNCHANGED <<current, phase, route, committed, waited, effects, retained>>
 
 \* Local replies and short-circuit preparation replies require no IC dispatch.
 \* A retry of a cached preparation reply consumes the same result.
@@ -135,7 +135,7 @@ Peer ==
     /\ phase' = IF late THEN phase ELSE "Callback"
     /\ late' = FALSE
     /\ UNCHANGED <<here, request, pending, physical, uncertain, resolvedThrough, expired, retry, result,
-                   route, committed, waited, interleaved>>
+                   route, committed, waited, interleaved, retained>>
 
 \* A Reactor result is an addressed business reply, never a transport ACK.
 \* NativeGuard cleanup reports Unknown. A second trap retains the native slot.
@@ -198,7 +198,7 @@ Accept ==
     /\ phase = "Received" /\ result = "Ok"
     /\ IF node \in HasNext THEN Enter(1) ELSE Finish("Succeeded")
     /\ committed' = committed \cup {node}
-    /\ UNCHANGED <<route, waited, effects, interleaved>>
+    /\ UNCHANGED <<route, waited, effects, interleaved, retained>>
 CatchOrFail ==
     \/ Finish("Failed")
     \/ /\ result = "AppError"
@@ -245,18 +245,19 @@ DetachHandler ==
     /\ phase = "Overdue" /\ transport = "Handler"
     /\ retained' = retained \cup {<<visit, attempt>>}
     /\ phase' = "Received" /\ physical' = FALSE
-    /\ UNCHANGED <<here, history, request, pending, uncertain, late,
+    /\ UNCHANGED <<here, events, request, pending, uncertain, late,
                    resolvedThrough, expired, retry, result>>
 RetireHandler ==
     /\ \E ticket \in retained : retained' = retained \ {ticket}
-    /\ UNCHANGED core
+    /\ UNCHANGED <<current, events, phase>>
 Rest == phase \in {"Succeeded", "Failed", "Stranded", "Limit"} /\ UNCHANGED vars
-CoreNext ==
+\* Keep actions as top-level alternatives so TLC preserves their names in traces.
+Next ==
     \/ Branch \/ Simple \/ Deadline \/ Wake \/ OtherUpdate \/ Immediate \/ Prepare
     \/ Expire \/ ExpiredReplay \/ (\E status \in {0, 1} : Dispatch(status))
     \/ LaunchHandler \/ SuspendHandler \/ ResumeHandler
     \/ Peer \/ Receive \/ Timeout \/ LateReply \/ Accept \/ Reject \/ Retry \/ Reconcile \/ Rest
-Next == (CoreNext /\ UNCHANGED retained) \/ DetachHandler \/ RetireHandler
+    \/ DetachHandler \/ RetireHandler
 Spec == Init /\ [][Next]_vars
 
 TypeOK ==

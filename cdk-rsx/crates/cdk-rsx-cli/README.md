@@ -251,7 +251,8 @@ protocols independently. The [consumer guide](../cdk-rsx/docs/consumer.md#check-
 shows a local workflow and a fresh-install check. The lifecycle follows at most
 N visits for N states and two attempts per task. Rust predicates and request
 transport chosen in an operation can admit more paths than the application
-takes. `Committed("State")` marks acceptance of a successful workflow result. A successful preparation can skip dispatch. Check `effects` for possible
+takes. `Committed("State")` marks acceptance of a successful workflow result.
+A successful preparation can skip dispatch. Check `effects` for possible
 writes from saved requests and verify the actual writes on installed peers.
 Async handlers hold one Takt slot across their internal awaits. Their calls
 are outside this effect count. Model them with
@@ -268,6 +269,10 @@ and refusal witnesses on either side of expiry and at equality. The value
 returned by Rust for a particular request remains an application obligation.
 
 ### Read the result
+
+With `--explain`, follow the state pointer and phase. Changes to `effects`,
+the live ticket, retained tickets, pending address, join and application
+state appear alongside the step. The named TLC log contains the full trace.
 
 - **Bounded** means the finite safety search completed or the exact expected
   mutant or witness trace was found. The logs show the full states.
