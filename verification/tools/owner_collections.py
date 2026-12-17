@@ -25,7 +25,11 @@ FILES = {
     'ordered.rs': 'd7c97509c4d2491729373466e4a9260e97d75b7a0d8a21f1053c8bf1571be55d',
 }
 VERSION = 'Z3 version 4.15.4 - 64 bit'
-PRODUCER_Z3 = '83c45d593a796f35d053a2e6830e8f56f6068e2b9311ca933d423a05eb372037'
+# Hash the executable itself. The hosted installer separately pins the wheel.
+PRODUCER_Z3 = frozenset({
+    '83c45d593a796f35d053a2e6830e8f56f6068e2b9311ca933d423a05eb372037',  # Nix
+    '1bfaf5bbe81fd0b7800500ee08eef426aaabe18f8b9c4c4c32adffcd72f86cd5',  # Linux x86_64 wheel
+})
 LAWS = ('Refusal', 'Frame', 'Map', 'Membership', 'PrefixBase', 'PrefixStep',
         'RankBase', 'RankStep', 'Transfer', 'PairInstall', 'LedgerAdmission', 'LedgerRefusals',
         'LedgerFrame', 'LedgerIndex', 'LedgerBalances', 'LedgerPair', 'LedgerPlan', 'LedgerSupply', 'LedgerRoundTrip',
@@ -96,7 +100,7 @@ def solver_identity(native):
     version = subprocess.check_output([path, '-version'], timeout=10, text=True).strip()
     require(version == VERSION, f'Unexpected Z3 version {version}')
     digest = sha(path)
-    require(not native or digest == PRODUCER_Z3, 'Unreviewed native producer Z3 binary')
+    require(not native or digest in PRODUCER_Z3, 'Unreviewed native producer Z3 binary')
     return dict(path=str(path), version=version, sha256=digest)
 
 

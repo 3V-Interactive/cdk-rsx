@@ -71,13 +71,16 @@ class OwnerCollections(unittest.TestCase):
     def test_solver_pin(self):
         with patch.object(owner.shutil, 'which', return_value='/z3'), \
                 patch.object(owner.subprocess, 'check_output', return_value=owner.VERSION) as version, \
-                patch.object(owner, 'sha', return_value='other-build'):
+                patch.object(owner, 'sha', return_value='other-build') as digest:
             self.assertEqual(owner.solver_identity(False)['sha256'], 'other-build')
             with self.assertRaisesRegex(ValueError, 'binary'):
                 owner.solver_identity(True)
+            for candidate in owner.PRODUCER_Z3:
+                digest.return_value = candidate
+                self.assertEqual(owner.solver_identity(True)['sha256'], candidate)
             version.return_value = 'unreviewed'
             with self.assertRaisesRegex(ValueError, 'version'):
-                owner.solver_identity(False)
+                owner.solver_identity(True)
 
     def test_observation_census_and_typed_inputs(self):
         # The parser checks shape only. The solver receives the actual outcome,

@@ -412,14 +412,18 @@ def select_changes(root, tasks, graph, reference=None, *, default_ids=None, old_
                         or path.startswith(".github/workflows/") and Path(path).suffix in {".yml", ".yaml"}
                         for path in changed_paths)
     functional_paths = []
+    # Many verification tasks share the same source inventories. Evaluate
+    # each pattern once per changed path across both revisions of the graph.
+    patterns = {p for descriptions, _ in sources for task in descriptions.values()
+                for p in _input_patterns(task)}
     for path in changed_paths:
         text = prose(path)
+        matches = {p for p in patterns if _matches(path, p) and (not text or _functional_text(p))}
         matched = False
         explicit = False
         for descriptions, context in sources:
             for name, task in descriptions.items():
-                matches = [p for p in _input_patterns(task) if _matches(path, p)]
-                if matches and (not text or any(_functional_text(p) for p in matches)):
+                if not matches.isdisjoint(_input_patterns(task)):
                     reasons[name].add(f"input: {path}")
                     # Repository boundary/link checks observe wide directories;
                     # that observation cannot certify who executes a new input.

@@ -242,9 +242,11 @@ bid arrival order and dropping the last arrival at the price limit.
 ## Compare both storage engines
 
 From the repository root, use a private Cargo home with the locked dependencies
-cached, the pinned Rust compiler and the exact Z3 binary identified in the
-runner. The model-only command above records the local binary digest and
-requires the same Z3 version.
+cached, the pinned Rust compiler and one of the Z3 executables pinned in the
+[runner](../../tools/owner_collections.py). It accepts the local Nix build
+and the Linux x86-64 executable from the [pinned CI wheel](../../../tools/ci-proof-tools.sh).
+Reports identify the exact binary used. The model-only command above records
+the local binary digest and requires the same Z3 version.
 
 ```sh
 export RUSTUP_AUTO_INSTALL=0
