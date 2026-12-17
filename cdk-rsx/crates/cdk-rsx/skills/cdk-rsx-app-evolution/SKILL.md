@@ -38,6 +38,10 @@ Ashroot migrations, and an SDK package qualification suite.
    state with different local preferences. A compatible Wire shape can still
    change a refusal or the meaning of an old action. For pending Takt work
    check the saved caller, operation identity, exact bytes and expiry.
+   If the installed engine could lose a `Local` continuation on overflow,
+   audit the follow-up effects even for completed executions. Follow
+   **Inspect an older storage limit block** in
+   `cdk-rsx docs cdk-rsx-takt docs/evolution.md` before attempting KEEP.
 3. Before freezing a baseline or shipping a Wire change, test actual DTOs,
    largest legal requests, and populated full replies on the intended Wasm
    target. Leave generous headroom above expected traffic. Test the proposed

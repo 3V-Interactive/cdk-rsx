@@ -189,11 +189,17 @@ write. Use an explicit pause if a particular intermediate state matters.
   from completion. Even a local graph can yield on a shared scheduler.
   Poll the admitted ID for success or failure with a bounded number of
   PocketIC ticks. Compare the outcome with business state and any record.
-  Exercise the largest success and refusal. An oversized result can block
-  after a write. Check that successful resolution continues with the
-  correct payload and runs the next action exactly once. A resolved
-  refusal can trigger retry or catch. Verify the original write is safe
-  across both paths and check the installed engine's recovery behavior.
+  Exercise the largest success and refusal. Force a `StorageLimit` block
+  after a write. Reject unauthorized recovery and a plausible but wrong
+  payload at the app boundary. Verify the original write once, the exact
+  successor effect once and the terminal result. A resolved refusal can
+  trigger retry or catch. Check for duplicate effects on both paths.
+- For `ScheduleWorkflow`, deliver a child notice while the parent is
+  blocked. After verified recovery, drive the parent to `AwaitEvent`.
+  Test `resume_for_visit` with the wrong visit and then the waiting key.
+  Verify one accepted notice from the intended producer and one child
+  execution. See **Recover a Local result** in
+  `cdk-rsx docs cdk-rsx-takt docs/authoring.md`.
 - For a `Wait`, interleave another update and deliver the old deadline.
   Confirm which operation still owns the resource before releasing it.
 - For a peer call, test a lost or malformed reply after an effect, a

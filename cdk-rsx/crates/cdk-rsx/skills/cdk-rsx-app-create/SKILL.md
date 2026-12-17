@@ -52,8 +52,11 @@ for the implementation.
   When sharing Reactor with Rechain, attach a Takt driver on install
   and restore. Return the admitted ID and expose a status query.
   Even a local graph can yield before its first step.
-  See **Call a thunk from a local step** in
-  `cdk-rsx docs cdk-rsx-takt docs/authoring.md` for the bindings.
+  Bound success and error payloads before writing. A `StorageLimit`
+  block can follow a committed write or an admitted child. Keep enough
+  evidence under the operation key to reconstruct the exact outcome.
+  See **Call a thunk from a local step** and **Recover a Local result**
+  in `cdk-rsx docs cdk-rsx-takt docs/authoring.md`.
 
 ## Build and exercise the feature
 

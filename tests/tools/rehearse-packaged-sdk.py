@@ -1124,6 +1124,28 @@ NeverRefused == ~(phase = "Denied" /\ ~pending)
                "replay": replays, "rejected": controls, "implementation": result["implementation"]})
 
 
+def check_starter_guidance(executable, demo, vendor, version, example, env):
+    skills = {f"cdk-rsx-app-{name}": "cdk-rsx"
+              for name in ("create", "build", "test", "evolution", "deploy")}
+    if example != "quickstart":
+        skills[f"cdk-rsx-{example}-evolution"] = f"cdk-rsx-{example}"
+    for name, package in skills.items():
+        relative = Path("skills") / name / "SKILL.md"
+        installed = demo / ".agents" / relative
+        bundled = vendor / f"{package}-{version}" / relative
+        if installed.read_bytes() != bundled.read_bytes():
+            raise ValueError(f"{example}: installed {name} differs from {bundled}")
+
+    if example == "takt":
+        for package, guide in (("cdk-rsx", "docs/consumer.md"),
+                               ("cdk-rsx-takt", "docs/authoring.md"),
+                               ("cdk-rsx-takt", "docs/evolution.md")):
+            located = run(executable, "docs", package, guide, cwd=demo, env=env, capture=True).strip()
+            expected = vendor / f"{package}-{version}" / guide
+            if Path(located) != expected.resolve(strict=True):
+                raise ValueError(f"unexpected {package} guide: {located}")
+
+
 def rehearse_cli(output, version, pocket_ic, env):
     install = output / "installed"
     archives = output / "package-target/package"
@@ -1177,11 +1199,9 @@ def rehearse_cli(output, version, pocket_ic, env):
         results.mkdir()
         selector = () if quickstart else ("--example", example)
         run(executable, "new", demo, *selector, "--agent", "codex", cwd=output, env=app_env)
+        check_starter_guidance(executable, demo, output / "vendor", version, example, app_env)
         run("npm", "ci", "--ignore-scripts", "--prefix", "test", cwd=demo, env=app_env)
         if quickstart:
-            for name in ("cdk-rsx-app-create", "cdk-rsx-app-build"):
-                if not (demo / ".agents/skills" / name / "SKILL.md").is_file():
-                    raise ValueError(f"CLI did not install {name} during scaffolding")
             run(executable, "lock", "--offline", cwd=demo, env=app_env)
             lock = demo / "Cargo.lock"
             original_lock = lock.read_bytes()
@@ -1201,8 +1221,6 @@ def rehearse_cli(output, version, pocket_ic, env):
             run(executable, "skills", "install", "cdk-rsx-profile", "--agent", "codex", cwd=demo, env=app_env)
             if not (demo / ".agents/skills/cdk-rsx-profile/SKILL.md").is_file():
                 raise ValueError("CLI did not install the optional profiling skill")
-        elif not (demo / f".agents/skills/cdk-rsx-{example}-evolution/SKILL.md").is_file():
-            raise ValueError(f"CLI did not install the packaged {example} skill during scaffolding")
         companion = {"ashroot": "examples/leaderboard.rs", "rechain": "docs/verify-history.mjs"}.get(example)
         if companion:
             package = f"cdk-rsx-{example}"

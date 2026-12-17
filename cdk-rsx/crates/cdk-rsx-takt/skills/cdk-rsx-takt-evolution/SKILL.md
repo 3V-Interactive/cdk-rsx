@@ -41,11 +41,24 @@ test its separately supported transport boundary and the exact request bytes.
 
 For a recorded action, also use `cdk-rsx-rechain-evolution`. Check the
 original action payload, business state, block count and Takt status
-separately. Exercise a stale request, a refusal, a full history and the
-largest result. A local handler can commit a write before Takt detects
-an oversized result. Check the original effect before resolving blocked
-work. For an unknown peer outcome, try a delayed duplicate and verify
-the receiver's deduplication or expiry rule.
+separately. Exercise a stale request, a refusal and a full history.
+
+For every `Local` step with effects, check the largest success and error.
+A `StorageLimit` block can follow a committed write. Follow **Recover a
+Local result** in the authoring guide. Authenticate recovery, establish
+the outcome from durable evidence and verify each required successor
+effect. For a retained child notice, drive the parent to `AwaitEvent`
+and use that visit's key with `resume_for_visit`. Check acceptance
+before declaring success. Never schedule a second child to recover a notice.
+
+For older engines follow **Inspect an older storage limit block** in the
+evolution guide. A reported success may have skipped a required step.
+Compare the frozen graph with actual writes. Rehearse KEEP rejection for
+blocked work and for a resolved Local reply awaiting consumption. Verify
+the predecessor still serves the original state after each rejection.
+
+For an unknown peer outcome, try a delayed duplicate and verify the
+receiver's deduplication or expiry rule.
 
 For changed peer methods, keep Wire budgets comfortably above expected traffic
 and test proposed tighter limits with the largest legal envelopes. Use

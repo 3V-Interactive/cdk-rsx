@@ -542,7 +542,17 @@ unchanged.
 
 Bound both result variants before dispatch. Takt checks a `Local` result
 after the handler returns. A `StorageLimit` block can coexist with a
-committed action. Inspect the business receipt before resolving the task.
+committed action. For example, if the permit was issued, recover its ID
+and holder from the receipt for this operation. Reject a different ID
+even if the supplied value fits. Drive the same execution and verify
+that the next step used the original permit exactly once. Keep the task
+blocked if the receipt cannot establish the outcome.
+
+For a child scheduled before the block, check whether its notice arrived
+early. See **Recover a Local result** in
+`cdk-rsx docs cdk-rsx-takt docs/authoring.md`. On an older installation
+check **Inspect an older storage limit block** in
+`cdk-rsx docs cdk-rsx-takt docs/evolution.md` before resolving the task.
 
 Put waits, remote requests and recovery in the graph. Retain owned progress,
 operation identity and exact retry bytes. Release all views, guards and
@@ -960,8 +970,18 @@ two. Examine `AtLimit(e)` and `inputs.composition`. Optional
 `--compose-fault-limit F` caps exceptional outcomes per execution. A
 limit of one excludes a storage failure followed by a resolved refusal.
 Omit the fault limit when checking recovery. Both flags together
-reproduce the old pruning behavior. Installed observations check a path. Test the actual Rust
-reducers, handlers and remote peers independently.
+reproduce the old pruning behavior. Installed observations check a path.
+Test the actual Rust reducers, handlers and remote peers independently.
+
+If a safety check grows too large, keep the CLI report and try a separate
+TLC run on a copy of the generated model. Define a `SafetyView` in your
+app module and add `VIEW SafetyView` to the copied configuration. TLC
+explores one representative per view. Show that states sharing a view
+agree on the invariants and have equivalent future behavior for those
+checks. For example, retain outstanding tickets if they affect admission.
+Record the omitted fields and rationale, compare with the full graph on
+smaller bounds and test a deliberate fault. Keep the full graph for
+trace matching, witnesses and progress. Report the reduced run separately.
 
 ### Use collection laws and induction
 
@@ -1452,12 +1472,14 @@ cdk-rsx skills sync --agent codex
 
 To add the optional profiling skill, run `cdk-rsx skills install cdk-rsx-profile --agent codex`.
 
+Updating the CLI alone leaves the app's SDK dependencies unchanged.
 Run `sync` again after changing the lockfile or enabled features. It selects
 the app lifecycle skills and the matching Ashroot, Rechain, and Takt skills
 when the selected canister uses those crates. Choose the canister with
 `--package` in a workspace and pass the same features as its build. Sync tracks
-the source version and file hashes of each managed skill and reports local
-edits for review.
+the source version and file hashes of each managed skill. Review any
+skills it keeps because they have local edits or are unmanaged. A skill
+left on disk can belong to a dependency the app no longer uses.
 
 | Skill | When to use it |
 | --- | --- |
