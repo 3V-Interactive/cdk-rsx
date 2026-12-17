@@ -9,7 +9,9 @@
   Use `reducer::dispatch` for local groups. Direct Rechain implementations
   now specify `CommitToken` on both traits and read `token.block()` in
   commit. Ashroot's `check_inserts` checks a bounded group before admission.
-
+  The Store implementation fingerprint changed. Before upgrading a
+  populated installation, [check build compatibility](compatibility.md)
+  and rehearse KEEP with the exact predecessor and successor images.
 - [Design and compare](../cdk-rsx/crates/cdk-rsx-cli/README.md#design-an-app-before-building)
   finite TLA+ models with `cdk-rsx model`. The Rechain starter includes
   a runnable comparison of its Rust reducer with the same design rules.

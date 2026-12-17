@@ -1,7 +1,10 @@
 # Heavy16 evidence
 
+The [Store composition comparison](bench-2026-12-17-store-composition.md)
+measures the recorded Store owner and the direct ledger across two SDK
+revisions. It also checks rollback after rejected populated upgrades.
 The [owner transition comparison](bench-2026-12-16-owner-transition.md)
-measures the current Rechain adapter and the direct ledger on the same SDK.
+measured the earlier Rechain adapter against the direct ledger.
 The [earlier prototypes](bench-2026-12-16-rechain-pure.md) compared full-record
 and compact-plan decisions.
 
