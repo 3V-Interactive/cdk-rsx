@@ -15,6 +15,7 @@ own notes rather than this table. Run output remains untracked.
 | [2026-12-17-proof-friction](2026-12-17-proof-friction/README.md) | Where app authors lose time or coverage when proving a custom protocol |
 | [2026-12-17-owner-composition](2026-12-17-owner-composition/README.md) | When the wallet balances and the book is short |
 | [2026-12-17-optional-token-models](2026-12-17-optional-token-models/README.md) | Checking optional token models in an installed CLI |
+| [2026-12-17-icrc-protocols](2026-12-17-icrc-protocols/README.md) | What six ICRC protocols could prove with the packaged SDK |
 | [2026-12-17-icrc-defi](2026-12-17-icrc-defi/README.md) | Four DeFi rehearsals against installed ICRC ledgers |
 | [2026-12-17-ic-turns](2026-12-17-ic-turns/README.md) | IC message boundaries and callback execution |
 | [2026-12-17-ic-services](2026-12-17-ic-services/README.md) | HTTP, management calls and callback boundaries on the IC |
