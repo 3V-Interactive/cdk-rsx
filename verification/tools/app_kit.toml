@@ -3,13 +3,25 @@ jar_sha256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
 tools = ["tools/ModelEdges.java"]
 
 [libraries]
+"proofs/app-kit/OwnerIndexes.tla" = "2b5f70997a39793401285834c202c65582600fd2a9d9c8dcd35818b033ab0a21"
 "proofs/app-kit/OwnerLaws.tla" = "a0f7c17e978003642a1912f27a543137875c6fbc9ca6807c333892a2f3799db1"
+"proofs/app-kit/OwnerOrdered.tla" = "8a8a5eb996262c9f030d24b3761b50980140e5d75880a146c0f604fc94a619c3"
+"proofs/app-kit/OwnerSequences.tla" = "5e6ee267ce24d1574d2c7a0e83670ac24c155a81337ecd1fecd3dae1649bba34"
+"proofs/app-kit/OwnerTurns.tla" = "7dd7d686d6a98849894cfe3aaebad8138f82f2f54fe186c58785f1d576191fc7"
 "proofs/app-kit/Rechain.tla" = "d49c8efcb0de4b99d12b321a35366c25c93500c54eb03997aba505e4c78f7b1f"
 "proofs/app-kit/Recovery.tla" = "7175ada7ab6e8cc956c16e9e936c5e6cd330d477d008e2bc5574a8eb5cd35aad"
 "proofs/async-delivery/ReactorFrame.tla" = "1af43a7f0ca3c66ea59509221fc7e129bb460da9ea96fa0541e33275216a07cf"
 "proofs/async-delivery/TaktRemote.tla" = "399d3ff3885e8745c3249c0dde5efdc099ef794a8fddd999ada2f4912a25f975"
 
 [examples]
+"proofs/owner-indexes/Directory.cfg" = "77a70866ef8676fb994adb10d135140743b0cb2bb9a584c302ea8b1d27f3b2ca"
+"proofs/owner-indexes/Directory.tla" = "1a46074fdc6d81e33a3e9b67b1f5b84fe088719218b4b8a261ddc51de5ac4145"
+"proofs/owner-indexes/StreetRows.tla" = "22a547e832fa9597a2150ebccb6407bdf7a9d54c872460afdd11b1c4d5d3be7e"
+"proofs/owner-sequences/ReceiptQueue.cfg" = "15179fc47851f61ec1870315606956bb6791006d46c560454a4a88d0e7152d36"
+"proofs/owner-sequences/ReceiptQueue.tla" = "5645d0f5be5098a50011ee70adcad9b3a3cd9e6aaec890a532c0b4b3c8e36f41"
+"proofs/owner-sequences/SequenceGraph.tla" = "6bb8b3b611b12d57f160710892fd8e6a7bca4e346cefaaef0ae73261bcc688e9"
+"proofs/owner-ordered/BookPages.cfg" = "0b2d14cf6a47766109313d1ebf5555f60cc0c6a042bcc37deec2076126d11e9b"
+"proofs/owner-ordered/BookPages.tla" = "0fa9e5225c40a1b117cd5c450df1054cf28a9ad81e84e55ca5a201b4bac88204"
 "proofs/reducer-graph/NoticeRules.tla" = "9f9167fb29e98c2829373444b75a763ac42164cb2b6d19b57d8b50bb6d77bde1"
 "proofs/reducer-graph/Notices.cfg" = "9775825ddb0fb501e147f755a17075754b5a0aa276ace164762485008a627dc8"
 "proofs/reducer-graph/Notices.tla" = "74fe29abeb6b6488e3cbee1523df94919850641e0625c54c05908aab034ecf02"

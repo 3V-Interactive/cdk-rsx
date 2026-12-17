@@ -81,7 +81,8 @@ class AppKit(unittest.TestCase):
         with patch.object(kit, 'TOOLS', folder / 'tools'):
             self.assertEqual(kit.target_name(), 'portable')
             self.assertEqual(kit.libraries(), {'Rechain.tla', 'OwnerLaws.tla', 'Recovery.tla',
-                                               'TaktRemote.tla', 'ReactorFrame.tla'})
+                                               'OwnerOrdered.tla', 'OwnerIndexes.tla', 'OwnerSequences.tla',
+                                               'OwnerTurns.tla', 'TaktRemote.tla', 'ReactorFrame.tla'})
             files, _, name, _ = kit.design(None, None)
             self.assertEqual(name, 'Notices')
             self.assertEqual(set(files), kit.libraries() | {'Notices.tla', 'NoticeRules.tla'})
@@ -315,6 +316,22 @@ class AppKit(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'No library'):
                 kit.standard_paths(selected)
             self.assertEqual(len(kit.standard_paths(['first'])), 1)
+
+    def test_temporal_counterexample_requires_a_complete_cycle(self):
+        text = ('Error: Temporal properties were violated.\n'
+                'Error: The following behavior constitutes a counter-example:\n'
+                'State 1: <Initial predicate>\nnode = 0\n'
+                'State 2: Stuttering\nFinished in 00s\n')
+        def check(data):
+            return kit.temporal_refutation(13, data, ['EventuallySettled'])
+        self.assertEqual(check(text)['cycleStart'], 1)
+        self.assertIsNone(check(text.replace('2:', '3:')))
+        self.assertIsNone(check(text.replace('Finished in', '')))
+        self.assertIsNone(kit.temporal_refutation(1, text, ['EventuallySettled']))
+        self.assertIsNone(kit.temporal_refutation(13, text, []))
+        loop = text.replace('State 2: Stuttering', 'State 2: <Step>\nBack to state 1: <Retry>')
+        self.assertEqual(check(loop)['actions'], ['Step'])
+        self.assertIsNone(check(loop.replace('state 1', 'state 3')))
 
     def test_distinguish_a_user_invariant_from_incomplete_tlc_output(self):
         text = ('Semantic processing of module Market\n'

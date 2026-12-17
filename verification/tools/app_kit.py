@@ -370,6 +370,26 @@ def safety_refutation(code, transcript, invariants):
     return None
 
 
+def temporal_refutation(code, transcript, properties):
+    """Keep the loop entry, including a one-state stuttering counterexample."""
+    if not properties or code != 13 or not re.search(r'^Finished in ', transcript, re.M):
+        return None
+    if re.findall(r'^Error: (.*)$', transcript, re.M) != [
+            'Temporal properties were violated.', 'The following behavior constitutes a counter-example:']:
+        return None
+    steps = re.findall(r'^State (\d+): <(\w+)', transcript, re.M)
+    if not steps or [int(n) for n, _ in steps] != list(range(1, len(steps) + 1)):
+        return None
+    markers = re.findall(r'^(?:State (\d+): Stuttering$|Back to state (\d+)\b)', transcript, re.M)
+    if len(markers) != 1:
+        return None
+    stutter, back = markers[0]
+    if stutter and int(stutter) != len(steps) + 1 or back and not 1 <= int(back) <= len(steps):
+        return None
+    return dict(properties=properties, actions=[a for _, a in steps[1:]], log='Safety.log',
+                cycleStart=int(back) if back else len(steps), stutter=bool(stutter))
+
+
 def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=(), target=None,
         edges=None):
     if edges is not None:
@@ -411,7 +431,8 @@ def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=
             row = validate(name, expected, code, transcript, temporal=not expected and bool(properties))
         except ValueError as error:
             if name == 'Safety' and model is not None:
-                failure = safety_refutation(code, transcript, invariants)
+                failure = (safety_refutation(code, transcript, invariants)
+                           or temporal_refutation(code, transcript, properties))
                 if failure:
                     loaded = loaded_modules(transcript)
                     require(module in loaded, f'Missing TLA+ module inventory for {module}')
@@ -451,6 +472,8 @@ def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=
     (output / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
 
     if failure:
+        if 'properties' in failure:
+            raise ValueError('Temporal property violated. See Safety.log and summary.json')
         raise ValueError(f'Invariant {failure["invariant"]} is violated. See Safety.log and summary.json')
 
 

@@ -1,0 +1,136 @@
+# Compose Takt executions and check their shared state
+
+Use `cdk-rsx prove --compose N` to explore **N admitted executions of one
+registered graph**. One execution can be waiting on a callback while a
+second writes the same owner. A branch can itself fork, wait, schedule a
+child or start another operation. The root can continue after a join.
+The [generator](../../../cdk-rsx/crates/cdk-rsx-cli/src/prove/composed.rs)
+combines the regenerated state table with the caller's compiled Remote
+safety declarations. A missing or ambiguous declaration, an unknown node
+or transport, Rust-only task defaults or a nonliteral retry budget makes
+the composition unresolved.
+
+## Start with two executions
+
+For a workflow with successful task sequence `Open → Audit → Done`, save
+`proof/Ordering.tla` in the application before building.
+
+```tla
+---- MODULE Ordering ----
+EXTENDS WorkflowComposed
+AuditedAfterOpen ==
+    \A e \in Executions : Committed(e,"Audit") => Committed(e,"Open")
+NeverBoth == ~(\A e \in Executions : Phase(e) = "Succeeded")
+NeverSplit == ~(Committed(1,"Open") /\ ~Committed(1,"Audit") /\ Committed(2,"Audit"))
+====
+```
+
+Save the adjacent `proof/Ordering.cfg`.
+
+```text
+SPECIFICATION Spec
+INVARIANTS AuditedAfterOpen
+```
+
+Include the files in the [build](../../../cdk-rsx/crates/cdk-rsx-cli/README.md#check-a-takt-workflow-with-tlc).
+Use the [pinned TLC jar](async-delivery.md#run-the-checks) and a fresh output directory.
+
+```sh
+cdk-rsx prove --build-manifest artifacts/vault.manifest.json \
+  --workflow src/workflows/local/local.takt.json --tlc-jar "$jar" \
+  --compose 2 --invariants proof/Ordering.tla \
+  --witness NeverBoth --witness NeverSplit \
+  --out-dir artifacts/ordering-check --bounded --explain
+```
+
+The two witnesses require a run where both finish and a run where the
+second audits while the first has only opened. A witness is a negated
+goal. TLC must find the named counterexample. An invariant checks all
+reachable states inside the declared bounds. A failure to find a witness
+can reveal overly restrictive bounds or a property on an unreachable path.
+
+To check balances and action logs too, supply `--operations` and use
+`EXTENDS WorkflowOperations` with `SPECIFICATION OperationSpec`. All
+executions share one `owner`. The app supplies `Initial(view)` and
+`Advance(owner,before,after)`, returning nonempty sets of possible owner
+states. Inspect `after.execution` to identify the actor. To look up its
+previous lane, use `before.runs[after.execution].lanes[after.slot]`.
+The preceding event can belong to a different execution. The
+[owner-turn example](owner-turns.md) shows a selector, multiple dispatches,
+a typed refusal after a committed action and rollback of a trapped message.
+
+Use [independent app transitions](../../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#compose-workflows-and-shared-owners)
+with `--interleave`. Define `Interleave(owner, view)` to return a set of
+new owner states, possibly empty. This enables independent work between
+Takt steps, including steps from another protocol or a modeled child.
+A trace checkpoint advances only on a workflow transition for the chosen
+execution. Use `--progress` for liveness under explicit fairness conditions.
+
+## Read the transition
+
+The [model](../../../cdk-rsx/crates/cdk-rsx-cli/src/prove/composed.tla)
+publishes the step's source in `Observation` even after the lane has
+advanced. Execution ordinals start at one. Init uses zero. The root
+occupies slot zero. Branch slots use the entry node id plus one.
+`node` is the generator's zero-based id. `name`, `kind` and `safety`
+identify the operation and its caller declaration. `key` is the symbolic
+triple `<<execution,slot,visit>>`. Each new visit gets a fresh ordinal
+across the execution, including branch activation. Retries reuse it.
+`attempt` is the lane's current attempt ordinal, starting at one. These
+ordinals model identities without reproducing installed keys or bytes.
+
+| Event or field | Interpretation |
+| --- | --- |
+| `Accept`, `Resolve` | Successful result accepted. On `Accept`, `detail` is the returning attempt, or zero for local or immediate preparation. `Committed(e,name)` records at least one such completion of a task with that name. |
+| `Refuse`, `ResolvedRefuse` | A typed error, or an authoritative error that fences all started attempts through this one. `detail` gives the selected retry index starting at one, or zero for no match. A previous write can survive. |
+| `UnconfirmedRefuse`, `Unknown` | An ordinary negative reply after an uncertain effect keeps the effect uncertain. Unknown and timeout select the first retry rule. An uncertain Reconcile operation cannot replay. |
+| `StorageLimit`, `Trap` | A size check can block progress even after writes. A local oversized result marks the task uncertain and prevents manual retry. A trap leaves the modeled graph unchanged except for observation and exploration bookkeeping. |
+| `Fork`, `Join`, `JoinFailed` | The parent waits for every child. `joined` exposes the terminal slot, index, node, visit and status in declaration order. The first failing index wins. A successful set of branches can still produce an oversized merged result. |
+| `Select`, `Advance`, `Wait`, `Wake` | Choice uses the selected route's one-based index. Reads and transforms advance symbolically. A delay separates registration from wake. |
+| `Await`, `NoticeReady`, `Signal`, `SignalRejected` | A scheduled child's coordinator can publish a notice before or after event registration. A matching signal requires registration on the same visit. `ChildBindings` counts scheduled bindings through consumption. Publication alone says nothing about the child application's completion. |
+| `Call`, `Timeout`, `ConsumeTimeout`, `Release`, `Retire` | A logical deadline leaves a native or handler ticket live. A late success can win before timeout consumption or while an unfenced attempt remains live. Reactor retains its address after timeout until a reply or retirement. |
+| `Cleanup`, `DoubleTrap` | Cleanup reports an unknown result. A second trap can strand logical and physical capacity. |
+| `Manual`, `Retry`, `Expired` | A safe manual request enters the retry path. A backoff at or beyond an applicable deadline can decline scheduling immediately. Expiry can also block replay at issue. |
+| `logical`, `physical`, `pending`, `bindings` | Counts across all executions for active logical calls, native or handler tickets, Reactor addresses and child bindings respectively. `runs[e].held` retains detached physical tickets even when the execution has advanced. |
+
+The success marker tracks Takt's acceptance of an Ok outcome. It cannot
+establish a debit, a peer effect, a business success encoded inside Ok or
+a unique action for every loop iteration. Use the app's transition model
+to track those facts by business key, with explicit receiver and expiry
+rules. For a schedule followed by `AwaitEvent`, the generated model
+represents the binding, notice and signal. Provide the child's business
+logic, signal payload checks and authority in the application proof.
+
+## State the bounds with every result
+
+* Each execution starts admitted at `StartAt`. It can enter at most as
+  many states as there are rows in the graph, counting the initial state,
+  every branch activation and every re-entry. A task may start two
+  attempts per visit. If a third attempt or another visit is required,
+  the lane stops at `Limit`. Other lanes can run. Check `AtLimit(e)`
+  explicitly when a proof depends on reaching a terminal state.
+* By default all branch interleavings within these bounds are eligible.
+  `--compose-window W` restricts each fork to its first W unsettled
+  children in declaration order. It also permits at most W exceptional
+  outcomes per execution. These are the transitions through `Fault`,
+  including typed and resolved refusals, uncertainty, timeouts, cleanup,
+  traps, expiry, size or capacity failures and rejected signals. A blocked
+  earlier branch can suspend later ones under this restriction.
+  `--compose-window 1` is useful for a successful wide fanout rehearsal.
+  Recheck races with a wider window or omit it. The report records both
+  limits under `inputs.composition.bounds`. A null window removes both restrictions.
+* The scheduler interleaves individual abstract steps and permits
+  stuttering. Real engine queues may run several steps inline within one
+  IC message. Except for the separate timeout and its consumption, the
+  model generally combines a callback with consuming its result.
+  Model actual turn grouping and commit boundaries explicitly in the
+  application. There is no implicit fairness or eventual-delivery promise.
+* Rust guards, first matching rules, catch selection, storage fit, time
+  and transport choices for an opaque Operation are symbolic. Each
+  async handler is one abstract future. Its internal awaits, peer effects,
+  exact saved request bytes, canister admission limits, cross-version
+  upgrades and compiled Wasm correspondence need independent evidence.
+  Compare the focused [lifecycle](workflow-lifecycle.md),
+  [parallel](workflow-parallel.md) and [manual retry](takt-retry.md)
+  checks for their separate scopes. The composed check is bounded safety
+  evidence for this model.

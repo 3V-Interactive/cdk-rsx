@@ -19,6 +19,13 @@ shared libraries and protocol models in `proofs/`. The matching runners
 live in `tools/`. Use [`--standard icrc`](../../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-token-standard)
 with `ic` to select the optional token modules under `standards/icrc/`.
 
+Check [ordered traversal](workstreams/owner-ordered.md),
+[receipt windows](workstreams/owner-sequences.md) and
+[Ashroot indexes](workstreams/owner-indexes.md) against app-defined keys,
+ordering and retention rules. Use [induction](workstreams/induction.md)
+for safety across arbitrary finite model histories. Keep native collection
+coverage and the model's proof obligations separate.
+
 Reuse the decision operators with `cdk-rsx model compare`. The
 [native comparison](workstreams/reducer-graph.md) checks every supplied
 action at every reachable projected state. On `ic`, add `--build-manifest` and
@@ -32,6 +39,14 @@ After building the app, select its workflow, state a business invariant and
 supply a negated reachability predicate. The SDK owns the transition system.
 A successful bounded run can still leave Rust handlers, peer behavior and
 reconciliation evidence unresolved. Read the report before relying on a claim.
+
+For [concurrent workflows](workstreams/workflow-composed.md), add
+`--compose N` to check one graph with N executions. Supply
+[owner and thunk transitions](workstreams/owner-turns.md) with
+`--operations` and your own libraries with `--module`. Add `--interleave`
+for independently scheduled owner steps and use `--progress` to check
+temporal properties on the same graph. Review fairness, cutoff states,
+and any `--compose-window` pruning.
 
 The [original packaged trials](../../research/verification/experiments/2026-12-16-downstream-apps/README.md)
 showed how two builds could pass the same checks with different installed

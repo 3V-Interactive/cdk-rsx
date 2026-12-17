@@ -864,6 +864,130 @@ the floor with the successful effect. Refuse admission if every slot is
 live. This policy also rejects previously unseen lower nonces. Use it
 only where that ordering is acceptable.
 
+### Compose workflows and shared owners
+
+Use `prove --compose N` to explore N admitted instances of the same
+registered graph. Start with one execution. Then add a second and let
+both spend from the **same** balance or touch the same order. Keep the
+business key separate from the workflow execution ID. A retry or a second
+submission can refer to the same payment.
+
+Use `EXTENDS WorkflowComposed` with `SPECIFICATION Spec` for control
+properties. For stateful decisions use `EXTENDS WorkflowOperations`,
+`SPECIFICATION OperationSpec` and an application-owned `--operations`
+module. The IC and shared kit libraries are in scope. Import helpers with
+`LOCAL T == INSTANCE OwnerTurns` and pass additional app files with
+`--module proof/Rules.tla`. Include every file in the build. Inspect
+`model/WorkflowComposed.tla` in the output for the exact generated actions,
+observations and assumptions.
+
+For example, export the IC kit and copy
+`verification/proofs/owner-turns/VaultOps.tla` into `proof/`. It models a
+local task named `Open` that reserves a credit, reads the tentative state
+and dispatches a notice. A refusal on the second dispatch can leave the
+hold committed. A trap rolls the whole message back. Model the app's own
+dispatch and reply policy here.
+
+```tla
+---- MODULE Holds ----
+EXTENDS WorkflowOperations
+V == INSTANCE VaultOps
+Conservation == V!Safe(owner)
+NeverBoth == ~(owner.memory.held = {1, 2})
+NeverPartial == ~(owner.memory.held = {1} /\ owner.memory.notices = {})
+StartOne == execution = 0 /\ OperationNext
+FairStep == WF_<<vars, owner>>(StartOne) => <>(execution # 0)
+====
+```
+
+Write `SPECIFICATION OperationSpec` and `INVARIANT Conservation` on
+separate lines of `proof/Holds.cfg`. Build the canister after adding the
+files. For a workflow whose only writer is this `Open` task, run
+
+```sh
+cdk-rsx prove --build-manifest "$run/image/app.manifest.json" \
+  --workflow src/workflows/local/local.takt.json --tlc-jar "$jar" \
+  --compose 2 --compose-window 1 --operations proof/VaultOps.tla \
+  --invariants proof/Holds.tla --witness NeverBoth --witness NeverPartial \
+  --progress FairStep --out-dir "$run/holds" --bounded
+```
+
+`FairStep` says only that some initial step eventually runs under weak
+fairness. Remove the premise to see a stuttering counterexample. Check real
+progress separately, including what happens if no one reconciles or a
+peer never responds. Give each temporal claim its own `--progress` and
+require a reachable witness for its triggering state. Review the loop in
+the TLC log and `cycleStart` in the report. Check fairness assumptions
+against the deployment.
+
+`Initial(view)` returns a nonempty set of possible initial owner states.
+`Advance(owner, before, after)` returns a nonempty set for every reachable
+workflow step. The two views describe successive scheduler steps, which
+can belong to **different** executions. Use `after.execution`, `after.slot`,
+`after.visit` and `after.attempt` to find the pending work. Use
+`after.detail` for the winning attempt where applicable. A task result
+can be accepted without a peer write. An operation can write before a
+business refusal or a Takt storage limit.
+
+For independent actions between workflow steps, add `--interleave` and
+define `Interleave(owner, view)` in the operation module. Return the set
+of possible next owners, or `{}` when none are enabled. This can represent
+a second protocol, child publication, revocation, maintenance or another
+canister. These steps leave the generated control state unchanged and
+cannot satisfy a workflow trace checkpoint by themselves. Model message
+boundaries explicitly. Never split one atomic IC turn just to add more
+schedules.
+
+The generated graph covers branches, nested joins, scheduling and event
+delivery. A notification alone says nothing about the child’s business
+effect. Supply the publisher rule, topic, payload and evidence. The graph
+bounds visits per execution by the state count and attempts per visit by
+two. Examine `AtLimit(e)` and `inputs.composition`. Optional
+`--compose-window W` restricts both runnable siblings and exceptional
+outcomes. Report this restriction, try a wider window and remove the flag
+when feasible. Installed observations check a path. Test the actual Rust
+reducers, handlers and remote peers independently.
+
+### Use collection laws and induction
+
+`cdk-rsx model export --target portable kit` exposes editable examples under
+`kit/verification/proofs/`. Use the same libraries from your own design or
+workflow operation module. Keep custom key types and business rules in
+the app.
+
+| Question | Library and example |
+| --- | --- |
+| Can a page skip a matching order at a tie? | `OwnerOrdered`, `owner-ordered/BookPages.tla` |
+| Do a row edit and a deletion preserve indexes and references? | `OwnerIndexes`, `owner-indexes/Directory.tla` |
+| Can capacity eviction or expiry admit a duplicate effect? | `OwnerSequences`, `owner-sequences/ReceiptQueue.tla` |
+| Does the thunk read only its declared selectors and roll back all writes on a trap? | `OwnerTurns`, IC export `owner-turns/Settlement.tla` with `VaultOps.tla` |
+
+For safety over arbitrary finite histories, define `State`, `Action`,
+`Initial(s)`, `Next(s,a,t)`, `Invariant(s)` and `Safety(s)` in SMT-LIB.
+Use Python 3.11 or newer and Z3 4.15.4 on PATH. This example starts from
+an arbitrary positive deposit, then permits repeated commands.
+
+```sh
+p=kit/verification/proofs
+cdk-rsx model induct --target portable --module "$p/induction/Escrow.smt2" \
+  --model "$p/induction/Settlement.smt2" --cover Reserve --cover Refuse \
+  --cover invariant:Complete --cover invariant:Uncertain --out-dir "$run/escrow"
+cdk-rsx model induct --target portable --module "$p/owner-collections/OwnerCollections.smt2" \
+  --model "$p/induction/IndexedOwner.smt2" --cover StoredZero \
+  --cover invariant:Clear --out-dir "$run/index"
+```
+
+The runner checks that initial states and an initial step exist, every
+initial state satisfies the invariant, every modeled step preserves it
+and the invariant implies safety. A plain cover needs an initial step.
+An `invariant:` cover may start from an unreachable state. A failed
+induction step can reveal a weak invariant. Inspect the pre-state, action
+and post-state before declaring an app bug. These results concern the
+declared transition relation. Tie it to Rust using native comparisons and
+installed scenarios, including overflow, caller authorization and traps.
+For other proof strategies, keep the exported definitions and run your
+own tools against them.
+
 ### Track application state across Takt steps
 
 For a sequential workflow you can carry a finite application record

@@ -431,7 +431,67 @@ pub(super) fn verify_export(out: &Path) -> Result<()> {
     Ok(())
 }
 
+pub(super) fn stage_app_module(model: &Path, source: &Path, bytes: &[u8]) -> Result<()> {
+    let name = source
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .context("missing module name")?;
+    let file = format!("{name}.tla");
+    ensure!(
+        source.extension().is_some_and(|s| s == "tla")
+            && super::identifier(name)
+            && !matches!(
+                name,
+                "Bags"
+                    | "FiniteSets"
+                    | "Integers"
+                    | "Naturals"
+                    | "Randomization"
+                    | "RealTime"
+                    | "Reals"
+                    | "Sequences"
+                    | "TLC"
+                    | "Toolbox"
+                    | "WorkflowTrace"
+                    | "WorkflowOperations"
+            )
+            && !model.join(&file).exists(),
+        "invalid or shadowed proof module {name}"
+    );
+    let header = std::str::from_utf8(bytes)?
+        .lines()
+        .find(|line| line.trim_start().starts_with("----"))
+        .context("missing TLA+ module header")?;
+    ensure!(
+        header
+            .trim()
+            .trim_matches('-')
+            .split_whitespace()
+            .eq(["MODULE", name]),
+        "module declaration must match {file}"
+    );
+    fs::write(model.join(file), bytes)?;
+    Ok(())
+}
+
 pub(super) fn shared_models(sdk: &Path, model: &Path, cases: &mut Vec<super::Case>) -> Result<()> {
+    // Give build-bound properties the same reusable libraries as model check.
+    for index in ["tools/app_kit.toml", "targets/ic/kit.toml"] {
+        let pins: toml::Table = toml::from_str(&fs::read_to_string(sdk.join(index))?)?;
+        let libraries = pins["libraries"]
+            .as_table()
+            .context("missing kit libraries")?;
+        for (relative, expected) in libraries {
+            let path = Path::new(relative);
+            let name = path.file_name().context("missing library name")?;
+            let body = asset(relative)?;
+            ensure!(
+                expected.as_str() == Some(&receipt::hash_bytes(body)),
+                "unreviewed kit library {relative}"
+            );
+            fs::write(model.join(name), body)?;
+        }
+    }
     for (folder, inventory, modules, checks) in [
         (
             "async-delivery",

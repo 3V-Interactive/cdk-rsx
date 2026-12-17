@@ -18,6 +18,10 @@ Start with these guides:
 | Designing an app before Rust | [TLA+ kit](docs/workstreams/app-kit.md) and [nested owner invariants](docs/workstreams/owner-laws.md) |
 | Comparing a reducer with its design | [Native graph](docs/workstreams/reducer-graph.md) and [installed PocketIC path](docs/workstreams/reducer-graph.md#compare-an-installed-path) |
 | Checking ordered Map and Set operations | [Ranges, first keys and price priority](docs/workstreams/owner-collections.md#choose-the-best-crossing-order) |
+| Reusing storage invariants | [Ordered pages](docs/workstreams/owner-ordered.md), [queues and receipt windows](docs/workstreams/owner-sequences.md) and [Ashroot relationships](docs/workstreams/owner-indexes.md) |
+| Checking nested forks, signals, attempts and concurrent instances | [Composed workflow model](docs/workstreams/workflow-composed.md) |
+| Checking multiple dispatches, resumed selectors and recovery | [Thunk and message boundaries](docs/workstreams/owner-turns.md) |
+| Proving safety across arbitrary finite model histories | [Application induction](docs/workstreams/induction.md) |
 | Checking multi-canister protocols | [Delivery and callbacks](docs/workstreams/async-delivery.md) and [recovery after a lost reply](docs/workstreams/peer-recovery.md) |
 | Checking cycle transfers across traps | [Attached cycles and installed comparison](docs/workstreams/ic-cycles.md) |
 | Choosing IC rules for a design, including queries, upgrades and recovery | [IC platform models](docs/workstreams/ic-platform.md) |
@@ -95,6 +99,7 @@ Select one pair of positive and negative checks with `--task` and its name.
 | `downstream:dex-bids` | [Check bid backing across private owners and symbolic price-time priority](docs/workstreams/dex-bids.md) |
 | `downstream:peer-payment` | [Default and optional kit exports, external modules and payment retry controls](docs/workstreams/peer-payment.md) |
 | `tla:icrc-ledger`, `tla:icrc-history` | [Transfers and approvals](docs/workstreams/icrc-ledger.md) and [archive verification](docs/workstreams/icrc-history.md) |
+| `downstream:owner-kit` | Owner library models, collection and index comparisons, recovery, induction and their negative controls |
 | `downstream:owner-collections` | [Symbolic collection laws and finite Nyxus and Hylix comparisons](docs/workstreams/owner-collections.md) |
 | `tla:recovery` | [Two competing orders, lost replies and final peer decisions](docs/workstreams/peer-recovery.md) |
 | `proof:takt-retry` | [Takt attempt admission, deadline, binding, saved bytes and reconciliation](docs/workstreams/takt-retry.md) |

@@ -72,12 +72,18 @@ pub(super) fn assumptions(
             "justification":"Compare the supplied operation transitions to the actual handler, private owner writes and peer observations. The model may admit unrelated Rust outcomes.",
             "claims":["Operations","implementation"],"status":"unresolved"}));
     }
+    if app["graph"] == "Composed" {
+        rows.push(json!({"id":"composed-scope","owner":"application","status":"conditional",
+            "claims":["Composed","Operations","implementation"],
+            "justification":"Only the recorded execution count, control graph, attempt and exploration bounds are checked. Supply peer, child-effect, event payload and fairness assumptions for the application."}));
+    }
     // A user predicate may call another operator. Conservatively inherit every
     // dependency of its model, without guessing semantics from the predicate name.
     for row in &mut rows {
         let shared_with_join = !matches!(row["id"].as_str(), Some("ic" | "resolution"));
         let bases = row["claims"].as_array_mut().unwrap();
         if bases.contains(&json!("Lifecycle")) {
+            bases.push(json!("Composed"));
             if shared_with_join {
                 bases.push(json!("Parallel"));
             }
@@ -139,7 +145,7 @@ pub(super) fn application(
             _ => "unresolved",
         };
         rows.push(json!({"id":id,"name":name,"status":status,"modelStatus":outcome,"base":app["base"],
-            "check":claim["check"],"witnesses":coverage,"witnessReached":witnessed,"assumptions":dependencies,"refutedAssumptions":failed}));
+            "check":claim["check"],"kind":claim["kind"].as_str().unwrap_or("safety"),"witnesses":coverage,"witnessReached":witnessed,"assumptions":dependencies,"refutedAssumptions":failed}));
     }
     Ok(rows)
 }

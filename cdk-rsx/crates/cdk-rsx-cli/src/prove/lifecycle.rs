@@ -437,7 +437,7 @@ Advance(n, b, c) ==
     IF b.phase = "Suspended" /\ c.phase = "Resuming" /\ n < 2 THEN {n+1}
     ELSE {n}
 ===="#;
-        operation_model(&model, "Owner", observer.as_bytes(), &mut checks).unwrap();
+        operation_model(&model, "Owner", observer.as_bytes(), false, &mut checks).unwrap();
         fs::write(
             model.join("App.tla"),
             r#"---- MODULE App ----

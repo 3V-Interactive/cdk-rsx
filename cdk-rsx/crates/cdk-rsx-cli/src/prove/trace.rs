@@ -59,12 +59,22 @@ fn module(app: &Value, rows: &[Value]) -> Result<String> {
     let (init, next, vars) = match field(app, "base")? {
         "Operations" => ("OperationInit", "OperationNext", "<<vars, owner>>"),
         "Parallel" => ("Init", r#"Next("None")"#, "vars"),
-        "Lifecycle" => ("Init", "Next", "vars"),
+        "Lifecycle" | "Composed" => ("Init", "Next", "vars"),
         _ => bail!("expected a generated Takt workflow"),
     };
     // Insert the quoted literals last. An observed string is never a template.
     let values = installed::law::literal(&json!(rows))?;
+    let composed = app["graph"] == "Composed" || app["base"] == "Composed";
     Ok(include_str!("trace.tla")
+        .replace("@ACTORS@", if composed { "Executions" } else { "{1}" })
+        .replace(
+            "@SAME@",
+            if composed {
+                "Observation.execution = traceActor"
+            } else {
+                "TRUE"
+            },
+        )
         .replace("@MODULE@", name)
         .replace("@INIT@", init)
         .replace("@NEXT@", next)
@@ -169,7 +179,7 @@ pub(super) fn run(
         _ => bail!("incomplete workflow path check"),
     };
     Ok(
-        json!({"status":status,"reason":reason,"observations":data,"matches":hits,"check":result,
+        json!({"status":status,"reason":reason,"observations":data,"matches":hits,"actor":result["trace"][0]["state"]["traceActor"],"check":result,
         "log":"WorkflowTrace.log","generated":before,
         "scope":"Existence of one finite path. The scenario maps actual Wire observations and the application defines Matches. Neither hidden effects nor general Wasm refinement are established."}),
     )

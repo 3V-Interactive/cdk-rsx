@@ -7,6 +7,8 @@ shared = [
     "contracts/targets.toml",
     "tools/app_kit.py", "tools/app_kit.toml", "tools/tlc_result.py", "tools/ModelEdges.java",
     "tools/reducer_graph.py", "tools/owner_laws.py", "tools/owner_collections.py",
+    "proofs/owner-ordered/", "proofs/owner-indexes/", "proofs/owner-sequences/",
+    "proofs/induction/", "tools/induct.py",
     "proofs/app-kit/", "proofs/nested-owner/", "proofs/owner-collections/",
     "proofs/reducer-graph/ReducerGraph.tla", "proofs/reducer-graph/reducer_graph.rs",
     "proofs/reducer-graph/Bank.tla", "proofs/reducer-graph/bank.rs",
@@ -26,7 +28,7 @@ installed = false
 [target.ic]
 description = "Internet Computer execution, delivery, management and PocketIC"
 include = [
-    "targets/ic/",
+    "targets/ic/", "proofs/owner-turns/",
     "proofs/async-delivery/AsyncDelivery.tla", "proofs/async-delivery/AsyncDelivery.cfg",
     "proofs/async-delivery/Progress.cfg", "proofs/async-delivery/ICCall.tla",
     "proofs/async-delivery/Order.tla", "proofs/async-delivery/Order.cfg",

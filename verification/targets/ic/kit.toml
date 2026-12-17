@@ -35,6 +35,9 @@ tools = ["tools/async_delivery.py", "tools/ic_services.py", "tools/ic_services.t
 "targets/ic/ICVisibility.tla" = "473dd3a6c205751fd5b202ce9877291277d13f4730fb8558261f3277f55e3d4a"
 
 [examples]
+"proofs/owner-turns/Settlement.cfg" = "39bd29b7e86b8b5d6c9ff69a179ce1ae6ee45c62c32f92c8ee2d9bcff39298d2"
+"proofs/owner-turns/Settlement.tla" = "8f0011f3b03fc4803c8806aeb5c0d2289fafcad9475c96f49e374e9dabf9a7e3"
+"proofs/owner-turns/VaultOps.tla" = "04ad31aac62262780ef75916507322db1040c795f4080820842f9090246db979"
 "targets/ic/examples/ApiDesk.cfg" = "9d9543ccbcd5961776a8aebd96eeb17b399a81f0a5e794d49da399a1a9756d7f"
 "targets/ic/examples/ApiDesk.tla" = "380fc3788ad3e397262bd93a9b9cbb32caec5057dd09ec8e28e9e2247f4ca208"
 "targets/ic/examples/BuilderDesk.cfg" = "b822fa5ef216d694da30f0b83154a7f6a786337d3b56a5be46bb77088133deb6"

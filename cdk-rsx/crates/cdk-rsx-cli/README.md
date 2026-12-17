@@ -227,6 +227,20 @@ recomputes the inputs and reruns the checks. Retain the report together
 with its `model/` and `verification/` siblings. Rebuild after changing source,
 bindings, features, compiler, SDK or target.
 
+### Compose executions and prove owner invariants
+
+[Compose workflows and shared owners](../cdk-rsx/docs/consumer.md#compose-workflows-and-shared-owners)
+with `--compose N`, `--operations` and optional `--interleave`. Repeat
+`--module` for app helpers and `--progress` for temporal properties.
+The report records limits on visits, attempts and optional
+`--compose-window W` pruning. Check trace witnesses and fairness separately.
+
+[Use collection laws and induction](../cdk-rsx/docs/consumer.md#use-collection-laws-and-induction)
+with `model export` and `model induct`. The latter runs Z3 4.15.4 and Python
+without Java. The application supplies the transition relation and
+strengthening invariant. Its theorem covers arbitrary finite histories
+of that model. A separate comparison is needed for compiled behavior.
+
 ### Choose the model
 
 The first line of the property file declares the module. The next line
@@ -239,14 +253,15 @@ For an independent protocol with new actions, start from the exported
 | Extension | Safety configuration after `SPECIFICATION Spec` | Scope |
 | --- | --- | --- |
 | `EXTENDS WorkflowData` or `EXTENDS BoundWorkflow` | `CONSTANT Mode = "Safety"` | Unknown outcome or outstanding address at a remote task with the compiled safety mode |
+| `EXTENDS WorkflowComposed` | No constants | `--compose N` on a mixed graph with nested forks, child scheduling, events and concurrent executions |
 | `EXTENDS WorkflowLifecycle` | No constants | One execution from StartAt through choices, waits, tasks, callbacks and recovery |
 | `EXTENDS WorkflowParallel` | No constants | One initial fork with disjoint linear branches, a join in declaration order and a linear continuation |
-| `EXTENDS WorkflowOperations` | Use `SPECIFICATION OperationSpec` instead, no constants | Either generated workflow graph with an app-supplied `--operations` module |
+| `EXTENDS WorkflowOperations` | Use `SPECIFICATION OperationSpec` instead, no constants | Any generated workflow graph with an app-supplied `--operations` module |
 | `EXTENDS CallTurns` | `CONSTANT Bug = "None"` | IC commit, trap, cleanup, timer and upgrade turns |
 | `EXTENDS AsyncDelivery` | `CONSTANTS Bug = "None" CleanupCanTrap = TRUE` | One frame and business operation |
 | `EXTENDS DeliveryCluster` | `CONSTANTS Capacity = 4 Bug = "None"` | Three operations across three canisters |
 
-The first four rows use the selected workflow. The other models check shared
+The first five rows use the selected workflow. The other models check shared
 protocols independently. The [consumer guide](../cdk-rsx/docs/consumer.md#check-a-workflow-or-installed-business-rule)
 shows a local workflow and a fresh-install check. The lifecycle follows at most
 N visits for N states and two attempts per task. Rust predicates and request

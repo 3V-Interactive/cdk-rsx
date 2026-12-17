@@ -2,6 +2,9 @@
 //! No receipt, Rust declaration or successful model check discharges a peer promise.
 mod bound;
 mod claims;
+#[cfg(test)]
+mod compose_tests;
+mod composed;
 mod inputs;
 mod installed;
 mod lifecycle;
@@ -72,6 +75,21 @@ pub(crate) struct Options {
     /// Build-pinned .tla with Initial(view) and Advance(owner, before, after) for WorkflowOperations.
     #[arg(long, requires = "invariants")]
     operations: Option<PathBuf>,
+    /// Use the composable Takt graph with N concurrent executions and one shared owner.
+    #[arg(long, requires="workflow", conflicts_with="takt_producer", value_name="N", value_parser=clap::value_parser!(u32).range(1..=2147483646))]
+    compose: Option<u32>,
+    /// Allow app-defined Interleave(owner, view) steps between workflow operations.
+    #[arg(long, requires_all=["operations","compose"])]
+    interleave: bool,
+    /// Restrict exploration to the first W unsettled branches and W exceptional outcomes per execution.
+    #[arg(long, requires="compose", value_name="W", value_parser=clap::value_parser!(u32).range(1..=2147483646))]
+    compose_window: Option<u32>,
+    /// Additional build-pinned TLA+ dependency for application properties or operations. Repeatable.
+    #[arg(long, requires = "invariants")]
+    module: Vec<PathBuf>,
+    /// Check a named temporal property separately on the same workflow. Repeatable.
+    #[arg(long, requires = "invariants")]
+    progress: Vec<String>,
     /// Negated reachability operator, e.g. NeverShipped. Repeat to require multiple paths.
     #[arg(long, requires = "invariants")]
     witness: Vec<String>,
@@ -239,6 +257,7 @@ fn property_config<'a>(
             r#"SPECIFICATION Spec CONSTANT Mode = "Safety""#,
         ),
         "EXTENDS WorkflowLifecycle" => ("Lifecycle", "SPECIFICATION Spec"),
+        "EXTENDS WorkflowComposed" => ("Composed", "SPECIFICATION Spec"),
         "EXTENDS WorkflowParallel" => ("Parallel", "SPECIFICATION Spec"),
         "EXTENDS WorkflowOperations" => ("Operations", "SPECIFICATION OperationSpec"),
         "EXTENDS DeliveryCluster" => (
@@ -251,7 +270,7 @@ fn property_config<'a>(
             r#"SPECIFICATION Spec CONSTANTS Bug = "None" CleanupCanTrap = TRUE"#,
         ),
         _ => anyhow::bail!(
-            "extend WorkflowLifecycle, WorkflowParallel, WorkflowOperations, WorkflowData, BoundWorkflow, DeliveryCluster, CallTurns or AsyncDelivery"
+            "extend WorkflowLifecycle, WorkflowParallel, WorkflowComposed, WorkflowOperations, WorkflowData, BoundWorkflow, DeliveryCluster, CallTurns or AsyncDelivery"
         ),
     };
     let words: Vec<_> = text
@@ -276,7 +295,13 @@ fn property_config<'a>(
     Ok((model, claims.to_vec()))
 }
 
-fn operation_model(model: &Path, module: &str, body: &[u8], cases: &mut Vec<Case>) -> Result<()> {
+fn operation_model(
+    model: &Path,
+    module: &str,
+    body: &[u8],
+    interleave: bool,
+    cases: &mut Vec<Case>,
+) -> Result<()> {
     let path = model.join(format!("{module}.tla"));
     ensure!(
         identifier(module)
@@ -292,7 +317,17 @@ fn operation_model(model: &Path, module: &str, body: &[u8], cases: &mut Vec<Case
             && !path.exists(),
         "invalid or reserved operation module name"
     );
-    let (parent, transition, observation, config) = if cases.iter().any(|c| c.name == "Parallel") {
+    let (parent, transition, observation, config) = if cases.iter().any(|c| c.name == "Composed") {
+        (
+            "WorkflowComposed",
+            "Next",
+            "",
+            format!(
+                "SPECIFICATION OperationSpec\nINVARIANTS {}\n",
+                composed::SAFETY
+            ),
+        )
+    } else if cases.iter().any(|c| c.name == "Parallel") {
         (
             "WorkflowParallel",
             r#"Next("None")"#,
@@ -314,12 +349,16 @@ fn operation_model(model: &Path, module: &str, body: &[u8], cases: &mut Vec<Case
             lifecycle::SAFETY.replacen("SPECIFICATION Spec", "SPECIFICATION OperationSpec", 1),
         )
     };
-    fs::write(path, body)?;
+    inputs::stage_app_module(model, &path, body)?;
     fs::write(
         model.join("WorkflowOperations.tla"),
         include_str!("prove/operations.tla")
             .replace("@MODULE@", module)
             .replace("@BASE@", parent)
+            .replace("@EXTERNAL@", if interleave {
+                r#"EnvironmentStep == UNCHANGED vars /\ owner' \in Ops!Interleave(owner, Observation)
+OperationNext == TaskStep \/ EnvironmentStep"#
+            } else {"OperationNext == TaskStep"})
             .replace("@NEXT@", transition)
             .replace("@OBSERVATION@", observation.trim_end()),
     )?;
@@ -341,6 +380,16 @@ fn app_cases(
         .file_stem()
         .and_then(|s| s.to_str())
         .context("expected a TLA+ module name")?;
+    let mut dependencies = Vec::new();
+    for file in &options.module {
+        let record = build.source(file)?;
+        inputs::stage_app_module(
+            model,
+            &record.path,
+            &crate::preflight::verified_bytes(record)?,
+        )?;
+        dependencies.push(record);
+    }
     let dest = model.join(format!("{module}.tla"));
     ensure!(
         path.extension().is_some_and(|e| e == "tla") && identifier(module) && !dest.exists(),
@@ -371,14 +420,20 @@ fn app_cases(
     );
     let graph = cases
         .iter()
-        .find(|c| matches!(c.name.as_str(), "Lifecycle" | "Parallel"))
+        .find(|c| matches!(c.name.as_str(), "Lifecycle" | "Parallel" | "Composed"))
         .map(|c| c.name.clone());
     if options.trace_scenario.is_some() {
         ensure!(
-            matches!(base, "Operations" | "Parallel" | "Lifecycle") && module != "WorkflowTrace",
+            matches!(base, "Operations" | "Parallel" | "Lifecycle" | "Composed")
+                && module != "WorkflowTrace",
             "--trace-scenario needs a workflow property module with TraceSteps and Matches(sample)"
         );
     }
+    ensure!(
+        options.progress.is_empty()
+            || matches!(base, "Operations" | "Parallel" | "Lifecycle" | "Composed"),
+        "--progress requires a workflow property module"
+    );
     let operations = if let Some(path) = &options.operations {
         let name = path
             .file_stem()
@@ -392,7 +447,13 @@ fn app_cases(
         );
         let file = build.source(path)?;
         if graph.is_some() {
-            operation_model(model, name, &crate::preflight::verified_bytes(file)?, cases)?;
+            operation_model(
+                model,
+                name,
+                &crate::preflight::verified_bytes(file)?,
+                options.interleave,
+                cases,
+            )?;
         }
         Some(file)
     } else {
@@ -405,7 +466,7 @@ fn app_cases(
     } else {
         src.to_owned()
     };
-    fs::write(dest, src)?;
+    inputs::stage_app_module(model, &dest, src.as_bytes())?;
     let mut application_checks = Vec::new();
     let prefix = text
         .lines()
@@ -425,6 +486,25 @@ fn app_cases(
         )?;
         application_checks.push(json!({"name":name, "check":label}));
         cases.push(Case::safety(&label, module));
+    }
+    for (i, name) in options.progress.iter().enumerate() {
+        ensure!(
+            property_name(name)
+                && !options.progress[..i].contains(name)
+                && !claims.contains(&name.as_str())
+                && !options.witness.contains(name),
+            "use separate named progress properties, invariants and witnesses"
+        );
+        let label = format!("Progress{}", i + 1);
+        fs::write(
+            model.join(format!("{label}.cfg")),
+            format!("{prefix}\nPROPERTY {name}\n"),
+        )?;
+        application_checks.push(json!({"name":name,"check":label,"kind":"temporal"}));
+        cases.push(Case {
+            kind: "temporal".into(),
+            ..Case::safety(&label, module)
+        });
     }
     let mut witnesses = Vec::new();
     for (i, name) in options.witness.iter().enumerate() {
@@ -446,7 +526,7 @@ fn app_cases(
     }
     Ok(
         json!({"source":source,"config":config,"operations":operations,"base":base,"graph":graph,"module":module,
-        "invariants":claims,"claims":application_checks,"witnesses":witnesses}),
+        "dependencies":dependencies,"interleave":options.interleave,"progress":options.progress,"invariants":claims,"claims":application_checks,"witnesses":witnesses}),
     )
 }
 
@@ -516,6 +596,9 @@ fn explain_changes(step: &Value) -> String {
         "handlerRace",
         "raceOpen",
         "traceIndex",
+        "traceActor",
+        "event",
+        "execution",
         "pending",
         "remaining",
         "joined",
@@ -551,16 +634,18 @@ fn run_cases(
             "invalid or duplicate check name"
         );
         let generic = case.module == "WorkflowData";
-        let property = case.name.starts_with("Application") || case.name.starts_with("Coverage");
+        let property = case.name.starts_with("Application")
+            || case.name.starts_with("Coverage")
+            || case.kind == "temporal";
         let retry = matches!(case.module.as_str(), "BoundWorkflow" | "ReceiptWindow")
             || (property && app["base"] == "BoundSafety");
         let lifecycle = matches!(
             case.module.as_str(),
-            "WorkflowLifecycle" | "WorkflowParallel" | "WorkflowOperations"
+            "WorkflowLifecycle" | "WorkflowParallel" | "WorkflowOperations" | "WorkflowComposed"
         ) || (property
             && matches!(
                 app["base"].as_str(),
-                Some("Lifecycle" | "Parallel" | "Operations")
+                Some("Lifecycle" | "Parallel" | "Operations" | "Composed")
             ));
         let scope = if generic {
             "generic-policy"
@@ -595,7 +680,7 @@ fn run_cases(
         for row in results.iter_mut().filter(|r| {
             r["name"]
                 .as_str()
-                .is_some_and(|s| s.starts_with("Application"))
+                .is_some_and(|s| s.starts_with("Application") || r["kind"] == "temporal")
                 && r["status"] == "bounded"
         }) {
             if reference["status"] != "bounded"
@@ -736,7 +821,15 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     let parallel = array(&workflow, "states")?
         .iter()
         .any(|s| s["kind"] == "Parallel");
-    let graph = if parallel {
+    let graph = if let Some(n) = options.compose {
+        composed::generate_bounded(
+            &model,
+            &workflow,
+            &participants,
+            n as usize,
+            options.compose_window.map(|w| w as usize),
+        )?
+    } else if parallel {
         parallel::generate(&model, &workflow, &participants)?
     } else {
         lifecycle::generate(&model, &workflow, &participants)?
@@ -747,9 +840,14 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     )?);
     ensure!(
         !unsupported.is_empty()
-            || cases
-                .iter()
-                .any(|c| c.name == if parallel { "Parallel" } else { "Lifecycle" }),
+            || cases.iter().any(|c| c.name
+                == if options.compose.is_some() {
+                    "Composed"
+                } else if parallel {
+                    "Parallel"
+                } else {
+                    "Lifecycle"
+                }),
         "missing lifecycle checks"
     );
     let producer_root = options
@@ -777,8 +875,14 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
         && !cases.iter().any(|c| c.name == base)
     {
         // A rejected graph already has precise, source-located diagnostics.
-        if !matches!(base, "Operations" | "Parallel" | "Lifecycle") || app["graph"].is_string() {
-            let why = if base == "BoundSafety" {
+        if !matches!(base, "Operations" | "Parallel" | "Lifecycle" | "Composed")
+            || app["graph"].is_string()
+        {
+            let why = if base == "Composed" {
+                "Use --compose N to select the composed workflow."
+            } else if options.compose.is_some() {
+                "Use EXTENDS WorkflowComposed with --compose or attach --operations using WorkflowOperations."
+            } else if base == "BoundSafety" {
                 "Retry properties need a compiled remote task. Use EXTENDS WorkflowLifecycle for local states."
             } else if parallel {
                 "Use EXTENDS WorkflowParallel for a supported fork and join."
@@ -787,7 +891,11 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
             };
             unsupported.push(limitation(why));
         }
-        cases.retain(|c| !c.name.starts_with("Application") && !c.name.starts_with("Coverage"));
+        cases.retain(|c| {
+            !c.name.starts_with("Application")
+                && !c.name.starts_with("Coverage")
+                && c.kind != "temporal"
+        });
     }
     let replay_inputs = options
         .replay_scenario
@@ -807,6 +915,7 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
     let files = inputs::hashes(&model)?;
     let inputs = json!({"proofTarget":options.target,"build":identity,"application":app,"generated":files,"sdkProofInputs":assets,
         "tlcSha256":jar.sha256,"java":String::from_utf8_lossy(&java.stderr), "checks":cases,
+        "composition":options.compose.map(|n| json!({"executions":n,"window":options.compose_window,"bounds":graph["bounds"]})),
         "participants":participants,"producerCheckout":producer_root,"replay":replay_inputs,"traceScenario":trace_inputs});
     if let Some(old) = &previous {
         let prior = options
@@ -900,6 +1009,7 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
             .iter()
             .filter(|r| {
                 r["scope"] == "workflow"
+                    && r["kind"] != "temporal"
                     && !r["name"]
                         .as_str()
                         .is_some_and(|s| s.starts_with("Application"))
@@ -942,6 +1052,9 @@ pub(crate) fn run(options: Options) -> Result<ExitCode> {
         "status":status,"implementation":"unresolved","unconditional":false,"replay":observed,"workflowTrace":path_check});
     let path = out.join("report.json");
     receipt::write_json(&path, &report)?;
+    if options.compose.is_some() {
+        println!("Composed workflow bounds {}", graph["bounds"]);
+    }
     for row in &results {
         let detail = row["reason"]
             .as_str()

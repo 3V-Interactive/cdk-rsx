@@ -20,6 +20,18 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   reachable witness. Include interleavings, refusal and recovery. Use
   `cdk-rsx model export --target ic kit` for canister examples under
   `kit/verification/targets/ic/examples/`.
+- **Use collection laws and induction** covers `OwnerOrdered`,
+  `OwnerSequences`, `OwnerIndexes` and `model induct`. Try an app-owned
+  comparator, receipt expiry policy or foreign key. Include a mutation
+  and a reachable witness. Separate induction over the SMT model from
+  native or installed evidence. An invariant-state cover can be unreachable.
+- **Compose workflows and shared owners** uses `prove --compose N`.
+  Start with one execution, add two contending for the same key, then
+  test nested joins and competing callbacks. Use `OwnerTurns` for thunk
+  selectors, multiple dispatches and host commit. Add `--module` for app
+  rules and `--interleave` for independently scheduled actions. Require
+  `--progress` under explicit fairness and try removing the premise.
+  Record every cutoff and any `--compose-window` pruning.
 - **Model a peer you depend on** uses `model check --model … --module …`.
   Keep peer rules in the app. Both check and compare find sibling
   modules. Pass each external file with `--module`. Check the actual
@@ -104,7 +116,7 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   when you need an update between two awaits. Check logical work and
   outstanding physical calls separately, including after timeout.
 - **Match an installed execution to a workflow** shows how to use
-  `--trace-scenario` with `WorkflowLifecycle`, `WorkflowParallel` or
+  `--trace-scenario` with `WorkflowComposed`, `WorkflowLifecycle`, `WorkflowParallel` or
   `WorkflowOperations`. Attach the queried execution ID to each observation.
   Tag competing replies with distinct payloads. The current attempt number
   can differ from the winning attempt. Check a deliberate mapping error

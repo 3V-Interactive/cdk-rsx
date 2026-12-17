@@ -95,6 +95,11 @@ fn observe(block: &str, step: &mut Value) {
                     | "handlerRace"
                     | "raceOpen"
                     | "traceIndex"
+                    | "traceActor"
+                    | "execution"
+                    | "event"
+                    | "slot"
+                    | "detail"
                     | "physical"
                     | "uncertain"
                     | "late"
@@ -182,7 +187,16 @@ fn classify(case: &Case, code: Option<i32>, output: &str) -> Result<Value> {
         .and_then(|s| s.strip_suffix(" is violated."))
         .filter(|s| identifier(s));
     let mut trace = Vec::new();
+    let mut cycle = None;
     for block in output.split("\nState ").skip(1) {
+        if case.kind == "temporal"
+            && block.lines().next() == Some(&format!("{}: Stuttering", trace.len() + 1))
+        {
+            ensure!(!trace.is_empty() && cycle.is_none(), "invalid stutter");
+            cycle = Some(trace.len());
+            continue;
+        }
+        ensure!(cycle.is_none(), "states after stutter");
         let (n, action) = block.split_once(": <").context("invalid TLC trace")?;
         let n = n.parse::<usize>()?;
         ensure!(n == trace.len() + 1, "incomplete TLC trace");
@@ -199,14 +213,45 @@ fn classify(case: &Case, code: Option<i32>, output: &str) -> Result<Value> {
         }
         trace.push(step);
     }
+    if case.kind == "temporal" {
+        for line in output
+            .lines()
+            .filter_map(|s| s.strip_prefix("Back to state "))
+        {
+            let n = line
+                .split([':', ' '])
+                .next()
+                .unwrap_or("")
+                .parse::<usize>()?;
+            ensure!(
+                cycle.is_none() && (1..=trace.len()).contains(&n),
+                "invalid cycle"
+            );
+            cycle = Some(n);
+        }
+    }
     let status = match (code, case.expected_violation.as_deref()) {
         (Some(0), None)
             if errors.is_empty()
                 && distinct > 1
                 && queue == 0
+                && (case.kind != "temporal"
+                    || output.contains("Finished checking temporal properties"))
                 && output.contains("Model checking completed. No error has been found.") =>
         {
             "bounded"
+        }
+        (Some(13), None)
+            if case.kind == "temporal"
+                && errors
+                    == [
+                        "Temporal properties were violated.",
+                        "The following behavior constitutes a counter-example:",
+                    ]
+                && output.contains("Finished in ")
+                && cycle.is_some() =>
+        {
+            "refuted"
         }
         (Some(12), expected)
             if violation.is_some()
@@ -238,7 +283,7 @@ fn classify(case: &Case, code: Option<i32>, output: &str) -> Result<Value> {
     };
     Ok(
         json!({"status":status, "generated":generated, "distinct":distinct,"remaining":queue,
-        "violation":violation,"trace":trace}),
+        "violation":violation,"trace":trace, "cycleStart":cycle}),
     )
 }
 

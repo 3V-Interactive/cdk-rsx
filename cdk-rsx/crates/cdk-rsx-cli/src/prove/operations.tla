@@ -13,9 +13,10 @@ Nonempty(choices) ==
 OperationInit ==
     /\ Init
     /\ owner \in Nonempty(Ops!Initial(Observation))
-OperationNext ==
+TaskStep ==
     /\ @NEXT@
     /\ IF vars' = vars THEN UNCHANGED owner
        ELSE owner' \in Nonempty(Ops!Advance(owner, Observation, Observation'))
+@EXTERNAL@
 OperationSpec == OperationInit /\ [][OperationNext]_<<vars, owner>>
 ====

@@ -2,6 +2,11 @@
 
 ## 0.1.5 (unreleased)
 
+- [Compose Takt executions](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#compose-workflows-and-shared-owners)
+  with shared owner state, nested forks, event delivery, independent
+  actions and temporal properties. [Check collection and owner invariants](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#use-collection-laws-and-induction)
+  with app-defined rules and inductive SMT checks.
+
 - [Choose a proof target](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-proof-target)
   with `cdk-rsx model targets`. The default `ic` kit includes IC services.
   Use `--target portable` for platform-independent designs and native

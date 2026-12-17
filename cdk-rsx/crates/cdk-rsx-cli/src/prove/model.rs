@@ -31,6 +31,23 @@ pub(crate) struct Run {
 
 #[derive(Subcommand)]
 pub(crate) enum Command {
+    /// Check an application invariant for arbitrary finite histories in Z3.
+    Induct {
+        #[arg(long, default_value = inputs::DEFAULT_TARGET, value_parser = inputs::target_names())]
+        target: String,
+        /// Application SMT-LIB definitions of Initial, Next, Invariant and Safety.
+        #[arg(long)]
+        model: PathBuf,
+        /// Shared definitions in dependency order. Repeatable.
+        #[arg(long)]
+        module: Vec<PathBuf>,
+        /// Require an initial step NAME or an invariant-state step invariant:NAME.
+        #[arg(long)]
+        cover: Vec<String>,
+        /// Fresh result directory.
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
     /// List proof environments, starter models, standards and installed support.
     Targets {
         /// Emit the default and target metadata as JSON.
@@ -316,6 +333,39 @@ fn list_targets(json: bool) -> Result<()> {
 pub(crate) fn run(command: Command) -> Result<()> {
     match command {
         Command::Targets { json } => list_targets(json),
+        Command::Induct {
+            target,
+            model,
+            module,
+            cover,
+            out_dir,
+        } => {
+            let kit = ModelKit::select(&target, &[], false)?;
+            let dir = tempfile::tempdir()?;
+            kit.export(dir.path())?;
+            let mut runner = process::Command::new("python3");
+            runner
+                .args(["-B", "-E", "-s"])
+                .arg(dir.path().join("verification/tools/induct.py"))
+                .arg("--out-dir")
+                .arg(&out_dir)
+                .arg("--model")
+                .arg(model);
+            for input in module {
+                runner.arg("--module").arg(input);
+            }
+            for goal in cover {
+                runner.arg("--cover").arg(goal);
+            }
+            let status = runner.status().context("start packaged induction runner")?;
+            kit.verify(dir.path())?;
+            ensure!(
+                status.success(),
+                "induction failed ({status}). See {}",
+                out_dir.display()
+            );
+            Ok(())
+        }
         Command::Init { path, target } => {
             let target = ModelKit::select(&target, &[], false)?.target;
             project::populate_directory(&path, |stage| {

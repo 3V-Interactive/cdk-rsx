@@ -46,6 +46,11 @@ _SOURCE_GUARDS = {
     'delivery-replay': ('delivery_replay', 'audit_source'),
     'delivery-induction': ('delivery_induction', 'audit_source'),
     'owner-collections': ('owner_collections', 'audit_source'),
+    'owner-ordered': ('app_kit', 'audit_source'),
+    'owner-sequences': ('app_kit', 'audit_source'),
+    'owner-indexes': ('app_kit', 'audit_source'),
+    'owner-turns': ('app_kit', 'audit_source'),
+    'induction': ('induct', 'audit_source'),
     'transaction-expiry': ('transaction_expiry', 'audit_source'),
     'takt-retry': ('takt_retry', 'audit_source'),
     'app-kit': ('ic_services', 'audit_source'),
@@ -148,6 +153,10 @@ def _inventories():
 def _component_inputs(component, inventories):
     own = f'verification/proofs/{component}/**'
     providers = [paths for owner, paths in inventories.values() if owner == component]
+    if _SOURCE_GUARDS.get(component) == ('app_kit', 'audit_source'):
+        providers.append(inventories['app_kit'][1])
+    if component == 'induction':
+        providers.append(['verification/proofs/owner-collections/OwnerCollections.smt2'])
     if providers:
         return sorted({own, *_COMMON, *(path for paths in providers for path in paths)})
     # Older mathematical/model scopes have no component inventory API. Keep
