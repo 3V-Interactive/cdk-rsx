@@ -7,6 +7,7 @@ contracts/paused_consumer.rs
 contracts/sdk.json
 contracts/targets.toml
 docs/workstreams/induction.md
+docs/workstreams/owner-history.md
 proofs/app-kit/OwnerIndexes.tla
 proofs/app-kit/OwnerLaws.tla
 proofs/app-kit/OwnerOrdered.tla
@@ -37,6 +38,8 @@ proofs/induction/Settlement.smt2
 proofs/induction/check.py
 proofs/nested-owner/Nested.tla
 proofs/nested-owner/OwnerChecks.tla
+proofs/owner-collections/HistoryLedger.smt2
+proofs/owner-collections/HistoryPoint.smt2
 proofs/owner-collections/Ledger.smt2
 proofs/owner-collections/Ordered.smt2
 proofs/owner-collections/OwnerCollections.smt2
@@ -181,6 +184,7 @@ tools/kani_install.toml
 tools/kani_obligations.py
 tools/kani_obligations.toml
 tools/owner_collections.py
+tools/owner_history.py
 tools/owner_laws.py
 tools/proof_admission.py
 tools/proof_admission.toml

@@ -87,7 +87,7 @@ class InputDescriptions(unittest.TestCase):
             'store-finalization': ['mixed', 'mixed-negative'],
             'typed-dispatch': ['all'], 'store-fields': ['all'], 'nyxus-lifecycle': ['all'],
             'hylix-map-laws': ['all'], 'ashroot-batch': ['all'], 'takt-persistence': ['all'],
-            'rechain-admission': ['all'],
+            'rechain-admission': ['all'], 'hylix-induction': ['all'], 'logged-transfer': ['all'],
         }.items():
             with self.subTest(component=component):
                 task = tasks['proof:' + component]
@@ -109,6 +109,10 @@ class InputDescriptions(unittest.TestCase):
 
     def test_owner_laws_and_concrete_engines_share_inputs(self):
         tasks = {task['id']: task for task in checks.descriptors()}
+        history = tasks['downstream:owner-history']
+        self.assertEqual(history['inputs'], tasks['proof-audit:owner-collections']['inputs'])
+        for name in ('HistoryLedger', 'HistoryPoint'):
+            self.assertIn('verification/proofs/owner-collections/' + name + '.smt2', history['inputs'])
         task = tasks['downstream:owner-collections']
         self.assertTrue(task['rust'])
         self.assertEqual(task['inputs'], tasks['proof-audit:owner-collections']['inputs'])

@@ -1713,6 +1713,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "rrt-typed-dispatch-canister"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx",
+ "cdk-rsx-memory-abi",
+ "cdk-rsx-store",
+]
+
+[[package]]
 name = "rustc_version"
 version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -9,6 +9,10 @@ The mathematical results apply to the logical operations. The native checks
 cover the specific inputs described below. An application still has to connect
 its own Rust operations, decisions and installed behavior to this model.
 
+For many operations, start with [history induction](owner-history.md).
+See [Hylix induction](hylix-induction.md) for the corresponding restricted
+Rust representation and its caller obligations.
+
 ## Use the logical model
 
 Run `cdk-rsx model export --target portable kit` and enter `kit/verification/`.

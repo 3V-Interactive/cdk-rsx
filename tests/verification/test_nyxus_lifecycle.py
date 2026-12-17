@@ -9,6 +9,7 @@ import nyxus_lifecycle as life
 class NyxusLifecycleTests(unittest.TestCase):
     def test_exact_constructor_guards_destructor_and_allocator(self):
         staged = life.sources('reuse')
+        self.assertEqual(staged, life.sources('joined'))
         main = staged['main.rs'].decode()
         for source, anchor in (
             (life.STORE.SCOPE, 'pub fn create<M: ModuleMemory>'),
@@ -40,6 +41,24 @@ class NyxusLifecycleTests(unittest.TestCase):
                                             b'(*slab).free = (index - 1) as u16;')
         self.assertNotEqual(good['transient.rs'], bad)
         self.assertEqual(life.sources('slot-negative'), {**good, 'transient.rs': bad})
+        insert = complete_item(good['main.rs'].decode(), 'pub(crate) fn insert<M: ModuleMemory>').encode()
+        mutated = insert.replace(b'.checked_add(1)', b'.checked_add(u64::from(d.free_head == 0))')
+        self.assertNotEqual(insert, mutated)
+        self.assertEqual(life.sources('reissue-negative'),
+                         {**good, 'main.rs': good['main.rs'].replace(insert, mutated)})
+
+    def test_joined_control_keeps_the_real_handoff(self):
+        self.assertEqual(life.SUITES['joined'], 'joined')
+        self.assertEqual(life.SUITES['reissue-negative'], 'joined')
+        body = complete_item((life.PROOFS / 'cases.rs').read_text(), 'fn joined()')
+        self.assertEqual(body.count('transient::with_span('), 1)
+        self.assertIn('transient::with_span(false,', body)
+        self.assertEqual(body.count('directory()'), 1)
+        self.assertEqual(body.count('Context::write_frame(&store)'), 2)
+        self.assertEqual(body.count('.create(&KEY,'), 2)
+        self.assertEqual(body.count('.retire_last()'), 2)
+        self.assertNotIn('ModuleRef::<M> {', body)
+        self.assertNotIn('store.directory(', body)
 
     def test_all_inputs_pinned_and_negative_sites_registered(self):
         manifest = life.audit_source()
@@ -52,7 +71,7 @@ class NyxusLifecycleTests(unittest.TestCase):
             items = life.kani.kani_obligations.required(
                 life.PREFIX + suite, {harness}, manifest=manifest)[harness]
             self.assertGreaterEqual(sum(o.category == 'assertion' for o in items), 5)
-            if harness == 'same_address':
+            if harness in {'same_address', 'joined'}:
                 self.assertEqual(sum(o.category == 'cover' for o in items), 2)
 
     def test_sdk_change_fails_before_launch(self):

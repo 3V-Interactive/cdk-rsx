@@ -18,6 +18,10 @@ A single tuple dispatch prepares both decisions before the first write.
 Splitting this into two dispatches can leave a debit applied on credit
 overflow. The `early-negative` control checks that difference.
 
+The [recorded transfer](logged-transfer.md) checks those owners through
+Rechain. The [installed comparison](installed-transfer.md) uses the same
+Rust callbacks on both Wasm widths and checks decision arithmetic and traps.
+
 ## What Kani checks
 
 [The callers](../../proofs/typed-dispatch/cases.rs) retain two independently

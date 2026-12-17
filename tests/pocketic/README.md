@@ -123,6 +123,49 @@ upgrade must preserve the original module hash, scores, and future writes.
 Use the artifact receipts from the package-resolution rehearsal to identify
 the tested dependency closure.
 
+## Check a typed transfer on installed Wasm
+
+Run `python3 -B tools/test.py run --task downstream:installed-transfer` with
+`POCKET_IC_BIN` set to the local executable. The
+[fixture](../canisters/rrt-typed-dispatch/src/accounts/mod.rs) includes the
+[Kani transfer source](../../verification/proofs/typed-dispatch/accounts.rs).
+Two separate Nyxus modules store the balances and tags. This is a disposable
+test installation. Only its controller can send transfers or inject a trap.
+
+The [observer](typed-dispatch.mjs) verifies the canonical artifact and asks
+the management canister for the installed module hash. Each case starts on a
+fresh canister. Each step reads both owners before and after the update.
+On a requested trap the canister reads both owners again after closing the
+write frame and includes those tentative values in the trap text. The runner
+requires that marker and checks rollback in a new query. On ordinary calls
+`applied` and `after` both report the post-call query.
+
+For a standalone wasm64 observation from the repository root, use a fresh
+directory, the pinned [build environment](../../docs/building.md) and the
+locked host packages above.
+
+```sh
+run=$(mktemp -d "$PWD/tests/tmp/typed-dispatch.XXXXXXXX")
+cat > "$run/vectors.json" <<'JSON'
+{"cases":[{"initial":{"from":"12","to":"1","fromTag":"91","toTag":"17"},
+           "steps":[{"amount":"5","trap":false},{"amount":"6","trap":true},
+                    {"amount":"8","trap":false}]}]}
+JSON
+python3 cdk-rsx/tools/build-app.py \
+  --manifest-path tests/canisters/rrt-typed-dispatch/Cargo.toml \
+  --source-file verification/proofs/typed-dispatch/accounts.rs \
+  --name typed-dispatch --out-dir "$run/artifacts" --offline --locked
+node tests/pocketic/typed-dispatch.mjs "$run/artifacts/typed-dispatch" \
+  "$run/vectors.json" "$run/result.json" "$POCKET_IC_BIN"
+```
+
+For wasm32, build with `--wasm-target wasm32-unknown-unknown` and give the
+observer `wasm32-unknown-unknown` as its final argument. Use decimal strings
+for every `u64` and request a trap only on a legal transfer. A standalone
+report records observations. The root task also compares those observations
+with native Rust and an independent rule. The comparison covers the selected
+inputs and installed artifacts only.
+
 ## Reuse a frozen app in a KEEP rehearsal
 
 Load the original prepared artifact while its source is at the recorded build

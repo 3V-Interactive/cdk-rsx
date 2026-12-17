@@ -19,18 +19,35 @@ Use only the ones that match the actual implementation.
 
 | Question | SDK check | Remaining caller obligation |
 | --- | --- | --- |
-| Can an old binding reach a reused address? | [Nyxus lifecycle](workstreams/nyxus-lifecycle.md) checks retirement and reissue against a shared vacant state. | Establish the physical ownership, allocator class and routing assumptions at the use site. |
+| Can an old binding reach a reused address? | [Nyxus lifecycle](workstreams/nyxus-lifecycle.md) follows a handle through release and reissue on the same span across two frames. | Establish the physical ownership, allocator class and routing assumptions at the use site. |
 | Will a nested field update survive decoding? | [Store fields](workstreams/store-fields.md) checks the SDK derive, projection, dirty mark, flush and fresh decode. | Connect the actual record and provider to that byte model and the complete frame lifecycle. |
 | What if both accounts share one map? | [Hylix map laws](workstreams/hylix-map-laws.md) check packed selection and a transfer between two existing rows. | Establish the tree shape and separately justify inserts, removals and other layouts. |
 | Does approval match the eventual indexed rows? | [Ashroot batch](workstreams/ashroot-batch.md) checks bounded preflight and ordered commits. | Keep inputs and owners stable through admission. Justify the schema, custom constraints and storage representation. |
 | What if a second action fails? | [Rechain admission](workstreams/rechain-admission.md) checks transformed records, replay, disabled logging and refusal after an earlier commit. | Connect the chosen record hook, storage and host rollback to the application. |
 | What if a call needs to resume? | [Takt persistence](workstreams/takt-persistence.md) checks which task and ready work change, including the saved request. | Establish peer behavior and the application's evidence for resolving uncertainty. |
 
-These are separate bounded native checks. Running them together does not
-join their initial states, certify installed Wasm or discharge a downstream
-proof obligation. To reuse a result, identify the exact producer inputs,
-show how the application's state maps to the checked state and prove the
-preconditions for each call. Keep tests and models for the remaining gaps.
+## Where the proofs connect
+
+- [Recorded transfer](workstreams/logged-transfer.md) runs Rechain admission
+  and the nested Store decisions on one action. It checks the saved payload,
+  listener, private balances and replay together. A late refusal must leave
+  both accounts and the chain unchanged.
+- [Installed transfer](workstreams/installed-transfer.md) compiles the
+  same Rust decisions for both Wasm widths. It checks the decision bodies
+  symbolically and compares installed observations to the native transaction,
+  including the difference between applying a change and committing a message.
+- [Collection histories](workstreams/owner-history.md) prove mathematical
+  invariants over arbitrary finite histories. [Hylix induction](workstreams/hylix-induction.md)
+  establishes a narrower implementation argument on a fixed three-key
+  leaf. Its transfer keeps the debit key present. A ledger that removes
+  spent accounts and maintains a separate index needs further storage proofs.
+
+These checks have different starting states. The installed transfer uses
+unlogged Store dispatch. Its rollback traces do not establish persistent
+Rechain rollback. To reuse a result, identify the exact producer inputs,
+map the application's state to the checked state and prove the call
+preconditions. The reports do not discharge application obligations by
+themselves.
 
 ## Contract instrumentation
 

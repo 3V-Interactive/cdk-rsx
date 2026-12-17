@@ -157,3 +157,62 @@ fn released_slot() {
         );
     })
 }
+
+// Both Contexts use the same Store and span. The old handle comes from the
+// first create and the directory and free list stay live between frames.
+#[kani::proof]
+#[kani::unwind(4)]
+fn joined() {
+    transient::with_span(false, |slab| {
+        let before = kani::any::<u64>();
+        let after = kani::any::<u64>();
+        let store = directory();
+        let old = {
+            let frame = scope::Context::write_frame(&store);
+            let scope = frame.access();
+            let old = scope.create(&KEY, before).unwrap().reference();
+            assert!(
+                *old.read(&scope, &KEY).unwrap() == before && slab.untouched(),
+                "old owner and adjacent sentinel read back before release"
+            );
+            frame.retire_last();
+            assert!(
+                frame.quiescent() && vacant(&store, slab, old),
+                "old cell publishes its vacant state in the original span"
+            );
+            old
+        };
+        let cx = scope::Context::write_frame(&store);
+        let scope = cx.access();
+        let current = scope.create(&KEY, after).unwrap().reference();
+        assert!(
+            current.pointer == old.pointer
+                && current.identity.slot == old.identity.slot
+                && current.identity.namespace == old.identity.namespace
+                && current.binding_epoch == old.binding_epoch
+                && slab.state() == (2, 2, u16::MAX),
+            "reissue reuses the exact slot and address"
+        );
+        let mut writer = current.write(&scope, &KEY).unwrap();
+        assert!(*writer == after, "reissued cell owns its replacement payload");
+        let read = matches!(old.read(&scope, &KEY), Err(Error::Stale));
+        let write = matches!(old.write(&scope, &KEY), Err(Error::Stale));
+        *writer = !after;
+        drop(writer);
+        assert!(
+            *current.read(&scope, &KEY).unwrap() == !after && slab.untouched(),
+            "second owner keeps its own write and the live neighbor"
+        );
+        cx.retire_last();
+        assert!(
+            cx.quiescent() && slab.available(),
+            "reissued cell returns to the same slab with no live loans"
+        );
+        kani::cover!(before == after, "equal payloads reach the second retirement");
+        kani::cover!(before != after, "distinct payloads reach the second retirement");
+        assert!(
+            read && write && current.identity.generation == 2,
+            "reissue advances generation and rejects stale access while the replacement is busy"
+        );
+    })
+}

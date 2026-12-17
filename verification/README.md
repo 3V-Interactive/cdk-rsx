@@ -92,8 +92,12 @@ Select one pair of positive and negative checks with `--task` and its name.
 | `proof:store-dirty` | [Whole-record write guards, flush, failed reads and retry](docs/workstreams/store-dirty-batch13.md) |
 | `proof:store-fields` | [Generated nested field offsets through Store writes and fresh decoding](docs/workstreams/store-fields.md) |
 | `proof:typed-dispatch` | [Two-owner transfer through Store guards and nested reducer dispatch](docs/workstreams/typed-dispatch.md) |
+| `proof:logged-transfer` | [Rechain admission, two typed Store owners, the saved action and replay in one proof](docs/workstreams/logged-transfer.md) |
+| `downstream:installed-transfer` | [Native execution, symbolic Wasm decision bodies and PocketIC rollback on both widths](docs/workstreams/installed-transfer.md) |
 | `proof:nyxus-lifecycle` | [Store registration and generation checks across Nyxus slot reuse](docs/workstreams/nyxus-lifecycle.md) |
 | `proof:hylix-map-laws` | [Packed search, guarded edits and neighboring values](docs/workstreams/hylix-map-laws.md) |
+| `proof:hylix-induction` | [Base and preservation checks for an arbitrary history on a three-key Hylix leaf](docs/workstreams/hylix-induction.md) |
+| `downstream:owner-history` | [Map, Set and indexed ledger induction in the exported app kit](docs/workstreams/owner-history.md) |
 | `proof:ashroot-batch` | [Insert preflight and ordered index updates](docs/workstreams/ashroot-batch.md) |
 | `proof:store-finalization` | [Two boxed record types and supplied storage](docs/workstreams/store-mixed-finalization.md) |
 | `proof:rechain-reader` | [One saved redirect and an acknowledged prefix of up to two actions](docs/workstreams/rechain-reader.md) |

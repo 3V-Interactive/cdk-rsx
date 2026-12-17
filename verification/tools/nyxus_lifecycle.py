@@ -19,13 +19,15 @@ TRANSIENT = kani.PLATFORM / 'transient.rs'
 ALLOCATION = kani.PLATFORM / 'allocation.rs'
 PRODUCTS = (STORE.BACKEND, STORE.LIB, STORE.SCOPE, store_loans.CHILDREN,
             store_loans.DATA, ALLOCATOR, TRANSIENT, ALLOCATION)
-SUITES = {'retire': 'released_slot', 'reuse': 'same_address', 'generation-negative': 'same_address',
-          'slot-negative': 'released_slot'}
+SUITES = {'retire': 'released_slot', 'reuse': 'same_address', 'joined': 'joined',
+          'generation-negative': 'same_address', 'slot-negative': 'released_slot',
+          'reissue-negative': 'joined'}
 NEGATIVES = {'generation-negative': 'old generation is stale before touching the busy replacement',
-             'slot-negative': 'free-list head names the retired physical slot'}
+             'slot-negative': 'free-list head names the retired physical slot',
+             'reissue-negative': 'reissue advances generation and rejects stale access while the replacement is busy'}
 PREFIX = 'nyxus-lifecycle-'
 SCOPE = ('Native64 class 1 mixed-band Nyxus slab, one supplied 256-byte span with a live sentinel, '
-         'separate Store u64 retirement and reissue checks with the same vacant state predicate. Private heap entry, '
+         'Store u64 retirement and reissue on one span plus separate checks of the vacant state. Private heap entry, '
          'healthy Store with Global directory and no destructor registry. Excludes real provider, '
          'full frame drain, trees, alias-model, retained ABI, Wasm, KEEP and IC guarantees.')
 
@@ -57,6 +59,10 @@ def store(suite):
     # Retain exact directory accesses, identities and typed release dispatch.
     insert = once(complete_item(backend, 'pub(crate) fn insert<M: ModuleMemory>'),
                   'self.register_destructor::<M>(id);', '')
+    if suite == 'reissue-negative':
+        # A fresh slot still gets generation one. Reusing the freed slot
+        # now gives it that same generation, despite an intact resolver.
+        insert = once(insert, '.checked_add(1)', '.checked_add(u64::from(d.free_head == 0))')
     remove = once(complete_item(backend, 'pub(crate) fn remove('),
                   '#[cfg(not(target_family = "wasm"))]\n        self.core.destructors.borrow_mut().remove(&id.slot);', '')
     code += '\nimpl Store {\n' + insert + '\n' + remove + '\n}\n'
@@ -128,7 +134,7 @@ def run(suite):
     source_kani.run('nyxus-lifecycle', suite, {SUITES[suite]}, scope=SCOPE,
                     inputs=inputs, audit=audit_source, stage=sources,
                     negative=NEGATIVES.get(suite), cbmc_args=('--unwindset', 'memcmp.0:36'),
-                    seconds=200)
+                    seconds=300 if SUITES[suite] == 'joined' else 200)
 
 
 if __name__ == '__main__':

@@ -9,7 +9,7 @@
 "cdk-rsx/crates/cdk-rsx-platform/src/allocation.rs" = "33c040f095370bfb6c5d205ea264965d000f5bf031ecf006abe470eb840fb268"
 
 [files]
-"nyxus-lifecycle/cases.rs" = "1490fcf47a15390a1ac4e1fcd169c3fff298e5ee2255f61613b013c5696290c1"
+"nyxus-lifecycle/cases.rs" = "6fe9da5002d6d1ddf392902384ed6d710cf2c882925dc2247e0568064bc1a4e2"
 "nyxus-lifecycle/frame.rs" = "256e90a7c95439ff376fdc44caff289f0616e0da2ad8539c5efca3664ea98a40"
 "nyxus-lifecycle/slab.rs" = "98f6dcc5080ae877d754a6ebc4801c4c065bcef2e101e77c53a592feb11c4865"
 
@@ -24,3 +24,9 @@ same_address = ["nyxus-lifecycle/cases.rs::same_address", "nyxus-lifecycle/slab.
 
 [suites.nyxus-lifecycle-slot-negative]
 released_slot = ["nyxus-lifecycle/cases.rs::released_slot", "nyxus-lifecycle/cases.rs::first_lifetime", "nyxus-lifecycle/slab.rs::with_span"]
+
+[suites.nyxus-lifecycle-joined]
+joined = ["nyxus-lifecycle/cases.rs::joined", "nyxus-lifecycle/slab.rs::with_span"]
+
+[suites.nyxus-lifecycle-reissue-negative]
+joined = ["nyxus-lifecycle/cases.rs::joined", "nyxus-lifecycle/slab.rs::with_span"]

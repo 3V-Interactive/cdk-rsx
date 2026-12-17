@@ -561,7 +561,25 @@ commands = [
   ["{target}/{host}/debug/cdk-rsx", "build", "--manifest-path", "tests/canisters/quickstart/Cargo.toml", "--name", "scores", "--out-dir", "{scratch}/artifacts", "--source-file", "tests/pocketic/package-lock.json", "--source-file", "tests/pocketic/owner-scores.json", "--source-file", "tests/pocketic/verification/OwnerLaw.tla", "--offline", "--locked"],
   ["{target}/{host}/debug/cdk-rsx", "prove", "--target", "ic", "--build-manifest", "{scratch}/artifacts/scores.manifest.json", "--installed-scenario", "tests/pocketic/owner-scores.json", "--owner-law", "tests/pocketic/verification/OwnerLaw.tla", "--tlc-jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--offline", "--explain", "--bounded", "--out-dir", "{run}/owner-installed"],
   ["{target}/{host}/debug/cdk-rsx", "prove", "--build-manifest", "{scratch}/artifacts/scores.manifest.json", "--installed-scenario", "tests/pocketic/owner-scores.json", "--owner-law", "tests/pocketic/verification/OwnerLaw.tla", "--tlc-jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--offline", "--explain", "--bounded", "--check", "{run}/owner-installed/report.json", "--out-dir", "{run}/owner-recheck"],
-  ["python3", "-B", "{run}/owner-installed/verification/tools/owner_collections.py", "model", "--output", "{run}/owner-exported-laws"]
+  ["python3", "-B", "{run}/owner-installed/verification/tools/owner_collections.py", "model", "--output", "{run}/owner-exported-laws"],
+  ["python3", "-EB", "{run}/owner-installed/verification/tools/owner_history.py", "--output", "{run}/owner-exported-history"]
+]
+
+[[task]]
+id = "downstream:installed-transfer"
+suite = "downstream"
+owner = "cdk-rsx-store"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+clean_checkout = true
+timeout = 1200
+dependencies = ["prepare:wire-runtime"]
+packages = ["tests/canisters/rrt-typed-dispatch/Cargo.toml"]
+inputs = ["verification/tools/**", "verification/proofs/installed-transfer/**", "verification/proofs/typed-dispatch/**", "verification/proofs/store-loans/**", "verification/contracts/sdk.json", "cdk-rsx/tools/**", "tests/pocketic/**", "benches/ci/config.json"]
+commands = [
+  ["python3", "-B", "verification/tools/installed_transfer.py", "--pocket-ic", "{pocketic}", "--scratch", "{scratch}", "--output", "{run}/installed-transfer"]
 ]
 
 # Opt in to both installed execution and TLC. Run each fixture on the same

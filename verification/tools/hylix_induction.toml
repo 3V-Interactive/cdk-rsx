@@ -1,0 +1,27 @@
+[source]
+"verification/tools/hylix_map_laws.py" = "9198cc7ea053bb427312e17a19af2cdcad91be60e53f692979a824294df86a41"
+"verification/tools/hylix_map_laws.toml" = "65ed7c7a69d157e39547c3833e8715031da5a01345c867cc82b24c04a7449908"
+"verification/proofs/owner-collections/OwnerCollections.smt2" = "d3ae6d37542a04e96aa59ec30e93e2e44cb2f9567bb6e7cb31a601143c9cc2ad"
+"verification/proofs/owner-collections/Ledger.smt2" = "8571363219ab07cb0777ce100ec69901da3195e1cd208d934171b45396a07822"
+"verification/proofs/hylix-induction/projection.smt2" = "0306fddfd2dbfaf0ec3ff69e5d3cee69780456a341497bf777a9f51985fae03f"
+
+[files]
+"hylix-induction/cases.rs" = "984cc94dc9497a6e3fca0ba8fce4d5bab3a81a5e7b89afe81d186218ccf43237"
+
+[suites.hylix-induction-proof]
+base = ["hylix-induction/cases.rs::base"]
+observe = ["hylix-induction/cases.rs::observe"]
+replace = ["hylix-induction/cases.rs::replace"]
+transfer = ["hylix-induction/cases.rs::transfer"]
+
+[suites.hylix-induction-base-negative]
+base = ["hylix-induction/cases.rs::base"]
+
+[suites.hylix-induction-read-negative]
+observe = ["hylix-induction/cases.rs::observe"]
+
+[suites.hylix-induction-edit-negative]
+replace = ["hylix-induction/cases.rs::replace"]
+
+[suites.hylix-induction-transfer-negative]
+transfer = ["hylix-induction/cases.rs::transfer"]

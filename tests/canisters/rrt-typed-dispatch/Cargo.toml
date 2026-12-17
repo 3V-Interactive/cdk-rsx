@@ -1,0 +1,15 @@
+[package]
+name = "rrt-typed-dispatch-canister"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cdk-rsx.workspace = true
+cdk-rsx-memory-abi.workspace = true
+cdk-rsx-store.workspace = true

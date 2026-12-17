@@ -1,7 +1,7 @@
 // Fixed leaf payload with a bystander field. Both owners have the same type.
 #[repr(C)]
 #[derive(Clone, Copy, PartialEq, Eq)]
-struct Account {
+pub struct Account {
     balance: u64,
     tag: u64,
 }
@@ -25,6 +25,7 @@ struct Change {
     next_balance: u64,
 }
 
+#[cfg_attr(target_family = "wasm", inline(never))]
 fn debit(owner: &Account, amount: &u64) -> std::result::Result<Change, Refusal> {
     if *amount == 0 {
         return Err(Refusal::Zero);
@@ -39,6 +40,7 @@ fn debit(owner: &Account, amount: &u64) -> std::result::Result<Change, Refusal> 
         .ok_or(Refusal::Insufficient)
 }
 
+#[cfg_attr(target_family = "wasm", inline(never))]
 fn credit(owner: &Account, amount: &u64) -> std::result::Result<Change, Refusal> {
     owner
         .balance

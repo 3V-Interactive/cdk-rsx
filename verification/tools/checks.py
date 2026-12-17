@@ -23,7 +23,8 @@ PROOFS = ROOT / 'verification/proofs'
 # Each of these runners supplies a read-only inputs() inventory, an
 # audit_source() gate and an all action that also requires its controls.
 _COMPOSITION = ('typed-dispatch', 'store-fields', 'nyxus-lifecycle', 'hylix-map-laws',
-                'ashroot-batch', 'rechain-admission', 'takt-persistence')
+                'ashroot-batch', 'rechain-admission', 'takt-persistence',
+                'logged-transfer', 'hylix-induction')
 
 # These existing functions were reviewed as path inventories. In particular,
 # minima_bytes.sources() is a generator and is deliberately absent here.
@@ -34,7 +35,7 @@ hylix_coalescing hylix_coherence hylix_flush hylix_histories hylix_pool
 hylix_publication index_delta icrc_ledger icrc_history migration_builder migration_reuse migration_shape
 migration_values minima_bulk minima_bytes minima_generations minima_mapping
 minima_pages minima_publication minima_wrappers nyxus_allocator_entry
-nyxus_histories nyxus_slabs owner_collections packed_nodes peer_payment platform_scratch rechain_pure rechain_reader shared_tail slab_embedding_native sdk_contracts
+nyxus_histories nyxus_slabs installed_transfer owner_collections owner_history packed_nodes peer_payment platform_scratch rechain_pure rechain_reader shared_tail slab_embedding_native sdk_contracts
 slab_lifetime sparse_callbacks sparse_payload stable_authority store_childmap
 store_finalization takt_keep target_configs transaction_expiry tree_deletion tree_migration tree_publication
 wasm_authority working_set_coherence working_set_load'''.split()
@@ -45,6 +46,7 @@ store_bindings store_children store_completion store_conversion store_dirty
 store_frame store_loans store_records store_retirement tripwire_window'''.split()
 _SOURCE_GUARDS = {
     **{component: (component.replace('-', '_'), 'audit_source') for component in _COMPOSITION},
+    'installed-transfer': ('installed_transfer', 'audit_source'),
     'allocator-return': ('allocator_return', 'audit_source'),
     'ic-protocol': ('ic_protocol', 'audit_source'),
     'icrc-ledger': ('icrc_ledger', 'audit_source'),
@@ -198,6 +200,13 @@ def descriptors(root=ROOT):
         'inputs': _component_inputs('owner-collections', inventories),
         'rust': True, 'timeout': 600,
     })
+    tasks.append({
+        'id': 'downstream:owner-history', 'suite': 'downstream',
+        'commands': [['python3', '-B', 'verification/tools/owner_history.py',
+                      '--output', '{run}/owner-history']],
+        'inputs': _component_inputs('owner-collections', inventories),
+        'timeout': 300,
+    })
     # One task owns the sequential CLI actions that share .kani-runner.lock.
     # Kani's equality action already requires its designated negative control.
     kani = _module('kani')
@@ -240,7 +249,7 @@ def descriptors(root=ROOT):
             'id': f'proof:{component}', 'suite': 'proof',
             'commands': [['python3', '-B', runner, action] for action in actions],
             'inputs': _component_inputs(component, inventories),
-            'timeout': 1200 if component in _COMPOSITION else 900,
+            'timeout': 1500 if component == 'logged-transfer' else 1200 if component in _COMPOSITION else 900,
             'clean_checkout': True, 'paths': tool_paths,
         })
     # Keep finite design models separate from source-linked Rust proofs.
@@ -369,6 +378,8 @@ def audit(component):
     guard = _SOURCE_GUARDS.get(component)
     if guard:
         getattr(_module(guard[0]), guard[1])()
+    if component == 'owner-collections':
+        _module('owner_history').audit_source()
     return {'kind': 'source-admission', 'component': component,
             'authoredFiles': len(paths), 'componentGuard': '.'.join(guard) if guard else None,
             'claim': 'Lexical premise/source checks only; no solver proof was executed.'}
