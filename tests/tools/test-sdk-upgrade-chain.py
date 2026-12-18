@@ -96,6 +96,17 @@ class UpgradeChainTest(unittest.TestCase):
         helper["version"] = "1.0.1"
         CHAIN.verify_archive_history(releases)
 
+    def test_ashroot_memory_declarations_match_published_0_1_4(self):
+        # Store includes these entire files in the installed catalog, separately
+        # from the SDK implementation policies reviewed during qualification.
+        root = CHAIN.ROOT / "cdk-rsx/crates/cdk-rsx-ashroot/src"
+        for name, digest in (
+            ("database.rs", "2058280151b213dd803b08fccd5da524e1fe32d0b7b027efc9185db16d5c5ae4"),
+            ("backend/minima.rs", "a3853b03fc8ce1ce0550e287e40e42e69eab47fb863005a0c35be7b7dbfc6480"),
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(CHAIN.record(root / name)["sha256"], digest)
+
     def test_rejects_provisional_image_and_changed_app_code(self):
         released, next_release = self.release("0.1.2"), self.release("0.1.3")
         previous = CHAIN.read_image(self.path, released, self.manifest(released))

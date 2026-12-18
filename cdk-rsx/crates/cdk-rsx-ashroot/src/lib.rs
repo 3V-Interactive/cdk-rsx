@@ -4,7 +4,8 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 
 pub mod backend;
-mod database;
+// Keep the deployed database declaration byte-for-byte intact. See build.rs.
+include!(concat!(env!("OUT_DIR"), "/database_module.rs"));
 pub mod index;
 pub mod key;
 mod macros;

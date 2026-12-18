@@ -32,6 +32,14 @@ to the candidate copy of `src/notices/mod.rs`. The chain checks the exact
 file hashes on each side and compares every other app source. Leave both
 predecessors untouched. Use that ported source for subsequent releases.
 
+For the mixed Ashroot fixture, Store includes every byte of the database and
+Minima declaration files in the installed catalog. Even adding a read-only
+method to one of those files changes admission. Keep the 0.1.4 declarations
+intact. The [Ashroot build script](../cdk-rsx/crates/cdk-rsx-ashroot/build.rs)
+compiles private extensions alongside the database and points Store at the
+original declaration. Check the Minima policy records in all four mixed
+images. Matching those records alone cannot establish catalog compatibility.
+
 The 0.1.4 → 0.1.5 Wire check expects the [new default frame and
 traversal budgets](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
 on the constructor and every side of a method that used the complete old

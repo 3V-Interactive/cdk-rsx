@@ -15,8 +15,9 @@ ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/ashroot-batch'
 MANIFEST = Path(__file__).with_suffix('.toml')
 CONTRACTS = scalar.PROOFS / 'contracts.rs'
-NATIVE = scalar.SOURCES['database.rs'].parent / 'backend/native.rs'
-SDK = (*scalar.SOURCES.values(), NATIVE)
+NATIVE = scalar.ASHROOT / 'src/backend/native.rs'
+ADMISSION = scalar.ASHROOT / 'src/check_inserts.rs'
+SDK = (*scalar.SOURCES.values(), NATIVE, ADMISSION, scalar.ASHROOT / 'build.rs')
 SCOPE = ("Native64, up to two stable ordered inserts in a coherent three-ID schema with sparse u8 unique and "
          "self or external foreign index. Actual selected check_inserts, Cons/Nil/Unique/Foreign batch checks, "
          "mutate_locked, native edit_with and scalar index commit. Supplied fault-free access, array rows and "
@@ -72,13 +73,13 @@ def batch_index(index):
     return ''.join(parts)
 
 
-def protocol(db, native, scalar_protocol):
+def protocol(db, admission, native, scalar_protocol):
     edit = complete_item(native, "fn edit_with<'a, I: PrimaryKey, T>(")
     edit = scalar.replace(edit, [("fn edit_with<'a, I: PrimaryKey, T>(", 'fn edit_with<T>('),
                                  ('Self::Rows<I>', '[Option<Row>;N]'), ('key: I', 'key: u8'),
                                  ("Self::Input<'a>", 'Self'),
                                  ('use std::collections::btree_map::Entry;', 'use crate::Entry;')])
-    body = scalar.body(db, 'pub fn check_inserts<S: TableIn<D>>(')
+    body = scalar.body(admission, 'pub fn check_inserts<S: TableIn<D>>(')
     body = scalar.replace(body, [('self.read::<S, _>', 'self.read'),
                                  ('std::collections::BTreeSet::new()', 'Ids::default()'),
                                  ('S::Row::', 'Row::'), ('S::validate', 'validate'),
@@ -102,7 +103,8 @@ def assemble(suite):
     schema = (contracts[:contracts.index('impl Ordered {')]
               + contracts[contracts.index('trait Projection {'):contracts.index('enum Fault {')])
     schema = schema[:schema.rindex('#[derive(')]
-    methods = protocol(scalar.SOURCES['database.rs'].read_text(), NATIVE.read_text(), sources['protocol.rs'].decode())
+    methods = protocol(scalar.SOURCES['database.rs'].read_text(), ADMISSION.read_text(),
+                       NATIVE.read_text(), sources['protocol.rs'].decode())
     index = sources['index.rs'].decode() + batch_index(scalar.SOURCES['index.rs'].read_text())
     if suite == 'unique-negative':
         index = once(index, '&& previous != id', '&& previous == id')

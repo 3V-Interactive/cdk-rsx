@@ -18,6 +18,14 @@ mod minima;
 #[cfg(feature = "minima")]
 pub use minima::Minima;
 
+// ThinLTO can inline every SlotArena operation into its callers. Keep a
+// reference to the Minima object until the linker picks up its policy section.
+// The linker can then discard the pointer without adding a runtime call.
+#[cfg(all(feature = "minima", target_family = "wasm"))]
+#[used(compiler)]
+static MINIMA_POLICIES: fn(&cdk_rsx_collections_minima::SlotId, &mut [u8]) =
+    <cdk_rsx_collections_minima::SlotId as cdk_rsx_engine_minima::Fixed>::encode;
+
 /// Unforgeable authority for infrastructure operations; applications use Database.
 pub struct Permit(());
 pub(crate) const PERMIT: Permit = Permit(());

@@ -1,11 +1,13 @@
 [source]
-"cdk-rsx/crates/cdk-rsx-ashroot/src/database.rs" = "798dbd2c2888c155a49e3e3238060edf5af4db465b6f4e220497bf038b6163c5"
+"cdk-rsx/crates/cdk-rsx-ashroot/build.rs" = "d3d0eff506269234084b902bca9e73c2424c69d56f1c3612ef45076c62a8d3c9"
+"cdk-rsx/crates/cdk-rsx-ashroot/src/check_inserts.rs" = "723cd6f9b953c10a52dca51e12bac326822b9fe3f5a25a2c34676873b4a133b4"
+"cdk-rsx/crates/cdk-rsx-ashroot/src/database.rs" = "2058280151b213dd803b08fccd5da524e1fe32d0b7b027efc9185db16d5c5ae4"
 "cdk-rsx/crates/cdk-rsx-ashroot/src/index.rs" = "242679afc4ee28c62f182336df16c6770a4082b06b28504d478fb6f96f9a8fb4"
-"cdk-rsx/crates/cdk-rsx-ashroot/src/backend/mod.rs" = "4fdab02bf564180e4c2c835fddb10aa0b61730364fb3904e10ce0686c28f4fe5"
-"cdk-rsx/crates/cdk-rsx-ashroot/src/lib.rs" = "1f538a5ef3498c7b156555274f111b99e7a0e6d69041705e607601d869418f78"
+"cdk-rsx/crates/cdk-rsx-ashroot/src/backend/mod.rs" = "a1ac754da24ab2b40ffcccac5eb815706c9d91aab17874b1cb821060ece5a607"
+"cdk-rsx/crates/cdk-rsx-ashroot/src/lib.rs" = "4d17aa942853a97e7cf4423d7043e8c3b0f5d1b8b8b27ae1e085efcbedf3f942"
 "cdk-rsx/crates/cdk-rsx-ashroot/src/schema.rs" = "9606ee2b23d6c7c270b95abac1f9395d0c806314920a905f3a2570b25b21ea15"
 "cdk-rsx/crates/cdk-rsx-ashroot/src/backend/native.rs" = "5f8961ac41628d87527762edda449296f29fa87623770e0c1e815904a6b2c08b"
-"verification/tools/ashroot_integrity.py" = "75b87924bf77192bfee8185285a4f46d323412c0a9b5f23560a0005532acfdd9"
+"verification/tools/ashroot_integrity.py" = "4c39da3832a4924cc1ac4315d3f59b0ff8fa964026557dc8cd4985eea74df00a"
 "verification/proofs/ashroot-integrity/contracts.rs" = "893b30230479dbd04c6a8630312c1de117ff3f825e69e17aeb5a0c4331fdc090"
 
 [files]

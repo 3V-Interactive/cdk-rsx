@@ -41,13 +41,20 @@ This proof establishes no rollback property.
 The [runner](../../tools/ashroot_batch.py) reuses the
 [scalar integrity builder](../../tools/ashroot_integrity.py) for the concrete
 schema, mode checks, scalar index logic, gate and `mutate_locked`. It selects
-[check_inserts and insert](../../../cdk-rsx/crates/cdk-rsx-ashroot/src/database.rs)
+[check_inserts](../../../cdk-rsx/crates/cdk-rsx-ashroot/src/check_inserts.rs),
+[insert](../../../cdk-rsx/crates/cdk-rsx-ashroot/src/database.rs)
 and the [batch index methods](../../../cdk-rsx/crates/cdk-rsx-ashroot/src/index.rs)
 for the Unique, Foreign, Cons and Nil implementations. Foreign uses the
 default batch methods. With an external parent, the selected
 [native edit_with](../../../cdk-rsx/crates/cdk-rsx-ashroot/src/backend/native.rs)
 prepares while holding a write loan. Self-references require preparation
 under a read loan before opening the write loan.
+
+The [Ashroot build script](../../../cdk-rsx/crates/cdk-rsx-ashroot/build.rs)
+places both methods in the same private module while preserving the original
+memory declaration file for upgrades. The runner pins the script, module
+wiring and both source files. It extracts the methods directly from those
+files. Equivalence of the generated module is outside this proof.
 
 The [finite effects](../../proofs/ashroot-batch/effects.rs) supply the
 read and write scopes, primary slots, index entries and parent lookup.

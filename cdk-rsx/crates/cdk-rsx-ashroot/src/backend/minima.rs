@@ -14,13 +14,6 @@ use core::ops::Bound;
 
 const MINIMA_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("minima.rs");
 
-// ThinLTO can inline every SlotArena operation into its callers. Keep a
-// reference to the Minima object until the linker picks up its policy section.
-// The linker can then discard the pointer without adding a runtime call.
-#[cfg(target_family = "wasm")]
-#[used(compiler)]
-static MINIMA_POLICIES: fn(&SlotId, &mut [u8]) = <SlotId as Fixed>::encode;
-
 /// Fixed rows in Minima SlotArena, with exact native PK and ordered indexes.
 /// Minima's Fixed contract requires Clone for decoded values; neither Nyxus nor
 /// Hylix rows acquire that requirement through this adapter.

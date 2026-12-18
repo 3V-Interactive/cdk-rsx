@@ -11,6 +11,8 @@ class AshrootBatch(unittest.TestCase):
     def test_composed_protocol(self):
         manifest = batch.audit_source()
         self.assertIn('verification/tools/ashroot_integrity.py', manifest['source'])
+        for name in ('build.rs', 'src/lib.rs', 'src/database.rs', 'src/check_inserts.rs'):
+            self.assertIn('cdk-rsx/crates/cdk-rsx-ashroot/' + name, manifest['source'])
         files = batch.stage('proof')
         preflight = files['protocol.rs'].decode()
         for call in ('table.contains_key(*id)?', 'ids.insert(*id)', 'ids.contains(&key)',
