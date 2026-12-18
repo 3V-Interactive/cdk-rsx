@@ -24,8 +24,15 @@ persistence policy. Add coverage for any additional supported release path.
 
 ## Qualify each app's exact SDK transition
 
-Copy the frozen app sources. Change only the SDK pins and lock, and retain
-the app's target, Cargo features and owner declarations. Set a private
+Copy the frozen app sources. Update the SDK and matching Wire pins and lock.
+Keep the app's target, Cargo features, owner declarations and source frozen.
+For both Rechain 0.1.4 → 0.1.5 pairs apply only the
+[three-line direct reducer port](../cdk-rsx/crates/cdk-rsx/docs/migrating-0.1.5.md#port-a-direct-rechain-reducer)
+to the candidate copy of `src/notices/mod.rs`. The chain checks the exact
+file hashes on each side and compares every other app source. Leave both
+predecessors untouched. Use that ported source for subsequent releases.
+
+Set a private
 `CARGO_HOME` and `CARGO_TARGET_DIR` per app, using the candidate's exact
 staged Cargo directory source. Build the unqualified image and run the
 registry qualification using the original completed baseline.

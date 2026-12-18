@@ -14,6 +14,11 @@ ROOT = Path(__file__).resolve().parents[2]
 FORMAT = "cdk-rsx-release-upgrade-chain-v1"
 BASELINE = "0.1.2"
 LANES = ("quickstart", "ashroot", "takt", "rechain")
+# The direct reducer edit in docs/migrating-0.1.5.md, applied to the frozen
+# 0.1.2 notices starter. No memory, action or business logic changes.
+NOTICE_MODULE = "src/notices/mod.rs"
+NOTICE_BEFORE = "b046a6ddba2d2f32f0aab700653d783f1720cb971993ece01e5dd87501f2bcc6"
+NOTICE_AFTER = "c5fa19b9d36ddfb5296d385d01baa055058c9ea2266568a485e86408d595cec8"
 SEMVER = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
 STEM = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]*")
 
@@ -108,7 +113,7 @@ def read_release(base, row, commit):
             "packages": packages}
 
 
-def read_image(base, release, spec, predecessor=None, *, rejected=False, fresh=False):
+def read_image(base, release, spec, predecessor=None, *, lane=None, rejected=False, fresh=False):
     artifact = pinned(base, spec)
     manifest = read_json(Path(artifact["path"]))
     build = manifest["canonicalBuild"]
@@ -148,20 +153,28 @@ def read_image(base, release, spec, predecessor=None, *, rejected=False, fresh=F
                 f"{artifact['path']}: fresh predecessor must be a normal build, not an upgrade build")
     app_dir = Path(build["manifest_path"]).parent
     # These four frozen starter apps own their retained schema in src/. Their
-    # Cargo locks/pins intentionally move forward, while the app code does not.
+    # Freeze all source differences except the reviewed reducer signature port.
     code = {}
     for source in manifest["sources"]:
         file = Path(source["path"])
         if file.is_relative_to(app_dir):
             relative = file.relative_to(app_dir)
             if relative.parts[0] == "src" or str(relative) == "build.rs":
-                code[relative.as_posix()] = source["sha256"]
+                key = relative.as_posix()
+                require(key not in code, f"{artifact['path']}: duplicate app source {key}")
+                code[key] = source["sha256"]
     require(any(path.startswith("src/") for path in code), f"{artifact['path']}: missing frozen app source")
     app = (build["package"], build["target"], sorted(build["features"]))
     if predecessor is not None and not rejected:
-        require((app, code) == predecessor["app_source"],
+        old_app, old_code = predecessor["app_source"]
+        if (lane, predecessor["version"], name) == ("rechain", "0.1.4", "0.1.5"):
+            require(old_code.get(NOTICE_MODULE) == NOTICE_BEFORE,
+                    f"{artifact['path']}: expected the frozen Rechain notices reducer")
+            old_code = {**old_code, NOTICE_MODULE: NOTICE_AFTER}
+        require((app, code) == (old_app, old_code),
                 f"{artifact['path']}: app code, layout profile or feature set differs from predecessor")
-    return {"manifest": artifact, "wasm_sha256": manifest["wasmSha256"], "app_source": (app, code)}
+    return {"version": name, "manifest": artifact, "wasm_sha256": manifest["wasmSha256"],
+            "app_source": (app, code)}
 
 
 def fresh_predecessors(base, lane, archived, chain, config):
@@ -173,9 +186,9 @@ def fresh_predecessors(base, lane, archived, chain, config):
         pair = config[successor]
         old = read_image(base, archived[i - 1], pair["baseline"], fresh=True)
         require(old["manifest"] != chain[i - 1]["manifest"]
-                and old["app_source"] == chain[0]["app_source"],
+                and old["app_source"] == chain[i - 1]["app_source"],
                 f"{lane}: fresh predecessor must use the same frozen app without inheriting the chain")
-        new = read_image(base, archived[i], pair["candidate"], old)
+        new = read_image(base, archived[i], pair["candidate"], old, lane=lane)
         pairs[successor] = [old, new]
     return pairs
 
@@ -264,7 +277,7 @@ def rehearsal(spec_file, pocket_ic, output):
         images = all_images[lane] = []
         for release in archived:
             images.append(read_image(base, release, config["images"][release["version"]],
-                                     images[-1] if images else None, fresh=not images))
+                                     images[-1] if images else None, lane=lane, fresh=not images))
         for successor, pair in fresh_predecessors(base, lane, archived, images,
                                                   config.get("fresh_predecessors", {})).items():
             fresh[lane, successor] = pair

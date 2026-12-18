@@ -7,6 +7,7 @@ compression libraries.
 
 | Task | Guide |
 | --- | --- |
+| Port an existing app to 0.1.5 | [Reducer changes and migration checklist](../cdk-rsx/crates/cdk-rsx/docs/migrating-0.1.5.md) |
 | Set up and build an application with the pinned compiler | [Agent quickstart](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart), [SDK checkout builds](building.md) |
 | Test an application locally with PocketIC | [Test through a generated Wire client](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#try-the-generated-client-locally) |
 | Install or upgrade an application on ICP | [Deploy with ICP CLI](../cdk-rsx/crates/cdk-rsx/docs/deployment.md) |

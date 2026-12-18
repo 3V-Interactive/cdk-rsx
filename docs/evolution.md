@@ -1,5 +1,8 @@
 # Application evolution and canister upgrades
 
+For the 0.1.5 SDK update, start with the
+[app migration guide](../cdk-rsx/crates/cdk-rsx/docs/migrating-0.1.5.md).
+
 Decide which releases and deployed state the application supports before
 planning a migration. An application can change its public Wire schema, one
 memory owner, a table schema, or the build underneath the whole root. Each

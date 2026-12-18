@@ -108,6 +108,36 @@ class UpgradeChainTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "released archive"):
             CHAIN.read_image(self.path, next_release, wrong, previous)
 
+    def test_only_the_reviewed_rechain_source_port_can_cross_the_release_boundary(self):
+        def image(version, digest, predecessor=None, *, lane="rechain", **changes):
+            release = self.release(version)
+            spec = self.manifest(release, predecessor and predecessor["manifest"], **changes)
+            path = Path(spec["path"])
+            data = CHAIN.read_json(path)
+            app = Path(data["canonicalBuild"]["manifest_path"]).parent
+            data["sources"].append({"path": str(app / CHAIN.NOTICE_MODULE), "sha256": digest})
+            spec = self.save(path.name, data)
+            return CHAIN.read_image(self.path, release, spec, predecessor, lane=lane)
+
+        old = image("0.1.4", CHAIN.NOTICE_BEFORE)
+        new = image("0.1.5", CHAIN.NOTICE_AFTER, old)
+        self.assertEqual(old["app_source"][1][CHAIN.NOTICE_MODULE], CHAIN.NOTICE_BEFORE)
+        self.assertEqual(new["app_source"][1][CHAIN.NOTICE_MODULE], CHAIN.NOTICE_AFTER)
+        image("0.1.6", CHAIN.NOTICE_AFTER, new)
+        for version, digest, kwargs in [
+            ("0.1.5", CHAIN.NOTICE_BEFORE, {}),
+            ("0.1.5", "f" * 64, {}),
+            ("0.1.5", CHAIN.NOTICE_AFTER, {"code": "f"}),
+            ("0.1.5", CHAIN.NOTICE_AFTER, {"lane": "takt"}),
+            ("0.1.6", CHAIN.NOTICE_AFTER, {}),
+        ]:
+            with self.subTest(version=version, digest=digest, kwargs=kwargs):
+                with self.assertRaisesRegex(ValueError, "app code"):
+                    image(version, digest, old, **kwargs)
+        wrong = image("0.1.4", "e" * 64)
+        with self.assertRaisesRegex(ValueError, "frozen Rechain"):
+            image("0.1.5", CHAIN.NOTICE_AFTER, wrong)
+
     def test_later_hops_require_an_independent_fresh_predecessor_and_bound_successor(self):
         versions = [self.release(f"0.1.{patch}") for patch in (2, 3, 4)]
         chain = []

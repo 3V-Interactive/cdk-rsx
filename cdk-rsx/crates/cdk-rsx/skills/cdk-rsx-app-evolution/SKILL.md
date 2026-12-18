@@ -17,6 +17,11 @@ description: Change a CDK RSX app, plan a first production release, or rehearse 
   build receipts, exact owner declarations, and supported generated clients
   with their runtimes and codecs. Start from those baselines.
 
+When moving to 0.1.5, read `cdk-rsx docs cdk-rsx docs/migrating-0.1.5.md`
+from the candidate checkout. Port the app in place. Keep the existing
+history, action encoding, owner declarations and supported clients through
+the rehearsal. Separate optional refactors from the source port.
+
 ## Design the change with the user
 
 Start from the agreed design, current behavior and pending operations.
