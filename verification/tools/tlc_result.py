@@ -1,6 +1,8 @@
 """Common input and transcript checks for the pinned TLC runner."""
 import hashlib
+import os
 import re
+import subprocess
 
 
 def digest(data):
@@ -10,6 +12,35 @@ def digest(data):
 def require(condition, reason):
     if not condition:
         raise ValueError(reason)
+
+
+def stage_jar(stage, jar, pin):
+    # The manifest can add sibling jars to the classpath. Keep the pinned
+    # bytes alone, separate even from caller-supplied model files.
+    body = jar.read_bytes()
+    require(digest(body) == pin, 'TLC jar digest mismatch')
+    directory = stage / 'tool'
+    directory.mkdir()
+    (directory / 'tlc.jar').write_bytes(body)
+
+
+def java(stage, log, *args, timeout=120):
+    command = ['java', f'-Djava.io.tmpdir={stage}', '-XX:+UseParallelGC', '-Xmx512m',
+               '-cp', 'tool/tlc.jar', *args]
+    with log.open('x') as stream:
+        return subprocess.run(command, cwd=stage, stdout=stream, stderr=subprocess.STDOUT,
+                              env={'PATH': os.environ['PATH']}, timeout=timeout)
+
+
+def search(stage, output, name, model, settings=None, *, suffix='.txt', timeout=120):
+    filename = name + '.cfg'
+    if settings is not None:
+        (stage / filename).write_text(settings)
+        (output / filename).write_text(settings)
+    log = output / (name + suffix)
+    proc = java(stage, log, 'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1',
+                '-metadir', str(stage / name), '-config', filename, model, timeout=timeout)
+    return proc, log
 
 
 def validate(name, expected, code, output, *, temporal=False):

@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import tomllib
 
+import tlc_result
 import async_delivery as tlc
 
 ROOT = tlc.ROOT
@@ -44,7 +45,8 @@ def run(generator, jar, output):
         for name, (kind, expected) in EXPECTED.items()], 'Unexpected generated retry obligations')
     results = []
     with tempfile.TemporaryDirectory(dir=output) as temp:
-        stage = Path(temp)
+        stage = Path(temp).resolve()
+        tlc_result.stage_jar(stage, jar, pins['jar_sha256'])
         for path in model.iterdir():
             (stage / path.name).write_bytes(path.read_bytes())
         # A logical timeout leaves the Reactor address live. Even with budget
@@ -54,12 +56,7 @@ def run(generator, jar, output):
             'SPECIFICATION Spec\nCONSTANT Mode = "Safety"\nINVARIANT NeverPendingRead\n')
         checks = {**EXPECTED, 'PendingRead': ('witness', 'NeverPendingRead')}
         for name, (_, violation) in checks.items():
-            cmd = ['java', f'-Djava.io.tmpdir={stage}', '-XX:+UseParallelGC', '-Xmx512m', '-cp', jar,
-                   'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1', '-metadir', stage / name,
-                   '-config', name + '.cfg', 'WorkflowData.tla']
-            log = output / (name + '.txt')
-            with log.open('w') as stream:
-                proc = subprocess.run(cmd, cwd=stage, stdout=stream, stderr=subprocess.STDOUT, timeout=120)
+            proc, log = tlc_result.search(stage, output, name, 'WorkflowData.tla')
             text = log.read_text()
             result = tlc.validate(name, violation, proc.returncode, text)
             if name == 'ReachAutomatic':

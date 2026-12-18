@@ -299,20 +299,12 @@ def run(jar, output, spec_source=None, replica_source=None):
     output.mkdir(parents=True, exist_ok=False)
     results = []
     with tempfile.TemporaryDirectory(dir=output) as temp:
-        stage = Path(temp)
+        stage = Path(temp).resolve()
+        tlc_result.stage_jar(stage, jar, manifest['jar_sha256'])
         for name, data in files.items():
             (stage / name).write_bytes(data)
         for name, module, cfg, expected in cases(files):
-            filename = name + '.cfg'
-            (stage / filename).write_text(cfg)
-            (output / filename).write_text(cfg)
-            command = ['java', f'-Djava.io.tmpdir={stage}', '-XX:+UseParallelGC', '-Xmx512m',
-                       '-cp', str(jar), 'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1',
-                       '-metadir', str(stage / name), '-config', filename, module + '.tla']
-            log = output / (name + '.txt')
-            with log.open('w') as stream:
-                proc = subprocess.run(command, cwd=stage, stdout=stream, stderr=subprocess.STDOUT,
-                                      timeout=120)
+            proc, log = tlc_result.search(stage, output, name, module + '.tla', cfg)
             text = log.read_text()
             row = tlc_result.validate(name, expected, proc.returncode, text,
                                       temporal=name in TEMPORAL)

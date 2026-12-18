@@ -13,6 +13,7 @@ import sys
 import tempfile
 import tomllib
 
+import tlc_result
 import async_delivery as tlc
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -157,27 +158,20 @@ def trace(output, plan):
     return [(plan[pc - 1], values) for pc, values in rows[1:]]
 
 
-def check_model(jar, output):
+def check_model(jar, output, pin):
     results, traces = {}, {}
     with tempfile.TemporaryDirectory(dir=output) as temp:
-        stage = Path(temp)
+        stage = Path(temp).resolve()
+        tlc_result.stage_jar(stage, jar, pin)
         for path in MODULES:
             (stage / path.name).write_bytes(path.read_bytes())
         for name, expected in CASES.items():
             invariant = expected or ('HandlerSafety' if name == 'HandlerSafe' else 'NoBlindRetry')
             config = f'SPECIFICATION Spec\nCONSTANT Mode = "{name}"\nINVARIANT {invariant}\n'
-            (stage / f'{name}.cfg').write_text(config)
-            (output / f'{name}.cfg').write_text(config)
-            command = ['java', f'-Djava.io.tmpdir={stage}', '-XX:+UseParallelGC', '-Xmx512m',
-                       '-cp', str(jar), 'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1',
-                       '-metadir', str(stage / name), '-config', f'{name}.cfg', MODEL.name]
-            log = output / f'{name}.txt'
-            with log.open('w') as stream:
-                proc = subprocess.run(command, cwd=stage, stdout=stream, stderr=subprocess.STDOUT,
-                                      timeout=120)
+            proc, log = tlc_result.search(stage, output, name, MODEL.name, config)
             body = log.read_text()
             results[name] = {**tlc.validate(name, expected, proc.returncode, body),
-                             'command': command, 'configSha256': digest(config.encode()),
+                             'command': proc.args, 'configSha256': digest(config.encode()),
                              'traceSha256': digest(log.read_bytes())}
             if expected:
                 plan = {'Fixture': FIXTURE, 'Eviction': CHAT}.get(name, CONTROL)
@@ -459,7 +453,7 @@ def run(paths, jar, output):
     (output / 'executions').mkdir()
     for name in SCENARIOS:
         (output / 'executions' / f'{name}.json').write_bytes(records[name])
-    results, traces = check_model(jar, output)
+    results, traces = check_model(jar, output, pin)
     steps = compare(reports, traces['Fixture'])
     reduced = reduction(traces, traces['Fixture'])
     require(audit_source() == sources and digest(jar.read_bytes()) == pin

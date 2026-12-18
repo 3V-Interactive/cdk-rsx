@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import tomllib
 
+import tlc_result
 import async_delivery as tlc
 from async_delivery import digest, require
 
@@ -91,18 +92,11 @@ def run(jar, output):
     output.mkdir(parents=True, exist_ok=False)
     results = []
     with tempfile.TemporaryDirectory(dir=output) as temp:
-        stage = Path(temp)
+        stage = Path(temp).resolve()
+        tlc_result.stage_jar(stage, jar, jar_hash)
         (stage / MODEL.name).write_bytes(source)
         for name, config, expected in cases():
-            filename = name + '.cfg'
-            (stage / filename).write_text(config)
-            (output / filename).write_text(config)
-            command = ['java', f'-Djava.io.tmpdir={stage}', '-XX:+UseParallelGC', '-Xmx512m',
-                       '-cp', jar, 'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1',
-                       '-metadir', stage / name, '-config', filename, MODEL.name]
-            log = output / (name + '.txt')
-            with log.open('w') as stream:
-                proc = subprocess.run(command, cwd=stage, stdout=stream, stderr=subprocess.STDOUT, timeout=60)
+            proc, log = tlc_result.search(stage, output, name, MODEL.name, config, timeout=60)
             row = validate(name, expected, proc.returncode, log.read_text())
             results.append(dict(row, configSha256=digest(config.encode())))
             print(f"{name}: {row['outcome']}, {row['distinctStates']} distinct states", flush=True)

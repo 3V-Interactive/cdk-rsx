@@ -62,6 +62,11 @@ to contradict that assertion. The default `proof-audit:async-delivery` task
 only checks [reviewed source hashes](../../tools/async_delivery.toml) and the
 property inventory. It runs without Java.
 
+The [shared launcher](../../tools/tlc_result.py) checks the JAR digest
+and copies the verified bytes into an empty directory for TLC. This keeps
+neighboring libraries named by the JAR manifest out of the search. Only
+`PATH` passes through to Java.
+
 ## Use the model in an app
 
 Set `harness` to this repository's absolute path. Start with the two Order
@@ -74,8 +79,9 @@ jar="$harness/cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"
 mkdir order-model && cd order-model
 cp "$lib/Order.tla" "$lib/Order.cfg" .
 run=$(mktemp -d)
-java -XX:+UseParallelGC -Xmx512m -DTLA-Library="$lib" -Djava.io.tmpdir="$run" \
-  -cp "$jar" tlc2.TLC -workers 1 -fp 0 -seed 1 -metadir "$run/states" \
+cp "$jar" "$run/tlc.jar"
+env -i PATH="$PATH" java -XX:+UseParallelGC -Xmx512m -DTLA-Library="$lib" -Djava.io.tmpdir="$run" \
+  -cp "$run/tlc.jar" tlc2.TLC -workers 1 -fp 0 -seed 1 -metadir "$run/states" \
   -config Order.cfg Order.tla
 ```
 

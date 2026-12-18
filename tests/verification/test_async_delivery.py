@@ -1,4 +1,5 @@
 """Admission and report checks for the finite two-canister TLC model."""
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -6,9 +7,42 @@ from unittest.mock import patch
 
 import async_delivery as model
 import checks
+import tlc_result
 
 
 class DeliveryChecks(unittest.TestCase):
+    def test_tlc_uses_only_the_pinned_jar_and_no_java_overrides(self):
+        with tempfile.TemporaryDirectory() as work:
+            output = Path(work)
+            jar = output / 'cached.jar'
+            jar.write_bytes(b'pinned')
+            (output / 'CommunityModules.jar').write_bytes(b'neighbor')
+            stage = output / 'stage'
+            stage.mkdir()
+            (stage / 'CommunityModules.jar').write_bytes(b'model-neighbor')
+            with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+                tlc_result.stage_jar(stage, jar, 'wrong')
+            tlc_result.stage_jar(stage, jar, model.digest(b'pinned'))
+            jar.write_bytes(b'changed')
+            with patch.dict(os.environ, JAVA_TOOL_OPTIONS='-Xmx9g', CLASSPATH='neighbor'), \
+                    patch.object(tlc_result.subprocess, 'run') as launch:
+                _, log = tlc_result.search(stage, output, 'Safety', 'Model.tla', 'settings', timeout=60)
+                with self.assertRaises(FileExistsError):
+                    tlc_result.search(stage, output, 'Safety', 'Model.tla')
+            launch.assert_called_once()
+            args, options = launch.call_args
+            command, = args
+            self.assertEqual(options['cwd'], stage)
+            self.assertEqual(options['env'], {'PATH': os.environ['PATH']})
+            self.assertEqual(options['timeout'], 60)
+            copy = stage / command[command.index('-cp') + 1]
+            self.assertEqual(copy.read_bytes(), b'pinned')
+            self.assertEqual(list(copy.parent.iterdir()), [copy])
+            self.assertEqual(command[-3:], ['-config', 'Safety.cfg', 'Model.tla'])
+            self.assertEqual(log, output / 'Safety.txt')
+            self.assertEqual((output / 'Safety.cfg').read_text(), 'settings')
+            self.assertEqual((stage / 'Safety.cfg').read_text(), 'settings')
+
     def test_registered_source_and_offline_tasks(self):
         checks.audit('async-delivery')
         tasks = {t['id']: t for t in checks.descriptors()}

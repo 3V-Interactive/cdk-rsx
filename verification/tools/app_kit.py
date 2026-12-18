@@ -3,13 +3,13 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import tomllib
 
+import tlc_result
 from tlc_result import digest, require, validate
 
 TOOLS = Path(__file__).resolve().parent
@@ -279,25 +279,16 @@ def first_diagnostic(transcript):
     return ''
 
 
-def execute(jar, output, modules, module, name, settings):
+def execute(jar, output, modules, module, name, settings, *, pin=None):
     """Run one TLC configuration in an isolated copy of the caller's modules."""
+    if pin is None:
+        pin = tomllib.loads((TOOLS / 'app_kit.toml').read_text())['jar_sha256']
     with tempfile.TemporaryDirectory(dir=output) as temp:
         stage = Path(temp).resolve()
         for path, body in modules.items():
             (stage / path).write_bytes(body)
-        filename = name + '.cfg'
-        (stage / filename).write_text(settings)
-        (output / filename).write_text(settings)
-        log = output / (name + '.log')
-        # TLC's manifest can load other jars beside it. Use just the pinned
-        # bytes for both the official search and the optional second pass.
-        (stage / 'tlc.jar').write_bytes(jar.read_bytes())
-        command = ['java', f'-Djava.io.tmpdir={stage}', '-XX:+UseParallelGC', '-Xmx512m',
-                   '-cp', 'tlc.jar', 'tlc2.TLC', '-workers', '1', '-fp', '0', '-seed', '1',
-                   '-metadir', str(stage / name), '-config', filename, module + '.tla']
-        with log.open('x') as stream:
-            proc = subprocess.run(command, cwd=stage, stdout=stream, stderr=subprocess.STDOUT,
-                                  env={'PATH': os.environ['PATH']}, timeout=120)
+        tlc_result.stage_jar(stage, jar, pin)
+        proc, log = tlc_result.search(stage, output, name, module + '.tla', settings, suffix='.log')
         return proc.returncode, log.read_text()
 
 
@@ -333,19 +324,15 @@ def edge_summary(path, operator, safety):
                 scope='Separate finite replay of the safety relation. IDs are local to this file.')
 
 
-def export_edges(stage, jar, output, files, cfg, module, operator, safety):
+def export_edges(stage, jar, output, files, cfg, module, operator, safety, pin):
     for name, body in files.items():
         (stage / name).write_bytes(body)
     (stage / 'Safety.cfg').write_bytes(cfg)
-    (stage / 'tlc.jar').write_bytes(jar.read_bytes())
+    tlc_result.stage_jar(stage, jar, pin)
     (stage / 'ModelEdges.java').write_bytes((TOOLS / 'ModelEdges.java').read_bytes())
-    command = ['java', f'-Djava.io.tmpdir={stage}', '-XX:+UseParallelGC', '-Xmx512m',
-               '-cp', 'tlc.jar', 'ModelEdges.java', module, operator, 'edges.ndjson',
-               str(safety['statesGenerated']), str(safety['distinctStates'])]
     log = output / 'edges.log'
-    with log.open('xb') as stream:
-        proc = subprocess.run(command, cwd=stage, stdout=stream, stderr=subprocess.STDOUT,
-                              env={'PATH': os.environ['PATH']}, timeout=120)
+    proc = tlc_result.java(stage, log, 'ModelEdges.java', module, operator, 'edges.ndjson',
+                           str(safety['statesGenerated']), str(safety['distinctStates']))
     if proc.returncode:
         detail = first_diagnostic(log.read_text(errors='replace'))
         raise ValueError(f'Edge export failed (requires JDK 21). {detail} See {log}')
@@ -422,7 +409,7 @@ def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=
     loaded = []
     for name, settings, expected in checks:
         modules = suite.sources(files, name) if suite else files
-        code, transcript = execute(jar, output, modules, module, name, settings)
+        code, transcript = execute(jar, output, modules, module, name, settings, pin=pin)
         if suite and name in suite.PREFLIGHT:
             suite.check_preflight(name, code, transcript)
             print(f'{name}: expected preflight refusal', flush=True)
@@ -464,7 +451,7 @@ def run(jar, output, model=None, config=None, witnesses=(), extra=(), standards=
     with tempfile.TemporaryDirectory(dir=output) as temp:
         stage = Path(temp).resolve()
         if edges is not None and not failure:
-            report['edges'] = export_edges(stage, jar, output, files, cfg, module, edges, results[0])
+            report['edges'] = export_edges(stage, jar, output, files, cfg, module, edges, results[0], pin)
         require(snapshot == design(model, config, extra, standards, target)
                 and digest(jar.read_bytes()) == pin and tools == tool_hashes(target),
                 'Design, shared models or verifier changed during execution')
