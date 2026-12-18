@@ -61,7 +61,7 @@ def validate(plan):
         allowed = {"kind", "name", "command", "claims"}
         if kind in {"model", "workflow", "installed"}:
             allowed.add("invariant")
-        if kind == "workflow":
+        if kind in {"workflow", "steps"}:
             allowed.add("mapping")
         if kind == "control":
             allowed.add("violation")
@@ -74,7 +74,7 @@ def validate(plan):
                     f"{name} must select one claim and one operator")
         if "mapping" in item:
             require(len(keys) == 1 and strings([item["mapping"]]),
-                    f"{name} needs one claim and a nonempty explanation of the workflow mapping")
+                    f"{name} needs one claim and a nonempty explanation of the {kind} mapping")
         if kind != "custom":
             cmd = item["command"]
             require(cmd[0] == "{cli}" and any(cmd[1:1+len(op.split())] == op.split() for op in COMMANDS[kind]),
@@ -186,6 +186,7 @@ def bind_steps(row, earlier, data):
         bind_build(row, earlier, install["manifest"], install["wasmSha256"])
         require(row["build"] == graph["build"], "steps and comparison used different builds")
     row.update(comparison=graph["name"], induction=induction["name"], phases=phases, scope=data["scope"],
+               guarantees=induction["composition"].get("guarantees", []),
                target=data["target"], entry=data["entry"], boundary=data["boundary"], abstractions=data["abstractions"])
 
 
@@ -253,7 +254,12 @@ def accept(item, row, out, models, log, earlier):
         require(data["status"] == expected, f"expected {expected}")
         if kind == "steps":
             bind_steps(row, earlier, data)
+            if "mapping" in item:
+                row["mapping"] = item["mapping"]
         elif kind == "induction":
+            require(isinstance(data["composition"], dict)
+                    and strings(data["composition"].get("guarantees", []), empty=True),
+                    "expected a list of induction guarantees")
             row.update(scope=data["scope"], target=data["target"], composition=data["composition"],
                        covers=data["covers"])
         else:
@@ -333,11 +339,18 @@ def summarize(claim, checks):
             claim["model"] = {key: row[key] for key in (
                 "name", "status", "target", "module", "operator", "propertyKind", "loadedModules", "standards",
                 "configSha256", "scope", "distinctStates", "witnesses")}
+            if row["propertyKind"] == "temporal":
+                claim["progress"] = "design-only"
     return rows
 
 
 def qualify(claim, rows):
     key = claim["id"]
+    # Neither a finite trace nor one-step safety induction establishes
+    # fairness or eventual progress of the installed application.
+    require(claim.get("model", {}).get("propertyKind") != "temporal",
+            f"{key} is temporal. Finite observations cannot qualify implementation progress. "
+            "Run proof check without --qualify and review the temporal model and fairness assumptions.")
     evidence = set()
     for row in rows:
         if row["kind"] == "workflow":
@@ -347,6 +360,9 @@ def qualify(claim, rows):
             if "workflowTrace" in row:
                 evidence.add("workflow-trace")
         elif row["kind"] == "steps" and "installed" in row["phases"]:
+            op = claim["model"]["operator"]
+            require(op in row["guarantees"] or row.get("mapping"),
+                    f"{row['name']} needs a mapping explaining how {row['induction']} supports {op}")
             evidence.add("installed-steps")
     require(evidence, f"{key} needs a matched installed workflow trace or installed and native steps "
             "linked to induction for --qualify")
@@ -365,13 +381,17 @@ def describe(row, key):
     if kind == "contracts":
         return f"Native SDK scenarios checked for {', '.join(row['checked'])}. Caller obligations remain open."
     if kind == "induction":
-        return f"Inductive in {row['scope']} ({row['target']})."
+        names = row["composition"].get("guarantees", [])
+        suffix = f" Step guarantees {', '.join(names)}." if names else ""
+        return f"Inductive in {row['scope']} ({row['target']})." + suffix
     if kind == "steps":
         counts = ", ".join(
             f"{phase} {stats['selectedCommits']} selected commits of {stats['rows']} rows, "
             f"{sum(stats['exclusions'].values())} excluded"
             for phase, stats in row["phases"].items())
         text = f"Selected steps compatible with {row['induction']} from {row['entry']} ({counts})."
+        if row.get("mapping"):
+            text += f" App mapping  {row['mapping']}"
         if row["boundary"]:
             text += f" Projection boundary is {row['boundary']}."
         return text
@@ -413,6 +433,8 @@ def print_summary(report):
             print(f"  {row['name']}{binding}  {describe(row, claim['id'])}")
         if report["qualificationRequested"]:
             print("  Qualified evidence  " + (", ".join(claim["qualifiedEvidence"]) or "unresolved"))
+        if claim.get("progress") == "design-only":
+            print("  Temporal evidence covers the design only. Installed progress remains unresolved.")
         print("  Universal implementation correspondence remains unresolved.")
 
 

@@ -98,6 +98,7 @@ command = ["{cli}", "model", "induct", "--target", "portable",
 [[check]]
 name = "steps"
 kind = "steps"
+mapping = "Backing keeps the credited amount held or settled. ExactReceipt binds settlement to the matching credit, and NoDoubleCredit prevents a second credit."
 claims = ["ExactSettlement"]
 command = ["{cli}", "model", "steps", "--target", "ic",
            "--comparison", "{run}/graph/report.json",

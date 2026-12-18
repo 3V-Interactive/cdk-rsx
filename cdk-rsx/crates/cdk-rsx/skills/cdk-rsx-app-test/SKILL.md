@@ -42,7 +42,11 @@ proceed independently.
    installed claims. Check `qualifiedEvidence` for each claim. Match an
    installed workflow path to ordered checkpoints or check native and
    installed steps against the inductive relation. Keep the exact build
-   in this run. Explain a different workflow operator in `mapping`.
+   in this run. Add a `mapping` to a workflow check with a different
+   operator or to a steps check whose guarantees omit the design operator.
+   Review the formulas even when names match. Run temporal plans with
+   ordinary `proof check`. Report fairness assumptions and unresolved
+   implementation progress separately from the finite histories.
    Review inferred transitions and excluded rows. Keep app-specific
    checks even when they fall outside these two paths. Resolve failures
    and rerun the whole plan on the

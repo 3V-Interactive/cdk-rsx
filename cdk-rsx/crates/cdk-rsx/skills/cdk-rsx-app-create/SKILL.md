@@ -159,8 +159,9 @@ See **Route an action through private owners** in the consumer guide.
    Register checks against real code for each modeled claim. Run
    `cdk-rsx proof check` with `cdk-rsx-app-test` and explain what was
    checked in the model, in native code and on installed Wasm separately.
-   For claims about installed behavior use `--qualify` and inspect the
-   evidence and projections for each claim.
+   For installed safety claims use `--qualify` and inspect the evidence
+   and projections for each claim. Check temporal plans with ordinary
+   `proof check`. Explain which fairness assumptions eventual progress needs.
    Name unresolved risks and assumptions. Give the user a rerun command.
    For a rehearsal, keep notes from the first attempt, including commands,
    surprising failures, fixes and gaps in the supplied guidance.

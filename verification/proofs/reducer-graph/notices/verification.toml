@@ -63,6 +63,7 @@ command = ["{cli}", "model", "induct", "--target", "portable",
 [[check]]
 name = "steps"
 kind = "steps"
+mapping = "Once binds a successful append to the new notice number and one new block. RefusalFrame preserves both fields on rejection."
 claims = ["Monotone"]
 command = ["{cli}", "model", "steps", "--target", "ic",
            "--comparison", "{run}/installed/report.json",

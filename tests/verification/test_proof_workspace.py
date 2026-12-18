@@ -86,7 +86,8 @@ class WorkspaceTests(unittest.TestCase):
         for bad in (dict(self.model, name="report"), dict(self.model, claims=["Unrelated"]),
                     dict(self.model, kind="mystery"), dict(self.model, name="../name"),
                     dict(self.model, invariant="Wrong", claims=["Conserved", "Conserved"]),
-                    dict(self.model, mapping="Only a workflow may declare this"),
+                    dict(self.model, mapping="A model cannot declare an implementation mapping"),
+                    dict(self.steps, mapping=" "),
                     dict(self.workflow, mapping="  ")):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 workspace.validate(dict(self.plan, check=[bad]))
@@ -198,6 +199,32 @@ class WorkspaceTests(unittest.TestCase):
         self.assertIn("from invariant", workspace.describe(row, "Conserved"))
         self.assertIn("2 excluded", workspace.describe(row, "Conserved"))
 
+    def test_installed_steps_distinguish_mapped_safety_from_temporal_progress(self):
+        graph = self.admit(self.comparison, self.graph, earlier=[self.build])
+        with self.assertRaisesRegex(ValueError, "guarantees"):
+            self.admit(self.induction, dict(self.inductive, composition={"guarantees": "NotConserved"}))
+        proof = self.admit(self.induction, self.inductive)
+        self.assertIn("Conserved", workspace.describe(proof, "Conserved"))
+        data = dict(self.compatible, comparisonSha256=graph["sha256"], inductionSha256=proof["sha256"])
+        earlier = [self.build, graph, proof]
+        row = self.admit(self.steps, data, earlier=earlier)
+        claim = dict(id="Conserved", model=dict(operator="BalancesMatch", propertyKind="invariant"))
+        with self.assertRaisesRegex(ValueError, "mapping"):
+            workspace.qualify(claim, [row])
+        mapping = "Conserved preserves the sum tested by BalancesMatch."
+        mapped = self.admit(dict(self.steps, mapping=mapping), data, earlier=earlier)
+        self.assertEqual(workspace.qualify(claim, [mapped]), ["installed-steps"])
+        self.assertIn(mapping, workspace.describe(mapped, "Conserved"))
+
+        model = self.admit(dict(self.model, invariant="EventuallyPaid"),
+                           dict(self.positive, invariants=["Nonnegative"], properties=["EventuallyPaid"]))
+        claim["checks"] = [model["name"], mapped["name"]]
+        workspace.summarize(claim, [model, mapped])
+        self.assertEqual(claim["progress"], "design-only")
+        for steps in (row, mapped, dict(row, guarantees=["EventuallyPaid"])):
+            with self.assertRaisesRegex(ValueError, "temporal"):
+                workspace.qualify(claim, [steps])
+
     def test_workflow_requires_its_own_witness_and_a_supported_claim(self):
         claim = self.proof["claims"][0]
         self.assertEqual(self.admit(self.workflow, self.proof, earlier=[self.build])["assumptions"], ["open"])
@@ -224,6 +251,8 @@ class WorkspaceTests(unittest.TestCase):
         proof = dict(proof, claims=[dict(proof["claims"][0], name="Conserved")])
         row = self.admit(same, proof, earlier=[self.build])
         self.assertEqual(workspace.qualify(claim, [row]), ["workflow-trace"])
+        with self.assertRaisesRegex(ValueError, "temporal"):
+            workspace.qualify(dict(claim, model=dict(operator="Conserved", propertyKind="temporal")), [row])
         hits = self.trace["matches"]
         for bad in (None, dict(self.trace, status="refuted"), dict(self.trace, matches=hits[:1]),
                     dict(self.trace, matches=list(reversed(hits))),

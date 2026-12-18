@@ -229,7 +229,14 @@ these paths in the same run.
 | Report field in `qualifiedEvidence` | What to review |
 | --- | --- |
 | `workflow-trace` | Ordered installed observations match a path in the checked workflow. If its operator differs from the design, explain the connection in the workflow check's `mapping`. |
-| `installed-steps` | The native and installed comparisons project onto the transition relation used by induction. Inspect the selected rows, exclusions and projection assumptions. |
+| `installed-steps` | The native and installed comparisons project onto the transition relation used by induction. If the design operator is absent from the step guarantees, explain the connection in the `steps` check's `mapping`. Inspect the selected rows, exclusions and projection assumptions. |
+
+A mapping is an app author's explanation. Review the formulas even when
+names match. For example, conservation of funds alone permits a payment
+to stay pending forever. Use ordinary `proof check` for plans that include
+temporal properties. They report `progress = "design-only"`. Record the
+fairness assumptions and test recovery separately. Finite installed
+observations cannot qualify eventual progress.
 
 Review `model.target`, `loadedModules`, `operator`, `distinctStates`
 and `witnesses` on every claim. Choosing `ic` alone cannot make your model

@@ -207,7 +207,11 @@ Use `cdk-rsx proof check --qualify` for stronger implementation evidence.
 Each claim needs a matched installed workflow trace with ordered checkpoints
 or a `steps` check connecting native and installed observations to an
 inductive relation. Keep the build and corresponding checks in the same
-plan. Custom checks alone cannot qualify a claim. This mode requires a
+plan. If the workflow operator differs or the step guarantees omit the
+design operator, add a `mapping` explaining the connection on that check.
+Custom checks alone cannot qualify a claim. Use ordinary `proof check`
+for plans with temporal properties. The report distinguishes design
+progress from finite observations. Qualification requires a
 full run and conflicts with `--design-only`. Inspect `qualified` and
 `qualifiedEvidence` on each claim in the report. Qualification covers
 the recorded paths and model bounds.
