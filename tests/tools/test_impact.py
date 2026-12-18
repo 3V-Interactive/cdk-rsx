@@ -205,6 +205,23 @@ class SelectionTests(unittest.TestCase):
         self.assertIn('leaf/src/lib.rs', plan['reasons']['app'][0])
         self.assertFalse(plan['fallbacks'])
 
+    def test_large_plan_keeps_selection_and_does_not_repeat_the_whole_diff(self):
+        names = [f"consumer-{i}" for i in range(550)]
+        tasks = [task(name, inputs=["host/**"]) for name in names]
+        paths = [f"host/{i:04}-common-verification-helper.py" for i in range(500)]
+        notes = [f"unknown functional owner: path-{i}" for i in range(200)]
+        plan = impact.select_changes(self.root, tasks, self.graph, changed_paths=paths, notes=notes,
+                                     old_tasks=tasks, old_graph=self.graph)
+        self.assertEqual(plan["selected"], sorted(names))
+        self.assertEqual(plan["fallbacks"], sorted(notes))
+        self.assertEqual(plan["changed"], paths)
+        self.assertIn("484 more matches", plan["reasons"][names[0]][-2])
+        self.assertIn("fallback", plan["reasons"][names[0]][-1])
+        self.assertLess(len(json.dumps(plan, indent=2)), 1_000_000)
+        direct = self.select(paths)
+        self.assertEqual(direct["selected"], ["node"])
+        self.assertEqual(direct["reasons"]["node"], plan["reasons"][names[0]][:-1])
+
     def test_host_helper_selects_its_readers_without_cargo(self):
         self.assertEqual(self.select(['host/helper.mjs'])['selected'], ['node'])
 

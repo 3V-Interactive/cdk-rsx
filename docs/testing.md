@@ -90,7 +90,10 @@ owners or unavailable old inventories select the complete eligible set with a
 reason. Invalid current registrations fail planning. Shared compiler/build tools
 also broaden selection so their Rust and IC consumers cannot be skipped.
 
-`plan --json` records reasons, fallbacks, task definitions, source identity and
+`plan --json` records the full list of changed paths and fallback reasons
+once. Each task shows up to 16 matching reasons and counts any others.
+This keeps large plans within the runner's file limit. Selection uses
+all matches. The plan includes task definitions, source identity and
 required tools without compiling or executing checks. It reads Cargo metadata
 and pure runner inventories. Execute that exact source-bound plan with
 `run --plan tmp/plan.json`; edits after planning require a new plan.

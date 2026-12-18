@@ -942,6 +942,9 @@ def main(argv=None):
                 if arguments.json:
                     print(json.dumps(plan if arguments.action == "plan" else plan["tasks"], indent=2))
                 else:
+                    if arguments.action == "plan":
+                        for reason in plan.get("fallbacks", []):
+                            print(f"Conservative fallback: {reason}")
                     for task in selected:
                         print(f"{task.suite:17} {task.id}")
                         if arguments.action == "plan":
