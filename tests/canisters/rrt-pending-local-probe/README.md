@@ -30,6 +30,14 @@ then upgrades after the physical reply retires. It verifies the retained queued
 work and automatic dispatch resume through the original client. The workflow
 definition stays the same between the two builds.
 
+On a separate install, the runner submits nine oversized requests against
+eight pending slots. Every request must fail with `Capacity` before sending.
+An expired Local deadline must also free its slot without running the handler.
+It then checks an oversized immediate reply and an oversized Local result
+after a retry that wrote once. Each must reject manual retry and KEEP.
+A later message supplies a compact receipt that reaches `Decode` once.
+The runner checks the effect count again after a successful KEEP.
+
 ## Qualify source admission from the checkout
 
 `launch(absolute_ns)` saves a local wait. `launch(u64::MAX)` sends a real native

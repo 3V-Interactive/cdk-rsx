@@ -12,6 +12,12 @@ use std::rc::Rc;
 
 pub use memory::{Memory, Progress};
 
+pub fn confirmed_receipt() -> Progress {
+    let mut bytes = memory::v1::Receipt::default();
+    bytes.push(41);
+    Progress::Receipt(bytes)
+}
+
 #[cfg(test)]
 pub const GRAPH: Option<[u8; 32]> =
     <generated::Workflow<Operations<'_, '_>> as cdk_rsx_takt::Definition>::SIGNATURE;
