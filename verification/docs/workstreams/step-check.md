@@ -2,13 +2,13 @@
 
 [Induction](induction.md) can prove that every permitted payment conserves
 credit even when the relation accidentally omits some payments.
-[Graph comparison](reducer-graph.md) can match Rust and TLA+ while both
+Graph comparison can match Rust and TLA+ while both
 still allow a payment missing from that relation. Run `cdk-rsx model steps`
 to check the actual amounts, states and responses across those results.
 
 ## Try a payment between two owners
 
-Use a fresh directory, the [pinned TLC jar](async-delivery.md#run-the-checks)
+Use a fresh directory, the pinned TLA+ tools 1.7.4 JAR
 in `$jar`, Rust, Python 3.11 or newer, Java and 64-bit Z3 4.15.4. The
 [Bank fixture](../../proofs/reducer-graph/Bank.tla) has two writers, an
 untouched neighbor and a log with room for two payments.
@@ -110,7 +110,7 @@ PY
    only observed inputs.
 2. Write an application Python adapter with `ABSTRACTIONS` and
    `project(row)`. Include it and any helpers with `--input` in
-   `model compare`. For [installed comparison](reducer-graph.md) also
+   `model compare`. For installed comparison also
    include those sources in the build. Keep both result directories, the
    original files and the solver in place.
 3. Pass the final comparison's `report.json` and the successful induction's
