@@ -143,7 +143,7 @@ impl generated::Bindings for RejectingLocal {
 }
 #[test]
 fn generated_local_checks_deadline_before_first_handler_and_retry() -> cdk_rsx_reactor::Result<()> {
-    use cdk_rsx_takt::{BlockReason, Phase, Problem};
+    use cdk_rsx_takt::Phase;
     const DEADLINE: u64 = 1_000_000_000;
     for first_at in [DEADLINE, DEADLINE - 100_000_000] {
         let host = support::Harness::new()?;
@@ -166,16 +166,7 @@ fn generated_local_checks_deadline_before_first_handler_and_retry() -> cdk_rsx_r
                 support::pump(&engine, &workflow, DEADLINE)?;
             }
             assert_eq!(workflow.operations.0.get(), u32::from(first_at < DEADLINE));
-            let blocked = engine.snapshot(id)?.unwrap();
-            assert_eq!(
-                blocked.nodes[0].phase,
-                Phase::Blocked(BlockReason::RetryExhausted)
-            );
-            assert_eq!(
-                engine.resume(blocked.nodes[0].key, DEADLINE + 2_000_000)?,
-                Err(Problem::UnsafeRetry)
-            );
-            Ok(())
+            support::assert_expiry(&engine, id, first_at, DEADLINE)
         })?;
     }
     Ok(())

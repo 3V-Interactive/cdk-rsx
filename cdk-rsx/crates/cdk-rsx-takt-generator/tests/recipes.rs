@@ -375,16 +375,7 @@ fn generated_dispatch_checks_deadline_before_first_plan_and_retry() -> cdk_rsx_r
                 workflow.operations.submitted.get(),
                 u32::from(first_at < DEADLINE)
             );
-            let blocked = engine.snapshot(id)?.unwrap();
-            assert_eq!(
-                blocked.nodes[0].phase,
-                flow::Phase::Blocked(flow::BlockReason::RetryExhausted)
-            );
-            assert_eq!(
-                engine.resume(blocked.nodes[0].key, DEADLINE + 1_000_000)?,
-                Err(flow::Problem::UnsafeRetry)
-            );
-            Ok(())
+            support::assert_expiry(&engine, id, first_at, DEADLINE)
         })?;
     }
     Ok(())
