@@ -24,7 +24,7 @@ jobs:
   downstream-proofs:
     name: Packaged CLI proof rehearsal
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       CARGO_BUILD_JOBS: '2'
       RUSTUP_AUTO_INSTALL: '0'
@@ -44,7 +44,7 @@ jobs:
           java-version: '21'
       - name: Install the pinned SDK compiler and Rust sources
         run: bash cdk-rsx/tools/wasm-retain/setup.sh
-      - name: Install the staged CLI and recheck a separate Chat app
+      - name: Check Settlement and Chat with the packaged CLI and PocketIC
         id: rehearsal
         shell: bash
         run: |
@@ -56,12 +56,16 @@ jobs:
           curl --retry 3 -fsSL https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o "$jar"
           sha=$(python3 -c 'import tomllib; print(tomllib.load(open("verification/tools/async_delivery.toml", "rb"))["jar_sha256"])')
           printf '%s  %s\n' "$sha" "$jar" | sha256sum --check
+          curl --retry 3 -fsSL https://github.com/dfinity/pocketic/releases/download/16.1.0/pocket-ic-x86_64-linux.gz -o "$stage/pic.gz"
+          printf '%s  %s\n' 131219d90dcf9bf6f3ed8ee02d8f55504ea24a6db382f5680675b7bd6b7ed3bf "$stage/pic.gz" | sha256sum --check
+          gzip -dc "$stage/pic.gz" > "$stage/pocket-ic"
+          chmod +x "$stage/pocket-ic"
           set --
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then
             set -- --release-tag "$GITHUB_REF_NAME"
           fi
           python3 tests/tools/rehearse-packaged-sdk.py --downstream-proofs "$jar" \
-            --output "$stage/run" "$@"
+            --proof-pocket-ic "$stage/pocket-ic" --output "$stage/run" "$@"
       - uses: actions/upload-artifact@v4
         if: always() && steps.rehearsal.outputs.output != ''
         with:
@@ -71,6 +75,11 @@ jobs:
             ${{ steps.rehearsal.outputs.output }}/release-inputs.json
             ${{ steps.rehearsal.outputs.output }}/proof/report.json
             ${{ steps.rehearsal.outputs.output }}/contracts/summary.json
+            ${{ steps.rehearsal.outputs.output }}/design/report.json
+            ${{ steps.rehearsal.outputs.output }}/workspace/report.json
+            ${{ steps.rehearsal.outputs.output }}/workspace/*.log
+            ${{ steps.rehearsal.outputs.output }}/workspace/installed.json
+            ${{ steps.rehearsal.outputs.output }}/workspace/*/report.json
           retention-days: 7
   quickstart:
     name: Packaged examples (${{ matrix.runner }})

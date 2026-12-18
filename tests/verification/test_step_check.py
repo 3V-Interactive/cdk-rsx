@@ -142,14 +142,17 @@ class ComparisonTests(unittest.TestCase):
                                        for row in [DENIED, DENIED, COMMIT]])
         receipt = root / 'installed-test.json'
         receipt.write_text(json.dumps(dict(status='PASS', assertionsPassed=True, phase='observation',
-                                           comparison='not-run', graph=trace, installedWasmSha256='image')))
+                                           comparison='not-run', graph=trace, installedWasmSha256='a' * 64)))
         manifest = root / 'app.manifest.json'
-        manifest.write_text(json.dumps(dict(wasmSha256='image')))
+        manifest.write_text(json.dumps(dict(wasmSha256='a' * 64)))
         self.adapter = root / 'projection.py'
         self.adapter.write_text('# trusted adapter')
         jar, model = root / 'tlc.jar', root / 'Rule.tla'
         jar.write_bytes(b'jar')
         model.write_text('rule')
+        audit = patch.object(sc.app_kit, 'audit_source', return_value=({}, rg.digest(jar)))
+        audit.start()
+        self.addCleanup(audit.stop)
 
         def record(path):
             return dict(path=str(path), bytes=path.stat().st_size, sha256=rg.digest(path))
@@ -158,13 +161,14 @@ class ComparisonTests(unittest.TestCase):
                                installed_report=receipt, input=[self.adapter], module=[])
         self.report = dict(schema=1, final=True, importable=False, status='bounded', target='ic',
                            standards=[], phase='installed', requiredOutcomes=['commit'], minStates=2,
+                           module='Rule', loadedModules=rg.model_graph(log).loaded_modules,
                            native=dict(status='matched'), installed=rg.compare_trace(graph, trace, ['commit']),
                            states=2, transitions=4, actions=2, graphSha256=graph.fingerprint(),
                            outcomes=dict(commit=1, refusal=1, trap=1, busy=1), files=rg.source_hashes(args),
                            matchedEdges=rg.export_edges(directory, graph, trace),
                            installation=dict(manifest=record(manifest), receipt=record(receipt),
                                              scenario=record(self.adapter), pocketIc=record(jar),
-                                             wasmSha256='image'))
+                                             wasmSha256='a' * 64))
 
     def check(self, **updates):
         path = self.root / 'report.json'

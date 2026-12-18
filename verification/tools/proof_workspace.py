@@ -36,6 +36,11 @@ def identifier(name):
     return isinstance(name, str) and re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_-]*", name)
 
 
+def option(cmd, name):
+    flags = cmd[:cmd.index("--")] if "--" in cmd else cmd
+    return any(arg.partition("=")[0] == name for arg in flags)
+
+
 def validate(plan):
     require(set(plan) == {"version", "inputs", "claim", "check"} and
             type(plan["version"]) is int and plan["version"] == 1 and strings(plan["inputs"]),
@@ -50,7 +55,8 @@ def validate(plan):
     require(claims, "add at least one claim")
     for item in plan["check"]:
         name, kind = item["name"], item["kind"]
-        require(identifier(name) and name not in names and kind in KINDS, f"invalid or duplicate check {name} ({kind})")
+        require(identifier(name) and name != "report" and name not in names and kind in KINDS,
+                f"invalid or duplicate check {name} ({kind})")
         names.add(name)
         allowed = {"kind", "name", "command", "claims"}
         if kind in {"model", "workflow", "installed"}:
@@ -68,6 +74,9 @@ def validate(plan):
             cmd = item["command"]
             require(cmd[0] == "{cli}" and any(cmd[1:1+len(op.split())] == op.split() for op in COMMANDS[kind]),
                     f"{name} requires {{cli}} {' or '.join(COMMANDS[kind])}. Use custom for app commands.")
+            if kind in DESIGN or cmd[1:3] == ["model", "compare"]:
+                require(option(cmd, "--model") and not option(cmd, "--example"),
+                        f"{name} requires an explicit app --model, not a CLI demo")
     return claims
 
 
@@ -113,15 +122,21 @@ def expand(item, args, run):
         return str(values[key])
 
     cmd = [re.sub(r"\{(cli|out|run|tlc|pocketic)\}", substitute, word) for word in item["command"]]
-    if item["kind"] in {"build", "workflow"} or (item["kind"] == "installed" and cmd[1] == "prove"):
-        if args.offline and "--offline" not in cmd:
-            cmd.append("--offline")
-        if item["kind"] == "build" and args.compatibility_package_archives and "--compatibility-package-archives" not in cmd:
-            cmd.extend(["--compatibility-package-archives", args.compatibility_package_archives])
+    online = (item["kind"] in {"build", "workflow"} or
+              (item["kind"] == "installed" and cmd[1] in {"prove", "model"}))
+    if online and args.offline and not option(cmd, "--offline"):
+        cmd.insert(cmd.index("--") if "--" in cmd else len(cmd), "--offline")
+    if item["kind"] == "build" and args.compatibility_package_archives and not option(cmd, "--compatibility-package-archives"):
+        cmd.extend(["--compatibility-package-archives", args.compatibility_package_archives])
+    if item["kind"] == "build" and run.is_relative_to(Path.cwd()):
+        # A growing build.log next to the artifact changes the canonical
+        # snapshot even when Cargo uses a target outside this app.
+        generated = run.parent if run.parent == Path.cwd() / "target/rsx-proof" else run
+        cmd.extend(["--generated-dir", str(generated)])
     return cmd
 
 
-def accept(item, row, out, models, log):
+def accept(item, row, out, models, log, earlier):
     kind, cmd, keys = item["kind"], row["command"], row["claims"]
     code = row["exitCode"]
     require(code == (1 if kind == "control" else 0), f"unexpected exit {code}, see {log.name}")
@@ -148,18 +163,19 @@ def accept(item, row, out, models, log):
         return
     if kind in DESIGN:
         key = keys[0]
+        identity = (data["module"], data["target"], data["standards"], data["sourceSha256"])
         if kind == "model":
             op = item.get("invariant", key)
             require(key not in models and data["status"] == "bounded" and
                     op in data["invariants"] + data["properties"], f"expected one bounded model for {key} checking {op}")
             row["witnesses"] = [r["case"] for r in data["results"] if r["outcome"] == "witness" and r["actions"]]
             require(row["witnesses"], f"{key} needs a reached, noninitial --witness")
-            models[key] = (op, data["module"], data["target"])
+            models[key] = (op, identity)
             row["operator"] = op
         else:
             op = item["violation"]
-            require(models.get(key) == (op, data["module"], data["target"]),
-                    f"check the same {key} operator, module and target first")
+            require(models.get(key) == (op, identity),
+                    f"check the same {key} operator, model sources and target first. Select the fault in the config.")
             trace = data["counterexample"]
             require(data["status"] == "refuted" and trace["invariant"] == op and
                     trace["initial"] is False and trace["actions"], f"expected a reachable {op} counterexample")
@@ -167,19 +183,26 @@ def accept(item, row, out, models, log):
     elif kind in ("steps", "induction", "contracts"):
         expected = {"steps": "bounded", "induction": "inductive", "contracts": "scenarios-checked"}[kind]
         require(data["status"] == expected, f"expected {expected}")
+        if kind == "steps":
+            for key in keys:
+                for source, kinds in (("comparisonSha256", {"native", "installed"}), ("inductionSha256", {"induction"})):
+                    require(any(r["kind"] in kinds and key in r["claims"] and r["sha256"] == data[source]
+                                for r in earlier), f"steps requires a fresh {source} for {key} in this plan")
     elif cmd[1] == "prove":
         require(data["status"] == "conditional", "expected conditional proof")
         for key in keys:
             op = item.get("invariant", key)
             def matches(claim):
                 if kind == "workflow":
-                    return claim["modelStatus"] == "bounded" and claim["witnessReached"] is True
+                    return (claim["status"] in {"bounded", "conditional"} and
+                            claim["modelStatus"] == "bounded" and claim["witnessReached"] is True)
                 return claim["observationStatus"] == "bounded"
             require(any(c["name"] == op and matches(c) for c in data["claims"]),
                     f"missing {kind} claim or witness for {op}")
         row["assumptions"] = data["assumptions"]
     elif cmd[1] == "model":
-        require(data["final"] is True and data["status"] == "bounded" and data["native"]["status"] == "matched",
+        require(data["final"] is True and data["status"] == "bounded" and data["command"] and
+                data["native"]["status"] == "matched",
                 "expected final matched native comparison")
         if kind == "installed":
             require(data["phase"] == "installed" and data["installed"]["status"] == "matched",
@@ -189,6 +212,12 @@ def accept(item, row, out, models, log):
                 (data["assertionsPassed"] is True if cmd[1] == "test" else
                  data["stages"] and all(stage["verified"] is True for stage in data["stages"])),
                 "expected successful installed assertions")
+        # A rehearsal can deliberately install older artifacts. Only the last
+        # candidate (or the sole fresh image) must be this run's build.
+        image = data["artifact"] if cmd[1] == "test" else data["stages"][-1]["candidate"]
+        require(any(r["kind"] == "build" and r["sha256"] == image["sha256"]
+                    and Path(r["report"]).resolve() == Path(image["path"]) for r in earlier),
+                "installed checks require this run's build for the tested artifact or final KEEP candidate")
 
 
 def execute(args, run, report):
@@ -211,7 +240,7 @@ def execute(args, run, report):
         report["checks"].append(row)
         with out.with_suffix(".log").open("xb") as log:
             row["exitCode"] = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT).returncode
-            accept(item, row, out, models, log)
+            accept(item, row, out, models, log, report["checks"][:-1])
         for key in row["claims"]:
             claims[key]["checks"].append(name)
     for claim in claims.values():
@@ -238,9 +267,16 @@ def main():
     parser.add_argument("--tlc-jar", default=os.environ.get("TLC_JAR"))
     parser.add_argument("--pocket-ic", default=os.environ.get("POCKET_IC_BIN"))
     args = parser.parse_args()
+    if args.pocket_ic:
+        os.environ["POCKET_IC_BIN"] = args.pocket_ic
+    if args.tlc_jar:
+        os.environ["TLC_JAR"] = args.tlc_jar
     if args.out_dir:
         run = args.out_dir.absolute()
-        run.mkdir(parents=True)
+        try:
+            run.mkdir(parents=True)
+        except FileExistsError:
+            parser.error(f"choose a new --out-dir, {run} already exists")
     else:
         parent = Path("target/rsx-proof")
         parent.mkdir(parents=True, exist_ok=True)

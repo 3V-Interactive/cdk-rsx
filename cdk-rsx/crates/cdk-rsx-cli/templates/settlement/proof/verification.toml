@@ -14,7 +14,7 @@ assumptions = [
 name = "design"
 kind = "model"
 claims = ["ExactSettlement"]
-command = ["{cli}", "model", "check", "--model", "proof/Escrow.tla", "--tlc-jar", "{tlc}", "--out-dir", "{out}", "--witness", "NeverHeldAfterCredit", "--witness", "NeverPaid"]
+command = ["{cli}", "model", "check", "--model", "proof/Escrow.tla", "--tlc-jar", "{tlc}", "--out-dir", "{out}", "--witness", "NeverHeldAfterCredit", "--witness", "NeverPaid", "--witness", "NeverRecovered", "--witness", "NeverStale"]
 
 [[check]]
 name = "refund"
@@ -22,6 +22,13 @@ kind = "control"
 claims = ["ExactSettlement"]
 violation = "ExactSettlement"
 command = ["{cli}", "model", "check", "--model", "proof/Escrow.tla", "--config", "proof/Refund.cfg", "--tlc-jar", "{tlc}", "--out-dir", "{out}"]
+
+[[check]]
+name = "missing"
+kind = "control"
+claims = ["ExactSettlement"]
+violation = "ExactSettlement"
+command = ["{cli}", "model", "check", "--model", "proof/Escrow.tla", "--config", "proof/TrustMissing.cfg", "--tlc-jar", "{tlc}", "--out-dir", "{out}"]
 
 [[check]]
 name = "build"
@@ -46,7 +53,7 @@ name = "workflow"
 kind = "workflow"
 claims = ["ExactSettlement"]
 invariant = "NoSecondAttempt"
-command = ["{cli}", "prove", "--build-manifest", "{run}/build/settlement.manifest.json", "--workflow", "src/workflows/payout/payout.takt.json", "--tlc-jar", "{tlc}", "--invariants", "proof/Delivery.tla", "--witness", "NeverRefused", "--out-dir", "{out}", "--bounded"]
+command = ["{cli}", "prove", "--build-manifest", "{run}/build/settlement.manifest.json", "--workflow", "src/workflows/payout/payout.takt.json", "--tlc-jar", "{tlc}", "--invariants", "proof/Delivery.tla", "--witness", "NeverRefused", "--trace-scenario", "test/rehearse.mjs", "--out-dir", "{out}", "--bounded"]
 
 [[check]]
 name = "installed"

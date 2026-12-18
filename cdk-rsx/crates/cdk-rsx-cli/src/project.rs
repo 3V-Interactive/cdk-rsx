@@ -50,6 +50,7 @@ const SETTLEMENT: &[(&str, &str)] = example_files!("settlement";
     "proof/Escrow.cfg",
     "proof/Escrow.tla",
     "proof/Refund.cfg",
+    "proof/TrustMissing.cfg",
     "proof/verification.toml",
     "src/book/memory/mod.rs",
     "src/book/memory/v1.rs",

@@ -2,9 +2,10 @@
 """Check matched application edges against the exact inductive transition relation."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -15,6 +16,7 @@ import reducer_graph as rg
 
 
 ROOT = Path(__file__).resolve().parents[2]
+UNPINNED = object()
 
 
 def unique(pairs):
@@ -38,10 +40,10 @@ class Inputs:
     def __init__(self):
         self.hashes = {}
 
-    def read(self, path, expected=None):
+    def read(self, path, expected=UNPINNED):
         data = path.read_bytes()
         sha = digest(data)
-        require(expected is None or sha == expected, f'Stale digest for {path}')
+        require(expected is UNPINNED or sha == expected, f'Stale digest for {path}')
         require(self.hashes.setdefault(path, sha) == sha, f'Input changed during check: {path}')
         return data
 
@@ -58,7 +60,7 @@ def installed_trace(inputs, root, report, model):
         path = Path(record['path'])
         require(path.is_absolute() and path.is_file(), f'Missing installed {key}')
         data = inputs.read(path, record['sha256'])
-        require(len(data) == record['bytes'], f'Changed installed {key}')
+        require(type(record['bytes']) is int and len(data) == record['bytes'], f'Changed installed {key}')
         if key in ('manifest', 'receipt'):
             records[key] = decode(data)
     receipt = install['receipt']
@@ -67,6 +69,7 @@ def installed_trace(inputs, root, report, model):
             and report['files'][receipt['path']] == receipt['sha256']
             and observed['status'] == 'PASS' and observed['assertionsPassed'] is True
             and observed['phase'] == 'observation' and observed['comparison'] == 'not-run'
+            and re.fullmatch('[0-9a-f]{64}', install['wasmSha256'])
             and observed['installedWasmSha256'] == install['wasmSha256'] == records['manifest']['wasmSha256'],
             'Incomplete installed evidence')
     trace = observed['graph']
@@ -78,7 +81,7 @@ def installed_trace(inputs, root, report, model):
 def comparison(inputs, path, adapter, target):
     report = decode(inputs.read(path))
     installed = report['phase'] == 'installed'
-    require(report['schema'] == 1 and report['final'] is True and report['importable'] is False
+    require(same(report['schema'], 1) and report['final'] is True and report['importable'] is False
             and report['status'] == 'bounded' and report['phase'] in ('native', 'installed')
             and report['target'] == target and report['native']['status'] == 'matched'
             and ('installed' in report) == ('installation' in report) == installed,
@@ -89,6 +92,10 @@ def comparison(inputs, path, adapter, target):
                *app_kit.standard_paths(report['standards'], target)]
     require(all(str(p.resolve().relative_to(ROOT)) in files for p in bundled),
             'Incomplete comparison inputs')
+    _, jar = app_kit.audit_source(target)
+    require(jar in files.values() and any(
+        Path(name).is_absolute() and Path(name).name == report['module'] + '.tla' for name in files),
+        'Missing pinned TLC jar or application model')
     for name, sha in files.items():
         location = ROOT / name
         require(str(location.resolve()) == str(location) and isinstance(sha, str),
@@ -103,10 +110,12 @@ def comparison(inputs, path, adapter, target):
     native, overflow = rg.native_graph(raw, raw.splitlines()[0].split('|')[2])
     rg.compare(model, native, overflow)
     edges = report['matchedEdges']
-    require(edges['schema'] == 1 and same(edges['initial'], model.initial)
+    require(same(edges['schema'], 1) and same(edges['initial'], model.initial)
+            and same(report['loadedModules'], model.loaded_modules)
+            and {report['module'], 'ReducerGraph'} <= set(model.loaded_modules)
             and ('installed' in edges) == installed and report['graphSha256'] == model.fingerprint()
-            and report['transitions'] == len(model.edges) and report['actions'] == len(model.actions)
-            and report['states'] == len(model.paths())
+            and same(report['transitions'], len(model.edges)) and same(report['actions'], len(model.actions))
+            and same(report['states'], len(model.paths()))
             and same(report['outcomes'], Counter(edge.kind for edge in model.edges.values())),
             'Graph initial state, digest or census changed')
 
@@ -117,7 +126,7 @@ def comparison(inputs, path, adapter, target):
                 f'Unexpected {phase} observation file')
         data = inputs.read(file, item['sha256'])
         rows = [decode(line) for line in data.splitlines()]
-        require(len(rows) == item['rows'] and same(rows, expected),
+        require(same(len(rows), item['rows']) and same(rows, expected),
                 f'Missing, reordered or changed {phase} observations')
         return rows
 
@@ -271,14 +280,16 @@ def select(phase, rows, mappings, states, composition, initial, entry, required)
         require(entry != 'initial' or first == 1, 'Installed setup requires --entry invariant')
         stats.update(first=first, last=last, entryState=selected[0]['row']['before'])
     elif entry == 'initial':
-        reached = {tuple(initial)}
-        while True:
-            new = {tuple(item['row']['after']) for item in selected
-                   if tuple(item['row']['before']) in reached} - reached
-            if not new:
-                break
-            reached.update(new)
-        require(all(tuple(item['row']['before']) in reached for item in selected),
+        successors = defaultdict(set)
+        for item in selected:
+            successors[tuple(item['row']['before'])].add(tuple(item['row']['after']))
+        reached, pending = {tuple(initial)}, [tuple(initial)]
+        while pending:
+            for state in successors.get(pending.pop(), ()):
+                if state not in reached:
+                    reached.add(state)
+                    pending.append(state)
+        require(successors.keys() <= reached,
                 'Selected graph disconnected from Initial, include setup or use --entry invariant')
     return stats, selected, ledger
 
@@ -385,7 +396,7 @@ def run(args, out, result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     for name in ('comparison', 'induction', 'adapter', 'out-dir'):
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--entry', choices=['initial', 'invariant'], default='initial')

@@ -21,7 +21,10 @@ Start with these guides:
 | Reusing storage invariants | [Ordered pages](docs/workstreams/owner-ordered.md), [queues and receipt windows](docs/workstreams/owner-sequences.md) and [Ashroot relationships](docs/workstreams/owner-indexes.md) |
 | Checking nested forks, signals, attempts and concurrent instances | [Composed workflow model](docs/workstreams/workflow-composed.md) |
 | Checking multiple dispatches, resumed selectors and recovery | [Thunk and message boundaries](docs/workstreams/owner-turns.md) |
+| Running a design and its implementation checks together | [Application proof workspaces and Settlement](../cdk-rsx/crates/cdk-rsx-cli/README.md#run-an-application-proof-workspace) |
+| Rechecking SDK behavior with a downstream build | [Native SDK scenarios](docs/workstreams/downstream-contracts.md) |
 | Proving safety across arbitrary finite model histories | [Application induction](docs/workstreams/induction.md) |
+| Checking observed inputs, outputs and states against the proved relation | [Native and installed steps](docs/workstreams/step-check.md) |
 | Checking each owner's invariant across other owners' steps and external effects | [Joint induction and recovery paths](docs/workstreams/induction.md#compose-owners-and-peer-effects) |
 | Checking multi-canister protocols | [Delivery and callbacks](docs/workstreams/async-delivery.md) and [recovery after a lost reply](docs/workstreams/peer-recovery.md) |
 | Checking cycle transfers across traps | [Attached cycles and installed comparison](docs/workstreams/ic-cycles.md) |

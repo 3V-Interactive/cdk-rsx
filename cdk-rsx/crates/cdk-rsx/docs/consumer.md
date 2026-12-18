@@ -260,7 +260,8 @@ kind = "model"
 claims = ["ExactSettlement"]
 command = ["{cli}", "model", "check", "--model", "proof/Escrow.tla",
            "--tlc-jar", "{tlc}", "--out-dir", "{out}",
-           "--witness", "NeverHeldAfterCredit", "--witness", "NeverPaid"]
+           "--witness", "NeverHeldAfterCredit", "--witness", "NeverPaid",
+           "--witness", "NeverRecovered", "--witness", "NeverStale"]
 
 [[check]]
 name = "refund"
@@ -290,7 +291,8 @@ command = ["{cli}", "upgrade", "rehearse",
 Checks run in order. Each `command` is an argument array executed from
 the app root. The CLI supplies itself, the TLC JAR and local PocketIC
 binary. Each check gets its own fresh `{out}` path. The shared `{run}`
-directory lets the installed check use the build from this run. Here a
+directory lets the installed check use the build from this run. The tested
+artifact or final KEEP candidate must match a build in the plan. Here a
 same-image KEEP exercises retained state. For a fresh install use
 `{cli} test --artifact {run}/build/settlement.manifest.json` with a
 suitable scenario, PocketIC and `--output {out}.json`.

@@ -959,8 +959,11 @@ def rehearse_workspace(cli, output, jar, env, pocket_ic):
         "--out-dir", output / "design", cwd=app, env=env)
     design = json.loads((output / "design/report.json").read_bytes())
     if (design["status"] != "design-checked"
-            or [r["status"] for r in design["checks"]] != ["bounded", "fault-detected"]):
-        raise ValueError("the settlement design must detect the unsafe refund")
+            or [(r["name"], r["status"]) for r in design["checks"]] !=
+            [("design", "bounded"), ("refund", "fault-detected"), ("missing", "fault-detected")]
+            or set(design["checks"][0]["witnesses"]) !=
+            {"NeverHeldAfterCredit", "NeverPaid", "NeverRecovered", "NeverStale"}):
+        raise ValueError("the settlement design must exercise recovery and detect both unsafe policies")
     result = {"design": digest(output / "design/report.json")}
     if pocket_ic:
         run("npm", "ci", "--ignore-scripts", "--prefix", "test", cwd=app, env=env)
@@ -968,6 +971,11 @@ def rehearse_workspace(cli, output, jar, env, pocket_ic):
             "--compatibility-package-archives", output / "package-target/package",
             "--out-dir", output / "workspace", cwd=app, env=env)
         full = json.loads((output / "workspace/report.json").read_bytes())
+        delivery = json.loads((output / "workspace/workflow/report.json").read_bytes())
+        trace = delivery["workflowTrace"]
+        if (trace["status"] != "matched" or
+                [match["step"] for match in trace["matches"]] != ["Blocked", "Denied", "Paid"]):
+            raise ValueError("the installed payment did not match one compiled Takt execution")
         if (full["status"] != "checks-passed" or full["implementation"] != "unresolved"
                 or full["skipped"] or [r["id"] for r in full["claims"]] != ["ExactSettlement"]
                 or set(full["claims"][0]["evidenceKinds"]) !=

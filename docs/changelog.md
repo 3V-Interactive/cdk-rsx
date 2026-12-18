@@ -2,6 +2,17 @@
 
 ## 0.1.5 (unreleased)
 
+- [App proof workspaces](../cdk-rsx/crates/cdk-rsx-cli/README.md#run-an-application-proof-workspace)
+  keep claims, assumptions, TLA+ rules and implementation checks in the app.
+  Run `cdk-rsx proof check --design-only` before implementation and
+  `cdk-rsx proof check` after edits. The shipped agent skills follow that
+  sequence. Try `cdk-rsx new desk --example settlement --agent codex` to
+  rehearse an uncertain payment and recovery across two canisters.
+- `cdk-rsx proof contracts` reruns selected native SDK scenarios against
+  the application's locked packages. [Model steps](../verification/docs/workstreams/step-check.md)
+  checks the mapped inputs, outputs and states from a native or installed
+  comparison against the same transition relation used by induction.
+
 - Workflow proofs with several claims now require explicit witness
   assignments. Use `--witness Paid=NeverPaid` or name every claim sharing a
   path with `--witness Paid,Charged=NeverPaid`. Single-claim commands still

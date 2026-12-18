@@ -70,13 +70,6 @@ impl Catalog {
 
     fn select<'a>(&'a self, packages: &Packages, required: &[String]) -> Result<BTreeSet<&'a str>> {
         let mut selected = BTreeSet::new();
-        if required.is_empty() {
-            for (id, case) in &self.scenarios {
-                if packages.contains_key(&case.package) {
-                    selected.insert(id.as_str());
-                }
-            }
-        }
         for requested in required {
             let (id, case) = self
                 .scenarios
@@ -520,7 +513,11 @@ mod tests {
         let found = packages(&catalog, &graph, &metadata, "wasm")?;
         assert_eq!(found.len(), 1);
         assert_eq!(found["cdk-rsx-takt"].features, json!(["f"]));
-        assert_eq!(catalog.select(&found, &[])?, BTreeSet::from(["takt"]));
+        assert!(catalog.select(&found, &[]).is_err());
+        assert_eq!(
+            catalog.select(&found, &["takt".into()])?,
+            BTreeSet::from(["takt"])
+        );
         assert_eq!(
             catalog.families(&found)?["takt"]["status"],
             "matched-source-only"

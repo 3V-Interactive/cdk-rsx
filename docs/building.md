@@ -243,7 +243,7 @@ Run the installed checks from the example's README.
 ## Rehearse the Cargo-installed examples
 
 The package check installs `cdk-rsx-cli` from staged Cargo archives using
-stable Rust and runs the four packaged Rust examples on the supplied PocketIC
+stable Rust and runs Quickstart, Ashroot, Takt and Rechain on the supplied PocketIC
 executable. The CLI uses the pinned nightly to build the canisters and runs
 with Python absent from its `PATH`. The rehearsal checks skill selection when
 creating an app with `new --agent`, lockfile refresh, and populated KEEP,
@@ -265,9 +265,9 @@ For each release, run the proof rehearsal from the committed candidate with
 Node.js 24, Python 3.11 or newer, Java 21 and the
 [verified TLC JAR](../verification/docs/workstreams/async-delivery.md#run-the-checks).
 The release tool embeds the [listed inputs](../verification/contracts/inputs.txt)
-in the staged CLI archive. It installs that CLI and builds a separate Chat app
-against the staged registry. The rehearsal publishes no crates and deploys
-no canister.
+in the staged CLI archive. The rehearsal installs that CLI, creates
+Settlement with its packaged agent skills and builds an independent Chat app
+against the staged registry. It runs locally and publishes no crates.
 
 ```sh
 bash cdk-rsx/tools/wasm-retain/setup.sh
@@ -276,6 +276,7 @@ source tools/env.sh
 stage=$(mktemp -d /tmp/rsx-proofs.XXXXXXXX)
 python3 tests/tools/rehearse-packaged-sdk.py \
   --downstream-proofs cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar \
+  --proof-pocket-ic "$POCKET_IC_BIN" \
   --output "$stage/run"
 ```
 
@@ -290,8 +291,12 @@ policy change, then checks the Idempotent receipt assumptions and a separate
 counterexample to single delivery. The rehearsal also checks a second Wasm
 target, stale inputs and the default strict exit status.
 
-To include installed counterexamples, add
-`--proof-pocket-ic "$(command -v pocket-ic)"` to the command. The
+The full run checks the [Settlement workspace](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#read-the-settlement-plan)
+from design through a populated, same-image KEEP on two canisters.
+Inspect `design/report.json` for the reachable witnesses and both deliberate
+faults, and `workspace/report.json` for the build, native SDK scenarios,
+workflow and installed checks. Omitting `--proof-pocket-ic` runs only
+Settlement's design and skips installed Chat counterexamples. The
 [Chat scenario](../tests/pocketic/verification/replay-chat.mjs)
 installs two local shards, keeps the same task blocked through receipt
 eviction and attempts a manual retry. Expect refusal under Reconcile and

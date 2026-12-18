@@ -119,6 +119,7 @@ async fn reconcile() -> bool {
 
 #[cdk_rsx::dto]
 pub struct Account {
+    pub execution: Option<u64>,
     pub order: u64,
     pub available: u64,
     pub held: u64,
@@ -134,6 +135,7 @@ fn account() -> Account {
     root::read(|app| {
         let (order, available, held, settled, credited) = app.book().balances()?;
         let mut result = Account {
+            execution: app.book().execution()?,
             order,
             available,
             held,
@@ -143,7 +145,7 @@ fn account() -> Account {
             attempts: 0,
             succeeded: false,
         };
-        if let Some(id) = app.book().execution()?
+        if let Some(id) = result.execution
             && let Some(snapshot) = app.payouts().snapshot(id)?
         {
             result.succeeded = matches!(snapshot.status, Status::Succeeded(_));

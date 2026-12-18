@@ -68,7 +68,7 @@ class ReleaseCrates(unittest.TestCase):
             if override is not None:
                 env["POCKET_IC_LIBRARY_PATH"] = override
             with self.subTest(override=override), mock.patch.dict(
-                rehearse.__globals__, run=mock.Mock(), stage_retry_variant=mock.Mock()
+                rehearse.__globals__, run=mock.Mock(), stage_retry_variant=mock.Mock(), rehearse_workspace=mock.Mock()
             ), mock.patch.object(subprocess, "run", side_effect=InterruptedError) as invoke:
                 # Stop at the first public prove invocation, before starting TLC.
                 with self.assertRaises(InterruptedError):

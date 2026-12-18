@@ -42,17 +42,19 @@ Use `{cli}` for this executable, `{run}` for the fresh run directory,
 | Kind | Command and required evidence |
 | --- | --- |
 | `model` | `model check` for one claim with a reached, noninitial witness. The claim ID names the operator unless `invariant` selects it. |
-| `control` | A later `model check` on the same module and target must break that operator, specified by `violation`, after a transition. |
+| `control` | A later `model check` with the same model sources and target must break that operator, specified by `violation`, after a transition. Switch the fault on in its config. |
 | `build` | `build` with one manifest. The runner calls `verify` on its outputs. |
 | `contracts` | `proof contracts --build-manifest … --require takt` reruns pinned native SDK tests offline. Repeat `--require` for more families. |
 | `workflow` | `prove --workflow …` with a bounded, witnessed application claim. Map its name with `invariant` when needed. Assumptions remain visible. |
 | `induction` | `model induct` proves properties of an app's SMT relation. |
 | `native`, `installed` | `model compare` needs a final native match, plus an installed match for `installed`. |
-| `steps` | `model steps` checks observed inputs and outputs against the proved relation. See `verification/docs/workstreams/step-check.md` in a model export. |
+| `steps` | `model steps` checks observed inputs and outputs against the proved relation. Use comparison and induction reports produced earlier in this run for the same claim. See `verification/docs/workstreams/step-check.md` in a model export. |
 | `installed` | Also accepts `prove --installed-scenario …` for a named claim, or `test` and `upgrade rehearse` with app assertions and `--output {out}.json`. |
 | `custom` | Any trusted app command, such as a Rust test or an independent verifier. The runner records only whether the command passed. |
 
 Use `--out-dir {out}` for SDK checks except `test` and `upgrade rehearse`.
+These two check the artifact or final KEEP candidate against this run's
+build manifest. A historical KEEP baseline can come from an earlier build.
 A full `cdk-rsx proof check` requires the design pair for each claim and
 at least one workflow, native, installed, steps or custom check per claim.
 Keep source files, fixtures and adapters in `inputs`. Keep outputs outside
