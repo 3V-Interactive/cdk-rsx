@@ -19,11 +19,16 @@ For addressed Reactor calls, follow **Keep a queued Reactor reply** in
 the evolution guide.
 
 Walk the user through the affected step in the old and proposed graphs.
-Use `cdk-rsx takt view FLOW.takt.json --focus STATE --output FRESH.html`
-for each. Show active work, retry and recovery decisions in the context
+Use `cdk-rsx takt view FLOW.takt.json --guide GUIDE.json --focus STATE
+--output FRESH.html` for each. Generate missing guides with `--write-guide
+NEW.json`. Write each step in the user's language using its inputs, routes,
+handlers and peer behavior. Explain who acts, what changes, what happens
+next and what could remain uncertain. Review both guides even if only
+the Rust code changed. Show active work, retry and recovery decisions in the context
 of the design change in `cdk-rsx-app-evolution`. A graph describes allowed
 routes. Use `--report` with the matching workflow proof for observed
-checkpoints. See **Show workflows and profiles in chat** in the consumer
+checkpoints. Use `--recording SNAPSHOT.json` on its own with the export's
+guide for actual visits and attempts. See **Show workflows and profiles in chat** in the consumer
 guide for interactive hosts.
 
 Trace each effect from JSON to its actual Rust binding. See **Call a

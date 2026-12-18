@@ -96,23 +96,50 @@ the Settlement starter, inspect the remote call where a reply can be lost.
 ```sh
 views=$(mktemp -d)
 flow=src/workflows/payout/payout.takt.json
-cdk-rsx takt view "$flow" --focus Credit --output "$views/credit.html"
+cdk-rsx takt view "$flow" --guide workflow-guide.json \
+  --focus Credit --output "$views/credit.html"
 ```
 
-Select a state to inspect its operation, routes, retry rules or join.
-This draws the declared workflow, including a draft before Rust exists.
+Select **Pay the seller**. The first thing to explain is that the vault
+may already have paid even if the reply goes missing. The desk keeps
+the money on hold while it checks the receipt. Follow the links to see
+what can happen next. The underlying bindings are under **Technical details**.
+
+The Takt and Settlement starters include a guide. For a new graph, have
+the AI developing the app create the guide from the actual workflow.
+
+```sh
+cdk-rsx takt view "$flow" --write-guide "$views/draft.json"
+```
+
+The agent fills every step before presenting it. Read the fields, routes,
+retry policy and product rules. Check actual handlers and peer contracts
+when they exist. Give each step a short `title` and explain `what` changes
+for a person using the app. Use `next` for decisions and `risk` for anything
+that can still go wrong. For example, “If delivery times out, the buyer
+may already own the NFT. We check ownership before paying or refunding.”
+Explain the intended behavior separately from the result of a specific run.
+Keep the reviewed guide in the app and pass its path with `--guide`.
+After a workflow edit, regenerate the template and review the differences.
+Review handler-only changes by hand. The offline CLI checks the displayed
+graph and step coverage. It cannot verify the prose or call an AI service.
+Without a guide it supplies a generic description of each kind of step.
+
+The graph can be a draft before Rust exists. Label it as proposed.
 Run `cdk-rsx takt check "$flow"` with the app's locked generator to
 validate it. After running the full settlement proof plan, set `run` to
 its fresh output directory to see the matched checkpoints.
 
 ```sh
-cdk-rsx takt view "$flow" --report "$run/workflow/report.json" \
-  --output "$views/observed.html"
+cdk-rsx takt view "$flow" --guide workflow-guide.json \
+  --report "$run/workflow/report.json" --tab timeline --output "$views/observed.html"
 ```
 
 Only the named checkpoints correspond to installed observations. The
 intermediate path is one model explanation. The agent should tell you what
 was observed, the assumptions behind the mapping and what is still unknown.
+For an actual run with visits and attempts, use a saved Takt Inspector
+[recording](../../cdk-rsx-cli/README.md#walk-through-takt) and a guide for its graph.
 For multiple workflows, pass their files together. Use explicit
 [handoffs](../../cdk-rsx-cli/README.md#inspect-local-workflows-and-profiles)
 when application bindings connect them. For measured costs see
@@ -123,7 +150,10 @@ inspect it and use `html_render` with that path, a descriptive title and
 the preview's `contentHeight`. Show the relevant step or cost alongside
 the explanation. These snapshots require no server. When interactive
 rendering is unavailable, link the local file and explain the key path or
-measurement in text. Review workflow labels, symbols and outcomes before
+measurement in text. If T3's preview browser lacks local libraries but
+inline rendering is available, check the same file in a local browser at
+the chat width and pass the measured height to `html_render`. Never start
+a public server to share a view. Review workflow labels, symbols and outcomes before
 sharing. Keep private captures, principal IDs and payloads out of chat.
 
 ## Check a user safety property

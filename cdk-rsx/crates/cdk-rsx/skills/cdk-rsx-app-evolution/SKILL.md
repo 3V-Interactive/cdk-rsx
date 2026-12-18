@@ -23,7 +23,10 @@ Start from the agreed design, current behavior and pending operations.
 Use **Understand the idea together** in `cdk-rsx-app-create` for missing
 decisions. Show one before-and-after journey, including what happens to
 someone already in progress. For Takt show both workflow versions with
-`cdk-rsx takt view` in separate views. Preserve the supported baseline.
+`cdk-rsx takt view` in separate views. Use a reviewed `--guide` for
+each version. Explain the change from the user's point of view, including
+what can happen to work already underway. Recheck the text when handlers
+change even if the graph is unchanged. Preserve the supported baseline.
 Distinguish a policy change from a fix that restores agreed behavior.
 
 ## Trace the change

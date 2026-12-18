@@ -983,6 +983,7 @@ def rehearse_workspace(cli, output, jar, env, pocket_ic):
             raise ValueError("incomplete or overstated settlement evidence")
         view = output / "settlement.html"
         run(cli, "takt", "view", "src/workflows/payout/payout.takt.json",
+            "--guide", "workflow-guide.json",
             "--focus", "Credit", "--report", output / "workspace/workflow/report.json",
             "--output", view, cwd=app, env=env)
         payload = view.read_text().split('id="snapshot">', 1)[1].split("</script>", 1)[0]

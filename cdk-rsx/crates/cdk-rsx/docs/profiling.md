@@ -150,9 +150,17 @@ output path each time. Pick the input that answers the user's question.
 | [`source-profile.json`](#attribute-and-optimize) | Which functions account for the largest attributed static and dynamic charges? |
 
 ```sh
-cdk-rsx profile view "$profile_dir/trace.json" --focus 1 \
+cdk-rsx profile view "$profile_dir/trace.json" --tab compute --focus 1 \
   --output "$profile_dir/first-turn.html"
 ```
+
+Choose `--tab executions` to find an expensive turn, `--tab compute`
+to explain its instruction charges, or `--tab memory` to inspect accessed
+and dirty pages. Select a charge to see what to measure next. For
+`--tab functions`, use an export with function attribution. A missing
+measurement stays unknown. The display is limited to 64 executions
+and 20 functions. Check the coverage notes and underlying export before
+generalizing from the selection.
 
 For comparison, set `candidate_dir` to the directory containing a fresh
 capture of the same workload from a candidate build. Confirm equivalent
@@ -161,7 +169,8 @@ the business outcome.
 
 ```sh
 cdk-rsx profile view "$candidate_dir/trace.json" \
-  --baseline "$profile_dir/trace.json" --output "$candidate_dir/comparison.html"
+  --baseline "$profile_dir/trace.json" --tab compare \
+  --output "$candidate_dir/comparison.html"
 ```
 
 Review the labels, selected scope and any display limits before sharing.
@@ -191,7 +200,33 @@ Run the workload, then stop and export the recording.
 "$profiler_bin" profile export --server "$server" --run "$run" \
   --output "$profile_dir/run.icprofile"
 "$profiler_bin" profile summary --input "$profile_dir/run.icprofile"
+cdk-rsx profile view "$profile_dir/run.icprofile" --system --tab overview \
+  --output "$profile_dir/system.html"
 ```
+
+Select a component in the timeline to inspect its captured spans. Open
+`--tab components` to compare exclusive CPU time. Concurrent spans may
+overlap. Their sum cannot tell you elapsed time. The view shows up to
+128 components ranked by exclusive CPU and samples up to 128 spans per
+component. Review dropped events and samples before interpreting gaps.
+
+When the profiler retained scheduler rounds, use `--tab rounds` on the
+bundle or export just the rounds of interest.
+
+```sh
+"$profiler_bin" profile rounds --input "$profile_dir/run.icprofile" \
+  --query '{"limit":48,"round_details":true}' --output "$profile_dir/rounds.json"
+cdk-rsx profile view "$profile_dir/rounds.json" --system --tab rounds \
+  --focus 1 --output "$profile_dir/rounds.html"
+```
+
+`--focus 1` selects the first displayed row regardless of its round ID.
+The view shows up to 512 rounds and 64 worker entries per round. Worker
+detail requires a detailed capture or query. Older exports may have no
+rounds. The CLI leaves missing history out. A scheduler instruction budget
+does not measure how many requests completed. Check completed operations
+and latency with the workload driver. The offline viewer accepts version 1
+system exports in plain or gzipped JSON up to 256 MiB expanded.
 
 For a driver that launches its own server, `profile record --duration SECONDS
 --output run.icprofile -- COMMAND` observes the command and its descendants.

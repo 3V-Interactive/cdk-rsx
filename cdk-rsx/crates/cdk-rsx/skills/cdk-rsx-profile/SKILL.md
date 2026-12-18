@@ -56,12 +56,18 @@ next change needs a product decision. Report regressions and untested scale.
 ## Show the user where the work went
 
 Use `cdk-rsx profile view TRACE.json.gz --output FRESH.html` on an exported
-trace. Add `--focus N` for a one-based execution or `--baseline BASE.json.gz`
-for a matched comparison. Use `summary.json` for entry points or
-`source-profile.json` for hot functions. Check labels and coverage before
+trace. Open the tab that answers the question. Use `--tab compute` for
+charges, `--tab executions --focus N` for a specific turn counting from
+one, `--tab memory` for pages or `--tab functions` on a symbolized export
+for hot functions. Use `--baseline BASE.json.gz --tab compare` for matched
+work. For host costs, use `--system --tab overview` or `--tab components`
+with a `.icprofile`. For scheduler pressure, use `--system --tab rounds`
+with retained round details. See **Whole-system resources** in the profiling
+guide. Show the relevant interactive view alongside your conclusion and
+the next measurement to make. Check labels and coverage before
 sharing. In T3 Code, pass the absolute HTML path to `html_preview`, then to
 `html_render` with a descriptive title and the preview's `contentHeight`
-as the height. No viewer server is
-needed for the snapshot. Otherwise link the local HTML and summarize the
-finding in text. Give latency, throughput and cycle costs from the workload
+as the height. If preview is unavailable, see **Show workflows and
+profiles in chat** in the consumer guide for fallbacks. No viewer server
+is needed for the snapshot. Give latency, throughput and cycle costs from the workload
 measurements separately. A trace alone cannot establish them.

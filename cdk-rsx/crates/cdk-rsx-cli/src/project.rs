@@ -30,6 +30,7 @@ const QUICKSTART: &[(&str, &str)] = example_files!("quickstart";
 
 const TAKT: &[(&str, &str)] = example_files!("takt";
     "build.rs",
+    "workflow-guide.json",
     "src/lib.rs",
     "src/root/mod.rs",
     "src/root/memory/mod.rs",
@@ -45,6 +46,7 @@ const TAKT: &[(&str, &str)] = example_files!("takt";
 
 const SETTLEMENT: &[(&str, &str)] = example_files!("settlement";
     "build.rs",
+    "workflow-guide.json",
     "proof/Delivery.cfg",
     "proof/Delivery.tla",
     "proof/Escrow.cfg",

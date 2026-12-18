@@ -248,6 +248,12 @@ fn checkpoints(report: &Value, graph: &Value, bytes: &[u8]) -> Result<Vec<Value>
     let mut out = vec![];
     for (index, state) in rows(check, "trace")?.iter().enumerate() {
         let i = out.len();
+        ensure!(
+            !path["actor"].is_null()
+                && state["state"]["traceActor"] == path["actor"]
+                && state["step"] == index + 1,
+            "inconsistent model actor or step"
+        );
         if state["state"]["traceIndex"] == i {
             continue;
         }
@@ -261,7 +267,6 @@ fn checkpoints(report: &Value, graph: &Value, bytes: &[u8]) -> Result<Vec<Value>
                 && samples[i]["execution"] == execution
                 && samples[i]["step"] == step
                 && state["state"]["traceIndex"] == i + 1
-                && state["step"] == index + 1
                 && hit["modelStep"] == state["step"]
                 && source["pointer"] == pointer
                 && source["workflow"] == graph["id"]
@@ -372,14 +377,14 @@ mod tests {
         let last = "/States/Done";
         let at = |step: u32, trace_index: u32, pointer: &str| {
             json!({
-                "step":step,"state":{"traceIndex":trace_index},
+                "step":step,"state":{"traceIndex":trace_index,"traceActor":1},
                 "source":{"workflow":"app","signature":"sig","pointer":pointer}
             })
         };
         let proof = json!({
             "schema":"cdk-rsx-app-proof-v2", "status":"conditional",
             "inputs":{"build":{"workflow":source}}, "workflow":{"id":"app","version":7,"signature":"sig"},
-            "workflowTrace":{"status":"matched",
+            "workflowTrace":{"status":"matched","actor":1,
                 "observations":{"workflow":"app","version":7,"execution":"3","checkpoints":[
                     {"step":"seen","execution":"3","account":"secret"},
                     {"step":"paid","execution":"3","account":"secret"}]},
@@ -400,6 +405,7 @@ mod tests {
         for (path, value) in [
             ("/workflow/version", json!(6)),
             ("/workflowTrace/status", json!("refuted")),
+            ("/workflowTrace/check/trace/2/state/traceActor", json!(2)),
             ("/workflowTrace/matches/0/pointer", json!(last)),
             (
                 "/workflowTrace/observations/checkpoints/1/execution",

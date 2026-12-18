@@ -43,8 +43,13 @@ proceed independently.
    Never count a skipped check or a build as evidence of app behavior.
    Report the tested histories and limits for each claim. State which
    checks were skipped by request or unavailable and why.
-5. For a Takt trace, use `cdk-rsx takt view FLOW.takt.json --report
-   RUN/report.json --output FRESH.html` on the workflow proof report.
+5. For a Takt trace, use `cdk-rsx takt view FLOW.takt.json --guide GUIDE.json
+   --report RUN/report.json --tab timeline --output FRESH.html` on the
+   workflow proof report. For an Inspector export instead, use
+   `cdk-rsx takt view --recording SNAPSHOT.json --guide GUIDE.json
+   --focus STEP --output FRESH.html`. Write or review every explanation
+   against the actual operations first. Explain the effect on the user,
+   including any uncertainty after a missing reply.
    Explain the matched checkpoints separately from possible model steps.
    See **Show workflows and profiles in chat** in the consumer guide.
    For an approved feature, hand the verified workload to `cdk-rsx-profile`.

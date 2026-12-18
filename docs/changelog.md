@@ -7,9 +7,8 @@
   review before implementation. Skill sync includes `cdk-rsx-profile`
   for measured optimization after verification and testing.
 - [Local interactive views](../cdk-rsx/crates/cdk-rsx-cli/README.md#inspect-local-workflows-and-profiles)
-  show Takt workflow routes, matched observations and RSX Profiler
-  charges in a conversation or a standalone HTML file.
-
+  open in dark mode with plain-language Takt step guides, recorded
+  paths, matched observations, profiler comparisons and system timelines.
 - [App proof workspaces](../cdk-rsx/crates/cdk-rsx-cli/README.md#run-an-application-proof-workspace)
   keep claims, assumptions, TLA+ rules and implementation checks in the app.
   Run `cdk-rsx proof check --design-only` before implementation and

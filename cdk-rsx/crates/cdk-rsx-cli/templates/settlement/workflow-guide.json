@@ -1,0 +1,25 @@
+{
+  "workflows": {
+    "escrow.payout": {
+      "graphSha256": "1d3f2f824b48a1d104fb232c2de8a8a823f1a5ce871da753f0f975b43efe1017",
+      "steps": {
+        "Credit": {
+          "title": "Pay the seller",
+          "what": "The desk asks the vault to credit this order using the money already on hold.",
+          "next": "A matching receipt lets the desk finish the payment.",
+          "risk": "If the reply is lost, the seller may already have the money. The desk keeps it on hold and checks the receipt before it acts again."
+        },
+        "Settle": {
+          "title": "Close the hold",
+          "what": "The desk checks that the payment matches the held order and marks it paid.",
+          "next": "The money is now spent. This step does not send a second payment."
+        },
+        "Done": {
+          "title": "Confirm payment",
+          "what": "The payment workflow ends successfully. The desk can now report the order as paid."
+        }
+      },
+      "version": 1
+    }
+  }
+}

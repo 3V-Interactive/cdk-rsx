@@ -28,3 +28,21 @@ function picker(title, labels, selected, change) {
   select.onchange = () => change(select.selectedIndex);
   return select;
 }
+
+// A snapshot starts in dark mode even inside a light conversation.
+// Keep changes local to this file, without storage or browser permissions.
+function themeToggle() {
+  const page = document.documentElement;
+  function refresh() {
+    const light = page.dataset.theme === "light";
+    toggle.textContent = light ? "◐" : "☼";
+    toggle.title = light ? "Use dark theme" : "Use light theme";
+    toggle.setAttribute("aria-label",toggle.title);
+  }
+  const toggle = button("", () => {
+    page.dataset.theme = page.dataset.theme === "light" ? "dark" : "light";
+    refresh();
+  }, undefined, "theme-toggle");
+  refresh();
+  return toggle;
+}

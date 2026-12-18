@@ -58,10 +58,18 @@ delivery boundaries. See `--example ashroot`, `takt`, `rechain` and
    opts out or a simple display change has no model behavior.
 4. Keep a short, editable design in the app alongside the model. Include
    decisions, unresolved questions, examples and the acceptance checks
-   they imply. For Takt, walk through the actual draft or existing graph
-   with `cdk-rsx takt view FLOW.takt.json --focus STATE --output FRESH.html`.
-   Follow **Show workflows and profiles in chat** in the consumer guide.
-   Before a graph exists, label any sketch as proposed.
+   they imply. Before a graph exists, label any sketch as proposed.
+5. For Takt, write the step explanations yourself before showing the graph.
+   Start with `cdk-rsx takt view FLOW.takt.json --write-guide NEW.json`
+   or review the starter's `workflow-guide.json`. Read each operation's
+   inputs, branches, retry rules and the design. Check the handlers and
+   peer contracts when available. Give each step a short title and tell
+   the user who acts, what changes for them, what happens next and what
+   can still go wrong. Keep raw fields and binding names out of the story.
+   Separate intended behavior from recorded outcomes. Show the decision
+   with `cdk-rsx takt view FLOW.takt.json --guide NEW.json --focus STATE
+   --output FRESH.html`. Follow **Show workflows and profiles in chat**
+   in the consumer guide. Revisit the wording as you implement the design.
 
 ## Agree on the first implementation
 

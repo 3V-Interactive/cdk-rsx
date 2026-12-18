@@ -36,6 +36,10 @@ struct Export {
 }
 
 pub(super) fn data(path: &Path) -> Result<Value> {
+    project(read(path)?)
+}
+
+pub(super) fn read<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T> {
     let mut file = BufReader::new(File::open(path)?);
     let reader: Box<dyn Read> = if file.fill_buf()?.starts_with(&[0x1f, 0x8b]) {
         Box::new(MultiGzDecoder::new(file))
@@ -48,7 +52,7 @@ pub(super) fn data(path: &Path) -> Result<Value> {
         reader.limit() > 0,
         "profile exceeds 256 MiB after decompression, capture a shorter window"
     );
-    project(export.context("read RSX Profiler JSON")?)
+    export.context("read RSX Profiler JSON")
 }
 
 fn count(v: &Value) -> Option<u128> {
@@ -87,10 +91,14 @@ fn label(value: &Value) -> String {
     else {
         return "Unnamed function".into();
     };
-    let mut name = s.chars().take(96).collect::<String>();
-    if name.len() < s.len() {
-        name.push('…');
+    // Keep the method at the end of long generic Rust names.
+    let length = s.chars().count();
+    if length <= 96 {
+        return s.into();
     }
+    let mut name = s.chars().take(47).collect::<String>();
+    name.push('…');
+    name.extend(s.chars().skip(length - 48));
     name
 }
 
@@ -286,6 +294,10 @@ fn project(export: Export) -> Result<Value> {
                         .flatten(),
                 )
             };
+            let name = match (symbolized, count(&row["function_index"])) {
+                (true, Some(index)) => format!("#{index} {name}"),
+                _ => name,
+            };
             functions.push(json!({"name": name, "instructions": decimal(amount)}));
         }
     }
@@ -302,6 +314,19 @@ mod tests {
 
     fn view(v: Value) -> Value {
         project(serde_json::from_value(v).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn long_symbols_preserve_the_method_and_function_identity() {
+        let symbol = format!("Store<{}>::value_in", "α".repeat(145));
+        let report = view(json!({
+            "format":"cdk-rsx-symbolized-charge-blocks-v1",
+            "executions":[{"function":"feed","outcome":"reply","instructions":"9"}],
+            "functions":[{"function_index":31,"physical_name":symbol,"attributed_instructions":"5"}]
+        }));
+        let name = report["functions"][0]["name"].as_str().unwrap();
+        assert!(name.starts_with("#31 Store<") && name.ends_with(">::value_in"));
+        assert_eq!(name.chars().count(), 100);
     }
 
     #[test]

@@ -24,6 +24,7 @@ exposes the [Wire runtime exporter](../cdk-rsx-wasm/README.md).
 ## Inspect local workflows and profiles
 
 Both commands write a new, interactive HTML snapshot to a fresh path.
+They open in dark mode with a light theme available in the header.
 They work offline without Cargo, a viewer server or a running canister.
 Keep the snapshots outside the build inputs. In a chat host, follow
 [Show workflows and profiles in chat](../cdk-rsx/docs/consumer.md#show-workflows-and-profiles-in-chat).
@@ -37,13 +38,27 @@ From a Settlement starter, use the actual workflow document.
 ```sh
 views=$(mktemp -d)
 flow=src/workflows/payout/payout.takt.json
-cdk-rsx takt view "$flow" --focus Credit --output "$views/design.html"
+cdk-rsx takt view "$flow" --guide workflow-guide.json \
+  --focus Credit --output "$views/design.html"
 ```
 
-Select a state or follow a route. The document determines the routes,
-handlers and policies displayed. The view also works on a proposed graph.
+Select a state or follow a route. Use `--tab steps` for a list. A guide
+explains each operation in user language. Technical details disclose the
+bindings. The workflow document supplies the routes, handlers and policies.
+The view also works on a proposed graph.
 Validate it with `cdk-rsx takt check` and check Rust bindings separately.
 A diagram alone cannot establish what ran or which effects committed.
+
+For your own graph, create a draft with
+`cdk-rsx takt view "$flow" --write-guide "$views/guide.json"`. Ask the
+developing agent to fill each step using the design, its fields and
+the code implementing it. Keep a plain-text `title` (100 characters)
+and `what` (640) for each step. Add `next` and `risk` (480 each) when
+useful. Render with `--guide "$views/guide.json"`. The CLI works offline.
+Without a guide the description is limited to the kind of operation.
+The guide must match all supplied workflows, versions, displayed graph
+digests and step names. Check handler and policy changes separately.
+Explanations are for readers and carry no verification authority.
 
 Pass several documents with distinct workflow IDs to switch between
 workflows. If your application starts `vault.release` from the state
@@ -65,7 +80,24 @@ workflow report inside a full plan, such as `workspace/workflow/report.json`.
 The view requires a matching document digest, workflow ID and version,
 and consistent named checkpoints in order on one modeled execution.
 It trusts the supplied report. Rerun verification for current evidence.
-Only the labeled checkpoints describe installed observations.
+Only the labeled checkpoints describe installed observations. Choose
+`--tab timeline` to walk through them in model order without inferred timing.
+
+For recorded visits use a saved Takt Inspector JSON export with a graph
+(a snapshot, bundle or Snapshot response). Build the guide against that
+export. Different runs of the same exported graph can share it.
+
+```sh
+cdk-rsx takt view --recording purchase.json --write-guide "$views/purchase.json"
+# Have the agent fill in the step explanations before rendering.
+cdk-rsx takt view --recording purchase.json --guide "$views/purchase.json" \
+  --focus DeliverNFT --tab graph --output "$views/purchase.html"
+```
+
+Switch to `timeline`, `history` or `instructions` to inspect recorded
+visits, attempts and charges. Check retention warnings before interpreting
+a missing event. A recording supplies its own graph and cannot be combined
+with documents, `--connect` or `--report`.
 
 ### Inspect a profiler capture
 
@@ -74,7 +106,8 @@ in JSON or gzip, up to 256 MiB expanded.
 
 ```sh
 cdk-rsx profile view trace.json.gz --focus 1 --output "$views/charges.html"
-cdk-rsx profile view candidate.json --baseline original.json --output "$views/pair.html"
+cdk-rsx profile view candidate.json --baseline original.json --tab compare --output "$views/pair.html"
+cdk-rsx profile view run.icprofile --system --tab components --output "$views/host.html"
 ```
 
 Select a charge for the next measurement to try. The view shows up to
@@ -85,6 +118,12 @@ stay unknown. A breakdown appears only when the ledger reconciles to the
 reported total without an adjustment. A comparison requires two exports
 of the same kind. The agent still checks workload equivalence and measures
 latency, throughput and cycle costs independently.
+
+Choose `--tab compute`, `executions`, `memory`, `functions` or `compare`
+to open the relevant question. For [system recordings](../cdk-rsx/docs/profiling.md#whole-system-resources)
+use `--system` with `overview`, `components` or `rounds`. A rounds query
+can also be viewed alone. `--tab rounds --focus N` selects the Nth
+displayed row, starting at one.
 
 ## Run an application proof workspace
 

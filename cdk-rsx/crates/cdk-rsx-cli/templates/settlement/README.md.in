@@ -12,6 +12,18 @@ its receipt, checks the exact order and amount, and checks the live Takt
 operation again after the await. Only then can it settle the hold. A missing
 receipt leaves the hold in place.
 
+## Walk through the steps
+
+Open this interactive view locally or show it in chat. Select a step to
+see what it means to the user. The editable guide covers this example's
+specific policy. Review it after changing the graph or its handlers.
+
+```sh
+views=$(mktemp -d)
+cdk-rsx takt view src/workflows/payout/payout.takt.json \
+  --guide workflow-guide.json --output "$views/payout.html"
+```
+
 ## Try a design change first
 
 Read `proof/Escrow.tla` and `proof/verification.toml`. Start with Python 3.11 or
