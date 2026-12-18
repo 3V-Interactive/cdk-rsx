@@ -32,6 +32,13 @@ to the candidate copy of `src/notices/mod.rs`. The chain checks the exact
 file hashes on each side and compares every other app source. Leave both
 predecessors untouched. Use that ported source for subsequent releases.
 
+The 0.1.4 → 0.1.5 Wire check expects the [new default frame and
+traversal budgets](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
+on the constructor and every side of a method that used the complete old
+default. It compares all other fields exactly, including custom limits.
+Exercise both generated clients with their own budgets. The fixture's
+small responses establish no compatibility for larger application replies.
+
 Set a private
 `CARGO_HOME` and `CARGO_TARGET_DIR` per app, using the candidate's exact
 staged Cargo directory source. Build the unqualified image and run the
