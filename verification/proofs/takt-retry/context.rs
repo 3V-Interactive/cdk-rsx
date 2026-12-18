@@ -278,6 +278,7 @@ impl<D: NyxusData, E: NyxusData> Engine<D, E> {
         }
         n.queued = false;
         let kind = NodeKind::Remote;
+        let out = &mut ReadyQueue::new();
         // SDK_PREPARE
         let mut new_coordinated = None;
         let next = None;

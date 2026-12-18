@@ -70,6 +70,13 @@ ReplyOK(before,after,label,d) ==
       [] label = "Resolve" ->
              before.state = "Blocked" /\ before.attempt > before.fenced /\ ~after.uncertain
              /\ (before.via = "LocalSaved" => after.child = before.child)
+      [] label = "Capacity" ->
+             before.state = "Ready" /\ before.via = "" /\ before.attempt = 1
+             /\ after.state = "Failed"
+      [] label = "Expired" ->
+             IF before.state = "Ready" /\ before.attempt = 1
+             THEN after.state = "Failed"
+             ELSE after.state = "Blocked" /\ after.closed /\ after.uncertain = before.uncertain
       [] OTHER -> TRUE
 Publish(e,i,id,v,a,label,d,r) ==
     /\ execution' = e /\ slot' = i /\ node' = id /\ visit' = v
@@ -97,7 +104,7 @@ Oversize(r,i) == [Close(r,i) EXCEPT !.lanes[i].uncertain = TRUE]
 \* before issue does not start it or invalidate a prior resolution fence.
 ExpireBeforeIssue(r,i) ==
     IF r.lanes[i].attempt = 2 THEN [Close(r,i) EXCEPT !.lanes[i].attempt = 1]
-    ELSE Close(r,i)
+    ELSE Move(r,i,"Failed")
 Go(r,i,target) ==
     LET l == r.lanes[i]
     IN IF r.visited = Len(StateData) THEN Move(r,i,"Limit")
@@ -177,6 +184,11 @@ Dispatch(e,i,r,l) ==
                   THEN {"Native","Reactor"} ELSE {via}
     IN \E route \in routes :
         Step(e,i,"Call",0,[r EXCEPT !.lanes[i].state = "Calling", !.lanes[i].via = route])
+\* Save the continuation before bounding a result that may follow writes.
+\* Len(StateData) means the task has no Next edge, including in a branch.
+SaveResult(r,i,l,kind) ==
+    LET next == IF l.pc \in HasNext THEN State(l.pc).edges[1].target ELSE Len(StateData)
+    IN [r EXCEPT !.lanes[i].via = kind, !.lanes[i].savedNext = next]
 \* A preparation returning an immediate error retains the reply. A
 \* subsequent attempt consumes that reply again without a new dispatch.
 Prepare(e,i,r,l,t) ==
@@ -187,7 +199,10 @@ Prepare(e,i,r,l,t) ==
        \/ /\ fresh
           /\ Step(e,i,"Accept",0,Accept(r,i))
        \/ /\ fresh
-          /\ Fault(e,i,"StorageLimit",0,Close(r,i))
+          \* No envelope or attempt exists. Generated Catch handles App only.
+          /\ Fault(e,i,"Capacity",0,Move(r,i,"Failed"))
+       \/ /\ fresh
+          /\ Fault(e,i,"StorageLimit",0,Oversize(SaveResult(r,i,l,"Immediate"),i))
        \/ /\ fresh \/ l.via = "Refused"
           /\ ErrorResult(e,i,cached("Refused"),"Refuse")
        \/ /\ fresh \/ l.via = "Unknown"
@@ -198,14 +213,10 @@ ResolveError(e,i,r,l) ==
     /\ l.attempt > l.fenced
     /\ ErrorResult(e,i,[r EXCEPT !.lanes[i].uncertain = FALSE,
                                   !.lanes[i].closed = FALSE,
-                                  !.lanes[i].via = IF @ = "Unknown" THEN "Refused" ELSE @,
+                                  !.lanes[i].via = IF @ \in {"Unknown","Immediate"} THEN "Refused" ELSE @,
                                   !.lanes[i].fenced = l.attempt],"ResolvedRefuse")
-\* The local handler has already run. Store the generated continuation
-\* before deciding if its returned payload fits. Len(StateData) denotes
-\* the absence of a Next edge, including for a terminal branch task.
 LocalResult(e,i,r,l) ==
-    LET next == IF l.pc \in HasNext THEN State(l.pc).edges[1].target ELSE Len(StateData)
-        saved == [r EXCEPT !.lanes[i].via = "LocalSaved", !.lanes[i].savedNext = next]
+    LET saved == SaveResult(r,i,l,"LocalSaved")
         \* A successful enqueue can precede a size failure when the
         \* returned value is packed into the continuation's input type.
         bindings == IF State(l.pc).kind = "ScheduleWorkflow"
@@ -216,8 +227,8 @@ LocalResult(e,i,r,l) ==
               Fault(e,i,"StorageLimit",0,[Oversize(saved,i) EXCEPT !.lanes[i].child = binding])
 \* Supplying a fitting success consumes the retained continuation. Only
 \* actually running ScheduleWorkflow can create a new child binding.
-LocalResolution(e,i,r,l) ==
-    /\ l.via = "LocalSaved" /\ l.attempt > l.fenced
+SavedResolution(e,i,r,l) ==
+    /\ l.via \in {"LocalSaved","Immediate"} /\ l.attempt > l.fenced
     /\ \/ ResolveError(e,i,r,l)
        \/ LET success == RecordSuccess(r,i)
               after == IF l.savedNext \in Nodes THEN Go(success,i,l.savedNext)
@@ -319,8 +330,8 @@ Take(e,i,r) ==
                   \/ ResolveError(e,i,r,l)
                   \/ Fault(e,i,"StorageLimit",l.attempt,Oversize(r,i))
             [] l.state = "Blocked" ->
-                  \/ LocalResolution(e,i,r,l)
-                  \/ /\ t.kind = "Remote" /\ l.via # "" /\ l.attempt > l.fenced
+                  \/ SavedResolution(e,i,r,l)
+                  \/ /\ t.kind = "Remote" /\ l.via \notin {"","Immediate"} /\ l.attempt > l.fenced
                      /\ (Step(e,i,"Resolve",0,Accept(r,i)) \/ ResolveError(e,i,r,l))
                   \/ LateSuccess(e,i,r,l)
                   \/ /\ l.attempt = 1 /\ ~l.closed
@@ -373,7 +384,7 @@ SignalBound == event = "Signal" => registered /\ detail = visit /\ State(node).k
 \* Compare the successor to the source graph independently of the saved
 \* value used to route the operator's success, including in nested slots.
 LocalContinuation ==
-    (event = "Resolve" /\ State(node).kind \in {"Local","ScheduleWorkflow"}) =>
+    event = "Resolve" =>
         LET r == runs[execution]
             l == r.lanes[slot]
         IN /\ node \in r.committed

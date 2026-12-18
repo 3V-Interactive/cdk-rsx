@@ -234,6 +234,13 @@ Lane == runs[1].lanes[0]
 NeverPlain == ~(event = "UnconfirmedRefuse" /\ Lane.uncertain)
 NeverFenced == ~(event = "ResolvedRefuse" /\ Lane.fenced = 2 /\ runs[1].held # {})
 NeverOversize == ~(event = "StorageLimit" /\ detail = 1 /\ Lane.uncertain /\ Lane.closed)
+NeverUnsent == ~(event = "Capacity" /\ Lane.state = "Failed"
+                 /\ LogicalCalls = 0 /\ PhysicalCalls = 0 /\ Lane.via = "")
+NeverPrepared == ~(event = "StorageLimit" /\ Lane.via = "Immediate" /\ Lane.attempt = 1
+                   /\ Lane.closed /\ Lane.uncertain /\ LogicalCalls = 0 /\ PhysicalCalls = 0)
+NeverTooLate == ~(event = "Expired" /\ Lane.state = "Failed" /\ Lane.via = ""
+                  /\ LogicalCalls = 0 /\ PhysicalCalls = 0)
+NeverExpiredRetry == ~(event = "Expired" /\ Lane.state = "Blocked" /\ Lane.uncertain)
 NeverDeadline == ~(event = "Unknown" /\ attempt = 1 /\ Phase(1) = "Blocked")
 NeverCached == ~(event = "ResolvedRefuse" /\ Lane.via = "Refused" /\ Lane.state = "RetryWait")
 ===="#,
@@ -246,6 +253,10 @@ NeverCached == ~(event = "ResolvedRefuse" /\ Lane.via = "Refused" /\ Lane.state 
                 "NeverPlain",
                 "NeverFenced",
                 "NeverOversize",
+                "NeverUnsent",
+                "NeverPrepared",
+                "NeverTooLate",
+                "NeverExpiredRetry",
                 "NeverDeadline",
                 "NeverCached",
             ],
@@ -257,6 +268,24 @@ NeverCached == ~(event = "ResolvedRefuse" /\ Lane.via = "Refused" /\ Lane.state 
                     "CompositionOK",
                 ),
                 ("Unfenced", "a > l.fenced", "TRUE", "CompositionOK"),
+                (
+                    "UnsentSlotLeak",
+                    r#"Fault(e,i,"Capacity",0,Move(r,i,"Failed"))"#,
+                    r#"Fault(e,i,"Capacity",0,Close(r,i))"#,
+                    "CompositionOK",
+                ),
+                (
+                    "LostImmediateContinuation",
+                    r#"SaveResult(r,i,l,"Immediate")"#,
+                    r#"cached("Immediate")"#,
+                    "LocalContinuation",
+                ),
+                (
+                    "ExpiredSlotLeak",
+                    r#"Fault(e,i,"Expired",0,ExpireBeforeIssue(r,i))"#,
+                    r#"Fault(e,i,"Expired",0,Close(r,i))"#,
+                    "CompositionOK",
+                ),
             ],
         )
     }

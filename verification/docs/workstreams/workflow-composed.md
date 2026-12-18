@@ -85,7 +85,9 @@ ordinals model identities without reproducing installed keys or bytes.
 | `Resolve` | An operator supplied a fitting success for a blocked task. For `Local` and `ScheduleWorkflow`, Takt consumes the saved continuation without invoking the handler again. |
 | `Refuse`, `ResolvedRefuse` | A typed error, or an authoritative error that fences all started attempts through this one. `detail` gives the selected retry index starting at one, or zero for no match. A previous write can survive. |
 | `UnconfirmedRefuse`, `Unknown` | An ordinary negative reply after an uncertain effect keeps the effect uncertain. Unknown and timeout select the first retry rule. An uncertain Reconcile operation cannot replay. |
-| `StorageLimit`, `Trap` | A size check can block progress even after writes. A local oversized result marks the task uncertain and prevents manual retry. A trap leaves the modeled graph unchanged except for observation and exploration bookkeeping. |
+| `Capacity` | Remote preparation produced an unsendable request, or a fork lacked capacity. The proposed attempt never starts. Generated `Catch` handles application errors only, so the lane fails. |
+| `Expired` | The replay deadline has passed. Before the first attempt the lane fails with `Timeout`. After an attempt, expiry prevents another dispatch and preserves any uncertainty. |
+| `StorageLimit`, `Trap` | A size check can block progress even after writes. An oversized Local result or immediate remote reply marks the task uncertain and prevents manual retry. A trap leaves the modeled graph unchanged except for observation and exploration bookkeeping. |
 | `Fork`, `Join`, `JoinFailed` | The parent waits for every child. `joined` exposes the terminal slot, index, node, visit and status in declaration order. The first failing index wins. A successful set of branches can still produce an oversized merged result. |
 | `Select`, `Advance`, `Wait`, `Wake` | Choice uses the selected route's one-based index. Reads and transforms advance symbolically. A delay separates registration from wake. |
 | `Await`, `NoticeReady`, `Signal`, `SignalRejected` | A scheduled child's coordinator can publish a notice before or after event registration. A matching signal requires registration on the same visit. `ChildBindings` counts scheduled bindings through consumption. Publication alone says nothing about the child application's completion. |
@@ -115,6 +117,14 @@ checks that a hold can survive `StorageLimit` and that `Resolve` advances
 `Open` to `Audit` without another write. A mutation that drops the saved
 edge violates `LocalContinuation`. The focused lifecycle and fork checks
 omit local operator recovery.
+
+An immediate remote reply has a saved attempt and continuation even though
+it issued no physical call. The [remote controls](../../../cdk-rsx/crates/cdk-rsx-cli/src/prove/composed.rs)
+check that dropping this continuation violates `LocalContinuation` and that
+blocking an unsendable request violates `CompositionOK`. The
+[installed probe](../../../tests/canisters/rrt-pending-local-probe/README.md)
+checks actual admission and recovery across messages. The composed model
+does not count the canister's execution slots.
 
 An authoritative `ResolvedRefuse` can enter normal retry or catch
 handling. A retry of a local operation that already wrote can repeat

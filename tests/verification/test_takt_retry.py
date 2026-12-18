@@ -18,7 +18,8 @@ class TaktRetry(unittest.TestCase):
         staged, fragments = t.source(), t.fragments()
         for path, signatures in (
             (t.ENGINE, ('fn retry_candidate(', 'pub fn resume(', 'fn resume_node(', 'fn replay_allowed(',
-                        'fn consume<F:', 'fn start_call<F:', 'fn exit_physical(', 'fn wake_node(',
+                        'fn consume<F:', 'fn start_call<F:', 'fn expire_attempt<F:', 'fn fail<F:',
+                        'fn shared_failure(', 'fn exit_physical(', 'fn wake_node(',
                         'fn apply_reply_to<const', 'pub(crate) fn resolution_task(', 'pub fn resolve(',
                         'pub fn attach_address(', 'pub fn clear_address(')),
             (t.TYPES, ('impl Backoff {', 'impl Request {')),

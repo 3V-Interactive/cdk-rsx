@@ -104,7 +104,7 @@ Expire ==
     /\ UNCHANGED <<here, history, request, account, phase, retry, result>>
 ExpiredReplay ==
     /\ phase \in {"Ready", "Queued", "RetryWait"} /\ expired
-    /\ Finish("Blocked") /\ UNCHANGED history
+    /\ Finish(IF attempt = 0 THEN "Failed" ELSE "Blocked") /\ UNCHANGED history
 \* A generated handler publishes a ticket and starts a fresh owned future.
 \* It has no saved peer bytes or Reactor address. Returning without any
 \* suspension is legal. Resume can suspend again on the same Takt attempt.
@@ -303,6 +303,7 @@ PendingPreserved ==
                /\ (Logical \/ (phase = "Blocked" /\ result = "Timeout"))
                /\ (phase = "Blocked" => uncertain = (safety # "ReadOnly"))
 ReplaySafe ==
+    /\ phase = "Blocked" => attempt > 0
     /\ issued # 0 => issued = saved /\ saved \in {2 * visit, 2 * visit + 1}
     /\ phase \in {"Calling", "Callback"} => ~expired /\ ~(uncertain /\ safety = "Reconcile")
     /\ phase \in {"Queued", "RetryWait"} => ~pending /\ ~physical

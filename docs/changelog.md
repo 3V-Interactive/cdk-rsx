@@ -19,7 +19,8 @@ queries, Wire client compatibility and populated upgrade checks.
   to check the tools and `proof check --design-only` before implementation.
   After implementation, `proof check --qualify` requires each claim to
   match an installed workflow path or link installed and native steps
-  to induction. Try `cdk-rsx new desk --example settlement --agent codex`
+  to induction. Explain different operators or guarantees in `mapping`.
+  Temporal claims remain design-only. Try `cdk-rsx new desk --example settlement --agent codex`
   for a payment, competing withdrawal and recovery across two canisters.
 - `cdk-rsx proof contracts` reruns selected native SDK scenarios against
   the application's locked packages. [Model steps](../verification/docs/workstreams/step-check.md)
@@ -40,6 +41,11 @@ queries, Wire client compatibility and populated upgrade checks.
 
 - Takt saves the current Local continuation when a success or error
   exceeds its storage bound. A blocked retry clears any earlier error.
+  Oversized unsent requests fail with `Capacity`. Oversized immediate
+  replies retain their continuation for explicit resolution.
+  Expiry before the first attempt fails with `Timeout` and releases
+  the slot when the execution finishes. A previous attempt can still
+  require reconciliation.
   [Review older blocked executions](../cdk-rsx/crates/cdk-rsx-takt/docs/evolution.md#inspect-an-older-storage-limit-block)
   before attempting recovery. Use `CoordinatorView::resume_for_visit`
   to recheck a retained child notice by its exact waiting key.

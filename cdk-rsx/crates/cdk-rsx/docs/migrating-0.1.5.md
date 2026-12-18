@@ -150,10 +150,17 @@ inclusive and exclusive endpoints in pagination tests.
   for types in `Call.Interface`, `RequestType`, `ReplyType` and
   `Dispatch.ActionType`. Reserve `ops.*` for operations. Inspect older storage-limit
   blocks before recovery using `cdk-rsx docs cdk-rsx-takt docs/evolution.md`.
+  Inspect terminal status for `Failure::Capacity` when a prepared request
+  exceeds its bound or `Failure::Timeout` on expiry before the first attempt.
+  An oversized immediate reply can require explicit resolution. Check
+  for effects before supplying a fitting result.
   Preserve saved requests, operation identities and deadlines. Test a
   missing reply and a late callback against a populated instance.
 - Keep your own proof files. For multi-claim workflow commands, associate
   each witness explicitly, for example `--witness Paid=NeverPaid`.
+  For `--qualify`, explain a different workflow operator or set of
+  induction guarantees in the corresponding check's `mapping`. Run
+  temporal claims with ordinary `proof check` and review fairness separately.
   Rerun model checks and compare the migrated implementation with the
   same business rules. [Proof workspaces](consumer.md#turn-an-idea-into-an-app)
   are optional for existing apps.

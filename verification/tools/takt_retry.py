@@ -118,12 +118,13 @@ def fragments():
             'fn key(namespace:', 'fn work(e:', 'fn context<F:', 'fn replay_allowed(', 'fn locate_visit(',
             'fn locate_key(', 'fn retry_candidate(', 'pub(crate) fn resolution_task(', 'fn resume_node(',
             'pub fn resume(', 'fn load_failure(', 'fn blocked(', 'fn cancel_wake(', 'fn wake(&self,',
+            'fn shared_failure(', 'fn fail<F:', 'fn expire_attempt<F:',
             'fn queue(e:', 'fn queue_call(', 'fn consume<F:', 'fn pop_call(', 'fn start_call<F:',
             'fn wake_node(', 'fn logical_finished(', 'fn exit_physical(', 'pub fn attach_address(',
             'pub fn clear_address(', 'fn apply_reply(', 'fn apply_reply_to<const', 'pub fn resolve(')),
         'PREPARE': span(ready, 'if n.task.is_none() {', 'if kind == NodeKind::Remote && t.reply.is_some()'),
         'RETAIN': span(ready, 'let coordinated = request.transport == Transport::Reactor;',
-                       '                        }\n                        false\n                    }\n                    Step::RemoteReply'),
+                       '                            false\n                        }\n                    }\n                    Step::RemoteReply'),
         'BIND': span(address, 'let signature =', 'let Some(outcome) = reactor.shared_result('),
     }
 
