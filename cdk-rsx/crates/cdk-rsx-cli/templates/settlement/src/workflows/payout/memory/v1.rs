@@ -12,6 +12,7 @@ pub struct Payment {
     pub vault: Principal,
     pub order: u64,
     pub amount: u64,
+    pub expires: u64,
 }
 
 #[repr(C, u8)]

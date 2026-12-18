@@ -10,8 +10,9 @@ pub const contract: ParticipantContract = ParticipantContract {
     evidence: Evidence::Reconcile,
 };
 
-pub type CreditArgs = (u64, u64);
-pub type CreditReply = ((u64, u64),);
+pub type Receipt = (u64, u64, u64);
+pub type CreditArgs = Receipt;
+pub type CreditReply = (Receipt,);
 pub struct Vault;
 impl Vault {
     #[allow(non_upper_case_globals)]
@@ -22,12 +23,12 @@ impl Vault {
 pub fn request(payment: &Payment) -> RemotePlan<CreditArgs, Payment, Error> {
     RemotePlan::Call {
         canister: payment.vault,
-        args: (payment.order, payment.amount),
+        args: (payment.order, payment.amount, payment.expires),
     }
 }
 
 pub fn accept(payment: &Payment, (receipt,): CreditReply) -> Reply<Payment, Error> {
-    if receipt == (payment.order, payment.amount) {
+    if receipt == (payment.order, payment.amount, payment.expires) {
         Reply::Ok(*payment)
     } else {
         Reply::Unknown

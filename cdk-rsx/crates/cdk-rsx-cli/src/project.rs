@@ -47,12 +47,16 @@ const TAKT: &[(&str, &str)] = example_files!("takt";
 const SETTLEMENT: &[(&str, &str)] = example_files!("settlement";
     "build.rs",
     "workflow-guide.json",
+    "proof/BookRules.tla",
     "proof/Delivery.cfg",
     "proof/Delivery.tla",
     "proof/Escrow.cfg",
     "proof/Escrow.tla",
     "proof/Refund.cfg",
     "proof/TrustMissing.cfg",
+    "proof/book.rs",
+    "proof/project.py",
+    "proof/settlement.smt2",
     "proof/verification.toml",
     "src/book/memory/mod.rs",
     "src/book/memory/v1.rs",
@@ -69,6 +73,7 @@ const SETTLEMENT: &[(&str, &str)] = example_files!("settlement";
     "src/workflows/payout/operations.rs",
     "src/workflows/payout/payout.takt.json",
     "src/workflows/payout/rules.rs",
+    "test/graph.mjs",
     "test/rehearse.mjs",
 );
 

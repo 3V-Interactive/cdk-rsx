@@ -1,13 +1,15 @@
 version = 1
-inputs = ["Cargo.toml", "build.rs", "src", "proof", "test/rehearse.mjs", "test/package.json", "test/package-lock.json"]
+inputs = ["Cargo.toml", "build.rs", "src", "proof", "test/rehearse.mjs", "test/graph.mjs", "test/package.json", "test/package-lock.json"]
 
 [[claim]]
 id = "ExactSettlement"
 property = "Once the vault credits an order, its amount is held or settled, never available to spend again. Settlement requires a matching credit."
 assumptions = [
-  "One desk, one trusted immutable vault, one order of 37 units against 100 funded units.",
-  "The controller configures both roles correctly. The vault authenticates the desk and retains its exact receipt.",
-  "Both canisters preserve these semantics across a drained KEEP. No progress guarantee is assumed.",
+  "One desk with 100 test units, one trusted vault, one live order at a time and one authorized withdrawal.",
+  "The async design and workflow trace focus on a 37-unit order. The graph also explores competing withdrawals and later orders.",
+  "The controller configures both roles correctly. The vault authenticates one desk and keeps the latest receipt. IDs strictly increase.",
+  "The graph observes submission after a blocked credit and recovery after settlement. Intermediate actions are inferred.",
+  "Induction concerns the mathematical book. The adapters, clock labels and installed observations need review. No progress guarantee.",
 ]
 
 [[check]]
@@ -53,6 +55,7 @@ name = "workflow"
 kind = "workflow"
 claims = ["ExactSettlement"]
 invariant = "NoSecondAttempt"
+mapping = "One credit attempt prevents blind redispatch. Matches checks one committed effect against the held or settled 37 units at all three checkpoints."
 command = ["{cli}", "prove", "--build-manifest", "{run}/build/settlement.manifest.json", "--workflow", "src/workflows/payout/payout.takt.json", "--tlc-jar", "{tlc}", "--invariants", "proof/Delivery.tla", "--witness", "NeverRefused", "--trace-scenario", "test/rehearse.mjs", "--out-dir", "{out}", "--bounded"]
 
 [[check]]
@@ -60,3 +63,47 @@ name = "installed"
 kind = "installed"
 claims = ["ExactSettlement"]
 command = ["{cli}", "upgrade", "rehearse", "--baseline", "{run}/build/settlement.manifest.json", "--candidate", "{run}/build/settlement.manifest.json", "--scenario", "test/rehearse.mjs", "--pocket-ic", "{pocketic}", "--output", "{out}.json"]
+
+[[check]]
+name = "graph"
+kind = "installed"
+claims = ["ExactSettlement"]
+command = ["{cli}", "model", "compare", "--target", "ic",
+           "--model", "proof/BookRules.tla", "--tlc-jar", "{tlc}",
+           "--build-manifest", "{run}/build/settlement.manifest.json",
+           "--installed-scenario", "test/graph.mjs", "--input", "test/rehearse.mjs",
+           "--input", "proof/book.rs", "--input", "proof/project.py",
+           "--input", "proof/settlement.smt2", "--input", "src/book/mod.rs",
+           "--input", "src/lib.rs", "--input", "src/workflows/payout/rules.rs",
+           "--input", "Cargo.lock", "--min-states", "24",
+           "--require-outcome", "commit", "--require-outcome", "refusal",
+           "--out-dir", "{out}", "--", "cargo", "test", "--offline", "--locked",
+           "--lib", "settlement_graph"]
+
+[[check]]
+name = "induction"
+kind = "induction"
+claims = ["ExactSettlement"]
+command = ["{cli}", "model", "induct", "--target", "portable",
+           "--model", "proof/settlement.smt2", "--component", "Backing",
+           "--case", "Configure", "--case", "Reserve", "--case", "Credit",
+           "--case", "Pause", "--case", "Draw", "--case", "Close", "--case", "Reject",
+           "--enabled", "Enabled", "--successor", "Expected",
+           "--guarantee", "NoDoubleCredit", "--guarantee", "ExactReceipt",
+           "--guarantee", "RefusalFrame",
+           "--path", "Configure,Reserve,Credit,Pause,Reject,Draw,Close,Reserve,Credit,Pause,Close",
+           "--path", "Configure,Reserve,Pause,Reject,Draw,Credit,Close",
+           "--out-dir", "{out}"]
+
+[[check]]
+name = "steps"
+kind = "steps"
+claims = ["ExactSettlement"]
+command = ["{cli}", "model", "steps", "--target", "ic",
+           "--comparison", "{run}/graph/report.json",
+           "--induction", "{run}/induction/result.json", "--adapter", "proof/project.py",
+           "--boundary", "Two authenticated roles. One generated desk update per row, sampled after a blocked credit or a completed settlement.",
+           "--require-case", "Configure", "--require-case", "Reserve",
+           "--require-case", "Credit", "--require-case", "Pause",
+           "--require-case", "Draw",
+           "--require-case", "Close", "--out-dir", "{out}"]

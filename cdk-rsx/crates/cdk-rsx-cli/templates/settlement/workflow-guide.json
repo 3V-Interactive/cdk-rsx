@@ -5,9 +5,9 @@
       "steps": {
         "Credit": {
           "title": "Pay the seller",
-          "what": "The desk asks the vault to credit this order using the money already on hold.",
-          "next": "A matching receipt lets the desk finish the payment.",
-          "risk": "If the reply is lost, the seller may already have the money. The desk keeps it on hold and checks the receipt before it acts again."
+          "what": "The desk holds the order amount. The vault can credit it once, before the deadline. The other spender can use only the remaining balance.",
+          "next": "A receipt matching this order, amount and deadline lets the desk finish the payment even after expiry.",
+          "risk": "A lost reply can hide a completed credit. The desk checks the receipt instead of paying again. If delivery was too late, there is no receipt. The hold can then block later payments and upgrades indefinitely."
         },
         "Settle": {
           "title": "Close the hold",
@@ -16,7 +16,7 @@
         },
         "Done": {
           "title": "Confirm payment",
-          "what": "The payment workflow ends successfully. The desk can now report the order as paid."
+          "what": "The desk reports this order as paid. It can accept a higher order number if funds remain."
         }
       },
       "version": 1

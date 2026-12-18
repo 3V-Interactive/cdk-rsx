@@ -1,4 +1,4 @@
-//! Install this image twice, as a one-order escrow desk and as its credit vault.
+//! Install this image twice, as an escrow desk and as its credit vault.
 #![cfg_attr(not(target_family = "wasm"), allow(dead_code, unused_imports))]
 #![feature(arbitrary_self_types_pointers)]
 
@@ -16,39 +16,53 @@ use workflows::payout::{
 };
 
 #[cdk_rsx::update(guard = cdk_rsx::guards::controller)]
-fn configure(peer: Principal, is_vault: bool, withhold_ack: bool) -> bool {
+fn configure(peer: Principal, is_vault: bool, withhold_ack: bool, spender: Principal) -> bool {
     if peer == api::canister_self() {
         return false;
     }
-    root::with(|app| Ok(app.book().configure(peer, is_vault, withhold_ack)?))
+    root::with(|app| {
+        Ok(app
+            .book()
+            .configure(peer, is_vault, withhold_ack, spender)?)
+    })
 }
 
 #[cdk_rsx::update(guard = cdk_rsx::guards::controller)]
-fn submit(order: u64, amount: u64) -> bool {
+fn submit(order: u64, amount: u64, expires: u64) -> bool {
+    let now = api::time();
     root::with(|app| {
-        let Some(payment) = app.book().payment(order, amount)? else {
+        let Some(payment) = app.book().payment(order, amount, expires, now)? else {
             return Ok(false);
         };
         // Budget zero queues work. No peer can observe a partially reserved order.
         let workflow = generated::Workflow::new(Operations(app.book()));
         let Ok(id) = app
             .payouts()
-            .send(&workflow, Progress::Payment(payment), api::time(), 0)?
+            .send(&workflow, Progress::Payment(payment), now, 0)?
         else {
             return Ok(false);
         };
-        app.book().reserve(payment, id)?;
+        app.book().reserve(payment, id, now)?;
         Ok(true)
     })
 }
 
 #[cdk_rsx::update]
-fn credit(order: u64, amount: u64) -> (u64, u64) {
-    root::with(|app| Ok(app.book().credit(api::msg_caller(), order, amount)?))
+fn withdraw(amount: u64) -> bool {
+    root::with(|app| Ok(app.book().withdraw(api::msg_caller(), amount)?))
 }
 
 #[cdk_rsx::update]
-fn receipt() -> (u64, u64) {
+fn credit(order: u64, amount: u64, expires: u64) -> (u64, u64, u64) {
+    root::with(|app| {
+        Ok(app
+            .book()
+            .credit(api::msg_caller(), (order, amount, expires), api::time())?)
+    })
+}
+
+#[cdk_rsx::update]
+fn receipt() -> (u64, u64, u64) {
     root::read(|app| Ok(app.book().receipt(api::msg_caller())?))
 }
 
@@ -100,7 +114,7 @@ async fn reconcile() -> bool {
     let Ok(response) = Call::bounded_wait(payment.vault, "receipt").await else {
         return false;
     };
-    let Ok(receipt) = response.wire::<(u64, u64)>() else {
+    let Ok(receipt) = response.wire::<rules::Receipt>() else {
         return false;
     };
     let Reply::Ok(confirmed) = rules::accept(&payment, (receipt,)) else {
@@ -121,6 +135,9 @@ async fn reconcile() -> bool {
 pub struct Account {
     pub execution: Option<u64>,
     pub order: u64,
+    pub amount: u64,
+    pub expires: u64,
+    pub withdrawn: u64,
     pub available: u64,
     pub held: u64,
     pub settled: u64,
@@ -133,18 +150,7 @@ pub struct Account {
 #[cdk_rsx::query]
 fn account() -> Account {
     root::read(|app| {
-        let (order, available, held, settled, credited) = app.book().balances()?;
-        let mut result = Account {
-            execution: app.book().execution()?,
-            order,
-            available,
-            held,
-            settled,
-            credited,
-            blocked: false,
-            attempts: 0,
-            succeeded: false,
-        };
+        let mut result = app.book().account()?;
         if let Some(id) = result.execution
             && let Some(snapshot) = app.payouts().snapshot(id)?
         {
