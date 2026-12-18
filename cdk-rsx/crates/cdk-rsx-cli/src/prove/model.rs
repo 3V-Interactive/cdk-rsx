@@ -328,9 +328,13 @@ pub(crate) fn notice_example(app: &Path) -> Result<()> {
         "Notices.cfg",
         "notices.rs",
         "reducer_graph.rs",
+        "notices/Duplicate.cfg",
+        "notices/notices.smt2",
+        "notices/project.py",
+        "notices/verification.toml",
     ] {
         fs::write(
-            dir.join(file),
+            dir.join(starter_name(file)),
             inputs::asset(&format!("proofs/reducer-graph/{file}"))?,
         )?;
     }

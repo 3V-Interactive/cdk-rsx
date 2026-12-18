@@ -86,7 +86,10 @@ See **Route an action through private owners** in the consumer guide.
    in `cdk-rsx docs cdk-rsx-store docs/authoring.md`.
    For stable data see **Attach the Hylix arena** there. For client cursors
    see **Continue a read-only page after a text key** in
-   `cdk-rsx docs cdk-rsx-collections docs/guide.md`.
+   `cdk-rsx docs cdk-rsx-collections docs/guide.md`. Quickstart omits
+   collections. If you need them, add `cdk-rsx-collections` using the
+   same exact version as the other SDK crates, run `cdk-rsx lock` and
+   review the lockfile before looking up that guide.
    Follow the owner-folder conventions for versioned constructors and exact
    child slots. Use the smallest set of SDK components the feature needs.
 2. Default to bounded IC Wire for app and peer methods. Set business bounds

@@ -28,13 +28,30 @@ unlogged actions that preserve the recorded projection.
 
 ## Check the design and reducer
 
-To keep these checks in an app-owned plan, run
-`cdk-rsx proof init --manifest-only` alongside the existing `proof/` files
-and complete `proof/verification.toml`. Register the design, a control that
-breaks the same invariant, the reducer comparison and the installed path.
-See **Check a user safety property** in the guide printed by
-`cdk-rsx docs cdk-rsx docs/consumer.md`. You can also run the checks
-individually as shown here.
+Read `proof/verification.toml`. The app owns the rules, projection and
+commands. The design check must reach successful and refused publications.
+It must also catch a duplicate that incorrectly adds a second log entry.
+Set `TLC_JAR` to the pinned TLA+ tools 1.7.4 JAR. For the full run use
+64-bit Z3 4.15.4 on `PATH`, the pinned Rust compiler, Node.js 24 and a
+local PocketIC executable in `POCKET_IC_BIN`.
+
+```sh
+cdk-rsx proof check --design-only
+cdk-rsx lock
+npm ci --ignore-scripts --prefix test
+cdk-rsx proof check
+```
+
+In the run directory, compare `installed/report.json` with
+`steps/result.json`. The projection in `proof/project.py` predicts the
+reply and maps all 168 native transitions and six installed calls to the
+same `Next` relation checked by induction in `proof/notices.smt2`. Inspect
+the domains of `Enabled`, `Expected` and the six text examples. An
+accepted publication advances the number and appends exactly one entry.
+A refused one changes neither. This checks numbers, reply codes and
+lengths. The separate tests below cover retained payloads and KEEP.
+
+### Run individual checks
 
 With Python 3.11 or newer, Java and the CLI's pinned TLA+ tools 1.7.4 JAR,
 set `jar` to the absolute JAR path. The design check can run before Rust.

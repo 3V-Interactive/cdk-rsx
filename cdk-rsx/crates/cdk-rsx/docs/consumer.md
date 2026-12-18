@@ -177,6 +177,11 @@ to reach the decoder and checks that the count stays unchanged. See
 **Test a rejected Wire request** in `cdk-rsx docs cdk-rsx-wire docs/guide.md`
 for the exact rejection messages and how to distinguish a client-side error.
 
+When callers compete for the last seat or the same balance,
+[submit both Wire updates before advancing PocketIC](peer-testing.md#submit-competing-wire-updates).
+Check who won using the resulting state and both replies. This also applies
+when the entire app fits in one canister.
+
 For two canisters, [install a peer and test a cross-canister call](peer-testing.md).
 The example uses a separate Wire client for each image, explicit callers,
 an unavailable peer, a successful update and a replay.

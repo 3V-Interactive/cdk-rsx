@@ -170,15 +170,20 @@ def accept(item, row, out, models, log, earlier):
                     op in data["invariants"] + data["properties"], f"expected one bounded model for {key} checking {op}")
             row["witnesses"] = [r["case"] for r in data["results"] if r["outcome"] == "witness" and r["actions"]]
             require(row["witnesses"], f"{key} needs a reached, noninitial --witness")
-            models[key] = (op, identity)
+            models[key] = (op, identity, op in data["properties"])
             row["operator"] = op
         else:
             op = item["violation"]
-            require(models.get(key) == (op, identity),
+            require(models.get(key) == (op, identity, op in data["properties"]),
                     f"check the same {key} operator, model sources and target first. Select the fault in the config.")
             trace = data["counterexample"]
-            require(data["status"] == "refuted" and trace["invariant"] == op and
-                    trace["initial"] is False and trace["actions"], f"expected a reachable {op} counterexample")
+            if op in data["properties"]:
+                # TLC reports the set checked, not which member failed.
+                hit = (trace.get("properties") == [op] == data["properties"] and
+                       1 <= trace["cycleStart"] <= len(trace["actions"]) + 1)
+            else:
+                hit = trace.get("invariant") == op and trace["initial"] is False and trace["actions"]
+            require(data["status"] == "refuted" and hit, f"expected a reachable {op} counterexample")
             row.update(status="fault-detected", counterexample=trace)
     elif kind in ("steps", "induction", "contracts"):
         expected = {"steps": "bounded", "induction": "inductive", "contracts": "scenarios-checked"}[kind]

@@ -13,6 +13,7 @@ import proof_workspace as workspace
 ROOT = Path(__file__).resolve().parents[2]
 STARTER = ROOT / "verification/contracts/workspace/verification.toml"
 SETTLEMENT = ROOT / "cdk-rsx/crates/cdk-rsx-cli/templates/settlement/proof/verification.toml"
+NOTICES = ROOT / "verification/proofs/reducer-graph/notices/verification.toml"
 
 
 class WorkspaceTests(unittest.TestCase):
@@ -47,6 +48,7 @@ class WorkspaceTests(unittest.TestCase):
 
     def test_examples_are_valid_and_claims_are_local(self):
         self.assertIn("ExactSettlement", workspace.validate(tomllib.loads(SETTLEMENT.read_text())))
+        self.assertIn("Monotone", workspace.validate(tomllib.loads(NOTICES.read_text())))
         self.assertIn("Conserved", workspace.validate(self.plan))
         for bad in (dict(self.model, name="report"), dict(self.model, claims=["Unrelated"]),
                     dict(self.model, kind="mystery"), dict(self.model, name="../name"),
@@ -74,6 +76,17 @@ class WorkspaceTests(unittest.TestCase):
                        dict(results=[dict(case="Initial", actions=[], outcome="witness")])):
             with self.assertRaises(ValueError):
                 self.admit(self.model, dict(self.positive, **change))
+
+    def test_temporal_control_must_identify_a_single_checked_property(self):
+        temporal = dict(self.positive, invariants=["Nonnegative"], properties=["EventuallyPaid"])
+        self.admit(dict(self.model, invariant="EventuallyPaid"), temporal)
+        check = dict(self.control, violation="EventuallyPaid")
+        trace = dict(properties=["EventuallyPaid"], cycleStart=1, actions=[], stutter=True)
+        bad = dict(temporal, status="refuted", counterexample=trace)
+        self.admit(check, bad, code=1)
+        for props in (["EventuallyPaid", "Other"], ["Other"], []):
+            with self.assertRaises(ValueError):
+                self.admit(check, dict(bad, properties=props, counterexample=dict(trace, properties=props)), code=1)
 
     def test_demo_cannot_stand_in_for_app_native_code(self):
         check = dict(self.model, kind="native", command=["{cli}", "model", "compare", "--example",

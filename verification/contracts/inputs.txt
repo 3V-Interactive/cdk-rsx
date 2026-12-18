@@ -81,6 +81,10 @@ proofs/reducer-graph/Notices.tla
 proofs/reducer-graph/ReducerGraph.tla
 proofs/reducer-graph/bank.rs
 proofs/reducer-graph/notices.rs
+proofs/reducer-graph/notices/Duplicate.cfg
+proofs/reducer-graph/notices/notices.smt2
+proofs/reducer-graph/notices/project.py
+proofs/reducer-graph/notices/verification.toml
 proofs/reducer-graph/reducer_graph.rs
 proofs/takt-retry/TaktManualGuard.tla
 proofs/takt-retry/cases.rs

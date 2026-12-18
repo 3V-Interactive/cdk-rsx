@@ -29,6 +29,8 @@ the vault example with your own TLA+ rules, then run
 design, `proof init --manifest-only` creates an empty plan. Neither form
 overwrites an existing plan. For a working two-canister example use
 `cdk-rsx new desk --example settlement --agent codex` and follow its README.
+For a complete comparison of native Rust, installed Wasm and an inductive
+model, try `cdk-rsx new board --example rechain --agent codex`.
 
 Review the app's `proof/verification.toml` before running it. Its commands
 execute with your permissions from the app root. Version 1 takes an
@@ -42,7 +44,7 @@ Use `{cli}` for this executable, `{run}` for the fresh run directory,
 | Kind | Command and required evidence |
 | --- | --- |
 | `model` | `model check` for one claim with a reached, noninitial witness. The claim ID names the operator unless `invariant` selects it. |
-| `control` | A later `model check` with the same model sources and target must break that operator, specified by `violation`, after a transition. Switch the fault on in its config. |
+| `control` | A later `model check` with the same model sources and target must break the operator named by `violation`. Require a transition for a safety fault or a TLC loop for a temporal fault. Select a single temporal property in that control's config. |
 | `build` | `build` with one manifest. The runner calls `verify` on its outputs. |
 | `contracts` | `proof contracts --build-manifest … --require takt` reruns pinned native SDK tests offline. Repeat `--require` for more families. |
 | `workflow` | `prove --workflow …` with a bounded, witnessed application claim. Map its name with `invariant` when needed. Assumptions remain visible. |

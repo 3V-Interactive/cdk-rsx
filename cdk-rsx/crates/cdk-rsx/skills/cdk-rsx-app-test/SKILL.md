@@ -195,7 +195,9 @@ the primary image. The peer guide checks the other image in the scenario.
 If the caller retains a request, compare its bytes to the generated peer
 method's `encodeRequest(args)`. For an admitted retry check the same
 identity, bytes and a single effect. Otherwise verify retry is denied.
-For competing requests, submit both before advancing PocketIC. Check
+For competing requests on one or more canisters, see **Submit competing
+Wire updates** in `cdk-rsx docs cdk-rsx docs/peer-testing.md`. Submit both
+before advancing PocketIC. Check
 observable effects and replies. A single tick can already include a peer
 write. Use an explicit pause if a particular intermediate state matters.
 

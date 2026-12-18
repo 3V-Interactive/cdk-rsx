@@ -35,7 +35,7 @@ include = [
     "proofs/async-delivery/Progress.cfg", "proofs/async-delivery/ICCall.tla",
     "proofs/async-delivery/Order.tla", "proofs/async-delivery/Order.cfg",
     "proofs/ic-protocol/", "proofs/transaction-expiry/", "proofs/delivery-induction/",
-    "proofs/reducer-graph/notices.rs",
+    "proofs/reducer-graph/notices.rs", "proofs/reducer-graph/notices/",
     "tools/async_delivery.py", "tools/async_delivery.toml",
     "tools/ic_protocol.py", "tools/ic_protocol.toml", "tools/delivery_induction.py",
     "tools/delivery_induction.toml", "tools/transaction_expiry.py",

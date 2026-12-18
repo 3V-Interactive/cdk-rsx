@@ -23,5 +23,5 @@ tools = ["tools/ModelEdges.java"]
 "proofs/owner-ordered/BookPages.cfg" = "0b2d14cf6a47766109313d1ebf5555f60cc0c6a042bcc37deec2076126d11e9b"
 "proofs/owner-ordered/BookPages.tla" = "0fa9e5225c40a1b117cd5c450df1054cf28a9ad81e84e55ca5a201b4bac88204"
 "proofs/reducer-graph/NoticeRules.tla" = "9f9167fb29e98c2829373444b75a763ac42164cb2b6d19b57d8b50bb6d77bde1"
-"proofs/reducer-graph/Notices.cfg" = "9775825ddb0fb501e147f755a17075754b5a0aa276ace164762485008a627dc8"
-"proofs/reducer-graph/Notices.tla" = "74fe29abeb6b6488e3cbee1523df94919850641e0625c54c05908aab034ecf02"
+"proofs/reducer-graph/Notices.cfg" = "5215bd0431d7d408e8de8792b3910ddf5950e6d1f2138fc53951052007027213"
+"proofs/reducer-graph/Notices.tla" = "513de979f6a3bd82aa97c199b645d042cbf594b7ad225ffcc9b71cdafe3f73df"
