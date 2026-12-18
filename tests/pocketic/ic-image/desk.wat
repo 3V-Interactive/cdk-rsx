@@ -1,0 +1,21 @@
+;; One marker in volatile memory and one in stable memory. The old
+;; canister has both markers set. An uploaded snapshot starts at zero.
+(module
+  (import "ic0" "stable64_grow" (func $grow (param i64) (result i64)))
+  (import "ic0" "stable64_write" (func $write (param i64 i64 i64)))
+  (import "ic0" "stable64_read" (func $read (param i64 i64 i64)))
+  (import "ic0" "global_timer_set" (func $timer (param i64) (result i64)))
+  (import "ic0" "msg_reply_data_append" (func $append (param i32 i32)))
+  (import "ic0" "msg_reply" (func $reply))
+  (memory (export "memory") 1)
+  (func (export "canister_init")
+    (if (i64.ne (call $grow (i64.const 1)) (i64.const 0)) (then unreachable))
+    (i32.store8 (i32.const 16) (i32.const 1))
+    (call $write (i64.const 16) (i64.const 16) (i64.const 1))
+    (drop (call $timer (i64.const 3000000000000000000))))
+  (func (export "canister_update observe")
+    (call $read (i64.const 17) (i64.const 16) (i64.const 1))
+    (i64.store (i32.const 18) (call $timer (i64.const 0)))
+    (drop (call $timer (i64.load (i32.const 18))))
+    (call $append (i32.const 16) (i32.const 10))
+    (call $reply)))

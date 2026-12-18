@@ -70,10 +70,127 @@ class InputDescriptions(unittest.TestCase):
             task = next(task for task in checks.descriptors() if task['suite'] == 'proof')
         self.assertEqual(task['id'], 'proof:kani-smoke')
         self.assertTrue(task['clean_checkout'])
-        self.assertEqual(len(task['commands']), 2)
+        self.assertEqual([cmd[2].split('/')[-1] for cmd in task['commands']],
+                         ['kani.py', 'kani.py', 'platform_providers.py', 'wasm_authority.py'])
+        self.assertIn('cdk-rsx/crates/cdk-rsx-platform/Cargo.toml', task['inputs'])
         self.assertTrue(all('setup' not in command for command in task['commands']))
         self.assertIn('verification/tmp/kani-launcher/bin/kani', task['paths'])
         self.assertFalse(task.get('rust', False))  # Do not activate the product compiler for Kani.
+
+    def test_new_proofs_use_component_inputs_and_strict_controls(self):
+        tasks = {task['id']: task for task in checks.descriptors()}
+        for component, actions in {
+            'rechain-reader': ['all'], 'rechain-pure': ['all'],
+            'takt-keep': ['all'], 'takt-retry': ['all'], 'platform-scratch': ['all'],
+            'migration-reuse': ['release', 'release-negative', 'mapper', 'mapper-negative'],
+            'store-dirty': ['guard', 'flush', 'failure', 'decode-negative', 'dirty-negative', 'body'],
+            'store-finalization': ['mixed', 'mixed-negative'],
+            'typed-dispatch': ['all'], 'store-fields': ['all'], 'nyxus-lifecycle': ['all'],
+            'hylix-map-laws': ['all'], 'ashroot-batch': ['all'], 'takt-persistence': ['all'],
+            'rechain-admission': ['all'], 'hylix-induction': ['all'], 'logged-transfer': ['all'],
+        }.items():
+            with self.subTest(component=component):
+                task = tasks['proof:' + component]
+                self.assertEqual(task['inputs'], tasks['proof-audit:' + component]['inputs'])
+                self.assertEqual(task['paths'], tasks['proof:kani-smoke']['paths'])
+                self.assertTrue(task['clean_checkout'])
+                self.assertFalse(task.get('rust', False))
+                self.assertEqual([cmd[-1] for cmd in task['commands']], actions)
+                self.assertIn('verification/tools/' + component.replace('-', '_') + '.py',
+                              task['inputs'])
+
+    def test_sdk_scenarios_use_the_native_compiler(self):
+        tasks = {task['id']: task for task in checks.descriptors()}
+        task = tasks['downstream:sdk-contracts']
+        self.assertTrue(task['rust'])
+        self.assertIn('verification/contracts/sdk.json', task['inputs'])
+        self.assertIn('cdk-rsx/crates/cdk-rsx-takt/src/engine.rs', task['inputs'])
+        self.assertIn('check', task['commands'][0])
+
+    def test_owner_laws_and_concrete_engines_share_inputs(self):
+        tasks = {task['id']: task for task in checks.descriptors()}
+        history = tasks['downstream:owner-history']
+        self.assertEqual(history['inputs'], tasks['proof-audit:owner-collections']['inputs'])
+        for name in ('HistoryLedger', 'HistoryPoint'):
+            self.assertIn('verification/proofs/owner-collections/' + name + '.smt2', history['inputs'])
+        task = tasks['downstream:owner-collections']
+        self.assertTrue(task['rust'])
+        self.assertEqual(task['inputs'], tasks['proof-audit:owner-collections']['inputs'])
+        for source in ('verification/proofs/owner-collections/native.rs',
+                       'verification/proofs/owner-collections/OwnerCollections.smt2',
+                       'verification/proofs/owner-collections/Ordered.smt2',
+                       'verification/proofs/owner-collections/ordered.rs',
+                       'verification/contracts/sdk.json',
+                       'cdk-rsx/crates/cdk-rsx-collections/src/lib.rs'):
+            self.assertIn(source, task['inputs'])
+        self.assertIn('check', task['commands'][0])
+
+    def test_downstream_models_share_the_source_inventory(self):
+        tasks = {task['id']: task for task in checks.descriptors()}
+        for name in ('recovery', 'owner-laws', 'ic-cycles', 'ic-services'):
+            task = tasks['tla:' + name]
+            self.assertTrue(set(tasks['tla:app-kit']['inputs']) <= set(task['inputs']))
+            self.assertIn('verification/proofs/app-kit/OwnerLaws.tla', task['inputs'])
+            self.assertIn('verification/proofs/app-kit/Recovery.tla', task['inputs'])
+            self.assertIn('verification/contracts/targets.toml', task['inputs'])
+            self.assertIn('verification/targets/ic/kit.toml', task['inputs'])
+            self.assertIn('verification/targets/ic/ICClock.tla', task['inputs'])
+            self.assertIn('verification/tools/tlc_result.py', task['inputs'])
+            self.assertIn(task['commands'][0][2], task['inputs'])
+        for name in ('delivery-induction', 'ic-protocol', 'async-delivery', 'transaction-expiry',
+                     'icrc-ledger', 'icrc-history', 'app-kit'):
+            task = tasks['tla:' + name]
+            self.assertEqual(task['inputs'], tasks['proof-audit:' + name]['inputs'])
+            self.assertIn('--jar', task['commands'][0])
+            self.assertIn('verification/tools/' + name.replace('-', '_') + '.py', task['inputs'])
+
+    def test_protocol_models_follow_runtime_changes(self):
+        inputs = checks.inputs_for('tla:ic-protocol')
+        for crate in ('takt', 'reactor', 'timers'):
+            self.assertIn(f'cdk-rsx/crates/cdk-rsx-{crate}/src/**', inputs)
+
+    def test_graph_uses_kit_and_a_real_native_command(self):
+        tasks = {task['id']: task for task in checks.descriptors()}
+        graph = tasks['tla:reducer-graph']
+        self.assertTrue(graph['rust'])
+        self.assertIn('--example', graph['commands'][0])
+        self.assertIn('verification/proofs/reducer-graph/**', graph['inputs'])
+        self.assertTrue(set(tasks['tla:app-kit']['inputs']) <= set(graph['inputs']))
+        nested = tasks['tla:nested-owner']
+        self.assertTrue(nested['rust'])
+        self.assertTrue(set(graph['inputs']) <= set(nested['inputs']))
+        unit, compare = nested['commands']
+        self.assertEqual(unit[:2], ['cargo', 'test'])
+        self.assertIn('tests/canisters/nested-owner/Cargo.toml', unit)
+        self.assertIn('verification/tools/nested_owner.py', compare)
+        for path in ('verification/proofs/nested-owner/**', 'tests/canisters/**',
+                     'tests/Cargo.lock', 'cdk-rsx/crates/**'):
+            self.assertIn(path, nested['inputs'])
+        starter = tasks['tla:model-starter']
+        self.assertTrue(starter['rust'])
+        self.assertTrue(set(graph['inputs']) <= set(starter['inputs']))
+        self.assertIn('cdk-rsx-cli', starter['commands'][0])
+        self.assertIn('verification/tools/model_starter.py', starter['commands'][1])
+        self.assertIn('tests/canisters/ashroot-probe/**', starter['inputs'])
+        self.assertIn('tests/pocketic/ashroot-scenario.mjs', starter['inputs'])
+        dex = tasks['downstream:dex-bids']
+        self.assertEqual(starter['inputs'], dex['inputs'])
+        self.assertIn('verification/proofs/**', dex['inputs'])
+        self.assertIn('verification/tools/dex_bids.py', dex['commands'][1])
+        payment = tasks['downstream:peer-payment']
+        self.assertEqual(starter['inputs'], payment['inputs'])
+        self.assertIn('verification/tools/peer_payment.py', payment['commands'][1])
+
+    def test_payment_audit_rechecks_the_peer_and_the_application(self):
+        import peer_payment
+        inputs = checks.inputs_for('proof-audit:peer-payment')
+        self.assertIn('verification/proofs/icrc-ledger/ICRCLedger.tla', inputs)
+        self.assertIn('verification/proofs/icrc-history/ICRCHistory.tla', inputs)
+        self.assertIn('verification/contracts/standards.toml', inputs)
+        self.assertIn('verification/proofs/ic-protocol/ICRules.tla', inputs)
+        self.assertEqual(checks.audit('peer-payment')['componentGuard'], 'peer_payment.audit_source')
+        with patch.object(peer_payment, 'WITNESSES', ()), self.assertRaisesRegex(ValueError, 'witnesses'):
+            checks.audit('peer-payment')
 
     def test_all_task_descriptions_use_the_existing_task_model(self):
         import importlib.util

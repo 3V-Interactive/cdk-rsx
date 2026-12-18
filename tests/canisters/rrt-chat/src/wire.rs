@@ -1,6 +1,13 @@
 //! Internal chat peer DTOs; public actor contracts remain in api.rs.
 use cdk_rsx::wire::{Int, Nat};
 use serde::{Deserialize, Serialize};
+
+// A peer without expiry-aware admission must never accept this protocol.
+#[cfg(feature = "expiry-pilot")]
+pub const DELIVER_ROUTE: &str = "chat.deliver.expiring";
+#[cfg(not(feature = "expiry-pilot"))]
+pub const DELIVER_ROUTE: &str = "chat.deliver";
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct DeliverInput {
     pub sender: Nat,
@@ -54,6 +61,8 @@ mod tests {
     #[test]
     fn public_send_uses_the_shared_bounded_wire_codec() {
         let input = crate::api::SendInput {
+            #[cfg(feature = "expiry-pilot")]
+            expires_at: 60_000_000_001,
             sender: u128::MAX.into(),
             target: 3u64.into(),
             nonce: 4u64.into(),
@@ -63,6 +72,8 @@ mod tests {
         assert!(!bytes.starts_with(b"DIDL"));
         let decoded: crate::api::SendInput = cdk_rsx_takt::decode_message(&bytes).unwrap();
         assert_eq!(decoded.sender, input.sender);
+        #[cfg(feature = "expiry-pilot")]
+        assert_eq!(decoded.expires_at, input.expires_at);
         assert_eq!(decoded.body, input.body);
         assert!(decode_message::<DeliverInput>(&bytes).is_err());
     }

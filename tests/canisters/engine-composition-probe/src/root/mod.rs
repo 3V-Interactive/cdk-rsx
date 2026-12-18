@@ -170,12 +170,24 @@ mod tests {
     fn both_engines_keep_their_values_and_generations() {
         super::install(()).unwrap();
         crate::seed_both(256);
+        let expected = crate::api::ObsoleteGenerations {
+            live: if cfg!(feature = "v2") { 0 } else { 256 },
+            stale: 0,
+        };
+        assert_eq!(
+            super::read(|app| app.records().obsolete_generations()),
+            expected
+        );
         let original = crate::snapshot_both();
         assert_eq!(original.minima.values.len(), 256);
         assert_eq!(original.hylix.keys, (0..256).collect::<Vec<_>>());
         assert_eq!(original.hylix.blob.len(), 100_000);
 
         crate::change_both(1);
+        assert_eq!(
+            super::read(|app| app.records().obsolete_generations()),
+            expected
+        );
         let changed = crate::snapshot_both();
         assert_eq!(
             changed.minima.values,

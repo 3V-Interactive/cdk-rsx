@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {resolve,join,relative} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
+import {Principal} from '@icp-sdk/core/principal';
 const option=(name,fallback)=>process.argv.find(value=>value.startsWith(`--${name}=`))?.slice(name.length+3)??fallback;
 const required=name=>{const value=option(name);assert.ok(value,`Missing --${name}=...`);return resolve(value)};
 const source=resolve(option('source-root',fileURLToPath(new URL('../../',import.meta.url))));
@@ -28,8 +29,8 @@ for(const name of ['quickstart','shop','async']) {
     iface:JSON.parse(await readFile(stem+'.wire.json','utf8'))};
 }
 const session=await createSession({binary,subnets:1}), {pic}=session;
-async function install(name, args = []) {
-  const artifact=artifacts[name], id=await pic.createCanister({cycles:100_000_000_000_000n});
+async function install(name, args = [], controllers) {
+  const artifact=artifacts[name], id=await pic.createCanister({cycles:100_000_000_000_000n,controllers});
   const arg=encodeWireInit(artifact.iface,args);
   await pic.installCode({canisterId:id,wasm:gzipSync(artifact.wasm),arg});
   return {id,actor:createWireActor({pic,canisterId:id,interface:artifact.iface}),artifact,arg};
@@ -39,6 +40,56 @@ async function keep(cell) {
     upgradeModeOptions:{skip_pre_upgrade:[],wasm_memory_persistence:[{keep:null}]}});
 }
 const pass=name=>{checks.push(name);console.log(name)};
+
+async function guardedCallbacks() {
+  const peer = await install('async');
+  // Only this fresh caller gives its peer authority to rotate the test grant.
+  const source = await install('async', [], [Principal.anonymous(), peer.id]);
+  const user = Principal.selfAuthenticating(Uint8Array.of(42));
+  const iface = source.artifact.iface;
+  const actor = createWireActor({pic, canisterId: source.id, interface: iface, sender: user});
+  const method = 'guarded_roundtrip';
+  const limit = iface.methods.find(row => row.name === method).responseBytes;
+  assert.equal(limit, 16);
+  const invoke = (overlap, extra) => pic.updateCall({
+    canisterId: source.id, sender: user, method,
+    arg: encodeWireArgs(iface, method, [peer.id, overlap, extra]),
+  });
+  const check = async (started, completed, rejected, value, effects) => {
+    assert.deepEqual(await source.actor.stats(), {started, completed, rejected, value: 0n});
+    assert.equal(await source.actor.guarded_value(), value);
+    assert.deepEqual(await peer.actor.stats(), {started: 0n, completed: 0n, rejected: 0n, value: effects});
+  };
+  assert.equal(await actor.my_epoch(), null);
+  await assert.rejects(actor.grant_exclusive(user), /controller required/);
+  assert.equal(await actor.guarded_roundtrip(peer.id, false, false), 'denied');
+  assert.equal(await source.actor.grant_exclusive(user), 1n);
+  assert.equal(await source.actor.guarded_roundtrip(peer.id, false, false), 'denied');
+  await check(0n, 0n, 0n, 0n, 0n);
+  const exact = await invoke(false, false);
+  assert.equal(exact.length, limit);
+  assert.equal(decodeWireResponse(iface, method, exact), 'x'.repeat(14));
+  await check(1n, 1n, 0n, 1n, 1n);
+
+  // A raw update isolates the server's reply trap from client decoding. Only
+  // the callback's completion and protected value write must roll back.
+  await assert.rejects(invoke(false, true), /Wire reply rejected/);
+  await check(2n, 1n, 0n, 1n, 2n);
+  await keep(source);
+  await check(2n, 1n, 0n, 1n, 2n);
+  assert.deepEqual(await actor.my_epoch(), {some: 1n});
+  pass('one byte over the async Wire limit rolls back the callback and preserves earlier caller and peer writes through KEEP');
+
+  // The peer first records 3, then takes the grant and completes a nested
+  // round trip with value 4. Restoring the original user cannot revive epoch 1.
+  assert.equal(decodeWireResponse(iface, method, await invoke(true, false)), 'stale');
+  assert.deepEqual(await actor.my_epoch(), {some: 3n});
+  await check(4n, 3n, 1n, 4n, 4n);
+  assert.deepEqual(await invoke(false, false), exact);
+  await check(5n, 4n, 1n, 5n, 5n);
+  pass('a second grantee completes while the first is suspended, and regrant allows only a fresh operation');
+}
+
 try {
   const quick=await install('quickstart',[1n,23]);
   assert.equal(await quick.actor.count(),1n);
@@ -89,6 +140,7 @@ try {
   assert.deepEqual(await async.actor.roundtrip(peer.id,12n),{ok:12n});
   assert.deepEqual(await async.actor.stats(),{started:2n,completed:2n,rejected:0n,value:12n});
   pass('async native callback, update-trap rollback and drained KEEP retain counters and permit fresh calls');
+  await guardedCallbacks();
   await writeFile(join(output,'result.json'),stringify({status:'PASS',checks,
     server:{path:binary,sha256:sha(await readFile(binary))},ownedInstance:pic.client.instancePath,
     artifacts:Object.fromEntries(Object.entries(artifacts).map(([name,a])=>[name,{

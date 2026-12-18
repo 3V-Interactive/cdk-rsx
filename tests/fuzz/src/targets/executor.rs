@@ -7,7 +7,9 @@
 //! Contexts spawn tasks from b, extend handles from c, and may cancel inside. Each
 //! context checks exact poll order, poll counts, destructor counts and the query and
 //! recovery state seen by each destructor. Tasks may spawn a child during their first
-//! poll. A protected task dies with its method; a migratory task needs an update.
+//! poll. Bits 5 and 6 of c each request one wake during that poll. Bit 7 cancels
+//! the polling task after those wakes. A protected task dies with its method.
+//! A migratory task needs an update.
 //! Handles are only dropped inside their own method's context, as the SDK does.
 //! Task handles and wakers do not outlive a successful shutdown, whose contract is to
 //! run after runtime roots are dropped: it restarts the task table, so slot versions
@@ -49,6 +51,8 @@ struct Signal {
     polls: Rc<Cell<u32>>,
     drops: Rc<RefCell<Vec<(bool, bool)>>>,
     child: Child,
+    first_poll: u8,
+    query: bool,
     shared: Shared,
 }
 struct Wait(Signal);
@@ -71,6 +75,7 @@ impl Future for Wait {
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
         let signal = &self.0;
         assert!(TaskHandle::current().is_some(), "poll outside a current task");
+        assert_eq!(is_query_context(), signal.query, "wrong task context");
         assert!(!is_recovering_from_trap(), "task polled during recovery");
         signal.shared.log.borrow_mut().push(signal.id);
         signal.polls.set(signal.polls.get() + 1);
@@ -82,6 +87,17 @@ impl Future for Wait {
                 Child::Protected => spawn_protected(leaf),
                 _ => spawn_migratory(leaf),
             };
+        }
+        if signal.polls.get() == 1 {
+            if signal.first_poll & 32 != 0 {
+                cx.waker().wake_by_ref();
+            }
+            if signal.first_poll & 64 != 0 {
+                cx.waker().clone().wake();
+            }
+            if signal.first_poll & 128 != 0 {
+                cancel_task(&TaskHandle::current().unwrap());
+            }
         }
         if signal.ready.get() { Poll::Ready(()) } else { Poll::Pending }
     }
@@ -128,7 +144,7 @@ impl Sim {
         (count != 0).then(|| self.epoch_start + selector as usize % count)
     }
     /// Spawn inside a context whose current method is `m`.
-    fn spawn(&mut self, m: usize, migratory: bool, ready: bool, child: bool) {
+    fn spawn(&mut self, m: usize, migratory: bool, ready: bool, child: bool, first_poll: u8) {
         let id = self.tasks.len();
         let child = match (child, migratory) {
             (false, _) => Child::None,
@@ -143,6 +159,8 @@ impl Sim {
             polls: Rc::default(),
             drops: Rc::default(),
             child,
+            first_poll,
+            query: self.methods[m].query,
             shared: self.shared.clone(),
         };
         let handle = if migratory {
@@ -173,7 +191,7 @@ impl Sim {
         let query = self.methods[m].query;
         for i in 0..(b & 3) {
             let migratory = !query && b & (4 << i) != 0;
-            self.spawn(m, migratory, b & 64 != 0, b & 128 != 0);
+            self.spawn(m, migratory, b & 64 != 0, b & 128 != 0, c);
         }
         for _ in 0..(c & 3) {
             self.methods[m].handles.push(extend_current_method_context());
@@ -200,9 +218,18 @@ impl Sim {
                 }
                 self.expected_log.push(t);
                 self.tasks[t].polls += 1;
-                if self.tasks[t].signal.ready.get() {
+                let first = self.tasks[t].polls == 1;
+                let flags = self.tasks[t].signal.first_poll;
+                if self.tasks[t].signal.ready.get() || first && flags & 128 != 0 {
                     self.tasks[t].alive = false;
                     self.tasks[t].drops.push((!update, false));
+                } else if first {
+                    for _ in 0..(flags & 0x60).count_ones() {
+                        match self.tasks[t].bind {
+                            Bind::Method(owner) => self.methods[owner].wakeups.push_back(t),
+                            Bind::Migratory => self.migratory.push_back(t),
+                        }
+                    }
                 }
             }
         }

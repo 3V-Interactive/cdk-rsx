@@ -1,0 +1,3 @@
+# All three tagged fields. A branch with two Leaves.
+# V1 must skip every field. The known flag reader sees an invalid value on mutation.
+2f 00 01 00 00 80 ff 00 7f 80 81 ff

@@ -161,8 +161,30 @@ also accepts ordinary SDK module memory markers in the same child group. Use
 it at each ancestor with named slots when an attached child contains an Ashroot
 database. This includes the application root when the database is nested in
 another domain's memory.
-When the database is the domain's entire persistent state, attach that opaque
-database directly; an extra empty persistent wrapper adds no useful ownership.
+The direct attachment above allows the root to bind the database. If a
+child must enforce its own write rules, give it a private key even when
+all its data lives in tables. In `src/board/memory/v1.rs` use the following
+declaration instead, and give the root a slot of type
+`crate::board::memory::v1::Memory`.
+
+```rust,ignore
+cdk_rsx_store::module_memory! {
+    owner = crate::board, data = (), dependencies = [];
+    pub struct Memory;
+    pub struct Children {
+        pub(in crate::board) tables: cdk_rsx_ashroot::Memory<Leaderboard>,
+    }
+}
+```
+
+When the service lives in `board/mod.rs`, write `pub Leaderboard` in
+`database!` and give the service access to the row fields and markers
+as in [the table declaration](#declare-a-row-projection-and-table).
+Only `board` uses its generated `KEY` to reach `tables`. A public alias
+for `cdk_rsx_ashroot::Memory<Leaderboard>` would let a parent with that
+reference call `Database::bind` itself. Expose a service that creates
+the child, attaches the database and reopens it after KEEP. Introducing
+a new owner around an installed database changes the retained tree.
 
 In the same Store write scope, create the database with
 `Database::<Leaderboard>::create(scope, &resources)` and attach its returned
@@ -326,6 +348,200 @@ with ordinary SDK state and indexed rows. Run it with `cargo run --manifest-path
 cdk-rsx/Cargo.toml -p cdk-rsx-ashroot --example treasury --features hylix`.
 Each owner keeps its key private; rollback follows the IC execution, not database membership. This native
 example checks business preflight and successful writes, not IC rollback.
+
+## Check inserts before admission
+
+When a reducer or ordinary module must return a business rejection before
+its first write, let the private table owner check the complete group.
+Two individually valid rows can claim the same unique key.
+
+```rust,ignore
+let players = [(4, first), (5, second)];
+board.check_inserts::<Players>(scope, &players, 8)?;
+// Finish all other checks here. A Rechain owner can now admit the action.
+board.atomic(scope, |board, scope| {
+    for (id, player) in players {
+        board.insert::<Players>(scope, id, player)?;
+    }
+    Ok(())
+});
+```
+
+`check_inserts` accepts read or write access. It borrows the inputs, including
+scoped Hylix owners. Choose an application work bound for `max_items`.
+Exceeding it returns `Error::Limit` without checking a prefix. A single row
+uses scalar index preparation. Larger groups retain primary IDs and typed
+index deltas in temporary memory proportional to the row count.
+
+The check covers validation, primary IDs, index projections, unique keys
+against storage and each other, and outgoing foreign references. A parent
+in the same table can already exist, be the row itself, or appear earlier
+in the slice. Parents in other tables must already exist. Custom indexes
+must uphold the [batch contract](#custom-index-capabilities). If a custom
+constraint depends on intermediate states, the owner must also establish
+that each insert in order is admissible.
+
+One check covers one table. Group all inserts that share constraints under
+one owner. Independent calls reserve nothing, even inside one action. Keep
+the inputs and relevant state unchanged through admission, then perform the
+ordinary checked inserts in order. Never carry the plan across an await.
+An unexpected write failure after admission must trap the whole IC execution.
+
+## Compose a table reducer
+
+For one action that also updates a counter or another owner, implement
+Store's `Prepare` and `Commit` on a private binding. In this example the
+thunk authenticates the request and selects the player ID. The board
+checks the name and ID in its own database. Use the Nyxus `Player`,
+`Players` and `Leaderboard` declarations above with the visibility needed
+by the board service.
+
+```rust,ignore
+use cdk_rsx_ashroot::{Database, Error as DbError};
+use cdk_rsx_store::{Scope, reducer::{Commit, Local, Prepare}};
+
+struct Register { id: u64, name: String }
+enum Refusal { NameTooLong, IdTaken }
+
+#[derive(Clone, Copy)]
+struct Registration<'a, 's> {
+    db: &'a Database<Leaderboard>,
+    scope: &'a Scope<'s>,
+}
+
+impl Prepare<Register> for Registration<'_, '_> {
+    type Error = Refusal;
+    type Plan = (Self, u64, Player);
+
+    fn prepare(&self, action: &Register)
+        -> cdk_rsx_store::Result<std::result::Result<Self::Plan, Refusal>>
+    {
+        let Ok(name) = Text::new(&action.name) else {
+            return Ok(Err(Refusal::NameTooLong));
+        };
+        let rows = [(action.id, Player { name, score: 0 })];
+        match self.db.check_inserts::<Players>(self.scope, &rows, 1) {
+            Ok(()) => {
+                let [(id, row)] = rows;
+                Ok(Ok((*self, id, row)))
+            }
+            Err(DbError::DuplicatePrimary) => Ok(Err(Refusal::IdTaken)),
+            Err(DbError::Store(error)) => Err(error),
+            Err(error) => panic!("unexpected board error: {error:?}"),
+        }
+    }
+}
+
+impl Commit<Register> for Registration<'_, '_> {
+    fn commit(&self, (owner, id, row): Self::Plan, _: &Local)
+        -> cdk_rsx_store::Result<()>
+    {
+        owner.db.insert::<Players>(owner.scope, id, row)
+            .expect("admitted registration must succeed");
+        Ok(())
+    }
+}
+```
+
+The plan keeps the original database and scope through admission. The
+checked insert maintains the score index. Propagate a failed commit or
+trap as above. Returning success after a failed insert can leave the
+counter advanced without its row. Map any additional expected failures
+such as `Unique` or `MissingParent` to domain refusals during preparation.
+
+To compose this board with a private counter, put `Register` and
+`Refusal` in the parent and import them in the board module. The board
+can lend a reducer without exposing its database.
+
+```rust,ignore
+pub(super) struct Board(Database<Leaderboard>);
+
+impl Board {
+    pub(super) fn reducer<'a, 's>(&'a self, scope: &'a Scope<'s>)
+        -> impl Commit<Register, Error = Refusal>
+    {
+        Registration { db: &self.0, scope }
+    }
+}
+```
+
+In the parent's write view, borrow both private fields in the current
+frame. The Store service macro supplies `self.access()`.
+
+```rust,ignore
+let counter = self.service.count.view(self.access()).reducer();
+let registration = self.service.board.reducer(self.access());
+let tree = (counter, registration);
+```
+
+Both receive the same action. For local work call
+`cdk_rsx_store::reducer::dispatch(&action, &tree)`. For
+recorded work give the action its bounded Wire contract, wrap the tuple
+with `cdk_rsx_rechain::reducer::recorded` and dispatch through history.
+Test a duplicate ID after the counter accepts. Check the count, rows,
+indexes and history remain unchanged, then register a fresh ID.
+
+### Replace an indexed row
+
+For a single table update, `update_with` can construct a replacement from
+the current row. When another owner must agree before the write, prepare
+the replacement first. Reuse the private `Registration` binding above.
+Here an award changes only the non-unique score index. The player name
+and primary ID stay fixed.
+
+```rust,ignore
+struct Award { id: u64, expected: u32, add: u32 }
+
+#[derive(Debug, PartialEq)]
+enum AwardError { Missing, Stale, Overflow }
+
+impl Prepare<Award> for Registration<'_, '_> {
+    type Error = AwardError;
+    type Plan = (Self, u64, Player);
+
+    fn prepare(&self, action: &Award)
+        -> cdk_rsx_store::Result<std::result::Result<Self::Plan, AwardError>>
+    {
+        let old = self.db.with_row::<Players, _>(self.scope, action.id, |row| {
+            row.map(|p| (p.name, p.score))
+        });
+        let (name, score) = match old {
+            Ok(Some(pair)) => pair,
+            Ok(None) => return Ok(Err(AwardError::Missing)),
+            Err(DbError::Store(error)) => return Err(error),
+            Err(error) => panic!("read player: {error:?}"),
+        };
+        if score != action.expected {
+            return Ok(Err(AwardError::Stale));
+        }
+        let Some(score) = score.checked_add(action.add) else {
+            return Ok(Err(AwardError::Overflow));
+        };
+        Ok(Ok((*self, action.id, Player { name, score })))
+    }
+}
+
+impl Commit<Award> for Registration<'_, '_> {
+    fn commit(&self, (owner, id, player): Self::Plan, _: &Local)
+        -> cdk_rsx_store::Result<()>
+    {
+        owner.db.replace::<Players>(owner.scope, id, player)
+            .expect("admitted award must succeed");
+        Ok(())
+    }
+}
+```
+
+The plan owns a replacement for this dispatch only. A recorded action
+carries the expected score and increment. Check that the old index entry
+disappears on a score change and the new ordering matches a fresh scan.
+A stale or overflowing award must leave the row, index and history intact.
+
+An expected score detects a different value. If intervening writes can
+restore that value and still invalidate a quote, check a monotone revision
+as well. `check_inserts` is specific to inserts. A replacement that changes
+a unique key or parent needs its own admission checks for expected conflicts.
+Keep the checked writer in commit and propagate any unexpected failure.
 
 ## Foreign keys and bounded deletion
 

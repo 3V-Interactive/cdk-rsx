@@ -205,16 +205,17 @@ fn source_exact_channel_and_direct_retention_windows() -> Result<()> {
     .unwrap();
     for (target, limit) in [(channel, 3000), (recipient, 300)] {
         for nonce in 0..=limit {
+            let timestamp = if nonce == limit { 60_000_000_001 } else { 1 };
             apply(
                 &actor,
                 user,
-                nonce as u64 + 100,
+                timestamp + nonce as u64 + 100,
                 Operation::Deliver(Command {
                     sender,
                     target,
                     nonce,
                     body: vec![9],
-                    timestamp: 1,
+                    timestamp,
                 }),
             )?
             .unwrap();
@@ -278,16 +279,24 @@ fn direct_copy_retention_counts_and_duplicate_preserve_delivery_latency() -> Res
     };
     for nonce in 0..=300 {
         command.nonce = nonce;
+        if nonce == 300 {
+            command.timestamp = 60_000_000_001;
+        }
         apply(
             &actor,
             principal,
-            10,
+            command.timestamp + 10,
             Operation::CopyDirect(command.clone()),
         )?
         .unwrap();
     }
     assert_eq!(
-        apply(&actor, principal, 20, Operation::CopyDirect(command),)?,
+        apply(
+            &actor,
+            principal,
+            command.timestamp + 20,
+            Operation::CopyDirect(command),
+        )?,
         Err(DispatchError::App(Rejection::Duplicate(301)))
     );
     actor.read(|a| {
@@ -307,4 +316,114 @@ fn direct_copy_retention_counts_and_duplicate_preserve_delivery_latency() -> Res
         );
         Ok(())
     })
+}
+
+#[cfg(feature = "expiry-pilot")]
+#[test]
+fn receiver_protects_live_receipts_then_rejects_expired_input_even_after_eviction() -> Result<()> {
+    let (actor, owner, canister) = setup()?;
+    let user = Principal::self_authenticating(b"recipient");
+    let sender = id(canister, 2);
+    let target = id(canister, 4);
+    apply(&actor, owner, 1, Operation::Users(vec![(target, user)]))?.unwrap();
+    let command = |nonce, timestamp| Command {
+        sender,
+        target,
+        nonce,
+        body: vec![9],
+        timestamp,
+    };
+    let deliver = |now, nonce, timestamp| {
+        apply(
+            &actor,
+            user,
+            now,
+            Operation::Deliver(command(nonce, timestamp)),
+        )
+    };
+    let expired = Err(DispatchError::App(Rejection::TransactionExpired));
+    assert_eq!(deliver(1, 0, 2)?, expired);
+    let end = chat::expires_at(1).unwrap();
+    // Fill the FIFO out of deadline order. Slots 1 and 3 expire before
+    // slot 2 and the newest slot. Only the exact head may be replaced.
+    for nonce in 1..=300 {
+        let start = if matches!(nonce, 1 | 3) { 1 } else { 2 };
+        deliver(end - 1, nonce, start)?.unwrap();
+    }
+    assert_eq!(
+        deliver(end - 1, 301, 2)?,
+        Err(DispatchError::App(Rejection::ReceiptCapacity))
+    );
+    let copy = Command {
+        sender: target,
+        target: sender,
+        ..command(301, 2)
+    };
+    assert_eq!(
+        apply(&actor, user, end - 1, Operation::CopyDirect(copy))?,
+        Err(DispatchError::App(Rejection::ReceiptCapacity))
+    );
+    assert_eq!(
+        deliver(end - 1, 1, 1)?,
+        Err(DispatchError::App(Rejection::Duplicate(1)))
+    );
+    assert_eq!(
+        deliver(end - 1, 1, 2)?,
+        Err(DispatchError::App(Rejection::NonceConflict))
+    );
+    assert_eq!(deliver(end, 1, 1)?, expired);
+    deliver(end, 301, 2)?.unwrap();
+    assert_eq!(
+        deliver(end, 302, 2)?,
+        Err(DispatchError::App(Rejection::ReceiptCapacity))
+    );
+    assert_eq!(deliver(end, 1, 1)?, expired);
+    assert_eq!(deliver(end + 1, 1, 1)?, expired);
+    assert_eq!(deliver(u64::MAX - 1, 1, u64::MAX - 1)?, expired);
+    actor.read(|a| {
+        assert_eq!(a.select().receipt(target, sender, 1)?, None);
+        assert_eq!(a.select().receipt(target, sender, 301)?, Some(301));
+        assert_eq!(a.select().counts()?.direct_messages, Nat::from(301u64));
+        Ok(())
+    })
+}
+
+#[cfg(feature = "expiry-pilot")]
+#[test]
+fn retry_refusal_is_attempt_local() {
+    use crate::workflows::send::{memory::current as Mem, operations::Remote};
+    use cdk_rsx_takt::{Context, Key, RemoteOperation, Reply, encode_message};
+    let principal = Principal::anonymous();
+    let input = Mem::Request {
+        caller: principal,
+        canister: principal,
+        destination: principal,
+        direct: true,
+        sender: 2,
+        target: 4,
+        nonce: 1,
+        body: cdk_rsx_collections::nyxus::SharedSlice::copy_from_slice(b"message"),
+        timestamp: 1,
+        sequence: 0,
+        failure: "".into(),
+    };
+    let ctx = Context {
+        key: Key {
+            namespace: 1,
+            execution: 1,
+            node: 1,
+            visit: 1,
+            version: 1,
+        },
+        attempt: 2,
+        now: chat::expires_at(1).unwrap(),
+        call_timeout_millis: 60_000,
+        next_event: None,
+    };
+    for reason in ["ReceiptCapacity", "TransactionExpired", "NonceConflict"] {
+        let bytes = encode_message(&wire::DeliverOutput::Err(reason.to_owned())).unwrap();
+        assert!(
+            matches!(Remote.reply(&input, &bytes, &ctx), Reply::Err(e) if e.as_str() == reason)
+        );
+    }
 }

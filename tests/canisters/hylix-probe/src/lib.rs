@@ -97,3 +97,9 @@ fn records_forget_module_guard() {
 fn records_retire_buffered() -> [u64; 2] {
     qualification::retire_buffered_record()
 }
+
+#[cfg(not(feature = "bulk-upgrade"))]
+#[cdk_rsx::update]
+fn records_publish(ceiling: u64, fail_flush: bool) -> Result<u64, u64> {
+    qualification::publish(ceiling, fail_flush)
+}

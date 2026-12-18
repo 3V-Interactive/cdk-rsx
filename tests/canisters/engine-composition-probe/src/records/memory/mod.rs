@@ -17,6 +17,8 @@ pub(crate) fn new<'s>(
             revision: 0,
             #[cfg(feature = "v2")]
             migration: 2,
+            #[cfg(feature = "v2")]
+            obsolete_generations: cdk_rsx_collections::hylix::Vec::new(),
         },
     )
 }

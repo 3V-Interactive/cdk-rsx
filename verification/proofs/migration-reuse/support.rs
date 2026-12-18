@@ -156,24 +156,28 @@ fn take_row(node: &EncodedNode, row: usize) {
         });
     }
 }
+// Compare all three bytes explicitly. An array comparison invokes a nested
+// memcmp loop once per key and value on every protected frame check.
+fn same_bytes(a: [u8; 3], b: [u8; 3]) -> bool {
+    (a[0] == b[0]) & (a[1] == b[1]) & (a[2] == b[2])
+}
 fn source_frame(image: &Image) {
-    // Enumerate the complete finite frame. Constant loop positions avoid a
-    // symbolic byte-selection circuit without weakening the checked frame.
     for index in 0..3 {
         if image.protected[index] {
-            let now = image.nodes[index].expect("pending source is allocated");
-            let before = image.source[index].unwrap();
-            model_source_frame(now.leaf == before.leaf && now.count == before.count && image.kinds[index]);
+            let now = image.nodes[index].as_ref().expect("pending source is allocated");
+            let before = image.source[index].as_ref().unwrap();
+            let mut ok = (now.leaf == before.leaf) & (now.count == before.count) & image.kinds[index];
             for row in 0..5 {
-                model_source_frame(now.keys[row] == before.keys[row] && now.values[row] == before.values[row]);
+                ok &= same_bytes(now.keys[row], before.keys[row])
+                    & same_bytes(now.values[row], before.values[row]);
             }
             for child in 0..4 {
-                model_source_frame(now.children[child].0 == before.children[child].0);
+                ok &= now.children[child].0 == before.children[child].0;
             }
+            model_source_frame(ok);
         }
     }
 }
-
 
 pub use map::Map;
 

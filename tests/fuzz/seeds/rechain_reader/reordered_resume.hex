@@ -1,0 +1,4 @@
+# Eight rows, archive [3,6), two rows per page, four requests.
+# Accept one with an error. Reopen, supersede the reversed callbacks,
+# fail an archive request, then resume after a zero acknowledgement.
+07 03 03 01 03  38 05 23 10

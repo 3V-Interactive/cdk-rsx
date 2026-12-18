@@ -2,6 +2,8 @@
 members = [
     "canisters/rrt-chat",
     "canisters/rrt-rechain-basic",
+    "canisters/rrt-typed-dispatch",
+    "canisters/nested-owner",
     "canisters/rrt-arena-probe",
     "canisters/rrt-callback-probe",
     "canisters/rrt-pending-local-probe",

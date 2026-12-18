@@ -1,0 +1,9 @@
+# Reverse-enabled paged graph. Grow from 64 to 190 vertices.
+82 3f
+04 3f 00 00 00  04 3f 00 00 00
+# Add row 65 with targets 80 through 143, then check snapshots and a bulk build.
+01 41 50 40 00  08 00 00 01 00  08 00 00 02 00
+# Read the populated mutable rows and reach the periodic whole-graph sweep.
+05 41 00 03 0c  05 60 00 03 0c  06 41 50 00 00
+# Recheck the mutable graph after removing all of the high rows.
+03 41 00 40 00  08 00 00 01 00  08 00 00 02 00

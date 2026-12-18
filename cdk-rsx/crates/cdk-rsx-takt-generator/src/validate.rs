@@ -126,7 +126,18 @@ pub fn validate(doc: &Value) -> Result<(), Error> {
         }
         check_retry(node.get("Retry"), &format!("{path}/Retry"), &mut problem);
     }
-    symbols(doc, "", modules, &progress, &mut problem);
+    references(doc, "", &mut |path, value, kind| {
+        if matches!(kind, Reference::Progress) {
+            if !progress.contains(value) {
+                problem(path, "unknown Progress tag".into());
+            }
+        } else {
+            let root = owner(value);
+            if (root != "ops" || matches!(kind, Reference::Type)) && !modules.contains_key(root) {
+                problem(path, format!("unknown module or binding {root}"));
+            }
+        }
+    });
     let memory_owner = owner(doc["Types"]["Memory"].as_str().unwrap());
     let operations_owner = owner(doc["Types"]["Operations"].as_str().unwrap());
     for field in ["Data", "Error"] {
@@ -345,19 +356,33 @@ fn check_retry(value: Option<&Value>, path: &str, problem: &mut dyn FnMut(String
 fn owner(symbol: &str) -> &str {
     symbol.split('.').next().unwrap()
 }
-fn symbols(
+pub(crate) enum Reference {
+    Progress,
+    Type,
+    Symbol,
+}
+
+/// Native Call.Method selects a typed endpoint on the declared interface.
+pub(crate) fn native_method(call: &Value) -> Option<String> {
+    Some(format!(
+        "{}.{}",
+        call["Interface"].as_str()?,
+        call["Method"].as_str()?
+    ))
+}
+
+/// The validator and proof inventory must recognize the same reference fields.
+pub(crate) fn references(
     value: &Value,
     path: &str,
-    modules: &Map<String, Value>,
-    progress: &BTreeSet<&str>,
-    problem: &mut dyn FnMut(String, String),
+    visit: &mut dyn FnMut(String, &str, Reference),
 ) {
     if path == "/Modules" {
         return;
     }
     if let Some(values) = value.as_array() {
         for (index, item) in values.iter().enumerate() {
-            symbols(item, &format!("{path}/{index}"), modules, progress, problem);
+            references(item, &format!("{path}/{index}"), visit);
         }
         return;
     }
@@ -366,17 +391,24 @@ fn symbols(
     };
     for (key, item) in values {
         let here = format!("{path}/{}", pointer(key));
-        if ["Operation", "Handler", "Call", "Dispatch"]
-            .iter()
-            .any(|field| values.contains_key(*field))
+        if key == "Method"
+            && let Some(method) = native_method(value)
+        {
+            visit(here, &method, Reference::Symbol);
+            continue;
+        }
+        // A state named Input is itself an object, even if another state is
+        // named Call. Only skip the checked progress tags inside a task.
+        if item.is_string()
+            && ["Operation", "Handler", "Call", "Dispatch"]
+                .iter()
+                .any(|field| values.contains_key(*field))
             && ["Input", "Output"].contains(&key.as_str())
         {
             continue;
         }
         if path != "/Progress" && item.is_string() && ["Input", "Result"].contains(&key.as_str()) {
-            if !progress.contains(item.as_str().unwrap()) {
-                problem(here, "unknown Progress tag".into());
-            }
+            visit(here, item.as_str().unwrap(), Reference::Progress);
             continue;
         }
         if item.is_string()
@@ -424,16 +456,25 @@ fn symbols(
             ]
             .contains(&key.as_str())
         {
-            let root = owner(item.as_str().unwrap());
             let type_reference = path == "/Types"
                 && ["Data", "Error", "Memory", "Operations"].contains(&key.as_str())
                 || path == "/Inspection" && key == "StatusType"
-                || path == "/Receive" && key == "WireType";
-            if (root != "ops" || type_reference) && !modules.contains_key(root) {
-                problem(here, format!("unknown module or binding {root}"));
-            }
+                || path == "/Receive" && key == "WireType"
+                || matches!(
+                    key.as_str(),
+                    "Interface" | "RequestType" | "ReplyType" | "ActionType"
+                );
+            visit(
+                here,
+                item.as_str().unwrap(),
+                if type_reference {
+                    Reference::Type
+                } else {
+                    Reference::Symbol
+                },
+            );
         } else {
-            symbols(item, &here, modules, progress, problem);
+            references(item, &here, visit);
         }
     }
 }

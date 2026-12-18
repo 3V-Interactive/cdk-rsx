@@ -1,0 +1,7 @@
+# Reviewed inputs for the downstream ledger experiment with TLC 1.7.4.
+jar_sha256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+
+[files]
+"ICRCLedger.tla" = "d49bc9dcaf26b6b8de81e19e82ab838f450bc1fbe44d44abf9ebae5a2a0c8195"
+"LedgerDesk.cfg" = "f8eadc7fff9b9c83ba3a8855817bbe18b0b59a00f93cc5149e30fbfc9686a9ec"
+"LedgerDesk.tla" = "1b6cf69fdb0481e4e1a04dbbd9c95ba96755274cf0dfb08dc7b3130ea0602517"

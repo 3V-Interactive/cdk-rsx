@@ -1,5 +1,7 @@
 pub mod memory;
 pub mod operations;
+#[cfg(feature = "delivery-pilot")]
+pub(crate) mod pilot;
 pub mod rules;
 #[allow(dead_code, unused_variables)]
 pub mod generated {
@@ -142,6 +144,18 @@ impl SendView<'_, Scope<'_>> {
         let Some(object) = crate::chat::identity(&object) else {
             return self.reject("Invalid target DCID");
         };
+        // An ingress replay must carry the original deadline, even when it
+        // creates a new workflow. Never rebase it on the time of submission.
+        #[cfg(feature = "expiry-pilot")]
+        let Some(timestamp) = input
+            .expires_at
+            .checked_sub(crate::chat::LIFETIME_NS)
+            .filter(|start| *start <= now && now < input.expires_at)
+        else {
+            return self.reject("TransactionExpired");
+        };
+        #[cfg(not(feature = "expiry-pilot"))]
+        let timestamp = now;
         let request = Mem::Request {
             caller,
             canister: self.memory.read()?.canister,
@@ -151,7 +165,7 @@ impl SendView<'_, Scope<'_>> {
             target,
             nonce,
             body: cdk_rsx_collections::nyxus::SharedSlice::from_std_vec(input.body),
-            timestamp: now,
+            timestamp,
             sequence: 0,
             failure: error(""),
         };

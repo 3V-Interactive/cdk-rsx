@@ -129,6 +129,8 @@ fn install((): ()) -> Result<()> {
         // SAFETY: this actor installs one provider and drops it in registered
         // old-code teardown before recreating it on restore.
         let bytes = unsafe { cdk_rsx_platform::StableMemory::acquire() };
+        #[cfg(not(feature = "bulk-upgrade"))]
+        let bytes = crate::qualification::publication::Probe(bytes);
         store.with_hylix(
             cdk_rsx_engine_hylix::Arena::format(bytes, HYLIX_CONTRACT).map_err(|_| Error::Hylix)?,
         )?
@@ -153,6 +155,8 @@ fn reopen() -> Result<()> {
         let store = unsafe { Store::reopen() }?;
         // SAFETY: old-code teardown dropped the unique previous provider.
         let bytes = unsafe { cdk_rsx_platform::StableMemory::acquire() };
+        #[cfg(not(feature = "bulk-upgrade"))]
+        let bytes = crate::qualification::publication::Probe(bytes);
         let store = store.with_hylix(
             cdk_rsx_engine_hylix::Arena::open(bytes, HYLIX_CONTRACT).map_err(|_| Error::Hylix)?,
         )?;

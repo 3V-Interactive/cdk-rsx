@@ -9,6 +9,9 @@ pub(crate) fn new<'s>(scope: &Scope<'s>) -> Result<Detached<'s, current::Memory>
             completed: 0,
             rejected: 0,
             value: 0,
+            grantee: cdk_rsx::Principal::anonymous(),
+            grant_epoch: 0,
+            guarded_value: 0,
         },
     )
 }

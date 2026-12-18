@@ -22,11 +22,15 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => JSON.stringify(value, (_, v) => typeof v === 'bigint' ? v.toString() : v, 2) + '\n';
 const artifacts = {}, checks = [], failures = [], measurements = [], restorations = [];
 await mkdir(output, {recursive: false});
-for (const name of ['v1', 'v2', 'bulk', 'bulk-trap']) {
-  const stem = required(name), {manifest, filesChecked} = await verifyBuild(stem + '.manifest.json');
+const smallOnly = process.argv.includes('--small-only');
+assert.ok(!(smallOnly && process.argv.includes('--skip-small')), 'No selected Hylix checks');
+for (const name of smallOnly ? ['v1', 'v2'] : ['v1', 'v2', 'bulk', 'bulk-trap']) {
+  const stem = required(name), wasm = stem + '.wasm', wire = stem + '.wire.json';
+  const {manifest, manifestSha256, filesChecked, outputs} = await verifyBuild(
+    stem + '.manifest.json', [wasm, wire], {requireCompletion: true});
   assert.equal(manifest.sourceUnchangedDuringBuild, true);
-  artifacts[name] = {manifest, filesChecked, wasm: await readFile(stem + '.wasm'),
-    iface: JSON.parse(await readFile(stem + '.wire.json', 'utf8'))};
+  artifacts[name] = {manifest, manifestSha256, filesChecked, wasm: outputs.get(wasm).bytes,
+    iface: JSON.parse(outputs.get(wire).bytes.toString('utf8'))};
 }
 let ticks = 0;
 const session = await createSession({binary, subnets: 1, processingTimeoutMs: 600_000,
@@ -37,8 +41,11 @@ const image = async id => Buffer.from(await pic.getStableMemory(id));
 const highWater = bytes => bytes.readBigUInt64LE(40);
 const actor = (id, artifact) => createWireActor({pic, canisterId: id, interface: artifact.iface});
 const payload = key => Uint8Array.from({length: 24}, () => Number(key) & 255);
-const blockedAtFinish = (endpoint, classification = 'Stable') => new RegExp(
-  String.raw`Store invariant: ${classification}[\s\S]*Context>::finish[\s\S]*canister_update ${endpoint}[\s\S]*CanisterCalledTrap`);
+// PocketIC can omit Wasm frames. Require the exact Store panic and trap class,
+// and check the finish site and method whenever a backtrace is present.
+const blockedAtFinish = (endpoint, classification = 'Hylix') => new RegExp(
+  String.raw`Store invariant: ${classification}', [^\n]*cdk-rsx-store/src/lib\.rs:\d+:\d+`
+  + String.raw`(?:(?![\s\S]*canister_update)|[\s\S]*Context>::finish[\s\S]*canister_update ${endpoint})[\s\S]*CanisterCalledTrap`);
 async function install() {
   const id = await pic.createCanister({cycles: 100_000_000_000_000n});
   await pic.installCode({canisterId: id, wasm: gzipSync(artifacts.v1.wasm), arg: encodeWireInit(artifacts.v1.iface, [])});
@@ -153,7 +160,66 @@ try {
     pass('temporary-owner cleanup leaves no Global backing before exact V1 KEEP, owner conversion and V2 KEEP');
   }
 
-  for (const [index, rows] of (process.argv.includes('--small-only') ? [] : populations).entries()) {
+  if (!process.argv.includes('--skip-small')) {
+    // Keep using the V1 client. Both owners and the temporary replacement share
+    // a Store frame, then Hylix publishes their dirty segments at frame exit.
+    const {id, app} = await install();
+    await app.add(17n);
+    await app.records_seed(0n, 96n);
+    const {carrier} = await app.records_snapshot();
+    let version = 1n, value = 17n, edits = 96n;
+    const keys = Array.from({length: 96}, (_, i) => BigInt(i));
+    const queue = keys.map(payload);
+    const values = [...queue];
+    const owners = Array(96).fill(2n);
+    const stats = () => ({value, doubled: version === 1n ? 0n : 2n * value, leaf: value});
+    async function checkOwners() {
+      assert.deepEqual(await app.stats(), stats());
+      assert.deepEqual(await app.records_snapshot(), {
+        keys, values, owners, queue, queue_owners: owners, carrier, edits, version,
+        watch: 96n, watch_owners: 1n,
+      });
+    }
+    async function abortFlush() {
+      const before = await image(id);
+      await rejected('partial stable publication',
+        /storage mutation failed: InvalidInput\("injected late Hylix flush failure"\)/,
+        () => app.records_publish(100n, true));
+      await restored('partial stable publication', id, before, app, stats());
+      await checkOwners();
+    }
+    async function publish(acceptSecond) {
+      const first = value + 1n;
+      value = acceptSecond ? first + 2n : first;
+      assert.deepEqual(await app.records_publish(value, false), acceptSecond ? {ok: value} : {err: value});
+      const bytes = Buffer.alloc(8);
+      bytes.writeBigUInt64LE(first);
+      values[50] = new Uint8Array(bytes);
+      owners[50] = 1n;
+      edits++;
+      await checkOwners();
+    }
+    async function coldReopen(artifact) {
+      const before = await image(id);
+      await upgrade(id, artifact);
+      await restored('cold publication read', id, before, app, stats());
+      await checkOwners();
+    }
+    await checkOwners();
+    await abortFlush();
+    await publish(false);
+    await coldReopen(artifacts.v1);
+    await publish(true);
+    await upgrade(id, artifacts.v2);
+    version = 2n;
+    await checkOwners();
+    await abortFlush();
+    await publish(false);
+    await coldReopen(artifacts.v2);
+    pass('late flush abort rolls back both owners. Normal refusal preserves the first edit across cold KEEP');
+  }
+
+  for (const [index, rows] of (smallOnly ? [] : populations).entries()) {
     const {id, app} = await install();
     await app.add(17n);
     for (let start = 0; start < rows; start += 512) {
@@ -215,7 +281,8 @@ try {
     boundary: 'Stable domain collections under one native Store tree; KEEP retains the native directory and module anchors',
     server: {path: binary, sha256: sha(await readFile(binary))},
     artifacts: Object.fromEntries(Object.entries(artifacts).map(([name, a]) => [name, {
-      commit: a.manifest.commit, wasm_sha256: a.manifest.wasmSha256, files_checked: a.filesChecked}])),
+      commit: a.manifest.commit, manifest_sha256: a.manifestSha256,
+      wasm_sha256: a.manifest.wasmSha256, files_checked: a.filesChecked}])),
     runner_sha256: sha(await readFile(fileURLToPath(import.meta.url)))}));
 } catch (error) {
   await writeFile(join(output, 'failure.json'), json({checks, failures, measurements, error: String(error.stack ?? error)}));

@@ -70,7 +70,8 @@ def context_source():
 
 
 def inputs():
-    return [PLATFORM / name for name in ('wasm.rs', 'memory.rs', 'profile.rs', 'memory/page_pool.rs')]
+    return [PLATFORM.parent / 'Cargo.toml', PLATFORM / 'wasm.rs', PLATFORM / 'memory.rs',
+            PLATFORM / 'profile.rs', PLATFORM / 'memory/page_pool.rs']
 
 
 def snapshot(paths):

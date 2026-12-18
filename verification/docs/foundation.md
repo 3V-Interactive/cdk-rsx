@@ -1,6 +1,11 @@
 # Foundation proof map
 
-Current SDK: `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`.
+The last reviewed batch used SDK `16bbcc1f2f4a312631cad3ce74c6b2f044d09cd3`.
+The [current bounded checks](../README.md#checks-and-history) also cover
+the Hylix drain handoff, two Store record types, Rechain replay, queued replies
+and scratch loans. Their component guides describe the remaining assumptions.
+The historical checkpoint below retains its original source identities.
+
 This map separates checked source contracts, supplied/imported laws, finite
 execution witnesses and unproved dependencies. Counts do not measure a
 percentage of CDK correctness. The [memory-integrity map](memory-integrity.md)
@@ -248,6 +253,12 @@ retain the existing one synchronous upgrade/DTS policy; no continuation protocol
 or migration-denial flags are introduced.
 
 ## What a downstream proof may consume
+
+The [SDK scenario contracts](workstreams/sdk-contracts.md) exercise one
+concrete native caller and name the evidence required for each family.
+[Application checks](downstream-app-proofs.md) report unresolved Rust and
+peer obligations. The [Takt Kani producer](workstreams/takt-retry.md) has
+its own scope and qualification identity.
 
 Authored negative labels bind their exact inventoried source assertion. A
 control deliberately failing an actual selected SDK assertion must retain its

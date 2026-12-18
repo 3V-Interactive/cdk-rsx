@@ -1,0 +1,21 @@
+{
+  "workflows": {
+    "venue.permit": {
+      "graphSha256": "6b5545cc1df44f955276f542cdc58e2e3afd03f96bfc8a4416ec3804e3b4dd2f",
+      "steps": {
+        "Review": {
+          "title": "Check the event requirements",
+          "what": "The desk checks how many guests are expected, how long the event lasts and whether the organizer supplied a site plan.",
+          "next": "You need staff for an event with over 100 guests or one that lasts more than eight hours. If you expect over 40 guests, the desk also checks for a site plan.",
+          "risk": "This step lists requirements. It does not grant a permit."
+        },
+        "Record": {
+          "title": "Return the decision",
+          "what": "The review finishes. Anyone with the application number can check the staffing and site plan requirements.",
+          "risk": "The desk keeps at most 128 recent decisions for up to 24 hours. Save the result if you need it later."
+        }
+      },
+      "version": 1
+    }
+  }
+}

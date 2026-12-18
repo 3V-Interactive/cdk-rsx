@@ -1,5 +1,6 @@
 // Actual installed lifecycle gate for the frozen release-chain starter apps.
 import assert from 'node:assert/strict';
+import {expectedDescriptor} from './shared.mjs';
 import {createHash} from 'node:crypto';
 import {createReadStream} from 'node:fs';
 import {readFile, writeFile} from 'node:fs/promises';
@@ -84,14 +85,15 @@ try {
     entries[role] = image;
     assert.equal(image.manifest.package, baselineManifest.package, `different app for ${role}`);
     const descriptor = image.descriptor;
+    const expected = expectedDescriptor(entries.baseline, image);
     if (role === 'trap') {
       const probes = descriptor.methods.filter(method => method.name === mutationProbe);
       assert.equal(probes.length, 1, 'trap companion needs its dedicated mutation probe');
       assert.equal(probes[0].mode, 'update');
       const methods = descriptor.methods.filter(method => method.name !== mutationProbe);
-      assert.deepEqual({...descriptor, methods}, entries.baseline.descriptor, 'trap companion changed an existing method');
+      assert.deepEqual({...descriptor, methods}, expected, 'trap companion changed an existing method');
     } else {
-      assert.deepEqual(descriptor, entries.baseline.descriptor, `${role} changed the public schema`);
+      assert.deepEqual(descriptor, expected, `${role} changed the public schema`);
     }
     artifacts[role] = {path: path + '.wasm', sha256: image.hashes['.wasm'], bytes: image.wasm.length,
       manifest: path + '.manifest.json', manifest_sha256: image.manifestSha256};

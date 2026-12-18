@@ -9,7 +9,7 @@ workspaces = ["cdk-rsx/Cargo.toml", "tests/Cargo.toml", "tests/authoring/fixture
 workspaces = ["benches/rrt/Cargo.toml", "benches/ashroot-overhead/Cargo.toml", "benches/ashroot-scale/Cargo.toml", "benches/crypto/Cargo.toml", "benches/crypto/ml-log/Cargo.toml", "benches/compression/Cargo.toml", "benches/allocator-affinity/Cargo.toml", "benches/memory-scale/Cargo.toml", "benches/minima/Cargo.toml", "benches/minima-papers/Cargo.toml", "benches/minima-writes/Cargo.toml", "benches/minima-graph/Cargo.toml", "benches/nyxus-graph/Cargo.toml", "benches/protocols/tripwire-20/Cargo.toml", "benches/protocols/tripwire-methods/Cargo.toml", "benches/protocols/tripwire-nested-lists/Cargo.toml", "benches/protocols/tripwire-path/Cargo.toml", "benches/protocols/tripwire-storage/Cargo.toml"]
 
 [impact]
-workspaces = ["tests/fuzz/Cargo.toml"]
+workspaces = ["tests/fuzz/Cargo.toml", "verification/proofs/startup-admission/native/Cargo.toml"]
 
 [impact.exclusions]
 "benches/crypto/lean-vm/**" = "Opt-in proof workspace with a pinned external guest and native prover. Run its locked suite separately per benches/crypto/lean-vm/README.md to keep the large git dependency out of SDK and benchmark discovery."
@@ -152,6 +152,58 @@ commands = [
 ]
 
 [[task]]
+id = "integration:hylix-ownership"
+suite = "integration"
+owner = "cdk-rsx-store"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+dependencies = ["prepare:wire-runtime"]
+packages = ["tests/canisters/hylix-probe/Cargo.toml"]
+inputs = ["tests/pocketic/hylix-ownership.mjs", "tests/pocketic/session.mjs", "tests/pocketic/verify-build.mjs", "tests/pocketic/wire-client.mjs", "tests/pocketic/native-memory-trace.mjs"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/hylix-probe/Cargo.toml", "--name", "hylix-v1", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/hylix-probe/Cargo.toml", "--features", "v2", "--name", "hylix-v2", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/hylix-ownership.mjs", "--small-only", "--source-root={root}", "--pocket-ic={pocketic}", "--v1={scratch}/artifacts/hylix-v1", "--v2={scratch}/artifacts/hylix-v2", "--output={scratch}/hylix-ownership"]
+]
+
+[[task]]
+id = "qualification:ashroot-scale"
+suite = "qualification"
+owner = "cdk-rsx-ashroot"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 3600
+dependencies = ["prepare:wire-runtime"]
+packages = ["tests/canisters/ashroot-probe/Cargo.toml"]
+inputs = ["tests/pocketic/**", "benches/minima-graph/measurement.mjs", "benches/minima/pic-http.mjs"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/ashroot-probe/Cargo.toml", "--features", "mixed", "--name", "fleet-v1", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/ashroot-probe/Cargo.toml", "--features", "mixed,v3,trap-upgrade", "--name", "fleet-trap", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/ashroot-probe/Cargo.toml", "--features", "mixed,v3", "--name", "fleet-v3", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/ashroot-evolution.mjs", "--scale-only", "--large-rows=22000", "--source-root={root}", "--pocket-ic={pocketic}", "--mixed={scratch}/artifacts/fleet-v1", "--mixed-v3-trap={scratch}/artifacts/fleet-trap", "--mixed-v3={scratch}/artifacts/fleet-v3", "--output={scratch}/migration"]
+]
+
+[[task]]
+id = "integration:wire-evolution"
+suite = "integration"
+owner = "cdk-rsx-wire"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+packages = ["tests/canisters/quickstart/Cargo.toml"]
+commands = [
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/quickstart/Cargo.toml", "--features", "wire-evolution", "--name", "wire-evolution", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/quickstart/Cargo.toml", "--features", "wire-evolution-v2", "--name", "wire-evolution-v2", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/quickstart/Cargo.toml", "--features", "wire-evolution-breaking", "--name", "wire-evolution-breaking", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/wire-evolution.mjs", "{scratch}/artifacts/wire-evolution", "{scratch}/artifacts/wire-evolution-v2", "{scratch}/artifacts/wire-evolution-breaking", "{pocketic}", "{scratch}/results"]
+]
+
+[[task]]
 id = "integration:timer-recovery"
 suite = "integration"
 owner = "cdk-rsx-timers"
@@ -270,6 +322,25 @@ commands = [
 ]
 
 [[task]]
+id = "native:startup-admission"
+suite = "native"
+rust = true
+packages = ["verification/proofs/startup-admission/native/Cargo.toml"]
+inputs = ["verification/proofs/startup-admission/native/**", "cdk-rsx/crates/cdk-rsx-macros/src/root.rs"]
+commands = [
+  ["cargo", "build", "--locked", "--offline", "--manifest-path", "verification/proofs/startup-admission/native/Cargo.toml", "--bin", "startup-generate"],
+  ["{target}/{host}/debug/startup-generate", "{scratch}/generated"],
+  ["env", "STARTUP_GENERATED_ROOT={scratch}/generated/root.rs", "cargo", "build", "--locked", "--offline", "--manifest-path", "verification/proofs/startup-admission/native/Cargo.toml", "--bin", "startup-native"],
+  ["{target}/{host}/debug/startup-native"]
+]
+
+[[task]]
+id = "fuzz:runner"
+suite = "fuzz"
+inputs = ["tests/fuzz/**"]
+command = ["python3", "-B", "tests/fuzz/test_runner.py"]
+
+[[task]]
 id = "fuzz:smoke"
 suite = "fuzz"
 rust = true
@@ -317,6 +388,35 @@ packages = ["benches/rrt/canister/Cargo.toml", "benches/rrt/verifier/Cargo.toml"
 inputs = ["benches/rrt/tools/**", "tests/pocketic/**"]
 timeout = 1800
 command = ["python3", "benches/rrt/tools/build.py", "--output", "{run}/rrt-artifact", "--target-dir", "{target}", "--pocket-ic", "{pocketic}"]
+
+[[task]]
+id = "host:takt-view"
+suite = "host"
+node = true
+inputs = ["cdk-rsx/crates/cdk-rsx-cli/src/view/**", "cdk-rsx/crates/cdk-rsx-cli/tests/takt-view.test.mjs"]
+command = ["node", "--test", "cdk-rsx/crates/cdk-rsx-cli/tests/takt-view.test.mjs"]
+
+[[task]]
+id = "benchmark-native:rrt-reducers"
+suite = "benchmark-native"
+rust = true
+packages = ["benches/rrt/canister/Cargo.toml"]
+commands = [
+  ["cargo", "test", "--manifest-path", "benches/rrt/Cargo.toml", "--locked", "--offline", "--package", "rrt-fourcans-canister", "--lib", "--features", "recorded-owner"],
+  ["cargo", "test", "--manifest-path", "benches/rrt/Cargo.toml", "--locked", "--offline", "--package", "rrt-fourcans-canister", "--lib", "--features", "nested-owners"]
+]
+
+[[task]]
+id = "qualification:heavy16-reducers"
+suite = "qualification"
+rust = true
+node = true
+pocketic = true
+node_packages = ["tests/pocketic", "benches/rrt"]
+packages = ["benches/rrt/canister/Cargo.toml"]
+inputs = ["benches/rrt/**", "benches/ci/**", "tests/pocketic/**"]
+timeout = 7200
+command = ["python3", "-B", "benches/rrt/controls/reducers.py", "--output", "{run}/heavy16-reducers", "--pocket-ic", "{pocketic}", "--target-dir", "{target}", "--jobs", "{build_jobs}"]
 
 [[task]]
 id = "benchmark:heavy16"
@@ -456,3 +556,185 @@ suite = "benchmark-full"
 packages = ["benches/protocols/tripwire-storage/Cargo.toml"]
 inputs = ["benches/protocols/tripwire-storage/**"]
 commands = []
+
+# Compare IC service projections against fresh installed Wasm schedules.
+[[task]]
+id = "downstream:ic-services"
+suite = "downstream"
+node_packages = ["tests/pocketic"]
+node = true
+pocketic = true
+timeout = 300
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
+inputs = ["verification/contracts/targets.toml", "verification/targets/ic/**", "verification/proofs/reducer-graph/**", "verification/proofs/app-kit/**", "verification/proofs/ic-protocol/**", "verification/proofs/async-delivery/**", "verification/tools/**", "tests/pocketic/**", "benches/ci/config.json"]
+commands = [
+  ["python3", "-B", "verification/tools/ic_services.py", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/installed-services", "--pocket-ic", "{pocketic}", "--jobs", "3", "--coverage", "{tlc_coverage}"]
+]
+
+# Compare the system API's actual attachment refunds with the same TLC schedules.
+[[task]]
+id = "downstream:ic-cycles"
+suite = "downstream"
+node_packages = ["tests/pocketic"]
+node = true
+pocketic = true
+timeout = 600
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
+inputs = ["verification/contracts/targets.toml", "verification/targets/ic/**", "verification/proofs/reducer-graph/**", "verification/proofs/app-kit/**", "verification/proofs/ic-protocol/**", "verification/proofs/async-delivery/**", "verification/tools/**", "tests/pocketic/**"]
+commands = [
+  ["python3", "-B", "verification/tools/ic_cycles.py", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/installed-cycles", "--pocket-ic", "{pocketic}", "--coverage", "{tlc_coverage}"]
+]
+
+# Replay the original payloads on a second installation and reopen populated
+# private children on the original instance. This is a same-image KEEP.
+[[task]]
+id = "downstream:nested-owner"
+suite = "downstream"
+owner = "cdk-rsx-rechain"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 1800
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
+packages = ["tests/canisters/nested-owner/Cargo.toml", "cdk-rsx/crates/cdk-rsx-cli/Cargo.toml"]
+inputs = ["verification/contracts/**", "verification/proofs/**", "verification/targets/**", "verification/tools/**", "tests/pocketic/**", "cdk-rsx/tools/**"]
+commands = [
+  ["node", "--test", "cdk-rsx/crates/cdk-rsx-cli/tests/graph.test.mjs"],
+  ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-cli"],
+  ["{target}/{host}/debug/cdk-rsx", "build", "--manifest-path", "tests/canisters/nested-owner/Cargo.toml", "--name", "nested-owner", "--out-dir", "{scratch}/artifacts", "--source-file", "tests/pocketic/package-lock.json", "--source-file", "tests/pocketic/nested-owner/rehearse.mjs", "--source-file", "tests/pocketic/nested-owner/graph.mjs", "--source-file", "verification/proofs/nested-owner/Nested.tla", "--source-file", "verification/proofs/nested-owner/nested.rs", "--source-file", "verification/proofs/reducer-graph/reducer_graph.rs", "--source-file", "tests/pocketic/generated-artifact.mjs", "--source-file", "tests/pocketic/rechain-verification.mjs", "--offline", "--locked"],
+  ["python3", "-B", "verification/tools/installed_graph.py", "--cli", "{target}/{host}/debug/cdk-rsx", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--manifest", "{scratch}/artifacts/nested-owner.manifest.json", "--output", "{run}/installed-graph"],
+  ["{target}/{host}/debug/cdk-rsx", "upgrade", "rehearse", "--baseline", "{scratch}/artifacts/nested-owner.manifest.json", "--candidate", "{scratch}/artifacts/nested-owner.manifest.json", "--scenario", "tests/pocketic/nested-owner/rehearse.mjs", "--pocket-ic", "{pocketic}", "--output", "{run}/nested-owner-keep.json"]
+]
+
+# Exercise the packaged driver on a private map, then rebuild the evidence
+# on a new PocketIC instance. Both proofs use the same prepared image.
+[[task]]
+id = "downstream:owner-installed"
+suite = "downstream"
+owner = "cdk-rsx-cli"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 1200
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
+packages = ["tests/canisters/quickstart/Cargo.toml", "cdk-rsx/crates/cdk-rsx-cli/Cargo.toml"]
+inputs = ["verification/contracts/**", "verification/proofs/**", "verification/targets/**", "verification/tools/**", "tests/pocketic/**", "cdk-rsx/tools/**"]
+commands = [
+  ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-cli"],
+  ["{target}/{host}/debug/cdk-rsx", "build", "--manifest-path", "tests/canisters/quickstart/Cargo.toml", "--name", "scores", "--out-dir", "{scratch}/artifacts", "--source-file", "tests/pocketic/package-lock.json", "--source-file", "tests/pocketic/owner-scores.json", "--source-file", "tests/pocketic/verification/OwnerLaw.tla", "--offline", "--locked"],
+  ["{target}/{host}/debug/cdk-rsx", "proof", "contracts", "--build-manifest", "{scratch}/artifacts/scores.manifest.json", "--require", "owner-index", "--out-dir", "{run}/owner-index"],
+  ["{target}/{host}/debug/cdk-rsx", "prove", "--target", "ic", "--build-manifest", "{scratch}/artifacts/scores.manifest.json", "--installed-scenario", "tests/pocketic/owner-scores.json", "--owner-law", "tests/pocketic/verification/OwnerLaw.tla", "--tlc-jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--offline", "--explain", "--bounded", "--out-dir", "{run}/owner-installed"],
+  ["{target}/{host}/debug/cdk-rsx", "prove", "--build-manifest", "{scratch}/artifacts/scores.manifest.json", "--installed-scenario", "tests/pocketic/owner-scores.json", "--owner-law", "tests/pocketic/verification/OwnerLaw.tla", "--tlc-jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--offline", "--explain", "--bounded", "--check", "{run}/owner-installed/report.json", "--out-dir", "{run}/owner-recheck"],
+  ["python3", "-B", "{run}/owner-installed/verification/tools/owner_collections.py", "model", "--output", "{run}/owner-exported-laws"],
+  ["python3", "-EB", "{run}/owner-installed/verification/tools/owner_history.py", "--output", "{run}/owner-exported-history"]
+]
+
+[[task]]
+id = "downstream:installed-transfer"
+suite = "downstream"
+owner = "cdk-rsx-store"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+clean_checkout = true
+timeout = 1200
+dependencies = ["prepare:wire-runtime"]
+packages = ["tests/canisters/rrt-typed-dispatch/Cargo.toml"]
+inputs = ["verification/tools/**", "verification/proofs/installed-transfer/**", "verification/proofs/typed-dispatch/**", "verification/proofs/store-loans/**", "verification/contracts/sdk.json", "cdk-rsx/tools/**", "tests/pocketic/**", "benches/ci/config.json"]
+commands = [
+  ["python3", "-B", "verification/tools/installed_transfer.py", "--pocket-ic", "{pocketic}", "--scratch", "{scratch}", "--output", "{run}/installed-transfer"]
+]
+
+# Opt in to both installed execution and TLC. Run each fixture on the same
+# worker and retain the reducer's comparison alongside the host observations.
+[[task]]
+id = "downstream:replay"
+suite = "downstream"
+owner = "cdk-rsx-takt"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 2400
+dependencies = ["prepare:wire-runtime"]
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
+packages = ["tests/canisters/rrt-chat/Cargo.toml", "tests/canisters/rrt-callback-probe/Cargo.toml", "tests/canisters/async-probe/Cargo.toml"]
+inputs = ["verification/proofs/**", "verification/targets/**", "verification/tools/**", "tests/pocketic/**", "cdk-rsx/tools/**"]
+commands = [
+  ["python3", "-B", "verification/tools/delivery_replay.py", "preflight", "{pocketic}"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-chat/Cargo.toml", "--features", "delivery-pilot", "--name", "chat-pilot-v1", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-chat/Cargo.toml", "--features", "delivery-pilot-v2", "--name", "chat-pilot-v2", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/rrt-chat/delivery-pilot.mjs", "--artifact={scratch}/artifacts/chat-pilot-v1", "--candidate={scratch}/artifacts/chat-pilot-v2", "--pocket-ic={pocketic}", "--result={run}/chat-pilot.json"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-callback-probe/Cargo.toml", "--name", "probe", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/callback-safety.mjs", "{scratch}/artifacts/probe", "{scratch}/callback", "{pocketic}"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/async-probe/Cargo.toml", "--name", "timer", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/lifecycle/timer-recovery.mjs", "{scratch}/artifacts/timer", "{pocketic}", "{run}/timer.json"],
+  ["python3", "-B", "verification/tools/delivery_replay.py", "--chat", "{run}/chat-pilot.json", "--callback", "{scratch}/callback/actual-ic.json", "--timer", "{run}/timer.json", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/delivery-replay"]
+]
+
+[[task]]
+id = "downstream:owner-kit"
+suite = "downstream"
+owner = "verification"
+rust = true
+timeout = 1200
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
+packages = ["cdk-rsx/crates/cdk-rsx-collections/Cargo.toml", "cdk-rsx/crates/cdk-rsx-engine-hylix/Cargo.toml", "cdk-rsx/crates/cdk-rsx-platform/Cargo.toml", "tests/canisters/nested-owner/Cargo.toml"]
+inputs = ["verification/contracts/**", "verification/proofs/**", "verification/targets/**", "verification/tools/**", "tests/canisters/nested-owner/**"]
+commands = [
+  ["python3", "-B", "verification/proofs/owner-ordered/check.py", "--jar", "{root}/cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/owner-ordered", "--native"],
+  ["python3", "-B", "verification/proofs/owner-indexes/check.py", "--jar", "{root}/cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/owner-indexes", "--native"],
+  ["python3", "-B", "verification/proofs/owner-sequences/check.py", "--jar", "{root}/cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/owner-sequences", "--native"],
+  ["python3", "-B", "verification/proofs/owner-turns/check.py", "--jar", "{root}/cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/owner-turns"],
+  ["python3", "-B", "verification/proofs/induction/check.py", "--output", "{run}/induction"]
+]
+
+[[task]]
+id = "downstream:workflow-ops"
+suite = "downstream"
+dependencies = ["prepare:rrt"]
+owner = "cdk-rsx-cli"
+rust = true
+timeout = 1200
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
+packages = ["cdk-rsx/crates/cdk-rsx-cli/Cargo.toml", "cdk-rsx/crates/cdk-rsx-takt-generator/Cargo.toml"]
+inputs = ["benches/rrt/canister/src/workflows/**", "verification/contracts/**", "verification/proofs/**", "verification/targets/**", "verification/tools/**", "cdk-rsx/crates/cdk-rsx-takt/src/**", "cdk-rsx/crates/cdk-rsx-takt-generator/tests/fixtures/**"]
+commands = [
+  ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-takt-generator", "--bin", "takt-gen"],
+  ["env", "TAKT_BUILD_DIR={run}/rrt-artifact", "TLC_JAR={root}/cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "TAKT_GEN={target}/{host}/debug/takt-gen", "cargo", "test", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-cli", "--bin", "cdk-rsx", "--", "--ignored", "prove::"]
+]
+
+[[task]]
+id = "downstream:automatic-retry"
+suite = "downstream"
+owner = "cdk-rsx-takt-generator"
+rust = true
+timeout = 600
+paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
+inputs = ["verification/tools/automatic_retry.py", "verification/tools/tlc_result.py", "verification/tools/async_delivery.*", "cdk-rsx/crates/cdk-rsx-takt-generator/**"]
+commands = [
+  ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-takt-generator", "--bin", "takt-gen"],
+  ["python3", "-B", "verification/tools/automatic_retry.py", "--generator", "{target}/{host}/debug/takt-gen", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/automatic-retry"]
+]
+
+[[task]]
+id = "downstream:transaction-expiry"
+suite = "downstream"
+owner = "cdk-rsx-takt"
+node_packages = ["tests/pocketic"]
+rust = true
+node = true
+pocketic = true
+timeout = 1200
+dependencies = ["prepare:wire-runtime"]
+packages = ["tests/canisters/rrt-chat/Cargo.toml"]
+inputs = ["tests/pocketic/**", "cdk-rsx/tools/**", "verification/tools/delivery_replay.py", "benches/ci/config.json"]
+commands = [
+  ["python3", "-B", "verification/tools/delivery_replay.py", "preflight", "{pocketic}"],
+  ["cargo", "test", "--manifest-path", "tests/Cargo.toml", "--locked", "--offline", "--package", "rrt-chat-canister", "--features", "expiry-pilot", "--lib"],
+  ["python3", "cdk-rsx/tools/build-app.py", "--manifest-path", "tests/canisters/rrt-chat/Cargo.toml", "--features", "expiry-pilot", "--name", "chat-expiry", "--out-dir", "{scratch}/artifacts", "--offline", "--locked"],
+  ["node", "tests/pocketic/rrt-chat/expiry-pilot.mjs", "--artifact={scratch}/artifacts/chat-expiry", "--pocket-ic={pocketic}", "--result={run}/chat-expiry.json"]
+]

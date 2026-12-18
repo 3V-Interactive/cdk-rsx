@@ -82,7 +82,8 @@ Management memory snapshots happen outside the measured feeder/tail.
 
 Install pinned clients with `npm ci --ignore-scripts --prefix benches/rrt` and
 `npm ci --ignore-scripts --prefix tests/pocketic` from the repository root.
-Run `npm --prefix benches/rrt test` for host checks. `npm run correctness` runs actor
+After the build, export its `CDK_RSX_WIRE_RUNTIME` as shown above and run
+`npm --prefix benches/rrt test` for host checks. `npm run correctness` runs actor
 behavior tests against an explicitly selected artifact. Runtime scripts use Bun.
 The shared PicJS 0.16.1 adapter keeps owned instances under ignored `benches/rrt/tmp`;
 `RRT_PIC_SERVER_URL` selects an existing qualified server. For deep worktrees,
@@ -94,6 +95,44 @@ they do not include aborted DTS attempts or replica scheduler-only work.
 Simulated throughput is not a mainnet prediction. Grown linear-memory capacity
 is not live payload or resident RAM. Historical controlled source, receipts and
 comparisons retain their own original formats and stated scope.
+
+## Rechain reducer comparison
+
+The [ledger](canister/src/ledger/mod.rs) uses the same authorization, unit
+bounds and checked arithmetic in three configurations. Each records one
+business action through the same chain, replay checks and publication
+listener. Maintenance and all seven workflow graphs stay fixed.
+
+| Cargo feature | Durable work state | Dispatch |
+| --- | --- | --- |
+| Default | One Nyxus record | Direct Store `Prepare` and `Commit` with Rechain's `CommitToken` |
+| `recorded-owner` | Same record and plan | `recorded(pure(work.state, decide, apply))` |
+| `nested-owners` | Caller plus [two private children](canister/src/ledger/nested/mod.rs) for totals and counts | One recorded tree prepares all three owners before writing any |
+
+For a matched comparison, run from the repository root with the pinned
+PocketIC executable and prepared dependencies described above. Choose a
+fresh output path.
+
+```sh
+python3 tools/test.py run --task benchmark-native:rrt-reducers
+python3 tools/test.py run --task qualification:heavy16-reducers --output tmp/heavy16-owners
+```
+
+The [runner](controls/reducers.py) builds all three images serially with an
+exclusive Cargo target and a separate Wire runtime per artifact. Each gets
+fresh installs, its own populated KEEP checks and a full Heavy16 run with
+the maintenance tail. The nested layout changes the installed catalog. This
+comparison does not exercise upgrades between variants.
+
+Read `tmp/heavy16-owners/heavy16-reducers/comparison.json` for instruction
+deltas against direct, simulated latency and throughput, memory capacity,
+cycles, physical calls and source identities. All three builds must agree on
+source closure, compiler, flags, public Wire descriptor, lifecycle checks,
+completed work and per-canister ledger results. Each image also retains its
+build, lifecycle and audit evidence. The default [CI screen](../../docs/ci-benchmarks.md)
+continues to compare direct against direct across revisions. The nested
+control measures two small children. Qualify collection-heavy or indexed
+writes with a representative application population.
 
 ## Rechain storage comparison
 

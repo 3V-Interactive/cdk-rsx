@@ -1,12 +1,11 @@
 # cdk-rsx-rechain
 
-Rechain dispatches an action through synchronous reducers and retains a bounded,
-canonical history in a private module. The application chooses Nyxus or
-[direct stable recording](#direct-stable-recording). The original action is
-prepared once. Recording, admission checks and all expected rejections finish
-before the original prepared plan is committed. A failure after persistent
-mutation traps so IC rollback covers history, reducers and synchronous listener.
-No Store view crosses an await. Services are transient, nonowning bindings.
+Rechain dispatches an action through synchronous Store reducers. With
+recording enabled, each accepted action adds one block to a bounded
+history in Nyxus or [direct stable storage](#direct-stable-recording).
+The default payload is the canonical IC Wire encoding of that action.
+Prepared plans stay in the current execution. Rechain never serializes
+them or computes a memory diff.
 
 Generate a standalone road closure register with `cdk-rsx new road-closures
 --example rechain`. Its README walks through a local KEEP rehearsal with
@@ -14,10 +13,179 @@ populated history and a second run with a tagged payload addition. The
 starter includes the shared Reactor lifecycle, a synchronous reducer, and
 generated readers for the original record bytes.
 
+## What goes into history
+
+The starter's controller submits notice number 17 for a closed road.
+Its domain service binds the reducer and dispatches the notice.
+
+```rust,ignore
+let reducer = recorded::<RoadClosures, _>(pure(self.memory, decide, apply));
+history.dispatch::<RoadClosures, _>(notice, &reducer, 0, |_, _| Ok(()))
+```
+
+| Value | Role in this dispatch |
+| --- | --- |
+| `notice` | Action supplied to both the reducer and the chain's record hook, including the road and reason |
+| `reducer` | Transient Store binding wrapped for this chain. Calling `recorded` does no preparation, encoding or writing |
+| `17` | Temporary plan returned by `decide`. On commit, `apply` sets the owner's `last_number` to 17 |
+| Block payload | The starter's custom `Chain::record` wraps the encoded notice in a kind-1 envelope. The header carries a separate zero-based block index |
+
+For example, the first accepted notice can have number 17 and block
+index 0. A duplicate number leaves both the owner and the history
+unchanged. A full history can still refuse a valid notice after
+preparation. Inspect the [record hook](#record-and-read-hooks) to
+choose the right decoder for a custom chain.
+
+## Keep the decision separate from the write
+
+A **thunk** is ordinary application code. It authenticates the caller, reads
+one or more owners through read-only selectors, makes decisions, dispatches
+actions, starts workflows and returns responses. Keep service access in the
+thunk. Release all views before an await. After a wait, check that a reply
+belongs to the right operation and revalidate any facts that can go stale.
+An endpoint and a Takt local handler can call the same synchronous thunk
+in their existing write scope. Give a retried business operation a stable
+identity and check for a prior result before repeating the effect.
+Replaying history runs the recorded business rules without starting
+workflows, resending calls or repeating the original thunk's selectors.
+
+A **reducer** is a deterministic transition over the action and its own
+private memory. It may refuse. It cannot consult another owner, even through
+a read-only selector. Keep system calls, globals, other services, I/O and
+dispatch out of the reducer and its helpers. If the decision needs a caller,
+timestamp or observed version, have the thunk bind it in the action. Validate
+the version against the owner that can enforce it. A caller-supplied field
+by itself conveys no authority.
+
+Use Store’s `reducer::pure` in the private service. Give it
+two ordinary functions. `decide` reads the real data and returns an owned
+change or a typed refusal. `apply` installs exactly that change. For example,
+a Nyxus owner can search its B-tree from the high end of a price range.
+
+```rust,ignore
+use cdk_rsx_store::reducer::pure;
+use cdk_rsx_rechain::reducer::recorded;
+
+fn decide(data: &Mem::Data, bid: &Bid) -> std::result::Result<(u64, u64), Refusal> {
+    let (&price, &volume) = data.levels.range(..=bid.limit).next_back()
+        .ok_or(Refusal::NoLevel)?;
+    let left = volume.checked_sub(bid.amount).ok_or(Refusal::Insufficient)?;
+    Ok((price, left))
+}
+
+fn apply(data: &mut Mem::Data, (price, left): (u64, u64)) {
+    *data.levels.get_mut(&price).expect("prepared level") = left;
+}
+
+// Inside the service's synchronous write method.
+let levels = recorded::<Book, _>(pure(self.memory, decide, apply));
+history.dispatch::<Book, _>(bid, &levels, 0, |_, _| Ok(()))
+```
+
+The owner chooses its native operations, iteration bounds and plan type.
+A scalar, a pair of rows or a bounded list of updates all work. The adapter
+does no implicit copying of the table or tracking of changed keys.
+Retire displaced Hylix values as required by the storage type.
+
+### Compose private children
+
+Each child returns a bound Store reducer through a private service method.
+A parent composes these in a tuple. Bind the complete tree to a chain
+[once](src/reducer.rs) before exposing it for dispatch.
+
+```rust,ignore
+let tree = (serial, (totals, directory));
+let reducers = recorded::<RoadClosures, _>(tree);
+history.dispatch::<RoadClosures, _>(notice, &reducers, 0, |_, _| Ok(()))
+```
+
+Store prepares owners left to right with the same action and a common
+refusal type. A refusal drops all earlier plans. Rechain checks history
+admission, writes the record when enabled and supplies the chain and block
+number. Store then applies the prepared tree in order. An unexpected
+commit failure traps the turn. Use each owner once, keep parent links
+stable and never dispatch recursively from a reducer.
+
+Keep the raw tree private for replayable changes. Giving the thunk a raw
+writable tree would let it dispatch locally and skip history. Expose a
+method that takes the history view or return a recorded wrapper.
+
+Handle the two result layers separately. The outer `?` propagates
+infrastructure errors to the caller's trap path. The inner
+`DispatchResult<Refusal>` returns a block index, `DispatchError::App`
+or `DispatchError::Rechain`. A refusal leaves this dispatch unapplied.
+It cannot undo an earlier successful dispatch in the same frame.
+
+### Specialized owners and replay
+
+A private Ashroot child can implement Store's `Prepare<Action>` and
+`Commit<Action>` directly. Check the proposed inserts as a group with
+`check_inserts`, map expected constraint failures to typed refusals and
+keep the binding and validated inputs in its plan. The check reserves
+nothing. Use the checked writer again at commit.
+Propagate every child commit error with `?` or trap immediately.
+Returning success after a failed write can preserve a partial action
+and its block. A trap rolls back the block, owner writes and synchronous
+listener together on the IC. Earlier messages and peer effects can stand.
+
+When the operation itself needs the admitted block number, implement
+`Prepare<Action, CommitToken>` and `Commit<Action, CommitToken>`
+with the Reactor result type. Read `token.block()` and `token.chain()`
+during commit. This is the same Store composition with a different
+authority. For example, an idempotency owner can wrap the recorded
+tree and save the exact admitted block. A service that enforces a
+specific chain must check its identity. Keep all other children
+independent of Rechain.
+
+### Distinguish expiry from duplicate suppression
+
+The [replay index](src/idempotency/mod.rs) uses `created_at_time` to
+identify dated requests. With no creation time and no memo, `expire_at`
+alone allows the same action to commit twice before the deadline. A memo
+requires a creation time.
+
+For retryable writes, keep the original caller, creation time, expiry,
+memo and business identity fixed. Include the operation and effect-bearing
+fields in that identity. While the dated identity is retained and within
+its window, a duplicate returns the original block, even at the admission
+deadline. At the end of the 24-hour window it returns `TooOld`. Changing
+the expiry changes the fingerprint. If callers can issue a fresh request
+for an old business operation, enforce the application's own key or
+sequence rule too. A later refusal cannot establish what an earlier
+attempt committed.
+
+### Keep local settings independent of replay
+
+A private service can use Store's `self.memory.transition(&action, decide, apply)`
+for an unlogged change such as a display preference. Keep all writers of
+replayable state behind the chain. Replay should reconstruct the recorded
+state even when the preference differs. If the choice affects a recorded
+decision, bind it into the action and enforce its authority in the thunk.
+Use `cdk_rsx_store::reducer::dispatch(&action, &tree)` for a local
+group. A chain configured with `record: false` still advances the
+sequence on acceptance, but writes no block.
+
+### Check the whole transition
+
+Noncapturing functions exclude captured services. Rust still permits global
+reads, interior mutation, side effects in destructors and unrelated writers.
+Test the decision and the installed change together. Read affected and
+unrelated values through the final public selector, including child links
+and indexes. Check refusals, post-write traps, history capacity and replay
+from the actual recorded payload. Keep every loan in one synchronous turn.
+
+The generated `--example rechain` app ships an editable TLA+ rule and a
+native comparison using the actual reducer. Extend its action set, replies
+and independent readback for your app. A finite match covers only the
+supplied observations. The [crate tests](src/reducer/tests.rs) exercise
+native range search, competing loans, mixed owners and typed refusals.
+
 ## Record and read hooks
 
 A chain declares `Action`, `CONTRACT`, `record` and `read`. The defaults record the
-canonical ICWire action and allow original reads. Custom hooks declare explicit
+canonical IC Wire action and allow original reads. See [Decode the default
+action record](docs/verify-history.md#decode-the-default-action-record)
+for a typed client check. Custom hooks declare explicit
 schema, record-hook and read-hook identifiers in `RecordContract`. These are
 application-selected semantic identities. See [Pin your own record contract](docs/verify-history.md#pin-your-own-record-contract)
 for the identity defaults and a matching test client.
@@ -180,6 +348,12 @@ Start the Reactor IC controller and pass its scheduler to `rechain::ic::start`
 on install and restore. Reactor drives deferred publication and clears its
 timers on drained shutdown. [Basic Rechain startup](../../../tests/canisters/rrt-rechain-basic/src/lib.rs#L77) ·
 [Root lifecycle](../../../tests/canisters/rrt-rechain-basic/src/root/mod.rs#L187)
+
+Certification runs at `Priority::Control`. When Takt shares the scheduler,
+checking for a due publication can defer even the first local step.
+Follow the [permit recipe](../cdk-rsx-takt/docs/authoring.md#call-a-thunk-from-a-local-step)
+to attach a workflow driver and query the admitted execution ID. Only
+a successful recorded dispatch yields a new block.
 
 Generated IC Wire clients expose the query's certificate, CBOR witness and tip
 hash as `Uint8Array`. Earlier generated clients can still decode the reply as

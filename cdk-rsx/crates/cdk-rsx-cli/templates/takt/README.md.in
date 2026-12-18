@@ -10,6 +10,26 @@ For a second, fresh app that schedules review after a one-minute wait,
 open `cdk-rsx docs cdk-rsx-takt docs/timed-wait.md`. Its example covers
 eight pending deadlines across a populated KEEP.
 
+Before adding an external decision, model what happens when the peer
+commits and the workflow never gets a usable reply. Keep the execution
+ID distinct from evidence of approval. See **Check a user safety property**
+in the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md` and the
+`--example settlement` starter for a peer effect and recovery. Run
+`cdk-rsx proof check --design-only` on your adapted plan before writing
+the new handlers. Rerun the full plan with `cdk-rsx proof check` afterward.
+
+## Walk through the steps
+
+Open this interactive view locally or show it in chat. Select a step to
+see what it means to the user. The editable guide covers this example's
+specific policy. Review it after changing the graph or its handlers.
+
+```sh
+views=$(mktemp -d)
+cdk-rsx takt view src/workflows/permit/permit.takt.json \
+  --guide workflow-guide.json --output "$views/permit.html"
+```
+
 ## Build and rehearse locally
 
 Install Node.js 24 or newer and choose a compatible local PocketIC executable.
@@ -37,6 +57,13 @@ fresh output filename to repeat the rehearsal.
 it for generation. `operations.rs` implements venue policy and `memory/v1.rs`
 owns the persisted stages. Both stages complete in the submitting update. The
 root initializes a shared scheduler and requires drained work at shutdown.
+
+The graph's `Record` state is a Takt `Succeed` node. It saves the decision
+under its execution ID. This starter has no Rechain history. To dispatch
+an action from a workflow, see **Call a thunk from a local step** in the
+authoring guide. The example uses scoped selectors and a private owner
+from the Rechain starter. Check the workflow result and the recorded
+action separately. For asynchronous work, see **Resume after a peer call**.
 
 For express approval, ordinary review and an over-capacity refusal, follow
 **Branch with ordered Choice selectors** in the authoring guide. It includes

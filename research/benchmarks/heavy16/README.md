@@ -1,5 +1,13 @@
 # Heavy16 evidence
 
+The [Store composition comparison](bench-2026-12-17-store-composition.md)
+measures the recorded Store owner and the direct ledger across two SDK
+revisions. It also checks rollback after rejected populated upgrades.
+The [owner transition comparison](bench-2026-12-16-owner-transition.md)
+measured the earlier Rechain adapter against the direct ledger.
+The [earlier prototypes](bench-2026-12-16-rechain-pure.md) compared full-record
+and compact-plan decisions.
+
 The [IC Wire 0.34.10 comparison](bench-2026-12-15-wire-03410.md) measures
 the default Nyxus workload alongside the [full-frame checks](../bench-2026-12-15-wire-dense.md)
 and [application updates](../bench-2026-12-15-wire3410-apps.md).

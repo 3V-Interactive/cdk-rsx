@@ -15,7 +15,7 @@ struct Reducer<'a> {
     seen: &'a RefCell<Vec<&'static str>>,
     reject: bool,
 }
-impl Prepare<Action> for Reducer<'_> {
+impl Prepare<Action, CommitToken> for Reducer<'_> {
     type Error = &'static str;
     type Plan = u64;
     fn prepare(&self, a: &Action) -> Result<core::result::Result<u64, Self::Error>> {
@@ -27,8 +27,8 @@ impl Prepare<Action> for Reducer<'_> {
         })
     }
 }
-impl Commit<Action> for Reducer<'_> {
-    fn commit(&self, p: u64, _: u64, t: &CommitToken) -> Result<()> {
+impl Commit<Action, CommitToken> for Reducer<'_> {
+    fn commit(&self, p: u64, t: &CommitToken) -> Result<()> {
         assert_eq!(t.chain(), 0);
         self.value.set(p);
         self.seen.borrow_mut().push("commit");
@@ -120,7 +120,7 @@ impl TestRuntime {
             })
             .unwrap()
     }
-    fn dispatch<C: Chain, R: Commit<C::Action>>(
+    fn dispatch<C: Chain, R: Commit<C::Action, CommitToken>>(
         &self,
         action: &C::Action,
         reducers: &R,
@@ -363,15 +363,15 @@ impl Chain for ReplayBusiness {
     type Action = Envelope;
 }
 struct Counter<'a>(&'a Cell<u64>);
-impl Prepare<Envelope> for Counter<'_> {
+impl Prepare<Envelope, CommitToken> for Counter<'_> {
     type Error = ();
     type Plan = ();
     fn prepare(&self, _: &Envelope) -> Result<core::result::Result<(), ()>> {
         Ok(Ok(()))
     }
 }
-impl Commit<Envelope> for Counter<'_> {
-    fn commit(&self, _: (), _: u64, _: &CommitToken) -> Result<()> {
+impl Commit<Envelope, CommitToken> for Counter<'_> {
+    fn commit(&self, _: (), _: &CommitToken) -> Result<()> {
         self.0.set(self.0.get() + 1);
         Ok(())
     }
@@ -441,6 +441,73 @@ fn replay_returns_original_even_after_admission_expiry() {
         })
         .unwrap();
 }
+#[test]
+fn replay_deadline_only_and_dated_requests_have_distinct_effects() {
+    for created in [None, Some(10)] {
+        let chain = runtime(Limits::default());
+        let replay = chain.replay(1);
+        let count = Cell::new(0);
+        let listeners = Cell::new(0);
+        for now in [10, 11, 20, 10 + idempotency::WINDOW_NANOS] {
+            let mut action = envelope(now);
+            action.metadata.memo = None;
+            action.metadata.created_at_time = created;
+            chain
+                .actor
+                .with(|cx, _| {
+                    let result = chain
+                        .service
+                        .view(cx)
+                        .dispatch::<ReplayBusiness, _>(
+                            &action,
+                            &replay.view(cx).with(Counter(&count)),
+                            now,
+                            |_, _| {
+                                listeners.set(listeners.get() + 1);
+                                Ok(())
+                            },
+                        )
+                        .unwrap();
+                    let refused = |e| Err(DispatchError::App(ReplayError::Idempotency(e)));
+                    let expected = match (created, now) {
+                        (_, 10) => Ok(0),
+                        (None, 11) => Ok(1),
+                        (None, _) => {
+                            refused(idempotency::Error::TransactionExpired { ledger_time: now })
+                        }
+                        (Some(_), 11 | 20) => refused(idempotency::Error::DuplicateOf(0)),
+                        (Some(_), _) => refused(idempotency::Error::TooOld),
+                    };
+                    assert_eq!(result, expected);
+                    Ok(())
+                })
+                .unwrap();
+            // Read through a new scope. An expired record may still occupy
+            // its slot until a subsequent commit performs bounded pruning.
+            let effects = if created.is_none() && now > 10 { 2 } else { 1 };
+            assert_eq!(count.get(), effects);
+            assert_eq!(listeners.get(), effects);
+            let stats = chain.stats(0).unwrap().unwrap();
+            assert_eq!(stats.next_index, effects);
+            assert_eq!(stats.local_records, effects);
+            chain
+                .actor
+                .read(|cx, _| {
+                    assert_eq!(
+                        replay.view(cx).retained_count().unwrap(),
+                        u64::from(created.is_some())
+                    );
+                    assert_eq!(
+                        replay.view(cx).next_expiry().unwrap(),
+                        created.map(|t| t + idempotency::WINDOW_NANOS)
+                    );
+                    Ok(())
+                })
+                .unwrap();
+        }
+    }
+}
+
 #[test]
 fn replay_fingerprint_ignores_receipt_time_but_preserves_identity() {
     let a = envelope(10);
@@ -938,7 +1005,7 @@ struct PrivateReducer<'a> {
     prepares: &'a Cell<u64>,
     commits: &'a Cell<u64>,
 }
-impl Prepare<PrivateAction> for PrivateReducer<'_> {
+impl Prepare<PrivateAction, CommitToken> for PrivateReducer<'_> {
     type Error = ();
     type Plan = u64;
     fn prepare(&self, a: &PrivateAction) -> Result<core::result::Result<u64, ()>> {
@@ -946,8 +1013,8 @@ impl Prepare<PrivateAction> for PrivateReducer<'_> {
         Ok(Ok(self.value.get() + a.amount))
     }
 }
-impl Commit<PrivateAction> for PrivateReducer<'_> {
-    fn commit(&self, plan: u64, _: u64, _: &CommitToken) -> Result<()> {
+impl Commit<PrivateAction, CommitToken> for PrivateReducer<'_> {
+    fn commit(&self, plan: u64, _: &CommitToken) -> Result<()> {
         self.commits.set(self.commits.get() + 1);
         self.value.set(plan);
         Ok(())

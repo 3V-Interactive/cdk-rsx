@@ -14,6 +14,10 @@ pub mod targets {
     pub mod hylix_codec;
     pub mod hylix_faults;
     pub mod hylix_handles;
+    pub mod rechain_dispatch;
+    pub mod rechain_reader;
+    pub mod takt_calls;
+    pub mod scratch;
     pub mod hylix_map;
     pub mod hylix_owners;
     pub mod hylix_tokens;
@@ -70,6 +74,10 @@ pub const TARGETS: &[&str] = &[
     "minima_graph",
     "minima_sketches",
     "hylix_handles",
+    "rechain_reader",
+    "takt_calls",
+    "scratch",
+    "rechain_dispatch",
 ];
 pub const MAX_STEPS: usize = 128;
 /// Slow targets check every survivor at this interval and throughout cleanup,
@@ -113,6 +121,10 @@ pub fn run(target: &str, data: &[u8]) {
         "minima_graph" => targets::minima_graph::run(data),
         "minima_sketches" => targets::minima_sketches::run(data),
         "hylix_handles" => targets::hylix_handles::run(data),
+        "rechain_dispatch" => targets::rechain_dispatch::run(data),
+        "rechain_reader" => targets::rechain_reader::run(data),
+        "takt_calls" => targets::takt_calls::run(data),
+        "scratch" => targets::scratch::run(data),
         _ => panic!("unknown fuzz target: {target}"),
     }
 }

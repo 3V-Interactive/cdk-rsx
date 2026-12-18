@@ -12,6 +12,9 @@ on:
       - tests/pocketic/**
       - tests/tools/rehearse-packaged-sdk.py
       - tests/tools/release_docs.py
+      - tools/env.sh
+      - tools/ci-proof-tools.sh
+      - verification/**
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +22,72 @@ concurrency:
   group: packaged-tools-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
+  downstream-proofs:
+    name: Packaged CLI proof rehearsal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CARGO_BUILD_JOBS: '2'
+      RUSTUP_AUTO_INSTALL: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install the pinned SDK compiler and Rust sources
+        run: bash cdk-rsx/tools/wasm-retain/setup.sh
+      - name: Install pinned TLC, Z3 and WABT
+        run: bash tools/ci-proof-tools.sh
+      - name: Check IC design, Settlement, Rechain and Chat with the packaged CLI
+        id: rehearsal
+        shell: bash
+        run: |
+          set -euo pipefail
+          source tools/env.sh
+          stage=$(mktemp -d "$RUNNER_TEMP/rsx-proofs.XXXXXXXX")
+          echo "output=$stage/run" >> "$GITHUB_OUTPUT"
+          jar="$PWD/cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"
+          curl --retry 3 -fsSL https://github.com/dfinity/pocketic/releases/download/16.1.0/pocket-ic-x86_64-linux.gz -o "$stage/pic.gz"
+          printf '%s  %s\n' 131219d90dcf9bf6f3ed8ee02d8f55504ea24a6db382f5680675b7bd6b7ed3bf "$stage/pic.gz" | sha256sum --check
+          gzip -dc "$stage/pic.gz" > "$stage/pocket-ic"
+          chmod +x "$stage/pocket-ic"
+          set --
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            set -- --release-tag "$GITHUB_REF_NAME"
+          fi
+          python3 tests/tools/rehearse-packaged-sdk.py --downstream-proofs "$jar" \
+            --proof-pocket-ic "$stage/pocket-ic" --output "$stage/run" "$@"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.rehearsal.outputs.output != ''
+        with:
+          name: downstream-proofs
+          path: |
+            ${{ steps.rehearsal.outputs.output }}/result.json
+            ${{ steps.rehearsal.outputs.output }}/release-inputs.json
+            ${{ steps.rehearsal.outputs.output }}/proof/report.json
+            ${{ steps.rehearsal.outputs.output }}/contracts/summary.json
+            ${{ steps.rehearsal.outputs.output }}/design/report.json
+            ${{ steps.rehearsal.outputs.output }}/idea-design/report.json
+            ${{ steps.rehearsal.outputs.output }}/credit-control/report.json
+            ${{ steps.rehearsal.outputs.output }}/notice-workspace/report.json
+            ${{ steps.rehearsal.outputs.output }}/notice-workspace/*.log
+            ${{ steps.rehearsal.outputs.output }}/notice-workspace/*/report.json
+            ${{ steps.rehearsal.outputs.output }}/notice-workspace/*/result.json
+            ${{ steps.rehearsal.outputs.output }}/workspace/report.json
+            ${{ steps.rehearsal.outputs.output }}/workspace/*.log
+            ${{ steps.rehearsal.outputs.output }}/workspace/installed.json
+            ${{ steps.rehearsal.outputs.output }}/workspace/*/report.json
+            ${{ steps.rehearsal.outputs.output }}/workspace/*/result.json
+          retention-days: 7
   quickstart:
     name: Packaged examples (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}

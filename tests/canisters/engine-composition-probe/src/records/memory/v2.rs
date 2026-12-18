@@ -14,6 +14,9 @@ pub struct Data {
     pub(in crate::records) blob: cdk_rsx_collections::hylix::Blob,
     pub(in crate::records) revision: u64,
     pub(in crate::records) migration: u64,
+    // Test observations only. A Block identifies a generation without owning it.
+    pub(in crate::records) obsolete_generations:
+        cdk_rsx_collections::hylix::Vec<cdk_rsx_engine_hylix::Block>,
 }
 #[cdk_rsx_store::memory(owner = crate::records, hylix)]
 pub struct Memory;
@@ -28,6 +31,8 @@ pub(crate) fn upgrade<'s>(
         &KEY,
         |_, old| {
             let mut old = old.into_value()?;
+            let generations = crate::records::obsolete_blocks(&old);
+            assert_eq!(crate::records::count_generations(&generations)?.stale, 0);
             let mut entries = cdk_rsx_collections::hylix::Map::new();
             cdk_rsx_collections::hylix::ownership::scope(|owners| {
                 cdk_rsx_collections::hylix::transform::values(
@@ -58,6 +63,7 @@ pub(crate) fn upgrade<'s>(
                 blob: old.blob,
                 revision: old.revision,
                 migration: 2,
+                obsolete_generations: cdk_rsx_collections::hylix::Vec::from_transient(generations),
             })
         },
         |_, (), ()| Ok(()),

@@ -426,6 +426,7 @@ pub fn build(options: Options) -> Result<()> {
         native_app["features"] == wasm_app["features"],
         "native descriptor and Wasm features differ"
     );
+    let workflows = crate::prove::registrations(&wasm, &package["id"])?;
     let raw = fs::read(&raw_path)?;
     fs::write(file("raw.wasm"), &raw)?;
     let raw_inventory = admission.inventory(&raw)?;
@@ -541,6 +542,7 @@ pub fn build(options: Options) -> Result<()> {
     }
     let installed_hash = receipt::hash_bytes(&installed);
     let mut build = json!({
+        "takt_workflows": workflows,
         "manifest_path": manifest, "package": package_name, "library": library["name"],
         "features": wasm_app["features"], "feature_options": features, "target": options.wasm_target,
         "toolchain": TOOLCHAIN, "rustflags": flags, "compiler_path": compiler.rustc, "host": compiler.host,

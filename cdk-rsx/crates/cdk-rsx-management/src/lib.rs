@@ -1105,9 +1105,10 @@ impl FlexibleHttpRequest {
     ///
     /// **Unbounded-wait call**
     ///
-    /// Both arms of [`FlexibleHttpRequestResult`] arrive as a reply. This returns `Err` only for
-    /// failures detected before the requests are issued, such as invalid arguments, invalid
-    /// replication counts, or too few attached cycles.
+    /// Both arms of [`FlexibleHttpRequestResult`] arrive as replies. Invalid arguments,
+    /// invalid replication counts or too few cycles can cause a preflight rejection.
+    /// [`ManagementError::Decode`] occurs after receiving a reply. The provider may
+    /// already have acted. An outer error alone cannot justify repeating a write.
     pub async fn send(self) -> CallResult<FlexibleHttpRequestResult> {
         let cycles = self.get_cost();
         let result =
@@ -1579,6 +1580,23 @@ pub async fn delete_canister_snapshot(arg: &DeleteCanisterSnapshotArgs) -> CallR
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn flexible_reply_error_and_caller_decode_error_are_distinct() {
+        // Exercise the fixed Candid result type and ManagementError conversion.
+        // These vectors start after transport delivery.
+        fn decode(bytes: &[u8]) -> CallResult<FlexibleHttpRequestResult> {
+            Ok(candid::decode_one(bytes).map_err(|e| ManagementDecodeFailed(e.to_string()))?)
+        }
+        for reply in [
+            FlexibleHttpRequestResult::Ok(vec![]),
+            FlexibleHttpRequestResult::Err(FlexibleHttpRequestErr::default()),
+        ] {
+            let bytes = candid::encode_one(&reply).unwrap();
+            assert_eq!(decode(&bytes).unwrap(), reply);
+            assert!(matches!(decode(&bytes[..3]), Err(ManagementError::Decode(_))));
+        }
+    }
 
     /// The cost parameter record must round-trip through Candid, since it is handed to the
     /// system API as an encoded blob.

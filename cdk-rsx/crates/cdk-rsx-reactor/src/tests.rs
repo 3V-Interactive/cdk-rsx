@@ -261,6 +261,143 @@ fn shorter_lost_ack_retry_does_not_lower_cursor_or_repeat_effects() -> Result<()
 }
 
 #[test]
+fn partial_control_ack_and_shorter_interactive_retry_retire_only_their_own_prefixes() -> Result<()>
+{
+    let settings = Settings {
+        max_batch_items: 4,
+        ..Settings::default()
+    };
+    let mut a = Harness::new(1, settings)?;
+    let mut b = Harness::new(2, settings)?;
+    a.peer(b.id)?;
+    b.peer(a.id)?;
+    let mut addresses = Vec::new();
+    for _ in 0..3 {
+        addresses.push(update!(b, |r| r.open(a.id, CompletionKind::Event))?);
+    }
+    let append = |n: u8| -> Result<()> {
+        update!(a, |r| {
+            assert!(r.subscribe(b"tick", addresses[n as usize - 1])?);
+            r.publish(b"tick", vec![10 + n])?;
+            assert!(r.fanout_one(0)?);
+            r.notify_encoded(
+                b.id,
+                WorkPriority::Interactive,
+                origin(a.id),
+                "count",
+                1,
+                vec![n],
+                0,
+            )?
+            .unwrap();
+            Ok(())
+        })
+    };
+    let permit = |held: u32| {
+        let stats = a.runtime.scheduler.stats();
+        assert_eq!((stats.permits, stats.callback_units), (held, 2 * held));
+    };
+    let prefixes = |control, interactive| {
+        Acknowledgement::Accepted(vec![
+            Prefix {
+                priority: Priority::Control,
+                accepted: control,
+            },
+            Prefix {
+                priority: Priority::Interactive,
+                accepted: interactive,
+            },
+        ])
+    };
+    let expected =
+        |control: std::ops::RangeInclusive<u8>, interactive: std::ops::RangeInclusive<u8>| Batch {
+            version: WIRE_VERSION,
+            segments: vec![
+                Segment {
+                    priority: Priority::Control,
+                    frames: control
+                        .map(|n| Frame {
+                            sequence: n as u64,
+                            required_reader: 1,
+                            payload: Payload::Event {
+                                id: addresses[n as usize - 1].id,
+                                body: vec![10 + n],
+                            },
+                        })
+                        .collect(),
+                },
+                Segment {
+                    priority: Priority::Interactive,
+                    frames: interactive.map(|n| frame(a.id, n as u64, n)).collect(),
+                },
+            ],
+        };
+    append(1)?;
+    append(2)?;
+    let mut flight = update!(a, |r| r.prepare_exchange(Priority::Control, 0))?.unwrap();
+    permit(1);
+    append(3)?;
+    assert_eq!(flight.batch.to_batch(), expected(1..=2, 1..=2));
+    let ack = update!(b, |r| r.receive_fixture(
+        a.id,
+        flight.batch.to_batch(),
+        0,
+        || 0
+    ))?;
+    assert_eq!(ack, prefixes(2, 2));
+    let mut effects = vec![];
+    drain(&mut b, 0, &mut effects)?;
+    assert_eq!(effects, [1, 2]);
+    update!(a, |r| r.finish_exchange(&mut flight, None, 0))?;
+    permit(0);
+    assert_eq!(read!(a, |r| r.stats())?.outgoing, 6);
+
+    // Appending Control 3 displaced Interactive 2 from the retry. Only the
+    // new Control frame needs budget. Even a zero budget permits duplicates.
+    let due = runtime_read!(a, |r| r.outgoing_readiness(0))
+        .deadline
+        .unwrap();
+    let mut retry = update!(a, |r| r.prepare_exchange(Priority::Control, due))?.unwrap();
+    permit(1);
+    assert_eq!(retry.batch.to_batch(), expected(1..=3, 1..=1));
+    let ack = update!(b, |r| r.receive_fixture(
+        a.id,
+        retry.batch.to_batch(),
+        due,
+        || u64::MAX
+    ))?;
+    assert_eq!(ack, prefixes(2, 1));
+    update!(a, |r| r.finish_exchange(&mut retry, Some(ack), due))?;
+    permit(0);
+    assert_eq!(read!(a, |r| r.stats())?.outgoing, 3);
+
+    let mut rest = update!(a, |r| r.prepare_exchange(Priority::Control, due))?.unwrap();
+    permit(1);
+    assert_eq!(rest.batch.to_batch(), expected(3..=3, 2..=3));
+    let ack = update!(b, |r| r.receive_fixture(
+        a.id,
+        rest.batch.to_batch(),
+        due,
+        || 0
+    ))?;
+    assert_eq!(ack, prefixes(3, 3));
+    update!(a, |r| r.finish_exchange(&mut rest, Some(ack), due))?;
+    permit(0);
+    drain(&mut b, due, &mut effects)?;
+    assert_eq!(effects, [1, 2, 3]);
+    for (i, address) in addresses.into_iter().enumerate() {
+        assert_eq!(
+            read!(b, |r| r.result(address))?,
+            Some(Outcome::Reply(vec![11 + i as u8]))
+        );
+    }
+    assert_eq!(read!(a, |r| r.stats())?.outgoing, 0);
+    let metrics = runtime_read!(b, |r| r.metrics());
+    assert_eq!((metrics.accepted_frames, metrics.duplicate_frames), (6, 4));
+    Ok(())
+}
+
+#[test]
 fn authorization_shape_gap_and_budget_validate_before_admission() -> Result<()> {
     let mut b = Harness::new(2, Settings::default())?;
     let a = principal(1);

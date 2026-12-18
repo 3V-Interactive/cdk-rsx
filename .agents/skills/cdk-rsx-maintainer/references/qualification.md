@@ -20,11 +20,19 @@ mkdir -p "$CARGO_HOME" "$CARGO_TARGET_DIR" "$TMPDIR"
 bash cdk-rsx/tools/wasm-retain/setup.sh
 source tools/env.sh
 python3 tools/test.py prepare --cargo-home "$CARGO_HOME"
-python3 tools/test.py plan --changed "$BASE" --json --cargo-home "$CARGO_HOME" > "$CHECK/plan.json"
+python3 tools/test.py plan --suite ci --changed "$BASE" --json --cargo-home "$CARGO_HOME" > "$CHECK/plan.json"
 jq '{identity, requirements, fallbacks, taskCount: (.tasks | length)}' "$CHECK/plan.json"
 ```
 
-Check requirements and selection reasons before a long run. Follow the workflow for Node, Bun and native tools, including Clang with a wasm64 backend for crypto. Verify fresh tool paths in the selected environment. The full integration suite needs the pinned profiling PocketIC. The packaged examples use the [separate stock workflow](../../../../.github/workflows/tools-quickstart.yml). Report each platform separately. Linux x86-64 results leave Linux ARM64 and both macOS jobs unverified.
+Check requirements and selection reasons before a long run. The CI selection includes TLA+ and downstream checks. If selected, use Java and the pinned tools from the [testing guide](../../../../docs/testing.md). To provision a fresh Linux x86-64 checkout with the workflow script, run the following once before starting workers.
+
+```bash
+RUNNER_TEMP="$CHECK/temp" GITHUB_PATH="$CHECK/proof-path" bash tools/ci-proof-tools.sh
+export PATH="$(cat "$CHECK/proof-path"):$PATH"
+export TLC_JAR="$PWD/cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"
+```
+
+Run affected Kani producers separately with `--suite proof` in the isolated verification environment. Follow the workflow for Node, Bun and native tools, including Clang with a wasm64 backend for crypto. Verify fresh tool paths in the selected environment. The full integration suite needs the pinned profiling PocketIC. The packaged examples use the [separate stock workflow](../../../../.github/workflows/tools-quickstart.yml). Report each platform separately. Linux x86-64 results leave Linux ARM64 and both macOS jobs unverified.
 
 ```bash
 jq -r '.requirements.nodePackages[]' "$CHECK/plan.json" |

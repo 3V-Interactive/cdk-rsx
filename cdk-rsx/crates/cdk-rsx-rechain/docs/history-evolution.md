@@ -14,6 +14,28 @@ The PocketIC scenario populates V1, rehearses KEEP and reads the same
 history through both generated clients. For archive and projection changes,
 use the rehearsal below.
 
+## Preserve the meaning of recorded actions
+
+Follow one accepted action through `history.dispatch`. The Store tree
+prepared a temporary plan. Rechain stored the bytes returned by
+`Chain::record`. The default is the encoded action. The road starter
+stores a kind-1 envelope around a tagged notice. Changing the plan's
+Rust type alone requires no history decoder. Changing the business
+rule that interprets the same notice can change replay.
+
+For example, if a V1 settlement computed a fee from a fixed schedule,
+retain that rule for V1 records. Select it from an explicit version or
+an unambiguous recorded cutover. For new actions the thunk can bind the
+authorized fee and schedule version into the action. Validate them in
+the responsible owner. Never ask today's price service or restart a Takt
+workflow to reconstruct an old settlement.
+
+Test a fresh projection from the original starting state. Decode every
+supported record in order and run its rule in isolation from the live
+writer. Compare balances, indexes and other recorded state after each
+prefix. Vary an unlogged setting and require the same projection. Keep
+the Reader acknowledgement and the applied prefix in one write frame.
+
 ## Put evolving data inside a stable envelope
 
 Give each public action a stable kind ID. Store a bounded envelope containing
@@ -56,10 +78,8 @@ separately checks the signed certified tip against those links.
 Follow [Verify a certified history](verify-history.md) to check the original
 records, witness and certificate with the generated client and PocketIC clock.
 
-Replaying a record with a new reducer tests business meaning as well as decoding.
-Give unchanged fields their original meaning. If a new projection needs actions
-it previously omitted, replay the saved history or start from a qualified
-checkpoint that includes those effects.
+If a new projection needs actions it previously omitted, replay the
+saved history or start from a qualified checkpoint including those effects.
 
 ## Rehearse with the original client
 

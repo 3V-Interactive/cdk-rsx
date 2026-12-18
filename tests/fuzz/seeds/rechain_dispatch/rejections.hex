@@ -1,0 +1,4 @@
+# Two log slots. Refuse on the last and middle owners, then on the root.
+01 10 11 00 41 00 00
+# Use nonce 0, reject its duplicate, empty the right account, hit the log limit.
+00 03 10 01 11 13 02 04

@@ -14,6 +14,10 @@ The memory and orchestration packages use [ICP3V 1.0](LICENSE-ICP3V.md).
 See the [license map](../LICENSE.md) for covered packages and other terms.
 
 Start with the [Agent quickstart](crates/cdk-rsx/docs/consumer.md#agent-quickstart).
+Follow [an action through private owners](../docs/orchestration.md#actions-and-private-reducers)
+to choose local dispatch, recorded actions or a workflow that calls the
+same application logic. [Model and compare](crates/cdk-rsx-cli/README.md#design-an-app-before-building)
+the design with the Rust implementation.
 The integration fixtures demonstrate more involved app contracts.
 [Quickstart](../tests/canisters/quickstart/README.md) ·
 [Hylix Quickstart](../tests/canisters/hylix-quickstart/README.md) ·

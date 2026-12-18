@@ -4,6 +4,13 @@ A counter canister backed by a private Nyxus memory. Anyone can read the
 count. A controller can increment it, and increments that are zero or
 would overflow leave the count unchanged.
 
+When turning this counter into a feature with access rules, decide which
+callers may change the count and what a refusal must preserve. Before
+editing Rust, use `cdk-rsx proof init` and replace the example with your
+own rules. See **Check a user safety property** in the guide printed by
+`cdk-rsx docs cdk-rsx docs/consumer.md`. The scenario below exercises the
+installed code. It covers the callers and amounts it actually sends.
+
 ## Build and test locally
 
 Install Node.js 24 or newer and choose a compatible local PocketIC executable
@@ -23,6 +30,40 @@ the generated IC Wire constructor. It applies 16 increments, checks caller
 and increment refusals, sends truncated and oversized requests directly to
 the canister, and reads back the count of 143. Use a fresh
 `--output` path for each run.
+
+## Grow the counter into a private service
+
+The update guard in `src/lib.rs` authorizes the caller. The counter in
+`src/counter/mod.rs` owns the data and exposes `count()` as a selector.
+For a single owner you can express the same increment as a decision and
+an application of its result. Replace the body of `increment` with
+the following and rerun the scenario on a fresh install.
+
+```rust
+let result = self.memory.transition(
+    &by,
+    |data, by| match data.count.checked_add(*by) {
+        Some(next) if *by != 0 => Ok(next),
+        _ => Err(()),
+    },
+    |data, next| data.count = next,
+)?;
+Ok(result.is_ok())
+```
+
+The outer `?` propagates a storage error. Only a business refusal becomes
+`false`. When several owners must agree, let a thunk read their selectors
+and choose an action. Bind each owner's decision and write with
+`cdk_rsx_store::reducer::pure` and dispatch the tuple once. See
+**Decide and apply a private change** in the file printed by
+`cdk-rsx docs cdk-rsx-store docs/authoring.md`.
+
+To check the installed counter against a separate TLA+ rule, open
+`cdk-rsx docs cdk-rsx docs/consumer.md` and follow **Check a private
+owner** and **Check an independent rule on the installed counter**.
+The example checks the initial state, a guest rejection, a successful
+write and a business refusal. It also checks that the rule would detect
+a lost write.
 
 ## Rehearse a KEEP upgrade
 

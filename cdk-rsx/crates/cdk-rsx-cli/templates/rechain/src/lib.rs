@@ -9,17 +9,14 @@ mod runtime;
 use cdk_rsx_rechain::{DispatchResult, GetBlocksResult, LibraryError, wire};
 #[cfg(target_family = "wasm")]
 use cdk_rsx_rechain::{ReadContext, TransactionRange};
-use history::ClosureNotice;
 #[cfg(target_family = "wasm")]
-use history::{CHAIN, RoadClosures};
+use history::CHAIN;
+use history::ClosureNotice;
 use notices::Refusal;
 
 #[cdk_rsx::update(guard = cdk_rsx::guards::controller)]
 fn publish(#[evolve] notice: ClosureNotice) -> DispatchResult<Refusal> {
-    root::with(|app| {
-        app.history()
-            .dispatch::<RoadClosures, _>(&notice, &app.notices(), 0, |_, _| Ok(()))
-    })
+    root::with(|app| app.notices().publish(app.history(), &notice))
 }
 
 #[cdk_rsx::query]

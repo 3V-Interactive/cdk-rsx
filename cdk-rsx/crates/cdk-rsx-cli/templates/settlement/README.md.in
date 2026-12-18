@@ -1,0 +1,133 @@
+# @APP_NAME@
+
+This CDK RSX @SDK_VERSION@ prototype installs one image twice. A desk starts
+with 100 test units. A vault credits orders from that desk. The controller
+configures the peers once, names a separate spender and submits orders.
+The spender can make one withdrawal, including while an order is blocked.
+These are simulated balances. No real tokens move.
+
+**What protects the payer?** If the vault credits 37 units but returns an
+unusable acknowledgment, the desk still has only 63 available. Takt refuses
+a blind retry. The desk asks the configured vault for its exact receipt and
+checks the live operation again after the await. It can settle the hold
+only for the same vault, order, amount and deadline. If the other spender
+withdraws 37 units before recovery, the desk has just 26 left for a second
+order.
+
+**What can stay stuck?** A reservation can commit just before its deadline
+and reach the vault too late. Without a receipt the desk keeps the hold,
+blocks later payments and cannot drain for KEEP. This can last indefinitely.
+An expired transaction alone never proves that an earlier delivery failed.
+
+## Walk through the steps
+
+Open this view locally or show it in chat. Select a step to explain the
+payer's options. Review the editable guide after changing the workflow.
+
+```sh
+views=$(mktemp -d)
+cdk-rsx takt view src/workflows/payout/payout.takt.json \
+  --guide workflow-guide.json --output "$views/payout.html"
+```
+
+The generated Wire client calls `configure(peer, is_vault, withhold_ack,
+spender)` on both roles. Use distinct non-anonymous principals for the peer
+and spender. Only the vault can simulate a lost acknowledgment. The desk
+takes `submit(order, amount, expires)` with a strictly increasing positive
+order number and an absolute Unix deadline in nanoseconds, at most an hour
+ahead. Both roles check the time before accepting new work.
+
+The desk admits one live payment. The vault retains its latest receipt and
+rejects lower or conflicting order numbers. Even after expiry, an exact
+replay can only read the retained receipt. The desk can issue a higher order
+only after the previous hold closes. That is why the vault can replace its
+last receipt without scanning history. Revisit this rule before allowing
+parallel orders or more than one desk.
+
+The private book checks setup and withdrawal requests under a read loan.
+Store's `transition` opens a write loan only for an accepted change.
+For credits the decision can return a receipt immediately, including on an
+exact replay. Only a fresh credit takes a write loan and applies the change.
+The native balance checks call these same decisions and writes directly.
+
+## Try a design change first
+
+Read `proof/Escrow.tla` and `proof/verification.toml`. Use Python 3.11 or
+newer, Java 21 and the pinned TLA+ tools 1.7.4 JAR. Choose a fresh output
+directory for each run.
+
+```sh
+export TLC_JAR=/absolute/path/to/tla2tools-1.7.4.jar
+cdk-rsx proof check --design-only --tlc-jar "$TLC_JAR" --out-dir artifacts/design
+```
+
+The asynchronous design explores a 37-unit order, competing withdrawals of
+37 or 64, expiry, an unknown outcome and delivery racing a receipt read.
+It uses the SDK's IC message commit rule. `ExactSettlement` conserves the
+payer's funds and bounds the peer credit. Four witnesses show a blocked
+payment with a committed credit, a stale receipt, clean completion and
+recovery after expiry with a competing withdrawal. Both faulty policies
+must violate the same property. One refunds an uncertain payment. The other
+settles without evidence.
+
+## Check the implementation locally
+
+Use the SDK's pinned Rust toolchain, Node.js 24 or newer, Z3 4.15.4 on
+`PATH` and local PocketIC (16.1.0 is a reference version). Keep Cargo.lock
+for reruns.
+
+```sh
+cdk-rsx lock
+npm ci --ignore-scripts --prefix test
+export POCKET_IC_BIN=/absolute/path/to/pocket-ic
+cdk-rsx proof check --qualify --tlc-jar "$TLC_JAR" --out-dir artifacts/full
+```
+
+Start with `artifacts/full/report.json`. Follow the two links to the
+implementation evidence for `ExactSettlement`.
+
+1. **Workflow execution.** The Takt credit operation in
+   `src/workflows/payout/payout.takt.json` uses a typed Wire call.
+   `proof/Delivery.tla` bounds attempts and requires a reachable refusal.
+   `workflow/report.json` records how the observed balances fit one modeled
+   path from `Blocked` through `Denied` to `Paid` for one execution.
+2. **Balances and receipts.** The design and `proof/BookRules.tla` share
+   `Covered`. The latter compares 192 transitions through the real Rust
+   owner decisions in `proof/book.rs`, including refusals. The installed
+   comparison reads both canisters after each of 12 desk updates in
+   `test/graph.mjs`. Its path includes two orders and a competing withdrawal.
+   `proof/project.py` maps both sets of observations to the same actions
+   in `proof/settlement.smt2`. Inspect `steps/result.json` for coverage.
+   Z3 proves the mathematical invariant by induction over arbitrary finite
+   histories. The model admits either order of delivery and uncertainty.
+
+The native tests exercise all 100 positive amounts and a late first delivery.
+`test/rehearse.mjs` checks authorization, ordinary and unusable replies,
+a rejected upgrade while blocked and a successful same-image KEEP after
+recovery. The original client then starts a second order. PocketIC's sender
+override injects duplicate deliveries. Actual payments and reconciliation
+use canister calls.
+
+## Challenge the result
+
+In a disposable copy, change `self.credited += amount;` in `src/book/mod.rs`
+to `self.credited += amount + 1;`. Run this focused check.
+
+```sh
+cdk-rsx model compare --target portable --model proof/BookRules.tla \
+  --tlc-jar "$TLC_JAR" --input proof/book.rs --input src/book/mod.rs \
+  --input Cargo.lock --min-states 24 --require-outcome commit \
+  --require-outcome refusal --out-dir artifacts/overcredit -- \
+  cargo test --offline --locked --lib settlement_graph
+```
+
+Expect a refutation on the first order. The vault reports 38 instead of 37.
+Restore the original code before continuing.
+
+The native and installed checks cover the supplied inputs and observation
+points. A successful graph submission is sampled once the workflow blocks.
+The reservation and credit between samples are inferred. Review these
+adapters and the workflow's `Matches` mapping whenever behavior changes.
+The checks cannot establish Rust-to-Wasm equivalence, arbitrary callback
+schedules, eventual recovery or safety with a dishonest peer. See
+`cdk-rsx docs cdk-rsx docs/consumer.md` under **Check a user safety property**.

@@ -1,0 +1,25 @@
+[sources]
+"verification/tools/typed_dispatch.py" = "689c44f7a29dd30de29e86ca692f0a69d93aeb0b6659f1b0cd8d28a6c847c394"
+"verification/tools/typed_dispatch.toml" = "149a807032ee2967a7f490123670b25887548498aa7830f4fab302282c8a7c4c"
+"verification/tools/rechain_admission.py" = "49cd3e668bbf2b2e70279f50c3583bd8eda1a9aae55cee35f0a5da2572207107"
+"verification/tools/rechain_admission.toml" = "627bf4da9b3259f31491dfcb56182c61d59100c50e39fc9e0cfab756653678f1"
+"cdk-rsx/crates/cdk-rsx-reactor/src/error.rs" = "a2d6082488d88833253b600a4b7b3481da177514acd02211dd8af1fc9c5744a8"
+
+[files]
+"logged-transfer/cases.rs" = "c405ae4c04ceb52b2e0508a78513561d66042464e1d1d911f52f52f5574f1121"
+"store-loans/kani/carrier.rs" = "d651c2ec24495e9e27d709a1dc45fd6e1af258dade010d521b23cdca00e6d776"
+"store-loans/kani/support.rs" = "299292c6cc7f663d0801493cc33a452ed6200a65582488b6efb090cbb8491f93"
+"typed-dispatch/accounts.rs" = "410e22ab1ab3c53b3c031ec33a15f8bb17b509865a528bd7279b44f0ac0cd0e4"
+"rechain-admission/context.rs" = "cade084d871a5a1fba63dd8b86d959abf3526cf23b708e17a88dd3bdacb7ca38"
+
+[suites.logged-transfer-proof]
+"logged::transfer_commit" = ["logged-transfer/cases.rs::transfer_commit", "store-loans/kani/carrier.rs::fixture_scope", "store-loans/kani/carrier.rs::fixture_read_scope"]
+
+[suites.logged-transfer-payload-negative]
+"logged::transfer_commit" = ["logged-transfer/cases.rs::transfer_commit", "store-loans/kani/carrier.rs::fixture_scope", "store-loans/kani/carrier.rs::fixture_read_scope"]
+
+[suites.logged-transfer-refusal-negative]
+"logged::transfer_commit" = ["logged-transfer/cases.rs::transfer_commit", "store-loans/kani/carrier.rs::fixture_scope", "store-loans/kani/carrier.rs::fixture_read_scope"]
+
+[suites.logged-transfer-credit-negative]
+"logged::transfer_commit" = ["logged-transfer/cases.rs::transfer_commit", "store-loans/kani/carrier.rs::fixture_scope", "store-loans/kani/carrier.rs::fixture_read_scope"]

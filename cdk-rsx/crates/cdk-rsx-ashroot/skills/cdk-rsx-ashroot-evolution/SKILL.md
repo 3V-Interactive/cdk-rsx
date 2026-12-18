@@ -12,6 +12,18 @@ owning memory version and reinstall locally. For production or a requested
 upgrade rehearsal, freeze the exact supported schema and populate V1 before
 changing V2.
 
+- Identify who can bind each database. If only a child may write its
+  tables, keep the slot behind its private Store key. Moving a database
+  into a new owner changes the retained tree and needs an upgrade plan.
+- For a table participating in a joint action, read **Compose a table
+  reducer** in the authoring guide. Preflight related inserts together
+  under the same owner. Keep its database, scope and inputs in the
+  plan. At commit use the checked writers and propagate errors or trap.
+  For updates see **Replace an indexed row**. Check freshness in the
+  owner and read back the row and both old and new index positions.
+  Run an action where the last child refuses, verify all earlier owners,
+  indexes and any Rechain history remain unchanged, then retry with a
+  corrected action. Replay old records against the new indexes.
 - Retain the old row, projection, comparator, relationship, backend, and
   policy inputs. Keep the target action list, bounds, and mapping in the new
   owner memory version. The parent converter delegates to that owner. For

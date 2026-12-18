@@ -26,8 +26,10 @@ src/
 put its row, table, index, relationship and interpreting-rule declarations here
 too; attach its opaque database beside ordinary SDK children. These are part of
 the domain's memory contract, not a sibling application-wide `schema/` layer.
-If that database is the domain's whole persistent state, expose its opaque memory
-type directly; do not add an empty persistent wrapper just to match a layout.
+Attach the database directly if this owner may bind it. When only a
+child service should bind it, put the database slot behind that child's
+private key. Even with `data = ()`, the child's `module_memory!` declaration
+keeps its parent from reaching the slot. A type alias alone permits rebinding.
 Keep fields and `MemoryKey` private to that owner subtree. Parents receive the
 marker and intentional constructors/converters; endpoints and other domains call
 the owner's business methods instead of importing schema helpers.
@@ -281,6 +283,23 @@ children, such as a private text store, in ordinary private fields and call thei
 views inside the owner. Bind their opaque attachments during startup without
 exposing a path that bypasses the owner's public methods.
 
+For example, a register can hold a private `count: count::Count` field.
+The generated view has a private `self.access()` method for borrowing that
+child in the current frame. The parent can expose the child's count
+without exposing its binding or write methods.
+
+```rust,ignore
+impl<A: Access> View<'_, A> {
+    pub fn issued(&self) -> Result<u64> {
+        self.service.count.view(self.access()).issued()
+    }
+}
+```
+
+In a write view, `self.service.count.view(self.access()).reducer()`
+can supply the count leaf of the [private tree](#decide-and-apply-a-private-change).
+Construct it before dispatch. Each leaf still decides from its own data.
+
 For synchronous processing of large values, the owner can keep its data guard
 and lend a read-only projection through a callback instead of cloning a DTO.
 A signature such as `impl for<'row> FnOnce(&'row str)` prevents the lent text
@@ -304,6 +323,73 @@ values stay inside their actor frame and never cross `await`; carry owned DTOs
 and acquire a fresh scope in the continuation. Validate business rejections
 before mutation: returned errors still finalize write scopes, while traps rely
 on IC rollback.
+
+### Decide and apply a private change
+
+A transient service can update its private Nyxus or Hylix data directly.
+To compose several owners, give each one a [bound reducer](../src/reducer.rs).
+Only the module sees its writable memory. A thunk is ordinary application
+code that can consult read-only selectors from many services, choose an
+action and return a reply. Each reducer validates the action against its
+own current data and prepares the exact write or refuses. Keep calls to
+other services, time, randomness and mutable globals out of both functions.
+If a Takt handler invokes the thunk, reuse the current write scope.
+
+```rust,ignore
+use cdk_rsx_store::reducer::{self, Commit};
+
+fn decide(data: &Mem::Data, action: &Reserve) -> std::result::Result<u64, Refusal> {
+    data.available.checked_sub(action.amount).ok_or(Refusal::Insufficient)
+}
+fn apply(data: &mut Mem::Data, next: u64) {
+    data.available = next;
+}
+
+impl View<'_, Scope<'_>> {
+    pub(super) fn reducer(self) -> impl Commit<Reserve, Error = Refusal> {
+        reducer::pure(self.memory, decide, apply)
+    }
+}
+```
+
+A parent gathers its own reducer and child reducers using the same scope.
+Each leaf accepts the same action type and shares one refusal type.
+For example, the market can compose its own check with the balance and
+reservation services. Nesting specifies the application order.
+
+```rust,ignore
+let reducers = (market.reducer(), (balances.reducer(), reservations.reducer()));
+let outcome = reducer::dispatch(&action, &reducers)?;
+```
+
+The outer `?` propagates a Store error. Return or handle `outcome`, whose
+type here is `std::result::Result<(), Refusal>`. Store prepares left to right
+and drops every earlier plan on refusal. On acceptance it applies the
+plans in order. Any commit error traps, since returning an error after a
+write can retain the earlier changes. Separate calls to dispatch have
+separate admission decisions. Use one dispatch when all owners must agree.
+
+A plan can hold the few rows selected by a native range search. The
+[private binding](../src/binding/transition.rs) retains the read loan
+and write function until the plan commits or drops. Include each owner
+only once. Keep parent links stable, exclude shared mutable aliases and
+never carry a plan across an await. Retire displaced Hylix values.
+
+For a single local owner, `self.memory.transition(&action, decide, apply)`
+is a shorthand that can return a write-loan error before any write.
+Specialized services can implement `Prepare<Action>` and `Commit<Action>`
+with a private plan. The commit method receives `&reducer::Local`.
+Bind the plan to the original owner. Dropping it must have no business
+effect. Forward every failed child commit with `?` or trap immediately.
+If a custom committer returns success after an error, the dispatcher
+can persist earlier writes. [Mixed-engine tests](../tests/reducers.rs)
+exercise refusal order, loan release and a late write failure.
+
+For a replayable operation, keep the raw tree inside the authorized
+service. Bind it with Rechain's `recorded::<Chain, _>(reducers)` and
+dispatch through history. Rechain records the accepted action according
+to the chain's record hook. Each application of the action computes a
+fresh plan. Exposing a writable raw tree would permit unlogged dispatch.
 
 ### Bind transient service fields
 

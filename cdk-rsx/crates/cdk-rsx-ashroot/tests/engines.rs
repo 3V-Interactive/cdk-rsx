@@ -496,6 +496,17 @@ mod minima {
             root::missing_resource(&actor),
             Err(Error::Resource)
         ));
+        actor
+            .read(|scope, _| {
+                let rows = [(1, value(10, 0xa7)), (2, value(10, 0xb8))];
+                assert_eq!(
+                    db.check_inserts::<Rows>(scope, &rows, 2),
+                    Err(Error::Unique { index: 1 })
+                );
+                db.check_inserts::<Rows>(scope, &rows[..1], 1).unwrap();
+                Ok(())
+            })
+            .unwrap();
         assert_eq!(authority.allocated_blocks(), 0);
         actor
             .with(|scope, _| Ok(db.insert::<Rows>(scope, 1, value(10, 0xa7))))

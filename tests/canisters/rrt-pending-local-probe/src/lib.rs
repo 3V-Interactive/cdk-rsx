@@ -119,10 +119,49 @@ fn launch(input: u64) -> u64 {
             };
             Ok(a.engine
                 .view(s)
-                .send(&f.view(s), flow::Progress::Value(input), cdk_rsx::api::time(), 32)?
+                .send(
+                    &f.view(s),
+                    flow::Progress::Value(input),
+                    cdk_rsx::api::time(),
+                    32,
+                )?
                 .unwrap())
         })
     }))
+}
+#[update]
+fn retry_blocked(id: u64) -> String {
+    checked(runtime::with(|a| {
+        a.with(|s| {
+            let engine = a.engine.view(s);
+            let key = engine.snapshot(id)?.unwrap().nodes[0]
+                .operation_key
+                .unwrap();
+            Ok(format!("{:?}", engine.resume(key, cdk_rsx::api::time())?))
+        })
+    }))
+}
+#[update]
+fn confirm_receipt(id: u64) {
+    checked(runtime::with(|a| {
+        a.with(|s| {
+            let engine = a.engine.view(s);
+            let snapshot = engine.snapshot(id)?.unwrap();
+            let input = snapshot.input.value();
+            // Fixture evidence is either the prepared reply or the committed charge.
+            assert!(
+                input == u64::MAX - 2 || (input == u64::MAX - 3 && a.probe.read(s)?.sentinel == 1)
+            );
+            engine
+                .resolve(
+                    snapshot.nodes[0].operation_key.unwrap(),
+                    cdk_rsx_takt::Known::Ok(flow::confirmed_receipt()),
+                    cdk_rsx::api::time(),
+                )?
+                .unwrap();
+            Ok(())
+        })
+    }));
 }
 #[update]
 fn reconcile(id: u64, value: u64) {
@@ -251,7 +290,8 @@ fn fixture_peer() -> std::result::Result<(), String> {
         Err("test peer required".into())
     }
 }
-#[update(raw,max_arg_bytes=8,guard=fixture_peer)]
+// Accept the full test envelope so the counter detects an accidental send.
+#[update(raw,max_arg_bytes=513,guard=fixture_peer)]
 async fn native_echo(bytes: Vec<u8>) -> Vec<u8> {
     checked(runtime::with(|a| {
         a.with(|s| {

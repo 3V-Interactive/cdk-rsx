@@ -10,10 +10,12 @@ mod compat_registry;
 mod preflight;
 mod profile;
 mod project;
+mod prove;
 mod receipt;
 mod rehearse;
 mod skills;
 mod takt;
+mod view;
 mod wire;
 
 const TOOLCHAIN: &str = "nightly-2026-10-15";
@@ -38,6 +40,18 @@ enum Operation {
     },
     /// Prepare installable Wasm, matching IC Wire clients, and build receipts.
     Build(build::Options),
+    /// Design an app before building and compare it with native Rust.
+    Model {
+        #[command(subcommand)]
+        command: prove::model::Command,
+    },
+    /// Create or rerun an app-owned verification plan.
+    Proof {
+        #[command(subcommand)]
+        command: prove::workspace::Command,
+    },
+    /// Check a built Takt workflow or an installed application and its owner rules.
+    Prove(prove::Options),
     /// Test a fresh local PocketIC install through the generated IC Wire client.
     Test(rehearse::TestOptions),
     /// Refresh Cargo.lock after editing dependencies, using the SDK's pinned Cargo.
@@ -71,14 +85,14 @@ enum Operation {
     },
     /// Verify the outputs and compiler policy of a completed build.
     Verify { manifest: PathBuf },
-    /// Check or scaffold Takt workflows using the app's locked generator.
+    /// View Takt workflows or check and scaffold with the app's locked generator.
     Takt(takt::Options),
     /// Inspect the installed IC Wire contract.
     Wire {
         #[command(subcommand)]
         command: WireOperation,
     },
-    /// Analyze a local profile against the exact built artifact.
+    /// View a local profile or symbolize it against the exact built artifact.
     Profile {
         #[command(subcommand)]
         command: profile::ProfileCommand,
@@ -160,6 +174,9 @@ fn run(operation: Operation) -> Result<ExitCode> {
                 .context("project created. To retry, run `cdk-rsx skills sync` there with the same `--agent` value")?;
             }
         }
+        Operation::Model { command } => prove::model::run(command)?,
+        Operation::Proof { command } => prove::workspace::run(command)?,
+        Operation::Prove(options) => return prove::run(options),
         Operation::Build(options) => build::build(options)?,
         Operation::Test(options) => rehearse::test(options)?,
         Operation::Lock {

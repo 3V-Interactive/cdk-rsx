@@ -1,83 +1,96 @@
-//! Pure preparation followed by dispatch-authorized mutation.
-use cdk_rsx_reactor::Result;
+//! Authorize an ordinary Store reducer tree after Rechain admission.
+use crate::Chain;
+use cdk_rsx_reactor::{Error, Result};
+use cdk_rsx_store::reducer::{Authority, commit};
+pub use cdk_rsx_store::reducer::{Commit, Prepare};
+use core::{marker::PhantomData, result::Result as Decision};
 
-/// Only Rechain dispatch can construct this authority. Reducer implementations
-/// require it for their commit method; application code exposes selectors and
-/// dispatch, never its concrete reducers or prepared plans.
+#[cfg(test)]
+mod tests;
+
+/// Only Rechain dispatch can construct this authority. The block number is
+/// the admitted sequence number, including on chains with recording disabled.
 ///
-/// ```compile_fail
-/// let token = cdk_rsx_rechain::CommitToken { chain: 0 };
+/// ```compile_fail,E0451
+/// let token = cdk_rsx_rechain::CommitToken { chain: 0, block: 1 };
 /// ```
 pub struct CommitToken {
     pub(crate) chain: u8,
+    pub(crate) block: u64,
 }
 impl CommitToken {
     pub fn chain(&self) -> u8 {
         self.chain
     }
-}
-
-/// Implement on a service view with `A: Access`, so preparation has no write
-/// capability. Read only its own memory, the action and immutable configuration.
-pub trait Prepare<Action> {
-    type Error;
-    type Plan;
-    fn prepare(&self, action: &Action) -> Result<core::result::Result<Self::Plan, Self::Error>>;
-}
-/// Implement separately with `A: MutAccess`. Expected rejections belong to
-/// `prepare`; a storage/invariant failure here must abort the IC execution.
-pub trait Commit<Action>: Prepare<Action> {
-    fn commit(&self, plan: Self::Plan, block: u64, authority: &CommitToken) -> Result<()>;
-}
-impl<T> Prepare<T> for () {
-    type Error = core::convert::Infallible;
-    type Plan = ();
-    fn prepare(&self, _: &T) -> Result<core::result::Result<(), Self::Error>> {
-        Ok(Ok(()))
+    pub fn block(&self) -> u64 {
+        self.block
     }
 }
-impl<T> Commit<T> for () {
-    fn commit(&self, _: (), _: u64, _: &CommitToken) -> Result<()> {
-        Ok(())
-    }
-}
-macro_rules! reducers {
-    ($($name:ident:$index:tt),+) => {
-        impl<Action,E,$($name),+> Prepare<Action> for ($($name,)+)
-        where $($name: Prepare<Action,Error=E>,)+ {
-            type Error=E; type Plan=($($name::Plan,)+);
-            fn prepare(&self,action:&Action)->Result<core::result::Result<Self::Plan,E>> {
-                $(let $name=match self.$index.prepare(action)? {Ok(plan)=>plan,Err(error)=>return Ok(Err(error))};)+
-                Ok(Ok(($($name,)+)))
-            }
-        }
-        impl<Action,E,$($name),+> Commit<Action> for ($($name,)+)
-        where $($name: Commit<Action,Error=E>,)+ {
-            fn commit(&self,plan:Self::Plan,block:u64,authority:&CommitToken)->Result<()> {
-                $(self.$index.commit(plan.$index,block,authority)?;)+ Ok(())
-            }
-        }
-    };
-}
-#[allow(non_snake_case)]
-mod tuples {
-    use super::*;
-    reducers!(A:0,B:1);
-    reducers!(A:0,B:1,C:2);
-    reducers!(A:0,B:1,C:2,D:3);
-    reducers!(A:0,B:1,C:2,D:3,Ee:4);
-    reducers!(A:0,B:1,C:2,D:3,Ee:4,F:5);
+impl Authority for CommitToken {
+    type Failure = Error;
 }
 
-impl<Action, R: Prepare<Action> + ?Sized> Prepare<Action> for &R {
+/// Bind the entire Store tree to a chain once, inside the owner. Expose only
+/// the recorded wrapper or the method that dispatches it. Giving callers
+/// the raw tree would also let them use Store's local dispatch.
+///
+/// A recorded tree cannot be passed to unlogged dispatch.
+/// ```compile_fail,E0277
+/// use cdk_rsx_rechain::{Chain, reducer::recorded};
+/// use cdk_rsx_store::reducer::{Commit, dispatch};
+/// fn bypass<C: Chain>(tree: impl Commit<C::Action>, action: &C::Action) {
+///     let _ = dispatch(action, &recorded::<C, _>(tree));
+/// }
+/// ```
+#[inline(always)]
+pub fn recorded<C: Chain, R: Prepare<C::Action>>(tree: R) -> Recorded<C, R> {
+    Recorded {
+        tree,
+        chain: PhantomData,
+    }
+}
+
+pub struct Recorded<C, R> {
+    tree: R,
+    chain: PhantomData<C>,
+}
+
+/// Keep the unlogged plan private through history admission.
+/// ```compile_fail,E0616
+/// use cdk_rsx_rechain::{Chain, Prepare, reducer::recorded};
+/// use cdk_rsx_store::reducer::{Commit, commit};
+/// fn bypass<C: Chain>(tree: impl Commit<C::Action>, action: &C::Action) {
+///     let recorded = recorded::<C, _>(&tree);
+///     if let Ok(Ok(plan)) = recorded.prepare(action) {
+///         commit(&tree, plan.prepared);
+///     }
+/// }
+/// ```
+pub struct Plan<C: Chain, R: Prepare<C::Action>> {
+    prepared: R::Plan,
+    chain: PhantomData<C>,
+}
+
+impl<C: Chain, R: Prepare<C::Action>> Prepare<C::Action, CommitToken> for Recorded<C, R> {
     type Error = R::Error;
-    type Plan = R::Plan;
-    fn prepare(&self, a: &Action) -> Result<core::result::Result<Self::Plan, Self::Error>> {
-        (**self).prepare(a)
+    type Plan = Plan<C, R>;
+
+    #[inline(always)]
+    fn prepare(&self, action: &C::Action) -> Result<Decision<Self::Plan, Self::Error>> {
+        Ok(self.tree.prepare(action)?.map(|prepared| Plan {
+            prepared,
+            chain: PhantomData,
+        }))
     }
 }
-impl<Action, R: Commit<Action> + ?Sized> Commit<Action> for &R {
-    fn commit(&self, p: Self::Plan, b: u64, t: &CommitToken) -> Result<()> {
-        (**self).commit(p, b, t)
+
+impl<C: Chain, R: Commit<C::Action>> Commit<C::Action, CommitToken> for Recorded<C, R> {
+    #[inline(always)]
+    fn commit(&self, plan: Self::Plan, authority: &CommitToken) -> Result<()> {
+        if authority.chain() != C::ID {
+            return Err(Error::Corrupt("wrong chain for Rechain transition"));
+        }
+        commit(&self.tree, plan.prepared);
+        Ok(())
     }
 }

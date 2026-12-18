@@ -1,7 +1,9 @@
 //! Untrusted request bytes against the Wire shapes endpoints actually declare:
 //! recursive enums, big integers, text, maps, tuples and Nyxus retained containers.
 //!
-//! Byte0 selects tight limits; the rest is the hostile message. Every type must
+//! Byte 0 selects tight limits. Payload probes use the remaining bytes as-is.
+//! Request probes split off an independent little-endian method ID from the
+//! first eight payload bytes and use the rest as the frame. Every type must
 //! refuse or accept without panicking. An accepted value must round-trip by value
 //! (maps and sets may normalize their input). A message longer than its byte limit
 //! must be refused, as must a frame with the wrong method or direction. Nat and Int
@@ -12,7 +14,8 @@
 //! oracle, since an input here is at most 4 KiB.
 use cdk_rsx_collections::nyxus;
 use cdk_rsx_wire::{
-    DEFAULT_LIMITS, Int, Limits, Nat, decode, decode_request, decode_response, encode, encoded_len,
+    DEFAULT_LIMITS, Error, Int, Limits, Nat, decode, decode_request, decode_response, encode,
+    encode_request, encoded_len,
 };
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{collections::BTreeMap, fmt::Debug};
@@ -86,15 +89,66 @@ fn amplification(raw: &[u8]) {
         assert!(encoded_len(&value, DEFAULT_LIMITS).is_ok());
     }
 }
-pub fn run(data: &[u8]) {
-    let control = data.first().copied().unwrap_or(0);
-    let raw = data.get(1..).unwrap_or(&[]);
-    let limits = Limits {
+fn check_request(method: u64, frame: &[u8], limits: Limits) -> Result<Shape, Error> {
+    let value = decode_request::<Shape>(method, frame, limits)?;
+    assert_eq!(
+        decode_request::<Shape>(method ^ 1, frame, limits),
+        Err(Error::Identity)
+    );
+    assert_eq!(
+        decode_response::<Shape>(method, frame, limits),
+        Err(Error::Identity)
+    );
+    Ok(value)
+}
+
+fn request_parts(raw: &[u8]) -> (u64, &[u8]) {
+    let (id, frame) = raw.split_at(raw.len().min(8));
+    (word(id, 0) as u64, frame)
+}
+
+fn shape_requests(raw: &[u8], limits: Limits) {
+    let (method, frame) = request_parts(raw);
+    if let Ok(value) = check_request(method, frame, limits) {
+        let encoded = encode_request(method, &value, ROOM).unwrap();
+        assert_eq!(decode_request::<Shape>(method, &encoded, ROOM).unwrap(), value);
+    }
+
+    // Reach both identity checks even when the hostile frame is malformed.
+    let value = Shape::Many(vec![
+        Shape::Named { x: word(frame, 0) as i32, y: None },
+        Shape::Raw(frame[..frame.len().min(256)].to_vec()),
+    ]);
+    let mut request = encode_request(method, &value, ROOM).unwrap();
+    assert_eq!(check_request(method, &request, ROOM), Ok(value));
+    assert_eq!(
+        decode_request::<Shape>(method, &request[..request.len() - 1], ROOM),
+        Err(Error::Malformed)
+    );
+    // Mutate one bit of the on-wire method independently of the expected ID.
+    let bit = frame.first().copied().unwrap_or_default() % 64;
+    request[2 + usize::from(bit / 8)] ^= 1 << (bit % 8);
+    assert_eq!(decode_request::<Shape>(method, &request, ROOM), Err(Error::Identity));
+}
+
+fn limits(control: u8) -> Limits {
+    Limits {
         bytes: 1 + (control as usize & 15) * 273,
         allocation: 64 << (control >> 4 & 7),
         nodes: 1 << (control & 11),
         depth: 1 + (control >> 2 & 15) as usize,
-    };
+    }
+}
+
+pub fn check_shape_seed(data: &[u8]) {
+    let (&control, raw) = data.split_first().expect("missing Shape request");
+    let (method, frame) = request_parts(raw);
+    assert_eq!(check_request(method, frame, limits(control)), Ok(Shape::Unit));
+}
+
+pub fn run(data: &[u8]) {
+    let raw = data.get(1..).unwrap_or(&[]);
+    let limits = limits(data.first().copied().unwrap_or(0));
     probe::<Shape>(raw, limits);
     probe::<Mixed>(raw, limits);
     probe::<Nat>(raw, limits);
@@ -120,14 +174,7 @@ pub fn run(data: &[u8]) {
     probe::<nyxus::Map<u64, nyxus::Vec<u8>>>(raw, DEFAULT_LIMITS);
     amplification(raw);
 
-    // A frame for one method must not open as another, or as the other direction.
-    let method = word(data, 0) as u64;
-    if let Ok(value) = decode_request::<Shape>(method, raw, limits) {
-        let encoded = encode(&value, ROOM).unwrap();
-        assert_eq!(decode::<Shape>(&encoded, ROOM).unwrap(), value);
-        assert!(decode_request::<Shape>(method ^ 1, raw, limits).is_err());
-        assert!(decode_response::<Shape>(method, raw, limits).is_err());
-    }
+    shape_requests(raw, limits);
 
     // Forms the integer types promise to refuse, built from valid encodings.
     let mut magnitude = Vec::new();

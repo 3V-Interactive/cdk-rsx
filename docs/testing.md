@@ -14,6 +14,8 @@ python3 tools/test.py plan --changed origin/main --json --cargo-home tmp/depende
 python3 tools/test.py run --changed origin/main --jobs 4 --cargo-home tmp/dependencies
 
 # Select a crate, suites or task IDs. Repeat selectors to combine them.
+python3 tools/test.py run --task downstream:workflow-ops --cargo-home tmp/dependencies
+python3 tools/test.py run --task tla:nested-owner --task downstream:nested-owner --cargo-home tmp/dependencies
 python3 tools/test.py run --crate cdk-rsx-ashroot --cargo-home tmp/dependencies
 python3 tools/test.py run --suite static --suite tooling --cargo-home tmp/dependencies
 python3 tools/test.py run --task 'host:*ashroot-scale*' --cargo-home tmp/dependencies
@@ -39,19 +41,35 @@ registry's default set, also available as `--suite pr`.
 | `static` | Layout, documentation, research indexes and SDK/runtime boundaries |
 | `tooling` | Python checks for builders, reports, environments and orchestration |
 | `host` | Node clients, codecs and benchmark oracles; no IC server |
-| `native` | SDK members and cross-crate fixture packages |
+| `native` | SDK members, cross-crate fixture packages and the generated startup admission witness |
 | `doctest` | Crate documentation tests when native tests were not already selected |
 | `benchmark-native` | Native tests in the registered benchmark workspaces |
 | `authoring` | Positive/negative client compilation, source-policy and freshness checks |
 | `verification` | Verification-tool unit tests, including clean-source admission controls |
-| `proof-audit` | Source/premise admission for 72 proof areas; no solver execution |
-| `integration` | Fresh example lifecycle and RRT correctness checks on local PocketIC |
-| `fuzz` | All 31 deterministic smoke targets, with seed 42 and 64 generated cases each |
+| `proof-audit` | Premise admission for every authored proof area and component source checks where available |
+| `integration` | Example lifecycles, original-client Wire reply budgets and RRT correctness on local PocketIC |
+| `fuzz` | Campaign runner tests and all registered smoke targets, with named regressions and 64 generated cases each at seed 42 |
 | `benchmark` | Affected Heavy16, crypto, compression and collection cost comparisons |
-| `proof` | Optional Kani geometry/equality smoke, with its existing tool and clean-source requirements |
+| `proof` | Optional [Kani checks](../verification/README.md#checks-and-history) with positive harnesses and designated negative controls |
+| `tla` | Optional [TLA+ checks](../verification/docs/workstreams/async-delivery.md) for Reactor, IC execution, delivery and order induction, the [design kit](../verification/docs/workstreams/app-kit.md), [native reducer comparisons](../verification/docs/workstreams/reducer-graph.md) and generated Rechain starter using pinned TLC |
+| `downstream` | Optional [SDK contract checks and installed delivery replay](../verification/docs/downstream-app-proofs.md) using the native compiler, pinned TLC, [Z3 4.15.4](../verification/docs/workstreams/owner-collections.md) and PocketIC |
 | `benchmark-full` | 13 optional suites awaiting a common comparison adapter; selecting one reports blocked |
+| `qualification` | The [Ashroot migration at scale](../tests/canisters/ashroot-probe/README.md#fresh-generation-v3-evolution-and-sustained-operations) compares a late trap with a successful multi-slice upgrade |
 
-All suites above except `proof` and `benchmark-full` belong to the default set.
+All suites above except `proof`, `tla`, `downstream`, `qualification` and `benchmark-full` belong to the local default set.
+`--suite ci` adds `tla` and `downstream` before applying change selection.
+The [hosted checks](../.github/workflows/tests.yml) use this selection on
+pull requests and run the complete CI selection weekly. They install
+[pinned TLC, Z3 and WABT](../tools/ci-proof-tools.sh) for plans that
+include solver tasks. Use `python3 tools/test.py plan --suite ci --changed origin/main`
+to inspect the selection locally.
+
+The Kani producers require the [separately provisioned compiler and backend](../verification/docs/workstreams/kani-provenance.md).
+On a clean provisioned checkout, use `--suite proof --changed origin/main`
+for affected producers and their controls, or `--suite ci --suite proof`
+for the complete supported selection. A passing hosted workflow leaves
+these Kani results open.
+
 `--all` selects the registry, including its explicitly unsupported actions; it
 cannot currently produce a green result while `benchmark-full` adapters are
 missing. Other formal proof and long fuzz/performance campaigns retain their
@@ -72,7 +90,10 @@ owners or unavailable old inventories select the complete eligible set with a
 reason. Invalid current registrations fail planning. Shared compiler/build tools
 also broaden selection so their Rust and IC consumers cannot be skipped.
 
-`plan --json` records reasons, fallbacks, task definitions, source identity and
+`plan --json` records the full list of changed paths and fallback reasons
+once. Each task shows up to 16 matching reasons and counts any others.
+This keeps large plans within the runner's file limit. Selection uses
+all matches. The plan includes task definitions, source identity and
 required tools without compiling or executing checks. It reads Cargo metadata
 and pure runner inventories. Execute that exact source-bound plan with
 `run --plan tmp/plan.json`; edits after planning require a new plan.

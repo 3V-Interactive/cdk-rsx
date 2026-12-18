@@ -1,0 +1,7 @@
+# Reject 600000 as a scalar and as the last member after 524289, 599999.
+# The empty bitmap must remain unallocated. Then set both sides of 524288.
+0d 00 09 a0  0e 02 07 a0
+0d 00 05 a0  0d 00 06 a0
+# Add 32767 through 599999 from the boundary table, page to the exclusive
+# upper bound with an initial zero budget, then reject u64::MAX and remove.
+0e 05 03 a0  0f a1 00 09  0d 00 0b a0  0e 07 05 e0

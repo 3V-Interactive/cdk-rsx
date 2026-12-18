@@ -109,6 +109,7 @@ fn bind_at_namespace(store: Store, actor: Actor<Root::Memory>, namespace: u64) -
         cdk_rsx_takt::Settings {
             max_pending: 8,
             max_concurrent: 1,
+            max_data_bytes: 512,
             ..Default::default()
         },
         takt_runtime.clone(),

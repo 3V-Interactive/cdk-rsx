@@ -42,7 +42,9 @@ enum Mode {
     Linear,
     Wait,
     Parallel,
+    ParallelRemote,
     Remote,
+    Handler,
     Event,
     Loop,
     Local,
@@ -77,13 +79,13 @@ impl Definition for Flow {
     const START: u32 = 0;
     fn kind(&self, node: u32) -> NodeKind {
         match (self.mode, node) {
-            (Mode::Remote, 0) => NodeKind::Remote,
+            (Mode::Remote | Mode::Handler, 0) | (Mode::ParallelRemote, 1) => NodeKind::Remote,
             (Mode::Event, 0) => NodeKind::Await,
             (Mode::Linear, 1) | (Mode::Local, 0) => NodeKind::Local,
             _ => NodeKind::Control,
         }
     }
-    fn step(&self, node: u32, input: &u64, _: &Context) -> Step<u64, u32> {
+    fn step(&self, node: u32, input: &u64, ctx: &Context) -> Step<u64, u32> {
         match (self.mode, node) {
             (Mode::Linear, 0) => Step::Next {
                 node: 1,
@@ -101,12 +103,15 @@ impl Definition for Flow {
                 next: Some(1),
                 data: *input,
             },
-            (Mode::Parallel, 0) => Step::Parallel {
+            (Mode::Parallel | Mode::ParallelRemote, 0) => Step::Parallel {
                 branches: vec![(1, *input + 1), (2, *input + 2)],
                 next: Some(3),
             },
-            (Mode::Remote, 0) => {
+            (Mode::Handler, 0) => Step::Handler { next: None },
+            (Mode::Remote, 0) | (Mode::ParallelRemote, 1) => {
+                assert_eq!(ctx.attempt, 0);
                 self.prepare.set(self.prepare.get() + 1);
+                let branch = matches!(self.mode, Mode::ParallelRemote);
                 Step::Remote {
                     request: Request {
                         canister: Principal::from_slice(&[1]),
@@ -116,9 +121,13 @@ impl Definition for Flow {
                         args: input.to_le_bytes().to_vec().into(),
                         expires_at: self.until,
                         priority: cdk_rsx_takt::Priority::Interactive,
-                        transport: Transport::NativeUpdate,
+                        transport: if branch {
+                            Transport::Reactor
+                        } else {
+                            Transport::NativeUpdate
+                        },
                     },
-                    next: Some(1),
+                    next: (!branch).then_some(1),
                 }
             }
             (Mode::Event, 0) => Step::Await {
@@ -198,6 +207,211 @@ fn inline_local_dispatch_and_result_commit_synchronously() -> Result<()> {
     assert_eq!(f.local.get(), 1);
     Ok(())
 }
+
+// A blocked action may already have written. Its resolution must consume
+// the supplied result once, using the continuation of that exact attempt.
+#[derive(Clone, Copy)]
+enum RecoveryCase {
+    Success,
+    Error,
+    Terminal,
+    Branch,
+    Retry,
+    ImmediateSuccess,
+    ImmediateError,
+}
+struct TaskRecovery {
+    case: RecoveryCase,
+    actions: Cell<u32>,
+    continuations: Cell<u32>,
+}
+impl Definition for TaskRecovery {
+    type Data = u64;
+    type Error = u32;
+    const ID: &'static str = "tests.task-recovery";
+    const VERSION: u32 = 1;
+    const START: u32 = 0;
+    const DATA_BYTES: Option<fn(&u64) -> usize> = Some(|n| *n as usize);
+    const ERROR_BYTES: Option<fn(&u32) -> usize> = Some(|n| *n as usize);
+    fn kind(&self, node: u32) -> NodeKind {
+        match (self.case, node) {
+            (RecoveryCase::Branch, 0) | (_, 3) => NodeKind::Control,
+            (RecoveryCase::ImmediateSuccess | RecoveryCase::ImmediateError, 0) => NodeKind::Remote,
+            _ => NodeKind::Local,
+        }
+    }
+    fn step(&self, node: u32, input: &u64, ctx: &Context) -> Step<u64, u32> {
+        match node {
+            0 if matches!(self.case, RecoveryCase::Branch) => Step::Parallel {
+                branches: vec![(1, *input), (3, *input)],
+                next: None,
+            },
+            0 | 1 => {
+                self.actions.set(self.actions.get() + 1);
+                match self.case {
+                    RecoveryCase::ImmediateSuccess => Step::RemoteReply {
+                        reply: Reply::Ok(9),
+                        next: Some(2),
+                    },
+                    RecoveryCase::ImmediateError => Step::RemoteReply {
+                        reply: Reply::Err(9),
+                        next: Some(2),
+                    },
+                    // A retry can return a different continuation.
+                    RecoveryCase::Retry if ctx.attempt == 1 => Step::Local {
+                        reply: Known::Err(1),
+                        next: Some(3),
+                    },
+                    case => Step::Local {
+                        reply: if matches!(case, RecoveryCase::Error) {
+                            Known::Err(9)
+                        } else {
+                            Known::Ok(9)
+                        },
+                        next: (!matches!(case, RecoveryCase::Terminal)).then_some(2),
+                    },
+                }
+            }
+            2 => {
+                self.continuations.set(self.continuations.get() + 1);
+                Step::Local {
+                    reply: Known::Ok(*input + 1),
+                    next: None,
+                }
+            }
+            3 => Step::Succeed(*input),
+            _ => unreachable!(),
+        }
+    }
+    fn retry_rule(&self, _: u32, error: &Failure<u32>) -> Option<(u8, Backoff)> {
+        (matches!(self.case, RecoveryCase::Retry) && *error == Failure::App(1)).then_some((
+            0,
+            Backoff {
+                interval_millis: 1,
+                multiplier: 1,
+                max_delay_millis: 1,
+                max_retries: 1,
+            },
+        ))
+    }
+    fn join(&self, _: u32, _: &u64, values: &[u64]) -> u64 {
+        assert_eq!(values, [3, 1]);
+        values.iter().sum()
+    }
+}
+
+fn recover_task(
+    case: RecoveryCase,
+    resolution: Known<u64, u32>,
+    expected: Status<u64, u32>,
+) -> Result<()> {
+    let host = setup(custom_settings(4, 4), RuntimeSettings::default())?;
+    let flow = TaskRecovery {
+        case,
+        actions: Cell::new(0),
+        continuations: Cell::new(0),
+    };
+    let now = 1_000_000;
+    let attempts = if matches!(case, RecoveryCase::Retry) {
+        2
+    } else {
+        1
+    };
+    let id = host.run(|app| {
+        let engine = app.first();
+        let id = engine.send(&flow, 1, 0, 20)?.unwrap();
+        pump(engine, &flow, now)?;
+        Ok(id)
+    })?;
+    let continuation =
+        matches!(resolution, Known::Ok(_)) && !matches!(case, RecoveryCase::Terminal);
+    host.run(|app| {
+        let engine = app.first();
+        let saved = snapshot(app.first(), id)?;
+        let blocked = saved
+            .nodes
+            .iter()
+            .find(|node| node.phase == Phase::Blocked(BlockReason::StorageLimit))
+            .unwrap();
+        assert_eq!(blocked.attempt, attempts);
+        assert!(blocked.uncertain);
+        assert_eq!(blocked.failure, None);
+        assert_eq!(blocked.data, 1);
+        assert!(blocked.request.is_none());
+        let stats = app.runtime().stats()?;
+        assert_eq!(
+            (stats.pending, stats.logical_calls, stats.physical_calls),
+            (1, 0, 0)
+        );
+        assert_eq!(
+            app.runtime().workflow_metrics()?.attempts,
+            u64::from(attempts)
+        );
+        assert_eq!(flow.actions.get(), attempts);
+        assert_eq!(engine.resume(blocked.key, now)?, Err(Problem::UnsafeRetry));
+        assert_eq!(engine.retry_execution(id, now)?, Err(Problem::UnsafeRetry));
+        assert_eq!(
+            engine.resolve(blocked.key, Known::Ok(5), now)?,
+            Err(Problem::PayloadTooLarge)
+        );
+        assert_eq!(
+            engine.resolve(blocked.key, Known::Err(5), now)?,
+            Err(Problem::PayloadTooLarge)
+        );
+        assert_eq!(engine.resolve(blocked.key, resolution, now)?, Ok(()));
+        assert_eq!(
+            engine.resolve(blocked.key, Known::Ok(2), now)?,
+            Err(Problem::NotBlocked)
+        );
+        Ok(())
+    })?;
+    host.run(|app| {
+        pump(app.first(), &flow, now + 1)?;
+        assert_eq!(snapshot(app.first(), id)?.status, expected);
+        assert_eq!(flow.actions.get(), attempts);
+        assert_eq!(flow.continuations.get(), u32::from(continuation));
+        assert_eq!(app.runtime().stats()?.pending, 0);
+        Ok(())
+    })
+}
+
+#[test]
+fn oversized_local_success_or_error_preserves_next() -> Result<()> {
+    for case in [RecoveryCase::Success, RecoveryCase::Error] {
+        recover_task(case, Known::Ok(2), Status::Succeeded(3))?;
+    }
+    Ok(())
+}
+
+#[test]
+fn oversized_local_retry_replaces_prior_error_and_next() -> Result<()> {
+    recover_task(RecoveryCase::Retry, Known::Ok(2), Status::Succeeded(3))
+}
+
+#[test]
+fn oversized_local_branch_resumes_before_join() -> Result<()> {
+    recover_task(RecoveryCase::Branch, Known::Ok(2), Status::Succeeded(4))
+}
+
+#[test]
+fn oversized_local_terminal_and_resolved_error_do_not_run_next() -> Result<()> {
+    recover_task(RecoveryCase::Terminal, Known::Ok(2), Status::Succeeded(2))?;
+    recover_task(
+        RecoveryCase::Success,
+        Known::Err(2),
+        Status::Failed(Failure::App(2)),
+    )
+}
+
+#[test]
+fn oversized_immediate_remote_reply_can_resolve_without_call_or_repreparation() -> Result<()> {
+    for case in [RecoveryCase::ImmediateSuccess, RecoveryCase::ImmediateError] {
+        recover_task(case, Known::Ok(2), Status::Succeeded(3))?;
+        recover_task(case, Known::Err(2), Status::Failed(Failure::App(2)))?;
+    }
+    Ok(())
+}
+
 #[test]
 fn wait_deadline_remains_absolute_between_turns() -> Result<()> {
     let h = setup(Settings::default(), RuntimeSettings::default())?;
@@ -480,6 +694,85 @@ fn timeout_keeps_physical_slot_until_callback_exits() -> Result<()> {
     })
 }
 #[test]
+fn reconciliation_without_an_executed_callback_still_owns_the_only_native_slot() -> Result<()> {
+    let h = setup(
+        Settings::default(),
+        RuntimeSettings {
+            max_physical: 1,
+            ..Default::default()
+        },
+    )?;
+    let mut f = Flow::new(Mode::Remote);
+    f.safety = Safety::Reconcile;
+    let original = h.run(|app| {
+        app.first().send(&f, 9, 0, 20)?.unwrap();
+        Ok(pump(app.first(), &f, 0)?.remove(0))
+    })?;
+    // No receive, cleanup or physical_exit. Locally this prefix is also
+    // possible when a response was consumed without executing Wasm.
+    h.run(|app| {
+        assert!(pump(app.first(), &f, 1_000_000)?.is_empty());
+        let key = original.context.key;
+        let saved = snapshot(app.first(), 0)?;
+        assert_eq!(saved.nodes[0].phase, Phase::Blocked(BlockReason::Timeout));
+        assert!(saved.nodes[0].uncertain);
+        assert_eq!(
+            app.first().resume(key, 1_000_000)?,
+            Err(Problem::UnsafeRetry)
+        );
+        app.first().resolve(key, Known::Ok(77), 1_000_000)?.unwrap();
+        assert!(pump(app.first(), &f, 1_000_000)?.is_empty());
+        assert_eq!(snapshot(app.first(), 0)?.status, Status::Succeeded(77));
+        Ok(())
+    })?;
+    h.run(|app| {
+        let stats = app.runtime().stats()?;
+        assert_eq!(
+            (stats.pending, stats.logical_calls, stats.physical_calls),
+            (0, 0, 1)
+        );
+        let scheduler = app.engines.runtime.scheduler().stats();
+        assert_eq!((scheduler.permits, scheduler.callback_units), (1, 2));
+        assert_eq!(
+            app.engines
+                .runtime
+                .check_local_upgrade(&app.scope.read_only()),
+            Err(Error::InvalidInput(
+                "local-work KEEP requires physical and call drain"
+            ))
+        );
+        let other = app.second().send(&f, 11, 1_000_000, 20)?.unwrap();
+        assert!(pump(app.second(), &f, 1_000_000)?.is_empty());
+        assert_eq!(
+            snapshot(app.second(), other)?.nodes[0].phase,
+            Phase::QueuedCall
+        );
+        Ok(())
+    })?;
+
+    // Positive control for a *delayed* response. Only this branch has
+    // executable Wasm that can exit the ticket and admit the next call.
+    h.run(|app| {
+        let late = ReplyObserver {
+            reply: Box::new(|_| panic!("a retired task cannot run the mapper")),
+        };
+        assert!(!app.first().receive(&late, &original, &[], 1_000_001)?);
+        assert!(app.first().physical_exit(&original)?);
+        let other = pump(app.second(), &f, 1_000_001)?.remove(0);
+        assert_eq!(other.request.args(), &11u64.to_le_bytes());
+        assert!(app.second().reply(&other, Reply::Ok(88), 1_000_002)?);
+        assert!(app.second().physical_exit(&other)?);
+        pump(app.second(), &f, 1_000_002)?;
+        assert_eq!(snapshot(app.first(), 0)?.status, Status::Succeeded(77));
+        assert_eq!(snapshot(app.second(), 0)?.status, Status::Succeeded(88));
+        app.engines
+            .runtime
+            .check_local_upgrade(&app.scope.read_only())?;
+        Ok(())
+    })
+}
+
+#[test]
 fn retry_keeps_exact_request_and_operation_key() -> Result<()> {
     let h = setup(Settings::default(), RuntimeSettings::default())?;
     let mut f = Flow::new(Mode::Remote);
@@ -487,6 +780,7 @@ fn retry_keeps_exact_request_and_operation_key() -> Result<()> {
     h.run(|a| {
         a.first().send(&f, 9, 0, 20)?.unwrap();
         let first = pump(a.first(), &f, 0)?.remove(0);
+        assert_eq!(first.context.attempt, 1);
         a.first().reply(&first, Reply::Unknown, 0)?;
         a.first().physical_exit(&first)?;
         pump(a.first(), &f, 0)?;
@@ -572,20 +866,109 @@ fn late_positive_old_attempt_settles_same_unfenced_operation() -> Result<()> {
     })
 }
 #[test]
-fn replay_horizon_checked_when_local_node_actually_runs() -> Result<()> {
-    let h = setup(Settings::default(), RuntimeSettings::default())?;
-    let mut f = Flow::new(Mode::Local);
-    f.until = Some(5);
-    h.run(|a| {
-        a.first().send(&f, 9, 0, 0)?.unwrap();
-        pump(a.first(), &f, 5)?;
-        assert_eq!(f.local.get(), 0);
-        assert_eq!(
-            snapshot(a.first(), 0)?.nodes[0].phase,
-            Phase::Blocked(BlockReason::RetryExhausted)
-        );
-        Ok(())
-    })
+fn first_expiry_fails_without_launch_and_releases_admission() -> Result<()> {
+    for (mode, inline, now) in [
+        (Mode::Local, 0, 5),
+        (Mode::Remote, 0, 6),
+        (Mode::Remote, 1, 5),
+        (Mode::Handler, 1, 6),
+        // The sibling finishes inline. Expiry in the coordinated FIFO must wake the join.
+        (Mode::ParallelRemote, 3, 5),
+    ] {
+        let host = setup(
+            Settings {
+                max_pending: 1,
+                ..Default::default()
+            },
+            RuntimeSettings {
+                max_pending: 1,
+                ..Default::default()
+            },
+        )?;
+        let mut f = Flow::new(mode);
+        f.until = Some(5);
+        f.retries = 1;
+        host.run(|a| {
+            assert_eq!(a.first().send(&f, 9, 0, inline)?, Ok(0));
+            if inline > 0 {
+                let saved = snapshot(a.first(), 0)?;
+                assert!(
+                    saved
+                        .nodes
+                        .iter()
+                        .any(|n| n.phase == Phase::QueuedCall && n.attempt == 0)
+                );
+            }
+            Ok(())
+        })?;
+        host.run(|a| {
+            assert!(pump(a.first(), &f, now)?.is_empty());
+            let saved = snapshot(a.first(), 0)?;
+            assert_eq!(saved.status, Status::Failed(Failure::Timeout));
+            assert!(saved.nodes.is_empty());
+            assert_eq!(f.local.get(), 0);
+            assert_eq!(
+                f.prepare.get(),
+                u32::from(inline > 0 && !matches!(mode, Mode::Handler))
+            );
+            assert_eq!(a.runtime().stats()?, Default::default());
+            let metrics = a.runtime().workflow_metrics()?;
+            assert_eq!((metrics.attempts, metrics.failed_executions), (0, 1));
+            let next = Flow::new(Mode::Local);
+            for engine in [a.first(), a.second()] {
+                let id = engine.send(&next, 10, now, 2)?.unwrap();
+                assert_eq!(snapshot(engine, id)?.status, Status::Succeeded(11));
+            }
+            Ok(())
+        })?;
+    }
+    Ok(())
+}
+
+#[test]
+fn retry_expiry_preserves_prior_attempt_and_requires_resolution() -> Result<()> {
+    for queued in [false, true] {
+        for (reply, reason) in [
+            (Reply::Unknown, BlockReason::Unknown),
+            (Reply::Err(7), BlockReason::RetryExhausted),
+        ] {
+            let host = setup(Settings::default(), RuntimeSettings::default())?;
+            let mut f = Flow::new(Mode::Remote);
+            let expiry = 2_000_000;
+            f.until = Some(expiry);
+            f.retries = 1;
+            host.run(|a| {
+                let engine = a.first();
+                let id = engine.send(&f, 9, 0, 1)?.unwrap();
+                let first = pump(a.first(), &f, 0)?.remove(0);
+                assert!(engine.reply(&first, reply, 0)?);
+                assert!(engine.physical_exit(&first)?);
+                assert!(pump(a.first(), &f, 0)?.is_empty());
+                if queued {
+                    // Wake and queue the retry before expiry, delay its dispatch.
+                    for _ in 0..2 {
+                        assert!(matches!(engine.run_one(&f, 1_000_000)?, Run::Progress));
+                    }
+                    assert_eq!(snapshot(a.first(), id)?.nodes[0].phase, Phase::QueuedCall);
+                }
+                assert!(pump(a.first(), &f, expiry)?.is_empty());
+                let saved = snapshot(a.first(), id)?;
+                let node = &saved.nodes[0];
+                assert_eq!(node.phase, Phase::Blocked(reason));
+                assert_eq!(node.uncertain, reason == BlockReason::Unknown);
+                assert_eq!(node.attempt, 1);
+                assert_eq!(f.prepare.get(), 1);
+                assert_eq!(engine.resume(node.key, expiry)?, Err(Problem::UnsafeRetry));
+                assert_eq!(engine.resolve(node.key, Known::Ok(42), expiry)?, Ok(()));
+                assert!(!engine.reply(&first, Reply::Ok(99), expiry)?);
+                assert!(pump(a.first(), &f, expiry)?.is_empty());
+                assert_eq!(snapshot(a.first(), id)?.status, Status::Succeeded(42));
+                assert_eq!(a.runtime().stats()?, Default::default());
+                Ok(())
+            })?;
+        }
+    }
+    Ok(())
 }
 
 struct CustomBounds;
@@ -1695,6 +2078,82 @@ fn reply_mapper_reads_original_calling_node_and_reenters_admission_before_commit
         assert_eq!(app.runtime().stats()?.pending, 0);
         Ok(())
     })
+}
+
+#[test]
+fn fenced_attempt_can_run_a_mapper_before_its_result_is_discarded() -> Result<()> {
+    for effectful in [false, true] {
+        let h = setup(Settings::default(), RuntimeSettings::default())?;
+        let mut f = Flow::new(Mode::Remote);
+        f.retries = 1;
+        let now = 2_000_000;
+        let old = h.run(|app| {
+            app.first().send(&f, 9, 0, 20)?.unwrap();
+            let first = pump(app.first(), &f, 0)?.remove(0);
+            pump(app.first(), &f, 1_000_000)?;
+            let second = pump(app.first(), &f, now)?.remove(0);
+            assert_eq!(first.context.key, second.context.key);
+            assert_eq!(first.request, second.request);
+            assert_eq!(app.runtime().stats()?.physical_calls, 2);
+            let winner = ReplyObserver {
+                reply: Box::new(|context| {
+                    assert_eq!(context.attempt, 2);
+                    Reply::Resolved(Known::Ok(77))
+                }),
+            };
+            assert!(app.first().receive(&winner, &second, &[], now)?);
+            assert!(app.first().physical_exit(&second)?);
+            Ok(first)
+        })?;
+        // The task still exists until consumption. Even though callback
+        // capture is fenced, mapping runs in a new write scope first.
+        let mapped = Cell::new(0);
+        h.run(|app| {
+            let before = snapshot(app.first(), 0)?;
+            assert_eq!(before.nodes[0].phase, Phase::Received);
+            assert!(before.nodes[0].confirmed_success);
+            let loser = ReplyObserver {
+                reply: Box::new(|context| {
+                    assert_eq!(context.attempt, 1);
+                    mapped.set(mapped.get() + 1);
+                    if effectful {
+                        assert_eq!(
+                            app.second()
+                                .send(&Flow::new(Mode::Local), 10, now, 20)
+                                .unwrap(),
+                            Ok(0)
+                        );
+                    }
+                    Reply::Ok(42)
+                }),
+            };
+            assert!(!app.first().receive(&loser, &old, &[], now)?);
+            assert_eq!(mapped.get(), 1);
+            assert_eq!(app.runtime().stats()?.logical_calls, 0);
+            assert_eq!(app.runtime().stats()?.physical_calls, 1);
+            assert!(app.first().physical_exit(&old)?);
+            assert!(!app.first().physical_exit(&old)?);
+            Ok(())
+        })?;
+        h.run(|app| {
+            if effectful {
+                assert_eq!(snapshot(app.second(), 0)?.status, Status::Succeeded(11));
+            } else {
+                assert!(app.second().snapshot(0)?.is_none());
+            }
+            assert!(pump(app.first(), &f, now)?.is_empty());
+            assert_eq!(snapshot(app.first(), 0)?.status, Status::Succeeded(77));
+            let stats = app.runtime().stats()?;
+            assert_eq!(
+                (stats.pending, stats.logical_calls, stats.physical_calls),
+                (0, 0, 0)
+            );
+            let scheduler = app.engines.runtime.scheduler().stats();
+            assert_eq!((scheduler.permits, scheduler.callback_units), (0, 0));
+            Ok(())
+        })?;
+    }
+    Ok(())
 }
 
 #[test]

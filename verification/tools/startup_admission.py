@@ -15,13 +15,14 @@ NODE_SETTINGS=('NODE_OPTIONS','NODE_PATH','NODE_COMPILE_CACHE','NODE_V8_COVERAGE
 ENV_SETTINGS=('CARGO_BUILD_JOBS','CARGO_HOME','CARGO_TARGET_DIR','TMPDIR','RUSTUP_AUTO_INSTALL','RUSTUP_HOME','RUSTC','RUSTFLAGS','CARGO_BUILD_FINGERPRINT','CARGO_UNSTABLE_CHECKSUM_FRESHNESS','LD_LIBRARY_PATH')
 WRAPPER_CASES=(('install',124,False),('install-reject',1,True),('current',134,False),('reject',1,True),('restore-failure',13,True),('bad-bootstrap',0,True),('bad-clean',0,True))
 IC_CHECKS=(
-    'private root descriptor carries constructor limits; valid oversized integer tuple rejects before decoding',
-    'generated defaults admit populated exact-artifact KEEP',
-    'changed custom policy and undeclared source reject before app restoration; old values remain live',
-    'callback error after converted app save restores old root layout and child mutation',
-    'declared owner conversion publishes V2 catalog; downgrade rejects at admission and V2 KEEP remains writable',
+    'constructor-limits','typed-update-bytes','typed-update-budgets',
+    'populated-keep','source-rejection','late-rollback','published-keep',
 )
-IC_REFUSALS=('constructor byte budget','bad-policy','undeclared-source','late callback error','published target rejects downgrade')
+IC_REFUSALS=(
+    'constructor-byte-budget','malformed-constructor','typed-update-byte-budget',
+    'typed-update-allocation-budget','typed-update-nodes-budget','typed-update-depth-budget',
+    'malformed-typed-update','bad-policy','undeclared-source','late-callback-error','downgrade',
+)
 HOST_FILES=frozenset(('wire-runtime.mts','wire-codec.mts','wire-runtime.mjs','wire-codec.mjs'))
 
 def clear_node_options(env):
@@ -47,7 +48,7 @@ def validate_ic_result(record):
         and record['status']=='PASS' and record['checks']==list(IC_CHECKS),'Matching-target exact check inventory changed')
     failures=record['failures']
     kani.require(type(failures) is list and len(failures)==len(IC_REFUSALS)
-        and all(type(f) is dict and set(f)=={'name','message'} and f['name']==name and type(f['message']) is str and f['message'] for f,name in zip(failures,IC_REFUSALS)),
+        and all(type(f) is dict and set(f)=={'name','message'} and f['name']==name and type(f['message']) is str and f['message'].strip() for f,name in zip(failures,IC_REFUSALS)),
         'Matching-target exact refusal inventory changed')
 
 def host_runtime_snapshot(directory):

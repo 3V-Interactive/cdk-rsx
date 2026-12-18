@@ -23,6 +23,23 @@ record format, archive/read policy, supported projections and authoritative
 reducers before changing a payload. Decide which projections can safely
 continue through an unfamiliar action.
 
+Trace the live path in the resolved package's README under **What goes
+into history**. The thunk selects and authorizes an action. Each private
+owner computes its plan from that action and its own state. Wrap the
+complete Store tree with `recorded::<Chain, _>(tree)` once and dispatch
+through history. Propagate child commit failures so Rechain can trap.
+Check the effect of a late refusal and a post-write trap on every owner
+and on the next block index.
+
+Freeze the original bytes and the interpretation of each supported
+action. The default `Chain::record` encodes the action. A custom hook
+can store an envelope or a reduced payload. The plan is temporary.
+Replay old and new records on a fresh projection, using the applicable
+rules for each version. Compare owner selectors and indexes. Vary local
+preferences and verify replay stays independent of them. Do not rerun
+the thunk or Takt side effects. Test duplicate workflow delivery as a
+separate business identity check.
+
 Freeze a real old client for the rehearsal. Read original bytes across the
 archive boundary and check all links through the certified tip. Exercise a
 present tagged addition, an unfamiliar action, a later familiar action, and

@@ -7,7 +7,8 @@ from rust_source import complete_item
 ROOT=kani.ROOT
 PROOFS=ROOT/'verification/proofs/ashroot-integrity'
 MANIFEST=Path(__file__).with_suffix('.toml')
-SOURCES={n:ROOT/'cdk-rsx/crates/cdk-rsx-ashroot/src'/n for n in ('database.rs','index.rs','backend/mod.rs','lib.rs','schema.rs')}
+ASHROOT=ROOT/'cdk-rsx/crates/cdk-rsx-ashroot'
+SOURCES={n:ASHROOT/'src'/n for n in ('database.rs','index.rs','backend/mod.rs','lib.rs','schema.rs')}
 SUITES={
  'write':{'proofs::prepare_in_write'},
  'read':{'proofs::prepare_before_write'},
@@ -43,9 +44,11 @@ SCOPE=('native64; exact canonically selected scalar mutate_locked, Change/change
  'concurrent/reentrant/await/batch/cascade/delete/migration, compiler/IC rollback or Wasm theorem')
 
 def digest(data):return hashlib.sha256(data.encode() if isinstance(data,str) else data).hexdigest()
+def sdk_sources():
+ return [ASHROOT/'build.rs',*sorted((ASHROOT/'src').rglob('*.rs'))]
 def inputs():
  helpers=[p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.nix','.patch')]
- return [*sorted((ROOT/'cdk-rsx/crates/cdk-rsx-ashroot/src').rglob('*.rs')),*helpers,*sorted(p for p in PROOFS.rglob('*') if p.is_file())]
+ return [*sdk_sources(),*helpers,*sorted(p for p in PROOFS.rglob('*') if p.is_file())]
 def snapshot():return {str(p.relative_to(ROOT)):kani.sha(p) for p in inputs()}
 def body(text,signature):
  selected=complete_item(text,signature)

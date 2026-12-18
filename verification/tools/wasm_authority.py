@@ -33,7 +33,7 @@ def inputs():
     dependency = ROOT / 'cdk-rsx/crates/cdk-rsx-page-profile'
     return [*[kani.PLATFORM / name for name in (
                 'wasm.rs', 'profile.rs', 'memory/page_pool.rs', 'memory/error.rs')],
-            dependency / 'src/lib.rs', dependency / 'Cargo.toml',
+            kani.PLATFORM.parent / 'Cargo.toml', dependency / 'src/lib.rs', dependency / 'Cargo.toml',
             ROOT / 'cdk-rsx/Cargo.toml',
             *[PROOFS / name for name in ('wasm_authority.rs', 'wasm_authority_negative.rs',
                                         'wasm_authority_model.rs')],

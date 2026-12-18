@@ -25,6 +25,7 @@ import release_docs
 ROOT = Path(__file__).resolve().parents[2]
 ASHROOT = Path("tests/canisters/ashroot-probe")
 CHAT = Path("tests/canisters/rrt-chat")
+CHAT_REPLAY = Path("tests/pocketic/verification/replay-chat.mjs")
 FIXTURE_WORKSPACE = Path("tests/Cargo.toml")
 POCKETIC_PIN = Path("benches/ci/config.json")
 QUICKSTART_EXAMPLE = release_docs.QUICKSTART_RELEASE
@@ -154,6 +155,32 @@ def verify_release_tag(repository, commit, tag, git_root):
         raise ValueError(f"release tag {tag} must point to checked-out commit {commit} at {repository}")
 
 
+def stage_proof_inputs(source_root, destination):
+    base = source_root / "verification"
+    inventory = Path("contracts/inputs.txt")
+    files = [inventory, *(Path(line) for line in (base / inventory).read_text().splitlines())]
+    # Older release trees have only the core proof inventory.
+    standards = Path("contracts/standards.toml")
+    if (base / standards).exists():
+        files.append(standards)
+        for group in tomllib.loads((base / standards).read_text()).values():
+            files.extend(Path(name) for name in [*group["modules"], *group["examples"]])
+            for manifest in group["modules"].values():
+                if Path(manifest) not in files:
+                    files.append(Path(manifest))
+    if len(set(files)) != len(files):
+        raise ValueError("duplicate proof input")
+    for path in files:
+        if path.is_absolute() or ".." in path.parts or not path.parts:
+            raise ValueError(f"invalid proof input: {path}")
+        original = base / path
+        if original.resolve() != original or not original.is_file():
+            raise ValueError(f"missing regular proof input: {path}")
+        target = destination / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(original, target)
+
+
 def archive_tools(source_root, commit, archive_directory, git_root, release_tag):
     output = source_root / "cdk-rsx"
     workspace = tomllib.loads((output / "Cargo.toml").read_text())["workspace"]
@@ -169,6 +196,8 @@ def archive_tools(source_root, commit, archive_directory, git_root, release_tag)
     version = release["version"]
     cli_aliases = output / CLI_PACKAGE / "compat/approved-aliases.json"
     if cli_aliases.is_file():
+        if (output / CLI_PACKAGE / "proof_assets.rs").exists():
+            stage_proof_inputs(source_root, output / CLI_PACKAGE / "assets/proofs")
         cli_packages = tomllib.loads((cli_aliases.parent / "packages.toml").read_text())
         expected = {tomllib.loads((output / member / "Cargo.toml").read_text())["package"]["name"]: member
                     for member in workspace["members"]}
@@ -563,14 +592,17 @@ def smoke_authoring(app, sdk, metadata, version):
 
 
 @contextmanager
-def export_tools(output, *, git_root=ROOT, release_tag=None):
+def export_tools(output, *, git_root=ROOT, release_tag=None, extra=()):
     if output.is_relative_to(git_root):
         raise ValueError("use a fresh output directory outside the harness checkout")
     output.mkdir()
     commit = run("git", "rev-parse", "--verify", "HEAD^{commit}", cwd=git_root, capture=True).strip()
     paths = ("cdk-rsx", release_docs.LICENSE_MAP, FIXTURE_WORKSPACE, POCKETIC_PIN, *release_docs.EXAMPLES,
              *(Path("docs") / guide for guide in release_docs.SHARED_GUIDES),
-             *(release_docs.POCKETIC_HOST / name for name in HOST_FILES))
+             *(release_docs.POCKETIC_HOST / name for name in HOST_FILES), *extra)
+    # Historical release fixtures need not have the verification tree.
+    if run("git", "ls-tree", "--name-only", commit, "verification", cwd=git_root, capture=True).strip():
+        paths += ("verification",)
     with tempfile.TemporaryDirectory(dir=output) as snapshot:
         source = Path(snapshot)
         with tempfile.TemporaryFile(dir=source) as tree:
@@ -585,11 +617,15 @@ def export_tools(output, *, git_root=ROOT, release_tag=None):
 
 
 def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_consumers=(), all_packages=False,
-             *, release_tag=None, cli=False, previous_public_packages=None):
+             *, release_tag=None, cli=False, previous_public_packages=None, downstream_proofs=None,
+             proof_pocket_ic=None):
+    if downstream_proofs:
+        orchestration = True
     app, vendor = (output / name for name in ("consumer", "vendor"))
     consumers = []
     starter_manifests = {}
-    with export_tools(output, release_tag=release_tag) as (source_root, commit, archive, release, versions):
+    extra = (CHAT_REPLAY,) if proof_pocket_ic else ()
+    with export_tools(output, release_tag=release_tag, extra=extra) as (source_root, commit, archive, release, versions):
         with tarfile.open(archive, "r:gz") as bundle:
             bundle.extractall(output, filter="data")
         sdk = output / f'cdk-rsx-{release["version"]}'
@@ -609,6 +645,21 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
             requested = create_app(app, release, versions, source_root / CHAT, "rrt-chat-canister",
                                    {"release-tripwire": ["cdk-rsx-reactor/tripwire"]},
                                    workspace_manifest=fixture_workspace)
+            if downstream_proofs:
+                starters = set(requested) | {"cdk-rsx-cli"}
+                for example in ("settlement", "rechain"):
+                    template = sdk / CLI_PACKAGE / "templates" / example / "Cargo.toml.in"
+                    starter_manifests[example] = manifest = tomllib.loads(template.read_text())
+                    for section in ("dependencies", "build-dependencies"):
+                        starters.update(manifest.get(section, {}).keys() & versions.keys())
+                requested = sorted(starters)
+                shutil.copytree(sdk / CLI_PACKAGE / "assets/proofs/contracts/chat", app / "proof")
+                if proof_pocket_ic:
+                    test = app / "test"
+                    test.mkdir()
+                    shutil.copy2(source_root / CHAT_REPLAY, test)
+                    for filename in ("package.json", "package-lock.json"):
+                        shutil.copy2(sdk / CLI_PACKAGE / "templates/quickstart/test" / filename, test)
             artifact_name, features = "rrt-chat", []
         else:
             shutil.copytree(sdk / QUICKSTART_EXAMPLE, app)
@@ -635,7 +686,16 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
     env.pop("RUSTC_WRAPPER", None)
     env.pop("RUSTC_WORKSPACE_WRAPPER", None)
     env.setdefault("CARGO_BUILD_JOBS", "4")
-    if cli:
+    if downstream_proofs:
+        # Reuse only the provisioned toolchain. Package and consumer Cargo
+        # homes remain independent, including when staging from an offline seed.
+        env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME", str(ROOT / "cdk-rsx/.rustup"))
+        env["RUSTUP_AUTO_INSTALL"] = "0"
+        if os.environ.get("CARGO_HOME"):
+            seed = Path(os.environ["CARGO_HOME"]) / "registry"
+            if seed.is_dir():
+                shutil.copytree(seed, Path(env["CARGO_HOME"]) / "registry")
+    elif cli:
         run("rustup", "toolchain", "install", toolchain, "--profile", "minimal",
             "--component", "rust-src", "--no-self-update", cwd=output, env=env)
     else:
@@ -743,7 +803,7 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
         metadata = json.loads(run(cargo, "metadata", "--format-version", "1", "--offline", "--locked",
                                   *closure_features, cwd=consumer, env=env, capture=True))
         selected = check_consumer(metadata, locked, checksums, vendor,
-                                  complete=not (stage_consumers or all_packages or cli))
+                                  complete=not (stage_consumers or all_packages or cli or downstream_proofs))
         lock_sha256 = digest(lock)
         authoring = smoke_authoring(consumer, sdk, metadata, release["version"])
         if stage_consumers:
@@ -758,6 +818,9 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
     write_json(receipt, digest_groups)
     receipt.replace(output / "release-inputs.json")
     if stage_consumers or (all_packages and pocket_ic is None and not orchestration):
+        return
+    if downstream_proofs:
+        rehearse_proofs(output, release["version"], downstream_proofs, cargo, env, proof_pocket_ic)
         return
     if cli:
         rehearse_cli(output, release["version"], pocket_ic, env)
@@ -783,6 +846,479 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
         run("npm", "ci", "--ignore-scripts", cwd=host, env=node_env)
         run("node", host / "packaged-quickstart.mjs", f"--packaged={artifact / artifact_name}",
             f"--pocket-ic={pocket_ic}", f"--result={output / 'result.json'}", cwd=host)
+
+
+def stage_retry_variant(app, variant):
+    """Change only the Rust safety and evidence declarations, keeping the peer and graph intact."""
+    shutil.copytree(app, variant)
+    for name in ("rules.rs", "operations.rs"):
+        path = variant / "src/workflows/send" / name
+        source = path.read_text()
+        if (source.count("flow::Safety::Reconcile") != 1
+                or source.count("flow::Evidence::Reconcile") != int(name == "rules.rs")):
+            raise ValueError(f"{name}: Chat participant declaration changed")
+        source = source.replace("flow::Safety::Reconcile", "flow::Safety::Idempotent")
+        path.write_text(source.replace("flow::Evidence::Reconcile", "flow::Evidence::Receipt"))
+
+    # Both modules must be present in the source snapshot before building.
+    # The policy assumes peer retention. The lifecycle allows a second effect.
+    proof = variant / "proof"
+    (proof / "ReceiptDelivery.tla").write_text(r"""---- MODULE ReceiptDelivery ----
+EXTENDS WorkflowData
+ReceiptPolicy == safety = "Idempotent"
+OneEffect == effects <= 1
+NeverRetried == ~(phase = "Delivered" /\ safety = "Idempotent")
+NeverReconciled == ~(phase = "Denied" /\ safety = "Reconcile")
+====
+""")
+    (proof / "ReceiptDelivery.cfg").write_text(
+        'SPECIFICATION Spec\nCONSTANT Mode = "Safety"\nINVARIANTS ReceiptPolicy OneEffect\n')
+    (proof / "RetryControl.tla").write_text(r"""---- MODULE RetryControl ----
+EXTENDS WorkflowLifecycle
+IssuedFirst == TaskEffects <= attempt
+OneEffect == TaskEffects <= 1
+NeverRepeated == ~(phase = "Callback" /\ attempt = 2 /\ TaskEffects = 2)
+====
+""")
+    (proof / "RetryControl.cfg").write_text("SPECIFICATION Spec\nINVARIANTS IssuedFirst OneEffect\n")
+
+
+def check_chat_proof(result, mode, witness, properties):
+    """Check that the policy, graph witnesses and obligations belong to this particular image."""
+    [participant] = result["inputs"]["participants"]
+    node = participant["node"]
+    pointer = "/States/DeliverRemote"
+    retry = mode == "Idempotent"
+    evidence = "Receipt" if retry else "Reconcile"
+    checks = {row["name"]: row for row in result["checks"]}
+    if (result["status"] != "conditional" or result["unconditional"] or result["unsupported"]
+            or result["implementation"] != "unresolved" or any(row["imported"] for row in result["sdkContracts"])
+            or any(row["status"] != "bounded" for row in result["checks"])):
+        raise ValueError(f"{mode}: expected a conditional proof with completed model checks")
+    if (participant["safety"] != mode or participant["evidence"] != evidence
+            or participant["pointer"] != pointer or participant["contractId"] != "chat.deliver.v1"):
+        raise ValueError(f"{mode}: compiled participant mismatch")
+
+    control, excluded = ("BoundShortReceipt", "BoundBlindRetry") if retry else ("BoundBlindRetry", "BoundShortReceipt")
+    reach = f"ReachRemote{node}"
+    follow = f"LifecycleRepeat{node}" if retry else f"LifecycleRecovery{node}"
+    witnesses = ("LifecycleSuccess", "LifecycleFailure", reach, follow)
+    scopes = {
+        "shared-model": ("CallTurns", "DeliveryCluster", "AsyncDelivery"),
+        "generic-policy": ("Safety", "BlindRetry", "ShortReceipt"),
+        "compiled-policy": ("BoundSafety", control, "Coverage"),
+        "workflow": ("Lifecycle", *witnesses),
+    }
+    for scope, names in scopes.items():
+        for name in names:
+            if checks[name]["scope"] != scope:
+                raise ValueError(f"{mode}: expected {scope} for {name}")
+    if (checks["BlindRetry"]["violation"] != "NoBlindRetry" or checks["ShortReceipt"]["violation"] != "SingleEffect"
+            or excluded in checks or checks[control]["violation"] != ("SingleEffect" if retry else "NoBlindRetry")
+            or checks["Coverage"]["violation"] != witness):
+        raise ValueError(f"{mode}: wrong policy control or witness")
+    for name in (control, "Coverage"):
+        trace = checks[name]["trace"]
+        if not trace or any(step["source"]["pointer"] != pointer or step["state"]["safety"] != mode for step in trace):
+            raise ValueError(f"{mode}: {name} did not use the installed participant")
+    for name in witnesses:
+        row = checks[name]
+        if (row["violation"] != "Never" + name or row["trace"][0]["source"]["pointer"] != "/States/Route"
+                or (name in (reach, follow) and row["trace"][-1]["state"]["safety"] != mode)):
+            raise ValueError(f"{mode}: missing workflow coverage for {name}")
+
+    claims = result["claims"]
+    assumptions = result["assumptions"]
+    if ([c["name"] for c in claims] != properties or len({c["check"] for c in claims}) != len(properties)
+            or any(c["status"] != "conditional" or c["modelStatus"] != "bounded" or not c["witnessReached"]
+                   or c["witnesses"] != [{"name": witness, "check": "Coverage", "claims": properties}]
+                   or checks[c["check"]]["scope"] != "compiled-policy" for c in claims)
+            or any(not a["owner"] or not a["justification"] or not a["claims"] for a in assumptions)):
+        raise ValueError(f"{mode}: missing named claims or assumption ownership")
+    bindings = [r["obligation"] for r in assumptions if "obligation" in r]
+    if not any(b["kind"] == "operation" and b["pointer"] == pointer + "/Operation"
+               and b["binding"].endswith("::SendView::remote") and b["bindingKind"] == "declared"
+               and b["implementation"] == "unresolved" for b in bindings):
+        raise ValueError(f"{mode}: missing declared Chat operation")
+    for kind in ("participant", "receipt-retention"):
+        rows = [a for a in assumptions if a.get("obligation", {}).get("kind") == kind]
+        if kind == "receipt-retention" and not retry:
+            if rows:
+                raise ValueError("Reconcile must not require idempotent receipt retention")
+            continue
+        [row] = rows
+        if (row["owner"] != "peer" or row["participant"] != participant or row["status"] != "unresolved"
+                or any(c["id"] not in row["claims"] or row["id"] not in c["assumptions"] for c in claims)):
+            raise ValueError(f"{mode}: {kind} dependency is missing from a named claim")
+
+
+def rehearse_design(cli, output, jar, env):
+    """A first conversation starts with no Rust, Cargo manifest or application."""
+    app = output / "idea"
+    app.mkdir()
+    run(cli, "proof", "init", cwd=app, env=env)
+    run(cli, "proof", "doctor", "--design-only", "--tlc-jar", jar, cwd=app, env=env)
+    evidence = output / "idea-design"
+    run(cli, "proof", "check", "--design-only", "--tlc-jar", jar, "--out-dir", evidence,
+        cwd=app, env=env)
+    report = json.loads((evidence / "report.json").read_bytes())
+    model = report["claims"][0]["model"]
+    if (report["status"] != "design-checked" or report["qualified"]
+            or model["target"] != "ic" or "ICRules" not in model["loadedModules"]
+            or [row["status"] for row in report["checks"]] != ["bounded", "fault-detected"]
+            or set(model["witnesses"]) != {"NeverSold", "NeverUncertain", "NeverTrapped", "NeverRecovered"}):
+        raise ValueError("the packaged default needs a checked IC design, recovery and a fault control")
+    return digest(evidence / "report.json")
+
+
+def qualified_workspace(cli, output, app, directory, jar, env, pocket_ic, claim, expected, kinds):
+    """Require the packaged app's exact evidence, including both sides of step checking."""
+    run("npm", "ci", "--ignore-scripts", "--prefix", "test", cwd=app, env=env)
+    tools = ("--tlc-jar", jar, "--pocket-ic", pocket_ic)
+    run(cli, "proof", "doctor", *tools, cwd=app, env=env)
+    run(cli, "proof", "check", "--qualify", *tools, "--offline",
+        "--compatibility-package-archives", output / "package-target/package",
+        "--out-dir", directory, cwd=app, env=env)
+    report = json.loads((directory / "report.json").read_bytes())
+    if (report["status"] != "checks-passed" or report["implementation"] != "unresolved"
+            or report["skipped"] or not report["qualificationRequested"] or not report["qualified"]
+            or [r["id"] for r in report["claims"]] != [claim]):
+        raise ValueError(f"{app.name}: expected a qualified plan with limited scope")
+    result = report["claims"][0]
+    if (not result["qualified"] or result["implementation"] != "unresolved"
+            or set(result["qualifiedEvidence"]) != expected or set(result["evidenceKinds"]) != kinds):
+        raise ValueError(f"{app.name}: incomplete or overstated claim evidence")
+    steps = next(row for row in report["checks"] if row["kind"] == "steps")
+    evidence = json.loads((directory / steps["name"] / "result.json").read_bytes())
+    phases = evidence["phases"]
+    if (evidence["status"] != "bounded" or set(phases) != {"native", "installed"}
+            or any(not p["selectedCommits"] or p["exclusions"] for p in phases.values())):
+        raise ValueError(f"{app.name}: the packaged example must check all observed steps")
+    return phases
+
+
+def reject_extra_credit(cli, output, app, jar, env):
+    """Keep the original evidence intact and challenge its check on real Rust."""
+    broken = output / "extra-credit"
+    broken.mkdir()
+    for path in ("src", "proof"):
+        shutil.copytree(app / path, broken / path)
+    for path in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "build.rs"):
+        shutil.copyfile(app / path, broken / path)
+    book = broken / "src/book/mod.rs"
+    original = book.read_text()
+    if original.count("self.credited += amount;") != 1:
+        raise ValueError("the extra-credit control must change exactly one Rust credit")
+    book.write_text(original.replace("self.credited += amount;", "self.credited += amount + 1;"))
+    directory = output / "credit-control"
+    result = subprocess.run([
+        cli, "model", "compare", "--target", "portable", "--model", "proof/BookRules.tla",
+        "--tlc-jar", jar, "--input", "proof/book.rs", "--input", "src/book/mod.rs",
+        "--input", "Cargo.lock", "--min-states", "24", "--require-outcome", "commit",
+        "--require-outcome", "refusal", "--out-dir", directory, "--",
+        "cargo", "test", "--offline", "--locked", "--lib", "settlement_graph",
+    ], cwd=broken, env=env)
+    report = json.loads((directory / "report.json").read_bytes())
+    row = report["counterexample"]
+    expected = [63, 37, 0, 0, 7, 37, 1, 37, 7, 37, 1, 1]
+    if (result.returncode != 1 or report["status"] != "refuted" or report["phase"] != "native"
+            or report["final"] is not True or row["prefix"] != [[0, 0, 0, 0]]
+            or row["action"] != [1, 7, 37, 1] or row["expected"]["after"] != expected
+            or row["observed"]["after"] != [*expected[:7], 38, *expected[8:]]
+            or any(row[side]["kind"] != "commit" or row[side]["reply"] != [1]
+                   for side in ("expected", "observed"))):
+        raise ValueError("expected a committed credit of 38 instead of 37 in the faulty Rust owner")
+    return digest(directory / "report.json")
+
+
+def rehearse_workspace(cli, output, jar, env, pocket_ic):
+    """Run the same editable designs before and after building the packaged starters."""
+    idea = rehearse_design(cli, output, jar, env)
+    app = output / "settlement"
+    run(cli, "new", app, "--example", "settlement", "--agent", "codex", cwd=output, env=env)
+    guide = Path(run(cli, "docs", "cdk-rsx", "docs/migrating-0.1.5.md", "--offline",
+                     cwd=app, env=env, capture=True).strip())
+    if "Prepare<ClosureNotice, CommitToken>" not in guide.read_text():
+        raise ValueError("the resolved SDK must ship the direct Rechain port")
+    run(cli, "proof", "check", "--design-only", "--tlc-jar", jar,
+        "--out-dir", output / "design", cwd=app, env=env)
+    design = json.loads((output / "design/report.json").read_bytes())
+    if (design["status"] != "design-checked"
+            or [(r["name"], r["status"]) for r in design["checks"]] !=
+            [("design", "bounded"), ("refund", "fault-detected"), ("missing", "fault-detected")]
+            or set(design["checks"][0]["witnesses"]) !=
+            {"NeverHeldAfterCredit", "NeverPaid", "NeverRecovered", "NeverStale"}):
+        raise ValueError("the settlement design must exercise recovery and detect both unsafe policies")
+    result = {"design": digest(output / "design/report.json")}
+    rechain = {}
+    if pocket_ic:
+        common = {"model", "control", "build", "installed", "induction", "steps"}
+        steps = qualified_workspace(cli, output, app, output / "workspace", jar, env, pocket_ic,
+                                    "ExactSettlement", {"workflow-trace", "installed-steps"},
+                                    common | {"contracts", "custom", "workflow"})
+        if steps["native"]["rows"] != 192 or steps["installed"]["rows"] != 12:
+            raise ValueError("the Settlement relation must cover 192 native and 12 installed rows")
+        result["extra_credit_control"] = reject_extra_credit(cli, output, app, jar, env)
+        delivery = json.loads((output / "workspace/workflow/report.json").read_bytes())
+        trace = delivery["workflowTrace"]
+        if (trace["status"] != "matched" or
+                [match["step"] for match in trace["matches"]] != ["Blocked", "Denied", "Paid"]):
+            raise ValueError("the installed payment did not match one compiled Takt execution")
+        view = output / "settlement.html"
+        run(cli, "takt", "view", "src/workflows/payout/payout.takt.json",
+            "--guide", "workflow-guide.json",
+            "--focus", "Credit", "--report", output / "workspace/workflow/report.json",
+            "--output", view, cwd=app, env=env)
+        payload = view.read_text().split('id="snapshot">', 1)[1].split("</script>", 1)[0]
+        if [c["step"] for c in json.loads(payload)["checkpoints"]] != ["Blocked", "Denied", "Paid"]:
+            raise ValueError("the workflow view lost a matched checkpoint")
+        result["workspace"] = digest(output / "workspace/report.json")
+        notices = output / "notices"
+        run(cli, "new", notices, "--example", "rechain", "--agent", "codex", cwd=output, env=env)
+        directory = output / "notice-workspace"
+        rows = qualified_workspace(cli, output, notices, directory, jar, env, pocket_ic,
+                                   "Monotone", {"installed-steps"}, common)
+        if rows["native"]["rows"] != 168 or rows["installed"]["rows"] != 6:
+            raise ValueError("the Rechain relation must cover 168 native transitions and six installed calls")
+        rechain["workspace"] = digest(directory / "report.json")
+    return {"idea": idea, "settlement": result, "rechain": rechain}
+
+
+def rehearse_proofs(output, version, jar, cargo, env, pocket_ic=None):
+    """Run the public commands from new registry-only applications."""
+    app, variant = output / "consumer", output / "idempotent"
+    stage_retry_variant(app, variant)
+    if pocket_ic:
+        # A false application policy, independent of the two SDK mutants.
+        (app / "proof/AlwaysRetry.tla").write_text(r"""---- MODULE AlwaysRetry ----
+EXTENDS WorkflowData
+RequireRetry == ~(phase = "Denied" /\ ~pending /\ ~hasExpiry)
+NeverRefused == ~(phase = "Denied" /\ ~pending)
+====
+""")
+        (app / "proof/AlwaysRetry.cfg").write_text(
+            'SPECIFICATION Spec\nCONSTANT Mode = "Safety"\nINVARIANT RequireRetry\n')
+    install = output / "installed"
+    run(cargo, "install", "--locked", "--offline", "--root", install,
+        "--version", f"={version}", "cdk-rsx-cli", cwd=output,
+        env=dict(env, CARGO_TARGET_DIR=str(output / "cli-target")))
+    cli = install / "bin/cdk-rsx"
+    if pocket_ic:
+        env = dict(env, POCKET_IC_BIN=str(pocket_ic), npm_config_cache=str(output / "npm-cache"))
+        for consumer in (app, variant):
+            run("npm", "ci", "--ignore-scripts", "--prefix", "test", cwd=consumer, env=env)
+    workspaces = rehearse_workspace(cli, output, jar, env, pocket_ic)
+
+    def build(consumer, name, directory, *flags):
+        run(cli, "build", "--name", name, "--features", "delivery-pilot", "--locked", "--offline",
+            "--out-dir", directory, "--compatibility-package-archives", output / "package-target/package",
+            *flags, cwd=consumer, env=env)
+        return directory / f"{name}.manifest.json"
+
+    def prove(manifest, module="ChatDelivery", witness="NeverRefusedDelivery"):
+        claims = {"ChatDelivery": "MatchingOperation,NoSecondDelivery",
+                  "ReceiptDelivery": "ReceiptPolicy,OneEffect",
+                  "RetryControl": "IssuedFirst,OneEffect",
+                  "AlwaysRetry": "RequireRetry"}[module]
+        return [cli, "prove", "--build-manifest", manifest, "--workflow", "src/workflows/send/send.takt.json",
+                "--invariants", f"proof/{module}.tla", "--witness", f"{claims}={witness}", "--offline", "--tlc-jar", jar]
+
+    def check(consumer, args, folder, status, code):
+        directory = output / folder
+        attempt = subprocess.run([*args, "--bounded", "--explain", "--out-dir", directory], cwd=consumer, env=env)
+        path = directory / "report.json"
+        if attempt.returncode != code or not path.is_file():
+            raise ValueError(f"{folder}: expected exit {code} and a proof report, got exit {attempt.returncode}")
+        result = json.loads(path.read_bytes())
+        if result["status"] != status:
+            raise ValueError(f"{folder}: expected {status}, got {result['status']}")
+        return result
+
+    manifest = build(app, "chat", output / "artifacts")
+    workflow = app / "src/workflows/send/send.takt.json"
+    command = prove(manifest)
+    first = output / "proof"
+    result = check(app, command, "proof", "conditional", 0)
+    report = first / "report.json"
+    properties = ["MatchingOperation", "NoSecondDelivery"]
+    check_chat_proof(result, "Reconcile", "NeverRefusedDelivery", properties)
+    sdk = first / "verification"
+    run(sys.executable, "-B", sdk / "tools/sdk_contracts.py", "installed",
+        "--manifest-path", app / "Cargo.toml", "--output", output / "contracts",
+        "--contract", "takt", "--contract", "reactor", "--contract", "store", cwd=app, env=env)
+    installed = json.loads((output / "contracts/summary.json").read_bytes())
+    if (installed["importable"] or "ic-certification" not in installed["dependencyDifferences"]
+            or not all(installed["contracts"][name]["status"] == "matched-source-only"
+                       for name in ("takt", "reactor", "store"))):
+        raise ValueError("the packaged app failed to match the required orchestration sources")
+    run(*command, "--check", report, "--bounded", "--out-dir", output / "rechecked", cwd=app, env=env)
+
+    # A conditional report must remain a failure in normal qualification mode.
+    strict = subprocess.run([*command, "--check", report, "--out-dir", output / "strict"], cwd=app, env=env)
+    if strict.returncode != 1 or json.loads((output / "strict/report.json").read_bytes()) != result:
+        raise ValueError("strict recheck unexpectedly qualified the application or drifted")
+    controls = []
+
+    def reject(name, path, replacement, expected):
+        before = path.read_bytes()
+        if before == replacement:
+            raise ValueError(f"{name} control did not change its subject")
+        try:
+            path.write_bytes(replacement)
+            attempt = subprocess.run([*command, "--check", report, "--bounded", "--out-dir", output / name],
+                                     cwd=app, env=env, text=True, capture_output=True)
+            if attempt.returncode == 0 or expected not in attempt.stderr:
+                raise ValueError(f"{name}: expected {expected}, got {attempt.stderr[-1000:]}")
+            controls.append(name)
+        finally:
+            path.write_bytes(before)
+
+    for name, path in (("workflow", workflow), ("lock", app / "Cargo.lock"),
+                       ("invariant", app / "proof/ChatDelivery.tla"),
+                       ("sdk", output / f"vendor/cdk-rsx-takt-{version}/src/lib.rs"),
+                       ("binding", app / "src/workflows/send/rules.rs")):
+        reject(name, path, path.read_bytes() + b"\n", "build source changed")
+    rules = sdk / "proofs/ic-protocol/ICRules.tla"
+    reject("ic-model", rules, rules.read_bytes().replace(b"returns /\\ fits", b"returns"), "stale proof inputs")
+    wrong = json.loads(report.read_bytes())
+    wrong["checks"][0]["distinct"] += 1
+    reject("modified-result", report, json.dumps(wrong).encode(), "claims or results differ")
+
+    # Rebuild a second real artifact. A different target must invalidate the
+    # first report even though its graph, property and source versions agree.
+    def stale(name, consumer, other):
+        changed = subprocess.run([*prove(other), "--check", report, "--bounded", "--out-dir", output / f"{name}-check"],
+                                 cwd=consumer, env=env, text=True, capture_output=True)
+        if changed.returncode == 0 or "stale proof inputs" not in changed.stderr:
+            raise ValueError(f"{name} change did not invalidate the proof: {changed.stderr[-1000:]}")
+        controls.append(name)
+
+    stale("target", app, build(app, "chat32", output / "alternate", "--wasm-target", "wasm32-unknown-unknown"))
+    second = build(variant, "chat", output / "idempotent-artifacts")
+    stale("participant", variant, second)
+    missing = check(variant, prove(second), "wrong-witness", "unresolved", 1)
+    coverage = next(row for row in missing["checks"] if row["name"] == "Coverage")
+    if (coverage["status"] != "unresolved" or "unreachable: NeverRefusedDelivery" not in coverage["reason"]
+            or [c["name"] for c in missing["claims"]] != properties
+            or any(c["status"] != "unresolved" or c["modelStatus"] != "bounded" or c["witnessReached"]
+                   for c in missing["claims"])):
+        raise ValueError("the Idempotent build did not reject the Reconcile witness")
+    controls.append("wrong-witness")
+    retried = prove(second, "ReceiptDelivery", "NeverRetried")
+    policy = check(variant, retried, "idempotent-proof", "conditional", 0)
+    check_chat_proof(policy, "Idempotent", "NeverRetried", ["ReceiptPolicy", "OneEffect"])
+    separate = retried.copy()
+    separate[separate.index("--witness") + 1] = "ReceiptPolicy=NeverRetried"
+    separate.extend(["--witness", "OneEffect=NeverReconciled"])
+    partial = check(variant, separate, "separate-witnesses", "unresolved", 1)
+    reached, missing = partial["claims"]
+    if (reached["status"] != "conditional" or not reached["witnessReached"]
+            or missing["status"] != "unresolved" or missing["witnessReached"]
+            or [w["name"] for w in reached["witnesses"]] != ["NeverRetried"]
+            or [w["name"] for w in missing["witnesses"]] != ["NeverReconciled"]
+            or any(c["modelStatus"] != "bounded" for c in partial["claims"])):
+        raise ValueError("a reachable delivery must not cover an unreachable reconciliation")
+    controls.append("separate-witnesses")
+    windows = {r["name"]: r for r in policy["checks"]}
+    ident = policy["inputs"]["participants"][0]["node"]
+    for case, phase, now in (("DeliveryBefore", "Delivered", 1), ("DeliveryAt", "Delivered", 2),
+                             ("DeliveryAfter", "Delivered", 3), ("RefuseAt", "Denied", 2), ("RefuseAfter", "Denied", 3)):
+        window = windows[f"{case}{ident}"]
+        last = window["trace"][-1]["state"]
+        if (window["scope"] != "compiled-policy" or not last["hasExpiry"] or last["now"] != now
+                or last["node"] != ident or last["phase"] != phase or last["effects"] != 1):
+            raise ValueError(f"{case}: missing compiled receipt boundary")
+    if (policy["workflow"] != result["workflow"]
+            or policy["inputs"]["build"]["wasmSha256"] == result["inputs"]["build"]["wasmSha256"]):
+        raise ValueError("the variant must exercise the same workflow under a different Wasm policy")
+
+    # The lifecycle deliberately makes no peer deduplication assumption.
+    mixed = check(variant, prove(second, "RetryControl", "NeverRepeated"), "mixed-claims", "refuted", 1)
+    checks = {row["name"]: row for row in mixed["checks"]}
+    good, bad = mixed["claims"]
+    counterexample = checks[bad["check"]]
+    if (good["name"] != "IssuedFirst" or good["status"] != "conditional"
+            or bad["name"] != "OneEffect" or bad["status"] != "refuted"
+            or checks["Coverage"]["violation"] != "NeverRepeated" or counterexample["violation"] != "OneEffect"
+            or counterexample["trace"][-1]["state"]["effects"] != 2
+            or counterexample["trace"][-1]["source"]["pointer"] != "/States/DeliverRemote"
+            or any(row["status"] != "bounded" for row in mixed["checks"] if row is not counterexample)):
+        raise ValueError("the missing receipt did not refute precisely the lifecycle OneEffect property")
+    controls.append("mixed-claims")
+    replays = {}
+    if pocket_ic:
+        for label, consumer, args, status, code, outcome, effects in (
+                ("reconcile", app, command, "conditional", 0, "observed", 1),
+                ("idempotent", variant, retried, "refuted", 1, "refuted", 2)):
+            replay_report = check(consumer, [*args, "--replay-scenario", "test/replay-chat.mjs"],
+                                  f"replay-{label}", status, code)
+            replay = replay_report["replay"]
+            request = replay["nativeRequest"]
+            if (request["status"] != "outside-fixture" or request["fixtureBytes"] != 8
+                    or request["observedBytes"] != len(bytes.fromhex(replay["operation"]["requestHex"]))
+                    or request["observedBytes"] != 37):
+                raise ValueError(f"{label}: expected the full 37-byte Chat request outside the native fixture")
+            if effects == 2 and (replay["failedProperty"] != "SingleEffect" or
+                    any(c["status"] != "unresolved" or not c["refutedAssumptions"]
+                        for c in replay_report["claims"])):
+                raise ValueError("the refuted receipt guarantee still supports a claim")
+            if (replay["status"] != outcome or len(replay["operation"]["key"]) != 5
+                    or replay["observations"][-1]["effects"] != effects
+                    or replay["retention"][-2:] != [{"messages": 300, "receipt": "1"}, {"messages": 301, "receipt": None}]):
+                raise ValueError(f"{label}: wrong installed replay result")
+            replays[label] = {"status": outcome, "effects": effects,
+                              "report": digest(output / f"replay-{label}/report.json")}
+        own = check(app, [*prove(manifest, "AlwaysRetry", "NeverRefused"), "--replay-scenario",
+                          "test/replay-chat.mjs", "--replay-case", "Application"], "replay-property", "refuted", 1)
+        if (own["claims"][0]["status"] != "refuted" or own["replay"]["status"] != "observed"
+                or own["replay"]["violation"] != "RequireRetry"
+                or not all(row["matchesCounterexample"] for row in own["replay"]["comparison"])):
+            raise ValueError("failed to reproduce the app's refusal counterexample")
+        controls.append("application-replay")
+    write_json(output / "result.json", {"status": "PASS", "scope": "packaged downstream rehearsal",
+               **workspaces,
+               "manifest": digest(manifest), "report": digest(report),
+               "idempotent": {"manifest": digest(second), "report": digest(output / "idempotent-proof/report.json")},
+               "replay": replays, "rejected": controls, "implementation": result["implementation"]})
+
+
+def check_starter_guidance(executable, demo, vendor, version, example, env):
+    skills = {f"cdk-rsx-app-{name}": "cdk-rsx"
+              for name in ("create", "build", "test", "evolution", "deploy")}
+    skills["cdk-rsx-profile"] = "cdk-rsx"
+    if example != "quickstart":
+        skills[f"cdk-rsx-{example}-evolution"] = f"cdk-rsx-{example}"
+    for name, package in skills.items():
+        relative = Path("skills") / name / "SKILL.md"
+        installed = demo / ".agents" / relative
+        bundled = vendor / f"{package}-{version}" / relative
+        if installed.read_bytes() != bundled.read_bytes():
+            raise ValueError(f"{example}: installed {name} differs from {bundled}")
+
+    if example == "takt":
+        for package, guide in (("cdk-rsx", "docs/consumer.md"),
+                               ("cdk-rsx-takt", "docs/authoring.md"),
+                               ("cdk-rsx-takt", "docs/evolution.md")):
+            located = run(executable, "docs", package, guide, cwd=demo, env=env, capture=True).strip()
+            expected = vendor / f"{package}-{version}" / guide
+            if Path(located) != expected.resolve(strict=True):
+                raise ValueError(f"unexpected {package} guide: {located}")
+
+
+def check_mixed_minima_policies(results, images):
+    # All mixed images use SlotArena. ThinLTO can otherwise make its library's
+    # policy inventory depend on unrelated code linked by a particular image.
+    prefix = "sdk/crates/cdk-rsx-collections-minima/src/"
+    expected = None
+    for name in images:
+        path = results / name / f"{name}.policies.json"
+        rows = json.loads(path.read_bytes())["entries"]
+        policies = {r["scope"]: r["raw"] for r in rows if r["scope"].startswith(prefix)}
+        if not any(scope.startswith(prefix + "slot_arena.rs:") for scope in policies):
+            raise ValueError(f"{path}: missing Minima SlotArena policy")
+        if expected is not None and policies != expected:
+            raise ValueError(f"{path}: mixed Ashroot images disagree on Minima collection policies")
+        expected = policies
 
 
 def rehearse_cli(output, version, pocket_ic, env):
@@ -838,11 +1374,9 @@ def rehearse_cli(output, version, pocket_ic, env):
         results.mkdir()
         selector = () if quickstart else ("--example", example)
         run(executable, "new", demo, *selector, "--agent", "codex", cwd=output, env=app_env)
+        check_starter_guidance(executable, demo, output / "vendor", version, example, app_env)
         run("npm", "ci", "--ignore-scripts", "--prefix", "test", cwd=demo, env=app_env)
         if quickstart:
-            for name in ("cdk-rsx-app-create", "cdk-rsx-app-build"):
-                if not (demo / ".agents/skills" / name / "SKILL.md").is_file():
-                    raise ValueError(f"CLI did not install {name} during scaffolding")
             run(executable, "lock", "--offline", cwd=demo, env=app_env)
             lock = demo / "Cargo.lock"
             original_lock = lock.read_bytes()
@@ -859,11 +1393,9 @@ def rehearse_cli(output, version, pocket_ic, env):
                         env=app_env, capture=True).strip()
             if not Path(guide).is_relative_to(output / "vendor"):
                 raise ValueError(f"CLI found a Store guide outside the resolved Cargo package: {guide}")
-            run(executable, "skills", "install", "cdk-rsx-profile", "--agent", "codex", cwd=demo, env=app_env)
-            if not (demo / ".agents/skills/cdk-rsx-profile/SKILL.md").is_file():
-                raise ValueError("CLI did not install the optional profiling skill")
-        elif not (demo / f".agents/skills/cdk-rsx-{example}-evolution/SKILL.md").is_file():
-            raise ValueError(f"CLI did not install the packaged {example} skill during scaffolding")
+            run(executable, "skills", "install", "cdk-rsx-profile", "--agent", "claude", cwd=demo, env=app_env)
+            if not (demo / ".claude/skills/cdk-rsx-profile/SKILL.md").is_file():
+                raise ValueError("CLI did not install the individual profiling skill")
         companion = {"ashroot": "examples/leaderboard.rs", "rechain": "docs/verify-history.mjs"}.get(example)
         if companion:
             package = f"cdk-rsx-{example}"
@@ -885,6 +1417,8 @@ def rehearse_cli(output, version, pocket_ic, env):
             run(executable, "build", "--offline", "--locked", "--compatibility-package-archives", archives,
                 "--name", name, "--out-dir", results / name, *flags, cwd=demo, env=app_env)
             manifests[name] = results / name / f"{name}.manifest.json"
+        if example == "ashroot":
+            check_mixed_minima_policies(results, manifests)
         rehearsal_env = app_env
         if quickstart and os.name == "posix":
             # Both CLI paths must work with a caller TMPDIR deeper than a
@@ -924,12 +1458,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="new directory outside the checkout")
     parser.add_argument("--pocket-ic", type=Path, help="compatible local PocketIC executable")
+    parser.add_argument("--proof-pocket-ic", type=Path, metavar="BINARY",
+                        help="also replay both downstream Chat policies on local PocketIC")
     parser.add_argument("--all-packages", action="store_true", help="verify every SDK workspace crate archive")
     parser.add_argument("--previous-public-packages", type=Path, metavar="JSON",
                         help="reuse exact crates.io archives for unchanged packages from the previous public release")
     parser.add_argument("--release-tag", metavar="TAG",
                         help="require the manifest repository to advertise TAG at the checked-out commit")
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--downstream-proofs", type=Path, metavar="TLC_JAR",
+                       help="install the CLI and check a separate Chat app against the staged registry")
     modes.add_argument("--cli", action="store_true", help="install the staged Rust CLI and rehearse its examples")
     modes.add_argument("--mixed-ashroot", action="store_true", help="rehearse the mixed-engine Ashroot probe")
     modes.add_argument("--orchestration", action="store_true", help="package and build the Chat canister")
@@ -937,6 +1475,8 @@ def main():
     modes.add_argument("--stage-consumers", type=Path, action="append", metavar="APP",
                        help="stage archives and normalize an external app manifest; repeat for a shared archive set")
     args = parser.parse_args()
+    if args.proof_pocket_ic and not args.downstream_proofs:
+        parser.error("--proof-pocket-ic requires --downstream-proofs")
     if args.previous_public_packages and not args.all_packages:
         parser.error("--previous-public-packages requires --all-packages")
     if args.bundle_only:
@@ -946,13 +1486,15 @@ def main():
             print(archive)
     else:
         if args.pocket_ic is None and (args.mixed_ashroot or args.cli or not (
-            args.orchestration or args.stage_consumers or args.all_packages
+            args.orchestration or args.stage_consumers or args.all_packages or args.downstream_proofs
         )):
             parser.error("--pocket-ic is required for installed rehearsals")
         pocket_ic = args.pocket_ic.resolve(strict=True) if args.pocket_ic else None
         consumers = [path.resolve(strict=True) for path in args.stage_consumers or ()]
         rehearse(args.output.resolve(), pocket_ic, args.mixed_ashroot, args.orchestration, consumers,
                  args.all_packages, release_tag=args.release_tag, cli=args.cli,
+                 downstream_proofs=args.downstream_proofs.resolve(strict=True) if args.downstream_proofs else None,
+                 proof_pocket_ic=args.proof_pocket_ic.resolve(strict=True) if args.proof_pocket_ic else None,
                  previous_public_packages=(args.previous_public_packages.resolve(strict=True)
                                            if args.previous_public_packages else None))
 

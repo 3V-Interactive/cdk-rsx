@@ -1,0 +1,25 @@
+{
+  "workflows": {
+    "escrow.payout": {
+      "graphSha256": "1d3f2f824b48a1d104fb232c2de8a8a823f1a5ce871da753f0f975b43efe1017",
+      "steps": {
+        "Credit": {
+          "title": "Pay the seller",
+          "what": "The desk holds the order amount. The vault can credit it once, before the deadline. The other spender can use only the remaining balance.",
+          "next": "A receipt matching this order, amount and deadline lets the desk finish the payment even after expiry.",
+          "risk": "A lost reply can hide a completed credit. The desk checks the receipt instead of paying again. If delivery was too late, there is no receipt. The hold can then block later payments and upgrades indefinitely."
+        },
+        "Settle": {
+          "title": "Close the hold",
+          "what": "The desk checks that the payment matches the held order and marks it paid.",
+          "next": "The money is now spent. This step does not send a second payment."
+        },
+        "Done": {
+          "title": "Confirm payment",
+          "what": "The desk reports this order as paid. It can accept a higher order number if funds remain."
+        }
+      },
+      "version": 1
+    }
+  }
+}

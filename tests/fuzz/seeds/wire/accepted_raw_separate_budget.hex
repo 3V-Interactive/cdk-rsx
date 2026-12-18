@@ -1,5 +1,5 @@
-# Raw Packet: empty id/title/body;130 zero scores; false; None. Accepted input
-# and output serialization have separate conservative resource allowances.
+# Empty id/title/body, 130 zero scores, false, None and an empty extension block.
+# Encoding needs more node visits than decoding.
 00 00 00 82 01
 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
@@ -9,4 +9,4 @@
 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-00 00 00 00
+00 00 00 00 00

@@ -1,9 +1,16 @@
-//! The root attaches just the history owner to the shared stable provider.
+//! Stable history plus retained credits and one replay slot.
 #[cdk_rsx::root(state = App, init = install, restore = reopen)]
 pub mod memory;
 
-use crate::writes::Observed;
+use crate::{
+    credits::{self, Credits, Payments},
+    writes::Observed,
+};
 use cdk_rsx_engine_hylix::{Arena, HYLIX_POLICY, WorkingSetConfig};
+use cdk_rsx_rechain::{
+    Chain,
+    idempotency::{self, Idempotency},
+};
 use cdk_rsx_rechain::{ChainConfig, Limits, Runtime, stable};
 use cdk_rsx_store::{Actor, Error, Result, Store};
 use memory::current as Mem;
@@ -14,17 +21,22 @@ pub(crate) struct App {
     actor: Actor<Mem::Memory>,
     #[service]
     history: Rc<Runtime>,
+    #[service]
+    credits: Credits,
 }
 
-fn chains() -> [ChainConfig<'static>; 1] {
-    [ChainConfig::of::<crate::Log>(
-        "test",
-        "",
-        Limits {
-            max_local_records: 3,
-            ..Default::default()
-        },
-    )]
+fn chains() -> [ChainConfig<'static>; 2] {
+    [
+        ChainConfig::of::<crate::Log>(
+            "test",
+            "",
+            Limits {
+                max_local_records: 3,
+                ..Default::default()
+            },
+        ),
+        ChainConfig::of::<Payments>("payments", "", Limits::default()),
+    ]
 }
 
 impl App {
@@ -32,25 +44,40 @@ impl App {
         let actor = store.install(&Mem::KEY, |scope| {
             let root = scope.create(&Mem::KEY, ())?;
             let history = stable::new(scope, &chains()).expect("stable owner");
-            root.reference()
-                .children(scope, &Mem::KEY)?
-                .history
-                .attach(scope, history)?;
+            let children = root.reference().children(scope, &Mem::KEY)?;
+            children.history.attach(scope, history)?;
+            children.credits.attach(scope, credits::create(scope)?)?;
+            let replay = idempotency::memory::new(scope, Payments::ID, 1).expect("replay owner");
+            children.replay.attach(scope, replay)?;
             Ok(root)
         })?;
         Self::bind(actor)
     }
 
     fn bind(actor: Actor<Mem::Memory>) -> Result<Self> {
-        let runtime = actor.read(|scope, root| {
-            let history = root
-                .children(scope, &Mem::KEY)?
+        let (runtime, credits) = actor.read(|scope, root| {
+            let children = root.children(scope, &Mem::KEY)?;
+            let credits = children
+                .credits
+                .reference(scope)?
+                .ok_or(Error::NotInstalled)?;
+            let replay = children
+                .replay
+                .reference(scope)?
+                .ok_or(Error::NotInstalled)?;
+            let history = children
                 .history
                 .reference(scope)?
                 .ok_or(Error::NotInstalled)?;
-            Ok(Runtime::bind_stable(scope, history, &chains()).expect("bind history"))
+            Ok((
+                Runtime::bind_stable(scope, history, &chains()).expect("bind history"),
+                Credits::bind(
+                    credits,
+                    Idempotency::bind(scope, replay, Payments::ID, 1).expect("bind replay"),
+                ),
+            ))
         })?;
-        Ok(Self::new(actor, runtime))
+        Ok(Self::new(actor, runtime, credits))
     }
 }
 // A large record must evict dirty segments while dispatch is still in progress.

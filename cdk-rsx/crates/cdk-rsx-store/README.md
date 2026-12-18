@@ -6,6 +6,11 @@ lifecycle. `Store` is its transient capability; `Actor<M>` binds the active root
 Services hold nonowning ModuleRef identities and project one existing access
 frame through `binding::Memory`/MemoryView.
 
+For one action spanning several owners, [compose their reducers](docs/authoring.md#decide-and-apply-a-private-change)
+in a private service. Each owner decides from its own data and the action.
+Store prepares the whole tuple before applying any write. Dispatch locally
+for unlogged work or wrap the tree once with Rechain for recorded work.
+
 A frozen Nyxus memory version declares separate `Data: NyxusData` and
 `Children: ModuleChildren`. Use `#[cdk_rsx_store::memory(owner = crate::owner)]`
 to generate its opaque marker, private KEY, source contract and actual-cell ABI;

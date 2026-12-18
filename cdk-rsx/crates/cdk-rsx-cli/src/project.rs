@@ -30,6 +30,7 @@ const QUICKSTART: &[(&str, &str)] = example_files!("quickstart";
 
 const TAKT: &[(&str, &str)] = example_files!("takt";
     "build.rs",
+    "workflow-guide.json",
     "src/lib.rs",
     "src/root/mod.rs",
     "src/root/memory/mod.rs",
@@ -43,6 +44,39 @@ const TAKT: &[(&str, &str)] = example_files!("takt";
     "test/rehearse.mjs",
 );
 
+const SETTLEMENT: &[(&str, &str)] = example_files!("settlement";
+    "build.rs",
+    "workflow-guide.json",
+    "proof/BookRules.tla",
+    "proof/Delivery.cfg",
+    "proof/Delivery.tla",
+    "proof/Escrow.cfg",
+    "proof/Escrow.tla",
+    "proof/Refund.cfg",
+    "proof/TrustMissing.cfg",
+    "proof/book.rs",
+    "proof/project.py",
+    "proof/settlement.smt2",
+    "proof/verification.toml",
+    "src/book/memory/mod.rs",
+    "src/book/memory/v1.rs",
+    "src/book/mod.rs",
+    "src/lib.rs",
+    "src/root/memory/mod.rs",
+    "src/root/memory/v1.rs",
+    "src/root/mod.rs",
+    "src/runtime.rs",
+    "src/workflows/mod.rs",
+    "src/workflows/payout/memory/mod.rs",
+    "src/workflows/payout/memory/v1.rs",
+    "src/workflows/payout/mod.rs",
+    "src/workflows/payout/operations.rs",
+    "src/workflows/payout/payout.takt.json",
+    "src/workflows/payout/rules.rs",
+    "test/graph.mjs",
+    "test/rehearse.mjs",
+);
+
 const RECHAIN: &[(&str, &str)] = example_files!("rechain";
     "src/lib.rs",
     "src/history.rs",
@@ -53,6 +87,7 @@ const RECHAIN: &[(&str, &str)] = example_files!("rechain";
     "src/notices/mod.rs",
     "src/notices/memory/mod.rs",
     "src/notices/memory/v1.rs",
+    "test/graph.mjs",
     "test/rehearse.mjs",
 );
 
@@ -61,6 +96,7 @@ pub(crate) enum Example {
     Quickstart,
     Ashroot,
     Takt,
+    Settlement,
     Rechain,
 }
 
@@ -150,12 +186,16 @@ pub(crate) fn new(path: &Path, toolchain: &str, example: Example) -> Result<()> 
     let files = match example {
         Example::Quickstart => QUICKSTART,
         Example::Takt => TAKT,
+        Example::Settlement => SETTLEMENT,
         Example::Rechain => RECHAIN,
         Example::Ashroot => return crate::ashroot::new(path, toolchain),
     };
     let name = package_name(path)?;
     populate_directory(path, |staging| {
         write_support(staging, toolchain)?;
+        if matches!(example, Example::Rechain) {
+            crate::prove::model::notice_example(staging)?;
+        }
         for (relative, text) in files {
             let target = staging.join(relative);
             fs::create_dir_all(target.parent().expect("template file has a parent"))?;

@@ -1,0 +1,2 @@
+# Timeout and unknown both require evidence. Physical exits lag settlement.
+dc 02 01 ff ff 07 00

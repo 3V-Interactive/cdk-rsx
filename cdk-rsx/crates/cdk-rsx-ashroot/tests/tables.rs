@@ -1100,6 +1100,31 @@ mod self_foreign {
         }
     }
     #[test]
+    fn check_inserts_follows_scalar_order_for_same_table_parents() {
+        let (actor, db) = root::install();
+        actor
+            .with(|scope, _| {
+                let node = |parent: u64| Node {
+                    parent: Some(parent).into(),
+                };
+                let mut rows = [(2, node(3)), (3, node(3))];
+                assert_eq!(
+                    db.check_inserts::<Nodes>(scope, &rows, 2),
+                    Err(Error::MissingParent { table: 0 })
+                );
+                rows.reverse();
+                db.check_inserts::<Nodes>(scope, &rows, 2).unwrap();
+                for (id, value) in rows {
+                    db.insert::<Nodes>(scope, id, value).unwrap();
+                }
+                db.check_inserts::<Nodes>(scope, &[(1, node(2))], 1)
+                    .unwrap();
+                assert_eq!(db.remove::<Nodes>(scope, 3, Limits::default()).unwrap(), 2);
+                Ok(())
+            })
+            .unwrap();
+    }
+    #[test]
     fn same_table_parent_reads_keep_two_phase_mutation_and_graph_deletion() {
         let (actor, db) = root::install();
         actor

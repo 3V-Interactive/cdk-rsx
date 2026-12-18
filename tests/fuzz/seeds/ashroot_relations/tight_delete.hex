@@ -1,0 +1,15 @@
+# Cascade cycle 1 <-> 2, both links from 3 to 1, and 4 via both 2 and 3.
+00 01 00 00 00 00 00 00 01
+00 02 01 01 00 00 00 00 02
+01 01 01 02 00 00 00 00 01
+00 03 03 01 01 00 00 00 03
+00 04 03 02 03 00 00 00 04
+# Survivor 5 requires both fields cleared. Row 6 restricts deletion of 3.
+00 05 38 00 00 00 01 02 05
+00 06 04 00 00 03 00 00 06
+04 01 00 01 01 00 00 00 40
+# Unblock, then check deletion with 5 affected rows, 8 edges and each one short.
+01 06 00 00 00 00 00 00 06
+04 01 00 01 01 00 00 00 40
+# Three root occurrences, one affected row, one two-copy byte charge.
+04 06 00 06 06 00 00 00 40

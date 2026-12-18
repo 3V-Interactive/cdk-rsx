@@ -15,6 +15,7 @@ struct Counts {
     read_bytes: Cell<usize>,
     write_bytes: Cell<usize>,
     blocks: RefCell<Vec<(Block, u64)>>,
+    released: RefCell<Vec<Block>>,
 }
 struct Metered {
     arena: Arena<cdk_rsx_platform::memory::VecMemory>,
@@ -39,6 +40,7 @@ impl Storage for Metered {
     }
     fn deallocate(&mut self, block: Block) -> cdk_rsx_engine_hylix::Result<()> {
         self.arena.deallocate(block)?;
+        self.counts.released.borrow_mut().push(block);
         self.counts.freed.set(self.counts.freed.get() + 1);
         Ok(())
     }
@@ -143,6 +145,175 @@ unsafe impl hylix::ModuleMemory for Leaf1 {
 }
 unsafe impl hylix::ModuleMemory for Leaf2 {
     type HylixData = (u64, u64, Bytes);
+}
+
+#[test]
+fn adoption_conversion_and_omission_preserve_only_the_intended_owners() -> Result<()> {
+    struct Branch;
+    struct Before;
+    struct After;
+    const BRANCH: MemoryKey<Branch> = unsafe { MemoryKey::new() };
+    const BEFORE: MemoryKey<Before> = unsafe { MemoryKey::new() };
+    const AFTER: MemoryKey<After> = unsafe { MemoryKey::new() };
+    module_children! { struct Source {
+        kept: ChildMap<u64, Leaf1>, changed: ChildSlot<Leaf1>, omitted: ChildSlot<Branch>
+    } }
+    module_children! { struct Target {
+        kept: ChildMap<u64, Leaf1>, changed: ChildSlot<Leaf2>, replacement: ChildSlot<Branch>
+    } }
+    memory!(Before, (), Source, 71);
+    memory!(After, (), Target, 72);
+    memory!(Branch, hylix::Record<(u64, Bytes)>, Kids1, 73);
+    unsafe impl hylix::ModuleMemory for Branch {
+        type HylixData = (u64, Bytes);
+    }
+
+    fn branch<'s>(cx: &Scope<'s>, id: u8) -> Result<Detached<'s, Branch>> {
+        let parent = hylix::create(cx, &BRANCH, (id.into(), Bytes::new(&[id; 4096])?))?;
+        let child = hylix::create(cx, &LEAF1, (id as u64 + 1, Bytes::new(&[id + 1; 4096])?))?;
+        parent
+            .reference()
+            .children(cx, &BRANCH)?
+            .leaf
+            .attach(cx, child)?;
+        Ok(parent)
+    }
+    let (store, counts) = store();
+    let actor = store.install(&BEFORE, |cx| {
+        let root = cx.create(&BEFORE, ())?;
+        let kids = root.reference().children(cx, &BEFORE)?;
+        kids.kept.attach(
+            cx,
+            7,
+            hylix::create(cx, &LEAF1, (10, Bytes::new(&[10; 4096])?))?,
+        )?;
+        kids.changed.attach(
+            cx,
+            hylix::create(cx, &LEAF1, (20, Bytes::new(&[20; 4096])?))?,
+        )?;
+        kids.omitted.attach(cx, branch(cx, 30)?)?;
+        Ok(root)
+    })?;
+    let old = actor.root();
+    let (kept, changed, omitted, grandchild) = actor.read(|cx, root| {
+        let kids = root.children(cx, &BEFORE)?;
+        let parent = kids.omitted.reference(cx)?.unwrap();
+        Ok((
+            kids.kept.reference(cx, &7)?.unwrap(),
+            kids.changed.reference(cx)?.unwrap(),
+            parent,
+            parent.children(cx, &BRANCH)?.leaf.reference(cx)?.unwrap(),
+        ))
+    })?;
+    // Each owner allocated one byte payload followed by its descriptor record.
+    let blocks: Vec<_> = counts.blocks.borrow().iter().map(|b| b.0).collect();
+    assert_eq!(blocks.len(), 8);
+    let result: Result<()> = actor.with(|cx, _| {
+        hylix::write(kept, cx, &LEAF1)?.0 += 1;
+        hylix::write(changed, cx, &LEAF1)?.0 += 2;
+        hylix::write(grandchild, cx, &LEAF1)?.0 += 3;
+        Err(Error::WrongOwner)
+    });
+    assert_eq!(result, Err(Error::WrongOwner));
+    actor.read(|cx, _| {
+        assert_eq!(hylix::read(kept, cx, &LEAF1)?.0, 11);
+        assert_eq!(hylix::read(changed, cx, &LEAF1)?.0, 22);
+        assert_eq!(hylix::read(grandchild, cx, &LEAF1)?.0, 34);
+        Ok(())
+    })?;
+    let actor = actor.upgrade(
+        &BEFORE,
+        &AFTER,
+        |_, ()| Ok(()),
+        |up, source, target| {
+            let cx = up.scope();
+            target.kept.adopt_from(cx, &source.kept)?;
+            let child = source.changed.take(cx)?.unwrap();
+            let converted = up.convert(
+                child,
+                &LEAF1,
+                &LEAF2,
+                |_, record| {
+                    let (n, payload) = record.into_value()?;
+                    hylix::Record::new((n, 2 * n, payload))
+                },
+                |_, (), ()| Ok(()),
+            )?;
+            // Leaving source.omitted in place queues the branch and then its child.
+            assert!(target.changed.attach(cx, converted)?.is_none());
+            Ok(())
+        },
+    )?;
+    // Only the old changed descriptor and the four omitted blocks may retire.
+    assert_eq!(counts.released.borrow().len(), 5);
+    for block in &blocks[3..] {
+        assert!(counts.released.borrow().contains(block));
+    }
+    actor.with(|cx, root| {
+        assert!(matches!(omitted.read(cx, &BRANCH), Err(Error::Stale)));
+        assert!(matches!(grandchild.read(cx, &LEAF1), Err(Error::Stale)));
+        assert!(
+            root.children(cx, &AFTER)?
+                .replacement
+                .attach(cx, branch(cx, 40)?)?
+                .is_none()
+        );
+        Ok(())
+    })?;
+    drop(actor);
+    let reopened = store.open(&AFTER)?;
+    reopened.read(|cx, root| {
+        let kids = root.children(cx, &AFTER)?;
+        let current = kids.changed.reference(cx)?.unwrap();
+        assert_eq!(root.identity(), old.identity());
+        assert_eq!(current.identity(), changed.identity());
+        assert_eq!(
+            kids.kept.reference(cx, &7)?.unwrap().identity(),
+            kept.identity()
+        );
+        assert!(matches!(old.read(cx, &BEFORE), Err(Error::Stale)));
+        assert!(matches!(changed.read(cx, &LEAF1), Err(Error::Stale)));
+        assert!(matches!(omitted.read(cx, &BRANCH), Err(Error::Stale)));
+        assert!(matches!(grandchild.read(cx, &LEAF1), Err(Error::Stale)));
+        let a = hylix::read(kept, cx, &LEAF1)?;
+        let b = hylix::read(current, cx, &LEAF2)?;
+        assert_eq!((a.0, a.1.0, a.1.value()?), (11, blocks[0], vec![10; 4096]));
+        assert_eq!(
+            (b.0, b.1, b.2.0, b.2.value()?),
+            (22, 44, blocks[2], vec![20; 4096])
+        );
+        let parent = kids.replacement.reference(cx)?.unwrap();
+        let child = parent.children(cx, &BRANCH)?.leaf.reference(cx)?.unwrap();
+        let p = hylix::read(parent, cx, &BRANCH)?;
+        let q = hylix::read(child, cx, &LEAF1)?;
+        assert_eq!((p.0, p.1.value()?), (40, vec![40; 4096]));
+        assert_eq!((q.0, q.1.value()?), (41, vec![41; 4096]));
+        // Reacquire the two freed payload offsets with fresh generations.
+        for stale in [blocks[4], blocks[6]] {
+            let reused = [p.1.0, q.1.0]
+                .into_iter()
+                .find(|b| b.offset() == stale.offset())
+                .unwrap();
+            assert_ne!(reused.generation(), stale.generation());
+            assert_eq!(
+                cdk_rsx_engine_hylix::with_storage_read(|s| s.len(stale)),
+                Err(cdk_rsx_engine_hylix::Error::Corrupt("stale Hylix block"))
+            );
+            assert_eq!(
+                cdk_rsx_engine_hylix::with_storage_read(|s| s.len(reused)),
+                Ok(4096)
+            );
+        }
+        Ok(())
+    })?;
+    drop(reopened);
+    drop(store);
+    let released = counts.released.borrow();
+    assert_eq!(released.len(), counts.blocks.borrow().len());
+    for (block, _) in counts.blocks.borrow().iter() {
+        assert_eq!(released.iter().filter(|b| *b == block).count(), 1);
+    }
+    Ok(())
 }
 
 #[test]

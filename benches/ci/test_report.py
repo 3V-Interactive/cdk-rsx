@@ -273,6 +273,7 @@ class RawNormalization(unittest.TestCase):
 
     def test_heavy16_full_trace_and_latency_fields(self):
         self.write("heavy16-audit.json", {"status": "PASS", "exact_work": {"rootWorkflows": 18000, "workflowSteps": 594000},
+            "ledger_results": [{"total": 123}],
             "complete": {"replicated": {"instructions": "900000000000", "pageAccessInstructions": "1000000"}},
             "workflow_latency_millis": {"p95": 1200}, "complete_millis": 24000, "physical_calls": 2000,
             "memory_after_drain": {"wasm_memory_size": 100000000, "stable_memory_size": 0}})
@@ -280,6 +281,12 @@ class RawNormalization(unittest.TestCase):
         self.assertEqual(rows[0]["metrics"]["instructions"], "900000000000")
         self.assertEqual(rows[0]["metrics"]["workflowLatencyP95Millis"], "1200")
         self.assertEqual(work["workflowSteps"], 594000)
+        self.assertEqual(work["ledgerResults"], [{"total": 123}])
+        data = json.loads((self.root / "heavy16-audit.json").read_text())
+        data["ledger_results"][0]["total"] += 1
+        self.write("heavy16-audit.json", data)
+        altered, _ = runner.normalized("heavy16", self.root)
+        self.assertNotEqual(altered[0]["workSha256"], rows[0]["workSha256"])
 
     def test_crypto_and_compression_actual_sample_fields(self):
         for suite in ("crypto", "compression"):

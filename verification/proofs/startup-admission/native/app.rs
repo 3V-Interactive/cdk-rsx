@@ -26,21 +26,41 @@ fn reopen() -> Result<(), Error> {
     if FAIL.get() { return Err(Error::Rejected) }
     save(construct()?); Ok(())
 }
-pub fn check() {
+fn expect_panic<T>(expected: &str, operation: impl FnOnce() -> T + std::panic::UnwindSafe) {
+    // Silence expected rejections only. A failing witness must still report its assertion.
+    let hook=std::panic::take_hook();
     std::panic::set_hook(Box::new(|_| {}));
-    let current=__cdk_rsx_catalog_digest();
-    let previous=const { cdk_rsx_store::catalog::<memory::v1::Memory>() }.digest(&[]);
+    let result=std::panic::catch_unwind(operation);
+    std::panic::set_hook(hook);
+    let payload=result.err().expect("expected root operation to panic");
+    let message=payload.downcast_ref::<&str>().copied()
+        .or_else(|| payload.downcast_ref::<String>().map(String::as_str));
+    assert_eq!(message,Some(expected),"unexpected root rejection");
+}
+pub fn check() {
+    // Derive the expected catalogs independently of the emitted policy list.
+    let policies=&[cdk_rsx::transient::__ROOT_POLICY];
+    let v2=const { cdk_rsx_store::catalog::<memory::v2::Memory>() };
+    let v1=const { cdk_rsx_store::catalog::<memory::v1::Memory>() };
+    let current=v2.digest(policies);
+    let previous=v1.digest(policies);
+    assert_eq!(__cdk_rsx_catalog_digest(),current,"target root policy mismatch");
     assert_ne!(current,previous,"fixture catalogs must differ");
-    assert!(std::panic::catch_unwind(|| __cdk_rsx_initialize_root(())).is_err());
+    expect_panic("root catalog not admitted",|| __cdk_rsx_initialize_root(()));
     assert_eq!(INIT.get(),0,"rejected init callback was invoked");
-    assert!(std::panic::catch_unwind(__cdk_rsx_restore_root).is_err());
+    expect_panic("root catalog not admitted",__cdk_rsx_restore_root);
     assert_eq!(RESTORE.get(),0,"rejected restore callback was invoked");
-    for saved in [current,previous] {
+    for (saved,without_policy) in [(current,v2.digest(&[])),(previous,v1.digest(&[]))] {
         assert!(__cdk_rsx_admit_digest(1,saved));
-        assert!(std::panic::catch_unwind(__cdk_rsx_publish_root).is_err(),"empty app was published");
+        expect_panic("root callback did not install app",__cdk_rsx_publish_root);
         __cdk_rsx_restore_root().unwrap();
         assert!(!__cdk_rsx_app_clear());
         __cdk_rsx_clear_app();
+        let restores=RESTORE.get();
+        assert!(!__cdk_rsx_admit_digest(1,without_policy),"admitted a digest missing the root policy");
+        expect_panic("root catalog not admitted",__cdk_rsx_restore_root);
+        assert_eq!(RESTORE.get(),restores,"missing root policy reached typed restore");
+        assert!(__cdk_rsx_app_clear());
     }
     for mode in [0,2,-1,i32::MAX] {
         assert_eq!(__cdk_rsx_admit_digest(mode,[0xff;32]),mode==0);
@@ -49,7 +69,7 @@ pub fn check() {
     __cdk_rsx_initialize_root(()).unwrap();
     assert_eq!(INIT.get(),1);__cdk_rsx_clear_app();
     assert!(!__cdk_rsx_admit_digest(1,[0xff;32]));
-    assert!(std::panic::catch_unwind(__cdk_rsx_restore_root).is_err(),"rejected digest bypassed admission");
+    expect_panic("root catalog not admitted",__cdk_rsx_restore_root);
     assert_eq!(RESTORE.get(),2,"rejected digest invoked typed restore");
     assert!(__cdk_rsx_admit_digest(1,previous));
     FAIL.set(true);

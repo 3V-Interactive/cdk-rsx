@@ -1,0 +1,48 @@
+# A proof target selects assumptions and tools, independently of Wasm width.
+# Paths are relative to verification/. A trailing slash selects an entire
+# subtree of the reviewed inputs.txt inventory. Only selected files ship
+# in a model export. The build-bound prove command has its own full closure.
+default = "ic"
+shared = [
+    "tools/step_check.py", "docs/workstreams/step-check.md",
+    "contracts/targets.toml",
+    "tools/app_kit.py", "tools/app_kit.toml", "tools/tlc_result.py", "tools/ModelEdges.java", "tools/edge-path.mjs",
+    "tools/reducer_graph.py", "tools/owner_laws.py", "tools/owner_collections.py",
+    "tools/owner_history.py", "docs/workstreams/owner-history.md",
+    "proofs/owner-ordered/", "proofs/owner-indexes/", "proofs/owner-sequences/",
+    "docs/workstreams/induction.md", "proofs/induction/", "tools/induct.py",
+    "proofs/app-kit/", "proofs/nested-owner/", "proofs/owner-collections/",
+    "proofs/reducer-graph/ReducerGraph.tla", "proofs/reducer-graph/reducer_graph.rs",
+    "proofs/reducer-graph/Bank.tla", "proofs/reducer-graph/bank.rs",
+    "proofs/reducer-graph/Notices.tla", "proofs/reducer-graph/Notices.cfg",
+    "proofs/reducer-graph/NoticeRules.tla",
+    "proofs/async-delivery/ReactorFrame.tla", "proofs/async-delivery/TaktRemote.tla",
+]
+
+[target.portable]
+description = "Shared application rules and native comparisons without a platform model"
+include = []
+starter = ["proofs/reducer-graph/Notices.tla", "proofs/reducer-graph/NoticeRules.tla", "proofs/reducer-graph/Notices.cfg"]
+witness = "NeverPublished"
+standards = []
+installed = false
+
+[target.ic]
+description = "Internet Computer execution, delivery, management and PocketIC"
+include = [
+    "targets/ic/", "proofs/owner-turns/",
+    "proofs/async-delivery/AsyncDelivery.tla", "proofs/async-delivery/AsyncDelivery.cfg",
+    "proofs/async-delivery/Progress.cfg", "proofs/async-delivery/ICCall.tla",
+    "proofs/async-delivery/Order.tla", "proofs/async-delivery/Order.cfg",
+    "proofs/ic-protocol/", "proofs/transaction-expiry/", "proofs/delivery-induction/",
+    "proofs/reducer-graph/notices.rs", "proofs/reducer-graph/notices/",
+    "tools/async_delivery.py", "tools/async_delivery.toml",
+    "tools/ic_protocol.py", "tools/ic_protocol.toml", "tools/delivery_induction.py",
+    "tools/delivery_induction.toml", "tools/transaction_expiry.py",
+    "tools/ic_cycles.py", "tools/ic_market.py", "tools/ic_probes.py", "tools/ic_services.py", "tools/ic_services.toml", "tools/ic_coverage.py",
+    "tools/recovery.py",
+]
+starter = ["targets/ic/examples/Market.tla", "targets/ic/examples/MarketReducers.tla", "targets/ic/examples/Market.cfg"]
+witness = "NeverSettled"
+standards = ["icrc"]
+installed = true

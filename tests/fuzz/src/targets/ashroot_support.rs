@@ -1,8 +1,13 @@
 //! Actual engine fixtures shared by the Ashroot targets; no mock backend.
+use cdk_rsx_ashroot::{Error, PutOutcome, Result};
 use cdk_rsx_engine_hylix::{Arena, Block, Storage};
 use cdk_rsx_platform::memory::VecMemory;
 use cdk_rsx_store::Store;
-use std::{cell::RefCell, collections::HashMap, rc::Rc};
+use std::{
+    cell::RefCell,
+    collections::{BTreeMap, HashMap},
+    rc::Rc,
+};
 
 pub const POLICY: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
     "native-ashroot-fuzz-v1",
@@ -83,6 +88,40 @@ pub fn key(byte: u8) -> u64 {
         u64::MAX
     } else {
         u64::from(byte % 16)
+    }
+}
+/// Simulate the complete proposal on a disposable copy. The live model is
+/// audited immediately afterwards, including when a later row was refused.
+pub fn assert_insert_check<R: Copy>(
+    rows: &BTreeMap<u64, R>,
+    proposed: &[(u64, R)],
+    max: usize,
+    put: fn(&mut BTreeMap<u64, R>, u8, u64, R) -> Result<PutOutcome>,
+    actual: Result<()>,
+) {
+    if proposed.len() > max {
+        assert_eq!(actual, Err(Error::Limit));
+        return;
+    }
+    let mut next = rows.clone();
+    let expected = proposed
+        .iter()
+        .try_for_each(|&(id, row)| put(&mut next, 0, id, row).map(|_| ()));
+    // Conflicting new unique keys can be found after a later row's failure.
+    // Check admission without requiring a global error priority.
+    assert_eq!(
+        actual.is_ok(),
+        expected.is_ok(),
+        "preflight {actual:?}, sequential inserts {expected:?}"
+    );
+    if let Err(error) = actual {
+        assert!(matches!(
+            error,
+            Error::DuplicatePrimary
+                | Error::InvalidKey
+                | Error::MissingParent { .. }
+                | Error::Unique { .. }
+        ));
     }
 }
 pub fn limits(reject: bool) -> cdk_rsx_ashroot::Limits {

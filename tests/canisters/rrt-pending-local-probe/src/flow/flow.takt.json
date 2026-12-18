@@ -8,7 +8,7 @@
     "Error": "M.Error",
     "Operations": "O.Operations"
   },
-  "Progress": ["Value"],
+  "Progress": ["Value", "Receipt"],
   "Defaults": {
     "TimeoutMillis": 300000,
     "CallTimeoutMillis": 300000,
@@ -20,9 +20,38 @@
       "Type": "Choice",
       "Input": "Value",
       "Routes": [
+        {"Select": "R.receipt", "Next": "PrepareReceipt"},
+        {"Select": "R.charge", "Next": "Charge"},
         {"Select": "R.native", "Next": "Echo"},
         {"Select": "R.local", "Next": "Wait"}
       ]
+    },
+    "PrepareReceipt": {
+      "Type": "Remote",
+      "Operation": "ops.receipt",
+      "Contract": "R.RECEIPT",
+      "Input": "Value",
+      "Output": "Receipt",
+      "Next": "Decode"
+    },
+    "Charge": {
+      "Type": "Local",
+      "Handler": "ops.charge",
+      "SafeUntil": "R.valid_until",
+      "Capabilities": ["State"],
+      "Input": "Value",
+      "Output": "Receipt",
+      "Retry": [
+        {"When": "R.transient", "Backoff": {"IntervalMillis": 1, "MaxDelayMillis": 1, "MaxRetries": 1}}
+      ],
+      "Next": "Decode"
+    },
+    "Decode": {
+      "Type": "Transform",
+      "Handler": "R.decode",
+      "Input": "Receipt",
+      "Output": "Value",
+      "Next": "Done"
     },
     "Echo": {
       "Type": "Remote",

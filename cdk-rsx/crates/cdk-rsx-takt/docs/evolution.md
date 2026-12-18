@@ -23,6 +23,52 @@ A change to shared state may therefore need a Store conversion even when the
 old workflow owner can move unchanged. [Engine binding](../src/engine.rs) ·
 [Runtime registration](../src/runtime.rs)
 
+When a [local handler calls a thunk](authoring.md#call-a-thunk-from-a-local-step),
+freeze the selectors, action mapping, reducer semantics and error codes
+used by pending executions. A change to a helper can affect the next
+decision even when the JSON is identical. If the owner uses Rechain,
+preserve the ability to read and replay earlier actions independently of
+the workflow definition. A saved Takt result, execution ID and block
+index each have their own meaning and lifetime.
+
+## Inspect an older storage limit block
+
+The installed engine runs the pre-upgrade check. Supported KEEP paths
+reject blocked or uncertain tasks. They also reject a resolved Local
+reply awaiting consumption. A successor cannot repair such a task by
+changing the new image's startup code.
+
+On an image that did not save the Local continuation on overflow,
+inspect the frozen definition, task key, attempt, actual writes and
+any child binding. A missing continuation can mean either a terminal
+task or a lost edge. A retry can even retain an earlier attempt's
+continuation and error. Do not infer the destination from the next
+numeric state or rerun the handler to find it.
+
+Earlier engines could block a Remote step at attempt zero when its
+prepared request or immediate reply exceeded a storage limit. Neither
+the request nor the continuation was saved. Retry is refused and
+`resolve` rejects attempt zero as stale. Such an execution still occupies
+a pending slot. Inspect application records for effects and preserve the
+installed state. The updated engine prevents new attempt-zero blocks
+during remote preparation, but it cannot drain an older installation.
+
+An older engine can also show `RetryExhausted` at attempt zero if
+`safe_until` elapsed before the first launch. The same recovery limits
+apply. A saved request means preparation ran. Inspect earlier writes
+even though the call did not start. Under the updated engine, an
+unstarted queued request that expires across a supported KEEP fails
+with `Failure::Timeout` when dispatch resumes.
+
+Use the predecessor's authorized recovery controls only when they can
+establish the outcome and preserve the required follow-up actions.
+A supplied success can skip those actions on the older engine. A
+supplied error can schedule another attempt. If neither is safe, retain
+the installation and blocked state for application-specific recovery.
+Verify the business record and all required follow-up actions before
+draining and upgrading. For an execution already marked successful,
+check for missing actions before treating it as settled.
+
 ## Choose the supported KEEP boundary
 
 The default lifecycle drains business work and transport. A root can use

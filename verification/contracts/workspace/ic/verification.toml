@@ -1,0 +1,34 @@
+# Edit the model, claim and fault together. This starter checks the design only.
+version = 1
+inputs = ["proof"]
+
+[[claim]]
+id = "SafeStock"
+property = "Once the peer records pickup the item cannot return to sale. Only an actual pickup permits marking it sold."
+assumptions = [
+  "One store, one pickup service, one item, one request. No cancellation, retry or upgrade.",
+  "Recovery requires a matching authenticated receipt from the honest pickup service.",
+  "The store may hold the item indefinitely. Eventual completion is outside this safety claim.",
+]
+
+[[check]]
+name = "pickup"
+kind = "model"
+claims = ["SafeStock"]
+command = ["{cli}", "model", "check", "--target", "ic",
+           "--model", "proof/Pickup.tla", "--tlc-jar", "{tlc}",
+           "--witness", "NeverSold", "--witness", "NeverUncertain",
+           "--witness", "NeverTrapped", "--witness", "NeverRecovered",
+           "--out-dir", "{out}"]
+
+[[check]]
+name = "release"
+kind = "control"
+claims = ["SafeStock"]
+violation = "SafeStock"
+command = ["{cli}", "model", "check", "--target", "ic",
+           "--model", "proof/Pickup.tla", "--config", "proof/Broken.cfg",
+           "--tlc-jar", "{tlc}", "--out-dir", "{out}"]
+
+# Before a full run, add the app sources and drivers to inputs.
+# Append a native comparison, workflow check or installed scenario for each claim.

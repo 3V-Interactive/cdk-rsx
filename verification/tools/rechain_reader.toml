@@ -1,0 +1,15 @@
+reader_sha256 = "34c538a70df3e8f7c2ac37ba2c1382c8e291c6793c728341871724f507a0ab04"
+
+[files]
+"rechain-reader/fixture.rs" = "24a45a47f1e49108249827e173920c291e8cf714fb3cfd1401f83673ec1ad2ff"
+"rechain-reader/harnesses.rs" = "5213052c8654cb72674062c56c997b827b491b2b6bd9cf0aa74b6931bf4a2e17"
+
+[suites.rechain-reader-proof]
+acknowledged_prefix_sets_cursor_and_hash = ["rechain-reader/harnesses.rs::acknowledged_prefix_sets_cursor_and_hash"]
+local_gap_before_saved_archive = ["rechain-reader/harnesses.rs::local_gap_before_saved_archive"]
+
+[suites.rechain-reader-gap-negative]
+previous_choice_strands_local_prefix = ["rechain-reader/harnesses.rs::previous_choice_strands_local_prefix"]
+
+[suites.rechain-reader-prefix-negative]
+partial_error_cannot_save_the_suffix_hash = ["rechain-reader/harnesses.rs::partial_error_cannot_save_the_suffix_hash"]

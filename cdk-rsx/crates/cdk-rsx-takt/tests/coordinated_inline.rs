@@ -592,3 +592,139 @@ fn failed_start_removes_only_its_binding_and_duplicate_start_keeps_prior_binding
         Ok(())
     })
 }
+
+struct LateRejection(Flow);
+impl Definition for LateRejection {
+    type Data = u64;
+    type Error = u32;
+    const ID: &'static str = "test.late.reply";
+    const VERSION: u32 = 1;
+    const START: u32 = 0;
+    fn kind(&self, n: u32) -> NodeKind {
+        if n == 0 {
+            NodeKind::Remote
+        } else {
+            NodeKind::Control
+        }
+    }
+    fn policy(&self, n: u32) -> TaskPolicy {
+        TaskPolicy {
+            safety: Safety::Reconcile,
+            ..self.0.policy(n)
+        }
+    }
+    fn step(&self, n: u32, d: &u64, c: &Context) -> Step<u64, u32> {
+        if n == 0 {
+            self.0.step(n, d, c)
+        } else {
+            assert_eq!(n, 1);
+            assert_eq!(*d, 110);
+            Step::Fail(78)
+        }
+    }
+    fn reply(&self, _: u32, _: &u64, b: &[u8], _: &Context) -> Reply<u64, u32> {
+        if b == [1] {
+            Reply::Resolved(Known::Err(77))
+        } else {
+            Reply::Err(77)
+        }
+    }
+    fn catch(&self, n: u32, d: &u64, f: &Failure<u32>) -> Option<(u32, u64)> {
+        if n == 0 && matches!(f, Failure::App(77)) {
+            Some((1, *d + 100))
+        } else {
+            None
+        }
+    }
+}
+#[test]
+fn late_resolved_error_clears_uncertainty_and_reaches_catch() -> Result<()> {
+    use cdk_rsx_reactor::wire::{Acknowledgement, Batch, BatchRef, Frame, Outcome, Segment};
+    for resolved in [false, true] {
+        let mut h = Harness::new(Settings::default(), RuntimeSettings::default())?;
+        let flow = LateRejection(Flow::new());
+        h.run(|a| {
+            let receive = Rc::new(Cell::new(None));
+            let complete = receive.clone();
+            a.engine().bind_coordinated(
+                a.reactor.clone(),
+                Rc::new(move |t| complete.set(Some(t))),
+                mapper,
+            )?;
+            a.reactor().add_peer(peer(), 0)?;
+            let id = a.engine().send(&flow, 10, 0, 1)?.unwrap();
+            let start = a.engine().snapshot(id)?.unwrap();
+            let first = ticket(&start.nodes[0]);
+            let address = start.nodes[0].external.unwrap();
+            assert!(a.engine().run_due(1_000_000)?);
+            let timed = a.engine().snapshot(id)?.unwrap();
+            assert!(timed.nodes[0].uncertain);
+            assert_eq!(timed.nodes[0].phase, Phase::Blocked(BlockReason::Unknown));
+            assert_eq!(
+                a.engine().resume(first.context.key, 1_000_000)?,
+                Err(Problem::Pending)
+            );
+            let batch = Batch {
+                version: 1,
+                segments: vec![Segment {
+                    priority: Lane::Control,
+                    frames: vec![Frame {
+                        sequence: 1,
+                        required_reader: 1,
+                        payload: Payload::Response {
+                            id: address.id,
+                            route: "effect".into(),
+                            outcome: Outcome::Reply(vec![u8::from(resolved)]),
+                        },
+                    }],
+                }],
+            };
+            assert!(matches!(
+                a.reactor()
+                    .receive(peer(), BatchRef::from(&batch), 1_100_000, || 0)?,
+                Acknowledgement::Accepted(_)
+            ));
+            assert!(
+                a.reactor()
+                    .process_one(Lane::Control, 1_100_000, |_, _, _| panic!(
+                        "misrouted reply"
+                    ))?
+            );
+            let target = receive.get().unwrap();
+            assert_eq!(target.key, first.context.key);
+            assert_eq!(target.attempt, 1);
+            let received = a
+                .engine()
+                .receive_address(&flow, &a.reactor(), target, 1_100_000)?;
+            assert_eq!(received, resolved);
+            let after = a.engine().snapshot(id)?.unwrap();
+            assert_eq!(after.nodes[0].uncertain, !resolved);
+            assert!(after.nodes[0].external.is_none());
+            assert_eq!(a.runtime().stats()?.logical_calls, 0);
+            if resolved {
+                assert_eq!(after.nodes[0].phase, Phase::Received);
+                assert!(!a.engine().reply(&first, Reply::Ok(999), 1_100_000)?);
+                assert!(matches!(
+                    a.engine().run_one(&flow, 1_100_000)?,
+                    Run::Progress
+                ));
+                assert!(matches!(
+                    a.engine().run_one(&flow, 1_100_000)?,
+                    Run::Progress
+                ));
+                assert_eq!(
+                    a.engine().snapshot(id)?.unwrap().status,
+                    Status::Failed(Failure::App(78))
+                );
+            } else {
+                assert_eq!(after.nodes[0].phase, Phase::Blocked(BlockReason::Unknown));
+                assert_eq!(
+                    a.engine().resume(first.context.key, 1_100_000)?,
+                    Err(Problem::UnsafeRetry)
+                );
+            }
+            Ok(())
+        })?;
+    }
+    Ok(())
+}

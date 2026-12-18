@@ -8,6 +8,31 @@ own notes rather than this table. Run output remains untracked.
 
 | Record | Recorded subject |
 | --- | --- |
+| [2026-12-18-studio](2026-12-18-studio/README.md) | A studio owner asks for bookings and the developer starts with user safety |
+| [2026-12-18-design-review](2026-12-18-design-review/README.md) | Reviewing the product before implementation and explaining a workflow step |
+| [2026-12-17-takt-network](2026-12-17-takt-network/README.md) | Matching installed Takt executions to model paths on 19 canisters |
+| [2026-12-17-takt-fleet](2026-12-17-takt-fleet/README.md) | Checking Takt payouts, async approvals and parallel quotes on 17 canisters |
+| [2026-12-17-store-composition](2026-12-17-store-composition/README.md) | When the same Store reducer tree runs with and without history |
+| [2026-12-17-protocol-rehearsals](2026-12-17-protocol-rehearsals/README.md) | Five protocol rehearsals with the packaged RSX SDK |
+| [2026-12-17-proof-tooling](2026-12-17-proof-tooling/README.md) | Which proof gaps the packaged CLI now catches |
+| [2026-12-17-proof-targets](2026-12-17-proof-targets/README.md) | Can an app check its business rules without IC libraries? |
+| [2026-12-17-proof-lab](2026-12-17-proof-lab/README.md) | When a workflow succeeds without finishing the business action |
+| [2026-12-17-proof-friction](2026-12-17-proof-friction/README.md) | Where app authors lose time or coverage when proving a custom protocol |
+| [2026-12-17-owner-composition](2026-12-17-owner-composition/README.md) | When the wallet balances and the book is short |
+| [2026-12-17-optional-token-models](2026-12-17-optional-token-models/README.md) | Checking optional token models in an installed CLI |
+| [2026-12-17-local-recovery](2026-12-17-local-recovery/README.md) | Recovering an oversized Takt Local result without skipping a posting |
+| [2026-12-17-icrc-protocols](2026-12-17-icrc-protocols/README.md) | What six ICRC protocols could prove with the packaged SDK |
+| [2026-12-17-icrc-defi](2026-12-17-icrc-defi/README.md) | Four DeFi rehearsals against installed ICRC ledgers |
+| [2026-12-17-ic-turns](2026-12-17-ic-turns/README.md) | IC message boundaries and callback execution |
+| [2026-12-17-ic-services](2026-12-17-ic-services/README.md) | HTTP, management calls and callback boundaries on the IC |
+| [2026-12-17-ic-coverage](2026-12-17-ic-coverage/README.md) | Which IC behaviors can change the outcome of an app? |
+| [2026-12-17-defi-math](2026-12-17-defi-math/README.md) | Composing liquidity, lending and ICRC settlement proofs |
+| [2026-12-17-defi-gaps](2026-12-17-defi-gaps/README.md) | Where the DeFi proofs stop |
+| [2026-12-17-authoring-trials](2026-12-17-authoring-trials/README.md) | What three app builders learned about private reducers, history and Takt |
+| [2026-12-16-pure-reducers](2026-12-16-pure-reducers/README.md) | What a pure Rechain decision makes easier to verify |
+| [2026-12-16-owner-rehearsals](2026-12-16-owner-rehearsals/README.md) | What an independent rule caught in four installed apps |
+| [2026-12-16-owner-proofs](2026-12-16-owner-proofs/README.md) | What private memory buys a downstream proof |
+| [2026-12-16-downstream-apps](2026-12-16-downstream-apps/README.md) | What a packaged SDK proof tells an app developer |
 | [2026-11-07-risk-priorities](2026-11-07-risk-priorities/README.md) | Risk-focused verification research after batch 11 |
 | [2026-11-07-after-batch12-risk-priorities](2026-11-07-after-batch12-risk-priorities/README.md) | Runtime risk priorities after batch 12 |
 | [2026-11-06-after-batch8](2026-11-06-after-batch8/README.md) | Verification research after batch 8 |

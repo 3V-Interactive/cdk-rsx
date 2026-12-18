@@ -98,6 +98,68 @@ fn direct_stable_matches_retained_after_splits_reopen_and_continued_dispatch() {
 }
 
 #[test]
+fn generated_pages_and_reopens_match_an_uninterrupted_retained_log() {
+    let configs = configs(Limits::default());
+    for seed in [42u64, 4701, 0x1234_5678, u64::MAX] {
+        let retained = runtime_with_configs(&configs);
+        let mut stable = direct(&configs);
+        let mut log = Vec::new();
+        let mut bits = seed;
+        for step in 0..96u64 {
+            bits ^= bits << 13;
+            bits ^= bits >> 7;
+            bits ^= bits << 17;
+            let id = log.len() as u64;
+            for runtime in [&retained, &stable] {
+                let result = runtime
+                    .dispatch::<Business, _>(&Action(bits), &(), step, |_, index| {
+                        assert_eq!(index, id);
+                        Ok(())
+                    })
+                    .unwrap();
+                assert_eq!(result, Ok(id));
+            }
+            log.push(bits);
+            if bits & 7 == 0 || step == 95 {
+                stable = reopen(stable, &configs);
+            }
+            let stats = stable.stats(0).unwrap().unwrap();
+            assert_eq!(Some(&stats), retained.stats(0).unwrap().as_ref());
+            assert_eq!(stats.next_index, id + 1);
+            let start = ((bits >> 8) % (id + 2)) as usize;
+            let length = ((bits >> 16) % 17) as usize;
+            let range = TransactionRange {
+                start: start as u64,
+                length: length as u64,
+            };
+            for range in [range].into_iter().chain((step == 95).then_some(ALL)) {
+                let page = stable.get_blocks(0, &[range]).unwrap().unwrap();
+                let baseline = retained.get_blocks(0, &[range]).unwrap().unwrap();
+                assert_eq!(page.blocks, baseline.blocks, "seed {seed}, step {step}");
+                assert_eq!(page.log_length, log.len() as u64);
+                let expected = log
+                    .iter()
+                    .enumerate()
+                    .skip(range.start as usize)
+                    .take(range.length as usize);
+                assert_eq!(page.blocks.len(), expected.len());
+                for (row, (index, value)) in page.blocks.into_iter().zip(expected) {
+                    assert_eq!(row.id, index as u64);
+                    let original = row.block.into_original().unwrap();
+                    assert_eq!(
+                        block::decode::<Action>(&original.payload).unwrap().0,
+                        *value
+                    );
+                    if index + 1 == log.len() {
+                        assert_eq!(Some(original.hash()), stats.phash);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn direct_rejects_before_commit_and_reconfiguration_cannot_hide_stable_rows() {
     let config = configs(Limits {
         max_local_records: 2,

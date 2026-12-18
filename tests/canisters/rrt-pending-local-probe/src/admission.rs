@@ -8,8 +8,7 @@ const PAGE: Physical = physical_type(cdk_rsx_engine_nyxus::allocator_layout_type
 const RR: Physical = physical::<PhysicalModule<cdk_rsx_reactor::memory::RuntimeMemory>>();
 const REACTOR: Physical = physical::<PhysicalModule<cdk_rsx_reactor::memory::ReactorMemory>>();
 const TR: Physical = physical::<PhysicalModule<cdk_rsx_takt::memory::v1::RuntimeMemory>>();
-const WORKFLOW: Physical =
-    physical::<PhysicalModule<cdk_rsx_takt::memory::v1::Workflow<u64, u32>>>();
+const WORKFLOW: Physical = physical::<PhysicalModule<crate::flow::Memory>>();
 
 fn target() -> [u8; 32] {
     catalog_digest(
@@ -31,7 +30,7 @@ fn target() -> [u8; 32] {
             cdk_rsx_reactor::memory::RuntimeMemory::CONTRACT,
             cdk_rsx_reactor::memory::ReactorMemory::CONTRACT,
             cdk_rsx_takt::memory::v1::RuntimeMemory::CONTRACT,
-            <cdk_rsx_takt::memory::v1::Workflow<u64, u32>>::CONTRACT,
+            crate::flow::Memory::CONTRACT,
         ],
         &[
             cdk_rsx_engine_nyxus::ALLOCATOR_POLICY,

@@ -248,7 +248,7 @@ Its new V1 builds are a fresh generation. Frozen first-generation archives,
 binaries and evidence remain unchanged; these images do not claim admission of
 those old binaries.
 
-`tests/pocketic/ashroot-evolution.mjs` requires the following 12 images, built
+`tests/pocketic/ashroot-evolution.mjs` runs the full matrix with 12 images, built
 separately with the same canonical builder and fresh artifact destinations:
 
 | Runner argument | Cargo features |
@@ -274,6 +274,36 @@ post-upgrade attempt with more than one DTS slice. A smaller population which
 never crosses a slice fails that gate rather than silently receiving a DTS
 qualification label. Source seeding uses bounded earlier update calls;
 migration itself is one synchronous installation operation.
+
+Use `--scale-only` for the two large mixed V1 to V3 attempts alone. Supply
+`--mixed`, `--mixed-v3-trap` and `--mixed-v3` with the same source, binary and
+output arguments. Both modes require a multi-slice post-upgrade attempt for
+the intentional late trap and for the successful conversion.
+
+The root harness builds these three images and seeds 22,000 rows per
+table. With the [test prerequisites](../../../docs/testing.md) in place,
+run it from the repository root with a fresh output directory.
+
+```sh
+python3 -B tools/test.py run --task qualification:ashroot-scale \
+  --cargo-home tmp/dependencies --output tmp/ashroot-scale-run
+```
+
+The scale case seeds a maximum `u64` primary key and field values in all
+four tables. The last person owns 257 cars and the last car has 257 passes,
+so both reverse lookups cross the 256-row page boundary. After the V3
+restore hook writes and traps, the runner compares V1's module hash, memory
+sizes, stable bytes, and every row and index entry. The original client
+changes a score, checks its descending index and restores it before the
+successful upgrade. The target oracle checks all retained values and
+indexes after the Locks table retires.
+
+The report records whole-install execution charges, the largest reported
+heap and stable capacities, and the highest heap page touched during
+post-upgrade. Stable dirty pages count each page once
+per post-upgrade execution, including discarded writes. These observations
+do not establish peak live allocation, byte-level write traffic or a safe
+maximum population for another mapper.
 
 V3 changes four tables into five in a different order, drops Locks, adds Tags
 and Receipts, changes indexes/FKs and explicitly recodes Cars into a real

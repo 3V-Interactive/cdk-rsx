@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parent
@@ -15,6 +16,7 @@ TMP = ROOT / "tmp"
 TARGETS = tuple(target["name"] for target in tomllib.loads((ROOT / "Cargo.toml").read_text())["bin"]
                 if target["name"] != "smoke")
 CARGO_FUZZ_VERSION = "0.13.2"
+FAILURE_PREFIXES = ("crash-", "timeout-", "oom-", "leak-")
 
 
 def environment():
@@ -105,12 +107,17 @@ def coverage_run(env, args):
           "--format-version", "1", "--manifest-path", ROOT / "Cargo.toml"], env,
          stdout=subprocess.DEVNULL)
     names = TARGETS if args.target == "all" else (args.target,)
-    failed, found = [], {}
+    # Keep the corpus across runs, but never mix failure evidence. Even the
+    # same crashing input (and thus the same filename) can recur on a rerun.
+    artifact_root = TMP / "artifacts"
+    artifact_root.mkdir(exist_ok=True)
+    run_dir = Path(tempfile.mkdtemp(prefix="run-", dir=artifact_root))
+    failed, found = {}, {}
     for name in names:
         corpus = TMP / "corpus" / name
-        artifacts = TMP / "artifacts" / name
+        artifacts = run_dir / name
         corpus.mkdir(parents=True, exist_ok=True)
-        artifacts.mkdir(parents=True, exist_ok=True)
+        artifacts.mkdir()
         if args.action == "replay":
             selected_input = args.input.resolve()
             if not selected_input.is_file():
@@ -142,18 +149,22 @@ def coverage_run(env, args):
             if args.action == "replay":
                 raise
             # One target's failure must not hide every target after it.
-            failed.append((name, error.returncode))
+            failed[name] = f"exit {error.returncode}"
         saved = sorted(path.name for path in artifacts.iterdir() if path.is_file())
         if saved:
             found[name] = saved
-    if args.action != "replay":
+            # libFuzzer fork mode returns the last child's status. Earlier
+            # workers can leave failures even on exit 0. Slow units are advisory.
+            if any(filename.startswith(FAILURE_PREFIXES) for filename in saved):
+                failed.setdefault(name, "saved failure input")
+    if args.action != "replay" or failed:
         print(f"summary: {len(names)} targets, {len(failed)} failed, {len(found)} with saved inputs", flush=True)
-        for name, code in failed:
-            print(f"  failed {name}: exit {code}", flush=True)
+        for name, reason in failed.items():
+            print(f"  failed {name}: {reason}", flush=True)
         for name, saved in found.items():
-            print(f"  saved {name}: {', '.join(saved)}", flush=True)
+            print(f"  saved {name} in {run_dir / name}: {', '.join(saved)}", flush=True)
         if failed:
-            raise RuntimeError("fuzz targets failed: " + ", ".join(name for name, _ in failed))
+            raise RuntimeError("fuzz targets failed: " + ", ".join(failed))
 
 
 def main():

@@ -23,7 +23,7 @@ index f8af4264a..8d35c35f7 100644
 --- a/benches/rrt/canister/src/root/memory/mod.rs
 +++ b/benches/rrt/canister/src/root/memory/mod.rs
 @@ -7,3 +7,3 @@ fn complete_library_and_seven_workflow_catalog_is_compiled() {
-     const CATALOG: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<v1::Memory>();
+     #[cfg(not(feature = "nested-owners"))]
 -    assert_eq!(CATALOG.module_count(), 17);
 +    assert_eq!(CATALOG.module_count(), 18);
      assert_ne!(CATALOG.digest(&[]), [0; 32]);

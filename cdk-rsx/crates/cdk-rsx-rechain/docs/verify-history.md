@@ -16,7 +16,7 @@ resolved Rechain package.
 ```sh
 cdk-rsx new road-closures --example rechain
 cd road-closures
-cdk-rsx build
+cdk-rsx build --out-dir ../road-closures-v1
 npm install --prefix test --ignore-scripts --save-exact @noble/hashes@1.8.0
 cp "$(cdk-rsx docs cdk-rsx-rechain docs/verify-history.mjs)" test/
 ```
@@ -47,9 +47,10 @@ Pass the complete `blocks` array from `readHistory` in both calls. Use
 with a fresh report path.
 
 ```sh
-manifest=artifacts/road-closures.manifest.json
+manifest=../road-closures-v1/road-closures.manifest.json
+mkdir -p ../road-closures-checks
 cdk-rsx upgrade rehearse --baseline "$manifest" --candidate "$manifest" \
-  --scenario test/rehearse.mjs --output artifacts/verified-history.json
+  --scenario test/rehearse.mjs --output ../road-closures-checks/verified-history.json
 ```
 
 The scenario verifies nine notices before KEEP and 64 after the remaining
@@ -94,6 +95,104 @@ guarantee that a road actually closed or that a separate `last_notice`
 query is correct. Replay verified records to check a projection. A redacted
 body cannot stand in for the original, even when its header and original
 commitment link to the tip.
+
+## Compare the recorded actions with the owner
+
+Add this after the positive `verifyHistory` call inside `assertTip`.
+The helper `codecs` is part of the starter's `test/rehearse.mjs`.
+Decode the custom record envelope before interpreting its nested action.
+The transient plan never appears in the payload.
+
+```js
+const { envelope, notice } = codecs(image);
+let last = 0n;
+for (const { disclosure } of blocks) {
+  const [{ kind, payload }] = envelope.decode(disclosure.value.payload);
+  assert.equal(kind, 1);
+  const { number } = notice.decode(payload);
+  assert.ok(number > last);
+  last = number;
+}
+assert.equal(await callAs(visitor, image, 'last_notice'), last);
+```
+
+In this quiescent rehearsal the query must agree with the verified prefix.
+Keep the starter's separate checks of the road, reason and encoded bytes.
+An index counts accepted actions from zero. A notice number can skip
+values. For an app with concurrent updates, first establish a common
+position for the projection and tip before comparing them.
+
+### Replay into a second installation
+
+Try this in the road starter's `seed` after verifying the original nine
+blocks. From `cdk-rsx docs cdk-rsx docs/peer-testing.md`, copy just
+`installImage` and its missing imports (`createHash` and `IDL`) into
+`test/rehearse.mjs`. The starter already imports `assert` and `Principal`.
+The original constructor takes unit.
+
+```js
+const { pic, sender, canisterId } = ctx;
+const fresh = await pic.createCanister({ sender, controllers: [sender], cycles: 100_000_000_000_000n });
+assert.notEqual(fresh.toText(), canisterId.toText());
+const replay = await installImage(pic, sender, fresh, baseline, [null]);
+assert.equal(await replay(visitor, 'last_notice'), 0n);
+for (const [index, block] of blocks.entries()) {
+  const [{ kind, payload }] = codec.envelope.decode(block.disclosure.value.payload);
+  assert.equal(kind, 1);
+  const action = codec.notice.decode(payload);
+  assert.deepEqual(await replay(sender, 'publish', action), { ok: BigInt(index) });
+  assert.equal(await replay(visitor, 'last_notice'), action.number);
+}
+```
+
+Here `publish` submits the supplied action directly. For an app whose
+thunk selects a price or contacts a peer, replay the decoded actions
+through the owner's dispatch in a test harness. Skip the original policy
+and external calls. Check the reconstructed rows and indexes. Different
+canister identities can produce different block headers and certificates.
+
+## Decode the default action record
+
+Suppose a voucher chain uses the default `Chain::record`, a 32-byte
+payload limit and the following action. The public endpoint accepts
+only a serial. Register a name for the action in the host descriptor
+as in [Payloads outside typed methods](../../cdk-rsx-wire/docs/guide.md#payloads-outside-typed-methods).
+
+```rust
+#[cdk_rsx::dto]
+pub(crate) struct Redemption {
+    pub(crate) serial: u64,
+}
+
+#[cfg(not(target_family = "wasm"))]
+cdk_rsx::interface::inventory::submit! {
+    cdk_rsx::interface::PayloadType {
+        package: concat!(env!("CARGO_PKG_NAME"), "@", env!("CARGO_PKG_VERSION"), ":", env!("CARGO_MANIFEST_DIR")),
+        name: "Redemption",
+        schema: <Redemption as cdk_rsx::wire::WireType>::wire_type,
+    }
+}
+```
+
+In the scenario, use the generated `baseline` image and the first block
+from an original history page after redeeming serial 7. The record uses
+the single-action Wire tuple. Preserve its framing when checking bytes.
+
+```js
+const action = baseline.createPayloadCodec({
+  schema: { k: 'extension-tuple', items: [{ k: 'ref', name: 'Redemption' }], extensions: [] },
+  bytes: 32, depth: 8, nodes: 100,
+}, baseline.descriptor.types);
+assert.equal(block.disclosure.tag, 'Original');
+const body = block.disclosure.value.payload;
+const [{ serial }] = action.decode(body);
+assert.equal(serial, 7n);
+assert.deepEqual(body, action.encode([{ serial: 7n }]));
+```
+
+The road starter's custom hook requires its own [envelope decoder](#compare-the-recorded-actions-with-the-owner).
+Neither decoder establishes the authenticity of the source. Verify the
+certificate, commitments and chain under the expected contract separately.
 
 ## Pin your own record contract
 

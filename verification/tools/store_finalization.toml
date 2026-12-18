@@ -1,4 +1,6 @@
 [files]
+"store-finalization/kani/carrier.rs" = "328cbb305af6ff5d0a421d8013b5f3cecb6a7c8d123f484a12599c93a4304ef6"
+"store-finalization/kani/mixed.rs" = "2d3f065fb3e2ab550bf87fafc6113e43437107f36577dd7369a7f6dbf2c896ea"
 "store-finalization/kani/native_owner.rs" = "7feff201ce8be336f557720b1d3717ba1dbfa4fb90f76422299b2d91ab73718a"
 "store-finalization/kani/negative.rs" = "0c3f541d2a9926fd9f0b72018b1f425afb8130dcf02dcf3c02a2b2dcde6ac643"
 "store-finalization/kani/positive.rs" = "7557921437f24cf9a37ad8804a7429c3d23b7a13b5f564fa30302f72a05c8c90"
@@ -7,7 +9,7 @@
 "store-finalization/kani/value.rs" = "bf913930f95b0254842354ad9bb1bd2d6b9ab21f3e0e4ed32bb416dab2cb7143"
 
 [products]
-"cdk-rsx/crates/cdk-rsx-store/src/lib.rs" = "e21d0bdf335ee590e37da15da7a6ec2d5345c5a362000c337f15dfbb81bc1cb1"
+"cdk-rsx/crates/cdk-rsx-store/src/lib.rs" = "849aafd105cf229694015f48d1202088aa0b2adea73584f390e951351c8f0802"
 "cdk-rsx/crates/cdk-rsx-store/src/backend.rs" = "4a8791c9706dbfd7def2f02f515f25956d0d00a719e4379ffda078c4a35544a1"
 "cdk-rsx/crates/cdk-rsx-store/src/scope.rs" = "b731f30c4f9cc061798bf78692ceb7ee0ce23f3d40b99208bf929cbce4d07da9"
 "cdk-rsx/crates/cdk-rsx-store/src/hylix.rs" = "137279151f133cbe6c352b64b16955379e89f56e667e88e453d945ccd8516818"
@@ -32,3 +34,9 @@
 
 [suites.store-finalization-flush-negative]
 "hylix::proofs::negative_complete_finalization_omits_dirty_write" = ["store-finalization/kani/negative.rs::negative_complete_finalization_omits_dirty_write", "store-finalization/kani/support.rs::dirty_completion"]
+
+[suites.store-finalization-mixed]
+"hylix::proofs::actual_mixed_context_flushes_each_snapshot" = ["store-finalization/kani/mixed.rs::actual_mixed_context_flushes_each_snapshot", "store-finalization/kani/mixed.rs::mixed_completion"]
+
+[suites.store-finalization-mixed-negative]
+"hylix::proofs::negative_mixed_context_omits_second_write" = ["store-finalization/kani/mixed.rs::negative_mixed_context_omits_second_write", "store-finalization/kani/mixed.rs::mixed_completion"]

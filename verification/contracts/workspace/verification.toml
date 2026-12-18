@@ -1,0 +1,28 @@
+# Edit the model, claim and fault together. This starter checks the design only.
+version = 1
+inputs = ["proof"]
+
+[[claim]]
+id = "Conserved"
+property = "Units paid plus units available always equal the original deposit."
+assumptions = ["Two initial units", "Only withdrawals can change the balance"]
+
+[[check]]
+name = "withdraw"
+kind = "model"
+claims = ["Conserved"]
+command = ["{cli}", "model", "check", "--target", "portable",
+           "--model", "proof/Vault.tla", "--tlc-jar", "{tlc}",
+           "--witness", "NeverPaid", "--witness", "NeverRefused", "--out-dir", "{out}"]
+
+[[check]]
+name = "overpay"
+kind = "control"
+claims = ["Conserved"]
+violation = "Conserved"
+command = ["{cli}", "model", "check", "--target", "portable",
+           "--model", "proof/Vault.tla", "--config", "proof/Broken.cfg",
+           "--tlc-jar", "{tlc}", "--out-dir", "{out}"]
+
+# Before a full run, add the app sources and drivers to inputs.
+# Append a native comparison, workflow check or installed scenario for each claim.

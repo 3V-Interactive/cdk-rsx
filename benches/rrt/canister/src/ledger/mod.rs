@@ -1,10 +1,19 @@
 //! Source fourcans work reducer and its one bound dispatch composition.
 use cdk_rsx_rechain::cleanup;
+#[cfg(not(feature = "nested-owners"))]
 pub mod memory;
+#[cfg(feature = "nested-owners")]
+mod nested;
+#[cfg(feature = "recorded-owner")]
+use cdk_rsx_rechain::reducer::recorded;
+#[cfg(feature = "recorded-owner")]
+use cdk_rsx_store::reducer::pure;
 use cdk_rsx_store::{
     Access, ModuleRef, Scope,
     binding::{Memory as Binding, MemoryView},
 };
+#[cfg(feature = "nested-owners")]
+pub use nested::memory;
 pub mod selectors;
 use crate::wire;
 use cdk_rsx::Principal;
@@ -77,6 +86,8 @@ impl Identify for Envelope<'_> {
 }
 pub struct Work {
     state: Binding<memory::Memory>,
+    #[cfg(feature = "nested-owners")]
+    summaries: nested::Summaries,
 }
 pub struct WorkView<'a, A: Access> {
     state: MemoryView<'a, A, memory::Memory>,
@@ -88,7 +99,11 @@ impl Work {
             let view = state.view(access);
             drop(view.read()?);
         }
-        Ok(Rc::new(Self { state }))
+        Ok(Rc::new(Self {
+            state,
+            #[cfg(feature = "nested-owners")]
+            summaries: nested::Summaries::bind(reference, access)?,
+        }))
     }
     pub fn view<'a, A: Access>(&'a self, access: &'a A) -> WorkView<'a, A> {
         WorkView {
@@ -96,58 +111,76 @@ impl Work {
         }
     }
 }
+// Every control executes these same decisions, in order, before any write.
+type Decision<T> = core::result::Result<T, wire::BusinessError>;
+
+fn authorize(owner: Principal, e: &Envelope<'_>) -> Decision<Principal> {
+    if e.action.caller != owner || e.action.command.is_none() {
+        return Err(wire::BusinessError::Unauthorized);
+    }
+    Ok(e.action.caller)
+}
+
+fn total(previous: u64, e: &Envelope<'_>) -> Decision<u64> {
+    use wire::BusinessError::{InvalidUnits, Unauthorized};
+    let command = e.action.command.as_ref().ok_or(Unauthorized)?;
+    let units = command.units.try_to_u64().ok_or(InvalidUnits)?;
+    if !(1..=1_000_000).contains(&units) {
+        return Err(InvalidUnits);
+    }
+    previous.checked_add(units).ok_or(InvalidUnits)
+}
+
+fn counts(mut previous: [u64; 5], e: &Envelope<'_>) -> Decision<[u64; 5]> {
+    use wire::BusinessError::{InvalidUnits, Unauthorized};
+    let command = e.action.command.as_ref().ok_or(Unauthorized)?;
+    let index = match command.kind {
+        wire::Kind::Open => 0,
+        wire::Kind::Reserve => 1,
+        wire::Kind::Deliver => 2,
+        wire::Kind::Close => 3,
+        wire::Kind::Audit => 4,
+    };
+    previous[index] = previous[index].checked_add(1).ok_or(InvalidUnits)?;
+    Ok(previous)
+}
+
+#[cfg(not(feature = "nested-owners"))]
 pub struct Plan {
     counts: [u64; 5],
     total: u64,
     caller: Principal,
 }
-impl<A: Access> Prepare<Envelope<'_>> for WorkView<'_, A> {
+
+#[cfg(not(feature = "nested-owners"))]
+fn decide(state: &memory::v1::Data, e: &Envelope<'_>) -> Decision<Plan> {
+    Ok(Plan {
+        caller: authorize(state.owner, e)?,
+        total: total(state.total, e)?,
+        counts: counts(state.counts, e)?,
+    })
+}
+
+#[cfg(not(feature = "nested-owners"))]
+fn apply(state: &mut memory::v1::Data, plan: Plan) {
+    state.counts = plan.counts;
+    state.total = plan.total;
+    state.has_last_caller = true;
+    state.last_caller = plan.caller;
+}
+
+#[cfg(not(feature = "recorded-owner"))]
+impl<A: Access> Prepare<Envelope<'_>, CommitToken> for WorkView<'_, A> {
     type Error = wire::BusinessError;
     type Plan = Plan;
-    fn prepare(&self, e: &Envelope<'_>) -> Result<core::result::Result<Plan, Self::Error>> {
-        use wire::BusinessError as Error;
-        let state = self.state.read()?;
-        if e.action.caller != state.owner {
-            return Ok(Err(Error::Unauthorized));
-        }
-        let Some(command) = &e.action.command else {
-            return Ok(Err(Error::Unauthorized));
-        };
-        let Some(units) = command.units.try_to_u64() else {
-            return Ok(Err(Error::InvalidUnits));
-        };
-        if !(1..=1_000_000).contains(&units) {
-            return Ok(Err(Error::InvalidUnits));
-        }
-        let Some(total) = state.total.checked_add(units) else {
-            return Ok(Err(Error::InvalidUnits));
-        };
-        let mut counts = state.counts;
-        let index = match command.kind {
-            wire::Kind::Open => 0,
-            wire::Kind::Reserve => 1,
-            wire::Kind::Deliver => 2,
-            wire::Kind::Close => 3,
-            wire::Kind::Audit => 4,
-        };
-        let Some(next) = counts[index].checked_add(1) else {
-            return Ok(Err(Error::InvalidUnits));
-        };
-        counts[index] = next;
-        Ok(Ok(Plan {
-            counts,
-            total,
-            caller: e.action.caller,
-        }))
+    fn prepare(&self, e: &Envelope<'_>) -> Result<Decision<Plan>> {
+        Ok(decide(&*self.state.read()?, e))
     }
 }
-impl Commit<Envelope<'_>> for WorkView<'_, Scope<'_>> {
-    fn commit(&self, plan: Plan, _: u64, _: &CommitToken) -> Result<()> {
-        let mut state = self.state.write()?;
-        state.counts = plan.counts;
-        state.total = plan.total;
-        state.has_last_caller = true;
-        state.last_caller = plan.caller;
+#[cfg(not(feature = "recorded-owner"))]
+impl Commit<Envelope<'_>, CommitToken> for WorkView<'_, Scope<'_>> {
+    fn commit(&self, plan: Self::Plan, _: &CommitToken) -> Result<()> {
+        apply(&mut *self.state.write()?, plan);
         Ok(())
     }
 }
@@ -233,17 +266,30 @@ impl CommandsView<'_, Scope<'_>> {
             now,
             identity,
         };
+        let work = self.commands.work.view(self.access);
+        #[cfg(not(feature = "recorded-owner"))]
+        let reducer = work;
+        #[cfg(all(feature = "recorded-owner", not(feature = "nested-owners")))]
+        let reducer = recorded::<Business<'_>, _>(pure(work.state, decide, apply));
+        #[cfg(feature = "nested-owners")]
+        let reducer = recorded::<Business<'_>, _>((
+            pure(
+                work.state,
+                |data, e| authorize(data.owner, e),
+                |data, caller| {
+                    data.has_last_caller = true;
+                    data.last_caller = caller;
+                },
+            ),
+            self.commands.work.summaries.changes(self.access),
+        ));
         let result = self
             .commands
             .chain
             .view(self.access)
             .dispatch::<Business, _>(
                 &envelope,
-                &self
-                    .commands
-                    .replay
-                    .view(self.access)
-                    .with(self.commands.work.view(self.access)),
+                &self.commands.replay.view(self.access).with(reducer),
                 now,
                 |envelope, block| {
                     let command = envelope.action.command.as_ref().expect("business action");
@@ -293,7 +339,7 @@ impl CommandsView<'_, Scope<'_>> {
 struct PruneOnly {
     canister: Principal,
 }
-impl Prepare<MaintenanceAction> for PruneOnly {
+impl Prepare<MaintenanceAction, CommitToken> for PruneOnly {
     type Error = wire::BusinessError;
     type Plan = ();
     fn prepare(&self, e: &MaintenanceAction) -> Result<core::result::Result<(), Self::Error>> {
@@ -304,8 +350,8 @@ impl Prepare<MaintenanceAction> for PruneOnly {
         })
     }
 }
-impl Commit<MaintenanceAction> for PruneOnly {
-    fn commit(&self, _: (), _: u64, _: &CommitToken) -> Result<()> {
+impl Commit<MaintenanceAction, CommitToken> for PruneOnly {
+    fn commit(&self, _: Self::Plan, _: &CommitToken) -> Result<()> {
         Ok(())
     }
 }
@@ -329,9 +375,11 @@ fn convert(
                     ledger_time: ledger_time.into(),
                 }),
                 I::CreatedAtTimeRequired => T::CreatedAtTimeRequired,
-                I::Capacity { max_records } => T::IdempotencyCapacityExceeded(wire::ReplayCapacity {
-                    max_records: max_records.into(),
-                }),
+                I::Capacity { max_records } => {
+                    T::IdempotencyCapacityExceeded(wire::ReplayCapacity {
+                        max_records: max_records.into(),
+                    })
+                }
             })))
         }
         Err(D::Rechain(e)) => Err(E::Rechain(match e {

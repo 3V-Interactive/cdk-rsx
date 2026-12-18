@@ -15,6 +15,9 @@ cargo-fuzz = true
 coverage = ["dep:libfuzzer-sys"]
 
 [dependencies]
+cdk-rsx-takt = { path = "../../cdk-rsx/crates/cdk-rsx-takt" }
+cdk-rsx-reactor = { path = "../../cdk-rsx/crates/cdk-rsx-reactor" }
+cdk-rsx-rechain = { path = "../../cdk-rsx/crates/cdk-rsx-rechain" }
 cdk-rsx-platform = { path = "../../cdk-rsx/crates/cdk-rsx-platform" }
 cdk-rsx-engine-hylix = { path = "../../cdk-rsx/crates/cdk-rsx-engine-hylix" }
 cdk-rsx-engine-nyxus = { path = "../../cdk-rsx/crates/cdk-rsx-engine-nyxus" }
@@ -284,6 +287,38 @@ bench = false
 [[bin]]
 name = "hylix_handles"
 path = "fuzz_targets/hylix_handles.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "rechain_reader"
+path = "fuzz_targets/rechain_reader.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "takt_calls"
+path = "fuzz_targets/takt_calls.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "scratch"
+path = "fuzz_targets/scratch.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "rechain_dispatch"
+path = "fuzz_targets/rechain_dispatch.rs"
 required-features = ["coverage"]
 test = false
 doc = false

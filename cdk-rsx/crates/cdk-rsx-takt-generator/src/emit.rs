@@ -1,5 +1,7 @@
 mod inspection;
+mod proof;
 use crate::{Diagnostic, Error, check, failure, pointer, validate::array};
+pub use proof::{Proof, write_proof};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -37,6 +39,39 @@ pub struct Generated {
 pub fn generate(source: &str, bindings: &RustBindings) -> Result<Generated, Error> {
     let doc = check(source)?;
     Emitter::new(&doc, bindings)?.emit()
+}
+
+/// Resolve graph overrides in one place. A Rust policy supplies any unset fields
+/// at run time, so those fields cannot be materialized as JSON defaults.
+struct TaskSettings<'a> {
+    timeout: Option<u64>,
+    call: Option<u64>,
+    exhausted: Option<&'a str>,
+    rules: Option<&'a Value>,
+}
+
+fn task_settings<'a>(node: &'a Value, defaults: &'a Value) -> TaskSettings<'a> {
+    let get = |field: &str| node.get(field).or_else(|| defaults.get(field));
+    let literal = !defaults.is_string();
+    TaskSettings {
+        timeout: get("TimeoutMillis")
+            .and_then(Value::as_u64)
+            .or(literal.then_some(30_000)),
+        call: get("CallTimeoutMillis")
+            .and_then(Value::as_u64)
+            .or(literal.then_some(10_000)),
+        exhausted: get("OnExhausted")
+            .and_then(Value::as_str)
+            .or(literal.then_some("Fail")),
+        rules: get("Retry"),
+    }
+}
+
+fn backoff_limits(value: &Value) -> (u64, u64) {
+    (
+        value["Backoff"].as_u64().unwrap_or(2),
+        value["MaxRetries"].as_u64().unwrap_or(3),
+    )
 }
 
 struct Emitter<'a> {
@@ -448,11 +483,9 @@ impl<'a> Emitter<'a> {
             "const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = Ops::LOCAL_UPGRADE_SOURCE;\n",
             "const ID: &'static str = WORKFLOW_ID; const VERSION: u32 = DEFINITION_VERSION; const START: u32 = START;",
         ), "/Types/Operations");
+        let signature = definition_signature(self.doc, self.bindings);
         self.add(
-            format!(
-                "const SIGNATURE:Option<[u8;32]>=Some({:?});",
-                definition_signature(self.doc, self.bindings)
-            ),
+            format!("const SIGNATURE:Option<[u8;32]>=Some({signature:?});"),
             "/Workflow",
         );
         self.add(
@@ -525,10 +558,56 @@ impl<'a> Emitter<'a> {
             ),
             "/Storage",
         );
+        self.participant_records(signature);
         Ok(Generated {
             code: self.lines.join("\n") + "\n",
             source_map: self.map,
         })
+    }
+
+    // Keep proof metadata in a private custom section only. The canonical
+    // builder enables used(compiler), so the linker can drop the data segment.
+    // The section may concatenate records from multiple generated modules.
+    fn participant_records(&mut self, signature: [u8; 32]) {
+        if !self.nodes.iter().any(|(_, node)| node["Type"] == "Remote") {
+            return;
+        }
+        self.add(
+            format!(
+                r#"#[cfg(any(test, target_family="wasm"))]
+#[allow(dead_code)]
+const fn __takt_participant<const N:usize>(node:u32, contract:flow::ParticipantContract)->[u8;N] {{
+    let mut record = [0;N];
+    let (signature, tail) = record.split_at_mut(32);
+    signature.copy_from_slice(&{signature:?});
+    let (index, tail) = tail.split_at_mut(4);
+    index.copy_from_slice(&node.to_le_bytes());
+    let (tags, tail) = tail.split_at_mut(2);
+    tags[0] = match contract.safety {{ flow::Safety::ReadOnly=>0, flow::Safety::Idempotent=>1, flow::Safety::Reconcile=>2 }};
+    tags[1] = match contract.evidence {{ flow::Evidence::ReadOnly=>0, flow::Evidence::Receipt=>1, flow::Evidence::Reconcile=>2 }};
+    let (size, id) = tail.split_at_mut(4);
+    assert!(contract.id.len() <= u32::MAX as usize);
+    size.copy_from_slice(&(contract.id.len() as u32).to_le_bytes());
+    id.copy_from_slice(contract.id.as_bytes());
+    record
+}}"#
+            ),
+            "/Workflow",
+        );
+        for (id, (name, node)) in self.nodes.clone().into_iter().enumerate() {
+            if node["Type"] == "Remote" {
+                let contract = symbol(node["Contract"].as_str().unwrap());
+                self.add(
+                    format!(
+                        r#"#[cfg(any(test, target_family="wasm"))]
+#[cfg_attr(target_family="wasm", used(compiler), unsafe(link_section="icp:private cdk-rsx-takt-participants-v1"))]
+#[allow(dead_code)]
+static __TAKT_PARTICIPANT_{id}:[u8;42+{contract}.id.len()]=__takt_participant({id},{contract});"#
+                    ),
+                    &format!("/States/{}/Contract", pointer(name)),
+                );
+            }
+        }
     }
 
     fn node_references(&mut self) {
@@ -676,12 +755,18 @@ impl<'a> Emitter<'a> {
                 let packed = next
                     .map(|n| self.pack_input(n, "output"))
                     .unwrap_or_else(|| self.packed(target, "output"));
-                let prepare = if node.get("Call").is_some() {
-                    self.prepare_call(name, node, &path)?
+                let (prepare, source) = if node.get("Call").is_some() {
+                    (
+                        self.prepare_call(name, node, &path)?,
+                        format!("{path}/Call"),
+                    )
                 } else {
-                    "operation.prepare(context,value)".into()
+                    (
+                        "operation.prepare(context,value)".into(),
+                        format!("{path}/Operation"),
+                    )
                 };
-                self.add(format!("match {prepare} {{ flow::RemotePreparation::Request(request)=>flow::Step::Remote {{request,next:{}}}, flow::RemotePreparation::Reply(reply)=>flow::Step::RemoteReply {{reply:flow::map_reply(reply,|output|{{let output:{ty}=output; {packed}}}),next:{}}} }}",self.next(node),self.next(node)),&path);
+                self.add(format!("match {prepare} {{ flow::RemotePreparation::Request(request)=>flow::Step::Remote {{request,next:{}}}, flow::RemotePreparation::Reply(reply)=>flow::Step::RemoteReply {{reply:flow::map_reply(reply,|output|{{let output:{ty}=output; {packed}}}),next:{}}} }}",self.next(node),self.next(node)),&source);
             }
             "ScheduleWorkflow" => {
                 let child = self.value(
@@ -896,7 +981,7 @@ impl<'a> Emitter<'a> {
         self.add("fn send_error(&self,node:u32,error:cdk_rsx_reactor::wire::SendError)->Option<Error>{match node{","/States");
         for (id, (name, node)) in self.nodes.clone().into_iter().enumerate() {
             if let Some(reference) = node["Call"]["SendError"].as_str() {
-                let path = format!("/States/{name}/Call/SendError");
+                let path = format!("/States/{}/Call/SendError", pointer(name));
                 let call = self.call(
                     reference,
                     &[("error", "cdk_rsx_reactor::wire::SendError".into())],
@@ -1047,8 +1132,7 @@ impl<'a> Emitter<'a> {
         if let Some(reference) = value.as_str() {
             return self.value(reference, "flow::Backoff", path);
         }
-        let multiplier = value["Backoff"].as_u64().unwrap_or(2);
-        let retries = value["MaxRetries"].as_u64().unwrap_or(3);
+        let (multiplier, retries) = backoff_limits(value);
         if multiplier > u32::MAX as u64 || retries > u32::MAX as u64 {
             return Err(failure(
                 path,
@@ -1073,21 +1157,12 @@ impl<'a> Emitter<'a> {
                 continue;
             }
             let defaults = &self.doc["Defaults"];
-            let timeout = node
-                .get("TimeoutMillis")
-                .or_else(|| defaults.get("TimeoutMillis"))
-                .and_then(Value::as_u64)
-                .unwrap_or(30_000);
-            let call = node
-                .get("CallTimeoutMillis")
-                .or_else(|| defaults.get("CallTimeoutMillis"))
-                .and_then(Value::as_u64)
-                .unwrap_or(10_000);
-            let exhausted = node
-                .get("OnExhausted")
-                .or_else(|| defaults.get("OnExhausted"))
-                .and_then(Value::as_str)
-                .unwrap_or("Fail");
+            let TaskSettings {
+                timeout,
+                call,
+                exhausted,
+                ..
+            } = task_settings(node, defaults);
             let safety = if node["Type"] == "Remote" {
                 format!(
                     "{}.safety",
@@ -1103,19 +1178,21 @@ impl<'a> Emitter<'a> {
             if let Some(reference) = defaults.as_str() {
                 let policy = self.value(reference, "flow::Policy<Error>", "/Defaults")?;
                 let mut changes = format!("let mut policy=({policy}).task;policy.safety={safety};");
-                if node.get("TimeoutMillis").is_some() {
+                if let Some(timeout) = timeout {
                     changes.push_str(&format!("policy.timeout_millis={timeout};"));
                 }
-                if node.get("CallTimeoutMillis").is_some() {
+                if let Some(call) = call {
                     changes.push_str(&format!("policy.call_timeout_millis={call};"));
                 }
-                if node.get("OnExhausted").is_some() {
+                if let Some(exhausted) = exhausted {
                     changes.push_str(&format!(
                         "policy.on_exhausted=flow::Exhausted::{exhausted};"
                     ));
                 }
                 self.add(format!("{id}=>{{{changes}policy}},"), "/Defaults");
             } else {
+                let (timeout, call, exhausted) =
+                    (timeout.unwrap(), call.unwrap(), exhausted.unwrap());
                 self.add(format!("{id} => flow::TaskPolicy {{ safety:{safety}, timeout_millis:{timeout},call_timeout_millis:{call},on_exhausted:flow::Exhausted::{exhausted} }},"),&format!("/States/{}/TimeoutMillis",pointer(name)));
             }
         }
@@ -1195,9 +1272,7 @@ impl<'a> Emitter<'a> {
             {
                 continue;
             }
-            let rules = node
-                .get("Retry")
-                .or_else(|| self.doc["Defaults"].get("Retry"));
+            let rules = task_settings(node, &self.doc["Defaults"]).rules;
             let path = format!("/States/{}/Retry", pointer(name));
             self.add(format!("{id} => {{"), &path);
             if node.get("Retry").is_none() {

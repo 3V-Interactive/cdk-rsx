@@ -19,6 +19,8 @@ pub struct MemberInput {
 }
 #[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
 pub struct SendInput {
+    #[cfg(feature = "expiry-pilot")]
+    pub expires_at: u64,
     pub sender: Nat,
     pub target: Nat,
     pub nonce: Nat,
@@ -47,9 +49,18 @@ pub struct Message {
 #[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
 pub enum WorkflowStatus {
     Pending,
-    Done { target: Nat, sequence: Nat },
+    Done {
+        target: Nat,
+        sequence: Nat,
+    },
     Failed(String),
     Missing,
+    #[cfg(feature = "expiry-pilot")]
+    DeliveredWithoutCopy {
+        target: Nat,
+        sequence: Nat,
+        reason: String,
+    },
 }
 #[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
 pub struct WindowInfo {

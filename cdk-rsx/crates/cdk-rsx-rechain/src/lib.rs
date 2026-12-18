@@ -129,9 +129,9 @@ pub struct Runtime {
 /// second frame, and no access guard can survive the caller's scope.
 /// Query views cannot dispatch:
 /// ```compile_fail
-/// use cdk_rsx_rechain::{Runtime, Chain, Commit};
+/// use cdk_rsx_rechain::{Runtime, Chain, Commit, CommitToken};
 /// use cdk_rsx_store::ReadScope;
-/// fn query<C: Chain, R: Commit<C::Action>>(runtime: &Runtime, scope: &ReadScope<'_>,
+/// fn query<C: Chain, R: Commit<C::Action, CommitToken>>(runtime: &Runtime, scope: &ReadScope<'_>,
 ///     action: &C::Action, reducers: &R) {
 ///     let _ = runtime.view(scope).dispatch::<C, R>(action, reducers, 0, |_, _| Ok(()));
 /// }
@@ -540,7 +540,7 @@ impl View<'_, Scope<'_>> {
         Ok(())
     }
 
-    pub fn dispatch<C: Chain, R: Commit<C::Action>>(
+    pub fn dispatch<C: Chain, R: Commit<C::Action, CommitToken>>(
         &self,
         action: &C::Action,
         reducers: &R,
@@ -694,7 +694,13 @@ impl View<'_, Scope<'_>> {
             } else {
                 None
             };
-            reducers.commit(plan, block_id, &CommitToken { chain: id })?;
+            reducers.commit(
+                plan,
+                &CommitToken {
+                    chain: id,
+                    block: block_id,
+                },
+            )?;
             {
                 let mut saved = self.state.write()?;
                 saved

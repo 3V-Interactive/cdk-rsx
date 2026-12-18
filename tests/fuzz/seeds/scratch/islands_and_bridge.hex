@@ -1,0 +1,5 @@
+# Two pages plus 129. Dirty a disjoint island, then cross the first page.
+0b
+86 0a 04 71  06 05 03 72
+# Overlapping prefix, adjacent bridge, full reuse and empty endpoint.
+01 00 02 73  80 01 04 74  04 04 07 75  05 00 0d 76  84 0d 0d 77

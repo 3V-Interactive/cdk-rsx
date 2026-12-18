@@ -68,6 +68,23 @@ context block comparison. Benchmark-only definition changes can establish a new
 baseline with **no comparable delta**; simultaneous product/workload changes
 need a common valid harness.
 
+Heavy16 keeps the default direct reducer on both sides of the
+[Rechain migration](../benches/rrt/canister/src/ledger/mod.rs). The candidate
+uses Store's authority parameter and shares its business decisions with the
+optional recorded and nested controls. The [runner](../benches/ci/run.py)
+pins the complete set of changed fixture files, including the feature
+manifest, selector and catalog changes and every new child module. It
+reconstructs the expected base workload digest only for that exact forward
+migration. Both revisions must still run the complete workload and maintenance
+tail. Work and per-canister ledger results must match. The reports retain
+their original identities in `comparison.rechainOwners`.
+
+Run [the three-way owner comparison](../benches/rrt/README.md#rechain-reducer-comparison)
+with `python3 tools/test.py run --task qualification:heavy16-reducers` for
+same-revision measurements of the alternative reducer paths. This optional
+qualification uses fresh installations and checks populated KEEP for each
+image separately.
+
 When the base predates the PQ groups, the crypto report records their measurements
 as `newBaselineRows` without deltas. For the original four cases the runner checks
 the shared fixture hash after removing the additive PQ modules, registration

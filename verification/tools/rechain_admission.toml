@@ -1,0 +1,31 @@
+[sdk]
+"cdk-rsx/crates/cdk-rsx-rechain/src/lib.rs" = "58229bf3efbfa305d8ced110581b8ac617df7154ec1f0a3f4a681cc77cbec143"
+"cdk-rsx/crates/cdk-rsx-rechain/src/block.rs" = "e73d011bdc7cd920fac166926e3e7c5005934bc12c1e000056c470ead4792f1b"
+"cdk-rsx/crates/cdk-rsx-rechain/src/memory/mod.rs" = "c6999c19cf0615f30e50fd0238170701f3727df618fa819fb176afc97a3f22a6"
+"cdk-rsx/crates/cdk-rsx-rechain/src/memory/v1.rs" = "6e4242e34e3e404fd8c1fd0eca414213db70c64d7e1b11f6e8111b9a4905c0bc"
+"cdk-rsx/crates/cdk-rsx-rechain/src/settings.rs" = "df0b9870adf4009d85aa6458e2b0eb6ceacdb9fb98b326a2802b99b54df69724"
+"cdk-rsx/crates/cdk-rsx-store/src/reducer.rs" = "4f583df3b5045a9f3ab55fdc1533abca01dbd943a288a4578f964e1b4ff2141e"
+"cdk-rsx/crates/cdk-rsx-rechain/src/reducer.rs" = "d3c696e22d5204fb30b75b1113bd1a5aa6695119c0e1e62935e9c9970efdc6c8"
+"cdk-rsx/crates/cdk-rsx-store/src/binding/transition.rs" = "7d22ce9ff87ed99fd423579ac8a71abe1ae0bb6f82476e724a54e139e88ef043"
+
+[files]
+"rechain-pure/fixture.rs" = "225cb58bb7550481a4310fcbd1e523e06833ed59bed706953def646ffd4e9db2"
+"rechain-admission/cases.rs" = "84f52479f1381ce488bfc64503f59009ff36318b403de8fcd77a5a871886b151"
+"rechain-admission/context.rs" = "cade084d871a5a1fba63dd8b86d959abf3526cf23b708e17a88dd3bdacb7ca38"
+
+[suites.rechain-admission-proof]
+boundary = ["rechain-admission/cases.rs::boundary"]
+disabled = ["rechain-admission/cases.rs::disabled"]
+two_dispatches = ["rechain-admission/cases.rs::two_dispatches"]
+
+[suites.rechain-admission-size-negative]
+boundary = ["rechain-admission/cases.rs::boundary"]
+
+[suites.rechain-admission-append-negative]
+boundary = ["rechain-admission/cases.rs::boundary"]
+
+[suites.rechain-admission-payload-negative]
+boundary = ["rechain-admission/cases.rs::boundary"]
+
+[suites.rechain-admission-sequence-negative]
+boundary = ["rechain-admission/cases.rs::boundary"]

@@ -4,7 +4,32 @@ use cdk_rsx_crypto_lean_xmss as xmss;
 use cdk_rsx_crypto_mldsa as ml;
 use cdk_rsx_crypto_slhdsa as slh;
 use cdk_rsx_crypto_xwing as xwing;
-use cdk_rsx_platform::scratch::Workspace;
+use cdk_rsx_platform::{WASM_PAGE, scratch::Workspace};
+
+fn scratch_clear_boundaries() -> bool {
+    let cap = WASM_PAGE + 129;
+    let workspace = Workspace::new(cap);
+    // Establish a dense prefix first. Reentry into it observes the previous
+    // clear directly, without initializing a disjoint island on every loan.
+    workspace.with_bytes(cap, |_| ()).unwrap();
+    for start in [0, WASM_PAGE - 7] {
+        for len in [127, 128, 129] {
+            let range = start..start + len;
+            workspace
+                .with_range(range.clone(), |bytes| bytes.fill(0xa7))
+                .unwrap();
+            let clean = workspace
+                .with_range(range, |bytes| {
+                    bytes.len() == len && bytes.iter().all(|&b| b == 0)
+                })
+                .unwrap();
+            if !clean {
+                return false;
+            }
+        }
+    }
+    true
+}
 
 #[unsafe(no_mangle)]
 pub extern "C" fn check() -> bool {
@@ -39,6 +64,7 @@ pub extern "C" fn check() -> bool {
     let (ciphertext, shared) = pair.public.encapsulate_from_seed(&[4; 64]);
     let opened = pair.secret.prepare().decapsulate(&ciphertext).unwrap();
     ok && clean
+        && scratch_clear_boundaries()
         && shared.as_bytes() == opened.as_bytes()
         && !lean::verify_bytes_paired(&[0; 36], &[0; 36], &[0; lean::SIGNATURE_SIZE])
         && xmss::verify_bytes_x2(

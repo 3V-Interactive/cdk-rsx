@@ -26,23 +26,45 @@ pub fn identity<T: Codec>(value: &T) -> Id {
 #[derive(Default)]
 pub struct Ledger {
     live: BTreeMap<Id, u64>,
+    last_release: Option<(Block, u64)>,
     allocated: u64,
     freed: u64,
 }
 impl Ledger {
+    fn insert_range(&mut self, b: Block, len: u64) {
+        // IDs sort by payload offset first. The two neighbours suffice by
+        // induction, including a different generation at the same offset.
+        assert!(len > 0);
+        let end = b.offset().checked_add(len).unwrap();
+        if let Some((&(offset, _), &n)) = self.live.range(..id(b)).next_back() {
+            assert!(
+                offset.checked_add(n).unwrap() <= b.offset(),
+                "overlap with earlier live payload"
+            );
+        }
+        if let Some((&(offset, _), _)) = self.live.range(id(b)..).next() {
+            assert!(end <= offset, "overlap with later live payload");
+        }
+        assert!(self.live.insert(id(b), len).is_none());
+    }
     fn add(&mut self, b: Block, len: u64) {
         if !b.is_null() {
-            assert!(self.live.insert(id(b), len).is_none());
+            self.insert_range(b, len);
             self.allocated += 1;
         }
     }
     fn remove(&mut self, b: Block) {
         if !b.is_null() {
-            self.live
+            let len = self
+                .live
                 .remove(&id(b))
                 .expect("retire exact live generation once");
+            self.last_release = Some((b, len));
             self.freed += 1;
         }
+    }
+    pub fn take_release(&mut self) -> Option<(Block, u64)> {
+        self.last_release.take()
     }
     pub fn contains(&self, key: Id) -> bool {
         self.live.contains_key(&key)
@@ -109,7 +131,8 @@ impl Storage for Counted {
         let out = self.a_mut().resize(b, n)?;
         let mut l = self.ledger.borrow_mut();
         if out == b && !b.is_null() {
-            *l.live.get_mut(&id(b)).expect("resize live token") = n;
+            l.live.remove(&id(b)).expect("resize live token");
+            l.insert_range(b, n);
         } else {
             l.remove(b);
             l.add(out, n);

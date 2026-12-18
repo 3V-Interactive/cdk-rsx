@@ -15,6 +15,7 @@ from rust_source import complete_item as item
 
 ROOT = kani.ROOT
 SOURCES = kani.PLATFORM
+DEPENDENCY = ROOT / 'cdk-rsx/crates/cdk-rsx-page-profile'
 PROOFS = ROOT / 'verification/proofs/platform/kani'
 EXPECTED = {
     'platform': {'proofs::' + name for name in (
@@ -27,6 +28,15 @@ EXPECTED = {
 
 
 
+def inputs(proof):
+    return [SOURCES / 'wasm.rs', SOURCES / 'profile.rs', SOURCES / 'memory.rs',
+            SOURCES / 'memory/page_pool.rs', SOURCES / 'memory/error.rs',
+            SOURCES.parent / 'Cargo.toml', DEPENDENCY / 'src/lib.rs', DEPENDENCY / 'Cargo.toml',
+            ROOT / 'cdk-rsx/Cargo.toml', proof, PROOFS / 'primitive.rs', Path(__file__),
+            *run_receipt.INPUTS, Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
+            *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
+
+
 def run(suite, timeout):
     checkout = run_receipt.checkout(ROOT)
     tool_identity = kani.kani_install.capture(kani.TEMP)
@@ -35,14 +45,9 @@ def run(suite, timeout):
     output = kani.TEMP / 'runs' / (stamp + '-' + suite + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True)
     proof = PROOFS / ('negative.rs' if suite.endswith('negative') else 'positive.rs')
-    dependency = ROOT / 'cdk-rsx/crates/cdk-rsx-page-profile'
-    inputs = [SOURCES / 'wasm.rs', SOURCES / 'profile.rs', SOURCES / 'memory.rs',
-              SOURCES / 'memory/page_pool.rs', SOURCES / 'memory/error.rs',
-              dependency / 'src/lib.rs', dependency / 'Cargo.toml',
-              ROOT / 'cdk-rsx/Cargo.toml', proof, PROOFS / 'primitive.rs', Path(__file__), *run_receipt.INPUTS, Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
-              *kani.kani_obligations.INPUTS, *kani.kani_install.INPUTS]
-    before = {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs}
-    wasm = inputs[0].read_bytes().decode()
+    paths = inputs(proof)
+    before = {str(p.relative_to(ROOT)): kani.sha(p) for p in paths}
+    wasm = (SOURCES / 'wasm.rs').read_bytes().decode()
     bodies = [item(wasm, signature) for signature in (
         'unsafe impl Backing for WasmBacking', 'fn memory_bytes() -> u64',
         'fn ensure_memory(bytes: u64) -> Result<()>')]
@@ -78,7 +83,7 @@ def run(suite, timeout):
     (output / 'lib.rs').write_text(main)
     manifest = ('[package]\nname="platform-proof"\nversion="0.0.0"\nedition="2024"\n'
                 '[workspace]\n[lib]\npath="lib.rs"\n[dependencies]\n'
-                'cdk-rsx-page-profile={path=' + json.dumps(str(dependency)) + '}\n')
+                'cdk-rsx-page-profile={path=' + json.dumps(str(DEPENDENCY)) + '}\n')
     (output / 'Cargo.toml').write_text(manifest)
     staged = {p.name: kani.sha(p) for p in output.iterdir() if p.is_file()}
     identities = {**checkout,
@@ -97,7 +102,7 @@ def run(suite, timeout):
         process = subprocess.run([str(x) for x in argv], cwd=ROOT, env=env,
                                  stdout=log, stderr=subprocess.STDOUT)
     receipt.verify()
-    kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in inputs},
+    kani.require(before == {str(p.relative_to(ROOT)): kani.sha(p) for p in paths},
                  'Source changed during platform verification')
     kani.require(result.is_file(), 'No complete result: inspect ' + str(output / 'run.log'))
     kani.EXPECTED_HARNESSES.update(EXPECTED)

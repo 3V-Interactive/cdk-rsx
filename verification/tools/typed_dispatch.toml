@@ -1,0 +1,34 @@
+[source]
+"cdk-rsx/crates/cdk-rsx-store/src/lib.rs" = "849aafd105cf229694015f48d1202088aa0b2adea73584f390e951351c8f0802"
+"cdk-rsx/crates/cdk-rsx-store/src/backend.rs" = "4a8791c9706dbfd7def2f02f515f25956d0d00a719e4379ffda078c4a35544a1"
+"cdk-rsx/crates/cdk-rsx-store/src/scope.rs" = "b731f30c4f9cc061798bf78692ceb7ee0ce23f3d40b99208bf929cbce4d07da9"
+"cdk-rsx/crates/cdk-rsx-engine-nyxus/src/data.rs" = "80af48b75d1a24ff226f1cc4f11cd2f542f6463555a45aca76a03b728707ba35"
+"cdk-rsx/crates/cdk-rsx-store/src/children.rs" = "512e68bdc4923eafab7c9ba96932c371f4e4935b2f59dd2d4a8b8d37d3768b8c"
+"cdk-rsx/crates/cdk-rsx-store/src/binding.rs" = "523d94298addc10e75e7ebb043190861cdd5305acd51e4a2262503db538e3856"
+"cdk-rsx/crates/cdk-rsx-store/src/binding/transition.rs" = "7d22ce9ff87ed99fd423579ac8a71abe1ae0bb6f82476e724a54e139e88ef043"
+"cdk-rsx/crates/cdk-rsx-store/src/reducer.rs" = "4f583df3b5045a9f3ab55fdc1533abca01dbd943a288a4578f964e1b4ff2141e"
+"verification/tools/store_loans.py" = "87637526679b8d5b03ac60319b6ba46f307c1c8a3d5eb8c087e81697c80d5c97"
+"verification/tools/store_bindings.py" = "13a737f48de2dd60b364dc908876d10d6ee5e593c440719e5627f0e7bbb2deea"
+"verification/tools/rust_source.py" = "4e5d9d03931a613ed7b9cd60ea40d0cdc36bc1dd15da8ab41c78633253253d22"
+
+[files]
+"typed-dispatch/accounts.rs" = "410e22ab1ab3c53b3c031ec33a15f8bb17b509865a528bd7279b44f0ac0cd0e4"
+"typed-dispatch/cases.rs" = "22838129cb98c2a2d9e401ab0fa1de915f89f880102c156e3824d21eab8a588b"
+"store-loans/kani/support.rs" = "299292c6cc7f663d0801493cc33a452ed6200a65582488b6efb090cbb8491f93"
+"store-loans/kani/carrier.rs" = "d651c2ec24495e9e27d709a1dc45fd6e1af258dade010d521b23cdca00e6d776"
+
+[suites.typed-dispatch-proof]
+balances = ["typed-dispatch/cases.rs::balances", "store-loans/kani/carrier.rs::fixture_scope", "store-loans/kani/carrier.rs::fixture_read_scope", "typed-dispatch/cases.rs::readback", "typed-dispatch/cases.rs::execute"]
+conflicting_destination = ["typed-dispatch/cases.rs::conflicting_destination", "store-loans/kani/carrier.rs::fixture_scope", "store-loans/kani/carrier.rs::fixture_read_scope", "typed-dispatch/cases.rs::readback"]
+
+[suites.typed-dispatch-reverse-negative]
+wrong_commit = ["typed-dispatch/cases.rs::wrong_commit", "store-loans/kani/carrier.rs::fixture_scope", "store-loans/kani/carrier.rs::fixture_read_scope", "typed-dispatch/cases.rs::readback", "typed-dispatch/cases.rs::execute"]
+
+[suites.typed-dispatch-omit-negative]
+wrong_commit = ["typed-dispatch/cases.rs::wrong_commit", "store-loans/kani/carrier.rs::fixture_scope", "store-loans/kani/carrier.rs::fixture_read_scope", "typed-dispatch/cases.rs::readback", "typed-dispatch/cases.rs::execute"]
+
+[suites.typed-dispatch-early-negative]
+premature_debit = ["typed-dispatch/cases.rs::premature_debit", "store-loans/kani/carrier.rs::fixture_scope", "store-loans/kani/carrier.rs::fixture_read_scope", "typed-dispatch/cases.rs::readback", "typed-dispatch/cases.rs::execute"]
+
+[suites.typed-dispatch-loan-negative]
+leaked_counter = ["typed-dispatch/cases.rs::leaked_counter", "store-loans/kani/carrier.rs::fixture_scope"]

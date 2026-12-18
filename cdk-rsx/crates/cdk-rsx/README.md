@@ -27,7 +27,10 @@ Consult [status](../../../docs/status.md) for current limitations and
 The package retains its [Apache-2.0 license](LICENSE).
 
 The [Cargo CLI guide](docs/consumer.md) covers building without a checkout,
-finding the resolved crate sources, and installing skills.
+finding the resolved crate sources, and installing skills. Follow an
+[action through private owners](docs/consumer.md#route-an-action-through-private-owners)
+from an update or a Takt step, then
+[compare the reducer with its model](docs/consumer.md#compare-the-reducer-with-the-model).
 [Deploy with ICP CLI](docs/deployment.md) for installs and upgrades on ICP.
 [Profile an application with PocketIC](docs/profiling.md) for local performance work.
 

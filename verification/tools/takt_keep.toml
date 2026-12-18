@@ -1,0 +1,15 @@
+[suites.takt-keep-positive]
+two_namespace_queued_keep = ["takt-keep/cases.rs::two_namespace_queued_keep"]
+
+[suites.takt-keep-negative]
+negative_two_replies_are_enough = ["takt-keep/cases.rs::negative_two_replies_are_enough"]
+
+[products]
+"cdk-rsx/crates/cdk-rsx-takt/src/engine.rs" = "84202e8f490b0965ba19c0f8d9008fe90d0588198f064f726549d83aa0b1df3e"
+"cdk-rsx/crates/cdk-rsx-takt/src/runtime.rs" = "662438aeb2072f6e6a9bba15533ab6271c792a590ffd58fe1c5be119c8bc009d"
+"cdk-rsx/crates/cdk-rsx-reactor/src/transport.rs" = "0b9bf2b28d7738702be9569e7d3a71cdf6ac2a23ed7bbba49c5d7ce6cd55956d"
+"cdk-rsx/crates/cdk-rsx-reactor/src/transport/memory/v1.rs" = "5fd4ee4c54a24c92a363b66f27059624b3d651927566ec622c9cce059e8ed8f8"
+
+[files]
+"takt-keep/cases.rs" = "472984fe5e9c5377f3479f1e393ebc042691d5eb82b9b38c31bf43dbe68ab25c"
+"takt-keep/context.rs" = "81c1710c861192f37c7230c6615aac156170bc8ee210ac0311174e9bebf9989f"

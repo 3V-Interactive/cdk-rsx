@@ -65,6 +65,14 @@ the qualified executable and the runner's declared fixture artifacts. The
 canonical example entry point is `bash tests/tools/run-examples.sh`; see the
 [testing guide](../../docs/testing.md) for fixture selection and limits.
 
+The System API fixtures use small Wasm modules compiled with `wat2wasm`.
+Run `downstream:ic-services` for [two inbound POSTs](ic-gateway/README.md),
+[stop and transform during HTTPS](ic-services/README.md),
+[ingress inspection](ic-ingress/README.md), [query effects](ic-queries/README.md),
+[system tasks](ic-wake/README.md), [code changes](ic-upgrade-model/README.md)
+[snapshot replay](ic-snapshot/README.md) and [uploaded images](ic-image/README.md). Run
+`downstream:ic-cycles` for [cycle acceptance and refunds](ic-cycles/README.md).
+
 `store-directory-lifecycle.mjs` uses the unchanged [Shop fixture](../canisters/shop/README.md)
 to retire interior inventories in committed calls, KEEP with retired directory
 entries, verify all survivor values and refill the 32-branch limit twice. It
@@ -115,6 +123,49 @@ upgrade must preserve the original module hash, scores, and future writes.
 Use the artifact receipts from the package-resolution rehearsal to identify
 the tested dependency closure.
 
+## Check a typed transfer on installed Wasm
+
+Run `python3 -B tools/test.py run --task downstream:installed-transfer` with
+`POCKET_IC_BIN` set to the local executable. The
+[fixture](../canisters/rrt-typed-dispatch/src/accounts/mod.rs) includes the
+[Kani transfer source](../../verification/proofs/typed-dispatch/accounts.rs).
+Two separate Nyxus modules store the balances and tags. This is a disposable
+test installation. Only its controller can send transfers or inject a trap.
+
+The [observer](typed-dispatch.mjs) verifies the canonical artifact and asks
+the management canister for the installed module hash. Each case starts on a
+fresh canister. Each step reads both owners before and after the update.
+On a requested trap the canister reads both owners again after closing the
+write frame and includes those tentative values in the trap text. The runner
+requires that marker and checks rollback in a new query. On ordinary calls
+`applied` and `after` both report the post-call query.
+
+For a standalone wasm64 observation from the repository root, use a fresh
+directory, the pinned [build environment](../../docs/building.md) and the
+locked host packages above.
+
+```sh
+run=$(mktemp -d "$PWD/tests/tmp/typed-dispatch.XXXXXXXX")
+cat > "$run/vectors.json" <<'JSON'
+{"cases":[{"initial":{"from":"12","to":"1","fromTag":"91","toTag":"17"},
+           "steps":[{"amount":"5","trap":false},{"amount":"6","trap":true},
+                    {"amount":"8","trap":false}]}]}
+JSON
+python3 cdk-rsx/tools/build-app.py \
+  --manifest-path tests/canisters/rrt-typed-dispatch/Cargo.toml \
+  --source-file verification/proofs/typed-dispatch/accounts.rs \
+  --name typed-dispatch --out-dir "$run/artifacts" --offline --locked
+node tests/pocketic/typed-dispatch.mjs "$run/artifacts/typed-dispatch" \
+  "$run/vectors.json" "$run/result.json" "$POCKET_IC_BIN"
+```
+
+For wasm32, build with `--wasm-target wasm32-unknown-unknown` and give the
+observer `wasm32-unknown-unknown` as its final argument. Use decimal strings
+for every `u64` and request a trap only on a legal transfer. A standalone
+report records observations. The root task also compares those observations
+with native Rust and an independent rule. The comparison covers the selected
+inputs and installed artifacts only.
+
 ## Reuse a frozen app in a KEEP rehearsal
 
 Load the original prepared artifact while its source is at the recorded build
@@ -157,3 +208,58 @@ The orchestration [arena](../canisters/rrt-arena-probe/README.md),
 [cold-migration](../canisters/rrt-cold-migration-probe/README.md) probes use the
 same canonical builder and this host package. RRT Heavy16's application-specific
 runner belongs to [benches/rrt](../../benches/rrt/README.md).
+
+## Rehearse Chat delivery and callback recovery
+
+The [Chat pilot](rrt-chat/delivery-pilot.mjs) installs the `delivery-pilot`
+image on two local shards. The receiver corrupts the business reply for
+sequence one after applying the real reducer. The sender consumes that reply
+through [DeliverRemote](../canisters/rrt-chat/src/workflows/send/operations.rs).
+The controller reads the peer's committed row and supplies it to the original
+blocked operation. The fixture trusts the controller to attest this row.
+The [pilot endpoints](../canisters/rrt-chat/src/workflows/send/pilot.rs) are
+absent from ordinary Chat builds.
+
+The report records the original execution, operation key, definition signature
+and saved request bytes. Completed tasks release the saved request. Their
+observations carry the last live attempt count and a null `requestHex`. The
+original client checks retained inputs, results and both message histories
+after a drained KEEP to `delivery-pilot-v2`, which returns ordinary replies.
+The receiver's 300-message direct window suppresses a new submission with
+the same sender and nonce until the receipt is evicted. The pilot counts
+distinct receiver sequences observed for that key across the run.
+
+The [expiry pilot](rrt-chat/expiry-pilot.mjs) installs a separate pair of
+fresh `expiry-pilot` shards. Run `python3 -B tools/test.py run --task downstream:transaction-expiry`
+from the repository root with the usual [test prerequisites](../../docs/testing.md).
+It fills the direct history, retries while the receipt is live, then delays
+another retry past expiry and eviction. Only controller evidence resolves
+the earlier effect. The [model and scope](../../verification/docs/workstreams/transaction-expiry.md)
+describe the corresponding receiver checks and the separate TLC task.
+
+[Callback safety](callback-safety.mjs) uses a separate pair of canisters.
+The `reactorAck` observations check the same notification packet before and
+after replay. The first snapshot observes both cleanup and a peer effect,
+without establishing their order within a round. The `nativeTakt` observations
+cover a held native call, KEEP refusal, mapper trap, cleanup and reconciliation.
+Each report includes an ordered `observations` array for replay checks.
+
+Run from the checkout after setting `POCKET_IC_BIN` and installing the host
+dependencies above. Use a fresh directory under `tests/tmp`.
+
+```sh
+source tools/env.sh
+mkdir -p tests/tmp
+run=$(mktemp -d "$PWD/tests/tmp/chat-pilot-XXXXXXXX")
+for image in delivery-pilot delivery-pilot-v2; do
+  python3 cdk-rsx/tools/build-app.py --manifest-path tests/canisters/rrt-chat/Cargo.toml \
+    --features "$image" --name "$image" --out-dir "$run/artifacts" --offline --locked || exit
+done
+node tests/pocketic/rrt-chat/delivery-pilot.mjs --artifact="$run/artifacts/delivery-pilot" \
+  --candidate="$run/artifacts/delivery-pilot-v2" --pocket-ic="$POCKET_IC_BIN" --result="$run/chat.json"
+python3 cdk-rsx/tools/build-app.py --manifest-path tests/canisters/rrt-callback-probe/Cargo.toml \
+  --name probe --out-dir "$run/artifacts" --offline --locked
+"$run/artifacts/probe.wasm-tool" wire-runtime-js "$run/runtime"
+CDK_RSX_WIRE_RUNTIME="$run/runtime/wire-runtime.mjs" node tests/pocketic/callback-safety.mjs \
+  "$run/artifacts/probe" "$run/callback" "$POCKET_IC_BIN"
+```

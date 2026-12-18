@@ -459,6 +459,53 @@ mod retry_tests {
     use super::*;
 
     #[test]
+    fn overdue_busy_serial_preserves_a_due_peer_across_rearms() {
+        for budget in [1, 7, 32, 250] {
+            state::shutdown().unwrap();
+            let (busy, peer) = TASKS.with_borrow_mut(|tasks| {
+                let busy = tasks.insert(Task::RepeatedSerialBusy {
+                    interval: Duration::from_nanos(1),
+                });
+                let peer = tasks.insert(Task::Once(Box::pin(async {})));
+                (busy, peer)
+            });
+            TIMERS.with_borrow_mut(|q| {
+                q.push(Timer::new(busy, 10));
+                q.push(Timer::new(peer, 291));
+            });
+            ALL_CALLS.set(1);
+            // Exercise the real busy path. Supply a synthetic yield every
+            // 'budget' heap pops, before crossing the IC self-call boundary.
+            for scheduled in 10..291 {
+                let tick = TIMERS.with_borrow_mut(|q| q.pop().unwrap());
+                assert_eq!((tick.task, tick.time), (busy, scheduled));
+                assert!(do_timer(tick, &[], 10_000).is_continue());
+                if (scheduled - 9) % budget == 0 {
+                    state::rearm_ic0_timer();
+                }
+                assert_eq!(ALL_CALLS.get(), 1);
+            }
+            // The equal-time successor was inserted after the independent
+            // timer. No extra self-call or duplicate successor appeared.
+            TIMERS.with_borrow(|q| {
+                assert_eq!(q.len(), 2);
+                let head = q.peek().unwrap();
+                assert_eq!((head.task, head.time), (peer, 291));
+            });
+            crate::clear_timer(peer);
+            TIMERS.with_borrow(|q| {
+                assert_eq!(q.len(), 1);
+                assert_eq!(q.peek().unwrap().time, 291);
+            });
+            crate::clear_timer(busy);
+            assert!(TIMERS.with_borrow(|q| q.is_empty()));
+            assert!(state::shutdown().is_err());
+            state::decrement_all_calls();
+        }
+        state::shutdown().unwrap();
+    }
+
+    #[test]
     fn retry_keeps_the_original_periodic_successor() {
         let id = TaskId::null();
         let tick = Timer::new(id, 100);

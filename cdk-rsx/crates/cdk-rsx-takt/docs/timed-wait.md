@@ -96,6 +96,15 @@ For an operation that needs a service, put its `Rc<Service>` in the
 factory. Construct `Operations(self.0.view(scope))` in `view`, with
 `type View<'a, 's> = generated::Workflow<Operations<'a, 's>> where 's: 'a;`.
 The driver retains the factory. The service view lives only in the frame.
+Update both construction sites. For a private funds service held in an
+`Rc`, pass `Factory(funds.clone())` as the third argument to
+`driver::attach`. At admission, build
+`generated::Workflow::new(Operations(app.funds()))` inside the current
+write scope. On a later turn the factory borrows a fresh funds view.
+To [call a thunk](authoring.md#call-a-thunk-from-a-local-step) after the
+wait, build its service views from that frame and recheck the original
+request against current state. Test an intervening update before the
+deadline and verify both the decision and any resulting record.
 
 Use this order on install and restore.
 
@@ -122,6 +131,63 @@ Use this order on install and restore.
    first execution ID may be zero. In a query use `engine.status(id, now)?`
    and inspect `saved.nodes.iter().find_map(|node| node.wake_at)` while
    `saved.status` is `Status::Running`. Queued work may have no deadline yet.
+
+## Publish a recorded decision after a wait
+
+Take a grant vote that closes at a deadline. Use the driver above with
+the [local thunk](authoring.md#call-a-thunk-from-a-local-step). Bind one
+shared scheduler, the engine and the full `Reactor` service. Bind the
+ballots, treasury and Rechain services once. Keep their `Rc` handles in
+the app's `#[service]` fields. Give the factory clones of the same handles.
+Inside `DefinitionFactory::view`, construct the generated workflow for
+the current scope.
+
+```rust,ignore
+generated::Workflow::new(Operations {
+    ballots: self.ballots.view(scope),
+    treasury: self.treasury.view(scope),
+    history: self.history.view(scope),
+})
+```
+
+In the root, after binding and leaving the read scope, connect the
+driver and the two Wasm services. This example uses `grants` for the
+engine, `Grant::NO_TRANSPORT` for the app's reserved error code and
+the Rechain starter's peerless host.
+
+```rust,ignore
+let store = actor.store().clone();
+cdk_rsx_takt::driver::attach(
+    store.clone(), grants.clone(),
+    Factory {
+        ballots: ballots.clone(),
+        treasury: treasury.clone(),
+        history: history.clone(),
+    },
+    reactor.clone(), |_| Grant::NO_TRANSPORT,
+)?;
+let app = App::new(actor, grants, ballots, treasury, history, reactor);
+#[cfg(target_family = "wasm")]
+{
+    let runtime = app.reactor.runtime_handle();
+    cdk_rsx_reactor::ic::start(store, Rc::new(crate::runtime::LocalHistory), runtime.clone());
+    app.read(|view| {
+        cdk_rsx_rechain::ic::start(view.history(), runtime.scheduler.clone());
+        Ok(())
+    })?;
+}
+```
+
+Run the same binding on restore, validating retained waits before arming
+timers. At shutdown check that Reactor has drained, stop Rechain and
+Reactor, shut down the Takt runtime and stop the shared scheduler once.
+
+On wake, the thunk reads the votes again. The treasury reducer checks
+the grant identity and funds at dispatch. Test two approved grants that
+together exceed the budget. A refused grant can have a saved workflow
+result with no payout record. Start a new execution for the paid grant
+and check that the treasury refuses a second payment even with funds
+and space still available.
 
 ## Test one deadline across KEEP
 
@@ -152,6 +218,18 @@ await pic.tick();
 PocketIC can return fractional milliseconds. Round the clock down and
 the deadline up to whole milliseconds before advancing. Preserve the
 original nanosecond value for equality checks across KEEP.
+
+Use the host clock to drive the test. Its JavaScript `Number` can lose
+nanoseconds even when it prints an integer. To check an exact delay, read
+the start and deadline as `bigint` values from the canister. For a relative
+wait, use the time when Takt entered the wait. Queued work can enter later
+than admission. Check the handler's observed time against that deadline.
+
+Also test cancellation and reuse. Reserve 40 units, cancel, then reserve
+the same 40 units under a new ID with a later deadline. Let the old task
+run. Verify it ran, the new ID still owns the 40 units and the release
+count did not change. Check one release at the new expiry. A stale release
+can preserve the total balance while freeing the wrong reservation.
 
 Bound the subsequent polling loop too. Assert completion once under the
 original ID, check the business effect and submit fresh work. On a

@@ -5,6 +5,52 @@ guarantees when it returns. A caller proves those requirements at each call and
 then uses the guarantees to establish its own contract. This keeps each proof
 from reopening the entire implementation beneath it.
 
+## What a transfer proof covers
+
+Take an action that moves `q` units from one account to another. Keeping
+the sum constant would also allow an implementation to move the money
+in the wrong direction. The [typed dispatch proof](workstreams/typed-dispatch.md)
+checks each resulting balance, both unrelated tags, the exact refusal
+reason and readback after the old scope ends. It starts with two live
+Store cells. Run it with `python3 -B tools/test.py run --task proof:typed-dispatch`.
+
+The following checks answer different questions about the operation.
+Use only the ones that match the actual implementation.
+
+| Question | SDK check | Remaining caller obligation |
+| --- | --- | --- |
+| Can an old binding reach a reused address? | [Nyxus lifecycle](workstreams/nyxus-lifecycle.md) follows a handle through release and reissue on the same span across two frames. | Establish the physical ownership, allocator class and routing assumptions at the use site. |
+| Will a nested field update survive decoding? | [Store fields](workstreams/store-fields.md) checks the SDK derive, projection, dirty mark, flush and fresh decode. | Connect the actual record and provider to that byte model and the complete frame lifecycle. |
+| What if both accounts share one map? | [Hylix map laws](workstreams/hylix-map-laws.md) check packed selection and a transfer between two existing rows. | Establish the tree shape and separately justify inserts, removals and other layouts. |
+| Does approval match the eventual indexed rows? | [Ashroot batch](workstreams/ashroot-batch.md) checks bounded preflight and ordered commits. | Keep inputs and owners stable through admission. Justify the schema, custom constraints and storage representation. |
+| What if a second action fails? | [Rechain admission](workstreams/rechain-admission.md) checks transformed records, replay, disabled logging and refusal after an earlier commit. | Connect the chosen record hook, storage and host rollback to the application. |
+| What if a call needs to resume? | [Takt persistence](workstreams/takt-persistence.md) checks which task and ready work change, including the saved request. | Establish peer behavior and the application's evidence for resolving uncertainty. |
+
+## Where the proofs connect
+
+- [Recorded transfer](workstreams/logged-transfer.md) runs Rechain admission
+  and the nested Store decisions on one action. It checks the saved payload,
+  listener, private balances and replay together. A late refusal must leave
+  both accounts and the chain unchanged.
+- [Installed transfer](workstreams/installed-transfer.md) compiles the
+  same Rust decisions for both Wasm widths. It checks the decision bodies
+  symbolically and compares installed observations to the native transaction,
+  including the difference between applying a change and committing a message.
+- [Collection histories](workstreams/owner-history.md) prove mathematical
+  invariants over arbitrary finite histories. [Hylix induction](workstreams/hylix-induction.md)
+  establishes a narrower implementation argument on a fixed three-key
+  leaf. Its transfer keeps the debit key present. A ledger that removes
+  spent accounts and maintains a separate index needs further storage proofs.
+
+These checks have different starting states. The installed transfer uses
+unlogged Store dispatch. Its rollback traces do not establish persistent
+Rechain rollback. To reuse a result, identify the exact producer inputs,
+map the application's state to the checked state and prove the call
+preconditions. The reports do not discharge application obligations by
+themselves.
+
+## Contract instrumentation
+
 The executable [span-contract example](../proofs/allocator/kani/contracts.rs)
 experiments with this using Kani:
 

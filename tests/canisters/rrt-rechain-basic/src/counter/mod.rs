@@ -32,7 +32,7 @@ impl<A: Access> Clone for View<'_, A> {
         *self
     }
 }
-impl<A: Access> Prepare<Action> for View<'_, A> {
+impl<A: Access> Prepare<Action, CommitToken> for View<'_, A> {
     type Plan = Option<Vec<u8>>;
     type Error = Error;
     fn prepare(&self, action: &Action) -> Result<core::result::Result<Self::Plan, Error>> {
@@ -48,8 +48,8 @@ impl<A: Access> Prepare<Action> for View<'_, A> {
         Ok(Ok(Some(sum.to_bytes_le())))
     }
 }
-impl Commit<Action> for View<'_, Scope<'_>> {
-    fn commit(&self, plan: Self::Plan, _: u64, _: &CommitToken) -> Result<()> {
+impl Commit<Action, CommitToken> for View<'_, Scope<'_>> {
+    fn commit(&self, plan: Self::Plan, _: &CommitToken) -> Result<()> {
         if let Some(bytes) = plan {
             self.memory.write()?.value =
                 cdk_rsx_collections::nyxus::SharedSlice::copy_from_slice(&bytes)

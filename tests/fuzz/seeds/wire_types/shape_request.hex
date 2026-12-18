@@ -1,0 +1,4 @@
+# Generous limits and an independent little-endian method id.
+ff 01 02 03 04 05 06 07 08
+# IW, same method, request direction, Shape::Unit, empty sparse block.
+49 57 01 02 03 04 05 06 07 08 00 00 00

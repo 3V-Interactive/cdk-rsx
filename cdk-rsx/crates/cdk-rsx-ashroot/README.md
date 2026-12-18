@@ -25,6 +25,10 @@ Schemas use static `list!` declarations with no fixed table/index arity cap.
 Writes include upsert, owned update factories, bounded prefix batches and
 atomic-or-trap composition. Lazy primary/index row iterators support ordinary
 Rust map/filter/take/fold operations within a borrowed read scope.
+An owner can [check proposed inserts together](docs/authoring.md#check-inserts-before-admission)
+before accepting an action or appending it to Rechain history.
+To combine that check with other private owners, [bind a table reducer](docs/authoring.md#compose-a-table-reducer)
+and let Store prepare the whole action before the first write.
 
 Migrations add/remove fields and tables, reorder tables, and change relationships
 and indexes in one synchronous upgrade. DTS may span rounds; application-level

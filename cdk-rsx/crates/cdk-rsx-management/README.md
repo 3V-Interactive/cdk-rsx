@@ -11,6 +11,11 @@ application and peer endpoints use [Wire](../cdk-rsx-wire/README.md).
 See [the API source](src/lib.rs) for each call's wait policy, arguments and
 cost rules, and [source provenance](../cdk-rsx/UPSTREAM.md) for the fork's origin.
 
+For `FlexibleHttpRequest`, a `ManagementError::Decode` means the caller
+received a response it could not decode. A provider may already have acted.
+For a write, retain the original operation identity and reconcile the outcome
+before deciding whether a retry is safe.
+
 For an HTTP outcall transform, pass a declared ordinary query to
 `with_transform` using `transform_context_from_query`. Use a bounded raw
 endpoint to decode Candid `TransformArgs` and encode `HttpRequestResult`.

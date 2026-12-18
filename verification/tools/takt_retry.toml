@@ -1,0 +1,36 @@
+[suites.takt-retry-positive]
+manual_admission = ["takt-retry/cases.rs::manual_admission"]
+automatic_admission = ["takt-retry/cases.rs::automatic_admission"]
+saved_retry = ["takt-retry/cases.rs::saved_retry"]
+reconcile = ["takt-retry/cases.rs::reconcile"]
+address_binding = ["takt-retry/cases.rs::address_binding"]
+
+[suites.takt-retry-manual-negative]
+negative_blind_replay = ["takt-retry/cases.rs::negative_blind_replay"]
+
+[suites.takt-retry-manual-refinement]
+manual_refinement = ["takt-retry/cases.rs::manual_refinement"]
+
+[suites.takt-retry-scheduled-negative]
+negative_inclusive_deadline = ["takt-retry/cases.rs::negative_inclusive_deadline"]
+
+[manual]
+template_sha256 = "ccd3062e7b8309da4904257273e9b126aa8f1705c2c420210599adfb16a3da5d"
+
+# Accepted slots shared by Kani and TLC. 0 = no expiry, 1..3 = before,
+# at and after expiry. Add 4 when a Reactor address is still outstanding.
+[manual.accept]
+ReadOnly = [0, 1, 2, 3]
+Idempotent = [0, 1]
+Reconcile = []
+
+[products]
+"cdk-rsx/crates/cdk-rsx-takt/src/engine.rs" = "84202e8f490b0965ba19c0f8d9008fe90d0588198f064f726549d83aa0b1df3e"
+"cdk-rsx/crates/cdk-rsx-takt/src/types.rs" = "35e93412909d7e95655a24fcc57628a555d0c4c94416521887d82ab8b96cba9c"
+"cdk-rsx/crates/cdk-rsx-takt/src/memory/v1.rs" = "11d73eb67ac4c4bb1a03bda6d04a935b4e23549c28224d2eebb57fd93b16ddb7"
+"cdk-rsx/crates/cdk-rsx-takt/src/driver.rs" = "0b1cdf267a6380ea7910b8bf4b6a0270831f1df5582bb03671a623ab1d6b09f3"
+
+[files]
+"takt-retry/cases.rs" = "ca069ff2e017170f8ed0af0bd3ea3e701380edaced921d38533da2f9b796ac5c"
+"takt-retry/context.rs" = "36f519c6980cd73bb924be9e28820d693544e46cbbee47b89b3469f73224c6af"
+"takt-retry/TaktManualGuard.tla" = "60a895306669509d63c04097f723b918a981e7eba7b34e36176c0c5249888fe3"

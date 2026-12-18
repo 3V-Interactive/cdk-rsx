@@ -599,6 +599,67 @@ fn batch_and_scalar_registers_are_identical_despite_order_and_duplicates() {
 }
 
 #[test]
+fn generated_histories_match_register_oracle_through_merge_clear_and_reuse() {
+    // At P=8 the high byte selects the register. Count leading zeroes only
+    // in the low 56 bits and include the first one (rank 57 for all zeroes).
+    fn observe(image: &mut [u8; 256], key: u64, seed: u64) {
+        let hash = xxh64(&key.to_le_bytes(), seed);
+        let register = &mut image[(hash >> 56) as usize];
+        let rank = ((hash & 0x00ff_ffff_ffff_ffff).leading_zeros() - 7) as u8;
+        *register = (*register).max(rank);
+    }
+
+    for seed in [0, 1, 42, 255, u64::MAX] {
+        let mut arena = Arena::format(VecMemory::new()).unwrap();
+        let mut left = MinimaHll::<u64, 8>::new(&mut arena, seed).unwrap();
+        let mut right = MinimaHll::<u64, 8>::new(&mut arena, seed).unwrap();
+        let (mut a, mut b) = ([0; 256], [0; 256]);
+        let (mut first, mut second) = (NodeBuffer::new(), NodeBuffer::new());
+        let (w, o) = (&mut first.workspace(), &mut second.workspace());
+        for step in 0..64u64 {
+            let key = step.wrapping_mul(197).wrapping_add(seed) % 521;
+            match step % 8 {
+                0 | 4 => {
+                    left.observe(&mut arena, &key, w).unwrap();
+                    observe(&mut a, key, seed);
+                }
+                1 | 2 | 5 => {
+                    let (sketch, image) = if step % 8 == 2 {
+                        (&mut left, &mut a)
+                    } else {
+                        (&mut right, &mut b)
+                    };
+                    let keys: Vec<_> = (0..83).map(|i| (key + i % 67) % 521).collect();
+                    sketch.observe_many(&mut arena, &keys, w).unwrap();
+                    for k in keys {
+                        observe(image, k, seed);
+                    }
+                }
+                3 | 6 => {
+                    let before = a;
+                    for (dst, src) in a.iter_mut().zip(b) {
+                        *dst = (*dst).max(src);
+                    }
+                    let changes = a.iter().zip(&before).filter(|(x, y)| x != y).count();
+                    let stats = left.merge(&mut arena, &right, w, o).unwrap();
+                    assert_eq!(stats.registers_increased as usize, changes);
+                }
+                _ => {
+                    left.clear(&mut arena).unwrap();
+                    a.fill(0);
+                }
+            }
+            assert_eq!(registers(&left, &arena), a, "left seed {seed} step {step}");
+            assert_eq!(
+                registers(&right, &arena),
+                b,
+                "right seed {seed} step {step}"
+            );
+        }
+    }
+}
+
+#[test]
 fn short_precision_merge_reads_only_used_source_into_a_fresh_zero_destination() {
     let (mut arena, observed) = counted();
     let mut source = MinimaHll::<u64, 8>::new(&mut arena, 7).unwrap();

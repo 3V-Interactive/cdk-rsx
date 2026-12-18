@@ -12,6 +12,15 @@ KEEP. Restoration reads the owner-private saved Minima Root through its owner,
 reopens that sole provider, opens the saved Hylix virtual image and rebuilds
 bindings. The default artifact reopens V1. The `v2` artifact declares V1 as its exact predecessor and delegates owner-local root/child conversion. Minima carriers move unchanged; Hylix rows retain keys, scalar values and nested Blob identities, retire obsolete Blob fields and add `value + 5000`. The `fail-migration` companion returns an error after conversion, app save and a completed mixed-engine dirty frame.
 
+The migration probe uses the V1 client's `obsolete_generations` query throughout.
+In V1 the records owner reads each obsolete Blob's allocation identity and checks
+its bytes. During conversion it saves only the nonowning block identities in a
+private V2 vector, then drops the obsolete owners. The query returns live and
+stale counts. Only the allocator's stale-generation error counts as retirement.
+All 256 generations must remain live on either failed upgrade and become stale
+after conversion, including after a rejected downgrade, V2 KEEP and fresh writes.
+A fresh V2 install has no predecessor identities.
+
 The runner seeds 256 values in an earlier completed update, checks every
 value and exact encoded carrier/slot identity, exercises vector/block and
 slot reuse, retires/repopulates the Map and changes Blob size class. It checks

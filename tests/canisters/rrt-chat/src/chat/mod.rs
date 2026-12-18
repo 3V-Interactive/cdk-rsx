@@ -70,6 +70,10 @@ pub enum Rejection {
     BatchTooLarge,
     NonceConflict,
     Duplicate(u64),
+    #[cfg(feature = "expiry-pilot")]
+    TransactionExpired,
+    #[cfg(feature = "expiry-pilot")]
+    ReceiptCapacity,
 }
 
 pub struct Plan {
@@ -88,6 +92,46 @@ fn decode(id: u128) -> Option<(Principal, u128)> {
     let (home, object) = cdk_rsx_dcid::decode_with_id(&cdk_rsx::wire::Nat::from(id)).ok()?;
     Some((home, identity(&object)?))
 }
+const DIRECT_LIMIT: u64 = 300;
+const CHANNEL_LIMIT: u64 = 3000;
+
+// Both shards derive the exclusive deadline from the saved Wire timestamp.
+// A missing or wrapped deadline must never mean unlimited retries.
+#[cfg(feature = "expiry-pilot")]
+pub(crate) const LIFETIME_NS: u64 = 60_000_000_000;
+#[cfg(feature = "expiry-pilot")]
+pub(crate) fn expires_at(timestamp: u64) -> Option<u64> {
+    timestamp.checked_add(LIFETIME_NS)
+}
+
+fn admission(
+    history: &Mem::History,
+    command: &Command,
+    _now: u64,
+    _limit: u64,
+) -> Option<Rejection> {
+    #[cfg(feature = "expiry-pilot")]
+    if command.timestamp > _now || expires_at(command.timestamp).is_none_or(|end| _now >= end) {
+        return Some(Rejection::TransactionExpired);
+    }
+    if let Some(result) = duplicate(history, command) {
+        return Some(result);
+    }
+    // A user history holds both deliveries and sender copies. Protect the
+    // exact slot append would remove, even for out-of-order transactions.
+    #[cfg(feature = "expiry-pilot")]
+    if history.next > _limit {
+        let deadline = history
+            .messages
+            .get(&(history.next - _limit))
+            .and_then(|old| expires_at(old.timestamp));
+        if deadline.is_none_or(|end| _now < end) {
+            return Some(Rejection::ReceiptCapacity);
+        }
+    }
+    None
+}
+
 fn duplicate(history: &Mem::History, command: &Command) -> Option<Rejection> {
     let sequence = *history.receipts.get(&Mem::ReceiptKey {
         sender: command.sender,
@@ -97,14 +141,17 @@ fn duplicate(history: &Mem::History, command: &Command) -> Option<Rejection> {
         return Some(Rejection::NonceConflict);
     };
     Some(
-        if previous.target == command.target && previous.body.as_slice() == command.body {
+        if previous.target == command.target
+            && previous.body.as_slice() == command.body
+            && (!cfg!(feature = "expiry-pilot") || previous.timestamp == command.timestamp)
+        {
             Rejection::Duplicate(sequence)
         } else {
             Rejection::NonceConflict
         },
     )
 }
-impl<A: Access> Prepare<Action> for ChatView<'_, A> {
+impl<A: Access> Prepare<Action, CommitToken> for ChatView<'_, A> {
     type Error = Rejection;
     type Plan = Plan;
     fn prepare(&self, action: &Action) -> Result<core::result::Result<Plan, Rejection>> {
@@ -167,7 +214,7 @@ impl<A: Access> Prepare<Action> for ChatView<'_, A> {
                     Some(InvalidBody)
                 } else {
                     target = Target::User(command.sender);
-                    duplicate(&user.history, command)
+                    admission(&user.history, command, action.now, DIRECT_LIMIT)
                 }
             }
             Operation::Deliver(command) => {
@@ -189,14 +236,14 @@ impl<A: Access> Prepare<Action> for ChatView<'_, A> {
                             Some(NotMember)
                         } else {
                             target = Target::Channel(command.target);
-                            duplicate(&channel.history, command)
+                            admission(&channel.history, command, action.now, CHANNEL_LIMIT)
                         }
                     } else {
                         let Some(user) = state.users.get(&command.target) else {
                             return Ok(Err(MissingUser));
                         };
                         target = Target::User(command.target);
-                        duplicate(&user.history, command)
+                        admission(&user.history, command, action.now, DIRECT_LIMIT)
                     }
                 }
             }
@@ -273,8 +320,8 @@ fn latency(l: &mut Mem::Latency, timestamp: u64, now: u64) {
         .unwrap_or(bounds.len());
     l.buckets[index] += 1
 }
-impl Commit<Action> for ChatView<'_, Scope<'_>> {
-    fn commit(&self, Plan { action, target }: Plan, _: u64, _: &CommitToken) -> Result<()> {
+impl Commit<Action, CommitToken> for ChatView<'_, Scope<'_>> {
+    fn commit(&self, Plan { action, target }: Plan, _: &CommitToken) -> Result<()> {
         let mut state = self.memory.write()?;
         match action.operation {
             Operation::Users(users) => {
@@ -334,7 +381,13 @@ impl Commit<Action> for ChatView<'_, Scope<'_>> {
                     .users
                     .get_mut(&id)
                     .ok_or(Error::Corrupt("prepared user"))?;
-                append(&mut user.history, &command, action.now, 300, &mut counts)?;
+                append(
+                    &mut user.history,
+                    &command,
+                    action.now,
+                    DIRECT_LIMIT,
+                    &mut counts,
+                )?;
                 counts.direct_copies += 1;
                 state.counts = counts
             }
@@ -350,7 +403,7 @@ impl Commit<Action> for ChatView<'_, Scope<'_>> {
                             &mut channel.history,
                             &command,
                             action.now,
-                            3000,
+                            CHANNEL_LIMIT,
                             &mut counts,
                         )?;
                         counts.channel_messages += 1
@@ -360,7 +413,13 @@ impl Commit<Action> for ChatView<'_, Scope<'_>> {
                             .users
                             .get_mut(&id)
                             .ok_or(Error::Corrupt("prepared user"))?;
-                        append(&mut user.history, &command, action.now, 300, &mut counts)?;
+                        append(
+                            &mut user.history,
+                            &command,
+                            action.now,
+                            DIRECT_LIMIT,
+                            &mut counts,
+                        )?;
                         counts.direct_messages += 1
                     }
                     Target::None => return Err(Error::Corrupt("prepared delivery target")),

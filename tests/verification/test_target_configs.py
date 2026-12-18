@@ -2,11 +2,26 @@
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
+import platform_providers
 import target_configs as targets
+import wasm_authority
 
 
 class TargetSourceChecks(unittest.TestCase):
+    def test_native_profile_manifest_is_part_of_each_input_snapshot(self):
+        manifest = targets.PLATFORM.parent / 'Cargo.toml'
+        self.assertIn('include_bytes!("../Cargo.toml")', (targets.PLATFORM / 'profile.rs').read_text())
+        actual = targets.kani.sha
+        for paths in (targets.all_inputs(), wasm_authority.inputs(),
+                      platform_providers.inputs(platform_providers.PROOFS / 'positive.rs')):
+            with self.subTest(runner=paths[0]):
+                before = targets.snapshot(paths)
+                self.assertIn(str(manifest.relative_to(targets.ROOT)), before)
+                with patch.object(targets.kani, 'sha', lambda p: 'changed' if p == manifest else actual(p)):
+                    self.assertNotEqual(before, targets.snapshot(paths))
+
     def test_precondition_expression_is_retained_verbatim(self):
         source = targets.VALIDATION.read_text()
         selected = targets.item(source, 'pub(super) fn config_well_formed(')

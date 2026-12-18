@@ -17,6 +17,7 @@ import uuid
 import kani
 import run_receipt
 from rust_source import complete_item
+import ashroot_integrity
 import ashroot_planner
 
 ROOT=kani.ROOT
@@ -61,7 +62,7 @@ def strict_file(path):
 
 
 def sources():
- paths=[*sorted((ROOT/'cdk-rsx/crates/cdk-rsx-ashroot/src').rglob('*.rs')),
+ paths=[*ashroot_integrity.sdk_sources(),
   *[p for p in (ROOT/'verification/tools').iterdir() if p.is_file() and p.suffix in ('.py','.toml','.nix','.patch')],
   *sorted(p for p in PROOFS.rglob('*') if p.is_file()),ROOT/'cdk-rsx/rust-toolchain.toml',
   *[ROOT/'verification/proofs/page-pool/creusot'/n for n in ('Cargo.toml','Cargo.lock','why3find.json')],

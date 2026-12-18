@@ -186,7 +186,7 @@ pub fn format_error(document: &Path, source: &str, error: &Error) -> String {
 }
 
 #[derive(Serialize, Deserialize)]
-struct SourceFile {
+pub(crate) struct SourceFile {
     document: PathBuf,
     source_hash: String,
     code_hash: String,
@@ -196,6 +196,14 @@ struct SourceFile {
 /// Associate an OUT_DIR artifact with its original source. A hash prevents an
 /// old map from being presented as a location in an edited document.
 pub fn write_source(output: &Path, document: &Path, source: &str) -> std::io::Result<()> {
+    write_descriptor(output, document, source).map(drop)
+}
+
+pub(crate) fn write_descriptor(
+    output: &Path,
+    document: &Path,
+    source: &str,
+) -> std::io::Result<SourceFile> {
     let descriptor = SourceFile {
         document: fs::canonicalize(document)?,
         source_hash: blake3::hash(source.as_bytes()).to_hex().to_string(),
@@ -207,7 +215,8 @@ pub fn write_source(output: &Path, document: &Path, source: &str) -> std::io::Re
     let destination = output.with_extension("rs.source.json");
     let staged = output.with_extension(format!("rs.source.{}.tmp", std::process::id()));
     fs::write(&staged, serde_json::to_vec_pretty(&descriptor)?)?;
-    fs::rename(staged, destination)
+    fs::rename(staged, destination)?;
+    Ok(descriptor)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

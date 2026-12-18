@@ -24,8 +24,30 @@ persistence policy. Add coverage for any additional supported release path.
 
 ## Qualify each app's exact SDK transition
 
-Copy the frozen app sources. Change only the SDK pins and lock, and retain
-the app's target, Cargo features and owner declarations. Set a private
+Copy the frozen app sources. Update the SDK and matching Wire pins and lock.
+Keep the app's target, Cargo features, owner declarations and source frozen.
+For both Rechain 0.1.4 → 0.1.5 pairs apply only the
+[three-line direct reducer port](../cdk-rsx/crates/cdk-rsx/docs/migrating-0.1.5.md#port-a-direct-rechain-reducer)
+to the candidate copy of `src/notices/mod.rs`. The chain checks the exact
+file hashes on each side and compares every other app source. Leave both
+predecessors untouched. Use that ported source for subsequent releases.
+
+For the mixed Ashroot fixture, Store includes every byte of the database and
+Minima declaration files in the installed catalog. Even adding a read-only
+method to one of those files changes admission. Keep the 0.1.4 declarations
+intact. The [Ashroot build script](../cdk-rsx/crates/cdk-rsx-ashroot/build.rs)
+compiles private extensions alongside the database and points Store at the
+original declaration. Check the Minima policy records in all four mixed
+images. Matching those records alone cannot establish catalog compatibility.
+
+The 0.1.4 → 0.1.5 Wire check expects the [new default frame and
+traversal budgets](../cdk-rsx/crates/cdk-rsx-wire/docs/guide.md#limits-and-owned-values)
+on the constructor and every side of a method that used the complete old
+default. It compares all other fields exactly, including custom limits.
+Exercise both generated clients with their own budgets. The fixture's
+small responses establish no compatibility for larger application replies.
+
+Set a private
 `CARGO_HOME` and `CARGO_TARGET_DIR` per app, using the candidate's exact
 staged Cargo directory source. Build the unqualified image and run the
 registry qualification using the original completed baseline.

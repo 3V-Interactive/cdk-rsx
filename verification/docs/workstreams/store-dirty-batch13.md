@@ -55,6 +55,13 @@ stack Context escapes a helper, and it is not used after its fixture ends.
 
 ## Bounds and independent controls
 
+The current guard harness and both negative controls pass `keep_dirty`
+to [the common guard helper](../../proofs/store-dirty/kani/support.rs).
+Only the flush harness passes `flush_after_guard`. This static selection
+keeps the two publication assertions out of the other harnesses. Both
+assertions must be reachable and successful in `flush`. Admission rejects
+an unexpected authored assertion even if Kani marks it unreachable.
+
 All three positive callers range over every u8 scalar. They use one physical
 module and one cached type, one nested allocation, one record and one neighboring
 allocation in four initialized two-byte slots. Default unwind4 remains; fixed

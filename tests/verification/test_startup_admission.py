@@ -1,5 +1,5 @@
 from pathlib import Path
-import copy,json,tempfile,tomllib,unittest
+import copy,json,re,tempfile,tomllib,unittest
 from unittest.mock import patch
 import startup_admission as s
 
@@ -84,18 +84,34 @@ class StartupAdmission(unittest.TestCase):
             if mode=='type':changed[-1]['trapped']=1
             with self.subTest(mode=mode),self.assertRaises(RuntimeError):s.validate_wrapper_result({'cases':changed})
 
-    def test_ic_inventory_rejects_missing_replaced_or_empty_refusal_cases(self):
-        record={'status':'PASS','checks':list(s.IC_CHECKS),'failures':[{'name':name,'message':'recorded rejection'} for name in s.IC_REFUSALS],
+    def test_ic_inventory_matches_lifecycle_producer_and_rejects_drift(self):
+        # Read each producer call in order, independently of the validator's
+        # expected inventory. Dynamic IDs would silently hide cases here.
+        driver=(s.ROOT/'tests/pocketic/root-authoring-lifecycle.mjs').read_text()
+        def case_ids(call):
+            arguments=re.findall(r'\b'+call+r'\s*\(\s*([^,]*)',driver)
+            self.assertTrue(arguments)
+            for value in arguments:
+                self.assertRegex(value,r"^'[a-z0-9-]+'$")
+            self.assertEqual(len(arguments),len(set(arguments)))
+            return [value[1:-1] for value in arguments]
+        record={'status':'PASS','checks':case_ids('pass'),
+            'failures':[{'name':name,'message':'recorded rejection'} for name in case_ids(r'await\s+rejected')],
             'server':{},'ownedInstance':'recorded instance','artifacts':{},'runner_sha256':'recorded digest'}
         s.validate_ic_result(record)
-        for mode in ('missing-check','replaced-check','missing-refusal','replaced-refusal','empty-refusal'):
+        for field in ('checks','failures'):
+            for mode in ('missing','extra','replaced','reordered'):
+                changed=copy.deepcopy(record)
+                cases=changed[field]
+                if mode=='missing':cases.pop()
+                if mode=='extra':cases.append(cases[0])
+                if mode=='replaced':cases[-1]=cases[0]
+                if mode=='reordered':cases.reverse()
+                with self.subTest(field=field,mode=mode),self.assertRaises(RuntimeError):s.validate_ic_result(changed)
+        for message in ('','  ',None):
             changed=copy.deepcopy(record)
-            if mode=='missing-check':changed['checks'].pop()
-            if mode=='replaced-check':changed['checks'][-1]=changed['checks'][0]
-            if mode=='missing-refusal':changed['failures'].pop()
-            if mode=='replaced-refusal':changed['failures'][-1]=changed['failures'][0]
-            if mode=='empty-refusal':changed['failures'][-1]['message']=''
-            with self.subTest(mode=mode),self.assertRaises(RuntimeError):s.validate_ic_result(changed)
+            changed['failures'][-1]['message']=message
+            with self.subTest(message=message),self.assertRaises(RuntimeError):s.validate_ic_result(changed)
 
     def test_native_stage_preserves_every_source_except_exact_sdk_relocation(self):
         with tempfile.TemporaryDirectory() as name:

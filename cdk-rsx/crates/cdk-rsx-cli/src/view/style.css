@@ -1,0 +1,74 @@
+/* Keep the host canvas transparent. Each chart surface has its own contrast. */
+:root {
+  color-scheme: dark;
+  --ink: #ebeff5;
+  --dim: #a2b1c1;
+  --paper: #141c25;
+  --canvas: #0e141b;
+  --line: #2c3946;
+  --tone: #6faef9;
+  --green: #56d7a2;
+  --amber: #efb461;
+  --purple: #b8a2fb;
+  --rose: #fb858f;
+  --curve: var(--radius, 10px);
+  --wash: color-mix(in srgb, var(--tone) 12%, var(--paper));
+  --soft: color-mix(in srgb, var(--dim) 8%, var(--paper));
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --ink: #172534;
+  --dim: #4d6271;
+  --paper: #f9fbfd;
+  --canvas: #fff;
+  --line: #cdd8e1;
+  --tone: #125aa8;
+  --green: #106e52;
+  --amber: #935305;
+  --purple: #694ca3;
+  --rose: #b3354b;
+}
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); font: 14px/1.45 var(--font-sans, system-ui, sans-serif); }
+main { max-width: 1280px; margin: auto; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+main > * + * { margin-top: 8px }
+main > :empty { display: none }
+main::after {
+  content: "RSX";
+  display: block;
+  padding: 5px 12px 0;
+  text-align: right;
+  color: var(--purple);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+h2, p, dl, dd { margin: 0 }
+h2 { font-size: 17px; line-height: 1.24; letter-spacing: -.025em }
+small, .muted, dt { color: var(--dim); font-size: 12px }
+.label { color: var(--dim); font-weight: 600; font-size: 12px }
+.num { font: 600 13px/1.4 var(--font-mono, monospace) }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px }
+.between { justify-content: space-between }
+.stack { display: grid; align-content: start; gap: 10px; min-width: 0 }
+.panel { padding: 16px; border-radius: var(--curve); background: var(--soft); min-width: 0 }
+button, select, input {
+  max-width: 100%; color: var(--ink); background: var(--paper); cursor: pointer;
+  border: 1px solid var(--line); padding: 6px 10px; border-radius: 8px; font: inherit;
+  font-size: 13px; overflow-wrap: anywhere; min-height: 34px;
+}
+select { font-weight: 550; text-overflow: ellipsis }
+button:hover, select:hover { border-color: var(--tone) }
+button:disabled { opacity: .48; cursor: default }
+button[aria-pressed=true] { border-color: var(--tone); color: var(--tone); background: var(--wash) }
+:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px }
+.pill { color: var(--tone); background: var(--wash); padding: 2px 7px; font-size: 12px; border-radius: 5px }
+dl { display: grid; grid-template-columns: minmax(75px, auto) minmax(0, 1fr); gap: 6px 12px; align-items: baseline }
+dd { font-size: 13px }
+.columns { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; align-items: start }
+.warn { border-left: 3px solid var(--amber); padding-left: 10px; font-size: 13px }
+button.theme-toggle { flex: none; width: 30px; min-height: 30px; height: 30px; padding: 0; font-size: 19px; line-height: 1 }
+@media (max-width: 580px) {
+  .columns { grid-template-columns: minmax(0,1fr) }
+  .panel { padding: 12px }
+}

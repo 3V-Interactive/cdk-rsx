@@ -99,7 +99,51 @@ async function completed(app, id) {
   });
 }
 
+async function checkCapacity() {
+  const id = await install();
+  const app = actor(id, controller);
+  // Exceed the shared limit of eight in sequence. No request should ever leave.
+  for (let i = 0; i < 9; i++) {
+    const failed = await workflow(app, await app.launch(remoteInput - 1n));
+    assert.equal(failed.status, 'Failed(Capacity)');
+    assert.equal((await app.state()).pending, 0);
+  }
+  const expired = await workflow(app, await app.launch(remoteInput - 4n));
+  assert.equal(expired.status, 'Failed(Timeout)');
+  assert.equal((await app.state()).pending, 0);
+  for (const [label, offset, attempt, effects] of [
+    ['preparedReply', 2n, 1, 0n], ['localRetry', 3n, 2, 1n],
+  ]) {
+    const execution = await app.launch(remoteInput - offset);
+    if (attempt === 2) await pic.advanceTime(1000);
+    const blocked = snapshots[label] = await until(label, async () => {
+      const current = await workflow(app, execution);
+      return current.phase === 'Blocked(StorageLimit)' ? current : undefined;
+    });
+    assert.equal(blocked.attempt, attempt);
+    assert.equal(blocked.uncertain, true);
+    assert.equal(await app.retry_blocked(execution), 'Err(UnsafeRetry)');
+    const state = await app.state();
+    assert.deepEqual([state.pending, state.logical, state.physical, state.native_calls, state.sentinel],
+      [1, 0, 0, 0n, effects]);
+    await assert.rejects(() => keep(id), /nonlocal or uncertain nodes/);
+    await status(id, baseline.identity.wasm);
+    assert.deepEqual(await workflow(app, execution), blocked);
+    await app.confirm_receipt(execution);
+    await until('consume a compact receipt through Decode', async () =>
+      (await workflow(app, execution)).status === 'Succeeded(42)');
+    assert.equal((await app.state()).sentinel, effects);
+    assert.equal((await app.state()).pending, 0);
+  }
+  await keep(id);
+  await status(id, successor.identity.wasm);
+  assert.equal((await app.state()).sentinel, 1n);
+  assert.equal((await app.state()).native_calls, 0n);
+  pass('Oversized unsent requests release capacity. Confirmed receipts follow Decode once and allow KEEP.');
+}
+
 try {
+  await checkCapacity();
   const target = await install();
   const other = await install();
   const app = actor(target, controller);

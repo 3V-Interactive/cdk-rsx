@@ -2,6 +2,99 @@
 
 ## 0.1.5 (unreleased)
 
+**Existing apps** should follow the [0.1.5 migration guide](../cdk-rsx/crates/cdk-rsx/docs/migrating-0.1.5.md).
+It includes the three-line port for a direct Rechain reducer, Hylix range
+queries, Wire client compatibility and populated upgrade checks.
+
+- The [agent workflow](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#turn-an-idea-into-an-app)
+  now starts with product decisions, executable examples and a design
+  review before implementation. Skill sync includes `cdk-rsx-profile`
+  for measured optimization after verification and testing.
+- [Local interactive views](../cdk-rsx/crates/cdk-rsx-cli/README.md#inspect-local-workflows-and-profiles)
+  open in dark mode with plain-language Takt step guides, recorded
+  paths, matched observations, profiler comparisons and system timelines.
+- [App proof workspaces](../cdk-rsx/crates/cdk-rsx-cli/README.md#run-an-application-proof-workspace)
+  keep claims, assumptions, TLA+ rules and implementation checks in the app.
+  `cdk-rsx proof init` starts with an IC pickup design. Run `proof doctor`
+  to check the tools and `proof check --design-only` before implementation.
+  After implementation, `proof check --qualify` requires each claim to
+  match an installed workflow path or link installed and native steps
+  to induction. Explain different operators or guarantees in `mapping`.
+  Temporal claims remain design-only. Try `cdk-rsx new desk --example settlement --agent codex`
+  for a payment, competing withdrawal and recovery across two canisters.
+- `cdk-rsx proof contracts` reruns selected native SDK scenarios against
+  the application's locked packages. [Model steps](../verification/docs/workstreams/step-check.md)
+  checks the mapped inputs, outputs and states from a native or installed
+  comparison against the same transition relation used by induction.
+
+- Workflow proofs with several claims now require explicit witness
+  assignments. Use `--witness Paid=NeverPaid` or name every claim sharing a
+  path with `--witness Paid,Charged=NeverPaid`. Single-claim commands still
+  accept bare witness names. See the [CLI guide](../cdk-rsx/crates/cdk-rsx-cli/README.md#check-a-takt-workflow-with-tlc).
+
+- [Induction](../verification/docs/workstreams/induction.md) can check an
+  independent action domain and reference result with `--enabled` and
+  `--successor`. This catches a transition that omits an entire class of
+  valid inputs while preserving its invariant on everything it accepts.
+  The optional [paired payment model](../verification/docs/workstreams/peer-payment.md)
+  checks receipt ownership across equal amounts, beneficiaries and ledgers.
+
+- Takt saves the current Local continuation when a success or error
+  exceeds its storage bound. A blocked retry clears any earlier error.
+  Oversized unsent requests fail with `Capacity`. Oversized immediate
+  replies retain their continuation for explicit resolution.
+  Expiry before the first attempt fails with `Timeout` and releases
+  the slot when the execution finishes. A previous attempt can still
+  require reconciliation.
+  [Review older blocked executions](../cdk-rsx/crates/cdk-rsx-takt/docs/evolution.md#inspect-an-older-storage-limit-block)
+  before attempting recovery. Use `CoordinatorView::resume_for_visit`
+  to recheck a retained child notice by its exact waiting key.
+  The composed proof now checks the
+  continuation. `--compose-window` limits siblings only. Use
+  `--compose-fault-limit` separately to restrict exceptional outcomes.
+
+- [Compose Takt executions](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#compose-workflows-and-shared-owners)
+  with shared owner state, nested forks, event delivery, independent
+  actions and temporal properties. [Check collection and owner invariants](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#use-collection-laws-and-induction)
+  with app-defined rules and inductive SMT checks.
+
+- [Choose a proof target](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-proof-target)
+  with `cdk-rsx model targets`. The default `ic` kit includes IC services.
+  Use `--target portable` for platform-independent designs and native
+  comparisons. IC examples moved to `verification/targets/ic/examples/`.
+
+- [Model IC execution and recovery](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#model-ic-execution-and-recovery)
+  before writing Rust. The kit adds System API context checks and examples
+  for authorization, query effects, callbacks across upgrades, timers,
+  snapshot replay, asynchronous services and receiver-side expiry.
+- [Model HTTP and management calls](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#model-ic-services)
+  with the packaged TLA+ kit. Track sibling callbacks after an early reply,
+  request ordering across retries and separate cycle credits after timeouts.
+- [Opt into token models](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#choose-a-token-standard)
+  with `--standard icrc` on `model check`, `compare` and `export`. The
+  separate library includes ICRC-1, ICRC-2 and ICRC-3.
+- Share [app-owned TLA+ modules](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#model-a-peer-you-depend-on)
+  across designs with `cdk-rsx model check --module`. The kit adds
+  [attached cycle accounting](../verification/docs/workstreams/ic-cycles.md)
+  and models a response consumed without running the Wasm callback.
+- [Compare a path on installed Wasm](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#compare-an-installed-path)
+  against the same finite graph as the native reducer. The exported kit
+  adds [nested owner laws](../verification/docs/workstreams/owner-laws.md),
+  [ordered Map and Set laws](../verification/docs/workstreams/owner-collections.md)
+  and a [peer recovery model](../verification/docs/workstreams/peer-recovery.md).
+- [Store reducers](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md#decide-and-apply-a-private-change)
+  compose nested owners for local and [recorded actions](../cdk-rsx/crates/cdk-rsx-rechain/README.md#compose-private-children).
+  Ashroot's `check_inserts` checks a bounded group before admission.
+  The Store implementation fingerprint changed. Before upgrading a
+  populated installation, [check build compatibility](compatibility.md)
+  and rehearse KEEP with the exact predecessor and successor images.
+- [Design and compare](../cdk-rsx/crates/cdk-rsx-cli/README.md#design-an-app-before-building)
+  finite TLA+ models with `cdk-rsx model`. The Rechain starter includes
+  a runnable comparison of its Rust reducer with the same design rules.
+- The packaged guides and app skills now show how to [call a thunk from
+  Takt](../cdk-rsx/crates/cdk-rsx-takt/docs/authoring.md#call-a-thunk-from-a-local-step),
+  [distinguish recorded actions from private writes](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#route-an-action-through-private-owners)
+  and [check an installed counter against a TLA+ rule](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#check-an-independent-rule-on-the-installed-counter).
 - [Rechain](../cdk-rsx/crates/cdk-rsx-rechain/README.md#direct-stable-recording)
   can record blocks directly in stable memory for a fresh owner.
   Existing owners should keep their storage mode. Reader now resumes at

@@ -1,5 +1,98 @@
 use cdk_rsx_wire::{Error, LimitKind, Limits, evolve};
 
+#[test]
+fn evolving_method_frames_match_the_client_at_each_byte_boundary() {
+    use cdk_rsx_wire::{DEFAULT_LIMITS, Registry, Schema, bytes::ByteBuf, upstream::Message};
+
+    #[derive(Debug, PartialEq, ic_wire::Wire)]
+    struct V1 {
+        id: u8,
+    }
+
+    #[derive(Debug, PartialEq, ic_wire::Wire)]
+    struct V2 {
+        id: u8,
+        #[wire(id = 7)]
+        body: Option<evolve::Fixed<ByteBuf>>,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct Frame {
+        size: usize,
+        count: usize,
+        prefix: Vec<u8>,
+    }
+    #[derive(serde::Deserialize)]
+    struct Vectors {
+        schema: Schema,
+        frames: Vec<Frame>,
+    }
+    // The generated JS runtime consumes these same schema and frame recipes.
+    let vectors: Vectors = serde_json::from_str(include_str!("evolving_frames.json")).unwrap();
+    let mut registry = Registry::default();
+    let root = evolve::schema_for::<V2>(&mut registry);
+    assert_eq!(
+        registry.types[root["name"].as_str().unwrap()],
+        vectors.schema
+    );
+    let old = Limits {
+        bytes: 400 * 1024,
+        ..DEFAULT_LIMITS
+    };
+    let first = Message(V1 { id: 42 });
+    assert_eq!(evolve::encode_payload(&first, old).unwrap(), [42, 0, 0]);
+    assert_eq!(
+        evolve::decode_payload::<Message<V2>>(&[42, 0, 0], DEFAULT_LIMITS).unwrap(),
+        Message(V2 { id: 42, body: None })
+    );
+    for Frame {
+        size,
+        count,
+        mut prefix,
+    } in vectors.frames
+    {
+        // A tagged byte buffer followed by the outer tuple's empty extension block.
+        let body = vec![0xa5; count];
+        prefix.extend_from_slice(&body);
+        prefix.push(0);
+        assert_eq!(prefix.len(), size);
+        let value = Message(V2 {
+            id: 42,
+            body: Some(evolve::Fixed(ByteBuf::from(body))),
+        });
+        let exact = Limits {
+            bytes: size,
+            ..DEFAULT_LIMITS
+        };
+        assert_eq!(
+            evolve::decode_payload::<Message<V2>>(&prefix, exact).unwrap(),
+            value
+        );
+        if size <= old.bytes {
+            assert_eq!(
+                evolve::decode_payload::<Message<V1>>(&prefix, old).unwrap(),
+                first
+            );
+        } else {
+            assert_eq!(
+                evolve::decode_payload::<Message<V1>>(&prefix, old),
+                Err(Error::Limit(LimitKind::Bytes))
+            );
+        }
+        if size > DEFAULT_LIMITS.bytes {
+            assert_eq!(
+                evolve::encode_payload(&value, DEFAULT_LIMITS),
+                Err(Error::Limit(LimitKind::Bytes))
+            );
+            assert_eq!(
+                evolve::decode_payload::<Message<V2>>(&prefix, DEFAULT_LIMITS),
+                Err(Error::Limit(LimitKind::Bytes))
+            );
+        }
+        evolve::with_encoded_payload(value, exact, |actual| assert_eq!(actual, prefix)).unwrap();
+    }
+}
+
 const ROWS: usize = 8;
 const TITLE_BYTES: usize = 112;
 const AUTHOR_BYTES: usize = 32;

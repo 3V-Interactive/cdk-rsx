@@ -7,3 +7,5 @@ pub fn child_sequence_is_exact(ok:bool) { assert!(ok, "REUSE_PREFIX_FIRST_CHILD_
 pub fn source_partition_is_exact(ok:bool) { assert!(ok, "REUSE_PREFIX_ONLY_FINISHED_SOURCE_LEAF_RETIRES"); }
 pub fn conversion_partition_is_exact(ok:bool) { assert!(ok, "REUSE_PREFIX_EXACT_CONVERSION_AND_REMOVED_FIELD_PARTITION"); }
 pub fn exterior_frame_preserved(ok:bool) { assert!(ok, "REUSE_PREFIX_PENDING_AND_EXTERIOR_RESOURCES_SURVIVE"); }
+pub fn drain_separator(ok:bool) { assert!(ok, "REUSE_DRAIN_EXACT_SEPARATOR_AND_BOTH_OWNER_IDS"); }
+pub fn drain_read_partition(ok:bool) { assert!(ok, "REUSE_DRAIN_READS_ONLY_SEPARATOR_WITH_RIGHT_LEAF_STILL_PENDING"); }

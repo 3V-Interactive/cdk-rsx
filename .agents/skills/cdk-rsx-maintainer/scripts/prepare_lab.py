@@ -103,6 +103,9 @@ Staged commit `{release['source_commit']}`. See [lab inputs](../inputs.json).
 
 ## Brief, phase and contracts
 
+Who can act? Which owner enforces each invariant? Which state is
+replayable, private or workflow progress? Record the tested boundary.
+
 ## Attempts in UTC
 
 | Time | Command or user action | Expected and observed | Error, guide used, workaround or help |
@@ -112,9 +115,20 @@ Staged commit `{release['source_commit']}`. See [lab inputs](../inputs.json).
 
 ## Scenarios, refusals, recovery and gaps
 
+| Claim | Design or native bounds and witness | Installed observation | Remaining assumptions |
+| --- | --- | --- | --- |
+
+## Deliberate fault and first divergence
+
+Keep the original expectation fixed. Record the mutation, the check that
+caught it or missed it, and the result after restoring the behavior.
+
 ## Replay command, manifests, clients and reports
 
 ## Improvements for the next agent
+
+| First obstacle | Guide or skill and heading | Suggested edit | Retest and help needed |
+| --- | --- | --- | --- |
 """)
     print(lab)
 

@@ -1,5 +1,8 @@
 # Application evolution and canister upgrades
 
+For the 0.1.5 SDK update, start with the
+[app migration guide](../cdk-rsx/crates/cdk-rsx/docs/migrating-0.1.5.md).
+
 Decide which releases and deployed state the application supports before
 planning a migration. An application can change its public Wire schema, one
 memory owner, a table schema, or the build underneath the whole root. Each
@@ -60,6 +63,15 @@ freezes the contracts those owners use to resume and replay work.
 | Takt definitions and execution state | Rebind supported installed definitions and route new work to the new one, or convert explicitly supported states. Preserve execution IDs and deadlines. [Workflow evolution](../cdk-rsx/crates/cdk-rsx-takt/docs/evolution.md) |
 | Reactor delivery and reader capability | Check the durable addresses, saved retry bytes, and physical callback boundary independently of the peer DTO schema. [Reactor upgrade guidance](../cdk-rsx/crates/cdk-rsx-reactor/README.md#author-bounded-replies-and-events) |
 | Rechain records and projections | Verify the same original history and certified tip across archive boundaries. Exercise older projections with actual new fields and kinds. [Record family evolution](../cdk-rsx/crates/cdk-rsx-rechain/docs/history-evolution.md) |
+
+For an [action dispatched from Takt](orchestration.md#dispatch-an-action-from-takt),
+test both boundaries together. Resume an eligible execution with its
+original identity and show that an already accepted action cannot append
+again. Replay old record bytes through the supported rule versions from
+the agreed initial state. Compare business selectors and indexes, varying
+local preferences. Prepared plans live for one synchronous turn. A change
+to the plan alone does not describe the compatibility of stored rows,
+record bytes or workflow progress.
 
 ## What the installed upgrade checks
 

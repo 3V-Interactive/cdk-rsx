@@ -1,0 +1,78 @@
+jar_sha256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+
+[files]
+"CallTurns.cfg" = "3782bc43d770ee41318e8693020a81839e5c2a8ab76655d203b1258754333d11"
+"CallTurns.tla" = "3858d1e57d0102076dcd3703bc1aeec93074e7ddb4e99e11b09d99cbe2da867a"
+"DeliveryCluster.cfg" = "3385b117d76bc9418ff293024e168ead3a4d7da883dbfbadfd61de721e45855c"
+"DeliveryCluster.tla" = "9231a3cfad70d8bbe0cc707abe1e6aa504b46521f740d08f4a53f32d80c48867"
+"ICRules.tla" = "2b8090213f117bb221b7a38b77ba0121ed3b21c6553f09376052a94f74664fd5"
+"NativeCallbacks.cfg" = "f6a5fbabda62e3724f090c75e3276e832dc619948378642606c94211f3ae1ada"
+"NativeCallbacks.tla" = "2733ba6a8fe18d78f06aee07d11a0cee75f9a2fa75dcb44f0b43deeb4bf504fc"
+"PriorityAcks.cfg" = "d40df192cbacee216c065f1bcc5bb5076fae50329ef9f6e4da0e01706c25ae49"
+"PriorityAcks.tla" = "c636a66d78b2ab1465ae4c7760b120e8146227053d762572eefa050d6d41da4f"
+
+# Reference correspondence only. No Chat Rust body is executed by TLC.
+[example]
+workflow = "fkinchat.send"
+pointer = "/States/DeliverRemote"
+operation = "ops.remote"
+file = "tests/canisters/rrt-chat/src/workflows/send/send.takt.json"
+sha256 = "3ef053469fdb41872172ebcfcc039855a661826ebe259bd0123bfe7adce198b4"
+binding = "tests/canisters/rrt-chat/src/workflows/send/operations.rs"
+bindingSha256 = "5d5a617dae5d5a3fe9bfd62323d487ad82736f86b550998a4750513663ba31d0"
+bindingLine = 93
+
+# Hash raw UTF-8 bytes from the same commit, before site rendering.
+[spec]
+repository = "dfinity/developer-docs"
+revision = "5f3d36255d60e6eab4ff1127643b394bd63e7beb"
+directory = "docs/references/ic-interface-spec"
+[spec.sha256]
+"canister-interface.md" = "00cdd69a2264fa853160542746686c9c3e47ace2cc11fa385d56f6afa9963690"
+"abstract-behavior.md" = "b94187eaede5a3c93e199a0f85c8543a65702b556d686cfca18e08fc0f6f5a9f"
+
+# Files as read, including local profiling edits. A checkout of the
+# base revision alone will not reproduce all of these hashes.
+[replica]
+repository = "dfinity/ic"
+base = "49a94778d9aff90139cadc4f9c14b98b2aae42a4"
+localChanges = true
+[replica.sha256]
+"rs/embedders/src/wasmtime_embedder/system_api.rs" = "8cfc7686c1aee18c052fc8eff10ed34a08644fd7ce2a243e2c43aed0f0cbe698"
+"rs/execution_environment/src/execution/call_or_task.rs" = "1bff39a27ba3249b06ee65f7e43a7a2d40d9617d68afc83bee3cf79f723091d2"
+"rs/execution_environment/src/execution/common.rs" = "ffe018d25ebbb272eef6c4f25ff195717a548273246f095c4064f05a0df7e463"
+"rs/execution_environment/src/execution/response.rs" = "66ca92fd68c4edab37667663446d87256f37c73ab0a9a6e26b2fd45d4a2f6466"
+"rs/replicated_state/src/canister_state/system_state/call_context_manager.rs" = "4f56dd5d6cf89e285493d4f374a417f83e340025e74d4cf1c1403060b7b12e53"
+"rs/replicated_state/src/canister_state/system_state.rs" = "8d62ca060d036930c08ec285f294fa693185cda30e880e3c3ddbe1a65d721613"
+"rs/replicated_state/src/canister_state/queues.rs" = "4fa5e8702b5ec28bfd0b98c4c7560e83dfc7b8e61ed06840e277dadb7d0dec42"
+"rs/cycles_account_manager/src/cycles_account_manager.rs" = "f5ff8a27fb89a5089ea057e1347b747fa0af6172fb987b2ee0418b8298e549a6"
+
+# Each row binds a specific line range to a safety check AND a required
+# counterexample to the named "Never" predicate. Fields are state variables.
+[rules]
+trap = { file="canister-interface.md", lines=[106,106], action="Entry", invariant="LocalAtomicity", witness="NeverDroppedCall", fields=["phase","image"] }
+noCallback = { file="canister-interface.md", lines=[625,631], action="Entry", invariant="LocalAtomicity", witness="NeverRefused", fields=["callbacks","image"] }
+dispatch = { file="canister-interface.md", lines=[625,629], action="Entry", invariant="CallbackIsolation", witness="NeverInterleaved", fields=["image","intervened"] }
+reply = { file="canister-interface.md", lines=[563,567], action="Handle", invariant="OneResponse", witness="NeverInterleaved", fields=["response","callbacks"] }
+reject = { file="canister-interface.md", lines=[563,567], action="Handle", invariant="OneResponse", witness="NeverRejectEffect", fields=["response","effects"] }
+cleanup = { file="canister-interface.md", lines=[571,579], action="Handle", invariant="CallbackIsolation", witness="NeverCleanup", fields=["image","phase"] }
+cleanupTrap = { file="canister-interface.md", lines=[571,579], action="Handle", invariant="CallbackIsolation", witness="NeverDoubleTrap", fields=["image","phase"] }
+unknown = { file="canister-interface.md", lines=[581,587], action="Expire", invariant="OneResponse", witness="NeverUnknownWithoutEffect", fields=["effects","response","callbacks"] }
+timerReset = { file="canister-interface.md", lines=[164,174], action="ScheduleTimer", invariant="TimerRecovery", witness="NeverTimerRecovery", fields=["alarm","started"] }
+upgradeRollback = { file="canister-interface.md", lines=[114,128], action="Upgrade", invariant="SafeUpgrade", witness="NeverRollback", fields=["version","gate","watches"] }
+message = { file="abstract-behavior.md", lines=[1288,1317], action="OtherUpdate", invariant="CallbackIsolation", witness="NeverInterleaved", fields=["image","intervened"] }
+resource = { file="abstract-behavior.md", lines=[1389,1495], action="Entry", invariant="LocalAtomicity", witness="NeverExhausted", fields=["image","phase"] }
+ordinaryReturn = { file="abstract-behavior.md", lines=[1493,1497], action="Entry", invariant="LocalAtomicity", witness="NeverBusinessError", fields=["path","image"] }
+remoteTrap = { file="abstract-behavior.md", lines=[1493,1497], action="Peer", invariant="OneResponse", witness="NeverPeerTrap", fields=["effects","response"] }
+systemReject = { file="abstract-behavior.md", lines=[1536,1556], action="SystemReject", invariant="OneResponse", witness="NeverSystemReject", fields=["effects","response","callbacks"] }
+expireResponse = { file="abstract-behavior.md", lines=[1557,1581], action="Expire", invariant="OneResponse", witness="NeverUnknownWithEffect", fields=["effects","response"] }
+discardLateResponse = { file="abstract-behavior.md", lines=[4152,4182], action="LateCommit", invariant="OneResponse", witness="NeverEffectAfterCallback", fields=["effects","callbacks"] }
+freshCleanup = { file="abstract-behavior.md", lines=[5637,5657], action="Handle", invariant="CallbackIsolation", witness="NeverCleanup", fields=["image","intervened"] }
+timerFunding = { file="abstract-behavior.md", lines=[1172,1215], action="ScheduleTimer", invariant="TimerRecovery", witness="NeverTimerRecovery", fields=["funded","alarm","started"] }
+install = { file="abstract-behavior.md", lines=[2549,2705], action="Upgrade", invariant="SafeUpgrade", witness="NeverRestored", fields=["version","gate","watches","inbox"] }
+
+remoteCallbackTrap = { file="abstract-behavior.md", lines=[1626,1657], action="PeerCallbackTrap", invariant="PeerCommit", witness="NeverPeerCallbackTrap", fields=["effects","peer","response"] }
+expireOpenContext = { file="abstract-behavior.md", lines=[1583,1603], action="Expire", invariant="OneResponse", witness="NeverExpiredContext", fields=["peer","response","callbacks"] }
+dropExpired = { file="abstract-behavior.md", lines=[4250,4264], action="PeerCallbackTrap", invariant="OneResponse", witness="NeverExpiredContext", fields=["peer","response","callbacks"] }
+skippedCallback = { source="replica", file="rs/execution_environment/src/execution/response.rs", lines=[1339,1360], action="SkipCallback", invariant="CallbackIsolation", witness="NeverSkippedCallback", fields=["image","callbacks","phase"] }
+pendingPeer = { source="replica", file="rs/replicated_state/src/canister_state/system_state/call_context_manager.rs", lines=[525,530], action="PeerSuspend", invariant="PeerCommit", witness="NeverPeerCallbackTrap", fields=["effects","peer","phase"] }

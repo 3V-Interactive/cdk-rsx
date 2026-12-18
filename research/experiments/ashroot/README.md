@@ -12,6 +12,7 @@ their original source identities, API names, paths and measured scopes.
 | [Evolution](2026-11-02-evolution/60-qualification.md) | Scalable schemas, relationships, migrations and upgrade budgets |
 | [Authoring](2026-11-02-authoring/qualification.md) | Domain-owned layouts, generic helpers, policies and diagnostics |
 | [Concise authoring](2026-11-03-concise/qualification.md) | Borrowed point reads, Wire services and the treasury example |
+| [Coordinated inserts](2026-12-16-insert-check/README.md) | Read-only checks for multiple candidates before dispatch |
 
 Later [core simplification](../2026-11-03-ashroot-core/README.md) and
 [overhead qualification](../2026-11-03-ashroot-overhead/qualification.md) are

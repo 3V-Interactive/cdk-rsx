@@ -21,6 +21,8 @@ use std::{
 
 #[derive(Subcommand)]
 pub(crate) enum ProfileCommand {
+    /// Explore saved RSX Profiler data in standalone HTML.
+    View(crate::view::Profile),
     /// Resolve recorded instruction charges against a verified DWARF build.
     Symbolize {
         #[arg(long)]
@@ -39,6 +41,7 @@ pub(crate) enum ProfileCommand {
 impl ProfileCommand {
     pub(crate) fn run(self) -> Result<()> {
         match self {
+            Self::View(view) => view.render(),
             Self::Symbolize {
                 artifact,
                 trace,

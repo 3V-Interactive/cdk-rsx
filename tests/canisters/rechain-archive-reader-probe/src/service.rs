@@ -97,7 +97,10 @@ pub async fn move_prefix(end: u64) -> Result<Option<(u64, u32)>, String> {
     .map_err(|error| format!("{error:?}"))
 }
 
-pub async fn scan(accept_at_most: u8) -> Result<api::Progress, String> {
+pub async fn scan(
+    accept_at_most: u8,
+    fault: Option<api::PrefixFault>,
+) -> Result<api::Progress, String> {
     if !(1..=api::MAX_BATCH).contains(&accept_at_most) {
         return Err("accept count must be 1–4".into());
     }
@@ -153,11 +156,27 @@ pub async fn scan(accept_at_most: u8) -> Result<api::Progress, String> {
                     Ok(decoded) => decoded,
                     Err(error) => return reader::ReadResult::Err { accepted: 0, error },
                 };
+                // The controller probe runs in the real peer callback. WriteExtra
+                // deliberately violates the application's prefix obligation.
+                if fault.is_some() {
+                    assert_eq!((accepted, rows.len()), (1, 2));
+                }
+                let written =
+                    accepted + usize::from(matches!(fault, Some(api::PrefixFault::WriteExtra)));
                 checked(
                     projection
                         .view(scope)
-                        .append_prefix(first, &decoded[..accepted]),
+                        .append_prefix(first, &decoded[..written]),
                 );
+                if matches!(fault, Some(api::PrefixFault::Trap)) {
+                    cdk_rsx::trap("intentional trap after prefix write");
+                }
+                if fault.is_some() {
+                    return reader::ReadResult::Err {
+                        accepted: accepted as u32,
+                        error: "stopped after one of two records".into(),
+                    };
+                }
                 reader::ReadResult::Ok(accepted as u32)
             })
     }))

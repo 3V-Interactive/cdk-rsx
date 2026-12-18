@@ -3,6 +3,8 @@
 //! Header: cache config, source rows modulo129, displaced-target rows modulo9.
 //! Up to128 fixed operations (op,a,b,c), op modulo8:
 //! 0 values: remove obsolete Blob, add/remove a1024-byte field, add c to counter;
+//!   odd a requests one source-node-sized scratch Blob (pattern b) in a mapper
+//!   following a node release, while at least one later row is still unread;
 //! 1 map: filter keys divisible by2+a%5; key=(old+b%16)/(1+c%8), add a to counter;
 //! 2 insert key=a%192, data=b/c; 3 remove key=a%192; 4 pop_first;
 //! 5 scalar edit key=a%192; 6 carrier/Arena reopen; 7 check inclusive range a..b.
@@ -16,7 +18,7 @@
 use super::hylix_collections_support::*;
 use crate::{MAX_STEPS, input::Input};
 use cdk_rsx_collections::hylix::{self, Blob, Map, Shared, ownership, transform};
-use cdk_rsx_engine_hylix::using;
+use cdk_rsx_engine_hylix::{using, with_storage_read};
 use std::collections::{BTreeMap, BTreeSet};
 
 type Row = (u64, Shared<Blob>);
@@ -243,7 +245,9 @@ fn unread(
     let end = if at % crate::FULL_CHECK_INTERVAL == 0 { order.len() } else { at + 1 };
     for row in &order[at..end] {
         assert!(ledger.contains(row.object));
-        objects[&row.object].check_unread();
+        let payload = &objects[&row.object];
+        assert!(ledger.contains(id(payload.token)));
+        payload.check_unread();
         if let Some(old) = obsolete.get(&row.object) {
             assert!(ledger.contains(id(old.token)));
             old.check_unread();
@@ -252,6 +256,17 @@ fn unread(
 }
 
 pub fn run(data: &[u8]) {
+    exercise(data);
+}
+
+/// Smoke requires actual reuse for the authored witness. Arbitrary fuzz
+/// inputs need not select this operation or get the same allocator placement.
+pub fn assert_reuse_witness(data: &[u8]) {
+    assert!(exercise(data), "missing mapper reuse with unread source rows");
+}
+
+fn exercise(data: &[u8]) -> bool {
+    let mut reused_with_unread = false;
     let mut input = Input::new(data);
     let mut storage = Counted::new(input.byte());
     let ledger = storage.ledger.clone();
@@ -312,10 +327,50 @@ pub fn run(data: &[u8]) {
                 0 => {
                     let order = m.values().cloned().collect::<Vec<_>>();
                     let mut at = 0;
+                    let width = match t.mode {
+                        0 => Map::<u64, Old>::node_bytes(),
+                        1 => Map::<u64, Row>::node_bytes(),
+                        _ => Map::<u64, Wide>::node_bytes(),
+                    };
+                    let mut scratch_requested = a & 1 != 0;
+                    ledger.borrow_mut().take_release();
+                    let mut before_conversion = |at: usize| {
+                        unread(&order, at, &objects, &obsolete, &ledger.borrow());
+                        if !scratch_requested || at + 1 >= order.len() {
+                            return;
+                        }
+                        // Only Drain frees node-sized blocks here. Obsolete Blobs
+                        // retired by the previous callback are at most 37 bytes.
+                        let Some((old, n)) = ledger.borrow_mut().take_release() else { return };
+                        if n != width as u64 {
+                            return;
+                        }
+                        scratch_requested = false;
+                        let bytes = pattern(width, b);
+                        let scratch = Blob::from_slice(&bytes);
+                        let token = leading_block(&scratch);
+                        assert!(ledger.borrow().contains(id(token)));
+                        assert!(!ledger.borrow().contains(id(old)));
+                        with_storage_read(|s| {
+                            assert_eq!(s.len(token)?, n);
+                            assert!(s.len(old).is_err());
+                            Ok(())
+                        })
+                        .unwrap();
+                        // Force a full suffix check while scratch is live.
+                        unread(&order[at..], 0, &objects, &obsolete, &ledger.borrow());
+                        assert_eq!(scratch.to_transient(), bytes);
+                        if token.offset() == old.offset() {
+                            assert_ne!(token.generation(), old.generation());
+                            reused_with_unread = true;
+                        }
+                        hylix::retire(scratch);
+                        assert!(!ledger.borrow().contains(id(token)));
+                    };
                     ownership::scope(|o| match t.mode {
                         0 => {
                             transform::values(o, o.take(&mut t.old), |row| {
-                                unread(&order, at, &objects, &obsolete, &ledger.borrow());
+                                before_conversion(at);
                                 let (old, row) = row.split();
                                 drop(old);
                                 let (counter, payload) = row.split();
@@ -332,7 +387,7 @@ pub fn run(data: &[u8]) {
                         }
                         1 => {
                             transform::values(o, o.take(&mut t.compact), |row| {
-                                unread(&order, at, &objects, &obsolete, &ledger.borrow());
+                                before_conversion(at);
                                 let (counter, payload) = row.split();
                                 assert_eq!(counter.into_plain(), order[at].scalar);
                                 at += 1;
@@ -347,7 +402,7 @@ pub fn run(data: &[u8]) {
                         }
                         _ => {
                             transform::values(o, o.take(&mut t.wide), |row| {
-                                unread(&order, at, &objects, &obsolete, &ledger.borrow());
+                                before_conversion(at);
                                 let (padding, row) = row.split();
                                 assert_eq!(padding.into_plain(), [t.pad; 1024]);
                                 let (counter, payload) = row.split();
@@ -551,4 +606,5 @@ pub fn run(data: &[u8]) {
     })
     .unwrap();
     ledger.borrow().empty();
+    reused_with_unread
 }

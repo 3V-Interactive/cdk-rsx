@@ -87,7 +87,7 @@ def canonical():
 
 def authored():return [*sorted(PROOFS.glob('*.rs')),stable.PROOFS/'kani/resources.rs',stable.PROOFS/'kani/map_law.rs']
 def products():
- return [*schema.SOURCES.values(),stable.STABLE,stable.BACKEND,stable.SDK/'cdk-rsx-engine-hylix/src/codec.rs',stable.SDK/'cdk-rsx-engine-hylix/src/arena.rs',stable.SDK/'cdk-rsx-engine-hylix/src/context.rs',stable.SDK/'cdk-rsx-engine-hylix/src/working_set.rs',stable.SDK/'cdk-rsx-collections/src/hylix/ownership.rs',stable.SDK/'cdk-rsx-collections/src/hylix/mod.rs',stable.SDK/'cdk-rsx-collections/src/hylix/map.rs',stable.SDK/'cdk-rsx-platform/src/memory/error.rs']
+ return [*schema.SOURCES.values(),stable.ASH/'build.rs',stable.STABLE,stable.BACKEND,stable.SDK/'cdk-rsx-engine-hylix/src/codec.rs',stable.SDK/'cdk-rsx-engine-hylix/src/arena.rs',stable.SDK/'cdk-rsx-engine-hylix/src/context.rs',stable.SDK/'cdk-rsx-engine-hylix/src/working_set.rs',stable.SDK/'cdk-rsx-collections/src/hylix/ownership.rs',stable.SDK/'cdk-rsx-collections/src/hylix/mod.rs',stable.SDK/'cdk-rsx-collections/src/hylix/map.rs',stable.SDK/'cdk-rsx-platform/src/memory/error.rs']
 def inputs():
  modules=[Path(__file__),PIN,Path(stable.__file__),Path(schema.__file__),Path(schema.shared.__file__),Path(schema.native_helpers.__file__),Path(stable.lower.__file__),Path(checkpoint_seal.__file__),*run_receipt.INPUTS,*kani.kani_obligations.INPUTS,*kani.kani_install.INPUTS,*native_witness.INPUTS,*recorded_process.INPUTS,Path(native_witness.creusot.__file__),ROOT/'verification/tools/rust_source.py']
  return list(dict.fromkeys([*products(),*authored(),*modules]))

@@ -5,18 +5,152 @@ publish a numbered notice. Anyone can page through the exact recorded notices
 and fetch the certified history tip. A synchronous reducer tracks the last
 issued number and refuses repeats.
 
+## Trace a publication
+
+1. The controller guard in `src/lib.rs` authorizes `publish`. Put any
+   cross-owner selector reads and action choice in an application thunk
+   before dispatch.
+2. In `src/notices/mod.rs`, `pure(self.memory, decide, apply)` binds the
+   owner. `recorded::<RoadClosures, _>` gives Rechain commit authority.
+   Binding alone performs no writes.
+3. `history.dispatch` passes the notice to `decide`. On acceptance,
+   `RoadClosures::record` in `src/history.rs` wraps the encoded notice
+   in a kind-1 envelope. The plan is just the chosen number. The block
+   preserves the road and reason too.
+4. If the record fits, Rechain appends it and commits the plan through
+   `apply` in one execution. A duplicate number or full history leaves
+   both the log and `last_number` unchanged.
+
+To add private children, bind each to the same action and refusal type,
+compose a Store tuple inside the service, then wrap the tuple once with
+`recorded`. Keep that raw tree private. Use local Store dispatch for
+unlogged actions that preserve the recorded projection.
+
+## Check the design and reducer
+
+Read `proof/verification.toml`. The app owns the rules, projection and
+commands. The design check must reach successful and refused publications.
+It must also catch a duplicate that incorrectly adds a second log entry.
+Set `TLC_JAR` to the pinned TLA+ tools 1.7.4 JAR. For the full run use
+64-bit Z3 4.15.4 on `PATH`, the pinned Rust compiler, Node.js 24 and a
+local PocketIC executable in `POCKET_IC_BIN`.
+
+```sh
+cdk-rsx proof doctor --design-only
+cdk-rsx proof check --design-only
+cdk-rsx lock
+npm ci --ignore-scripts --prefix test
+cdk-rsx proof doctor
+cdk-rsx proof check --qualify
+```
+
+In the run directory, compare `installed/report.json` with
+`steps/result.json`. The projection in `proof/project.py` predicts the
+reply and maps all 168 native transitions and six installed calls to the
+same `Next` relation checked by induction in `proof/notices.smt2`. Inspect
+the domains of `Enabled`, `Expected` and the six text examples. An
+accepted publication advances the number and appends exactly one entry.
+A refused one changes neither. This checks numbers, reply codes and
+lengths. The separate tests below cover retained payloads and KEEP.
+
+### Run individual checks
+
+With Python 3.11 or newer, Java and the CLI's pinned TLA+ tools 1.7.4 JAR,
+set `jar` to the absolute JAR path. The design check can run before Rust.
+Use `--target portable` for these business rules and the native test.
+The graph check uses your app's Rust toolchain. Resolve dependencies once
+with `cdk-rsx lock` if the project does not have a lockfile yet.
+Use fresh sibling directories to keep unrelated outputs out of the source
+inventory. `--upgrade-from` still tracks the required predecessor files.
+
+```sh
+cdk-rsx model check --target portable --model proof/Notices.tla --witness NeverPublished \
+  --tlc-jar "$jar" --out-dir ../@APP_NAME@-checks/design
+cdk-rsx model compare --target portable --model proof/NoticeRules.tla --tlc-jar "$jar" \
+  --input src/notices/mod.rs --input src/root/mod.rs --input src/history.rs \
+  --input proof/notices.rs --input proof/reducer_graph.rs --input Cargo.lock \
+  --min-states 7 --require-outcome refusal --out-dir ../@APP_NAME@-checks/comparison -- \
+  cargo test --locked --lib notice_correspondence -- --ignored
+```
+
+The design and graph use the same `NoticeRules.tla`. The graph compares
+168 transitions through the real Store and Rechain services. It checks the
+last number and history length after every action, including blank text,
+byte limits and duplicate numbers. Successful replies carry a zero-based
+record index. Refusals must leave both owners unchanged.
+Change `<=` to `<` in the reducer
+and rerun into a new directory to see the repeated-number counterexample.
+Restore the rule. Extend both the independent model and native inputs as
+the protocol changes. Update the notice constructor in `proof/notices.rs`
+when adding a field. Test guards, history, persistent writes and upgrades
+with the installed client below.
+
+## Try alternate histories
+
+The native graph replays one shortest history for each projected state.
+If the model and the native test both omit a field, that can hide a
+different reply after a longer history. Run this separate test.
+
+```sh
+cargo test --locked --lib challenge_alternate_prefixes -- --ignored --nocapture
+```
+
+In `proof/notices.rs`, `graph::check_prefixes` tries all histories of zero
+to two requests from three actions, then each possible next action.
+The full projection agrees on all 21 repeated state and action pairs
+among 39 probes. The negative control drops the history length and prints
+the conflict. Publishing 2 alone or publishing 1 then 2 leaves the same
+last number. Publishing 3 next returns index 1 or 2 respectively.
+
+Edit the actions, depth and probe budget to test your protocol. Compare
+the outcome, reply and next projection. A pass covers only these histories.
+Carry a distinguishing sequence into `test/graph.mjs` as below.
+
+## Compare a path through installed Wasm
+
+Use the same design and native test above with Node.js 24 or newer and
+PocketIC. Select `--target ic` for the installed comparison.
+Keep the output outside this project. The installed path publishes
+1, 2 and 3, with notice 3 at both byte limits. It also checks a blank
+road, a duplicate and an oversized reason. Each reply and both state
+coordinates must match the same graph as the native test.
+
+```sh
+export POCKET_IC_BIN=/absolute/path/to/pocket-ic
+npm ci --ignore-scripts --prefix test
+cdk-rsx build --locked --out-dir ../@APP_NAME@-checks/image \
+  --source-file proof/Notices.tla --source-file proof/Notices.cfg \
+  --source-file proof/NoticeRules.tla --source-file proof/notices.rs \
+  --source-file proof/reducer_graph.rs --source-file test/graph.mjs \
+  --source-file test/package-lock.json
+cdk-rsx model compare --target ic --model proof/NoticeRules.tla --tlc-jar "$jar" \
+  --input proof/notices.rs --input proof/reducer_graph.rs \
+  --build-manifest ../@APP_NAME@-checks/image/@APP_NAME@.manifest.json --installed-scenario test/graph.mjs \
+  --min-states 7 --require-outcome commit --require-outcome refusal \
+  --out-dir ../@APP_NAME@-checks/installed -- cargo test --locked --lib notice_correspondence -- --ignored
+```
+
+Require exit code zero and check `../@APP_NAME@-checks/installed/report.json`.
+Expect `final = true`, `status = bounded`, `phase = installed` and
+`matched` for both `native.status` and `installed.status`. The scenario
+can collect observations successfully even when a reply differs.
+Expect six installed steps and 168 native transitions. Extend the calls
+and selectors in `test/graph.mjs` as you change the app. A successful path covers only
+the tested calls and projected state. Keep the populated KEEP test below.
+
 ## Build and test locally
 
 Install Node.js 24 or newer and choose a local PocketIC executable. The
 reference version is PocketIC 16.1.0.
 
 ```sh
-cdk-rsx build
+cdk-rsx build --out-dir ../@APP_NAME@-v1
 npm ci --ignore-scripts --prefix test
+mkdir -p ../@APP_NAME@-checks
 POCKET_IC_BIN=/absolute/path/to/pocket-ic cdk-rsx upgrade rehearse \
-  --baseline artifacts/@APP_NAME@.manifest.json \
-  --candidate artifacts/@APP_NAME@.manifest.json \
-  --scenario test/rehearse.mjs --output artifacts/rechain-keep.json
+  --baseline ../@APP_NAME@-v1/@APP_NAME@.manifest.json \
+  --candidate ../@APP_NAME@-v1/@APP_NAME@.manifest.json \
+  --scenario test/rehearse.mjs --output ../@APP_NAME@-checks/rechain-keep.json
 ```
 
 Use a fresh output filename on each run. The scenario installs and populates
@@ -28,8 +162,8 @@ published tip.
 ## Rehearse a tagged addition
 
 This app starts as a prototype. Reinstall disposable canisters when changing
-their contracts. To exercise a production change locally, keep the first
-prepared artifact set as the baseline. Add this field to
+their contracts. To exercise a production change locally, preserve the
+original source, prepared artifacts and client as the baseline. Add this field to
 `ClosureNotice` in `src/history.rs` and bound the optional text to 128
 bytes alongside the other checks in `src/notices/mod.rs`.
 
@@ -38,11 +172,24 @@ bytes alongside the other checks in `src/notices/mod.rs`.
 pub(crate) detour: Option<String>,
 ```
 
-Build the candidate separately with `cdk-rsx build --out-dir artifacts/v2`.
-Repeat the rehearsal using the original baseline and
-`--candidate artifacts/v2/@APP_NAME@.manifest.json`. The scenario writes
-through both clients. It checks that the original client reads the notice
-that carries a detour, and that the candidate reads old records without it.
+Extend the action domain in `proof/NoticeRules.tla` and `proof/notices.rs`
+with absent, 128-byte and 129-byte detours. Include multibyte text to
+distinguish UTF-8 bytes from characters. With all three variants of each
+original action, the comparison should visit 7 states and 504 transitions.
+Rerun the design and comparison in fresh directories.
+
+```sh
+cdk-rsx build --locked --upgrade-from ../@APP_NAME@-v1/@APP_NAME@.manifest.json \
+  --out-dir ../@APP_NAME@-v2
+POCKET_IC_BIN=/absolute/path/to/pocket-ic cdk-rsx upgrade rehearse \
+  --baseline ../@APP_NAME@-v1/@APP_NAME@.manifest.json \
+  --candidate ../@APP_NAME@-v2/@APP_NAME@.manifest.json \
+  --scenario test/rehearse.mjs --output ../@APP_NAME@-checks/rechain-v2.json
+```
+
+The scenario writes through both clients. It checks that the original
+client reads the notice that carries a detour, and that the candidate
+reads old records without it.
 
 `src/root/` attaches the Rechain log, Reactor runtime and domain projection
 to one retained root. Install and restore bind those same children and

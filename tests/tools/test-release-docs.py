@@ -45,6 +45,59 @@ class ReleaseCrates(unittest.TestCase):
         output.write_text(content)
         return output
 
+    def test_mixed_images_keep_minima_policies_across_feature_contexts(self):
+        prefix = "sdk/crates/cdk-rsx-collections-minima/src/"
+        slot = prefix + "slot_arena.rs:slot_arena.rs,indexed.rs"
+        indexed = prefix + "indexed.rs:indexed.rs"
+
+        def image(name, scopes):
+            entries = [{"scope": scope, "raw": "a" * 64, "context": name} for scope in scopes]
+            self.write(f"{name}/{name}.policies.json", json.dumps({"entries": entries}))
+
+        check = STAGER["check_mixed_minima_policies"]
+        image("v1", [slot, indexed])
+        image("v2", [indexed, slot])
+        check(self.root, ["v1", "v2"])
+        image("v2", [slot])
+        with self.assertRaisesRegex(ValueError, "disagree"):
+            check(self.root, ["v1", "v2"])
+        image("v1", [])
+        with self.assertRaisesRegex(ValueError, "missing Minima SlotArena"):
+            check(self.root, ["v1"])
+
+    def test_optional_token_sources_ship_without_entering_the_core_inventory(self):
+        source = STAGER["ROOT"]
+        base = source / "verification"
+        target = self.root / "proofs"
+        STAGER["stage_proof_inputs"](source, target)
+        core = set((target / "contracts/inputs.txt").read_text().splitlines())
+        catalog = tomllib.loads((target / "contracts/standards.toml").read_text())
+        self.assertIn("icrc", catalog)
+        for group in catalog.values():
+            for name in [*group["modules"], *group["examples"]]:
+                self.assertNotIn(name, core)
+                self.assertEqual((target / name).read_bytes(), (base / name).read_bytes())
+            for name in group["modules"].values():
+                self.assertEqual((target / name).read_bytes(), (base / name).read_bytes())
+
+    def test_proof_rehearsal_keeps_host_and_pocketic_library_paths_separate(self):
+        rehearse = STAGER["rehearse_proofs"]
+        (self.root / "consumer/proof").mkdir(parents=True)
+        for override in (None, "/server/lib"):
+            env = {"LD_LIBRARY_PATH": "/compiler/lib"}
+            if override is not None:
+                env["POCKET_IC_LIBRARY_PATH"] = override
+            with self.subTest(override=override), mock.patch.dict(
+                rehearse.__globals__, run=mock.Mock(), stage_retry_variant=mock.Mock(), rehearse_workspace=mock.Mock()
+            ), mock.patch.object(subprocess, "run", side_effect=InterruptedError) as invoke:
+                # Stop at the first public prove invocation, before starting TLC.
+                with self.assertRaises(InterruptedError):
+                    rehearse(self.root, "0.1.5", self.root / "tools.jar", "cargo", env, self.root / "pocket-ic")
+                actual = invoke.call_args.kwargs["env"]
+                self.assertEqual(actual["POCKET_IC_BIN"], str(self.root / "pocket-ic"))
+                self.assertEqual(actual["LD_LIBRARY_PATH"], "/compiler/lib")
+                self.assertEqual(actual.get("POCKET_IC_LIBRARY_PATH"), override)
+
     def test_target_dependencies_also_seed_the_offline_vendor_set(self):
         manifest = tomllib.loads("""
             [target.'cfg(not(target_family = "wasm"))'.dependencies]

@@ -10,7 +10,26 @@ The root attaches module owners and binds one shared Reactor scheduler, Rechain
 runtime and Takt runtime. Endpoints borrow a root frame for synchronous work.
 Rechain dispatches the chat reducers, and the reducers retain channel messages
 in application memory. This canister configures its Rechain chain with
-`record: false`.
+`record: false`. Here the message history is application data. To see
+accepted actions in a Rechain block history, use the
+[nested register](../nested-owner/README.md) or `cdk-rsx new road --example rechain`.
+
+## Follow a workflow action
+
+Start at `DeliverLocal` in the [send graph](src/workflows/send/send.takt.json).
+The [scoped binding](src/workflows/send/mod.rs) lends the handler the
+current selectors, chat and chain views. In [`deliver`](src/workflows/send/operations.rs)
+the handler acts as a thunk. It binds the admitted caller and current
+step time into the action, dispatches synchronously and reads the receipt.
+A recognized duplicate returns the original sequence. The
+[chat reducer](src/chat/mod.rs) uses a chain-specific commit token.
+For a new owner that only needs the action and private data, see
+[Store composition](../../../docs/orchestration.md#actions-and-private-reducers).
+
+Follow `DeliverRemote` separately. The peer may have committed the message
+even if the sender cannot decode the reply. A local copy can also fail
+after confirmed delivery. Check each outcome independently. A finite
+receipt window alone cannot suppress a late duplicate after eviction.
 
 ## Follow startup and restore
 

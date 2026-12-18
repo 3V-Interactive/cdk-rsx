@@ -42,9 +42,13 @@ fn bind(
     Ok((Notices::bind(notices), history, runtime))
 }
 
-fn start(actor: Actor<Mem::Memory>, source: Principal) -> Result<()> {
+fn bind_app(actor: Actor<Mem::Memory>, source: Principal) -> Result<App> {
     let (notices, history, runtime) = actor.read(|scope, root| Ok(bind(scope, root, source)))??;
-    let app = App::new(actor, notices, history, runtime);
+    Ok(App::new(actor, notices, history, runtime))
+}
+
+fn start(actor: Actor<Mem::Memory>, source: Principal) -> Result<()> {
+    let app = bind_app(actor, source)?;
     #[cfg(target_family = "wasm")]
     {
         cdk_rsx_reactor::ic::start(
@@ -74,6 +78,10 @@ fn install((): ()) -> Result<()> {
     #[cfg(not(target_family = "wasm"))]
     let store = Store::default();
     let source = source();
+    start(create_actor(&store, source)?, source)
+}
+
+fn create_actor(store: &Store, source: Principal) -> Result<Actor<Mem::Memory>> {
     let actor = store.install(&Mem::KEY, |scope| {
         let root = scope.create(&Mem::KEY, ())?;
         let children = root.reference().children(scope, &Mem::KEY)?;
@@ -86,7 +94,7 @@ fn install((): ()) -> Result<()> {
         children.runtime.attach(scope, runtime)?;
         Ok(root)
     })?;
-    start(actor, source)
+    Ok(actor)
 }
 
 fn reopen() -> Result<()> {
@@ -107,3 +115,7 @@ fn shutdown() -> Result<()> {
     cdk_rsx_reactor::ic::shutdown()?;
     cdk_rsx::transient::RootKey::with(&APP, |app| app.runtime.scheduler.shutdown())
 }
+
+#[cfg(test)]
+#[path = "../../proof/notices.rs"]
+mod correspondence;

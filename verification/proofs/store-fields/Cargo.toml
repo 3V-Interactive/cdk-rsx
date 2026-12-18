@@ -1,0 +1,13 @@
+[package]
+name = "store-fields"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "layout.rs"
+
+[dependencies]
+cdk-rsx-engine-hylix = { path = "../../../cdk-rsx/crates/cdk-rsx-engine-hylix" }
+
+[workspace]

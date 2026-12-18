@@ -1165,6 +1165,33 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
             Ok(true)
         }
     }
+    fn expire_attempt<F: Definition<Data = D, Error = E>>(
+        &self,
+        def: &F,
+        mut e: Execution<D, E>,
+        mut n: Node<D, E>,
+        now: u64,
+        out: &mut ReadyQueue<Work>,
+    ) -> Result<()> {
+        let task = n.task.as_ref().expect("expired task");
+        let removed = if task.attempt == 0 {
+            // No handler or call started. There is no attempt to reconcile.
+            self.fail(&mut e, &mut n, Failure::Timeout, def, now, out)?
+        } else {
+            let reason = if task.uncertain {
+                BlockReason::Unknown
+            } else {
+                BlockReason::RetryExhausted
+            };
+            self.blocked(&mut e, &mut n, reason, now)?;
+            false
+        };
+        if !removed {
+            self.save_node(&e, &mut n)?;
+            drop(n);
+        }
+        self.save_execution(&mut e)
+    }
     fn consume<F: Definition<Data = D, Error = E>>(
         &self,
         e: &mut Execution<D, E>,
@@ -1405,22 +1432,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                         .into();
                     }
                     if !Self::replay_allowed(&n, now) {
-                        let uncertain = n.task.as_ref().unwrap().uncertain;
-                        self.blocked(
-                            &mut e,
-                            &mut n,
-                            if uncertain {
-                                BlockReason::Unknown
-                            } else {
-                                BlockReason::RetryExhausted
-                            },
-                            now,
-                        )?;
-                        self.save_node(&e, &mut n)?;
-                        drop(n);
-                        self.save_execution(&mut e)?;
-                        drop(e);
-                        return Ok(());
+                        return self.expire_attempt(def, e, n, now, out);
                     }
                     let t = n.task.as_ref().unwrap();
                     if kind == NodeKind::Remote && (t.request.is_some() || t.handler) {
@@ -1470,6 +1482,13 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                         }
                     }
                     Step::Local { reply, next } => {
+                        // The handler has run. A later resolution must follow this
+                        // attempt's continuation without invoking it again.
+                        let t = n
+                            .task
+                            .as_mut()
+                            .ok_or(Error::Corrupt("generated local node kind mismatch"))?;
+                        t.next = next.into();
                         let fits = match &reply {
                             Known::Ok(d) => Self::data_fits(def, d, self.settings.max_data_bytes),
                             Known::Err(e) => {
@@ -1477,17 +1496,12 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                             }
                         };
                         if !fits {
-                            if let Some(t) = n.task.as_mut() {
-                                t.uncertain = true;
-                            }
+                            // A retry can still carry the previous attempt's error.
+                            t.reply = None.into();
+                            t.uncertain = true;
                             self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
                             false
                         } else {
-                            let t = n
-                                .task
-                                .as_mut()
-                                .ok_or(Error::Corrupt("generated local node kind mismatch"))?;
-                            t.next = (next).into();
                             t.reply = (Some(match reply {
                                 Known::Ok(d) => SharedOutcome::Ok(SavedRc::new(d)),
                                 Known::Err(e) => SharedOutcome::Err(Failure::App(SavedRc::new(e))),
@@ -1516,7 +1530,9 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                             || request.args.len() > 65536
                             || size > self.settings.max_data_bytes as usize
                         {
-                            self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
+                            // No request was saved or issued. There is no attempt to
+                            // reconcile and no saved envelope to retry.
+                            self.fail(&mut e, &mut n, Failure::Capacity, def, now, out)?
                         } else {
                             let coordinated = request.transport == Transport::Reactor;
                             let t = n
@@ -1531,10 +1547,18 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                             } else {
                                 self.queue_call(&e, &n)?;
                             }
+                            false
                         }
-                        false
                     }
                     Step::RemoteReply { reply, next } => {
+                        // Preparation supplied an outcome. Preserve its attempt and
+                        // continuation even if recovery must supply a smaller value.
+                        let t = n
+                            .task
+                            .as_mut()
+                            .ok_or(Error::Corrupt("generated remote node kind mismatch"))?;
+                        t.attempt = t.attempt.checked_add(1).ok_or(Error::Overflow)?;
+                        t.next = (next).into();
                         let fits = match &reply {
                             Reply::Ok(d) | Reply::Resolved(Known::Ok(d)) => {
                                 Self::data_fits(def, d, self.settings.max_data_bytes)
@@ -1544,16 +1568,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                             }
                             Reply::Unknown => true,
                         };
-                        if !fits {
-                            self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
-                            false
-                        } else {
-                            let t = n
-                                .task
-                                .as_mut()
-                                .ok_or(Error::Corrupt("generated remote node kind mismatch"))?;
-                            t.attempt = t.attempt.checked_add(1).ok_or(Error::Overflow)?;
-                            t.next = (next).into();
+                        if fits {
                             t.reply = (Some(match reply {
                                 Reply::Ok(d) | Reply::Resolved(Known::Ok(d)) => {
                                     SharedOutcome::Ok(SavedRc::new(d))
@@ -1567,9 +1582,16 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                                 }
                             }))
                             .into();
-                            self.trace(&mut e, &n, EventKind::AttemptStarted, now)?;
+                        } else {
+                            t.uncertain = true;
+                        }
+                        self.trace(&mut e, &n, EventKind::AttemptStarted, now)?;
+                        if fits {
                             n.phase = Phase::Received;
                             self.consume(&mut e, &mut n, def, now, out)?
+                        } else {
+                            self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
+                            false
                         }
                     }
                     Step::Wait { until, next, data } => {
@@ -1774,21 +1796,9 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         }
         if !Self::replay_allowed(&n, now) {
             self.pop_call(queued)?;
-            let uncertain = n.task.as_ref().unwrap().uncertain;
-            self.blocked(
-                &mut e,
-                &mut n,
-                if uncertain {
-                    BlockReason::Unknown
-                } else {
-                    BlockReason::RetryExhausted
-                },
-                now,
-            )?;
-            self.save_node(&e, &mut n)?;
-            drop(n);
-            self.save_execution(&mut e)?;
-            drop(e);
+            let mut out = ReadyQueue::new();
+            self.expire_attempt(def, e, n, now, &mut out)?;
+            self.flush(&mut out)?;
             return Ok(Run::Progress);
         }
         let task = n.task.as_ref().unwrap();

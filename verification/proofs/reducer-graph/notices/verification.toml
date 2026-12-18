@@ -1,0 +1,72 @@
+version = 1
+inputs = ["Cargo.toml", "Cargo.lock", "proof", "src", "test"]
+
+[[claim]]
+id = "Monotone"
+property = "Each accepted notice advances the last number and appends exactly once. Invalid and duplicate notices leave both unchanged."
+assumptions = [
+  "Authorized controller calls. Capacity, upgrades, certification and guard rejection are out of scope.",
+  "Six text label examples represent public inputs, including both byte limits.",
+  "The application adapter projects the supplied notice number and label, returned index or refusal, last number and history length.",
+]
+
+[[check]]
+name = "design"
+kind = "model"
+claims = ["Monotone"]
+command = ["{cli}", "model", "check", "--target", "portable",
+           "--model", "proof/Notices.tla", "--config", "proof/Notices.cfg",
+           "--tlc-jar", "{tlc}", "--witness", "NeverPublished",
+           "--witness", "NeverRefused", "--out-dir", "{out}"]
+
+[[check]]
+name = "duplicate"
+kind = "control"
+claims = ["Monotone"]
+violation = "Monotone"
+command = ["{cli}", "model", "check", "--target", "portable",
+           "--model", "proof/Notices.tla", "--config", "proof/Duplicate.cfg",
+           "--tlc-jar", "{tlc}", "--out-dir", "{out}"]
+
+[[check]]
+name = "build"
+kind = "build"
+claims = ["Monotone"]
+command = ["{cli}", "build", "--name", "notices", "--locked", "--out-dir", "{out}"]
+
+[[check]]
+name = "installed"
+kind = "installed"
+claims = ["Monotone"]
+command = ["{cli}", "model", "compare", "--target", "ic",
+           "--model", "proof/NoticeRules.tla", "--tlc-jar", "{tlc}",
+           "--build-manifest", "{run}/build/notices.manifest.json",
+           "--installed-scenario", "test/graph.mjs",
+           "--input", "proof/notices.rs", "--input", "proof/reducer_graph.rs",
+           "--input", "proof/project.py", "--input", "proof/notices.smt2",
+           "--input", "src/notices/mod.rs", "--input", "src/root/mod.rs",
+           "--input", "src/history.rs", "--input", "Cargo.lock",
+           "--min-states", "7", "--require-outcome", "commit", "--require-outcome", "refusal",
+           "--out-dir", "{out}", "--", "cargo", "test", "--offline", "--locked",
+           "--lib", "notice_correspondence", "--", "--ignored"]
+
+[[check]]
+name = "induction"
+kind = "induction"
+claims = ["Monotone"]
+command = ["{cli}", "model", "induct", "--target", "portable",
+           "--model", "proof/notices.smt2", "--component", "Empty",
+           "--case", "Append", "--case", "Reject", "--enabled", "Enabled",
+           "--successor", "Expected", "--guarantee", "Once",
+           "--guarantee", "RefusalFrame", "--path", "Append,Reject,Append", "--out-dir", "{out}"]
+
+[[check]]
+name = "steps"
+kind = "steps"
+mapping = "Once binds a successful append to the new notice number and one new block. RefusalFrame preserves both fields on rejection."
+claims = ["Monotone"]
+command = ["{cli}", "model", "steps", "--target", "ic",
+           "--comparison", "{run}/installed/report.json",
+           "--induction", "{run}/induction/result.json", "--adapter", "proof/project.py",
+           "--boundary", "Authorized IC Wire publications projected to notice number and history length only",
+           "--require-case", "Append", "--out-dir", "{out}"]

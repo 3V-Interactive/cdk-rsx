@@ -1,0 +1,18 @@
+# Optional CLI assets. Only modules go on the model search path.
+# Examples are editable top-level designs, available through model export.
+[icrc]
+examples = [
+    "proofs/icrc-ledger/LedgerDesk.tla",
+    "proofs/icrc-ledger/LedgerDesk.cfg",
+    "proofs/icrc-history/HistoryReader.tla",
+    "proofs/icrc-history/HistoryReader.cfg",
+    "proofs/peer-payment/Checkout.tla",
+    "proofs/peer-payment/Checkout.cfg",
+    "proofs/peer-payment/PairedOrders.tla",
+    "proofs/peer-payment/PairedOrders.cfg",
+]
+
+# Each library uses the pin from its reviewed standalone suite.
+[icrc.modules]
+"proofs/icrc-ledger/ICRCLedger.tla" = "tools/icrc_ledger.toml"
+"proofs/icrc-history/ICRCHistory.tla" = "tools/icrc_history.toml"

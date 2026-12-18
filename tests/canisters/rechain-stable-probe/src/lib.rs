@@ -1,5 +1,6 @@
 //! Installed rollback and populated KEEP test for direct Rechain storage.
 #![cfg_attr(not(target_family = "wasm"), allow(dead_code))]
+mod credits;
 mod root;
 mod writes;
 
@@ -44,11 +45,20 @@ fn count() -> u64 {
 
 #[cdk_rsx::query]
 fn payload(index: u64) -> ByteBuf {
+    block::decode(&original(Log::ID, index)).unwrap()
+}
+
+#[cdk_rsx::query]
+fn payment_payload(index: u64) -> ByteBuf {
+    original(credits::Payments::ID, index).into()
+}
+
+fn original(chain: u8, index: u64) -> Vec<u8> {
     root::read(|app| {
         let mut reply = app
             .history()
             .get_blocks(
-                Log::ID,
+                chain,
                 &[TransactionRange {
                     start: index,
                     length: 1,
@@ -61,6 +71,6 @@ fn payload(index: u64) -> ByteBuf {
         let Disclosure::Original { payload, .. } = body.disclosure else {
             cdk_rsx::trap("expected original")
         };
-        Ok(block::decode::<ByteBuf>(&payload).unwrap())
+        Ok(payload)
     })
 }

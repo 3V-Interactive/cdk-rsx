@@ -21,6 +21,7 @@ const triples=(a,b)=>compare(a[0],b[0])||compare(a[1],b[1])||compare(a[2],b[2]);
 const row=(a,b,score,name)=>({a:BigInt(a),b:BigInt(b),score:BigInt(score),name:BigInt(name)});
 const optional=value=>value===null?null:{some:value};
 const small=Number(option('rows')??32),large=Number(option('large-rows')??50_000);
+const scaleOnly=process.argv.includes('--scale-only');
 assert.ok(Number.isInteger(small)&&small>=2&&small<=1000);
 assert.ok(Number.isInteger(large)&&large>=small&&large<=200_000);
 const artifacts={},checks=[],measurements=[],migrations=[],integrityCases=[],quotaRetries=[],failures=[];
@@ -70,11 +71,20 @@ const upgrade=(id,a)=>session.pic.upgradeCanister({canisterId:id,wasm:a.gzip,arg
 async function quota(label,call){for(let attempt=0;;attempt++){try{return await call(attempt);}catch(error){if(!String(error).includes('CanisterInstallCodeRateLimited')||attempt>=3)throw error;quotaRetries.push({label,attempt:attempt+1,rounds:100,error:String(error),trace:error.measurement?.tracePath??null});await session.pic.tick(100);}}}
 async function reject(label,pattern,call){let message;try{await call();}catch(error){message=String(error);}assert.ok(message,`${label}: succeeded`);assert.match(message,pattern);failures.push({label,message});}
 async function capture(id,label,call){const r=await traceCall(session,{canisterId:id,label:`evolution.${ordinal++}.${label}`,invoke:call,expectedCalls:1});assert.equal(r.summary.memoryDetailsComplete,true);measurements.push({label,result:r.value,bodyInstructions:r.value?.body_instructions??null,instructions:r.summary.groups.replicated.instructions,includedPages:r.summary.groups.replicated.pageAccessInstructions,cycleDebit:r.metadata.cycleDebit,hostMillis:r.hostMillis,summary:r.summary,trace:r.tracePath});return r.value;}
-async function measuredUpgrade(id,target,label,requireDts=false){return quota(label,async attempt=>{
- const r=await traceCall(session,{canisterId:id,label:`evolution.${ordinal++}.${label}.attempt${attempt}`,invoke:()=>upgrade(id,target),expectedCalls:null});
+async function measuredUpgrade(id,target,label,{requireDts=false,lateTrap=false}={}){return quota(label,async attempt=>{
+ let r;
+ try {
+  r=await traceCall(session,{canisterId:id,label:`evolution.${ordinal++}.${label}.attempt${attempt}`,invoke:()=>upgrade(id,target),expectedCalls:null});
+  assert.ok(!lateTrap,'The late-trap upgrade unexpectedly succeeded');
+ } catch(error) {
+  if(!lateTrap||!error.measurement||!String(error).includes('intentional Ashroot three-engine update rollback'))throw error;
+  failures.push({label,message:String(error)});
+  r=error.measurement;
+ }
  assert.equal(r.trace.server_binary_hash,PINNED_POCKET_IC_SHA256);assert.equal(r.summary.memoryDetailsComplete,true);
  assert.equal(r.trace.runtime_cost_totals_incomplete,false);assert.equal(r.trace.runtime_costs_truncated,false);
  const post=r.trace.executions.filter(x=>x.function==='canister_post_upgrade');assert.ok(post.length);
+ assert.equal(post.at(-1).disposition.state,lateTrap?'discarded':'committed');
  assert.ok(post.every(x=>x.attempt.slice_details_truncated===false));
  const slices=post.reduce((n,x)=>n+BigInt(x.attempt.slice_count),0n);
  if(requireDts)assert.ok(post.some(x=>BigInt(x.attempt.slice_count)>1n),`Real migration did not cross DTS in one attempt: ${slices} slices`);
@@ -84,13 +94,75 @@ async function measuredUpgrade(id,target,label,requireDts=false){return quota(la
  const nonWasm=r.trace.runtime_cost_totals.filter(x=>x.unit==='execution_instructions'&&x.kind==='debit');
  const total=BigInt(r.summary.groups.replicated.instructions)+nonWasm.reduce((n,x)=>n+BigInt(x.amount),0n);
  const result={label,trace:r.tracePath,wholeWasmInstructions:r.summary.groups.replicated.instructions,nonWasmInstructionDebits:nonWasm,totalExecutionInstructions:total,postUpgradeSlices:slices,cycleDebit:r.metadata.cycleDebit,hostMillis:r.hostMillis,configuration,postUpgradeAttempts:post.map(x=>({attempt:x.attempt,disposition:x.disposition,instructions:x.instructions})),sourceGeneration:'Fresh source generation; no frozen02 admission claim'};
+ result.outcome=lateTrap?'late-trap':'success';
+ // Dirty coverage includes discarded writes. Count a page once per execution.
+ assert.ok(post.every(x=>x.stable_pages_tracked&&x.dirty_pages_tracked));
+ const highest=values=>values.reduce((a,b)=>a>b?a:b,0n);
+ result.postUpgradeMemory={
+  pageBytes:r.trace.wasm_page_size,
+  maxReportedHeapPages:highest(post.map(x=>BigInt(x.wasm_memory_size))),
+  maxReportedStablePages:highest(post.map(x=>BigInt(x.stable_memory_size))),
+  highestHeapPageEndExclusive:highest(post.flatMap(x=>x.accessed_pages).map(([,end])=>BigInt(end))),
+  stableDirtyPages:post.flatMap(x=>x.stable_dirty_pages).reduce((n,[start,end])=>n+BigInt(end)-BigInt(start),0n),
+ };
  migrations.push(result);return result;
  });}
+async function matchedScale(){
+ // Reserve the final slot in every table for the largest u64. Give the
+ // shared parent and car reverse links that span a page of index results.
+ const max=(1n<<64n)-1n,fanout=Math.min(large,257);
+ const {id,app}=await fresh(artifacts.mixed,large-1),before=initial(large-1);
+ for(let table=0;table<4;table++){
+  const value=row(max,max,max,max);
+  assert.equal((await app.insert(table,max,value)).code,0);
+  before[table].set(max,value);
+ }
+ for(let i=1n;i<BigInt(fanout);i++){
+  for(const [table,key] of [[1,10_000n+i],[2,20_000n+i]]){
+   const value={...before[table].get(key),a:max,b:max};
+   assert.equal((await app.replace(table,key,value)).code,0);
+   before[table].set(key,value);
+  }
+ }
+ await verify(app,before,1);
+ const beforeImage=await stable(id),sourceInfo=await inspectCanister(session,id,{label:'large-v1'});
+ assert.equal(sourceInfo.status.module_hash.length,1);
+ const rejected=await measuredUpgrade(id,artifacts['mixed-v3-trap'],`mixed.large-${large}.late-trap`,{requireDts:true,lateTrap:true});
+ await verify(app,before,1);
+ assert.deepEqual(await stable(id),beforeImage);
+ const restored=await inspectCanister(session,id,{label:'large-v1-restored'});
+ assert.deepEqual(restored.status.module_hash,sourceInfo.status.module_hash);
+ for(const field of ['wasm_memory_size','stable_memory_size'])assert.equal(restored.status.memory_metrics[field],sourceInfo.status.memory_metrics[field]);
+ // Prove the old client can still change a retained row and its index. Put
+ // the original values back before running the matching successful upgrade.
+ const person=before[0].get(max);
+ for(const score of [max-1n,max]){
+  const value={...person,score};
+  assert.equal((await app.replace(0,max,value)).code,0);
+  assert.deepEqual(await app.page(0,optional(max-1n),1),[[max,value]]);
+  assert.deepEqual(await app.index_page(0,0,null,1),[[score,0n,max]]);
+ }
+ assert.deepEqual(await stable(id),beforeImage);
+ const target=artifacts['mixed-v3'],result=await measuredUpgrade(id,target,`mixed.large-${large}`,{requireDts:true});
+ const targetImage=await stable(id);
+ await verify(appFor(id,target),converted(before),3);
+ assert.deepEqual(await stable(id),targetImage);
+ const sourceStableSha256=sha(beforeImage);
+ for(const run of [rejected,result]){
+  Object.assign(run,{rowsPerSourceTable:large,sourceRows:4*large,fanout,sourceStableSha256});
+  assert.ok(run.postUpgradeMemory.stableDirtyPages>0n);
+ }
+ rejected.resources=restored;
+ Object.assign(result,{preservedTargetRows:3*large,retiredSourceRows:large,newEmptyTables:2,resources:await inspectCanister(session,id,{label:'large-v3-final'})});
+ pass(`mixed ${large} rows/table: late trap and migration crossed DTS, V1 restored and writable, V3 rows and indexes exact`);
+}
 try{
- for(const name of ['native','mixed','manual-native','native-v2','mixed-v2','native-v3','mixed-v3','mixed-v3-hylix-car','native-v3-missing-parent','mixed-v3-missing-parent','native-v3-trap','mixed-v3-trap']){const a=await artifact(name);if(a)artifacts[name]=a;}
- for(const required of ['native','mixed','manual-native','native-v2','mixed-v2','native-v3','mixed-v3','mixed-v3-hylix-car','native-v3-missing-parent','mixed-v3-missing-parent','native-v3-trap','mixed-v3-trap'])assert.ok(artifacts[required],`Missing --${required}=artifact`);
- const iface=artifacts.native.iface;for(const a of Object.values(artifacts))assert.deepEqual(a.iface,iface);
+ const required=scaleOnly?['mixed','mixed-v3','mixed-v3-trap']:['native','mixed','manual-native','native-v2','mixed-v2','native-v3','mixed-v3','mixed-v3-hylix-car','native-v3-missing-parent','mixed-v3-missing-parent','native-v3-trap','mixed-v3-trap'];
+ for(const name of required){artifacts[name]=await artifact(name);assert.ok(artifacts[name],`Missing --${name}=artifact`);}
+ const iface=artifacts.mixed.iface;for(const a of Object.values(artifacts))assert.deepEqual(a.iface,iface);
  session=await createSession({outputDir:output,binaryPath:resolve(option('pocket-ic'))});
+ await matchedScale();
+ if(!scaleOnly){
  for(const variant of ['native','mixed',...(artifacts['mixed-v3-hylix-car']?['mixed-hylix-car']:[])]){
   const sourceVariant=variant==='mixed-hylix-car'?'mixed':variant;
   const normal=artifacts[sourceVariant],target=artifacts[variant==='mixed-hylix-car'?'mixed-v3-hylix-car':`${variant}-v3`];
@@ -120,14 +192,6 @@ try{
    pass(`${variant} V${version}→V3: table/row/index/FK/policy evolution, SetNull overlays and cyclic cascade exact`);
   }
  }
- // Real upgrade scale: setup is committed in earlier updates; one install call
- // performs the complete conversion, with no application continuation protocol.
- {const sourceArtifact=artifacts.mixed,target=artifacts['mixed-v3'];const {id,app}=await fresh(sourceArtifact,large);const before=initial(large);await verify(app,before,1);
-  const beforeImage=await stable(id);await verify(app,before,1);assert.deepEqual(await stable(id),beforeImage);
-  const result=await measuredUpgrade(id,target,`mixed.large-${large}`,true);const next=appFor(id,target),model=converted(before);const targetImage=await stable(id);await verify(next,model,3);assert.deepEqual(await stable(id),targetImage);
-  result.rowsPerSourceTable=large;result.sourceRows=4*large;result.preservedTargetRows=3*large;result.retiredSourceRows=large;result.newEmptyTables=2;result.resources=await inspectCanister(session,id,{label:'large-v3-final'});
-  pass(`mixed ${large} rows/table: one synchronous upgrade crossed real DTS slices and complete paged oracle passed`);
- }
  // Equal scalar CRUD stream and true bounded-prefix batch APIs, including the
  // handwritten gate-once control. Lifecycle work is outside these cost windows.
  for(const variant of ['native','mixed','manual-native']){const a=artifacts[variant],{id,app}=await fresh(a,small),model=initial(small);
@@ -152,5 +216,6 @@ try{
  const paired=variant=>measurements.filter(x=>x.label.startsWith(`${variant}.`)).map(x=>({label:x.label.slice(variant.length+1),result:Object.fromEntries(Object.entries(x.result).filter(([k])=>k!=='body_instructions'))}));
  assert.deepEqual(paired('native'),paired('manual-native'),'Native/manual completed work or outcomes differ');
  assert.deepEqual(JSON.parse(await readFile(join(output,'native-stream-state.json'),'utf8')),JSON.parse(await readFile(join(output,'manual-native-stream-state.json'),'utf8')));
- await save('result.json',{status:'PASS',smallRows:small,largeRows:large,checks,measurements,migrations,integrityCases,quotaRetries,failures,artifacts:Object.fromEntries(Object.entries(artifacts).map(([name,a])=>[name,{wasmSha256:a.manifest.wasmSha256,features:a.manifest.features,filesChecked:a.filesChecked}])),runnerSha256:sha(await readFile(fileURLToPath(import.meta.url))),scope:'Fresh V1/V2/V3 source generation. Complete useful work and whole execution charges; no frozen02 compatibility or mainnet throughput claim.'});
+ }
+ await save('result.json',{status:'PASS',mode:scaleOnly?'scale-only':'full',smallRows:scaleOnly?null:small,largeRows:large,checks,measurements,migrations,integrityCases,quotaRetries,failures,artifacts:Object.fromEntries(Object.entries(artifacts).map(([name,a])=>[name,{wasmSha256:a.manifest.wasmSha256,features:a.manifest.features,filesChecked:a.filesChecked}])),runnerSha256:sha(await readFile(fileURLToPath(import.meta.url))),scope:'Fresh local generation. Whole execution charges, touched heap pages and dirty stable pages. No allocator peak, frozen02 compatibility or mainnet throughput claim.'});
 }catch(error){await save('failure.json',{checks,measurements,migrations,integrityCases,quotaRetries,failures,error:String(error.stack??error)});throw error;}finally{if(session)await session.shutdown();}

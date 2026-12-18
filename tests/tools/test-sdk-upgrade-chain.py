@@ -84,6 +84,29 @@ class UpgradeChainTest(unittest.TestCase):
             self.assertEqual(CHAIN.sdk_versions("frozen-release"),
                              ("0.1.3", {"cdk-rsx-store": "0.1.3", "cdk-rsx-wire": "1.2.3"}))
 
+    def test_repeated_crate_version_requires_original_bytes_across_the_whole_chain(self):
+        releases = [self.release(f"0.1.{number}") for number in (2, 3, 4)]
+        for release in (releases[0], releases[2]):
+            release["packages"]["helper"] = {"version": "1.0.0", "archive": {"sha256": "a" * 64}}
+        CHAIN.verify_archive_history(releases)
+        helper = releases[2]["packages"]["helper"]
+        helper["archive"]["sha256"] = "b" * 64
+        with self.assertRaisesRegex(ValueError, "0.1.4: helper 1.0.0 archive SHA-256 differs from 0.1.2"):
+            CHAIN.verify_archive_history(releases)
+        helper["version"] = "1.0.1"
+        CHAIN.verify_archive_history(releases)
+
+    def test_ashroot_memory_declarations_match_published_0_1_4(self):
+        # Store includes these entire files in the installed catalog, separately
+        # from the SDK implementation policies reviewed during qualification.
+        root = CHAIN.ROOT / "cdk-rsx/crates/cdk-rsx-ashroot/src"
+        for name, digest in (
+            ("database.rs", "2058280151b213dd803b08fccd5da524e1fe32d0b7b027efc9185db16d5c5ae4"),
+            ("backend/minima.rs", "a3853b03fc8ce1ce0550e287e40e42e69eab47fb863005a0c35be7b7dbfc6480"),
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(CHAIN.record(root / name)["sha256"], digest)
+
     def test_rejects_provisional_image_and_changed_app_code(self):
         released, next_release = self.release("0.1.2"), self.release("0.1.3")
         previous = CHAIN.read_image(self.path, released, self.manifest(released))
@@ -107,6 +130,36 @@ class UpgradeChainTest(unittest.TestCase):
         wrong = self.manifest(next_release, pin, archive_version="0.1.2")
         with self.assertRaisesRegex(ValueError, "released archive"):
             CHAIN.read_image(self.path, next_release, wrong, previous)
+
+    def test_only_the_reviewed_rechain_source_port_can_cross_the_release_boundary(self):
+        def image(version, digest, predecessor=None, *, lane="rechain", **changes):
+            release = self.release(version)
+            spec = self.manifest(release, predecessor and predecessor["manifest"], **changes)
+            path = Path(spec["path"])
+            data = CHAIN.read_json(path)
+            app = Path(data["canonicalBuild"]["manifest_path"]).parent
+            data["sources"].append({"path": str(app / CHAIN.NOTICE_MODULE), "sha256": digest})
+            spec = self.save(path.name, data)
+            return CHAIN.read_image(self.path, release, spec, predecessor, lane=lane)
+
+        old = image("0.1.4", CHAIN.NOTICE_BEFORE)
+        new = image("0.1.5", CHAIN.NOTICE_AFTER, old)
+        self.assertEqual(old["app_source"][1][CHAIN.NOTICE_MODULE], CHAIN.NOTICE_BEFORE)
+        self.assertEqual(new["app_source"][1][CHAIN.NOTICE_MODULE], CHAIN.NOTICE_AFTER)
+        image("0.1.6", CHAIN.NOTICE_AFTER, new)
+        for version, digest, kwargs in [
+            ("0.1.5", CHAIN.NOTICE_BEFORE, {}),
+            ("0.1.5", "f" * 64, {}),
+            ("0.1.5", CHAIN.NOTICE_AFTER, {"code": "f"}),
+            ("0.1.5", CHAIN.NOTICE_AFTER, {"lane": "takt"}),
+            ("0.1.6", CHAIN.NOTICE_AFTER, {}),
+        ]:
+            with self.subTest(version=version, digest=digest, kwargs=kwargs):
+                with self.assertRaisesRegex(ValueError, "app code"):
+                    image(version, digest, old, **kwargs)
+        wrong = image("0.1.4", "e" * 64)
+        with self.assertRaisesRegex(ValueError, "frozen Rechain"):
+            image("0.1.5", CHAIN.NOTICE_AFTER, wrong)
 
     def test_later_hops_require_an_independent_fresh_predecessor_and_bound_successor(self):
         versions = [self.release(f"0.1.{patch}") for patch in (2, 3, 4)]

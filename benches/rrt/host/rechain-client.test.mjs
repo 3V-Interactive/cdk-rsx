@@ -78,6 +78,10 @@ test('header metadata, parent digest size and exact opening are enforced',()=>{
 test('artifact profiles select the declared Wire or Tripwire contract',()=>{
   assert.deepEqual(rechainFormat(rrtManifest),formatV3);
   assert.deepEqual(rechainFormat({...rrtManifest,features:['tripwire']}),formatV3);
+  for (const features of [['recorded-owner'], ['nested-owners', 'recorded-owner']])
+    assert.deepEqual(rechainFormat({...rrtManifest, features}), formatV3);
+  for (const features of [['nested-owners'], ['recorded-owner', 'tripwire']])
+    assert.throws(() => rechainFormat({...rrtManifest, features}), /Unknown RRT codec image/);
   const tripwire={...rrtManifest,features:['tripwire','tripwire-workload']};
   assert.equal(rechainFormat(tripwire).block_hash,'blake3-tripwire-header-body-v3');
   assert.throws(()=>bindRechainInterface({},fixtureInterface(),tripwire),/Tripwire header contract/);

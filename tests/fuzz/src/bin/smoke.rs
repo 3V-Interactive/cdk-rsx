@@ -1,5 +1,10 @@
 //! Fast deterministic replay and mutation of the same targets used by libFuzzer.
-use std::{fs, path::PathBuf, time::Instant};
+use std::{
+    collections::BTreeMap,
+    fs,
+    path::{Path, PathBuf},
+    time::Instant,
+};
 
 fn number(value: &str) -> Result<u64, String> {
     value.strip_prefix("0x").map_or_else(
@@ -47,6 +52,65 @@ fn run(target: &str, bytes: &[u8]) {
         }
         // The failed input has unwound and is discarded. Never continue its state.
         std::panic::resume_unwind(failure);
+    }
+}
+
+// Named regressions must still reach the transition that motivated the seed.
+// Run these extra assertions only on the unmodified, checked-in programs.
+fn regressions(name: &str, seeds: &BTreeMap<PathBuf, Vec<u8>>) {
+    use newstack_fuzz::targets::{graph_nyxus, hylix_transform, wire};
+    let required = |file: &str| {
+        seeds
+            .get(Path::new(file))
+            .unwrap_or_else(|| panic!("missing regression seed {name}/{file}"))
+    };
+    match name {
+        "wire" => wire::check_budget_seeds(
+            required("accepted_raw_separate_budget.hex"),
+            required("truncated_raw_separate_budget.hex"),
+        ),
+        "wire_types" => {
+            newstack_fuzz::targets::wire_types::check_shape_seed(required("shape_request.hex"))
+        }
+        "rechain_dispatch" => {
+            newstack_fuzz::targets::rechain_dispatch::check_seed(required("rejections.hex"))
+        }
+        "rechain_reader" => {
+            for file in ["local_gap.hex", "reordered_resume.hex"] {
+                newstack_fuzz::targets::rechain_reader::check_seed(file, required(file));
+            }
+        }
+        "graph_nyxus" => {
+            for file in ["batch_and_pages.hex", "hub_split_merge.hex"] {
+                graph_nyxus::check_seed(file, required(file));
+            }
+        }
+        "minima_collections" => newstack_fuzz::targets::minima_collections::check_bitmap_seed(
+            required("bitmap_bounds.hex"),
+        ),
+        "minima_graph" => newstack_fuzz::targets::minima_graph::check_interruption_seed(required(
+            "interrupted.hex",
+        )),
+        "hylix_map" => {
+            newstack_fuzz::targets::hylix_map::check_deletion_seed(required("miss_deplete.hex"))
+        }
+        "ashroot_relations" => newstack_fuzz::targets::ashroot_relations::check_boundary_seed(
+            required("tight_delete.hex"),
+        ),
+        "hylix_transform" => hylix_transform::assert_reuse_witness(required("mapper_reuse.hex")),
+        "takt_calls" => {
+            for file in [
+                "timeout_retry.hex",
+                "reconcile.hex",
+                "mixed_recovery.hex",
+                "queued_replies.hex",
+                "queued_deadline.hex",
+                "duplicate_address.hex",
+            ] {
+                newstack_fuzz::targets::takt_calls::check_seed(file, required(file));
+            }
+        }
+        _ => {}
     }
 }
 fn execute() -> Result<(), String> {
@@ -100,25 +164,31 @@ fn execute() -> Result<(), String> {
         let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("seeds")
             .join(name);
-        let mut paths: Vec<_> = fs::read_dir(&directory)
-            .map_err(|e| format!("{}: {e}", directory.display()))?
-            .map(|e| e.map(|v| v.path()))
-            .collect::<Result<_, _>>()
-            .map_err(|e| e.to_string())?;
-        paths.sort();
-        let mut seeds = vec![Vec::new()];
-        for path in paths {
+        let mut authored = BTreeMap::new();
+        for entry in
+            fs::read_dir(&directory).map_err(|e| format!("{}: {e}", directory.display()))?
+        {
+            let entry = entry.map_err(|e| e.to_string())?;
+            let path = entry.path();
             if path.extension().is_some_and(|ext| ext == "hex") {
-                seeds.push(hex(&fs::read_to_string(&path).map_err(|e| e.to_string())?)?);
+                authored.insert(
+                    entry.file_name().into(),
+                    hex(&fs::read_to_string(&path).map_err(|e| e.to_string())?)?,
+                );
             }
         }
+        // Save the failing input even if it is also a named regression.
+        let seeds: Vec<&[u8]> = std::iter::once(&[][..])
+            .chain(authored.values().map(Vec::as_slice))
+            .collect();
         for bytes in &seeds {
             run(name, bytes);
         }
+        regressions(name, &authored);
         let mut state = (seed ^ ((index as u64 + 1) * 0x9e3779b9)).max(1);
         for case in 0..cases {
             let mut bytes = if case % 2 == 0 {
-                seeds[(next(&mut state) as usize) % seeds.len()].clone()
+                seeds[(next(&mut state) as usize) % seeds.len()].to_vec()
             } else {
                 let len = 1 + next(&mut state) as usize % 1024;
                 (0..len).map(|_| next(&mut state) as u8).collect()

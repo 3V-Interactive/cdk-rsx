@@ -42,7 +42,8 @@ async function artifact(name) {
   assert.deepEqual(iface.constructor.request, {k: 'extension-tuple', items: [{k: 'unit'}], extensions: [], projected: true});
   assert.deepEqual(encodeWireInit(iface, []), Uint8Array.of(0));
   const methods = new Map(iface.methods.map(method => [method.name, method.mode]));
-  for (const [method, mode] of [['seed', 'update'], ['mutate', 'update'], ['trap_after_change', 'update'], ['snapshot', 'query']]) {
+  for (const [method, mode] of [['seed', 'update'], ['mutate', 'update'], ['trap_after_change', 'update'],
+      ['snapshot', 'query'], ['obsolete_generations', 'query']]) {
     assert.equal(methods.get(method), mode, `${name}: ${method} interface mode`);
   }
   return {manifest, filesChecked, wasm, iface};
@@ -74,8 +75,9 @@ function assertValues(state, salt, count = 256) {
 function slotGeneration(state) {
   return Buffer.from(state.minima.current_slot).readBigUInt64LE(32);
 }
-function recordSnapshot(phase, state) {
+function recordSnapshot(phase, state, obsolete_generations) {
   snapshots.push({phase, revision: state.minima.revision, physical_bytes: state.minima.physical_bytes,
+    obsolete_generations,
     allocated_blocks: state.minima.allocated_blocks, owner: Buffer.from(state.minima.owner).toString('hex'),
     slot: Buffer.from(state.minima.current_slot).toString('hex'),
     hylix_carriers: Buffer.from(state.hylix.carriers).toString('hex'), blob_sha256: sha(state.hylix.blob)});
@@ -108,17 +110,25 @@ try {
     upgradeModeOptions: {skip_pre_upgrade: [], wasm_memory_persistence: [{keep: null}]}});
   const id = await pic.createCanister({cycles: 100_000_000_000_000n});
   await pic.installCode({canisterId: id, wasm: gzipSync(artifacts.v1.wasm), arg: encodeWireInit(artifacts.v1.iface, [])});
-  let app = actor(id, artifacts.v1);
+  const original = actor(id, artifacts.v1);
+  let app = original;
+  const generations = async (phase, live, stale) => {
+    const observed = await original.obsolete_generations();
+    assert.deepEqual(observed, {live, stale}, phase);
+    return observed;
+  };
   await app.seed(256); await app.mutate(1n);
   const old = await app.snapshot(), oldImage = await image(id);
   assertValues(old, 1); assert.equal(old.migration, 1n);
-  recordSnapshot('old-populated', old);
+  recordSnapshot('old-populated', old, await generations('populated V1', 256, 0));
   await upgrade(id, artifacts.v1);
+  await generations('populated V1 KEEP', 256, 0);
   assert.deepEqual(await app.snapshot(), old); assert.deepEqual(await image(id), oldImage);
   pass('populated V1 KEEP preserves all mixed-engine rows and the exact shared stable image');
 
   for (let attempt=1; attempt<=2; attempt++) {
     await rejected('late migration failure '+attempt, /root rebind: WrongOwner/, () => upgrade(id, artifacts['fail-migration']));
+    await generations('V1 after rejected conversion '+attempt, 256, 0);
     assert.deepEqual(await app.snapshot(), old, 'old executable/schema must still serve every value');
     assert.deepEqual(await image(id), oldImage, 'IC rollback must restore every stable byte');
   }
@@ -134,13 +144,15 @@ try {
   assert.deepEqual(target.hylix.nested_carriers,old.hylix.nested_carriers,'each unchanged nested Blob retains its physical identity');
   assert.deepEqual(target.hylix.added,target.hylix.values.map(value=>value+5000n));
   assert.deepEqual(target.hylix.carriers.slice(24),old.hylix.carriers.slice(24),'unaffected top-level Blob identity');
+  recordSnapshot('converted', target, await generations('converted V2', 0, 256));
   pass('V1 to V2 preserves every key, scalar and nested byte owner while adding specified fields and removing obsolete owners');
-  recordSnapshot('converted',target);
   let stable=await image(id);
   await rejected('published V2 rejects downgrade',/root catalog rejected/,()=>upgrade(id,artifacts.v1));
+  await generations('V2 after rejected downgrade', 0, 256);
   assert.deepEqual(await app.snapshot(),target); assert.deepEqual(await image(id),stable);
   pass('successful target catalog publication rejects V1 and preserves the installed V2 state');
   await upgrade(id,artifacts.v2); app=actor(id,artifacts.v2);
+  await generations('populated V2 KEEP', 0, 256);
   assert.deepEqual(await app.snapshot(),target);assert.deepEqual(await image(id),stable);
   await app.mutate(2n);target=await app.snapshot();assertValues(target,2);assert.equal(target.migration,2n);
   assert.deepEqual(target.minima.owner,old.minima.owner);
@@ -148,8 +160,8 @@ try {
   assert.equal(slotGeneration(target),slotGeneration(old)+1n);
   stable=await image(id);
   for(let index=0;index<3;index++)assert.deepEqual(await app.snapshot(),target);
+  recordSnapshot('fresh-work', target, await generations('V2 after fresh writes', 0, 256));
   assert.deepEqual(await image(id),stable);
-  recordSnapshot('fresh-work',target);
   pass('converted V2 survives populated KEEP and remains writable with stable owner identity and query purity');
 
   await writeFile(join(output,'result.json'),stringify({status:'PASS',checks,failures,snapshots,

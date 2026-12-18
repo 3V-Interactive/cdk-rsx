@@ -6,8 +6,11 @@ Port of `rechain/examples/basic`, preserving its public operations and canonical
 
 `root/memory/v1.rs` attaches the shared Rechain runtime, shared Reactor transport,
 Counter and Objects memories. `root/mod.rs` constructs their transient bindings.
-`commands.rs` binds the two reducers as one typed dispatch pipeline, derives a
-DCID from this canister and its next block index, then dispatches synchronously.
+The [create thunk](src/commands.rs) derives a DCID from this canister and
+its next block index, dispatches one action to two reducers and constructs
+the response from the admitted block ID. This fixture implements the
+chain-specific traits directly. For a new private reducer tree, start
+with the [nested Store example](../nested-owner/README.md).
 Endpoints use commands and read-only selectors; they cannot call commit callbacks
 or access another reducer's mutable state.
 

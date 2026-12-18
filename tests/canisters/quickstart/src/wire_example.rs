@@ -76,14 +76,33 @@ fn put_score(#[evolve] request: PutScore) -> bool {
 
 #[cdk_rsx::query(evolve_reply, response_limits = PAGE_LIMITS)]
 fn score_page(#[evolve] request: PageRequest) -> ScorePage {
-    #[cfg(feature = "wire-evolution-v2")]
-    let include_labels =
-        cfg!(feature = "wire-evolution-breaking") || request.include_labels.unwrap_or(false);
+    root::read(|app| Ok(request.reply(app.scores().page(request.first_player)?)))
+}
 
-    root::read(|app| {
-        let rows = app
-            .scores()
-            .page(request.first_player)?
+// A duplicate update would advance the score twice. The original client can
+// query it independently even if it cannot decode the returned page.
+#[cdk_rsx::update(
+    guard = cdk_rsx::guards::controller,
+    evolve_reply,
+    response_limits = PAGE_LIMITS
+)]
+fn increment_and_page(#[evolve] request: PageRequest) -> ScorePage {
+    root::with(|app| {
+        let scores = app.scores();
+        let player = request.first_player;
+        let before = scores.get(player)?.unwrap_or(0);
+        scores.put(player, before.checked_add(1).expect("score overflow"))?;
+        Ok(request.reply(scores.page(player)?))
+    })
+}
+
+impl PageRequest {
+    fn reply(&self, entries: Vec<(u64, u32)>) -> ScorePage {
+        #[cfg(feature = "wire-evolution-v2")]
+        let include_labels =
+            cfg!(feature = "wire-evolution-breaking") || self.include_labels.unwrap_or(false);
+
+        let rows = entries
             .into_iter()
             .map(|(player, score)| ScoreRow {
                 player,
@@ -92,6 +111,6 @@ fn score_page(#[evolve] request: PageRequest) -> ScorePage {
                 label: include_labels.then(|| format!("Club scoreboard entry {player}")),
             })
             .collect();
-        Ok(ScorePage { rows })
-    })
+        ScorePage { rows }
+    }
 }

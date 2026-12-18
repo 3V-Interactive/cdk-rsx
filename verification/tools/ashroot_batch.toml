@@ -1,0 +1,37 @@
+[source]
+"cdk-rsx/crates/cdk-rsx-ashroot/build.rs" = "d3d0eff506269234084b902bca9e73c2424c69d56f1c3612ef45076c62a8d3c9"
+"cdk-rsx/crates/cdk-rsx-ashroot/src/check_inserts.rs" = "723cd6f9b953c10a52dca51e12bac326822b9fe3f5a25a2c34676873b4a133b4"
+"cdk-rsx/crates/cdk-rsx-ashroot/src/database.rs" = "2058280151b213dd803b08fccd5da524e1fe32d0b7b027efc9185db16d5c5ae4"
+"cdk-rsx/crates/cdk-rsx-ashroot/src/index.rs" = "242679afc4ee28c62f182336df16c6770a4082b06b28504d478fb6f96f9a8fb4"
+"cdk-rsx/crates/cdk-rsx-ashroot/src/backend/mod.rs" = "a1ac754da24ab2b40ffcccac5eb815706c9d91aab17874b1cb821060ece5a607"
+"cdk-rsx/crates/cdk-rsx-ashroot/src/lib.rs" = "4d17aa942853a97e7cf4423d7043e8c3b0f5d1b8b8b27ae1e085efcbedf3f942"
+"cdk-rsx/crates/cdk-rsx-ashroot/src/schema.rs" = "9606ee2b23d6c7c270b95abac1f9395d0c806314920a905f3a2570b25b21ea15"
+"cdk-rsx/crates/cdk-rsx-ashroot/src/backend/native.rs" = "5f8961ac41628d87527762edda449296f29fa87623770e0c1e815904a6b2c08b"
+"verification/tools/ashroot_integrity.py" = "4c39da3832a4924cc1ac4315d3f59b0ff8fa964026557dc8cd4985eea74df00a"
+"verification/proofs/ashroot-integrity/contracts.rs" = "893b30230479dbd04c6a8630312c1de117ff3f825e69e17aeb5a0c4331fdc090"
+
+[files]
+"ashroot-batch/cases.rs" = "1c399ec89071c1496589a467d1ce73ba2184e1423b874437e33e73c43574b19e"
+"ashroot-batch/effects.rs" = "c82cd058ea9ffa00d7b96eb9f721ffee94ad02cadd155070c4273c8733b02c49"
+
+[suites.ashroot-batch-proof]
+"empty" = ["ashroot-batch/cases.rs::empty"]
+"external_single" = ["ashroot-batch/cases.rs::external_single", "ashroot-batch/cases.rs::check", "ashroot-batch/cases.rs::one"]
+"native_entry" = ["ashroot-batch/cases.rs::native_entry", "ashroot-batch/cases.rs::check", "ashroot-batch/cases.rs::two"]
+"self_foreign" = ["ashroot-batch/cases.rs::self_foreign", "ashroot-batch/cases.rs::check", "ashroot-batch/cases.rs::two"]
+"self_single" = ["ashroot-batch/cases.rs::self_single", "ashroot-batch/cases.rs::check", "ashroot-batch/cases.rs::one"]
+
+[suites.ashroot-batch-unique-negative]
+"missing_unique" = ["ashroot-batch/cases.rs::missing_unique"]
+
+[suites.ashroot-batch-limit-negative]
+"reject_legal" = ["ashroot-batch/cases.rs::reject_legal"]
+
+[suites.ashroot-batch-input-negative]
+"stale_input" = ["ashroot-batch/cases.rs::stale_input"]
+
+[suites.ashroot-batch-order-negative]
+"reverse_parent" = ["ashroot-batch/cases.rs::reverse_parent"]
+
+[suites.ashroot-batch-index-negative]
+"skip_index" = ["ashroot-batch/cases.rs::skip_index"]
