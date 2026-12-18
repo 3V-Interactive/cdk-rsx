@@ -981,6 +981,13 @@ def rehearse_workspace(cli, output, jar, env, pocket_ic):
                 or set(full["claims"][0]["evidenceKinds"]) !=
                 {"model", "control", "build", "contracts", "custom", "workflow", "installed"}):
             raise ValueError("incomplete or overstated settlement evidence")
+        view = output / "settlement.html"
+        run(cli, "takt", "view", "src/workflows/payout/payout.takt.json",
+            "--focus", "Credit", "--report", output / "workspace/workflow/report.json",
+            "--output", view, cwd=app, env=env)
+        payload = view.read_text().split('id="snapshot">', 1)[1].split("</script>", 1)[0]
+        if [c["step"] for c in json.loads(payload)["checkpoints"]] != ["Blocked", "Denied", "Paid"]:
+            raise ValueError("the workflow view lost a matched checkpoint")
         result["workspace"] = digest(output / "workspace/report.json")
     return result
 
@@ -1186,6 +1193,7 @@ NeverRefused == ~(phase = "Denied" /\ ~pending)
 def check_starter_guidance(executable, demo, vendor, version, example, env):
     skills = {f"cdk-rsx-app-{name}": "cdk-rsx"
               for name in ("create", "build", "test", "evolution", "deploy")}
+    skills["cdk-rsx-profile"] = "cdk-rsx"
     if example != "quickstart":
         skills[f"cdk-rsx-{example}-evolution"] = f"cdk-rsx-{example}"
     for name, package in skills.items():
@@ -1277,9 +1285,9 @@ def rehearse_cli(output, version, pocket_ic, env):
                         env=app_env, capture=True).strip()
             if not Path(guide).is_relative_to(output / "vendor"):
                 raise ValueError(f"CLI found a Store guide outside the resolved Cargo package: {guide}")
-            run(executable, "skills", "install", "cdk-rsx-profile", "--agent", "codex", cwd=demo, env=app_env)
-            if not (demo / ".agents/skills/cdk-rsx-profile/SKILL.md").is_file():
-                raise ValueError("CLI did not install the optional profiling skill")
+            run(executable, "skills", "install", "cdk-rsx-profile", "--agent", "claude", cwd=demo, env=app_env)
+            if not (demo / ".claude/skills/cdk-rsx-profile/SKILL.md").is_file():
+                raise ValueError("CLI did not install the individual profiling skill")
         companion = {"ashroot": "examples/leaderboard.rs", "rechain": "docs/verify-history.mjs"}.get(example)
         if companion:
             package = f"cdk-rsx-{example}"

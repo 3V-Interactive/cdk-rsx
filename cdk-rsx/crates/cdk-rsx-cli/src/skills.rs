@@ -14,13 +14,13 @@ use walkdir::WalkDir;
 
 const FACADE: &str = "cdk-rsx";
 const MARKER: &str = ".cdk-rsx-skill.json";
-const PROFILE: &str = "cdk-rsx-profile";
 const CORE: &[&str] = &[
     "cdk-rsx-app-build",
     "cdk-rsx-app-create",
     "cdk-rsx-app-deploy",
     "cdk-rsx-app-evolution",
     "cdk-rsx-app-test",
+    "cdk-rsx-profile",
 ];
 const OPTIONAL: &[(&str, &str)] = &[
     ("cdk-rsx-ashroot", "cdk-rsx-ashroot-evolution"),
@@ -304,12 +304,7 @@ fn sync_active(metadata: &Value, active: &BTreeSet<&str>, app: &Path, agent: Age
     let skills = CORE
         .iter()
         .map(|name| (FACADE, *name))
-        .chain(OPTIONAL.iter().copied())
-        .chain(
-            read_stamp(&destination.join(PROFILE))
-                .is_ok()
-                .then_some((FACADE, PROFILE)),
-        );
+        .chain(OPTIONAL.iter().copied());
     for (owner, name) in skills {
         let path = destination.join(name);
         let Some(&package) = packages.get(owner) else {
@@ -479,6 +474,7 @@ mod tests {
         let skills = app.join(".agents/skills");
         assert!(skills.join("cdk-rsx-ashroot-evolution/SKILL.md").is_file());
         assert!(!skills.join("cdk-rsx-rechain-evolution").exists());
+        assert!(skills.join("cdk-rsx-profile/SKILL.md").is_file());
         let build = skills.join("cdk-rsx-app-build/SKILL.md");
         let create = skills.join("cdk-rsx-app-create/SKILL.md");
         fs::write(&create, "my changes")?;

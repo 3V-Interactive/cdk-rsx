@@ -7,6 +7,14 @@ description: Design and rerun a CDK RSX proof plan before and after implementing
 
 Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
 
+For a new design, first work through the user's examples and decisions
+with `cdk-rsx-app-create`. Check what must be possible as well as what
+must never happen. Trace each promised outcome to a witness and a later
+acceptance test. Inspect dead ends and distinguish a reachable recovery
+from guaranteed completion. Return design findings to the user for
+approval before feature implementation. An existing test request can
+proceed independently.
+
 ## Check a user safety property
 
 1. Read the user journey and `proof/verification.toml`. Review the plan
@@ -35,6 +43,12 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
    Never count a skipped check or a build as evidence of app behavior.
    Report the tested histories and limits for each claim. State which
    checks were skipped by request or unavailable and why.
+5. For a Takt trace, use `cdk-rsx takt view FLOW.takt.json --report
+   RUN/report.json --output FRESH.html` on the workflow proof report.
+   Explain the matched checkpoints separately from possible model steps.
+   See **Show workflows and profiles in chat** in the consumer guide.
+   For an approved feature, hand the verified workload to `cdk-rsx-profile`.
+   Run this plan again after optimizing.
 
 ## Choose evidence for the claim
 

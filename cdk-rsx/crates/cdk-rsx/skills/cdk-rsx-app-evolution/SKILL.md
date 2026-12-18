@@ -17,6 +17,15 @@ description: Change a CDK RSX app, plan a first production release, or rehearse 
   build receipts, exact owner declarations, and supported generated clients
   with their runtimes and codecs. Start from those baselines.
 
+## Design the change with the user
+
+Start from the agreed design, current behavior and pending operations.
+Use **Understand the idea together** in `cdk-rsx-app-create` for missing
+decisions. Show one before-and-after journey, including what happens to
+someone already in progress. For Takt show both workflow versions with
+`cdk-rsx takt view` in separate views. Preserve the supported baseline.
+Distinguish a policy change from a fix that restores agreed behavior.
+
 ## Trace the change
 
 Use `cdk-rsx docs cdk-rsx docs/consumer.md` to find the app's matching
@@ -30,6 +39,11 @@ which assumptions or guarantees change for existing users and pending
 operations. Model the new behavior and a deliberate fault first, then run
 `cdk-rsx proof check --design-only`. For consequential features without a
 plan follow **Check a user safety property** in `cdk-rsx-app-test`.
+Resolve contradictions, demonstrate the intended new paths and report
+limits. For new behavior, changed risk or scope, use **Agree on the first
+implementation** in `cdk-rsx-app-create` and wait for approval of the
+change before implementing it. Reuse approval already given for this design.
+Routine checks and fixes within the agreed behavior can proceed.
 
 1. Identify affected contracts separately. Read the Wire evolution guide for
    client or peer messages, Store upgrades for owner and root admission,
@@ -74,7 +88,9 @@ adapters, workflows, scenarios and SDK dependencies. Rerun
 `cdk-rsx proof check` on the final sources. Include the populated transition
 in installed checks when preserving state. Record which properties held,
 the bounds, any skips and the remaining assumptions. Retain the identity
-of each tested build.
+of each tested build. Once the changed journey works, use `cdk-rsx-profile`
+for matched launch and growth loads. Rerun affected proofs, installed
+checks and upgrade cases after optimizing.
 
 When delegating a rehearsal, name the supported baseline and the contracts
 under test. Keep production obligations within that rehearsal. Record the

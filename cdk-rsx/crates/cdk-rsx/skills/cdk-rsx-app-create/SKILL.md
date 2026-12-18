@@ -1,47 +1,84 @@
 ---
 name: cdk-rsx-app-create
-description: Design and build a new CDK RSX canister or feature. Identify user safety properties, model consequential actions in TLA+ before Rust, then test private Store modules, Rechain or Takt through a generated IC Wire client.
+description: Help a user turn an idea or specification into an agreed CDK RSX app design. Explore it in TLA+, get approval, implement, verify and test it, then measure and improve performance with RSX Profiler.
 ---
 
 # Create a CDK RSX application
 
-Start in prototype mode. Choose one user journey, who can perform it, and an
-observable refusal. Start with one canister and add a peer for a distinct
-authority or delivery boundary.
+Start in prototype mode. Treat product design as part of the task even when
+the user only says “build it”. For changes to an existing app also use
+`cdk-rsx-app-evolution`. Respect a narrower request such as design only.
 
-Use `cdk-rsx new PATH --agent codex` for Codex or `--agent claude` for Claude.
-Select `--example ashroot`, `--example takt` or `--example rechain` when the feature
-needs tables, workflows or certified history. See `--example settlement`
-for a payment hold and a peer receipt. The generated
-README shows the first build and local test. From the app directory,
-open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
+## Understand the idea together
 
-## Design from the user's risk
+Read the brief, previous decisions and existing app materials first.
+Restate what a person should be able to accomplish. Walk one example
+through to a visible result. Ask about decisions that change that result.
 
-Do this for an ordinary app request, even when the user never mentions
-verification. Describe what could harm a user and the rule that prevents
-it. Name the actors, the authority for each fact, which writes must commit
-together and what replay must reconstruct. For example, a payment peer may
-have credited a seller even when the payer sees a timeout.
+- **Rough idea.** Ask a few connected questions at a time. Who acts, who
+  decides and what counts as finished? Offer two or three concrete options,
+  recommend one and explain the consequences. Use the user's words.
+  Challenge contradictions with a specific story. If two people want the
+  last seat, does a reservation hold it, or does the first payment win?
+  What if a confirmation arrives after the hold expires?
+- **Detailed spec.** Reuse the stated rules and examples. Surface only
+  material gaps or conflicts. If the answers are present, go straight to
+  modeling. Choose reversible technical details yourself.
+- Ask about scale in product terms. Pick a launch load and a growth case,
+  the slowest acceptable journey, and the cost or capacity constraint that
+  matters. Offer provisional targets if the user has no numbers yet.
 
-For money, access rights, shared resources, irreversible effects or work
-across messages, use `cdk-rsx-app-test` and **Check a user safety property**
-in the consumer guide **before writing the feature**.
+## Design the product before implementing it
 
-1. Reuse `proof/verification.toml` or run `cdk-rsx proof init` in the
-   app. Use `--manifest-only` for preexisting models. Replace the sample
-   with the user's claims and an independent TLA+ design. Model each
-   message commit, competing action, trap, missed reply and recovery that
-   can affect a claim. Separate caller knowledge from peer effects.
-2. Run `cdk-rsx proof check --design-only`. Reach success, refusal and
-   the risky interleaving. Break a rule in a control and require the
-   expected invariant to fail. Resolve counterexamples before encoding
-   the design. Keep the assumptions and bounds visible.
-3. Keep app-specific peer rules, actions, checks and projections in the
-   app. See **Model a peer you depend on** and **Check the ticket provider**
-   for an editable TLA+ and Rust example. If the user opts out, the
-   feature is trivial or a prerequisite is unavailable, state which
-   checks you skipped and why. Run the independent tests you can.
+Use `cdk-rsx new PATH --agent codex` or `--agent claude` for a workspace
+if needed. Its starter is scaffolding. Leave feature code untouched during
+design. Start with one canister and add peers for distinct authorities or
+delivery boundaries. See `--example ashroot`, `takt`, `rechain` and
+`settlement`. Open the guide from `cdk-rsx docs cdk-rsx docs/consumer.md`.
+
+1. Turn the agreed stories into a small executable design. Record actors,
+   what each can see, state owners, allowed actions, deadlines, permissions,
+   outcomes and recovery. Include desirable behavior. A model that refuses
+   every booking can never overbook. Make it demonstrate that a booking
+   succeeds, a cancellation frees the seat and another visitor can take it.
+2. Follow **Check a user safety property** in `cdk-rsx-app-test`. Reuse
+   `proof/verification.toml` or run `cdk-rsx proof init` (use
+   `--manifest-only` for existing models). Replace samples with app-owned
+   TLA+ rules. Model competing actors, atomic writes, async boundaries,
+   traps, missed replies and retries where relevant. Separate what the
+   caller knows from what the peer committed. Identify stuck states and
+   the conditions for eventual progress. See **Model a peer you depend on**
+   and **Check the ticket provider** in the consumer guide.
+3. Run `cdk-rsx proof check --design-only`. Require witnesses for the
+   promised paths, refusals and recovery, then challenge each claim with
+   a deliberate fault. Replay a surprising schedule in plain language.
+   Ask the user to decide a policy conflict, fix the design and recheck.
+   Distinguish reachable examples, safety within bounds and progress
+   requiring fairness. State omissions if a tool is unavailable, the user
+   opts out or a simple display change has no model behavior.
+4. Keep a short, editable design in the app alongside the model. Include
+   decisions, unresolved questions, examples and the acceptance checks
+   they imply. For Takt, walk through the actual draft or existing graph
+   with `cdk-rsx takt view FLOW.takt.json --focus STATE --output FRESH.html`.
+   Follow **Show workflows and profiles in chat** in the consumer guide.
+   Before a graph exists, label any sketch as proposed.
+
+## Agree on the first implementation
+
+Check that the journeys fit together, including who can recover, what a
+user sees while waiting and how the work stays bounded as the app grows.
+Do not bury conflicting rules, unreachable outcomes or failing checks in
+assumptions. Resolve them or agree to narrow scope. Summarize the proposed
+slice, one concrete walkthrough, what the model checked, remaining limits,
+deferred features and the plan for testing and performance.
+
+Ask **“Should I implement this design, or would you change anything?”**
+Wait for the user's answer before implementing. A request to build an idea
+alone does not approve later design choices. Honor explicit prior approval
+of this design or instructions to proceed autonomously. Record the decision
+in the handoff. Revisit approval only for material changes to agreed
+behavior, risk or scope. Approval includes local verification, testing and
+performance work within scope. Live operations need separate authorization.
 
 ## Implement the action
 
@@ -75,7 +112,7 @@ See **Route an action through private owners** in the consumer guide.
   See **Call a thunk from a local step** and **Recover a Local result**
   in `cdk-rsx docs cdk-rsx-takt docs/authoring.md`.
 
-## Build and exercise the feature
+## Verify the implementation and test the user journey
 
 1. Start from the generated typed root. Keep its `arguments` type in
    sync with the install function. A tuple is one Wire argument.
@@ -112,6 +149,15 @@ See **Route an action through private owners** in the consumer guide.
    Name unresolved risks and assumptions. Give the user a rerun command.
    For a rehearsal, keep notes from the first attempt, including commands,
    surprising failures, fixes and gaps in the supplied guidance.
+
+## Measure and improve the working app
+
+Once the approved slice works end to end, use `cdk-rsx-profile`. Measure
+launch and growth loads, then try a few focused passes where the data
+justifies them. Compare completed work, tail latency, throughput, instruction
+cost and memory. Recheck user outcomes, proofs and installed tests on the
+chosen build. Report tradeoffs and the next scaling limit. If profiling
+is unavailable, report the gap and keep independent checks moving.
 
 Change prototype contracts in place and reinstall disposable state. Use
 `cdk-rsx-app-evolution` when planning a supported baseline or working with

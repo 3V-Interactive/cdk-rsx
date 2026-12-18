@@ -26,6 +26,8 @@ pub(crate) struct Options {
 
 #[derive(Subcommand)]
 enum Operation {
+    /// Explore workflow documents and optional matched checkpoints in standalone HTML.
+    View(crate::view::Workflow),
     /// Validate a workflow graph with the application's generator.
     Check { document: PathBuf },
     /// Draft missing workflow modules alongside the graph.
@@ -39,6 +41,10 @@ enum Operation {
 }
 
 pub(crate) fn run(options: Options) -> Result<()> {
+    // A design sketch can be reviewed before there is an app to build.
+    if let Operation::View(view) = &options.command {
+        return view.render();
+    }
     let manifest = options
         .manifest_path
         .canonicalize()
@@ -64,6 +70,7 @@ pub(crate) fn run(options: Options) -> Result<()> {
     let mut command = compiler.command(&generator, directory);
     command.env("CARGO", &compiler.cargo);
     match options.command {
+        Operation::View(_) => unreachable!(),
         Operation::Check { document } => {
             command.arg("check").arg(document.canonicalize()?);
         }

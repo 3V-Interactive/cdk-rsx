@@ -13,6 +13,12 @@ Generate a community venue permit desk with the CDK RSX CLI.
 cdk-rsx new venue-desk --example takt
 ```
 
+From the app directory, inspect the declared steps before implementing
+a change. Run `cdk-rsx takt view src/workflows/permit/permit.takt.json
+--focus Review --output /tmp/permit.html` with a fresh output path.
+Select a state to see routes and bindings. The [interactive view](../../cdk-rsx/docs/consumer.md#show-workflows-and-profiles-in-chat)
+can also show matched checkpoints when an installed trace is available.
+
 Follow the generated README to check the workflow, build Wasm and rehearse a
 populated KEEP in local PocketIC. The app binds a typed root and service with
 the same Takt error type and uses `fn install(_: ())` for a unit constructor.

@@ -10,6 +10,11 @@ Read **Build Quickstart** in the resolved package's guide. Find it with
 guide at `cdk-rsx/crates/cdk-rsx/docs/consumer.md` and the harness commands
 in root `docs/building.md`.
 
+For a new feature, start from the design approved in `cdk-rsx-app-create`
+or `cdk-rsx-app-evolution`. A build request for existing sources needs no
+new design decision. Keep the matching release inputs for verification
+and later profiling.
+
 1. Use the CLI for the app's SDK release. Select the manifest, package,
    features, and target that match the app. Keep wasm64 as the default.
    With `--upgrade-from`, compare the predecessor's `canonicalBuild.features`

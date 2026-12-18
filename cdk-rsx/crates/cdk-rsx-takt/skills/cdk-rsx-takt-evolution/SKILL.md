@@ -18,6 +18,14 @@ driver. In an existing app preserve the installed contracts.
 For addressed Reactor calls, follow **Keep a queued Reactor reply** in
 the evolution guide.
 
+Walk the user through the affected step in the old and proposed graphs.
+Use `cdk-rsx takt view FLOW.takt.json --focus STATE --output FRESH.html`
+for each. Show active work, retry and recovery decisions in the context
+of the design change in `cdk-rsx-app-evolution`. A graph describes allowed
+routes. Use `--report` with the matching workflow proof for observed
+checkpoints. See **Show workflows and profiles in chat** in the consumer
+guide for interactive hosts.
+
 Trace each effect from JSON to its actual Rust binding. See **Call a
 thunk from a local step** and **Resume after a peer call** in the Takt
 authoring guide. Preserve any authority, version, business key and deadline

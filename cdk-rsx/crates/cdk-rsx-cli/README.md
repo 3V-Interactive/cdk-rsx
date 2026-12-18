@@ -21,6 +21,71 @@ For an optional dependency, pass the same Cargo features to `docs`,
 For host tools that use the generic IC Wire codec, `cdk-rsx tool wire-runtime-js`
 exposes the [Wire runtime exporter](../cdk-rsx-wasm/README.md).
 
+## Inspect local workflows and profiles
+
+Both commands write a new, interactive HTML snapshot to a fresh path.
+They work offline without Cargo, a viewer server or a running canister.
+Keep the snapshots outside the build inputs. In a chat host, follow
+[Show workflows and profiles in chat](../cdk-rsx/docs/consumer.md#show-workflows-and-profiles-in-chat).
+Check labels before sharing. The view omits raw payloads and source files
+but still includes identifiers such as operation names and function symbols.
+
+### Walk through Takt
+
+From a Settlement starter, use the actual workflow document.
+
+```sh
+views=$(mktemp -d)
+flow=src/workflows/payout/payout.takt.json
+cdk-rsx takt view "$flow" --focus Credit --output "$views/design.html"
+```
+
+Select a state or follow a route. The document determines the routes,
+handlers and policies displayed. The view also works on a proposed graph.
+Validate it with `cdk-rsx takt check` and check Rust bindings separately.
+A diagram alone cannot establish what ran or which effects committed.
+
+Pass several documents with distinct workflow IDs to switch between
+workflows. If your application starts `vault.release` from the state
+`Pay` of `market.sale`, for example, show that connection explicitly.
+
+```sh
+cdk-rsx takt view sale.takt.json release.takt.json \
+  --connect market.sale/Pay=vault.release --focus market.sale/Pay \
+  --output "$views/handoff.html"
+```
+
+Repeat `--connect` for more links. The CLI checks that both endpoints
+exist. These are app descriptions. Confirm them against handlers and
+routing. A Rust operation name alone cannot identify the destination.
+
+Supply `--report PATH` for an app proof report from
+[`prove --trace-scenario`](#check-a-takt-workflow-with-tlc). Use the
+workflow report inside a full plan, such as `workspace/workflow/report.json`.
+The view requires a matching document digest, workflow ID and version,
+and consistent named checkpoints in order on one modeled execution.
+It trusts the supplied report. Rerun verification for current evidence.
+Only the labeled checkpoints describe installed observations.
+
+### Inspect a profiler capture
+
+Use [RSX Profiler exports](../cdk-rsx/docs/profiling.md#show-a-capture-in-chat)
+in JSON or gzip, up to 256 MiB expanded.
+
+```sh
+cdk-rsx profile view trace.json.gz --focus 1 --output "$views/charges.html"
+cdk-rsx profile view candidate.json --baseline original.json --output "$views/pair.html"
+```
+
+Select a charge for the next measurement to try. The view shows up to
+64 executions and 20 functions, with retained totals when available.
+`--focus` counts from one in trace or cost-ranked summary order.
+Use a symbolized report for attributed functions. Untracked page counts
+stay unknown. A breakdown appears only when the ledger reconciles to the
+reported total without an adjustment. A comparison requires two exports
+of the same kind. The agent still checks workload equivalence and measures
+latency, throughput and cycle costs independently.
+
 ## Run an application proof workspace
 
 Start from an ordinary app directory. Run `cdk-rsx proof init`, replace

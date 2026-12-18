@@ -13,8 +13,8 @@ Then give your coding agent this prompt.
 ```text
 Help me build an Internet Computer app with CDK RSX 0.1.5.
 Use any app description I've already shared. If I haven't shared one, ask
-what I want to build. Ask only the questions you need to build the first
-working version, then start building.
+what I want to build. Help me work out the design. Show me options for
+decisions that matter and reuse details I've already given you.
 
 Install the SDK toolchain and use it to build the CLI.
 
@@ -28,16 +28,103 @@ Use cdk-rsx new --help to find starter examples. Run cdk-rsx docs with a
 resolved SDK crate's package name to locate its README. Read that crate's
 guides and Rust source in the same downloaded package.
 
-Follow cdk-rsx-app-create and cdk-rsx-app-test from design through the
-first working feature. Exercise the main flow and a refusal in local
-PocketIC through the generated IC Wire client. Explain in user terms
-what you checked, what could still go wrong and how to rerun the checks.
+Follow cdk-rsx-app-create. Model the journeys in TLA+, show me examples
+and resolve conflicts with me. Ask me to approve the design before writing
+feature code. Then implement it, verify the agreed rules with
+cdk-rsx-app-test and exercise the generated client in local PocketIC.
+Profile the working app with cdk-rsx-profile, optimize measured bottlenecks
+and recheck the results. Show me workflow and performance views in chat
+where possible. Explain the limits and how to rerun the checks.
 ```
 
 Once the skills are installed, describe the feature as usual. For example,
 “Let a buyer reserve an item and pay a seller on a second canister. Let
-the buyer check what happened if the reply gets lost.” The agent should
-identify the safety question before it implements the payment.
+the buyer check what happened if the reply gets lost.”
+
+## Turn an idea into an app
+
+Start with the problem people want to solve. A business rule often
+becomes clear when two reasonable expectations collide. If a buyer holds
+an item for ten minutes, should the next buyer get it when time runs
+out? What if payment was submitted before the deadline and its reply is
+still missing? Releasing inventory now could leave two buyers with a
+claim. Holding it protects the first buyer but can stall the sale.
+The agent should explain the options, ask who can resolve uncertainty
+and test the chosen policy with you.
+
+With a rough idea, work through one story at a time. With a detailed
+specification, the agent should use your answers and ask only about
+decisions the spec leaves open. You can describe the product in ordinary
+language throughout.
+
+1. **Explore the design.** Use a short design note and editable TLA+
+   model in the app. A standalone proof directory can start with
+   `cdk-rsx proof init` even before creating a Rust project. Agree on
+   roles, visible information, actions, state changes, deadlines,
+   refusals, recovery and a realistic growth case. Walk through a
+   normal journey, contention and a delayed response.
+2. **Check the idea.** Run the [design checks](#check-a-user-safety-property).
+   Show examples where people accomplish their goals. Check conflicting
+   updates and find states with no way forward. Challenge a rule by
+   deliberately breaking it. A possible recovery path leaves open whether
+   it will always complete. State who or what must eventually act.
+3. **Review and approve.** Ask the agent to explain the first working
+   slice, exclusions, tradeoffs, unresolved assumptions, checked bounds
+   and test plan. Resolve contradictions or agree to reduce scope. The
+   agent asks for your approval before implementing the agreed design.
+   A change to the design goes through the affected checks again.
+   An explicitly approved design can proceed directly.
+4. **Build and verify.** Implement the approved behavior. Relate the
+   actual operations to the model, check native behavior and exercise
+   generated clients against local installed Wasm. Replay failures and
+   recovery. Keep the tests with the app and explain remaining gaps.
+5. **Optimize what works.** Use [RSX Profiler](profiling.md) on the
+   working slice. Compare a launch load, a burst and a larger population.
+   Choose changes from measured bottlenecks. Preserve the same completed
+   work and rerun affected proofs and tests after each pass. Report
+   latency, throughput, instruction cost and memory separately.
+
+Only the design needs a new implementation decision. Verification,
+testing and measured improvements within that decision can continue.
+Deploying or upgrading live canisters needs its own authorization.
+
+## Show workflows and profiles in chat
+
+Use the app's files to explain a particular question. For example, from
+the Settlement starter, inspect the remote call where a reply can be lost.
+
+```sh
+views=$(mktemp -d)
+flow=src/workflows/payout/payout.takt.json
+cdk-rsx takt view "$flow" --focus Credit --output "$views/credit.html"
+```
+
+Select a state to inspect its operation, routes, retry rules or join.
+This draws the declared workflow, including a draft before Rust exists.
+Run `cdk-rsx takt check "$flow"` with the app's locked generator to
+validate it. After running the full settlement proof plan, set `run` to
+its fresh output directory to see the matched checkpoints.
+
+```sh
+cdk-rsx takt view "$flow" --report "$run/workflow/report.json" \
+  --output "$views/observed.html"
+```
+
+Only the named checkpoints correspond to installed observations. The
+intermediate path is one model explanation. The agent should tell you what
+was observed, the assumptions behind the mapping and what is still unknown.
+For multiple workflows, pass their files together. Use explicit
+[handoffs](../../cdk-rsx-cli/README.md#inspect-local-workflows-and-profiles)
+when application bindings connect them. For measured costs see
+[Show a capture in chat](profiling.md#show-a-capture-in-chat).
+
+For agents in T3 Code, pass the absolute HTML path to `html_preview`,
+inspect it and use `html_render` with that path, a descriptive title and
+the preview's `contentHeight`. Show the relevant step or cost alongside
+the explanation. These snapshots require no server. When interactive
+rendering is unavailable, link the local file and explain the key path or
+measurement in text. Review workflow labels, symbols and outcomes before
+sharing. Keep private captures, principal IDs and payloads out of chat.
 
 ## Check a user safety property
 
@@ -89,6 +176,11 @@ locally with your permissions.
    build features, model or adapters. Include proof inputs in the canonical
    build when comparing an artifact. Keep generated reports out of the
    source snapshot.
+
+If a witness stops at the initial state, inspect the TLC log and each
+changed variable. Initialize all flags, use comparable value shapes
+for empty and populated records, and check that the witness actually
+requires a state change. A broken model is never a successful fault test.
 
 Read [the settlement plan](#read-the-settlement-plan) and the top-level
 `report.json`. A `design-checked` result covers the model and its deliberate
@@ -1728,7 +1820,8 @@ Choose `--agent codex` or `--agent claude`.
 cdk-rsx skills sync --agent codex
 ```
 
-To add the optional profiling skill, run `cdk-rsx skills install cdk-rsx-profile --agent codex`.
+The core set includes `cdk-rsx-profile`. The profiler executable is a
+[separate installation](profiling.md#get-the-profiler).
 
 Updating the CLI alone leaves the app's SDK dependencies unchanged.
 Run `sync` again after changing the lockfile or enabled features. It selects
@@ -1741,7 +1834,7 @@ left on disk can belong to a dependency the app no longer uses.
 
 | Skill | When to use it |
 | --- | --- |
-| `cdk-rsx-app-create` | Identify user safety properties, model a feature, compose private owners and run a first user journey. |
+| `cdk-rsx-app-create` | Work through a brief, model the app, agree on the design, implement and check the first journey. |
 | `cdk-rsx-app-build` | Build prepared Wasm and generate matching Wire clients. |
 | `cdk-rsx-app-test` | Check an app's proof plan, compare TLA+ rules with native code and test the prepared Wasm in PocketIC. |
 | `cdk-rsx-app-deploy` | Install or upgrade a canister using ICP CLI. |

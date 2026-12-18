@@ -1,17 +1,28 @@
 ---
 name: cdk-rsx-profile
-description: Profile and optimize CDK RSX canisters in local PocketIC with rsx-profiler. Use for instruction and memory costs, source attribution, and matched baseline and candidate measurements.
+description: Profile and optimize CDK RSX apps with RSX Profiler in local PocketIC. Measure latency, throughput, instruction and memory costs under growth, compare changes and show interactive profiles in chat.
 ---
 
 # Profile a CDK RSX application
 
-Use `cdk-rsx docs cdk-rsx docs/profiling.md` to find the profiler download,
-source build, and capture commands.
+During design, agree on the user operation that must stay fast, expected
+volume and growth. Reuse targets from the brief. If scale is unclear, offer
+a plausible launch case and a busy case as explicit assumptions. Once the
+approved feature works end to end and passes its checks, measure it locally.
+For a profiling-only request, diagnose and report before proposing changes.
+Use `cdk-rsx docs cdk-rsx docs/profiling.md` for setup and capture commands.
 
-1. Define the cost you want to explain and the app result that must stay
-   correct. Build and install the exact prepared Wasm locally. Populate state
-   and drive the same user operation through the generated client. Record the
-   completed work, state size, and app and profiler artifact hashes.
+## Establish a baseline
+
+1. Build and install the exact prepared Wasm. Drive the generated client
+   against populated state. Repeat at a larger population and under a burst
+   with contended keys. Hold the input mix and limits fixed within each pair.
+   Record the seed, app and profiler hashes, environment and run settings.
+   Measure ordinary runs with detailed tracing off. Time submission through
+   the promised result, including async completion. Report p50 and p95 with
+   sample counts, completions per second, refusals, timeouts and backlog.
+   Compare instructions per completed operation, heap and stable growth and
+   measured cycle charges when available. Keep query and update costs separate.
 2. Run `pocket-ic explain` on the RSX profiler binary you will launch. Read
    its `profiling_tools` section and use `explain --rule RULE_ID` for one charge.
    The viewer's `/llms.txt` describes its JSON routes and MCP tools at `/mcp`.
@@ -26,15 +37,31 @@ source build, and capture commands.
    locally. Attribute hot code with the exact installed Wasm and the canonical
    `cdk-rsx build --debug-artifacts` output. See **Rank charges and resolve source**
    in the linked SDK measurement guide.
-5. Change one measured cause and replay the baseline and candidate against
-   equivalent populated state, workload, limits, and observer settings. Check
-   outcomes, completed work, instructions, latency, and memory with the same
-   units. For reducer changes match the recording policy, replay protection,
-   index maintenance and counts of accepted and refused actions. Include
-   realistic range scans or batch sizes. Run an ordinary measurement too
-   when detailed tracing could affect timing. Rehearse supported KEEP
-   with `cdk-rsx-app-evolution` if the change
-   affects a retained contract.
 
-Record which costs improved, the evidence for why, and any capture limits that
-affect the conclusion.
+## Optimize and verify each pass
+
+When optimizing, plan a few short passes. Start with the largest measured
+cost, then revisit the operation that degrades most with growth or contention.
+Change one cause at a time. Replay matched runs against the prior winner
+and compare the final result with the original. Rerun affected proofs,
+native and installed tests with `cdk-rsx-app-test`. Preserve the same
+business outcomes, recording, replay protection, indexes, retries and
+maintenance. Rehearse supported KEEP with `cdk-rsx-app-evolution` for a
+retained contract. Bring changes to approved behavior back to design.
+
+Keep gains that survive repeated ordinary runs and the agreed tradeoffs.
+Stop when the target is met, differences are within run variation or the
+next change needs a product decision. Report regressions and untested scale.
+
+## Show the user where the work went
+
+Use `cdk-rsx profile view TRACE.json.gz --output FRESH.html` on an exported
+trace. Add `--focus N` for a one-based execution or `--baseline BASE.json.gz`
+for a matched comparison. Use `summary.json` for entry points or
+`source-profile.json` for hot functions. Check labels and coverage before
+sharing. In T3 Code, pass the absolute HTML path to `html_preview`, then to
+`html_render` with a descriptive title and the preview's `contentHeight`
+as the height. No viewer server is
+needed for the snapshot. Otherwise link the local HTML and summarize the
+finding in text. Give latency, throughput and cycle costs from the workload
+measurements separately. A trace alone cannot establish them.

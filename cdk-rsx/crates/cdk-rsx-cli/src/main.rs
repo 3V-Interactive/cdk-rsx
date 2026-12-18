@@ -15,6 +15,7 @@ mod receipt;
 mod rehearse;
 mod skills;
 mod takt;
+mod view;
 mod wire;
 
 const TOOLCHAIN: &str = "nightly-2026-10-15";
@@ -84,14 +85,14 @@ enum Operation {
     },
     /// Verify the outputs and compiler policy of a completed build.
     Verify { manifest: PathBuf },
-    /// Check or scaffold Takt workflows using the app's locked generator.
+    /// View Takt workflows or check and scaffold with the app's locked generator.
     Takt(takt::Options),
     /// Inspect the installed IC Wire contract.
     Wire {
         #[command(subcommand)]
         command: WireOperation,
     },
-    /// Analyze a local profile against the exact built artifact.
+    /// View a local profile or symbolize it against the exact built artifact.
     Profile {
         #[command(subcommand)]
         command: profile::ProfileCommand,
