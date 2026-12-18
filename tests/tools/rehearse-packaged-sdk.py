@@ -1305,6 +1305,22 @@ def check_starter_guidance(executable, demo, vendor, version, example, env):
                 raise ValueError(f"unexpected {package} guide: {located}")
 
 
+def check_mixed_minima_policies(results, images):
+    # All mixed images use SlotArena. ThinLTO can otherwise make its library's
+    # policy inventory depend on unrelated code linked by a particular image.
+    prefix = "sdk/crates/cdk-rsx-collections-minima/src/"
+    expected = None
+    for name in images:
+        path = results / name / f"{name}.policies.json"
+        rows = json.loads(path.read_bytes())["entries"]
+        policies = {r["scope"]: r["raw"] for r in rows if r["scope"].startswith(prefix)}
+        if not any(scope.startswith(prefix + "slot_arena.rs:") for scope in policies):
+            raise ValueError(f"{path}: missing Minima SlotArena policy")
+        if expected is not None and policies != expected:
+            raise ValueError(f"{path}: mixed Ashroot images disagree on Minima collection policies")
+        expected = policies
+
+
 def rehearse_cli(output, version, pocket_ic, env):
     install = output / "installed"
     archives = output / "package-target/package"
@@ -1401,6 +1417,8 @@ def rehearse_cli(output, version, pocket_ic, env):
             run(executable, "build", "--offline", "--locked", "--compatibility-package-archives", archives,
                 "--name", name, "--out-dir", results / name, *flags, cwd=demo, env=app_env)
             manifests[name] = results / name / f"{name}.manifest.json"
+        if example == "ashroot":
+            check_mixed_minima_policies(results, manifests)
         rehearsal_env = app_env
         if quickstart and os.name == "posix":
             # Both CLI paths must work with a caller TMPDIR deeper than a

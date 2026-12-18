@@ -113,6 +113,17 @@ def read_release(base, row, commit):
             "packages": packages}
 
 
+def verify_archive_history(archived):
+    seen = {}
+    for release in archived:
+        for name, package in release["packages"].items():
+            key = (name, package["version"])
+            digest = package["archive"]["sha256"]
+            original, expected = seen.setdefault(key, (release["version"], digest))
+            require(digest == expected,
+                    f"{release['version']}: {name} {package['version']} archive SHA-256 differs from {original}")
+
+
 def read_image(base, release, spec, predecessor=None, *, lane=None, rejected=False, fresh=False):
     artifact = pinned(base, spec)
     manifest = read_json(Path(artifact["path"]))
@@ -267,6 +278,7 @@ def rehearsal(spec_file, pocket_ic, output):
                 f"v{current} already identifies a different SDK release commit")
     archived = [read_release(base, row, head if row["version"] == current
                   else git("rev-parse", f"refs/tags/v{row['version']}^{{commit}}")) for row in spec["releases"]]
+    verify_archive_history(archived)
     binary = record(pocket_ic)
     require(binary["sha256"] == read_json(ROOT / "benches/ci/config.json")["pocketIcSha256"],
             "PocketIC executable differs from the repository pin")

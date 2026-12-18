@@ -84,6 +84,18 @@ class UpgradeChainTest(unittest.TestCase):
             self.assertEqual(CHAIN.sdk_versions("frozen-release"),
                              ("0.1.3", {"cdk-rsx-store": "0.1.3", "cdk-rsx-wire": "1.2.3"}))
 
+    def test_repeated_crate_version_requires_original_bytes_across_the_whole_chain(self):
+        releases = [self.release(f"0.1.{number}") for number in (2, 3, 4)]
+        for release in (releases[0], releases[2]):
+            release["packages"]["helper"] = {"version": "1.0.0", "archive": {"sha256": "a" * 64}}
+        CHAIN.verify_archive_history(releases)
+        helper = releases[2]["packages"]["helper"]
+        helper["archive"]["sha256"] = "b" * 64
+        with self.assertRaisesRegex(ValueError, "0.1.4: helper 1.0.0 archive SHA-256 differs from 0.1.2"):
+            CHAIN.verify_archive_history(releases)
+        helper["version"] = "1.0.1"
+        CHAIN.verify_archive_history(releases)
+
     def test_rejects_provisional_image_and_changed_app_code(self):
         released, next_release = self.release("0.1.2"), self.release("0.1.3")
         previous = CHAIN.read_image(self.path, released, self.manifest(released))

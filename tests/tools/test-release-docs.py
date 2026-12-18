@@ -45,6 +45,26 @@ class ReleaseCrates(unittest.TestCase):
         output.write_text(content)
         return output
 
+    def test_mixed_images_keep_minima_policies_across_feature_contexts(self):
+        prefix = "sdk/crates/cdk-rsx-collections-minima/src/"
+        slot = prefix + "slot_arena.rs:slot_arena.rs,indexed.rs"
+        indexed = prefix + "indexed.rs:indexed.rs"
+
+        def image(name, scopes):
+            entries = [{"scope": scope, "raw": "a" * 64, "context": name} for scope in scopes]
+            self.write(f"{name}/{name}.policies.json", json.dumps({"entries": entries}))
+
+        check = STAGER["check_mixed_minima_policies"]
+        image("v1", [slot, indexed])
+        image("v2", [indexed, slot])
+        check(self.root, ["v1", "v2"])
+        image("v2", [slot])
+        with self.assertRaisesRegex(ValueError, "disagree"):
+            check(self.root, ["v1", "v2"])
+        image("v1", [])
+        with self.assertRaisesRegex(ValueError, "missing Minima SlotArena"):
+            check(self.root, ["v1"])
+
     def test_optional_token_sources_ship_without_entering_the_core_inventory(self):
         source = STAGER["ROOT"]
         base = source / "verification"
