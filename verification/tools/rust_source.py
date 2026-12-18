@@ -17,6 +17,12 @@ def require(condition, message):
         raise RuntimeError('Rust source: ' + message)
 
 
+def replace_once(source, old, new=''):
+    """Apply one reviewed source substitution and reject missing or ambiguous matches."""
+    require(source.count(old) == 1, 'missing or ambiguous replacement')
+    return source.replace(old, new)
+
+
 @dataclass(frozen=True)
 class Token:
     text: str

@@ -97,6 +97,8 @@ results. Exercise real backing storage and reopening separately.
 ## Reproduction
 
 Use a clean checkout and the [pinned Kani installation](kani-provenance.md).
+The [shared runner](../../tools/source_kani.py) checks the staged Rust
+against the source selection and seals each suite's receipt separately.
 
 ```sh
 python3 -B tests/verification/run.py test_rechain_pure

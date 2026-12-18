@@ -8,10 +8,10 @@ import sys
 import tomllib
 
 import kani
-import rechain_pure
+import rust_source
 import source_kani
 import store_loans as loans
-from rust_source import complete_item
+from rust_source import complete_item, replace_once as once
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/typed-dispatch'
@@ -38,7 +38,7 @@ SCOPE = ('Native64, one unlogged nested tuple on two distinct initialized typed 
          'carrier. Supplied Global boxes, stable routing, exclusive frame, healthy store, '
          'fixture contracts and selected metadata operations. No Nyxus allocator, '
          'actual root/Active, persistent reopen, Hylix, Wasm, history or IC rollback claim.')
-ADAPTERS = (Path(loans.__file__), Path(loans.metadata.__file__), Path(rechain_pure.__file__))
+ADAPTERS = (Path(loans.__file__), Path(loans.metadata.__file__), Path(rust_source.__file__))
 SDK = (loans.metadata.LIB, loans.metadata.BACKEND, loans.metadata.SCOPE, loans.DATA, loans.CHILDREN,
        STORE / 'binding.rs', STORE / 'binding/transition.rs', STORE / 'reducer.rs')
 SUPPORT = loans.PROOFS / 'kani/support.rs'
@@ -59,7 +59,6 @@ def hashes(paths, base=ROOT):
 
 def staged_sources(suite):
     kani.require(suite in SUITES, 'Unknown typed dispatch suite')
-    once = rechain_pure.replace_once
     context, _ = loans.context()
     # Only the supplied leaf type and constructor argument change. Keep the
     # actual guards, lookup, typed binds and concrete Box ownership intact.

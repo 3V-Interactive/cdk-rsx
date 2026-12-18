@@ -6,6 +6,8 @@ from unittest.mock import patch
 
 import kani
 import rechain_pure as pure
+import run_receipt
+import source_kani
 
 
 class PureReducerTests(unittest.TestCase):
@@ -57,7 +59,7 @@ class PureReducerTests(unittest.TestCase):
                 path = out / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(data)
-            pure.verify_stage(out, 'proof')
+            run_receipt.verify_staged(out, source_kani.hashes(positive))
             for name, altered in (
                 (pure.TRANSITION, negative[pure.TRANSITION]),
                 (pure.STORE, negative[pure.STORE]),
@@ -71,7 +73,7 @@ class PureReducerTests(unittest.TestCase):
                     self.assertNotEqual(altered, positive[name])
                     (out / name).write_bytes(altered)
                     with self.assertRaisesRegex(RuntimeError, 'Staged input changed'):
-                        pure.verify_stage(out, 'proof')
+                        run_receipt.verify_staged(out, source_kani.hashes(positive))
                     (out / name).write_bytes(positive[name])
 
     def test_registered_witnesses_and_counterexample(self):

@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import rechain_pure
+import rechain_reader
 import source_kani as source
 
 
@@ -18,6 +20,19 @@ class SourceKani(unittest.TestCase):
         environment = dict.fromkeys(('KANI_HOME', 'RUSTUP_HOME', 'RUSTUP_AUTO_INSTALL',
                                      'RUSTC', 'CARGO', 'RUSTUP_TOOLCHAIN', 'PYTHONDONTWRITEBYTECODE'), 'x')
         self.enterContext(patch.object(source.kani, 'environment', return_value=environment))
+
+    def test_rechain_routes_each_harness_and_exact_negative_to_shared_runner(self):
+        for module in (rechain_pure, rechain_reader):
+            with self.subTest(module=module.__name__), patch('sys.argv', ['runner', 'all']), \
+                    patch.object(source, 'run') as run:
+                module.main()
+                self.assertTrue(set(source.INPUTS) <= set(module.inputs()))
+                self.assertEqual(run.call_count, len(module.SUITES))
+                for (suite, harnesses), call in zip(module.SUITES.items(), run.call_args_list, strict=True):
+                    self.assertEqual(call.args, (module.PREFIX.rstrip('-'), suite, harnesses))
+                    self.assertEqual(call.kwargs, dict(scope=module.SCOPE, inputs=module.inputs,
+                                                       audit=module.audit_source, stage=module.staged_sources,
+                                                       negative=module.NEGATIVES.get(suite)))
 
     def test_isolated_stage_with_exact_selection(self):
         staged, command, env = source.prepare(self.output, 'demo', {'right', 'left'}, self.files,

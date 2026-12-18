@@ -8,7 +8,7 @@ import tomllib
 import kani
 import rechain_pure as pure
 import source_kani
-from rust_source import complete_item
+from rust_source import complete_item, replace_once
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/rechain-admission'
@@ -58,14 +58,14 @@ def stage(suite):
     # Reuse the audited pure reducer bindings, removing only the Chain
     # declarations for the fixture with a record hook and richer errors.
     fixture = FIXTURE.read_text()
-    fixture = pure.replace_once(fixture, complete_item(fixture, 'pub trait Chain {'))
-    fixture = pure.replace_once(fixture, complete_item(fixture, 'impl Chain for Transfers {'))
-    fixture = pure.replace_once(fixture, '    Borrowed,', "    Borrowed, Overflow, InvalidInput(&'static str),")
+    fixture = replace_once(fixture, complete_item(fixture, 'pub trait Chain {'))
+    fixture = replace_once(fixture, complete_item(fixture, 'impl Chain for Transfers {'))
+    fixture = replace_once(fixture, '    Borrowed,', "    Borrowed, Overflow, InvalidInput(&'static str),")
     derived = '#[derive(PartialEq, Eq)]\n'
     copied = '#[derive(Clone, Copy, PartialEq, Eq)]\n'
     dispatch = complete_item(lib, 'pub fn dispatch<C: Chain, R:')
     if suite in CONTROLS:
-        dispatch = pure.replace_once(dispatch, *CONTROLS[suite])
+        dispatch = replace_once(dispatch, *CONTROLS[suite])
     main = '\n'.join((
         fixture, (PROOFS / 'context.rs').read_text(),
         copied + complete_item(settings, 'pub enum CommitmentMode {'),

@@ -7,6 +7,8 @@ from unittest.mock import patch
 
 import kani
 import rechain_reader as reader
+import run_receipt
+import source_kani
 
 
 class ReaderTests(unittest.TestCase):
@@ -22,7 +24,7 @@ class ReaderTests(unittest.TestCase):
 
     def test_exact_fragments_and_old_choice_only_in_negative(self):
         actual = reader.READER.read_text()
-        positive = reader.staged_source('proof').decode()
+        positive = reader.staged_sources('proof')['main.rs'].decode()
         fragments = reader.fragments(actual)
         for key, fragment in fragments.items():
             with self.subTest(key=key):
@@ -31,8 +33,8 @@ class ReaderTests(unittest.TestCase):
         self.assertIn('if accepted as usize > actions.len()', positive)
         self.assertIn('saved.hash = verified[accepted as usize - 1].2;', positive)
         self.assertIn('if !original.initialized || original.next < source_end', positive)
-        self.assertEqual(reader.staged_source('prefix-negative').decode(), positive)
-        legacy = reader.staged_source('gap-negative').decode()
+        self.assertEqual(reader.staged_sources('prefix-negative')['main.rs'].decode(), positive)
+        legacy = reader.staged_sources('gap-negative')['main.rs'].decode()
         self.assertIn('if poll.routes.is_empty()', legacy)
         self.assertIn('poll.end - original.next', legacy)
         self.assertEqual(legacy, positive.replace(fragments['gap'], reader.legacy_gap(fragments['gap'])))
@@ -47,9 +49,9 @@ class ReaderTests(unittest.TestCase):
                     path.write_text(reader.READER.read_text().replace(old, new))
                     with patch.object(reader, 'READER', path), self.assertRaisesRegex(RuntimeError, 'fragment review'):
                         reader.audit_source()
-                    path.write_text(reader.staged_source('proof').decode().replace(old, new))
-                    with self.assertRaisesRegex(RuntimeError, 'canonical fragments'):
-                        reader.verify_stage(output, 'proof')
+                    path.write_text(reader.staged_sources('proof')['main.rs'].decode().replace(old, new))
+                    with self.assertRaisesRegex(RuntimeError, 'Staged input changed'):
+                        run_receipt.verify_staged(output, source_kani.hashes(reader.staged_sources('proof')))
 
     def report(self, suite):
         key = reader.PREFIX + suite

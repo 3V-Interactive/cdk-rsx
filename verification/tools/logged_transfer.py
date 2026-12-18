@@ -9,7 +9,7 @@ import kani
 import rechain_admission as admission
 import source_kani
 import typed_dispatch as typed
-from rust_source import complete_item
+from rust_source import complete_item, replace_once as once
 
 ROOT = kani.ROOT
 PROOFS = ROOT / 'verification/proofs/logged-transfer'
@@ -48,7 +48,6 @@ def inputs():
 
 def stage(suite):
     kani.require(suite in SUITES, 'Unknown logged transfer suite')
-    once = admission.pure.replace_once
     files = typed.staged_sources('proof')
     chain = admission.stage('proof')
     for shared in ('reducer.rs', 'binding/transition.rs'):
