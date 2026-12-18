@@ -106,6 +106,18 @@ fn details(node: &Value, doc: &Value, entry: bool) -> Vec<[String; 2]> {
     out
 }
 
+// A structural Join points back to the enclosing fork even on failure. Only
+// a successful return can lead to the fork's normal continuation.
+pub(super) fn branch_return(kind: &str, terminal: bool, parent: &str) -> Value {
+    let (outcome, label) = match kind {
+        "Fail" => ("failure", "Branch failure"),
+        "Succeed" => ("success", "Join"),
+        _ if terminal => ("success", "Join"),
+        _ => ("possibleFailure", "Possible failure"),
+    };
+    json!({"target":parent, "label":label,"kind":"Join", "returnKind":outcome})
+}
+
 fn graph(doc: &Value) -> Result<Value> {
     let id = text(&doc["Workflow"], "Id")?;
     let version = doc["Workflow"]["Version"]
@@ -182,17 +194,15 @@ fn graph(doc: &Value) -> Result<Value> {
         pending[before..].reverse();
         // Mirror the inspector's structural returns, including possible error
         // exits. No connection is evidence that a specific run traversed it.
-        if let Some((parent, _)) = owner {
-            let label = match kind {
-                "Fail" => Some("Branch failure"),
-                "Succeed" => Some("Join"),
-                _ if node["End"] == true => Some("Join"),
-                "Local" | "Remote" | "ScheduleWorkflow" | "Parallel" => Some("Possible failure"),
-                _ => None,
-            };
-            if let Some(label) = label {
-                edges.push(json!({"target":parent,"label":label,"kind":"Join"}));
-            }
+        let terminal = node["End"] == true;
+        if let Some((parent, _)) = owner
+            && (terminal
+                || matches!(
+                    kind,
+                    "Local" | "Remote" | "ScheduleWorkflow" | "Parallel" | "Succeed" | "Fail"
+                ))
+        {
+            edges.push(branch_return(kind, terminal, parent));
         }
         count += edges.len();
         ensure!(count <= 512, "too many Takt connections");
@@ -351,6 +361,9 @@ mod tests {
         assert_eq!(node("A")["edges"][0]["label"], "R.yes");
         assert_eq!(node("Again")["edges"][0]["target"], "A");
         assert_eq!(node("Yes")["edges"][0]["target"], "Inner");
+        assert_eq!(node("Yes")["edges"][0]["returnKind"], "success");
+        assert_eq!(node("No")["edges"][0]["returnKind"], "failure");
+        assert_eq!(node("Inner")["edges"][3]["returnKind"], "possibleFailure");
         assert_eq!(node("Joined")["edges"][0]["target"], "Outer");
         assert_eq!(node("Outer")["edges"][2]["label"], "After join");
         doc["States"]["Inner"]["Next"] = json!("B");

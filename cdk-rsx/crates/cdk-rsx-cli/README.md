@@ -99,6 +99,12 @@ visits, attempts and charges. Check retention warnings before interpreting
 a missing event. A recording supplies its own graph and cannot be combined
 with documents, `--connect` or `--report`.
 
+The graph connects successful branch returns to the fork's normal
+continuation. Select a step to inspect a branch failure or possible failure
+that returns to the fork. Inspector exports use `Wait` for both timed waits
+and event waits. Check the workflow source before describing the trigger
+in a guide. Regenerate a guide if its graph fingerprint has changed.
+
 ### Inspect a profiler capture
 
 Use [RSX Profiler exports](../cdk-rsx/docs/profiling.md#show-a-capture-in-chat)

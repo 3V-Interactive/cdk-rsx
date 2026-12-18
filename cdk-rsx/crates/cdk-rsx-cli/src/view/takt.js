@@ -90,7 +90,7 @@ function layout(vertical) {
     for (const e of n.edges) {
       if (n.kind === "Parallel" && e.kind === "Next") continue;
       if (e.kind !== "Join") out.push(e);
-      else if (e.label === "Join") {
+      else if (e.returnKind === "success") {
         const after = node(e.target).edges.find(a => a.kind === "Next");
         if (after) out.push({...e, target:after.target, selected:e.selected && after.selected});
       }

@@ -349,12 +349,26 @@ fn graph_nodes<'a>(
     let mut nodes = vec![];
     for state in states {
         let name = capture.name(&state["id"])?;
-        let routes = routes.remove(name).unwrap_or_default();
+        let mut routes = routes.remove(name).unwrap_or_default();
         let mut details = vec![];
-        let kind = match tag(
+        let declared = tag(
             &state["kind"],
             "Task Pass Wait Parallel Select Choice Succeed Fail",
-        )? {
+        )?;
+        // The Inspector calls both success and failure edges "Join". Never
+        // infer successful completion from that label or a missing successor.
+        for edge in routes.iter_mut().filter(|e| e["kind"] == "Join") {
+            let terminal = state["kind"][declared]
+                .get("next")
+                .map(|next| tag(next, "Next End"))
+                .transpose()?
+                == Some("End");
+            let mut projected =
+                super::takt::branch_return(declared, terminal, text(edge, "target")?);
+            projected["selected"] = edge["selected"].take();
+            *edge = projected;
+        }
+        let kind = match declared {
             "Task" => {
                 let task = &state["kind"]["Task"];
                 details.push(json!([

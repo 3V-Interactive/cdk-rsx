@@ -23,7 +23,7 @@ fn title(node: &Value) -> String {
     result
 }
 
-fn summary(node: &Value) -> Value {
+fn summary(node: &Value, recorded: bool) -> Value {
     // Limit automatic text to the behavior implied by the node type.
     let what = match node["kind"].as_str().unwrap_or("") {
         "Choice" => "Checks the available options in order and takes the first one that applies.",
@@ -38,8 +38,10 @@ fn summary(node: &Value) -> Value {
             "Requests another workflow. Starting it and finishing it are separate events."
         }
         "Parallel" => {
-            "Starts several branches. The normal route resumes after they finish and their results are combined."
+            "Starts several branches. The normal route resumes after every branch succeeds and their results are combined."
         }
+        // Inspector recordings use Wait for timed waits and AwaitEvent.
+        "Wait" if recorded => "Pauses this run until a deadline or a matching event.",
         "Wait" => "Pauses this run until its scheduled time.",
         "AwaitEvent" => "Waits for a matching event before the run can continue.",
         "Succeed" => "Returns a successful result for this path.",
@@ -100,6 +102,7 @@ pub(super) fn write(data: &Value, path: &Path) -> Result<()> {
 
 pub(super) fn apply(data: &mut Value, path: Option<&Path>) -> Result<()> {
     let guide = path.map(compat::load_document).transpose()?;
+    let recorded = data.get("recording").is_some();
     let flows = data["workflows"].as_array_mut().unwrap();
     if let Some(g) = &guide {
         ensure!(
@@ -146,7 +149,7 @@ pub(super) fn apply(data: &mut Value, path: Option<&Path>) -> Result<()> {
                 }
                 copy
             } else {
-                summary(node)
+                summary(node, recorded)
             };
         }
     }
