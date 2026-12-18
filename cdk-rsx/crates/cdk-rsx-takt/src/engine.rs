@@ -1518,7 +1518,9 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                             || request.args.len() > 65536
                             || size > self.settings.max_data_bytes as usize
                         {
-                            self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
+                            // No request was saved or issued. There is no attempt to
+                            // reconcile and no saved envelope to retry.
+                            self.fail(&mut e, &mut n, Failure::Capacity, def, now, out)?
                         } else {
                             let coordinated = request.transport == Transport::Reactor;
                             let t = n
@@ -1533,10 +1535,18 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                             } else {
                                 self.queue_call(&e, &n)?;
                             }
+                            false
                         }
-                        false
                     }
                     Step::RemoteReply { reply, next } => {
+                        // Preparation supplied an outcome. Preserve its attempt and
+                        // continuation even if recovery must supply a smaller value.
+                        let t = n
+                            .task
+                            .as_mut()
+                            .ok_or(Error::Corrupt("generated remote node kind mismatch"))?;
+                        t.attempt = t.attempt.checked_add(1).ok_or(Error::Overflow)?;
+                        t.next = (next).into();
                         let fits = match &reply {
                             Reply::Ok(d) | Reply::Resolved(Known::Ok(d)) => {
                                 Self::data_fits(def, d, self.settings.max_data_bytes)
@@ -1546,16 +1556,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                             }
                             Reply::Unknown => true,
                         };
-                        if !fits {
-                            self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
-                            false
-                        } else {
-                            let t = n
-                                .task
-                                .as_mut()
-                                .ok_or(Error::Corrupt("generated remote node kind mismatch"))?;
-                            t.attempt = t.attempt.checked_add(1).ok_or(Error::Overflow)?;
-                            t.next = (next).into();
+                        if fits {
                             t.reply = (Some(match reply {
                                 Reply::Ok(d) | Reply::Resolved(Known::Ok(d)) => {
                                     SharedOutcome::Ok(SavedRc::new(d))
@@ -1569,9 +1570,16 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                                 }
                             }))
                             .into();
-                            self.trace(&mut e, &n, EventKind::AttemptStarted, now)?;
+                        } else {
+                            t.uncertain = true;
+                        }
+                        self.trace(&mut e, &n, EventKind::AttemptStarted, now)?;
+                        if fits {
                             n.phase = Phase::Received;
                             self.consume(&mut e, &mut n, def, now, out)?
+                        } else {
+                            self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
+                            false
                         }
                     }
                     Step::Wait { until, next, data } => {

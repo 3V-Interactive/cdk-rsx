@@ -83,7 +83,7 @@ impl Definition for Flow {
             _ => NodeKind::Control,
         }
     }
-    fn step(&self, node: u32, input: &u64, _: &Context) -> Step<u64, u32> {
+    fn step(&self, node: u32, input: &u64, ctx: &Context) -> Step<u64, u32> {
         match (self.mode, node) {
             (Mode::Linear, 0) => Step::Next {
                 node: 1,
@@ -106,6 +106,7 @@ impl Definition for Flow {
                 next: Some(3),
             },
             (Mode::Remote, 0) => {
+                assert_eq!(ctx.attempt, 0);
                 self.prepare.set(self.prepare.get() + 1);
                 Step::Remote {
                     request: Request {
@@ -208,16 +209,18 @@ enum RecoveryCase {
     Terminal,
     Branch,
     Retry,
+    ImmediateSuccess,
+    ImmediateError,
 }
-struct LocalRecovery {
+struct TaskRecovery {
     case: RecoveryCase,
     actions: Cell<u32>,
     continuations: Cell<u32>,
 }
-impl Definition for LocalRecovery {
+impl Definition for TaskRecovery {
     type Data = u64;
     type Error = u32;
-    const ID: &'static str = "tests.local-recovery";
+    const ID: &'static str = "tests.task-recovery";
     const VERSION: u32 = 1;
     const START: u32 = 0;
     const DATA_BYTES: Option<fn(&u64) -> usize> = Some(|n| *n as usize);
@@ -225,6 +228,7 @@ impl Definition for LocalRecovery {
     fn kind(&self, node: u32) -> NodeKind {
         match (self.case, node) {
             (RecoveryCase::Branch, 0) | (_, 3) => NodeKind::Control,
+            (RecoveryCase::ImmediateSuccess | RecoveryCase::ImmediateError, 0) => NodeKind::Remote,
             _ => NodeKind::Local,
         }
     }
@@ -237,6 +241,14 @@ impl Definition for LocalRecovery {
             0 | 1 => {
                 self.actions.set(self.actions.get() + 1);
                 match self.case {
+                    RecoveryCase::ImmediateSuccess => Step::RemoteReply {
+                        reply: Reply::Ok(9),
+                        next: Some(2),
+                    },
+                    RecoveryCase::ImmediateError => Step::RemoteReply {
+                        reply: Reply::Err(9),
+                        next: Some(2),
+                    },
                     // A retry can return a different continuation.
                     RecoveryCase::Retry if ctx.attempt == 1 => Step::Local {
                         reply: Known::Err(1),
@@ -280,13 +292,13 @@ impl Definition for LocalRecovery {
     }
 }
 
-fn recover_local(
+fn recover_task(
     case: RecoveryCase,
     resolution: Known<u64, u32>,
     expected: Status<u64, u32>,
 ) -> Result<()> {
     let host = setup(custom_settings(4, 4), RuntimeSettings::default())?;
-    let flow = LocalRecovery {
+    let flow = TaskRecovery {
         case,
         actions: Cell::new(0),
         continuations: Cell::new(0),
@@ -317,6 +329,16 @@ fn recover_local(
         assert!(blocked.uncertain);
         assert_eq!(blocked.failure, None);
         assert_eq!(blocked.data, 1);
+        assert!(blocked.request.is_none());
+        let stats = app.runtime().stats()?;
+        assert_eq!(
+            (stats.pending, stats.logical_calls, stats.physical_calls),
+            (1, 0, 0)
+        );
+        assert_eq!(
+            app.runtime().workflow_metrics()?.attempts,
+            u64::from(attempts)
+        );
         assert_eq!(flow.actions.get(), attempts);
         assert_eq!(engine.resume(blocked.key, now)?, Err(Problem::UnsafeRetry));
         assert_eq!(engine.retry_execution(id, now)?, Err(Problem::UnsafeRetry));
@@ -348,29 +370,38 @@ fn recover_local(
 #[test]
 fn oversized_local_success_or_error_preserves_next() -> Result<()> {
     for case in [RecoveryCase::Success, RecoveryCase::Error] {
-        recover_local(case, Known::Ok(2), Status::Succeeded(3))?;
+        recover_task(case, Known::Ok(2), Status::Succeeded(3))?;
     }
     Ok(())
 }
 
 #[test]
 fn oversized_local_retry_replaces_prior_error_and_next() -> Result<()> {
-    recover_local(RecoveryCase::Retry, Known::Ok(2), Status::Succeeded(3))
+    recover_task(RecoveryCase::Retry, Known::Ok(2), Status::Succeeded(3))
 }
 
 #[test]
 fn oversized_local_branch_resumes_before_join() -> Result<()> {
-    recover_local(RecoveryCase::Branch, Known::Ok(2), Status::Succeeded(4))
+    recover_task(RecoveryCase::Branch, Known::Ok(2), Status::Succeeded(4))
 }
 
 #[test]
 fn oversized_local_terminal_and_resolved_error_do_not_run_next() -> Result<()> {
-    recover_local(RecoveryCase::Terminal, Known::Ok(2), Status::Succeeded(2))?;
-    recover_local(
+    recover_task(RecoveryCase::Terminal, Known::Ok(2), Status::Succeeded(2))?;
+    recover_task(
         RecoveryCase::Success,
         Known::Err(2),
         Status::Failed(Failure::App(2)),
     )
+}
+
+#[test]
+fn oversized_immediate_remote_reply_can_resolve_without_call_or_repreparation() -> Result<()> {
+    for case in [RecoveryCase::ImmediateSuccess, RecoveryCase::ImmediateError] {
+        recover_task(case, Known::Ok(2), Status::Succeeded(3))?;
+        recover_task(case, Known::Err(2), Status::Failed(Failure::App(2)))?;
+    }
+    Ok(())
 }
 
 #[test]
@@ -741,6 +772,7 @@ fn retry_keeps_exact_request_and_operation_key() -> Result<()> {
     h.run(|a| {
         a.first().send(&f, 9, 0, 20)?.unwrap();
         let first = pump(a.first(), &f, 0)?.remove(0);
+        assert_eq!(first.context.attempt, 1);
         a.first().reply(&first, Reply::Unknown, 0)?;
         a.first().physical_exit(&first)?;
         pump(a.first(), &f, 0)?;

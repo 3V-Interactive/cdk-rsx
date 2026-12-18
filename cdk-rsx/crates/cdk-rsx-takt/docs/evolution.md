@@ -45,6 +45,14 @@ task or a lost edge. A retry can even retain an earlier attempt's
 continuation and error. Do not infer the destination from the next
 numeric state or rerun the handler to find it.
 
+Earlier engines could block a Remote step at attempt zero when its
+prepared request or immediate reply exceeded a storage limit. Neither
+the request nor the continuation was saved. Retry is refused and
+`resolve` rejects attempt zero as stale. Such an execution still occupies
+a pending slot. Inspect application records for effects and preserve the
+installed state. The updated engine prevents new attempt-zero blocks
+during remote preparation, but it cannot drain an older installation.
+
 Use the predecessor's authorized recovery controls only when they can
 establish the outcome and preserve the required follow-up actions.
 A supplied success can skip those actions on the older engine. A

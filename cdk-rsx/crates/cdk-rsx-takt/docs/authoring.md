@@ -272,9 +272,25 @@ producer and visit before declaring recovery complete.
 For a [remote step](#resume-after-a-peer-call) with a declarative `"Call"`
 recipe, `Call.Request` receives the borrowed stage input and `Call.Reply`
 receives that input and the decoded peer reply. To prepare a saved request
-using Takt's operation key (`context.key`), attempt number or clock
-(`context.now`), use `"Operation"` with a `RemoteOperation` implementation.
+using Takt's operation key (`context.key`) or clock (`context.now`), use
+`"Operation"` with a `RemoteOperation` implementation. Its `prepare` runs
+before the first launch, with `context.attempt == 0`. The first call uses
+attempt 1. Retries reuse the exact saved request and skip preparation.
 For several awaits inside one task, use an [async handler](#run-an-async-remote-handler).
+
+**Bound remote preparation.** Keep the route within 128 bytes, the encoded
+arguments within 65,536 bytes and the input plus complete request envelope
+within `max_data_bytes`. If a request cannot be saved, Takt sends nothing
+and fails the step with `Failure::Capacity`. No attempt starts. A failed
+branch still waits for the other branches at the join. The pending slot
+becomes available when the execution finishes. Check the execution's
+status even when `send` returned an ID. Earlier writes can still commit.
+
+Preparation can instead return an immediate reply. If its data or error
+exceeds the saved limit, attempt 1 blocks with `StorageLimit` and keeps its
+continuation. No peer call starts and Takt refuses manual retry. As for
+a Local result, establish what happened before supplying a fitting
+resolution. Starting a new execution could duplicate an effect.
 
 `Catch` routes only typed application errors (`Failure::App(Error)`).
 `Failure::Timeout` and `Failure::Unknown` can match `Retry`, but never enter
