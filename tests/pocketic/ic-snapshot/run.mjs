@@ -1,26 +1,17 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
-import {readFile, writeFile} from 'node:fs/promises';
-import {resolve} from 'node:path';
 import {IDL} from '@icp-sdk/core/candid';
 import {Principal} from '@icp-sdk/core/principal';
-import {canisterStatus, createSession, pocketIcHashes} from '../session.mjs';
+import {canisterStatus} from '../session.mjs';
+import {prepareProbe} from '../ic-probe.mjs';
 
-const [binary, output] = process.argv.slice(2);
-assert.ok(binary && output && !process.env.RRT_PIC_SERVER_URL, 'expected a private PocketIC and output file');
-const server = await pocketIcHashes(binary);
-assert.equal(server.sha256, server.pin);
-const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
-const wat = await readFile(new URL('desk.wat', import.meta.url));
-const wasm = execFileSync('wat2wasm', ['-', '--output=-'], {input: wat});
+const {wasm, wasmSha256, start, save} = await prepareProbe(import.meta.url);
 const sender = Principal.selfAuthenticating(Uint8Array.of(59));
 const id = IDL.Vec(IDL.Nat8);
 const snapshot = IDL.Record({id});
 const target = {canister_id: IDL.Principal};
 const withId = {...target, snapshot_id: id};
 const observations = [];
-const session = await createSession({binary: resolve(binary), stateDirectory: '/tmp', subnets: 1});
+const session = await start();
 const {pic} = session;
 
 async function exercise(dedup) {
@@ -28,7 +19,7 @@ async function exercise(dedup) {
   const a = await create(), b = await create();
   for (const [canisterId, role, other] of [[a, 0, b], [b, dedup ? 1 : 2, a]]) {
     await pic.installCode({sender, canisterId, wasm, arg: Uint8Array.of(role, ...other.toUint8Array())});
-    assert.equal((await canisterStatus(pic, canisterId, sender)).moduleHash, sha256(wasm));
+    assert.equal((await canisterStatus(pic, canisterId, sender)).moduleHash, wasmSha256);
   }
   async function manage(method, fields, data, result, who = sender) {
     const payload = IDL.encode([IDL.Record(fields)], [{canister_id: a, ...data}]);
@@ -64,7 +55,7 @@ async function exercise(dedup) {
   await load(sender);
   const loaded = await canisterStatus(pic, a, sender);
   assert.ok('stopped' in loaded.status);
-  assert.equal(loaded.moduleHash, sha256(wasm));
+  assert.equal(loaded.moduleHash, wasmSha256);
   await pic.startCanister({canisterId: a, sender});
   const restored = await observe('restored');
   assert.ok(restored.version > first.version);
@@ -85,5 +76,4 @@ try {
 } finally {
   await session.shutdown();
 }
-await writeFile(output, JSON.stringify({serverSha256: server.sha256, watSha256: sha256(wat),
-  wasmSha256: sha256(wasm), observations, control}, null, 2) + '\n', {flag: 'wx'});
+await save({observations, control});

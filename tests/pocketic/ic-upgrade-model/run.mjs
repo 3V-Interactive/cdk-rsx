@@ -1,35 +1,25 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
-import {readFile, writeFile} from 'node:fs/promises';
-import {resolve} from 'node:path';
 import {Certificate, lookupResultToBuffer} from '@icp-sdk/core/agent';
 import {IDL} from '@icp-sdk/core/candid';
 import {Principal} from '@icp-sdk/core/principal';
-import {canisterStatus, createSession, pocketIcHashes, untilTick} from '../session.mjs';
+import {canisterStatus, untilTick} from '../session.mjs';
+import {compileWat, prepareProbe, sha256} from '../ic-probe.mjs';
 
-const [binary, output] = process.argv.slice(2);
-assert.ok(binary && output && !process.env.RRT_PIC_SERVER_URL, 'expected a private PocketIC and output file');
-const server = await pocketIcHashes(binary);
-assert.equal(server.sha256, server.pin);
-const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
-const wat = await readFile(new URL('desk.wat', import.meta.url), 'utf8');
-const candidate = wat.replace('(global $generation (mut i32) (i32.const 10))',
+const {wat, wasm: old, start, save} = await prepareProbe(import.meta.url, {annotations: true});
+const candidate = wat.toString('utf8').replace('(global $generation (mut i32) (i32.const 10))',
   '(global $generation (mut i32) (i32.const 20))');
 const sources = {
-  old: wat,
   next: candidate,
   noMarker: candidate.replace('(@custom "icp:private enhanced-orthogonal-persistence" "")', ''),
   public: candidate.replace('icp:private', 'icp:public'),
   startTrap: candidate.replace('(func $start', '(func $start unreachable'),
   larger: candidate.replace('(memory (export "memory") 1)', '(memory (export "memory") 2)'),
 };
-const wasm = Object.fromEntries(Object.entries(sources).map(([id, input]) => [id,
-  execFileSync('wat2wasm', ['--enable-annotations', '-', '--output=-'], {input})]));
+const wasm = {old, ...Object.fromEntries(Object.entries(sources).map(([id, input]) => [id, compileWat(input, true)]))};
 const hashes = Object.fromEntries(Object.entries(wasm).map(([id, bytes]) => [id, sha256(bytes)]));
 assert.equal(new Set(Object.values(hashes)).size, Object.keys(wasm).length);
 const sender = Principal.selfAuthenticating(Uint8Array.of(42));
-const session = await createSession({binary: resolve(binary), stateDirectory: '/tmp', subnets: 1});
+const session = await start();
 const {pic} = session;
 const observations = [];
 
@@ -107,5 +97,4 @@ try {
 } finally {
   await session.shutdown();
 }
-await writeFile(output, JSON.stringify({serverSha256: server.sha256, watSha256: sha256(wat),
-  wasmSha256: hashes.old, candidateSha256: hashes, observations}, null, 2) + '\n', {flag: 'wx'});
+await save({observations, candidateSha256: hashes});

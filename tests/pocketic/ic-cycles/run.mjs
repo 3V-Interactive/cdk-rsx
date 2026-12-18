@@ -1,20 +1,9 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
-import {mkdir, readFile, writeFile} from 'node:fs/promises';
-import {dirname, resolve} from 'node:path';
 import {Principal} from '@icp-sdk/core/principal';
-import {canisterStatus, createSession, pocketIcHashes} from '../session.mjs';
+import {canisterStatus} from '../session.mjs';
+import {prepareProbe} from '../ic-probe.mjs';
 
-const [binary, output] = process.argv.slice(2);
-assert.ok(binary && output, 'usage: run.mjs POCKET_IC RESULT.json');
-assert.ok(!process.env.RRT_PIC_SERVER_URL, 'use a private local PocketIC');
-const server = await pocketIcHashes(binary);
-assert.equal(server.sha256, server.pin);
-const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
-const wat = await readFile(new URL('turns.wat', import.meta.url));
-const wasm = execFileSync('wat2wasm', ['-', '--output=-'], {input: wat});
-const wasmSha256 = sha256(wasm);
+const {wasm, wasmSha256, start, save} = await prepareProbe(import.meta.url, {source: 'turns.wat'});
 const attached = 10_000_000_000;
 const portion = 4_000_000_000;
 // The array index is the one-byte probe mode. Errors from the callee
@@ -34,7 +23,7 @@ const cases = [
   ['deadline', 'unknown', portion, 'Call deadline has expired.'],
 ];
 const sender = Principal.selfAuthenticating(Uint8Array.of(42));
-const session = await createSession({binary: resolve(binary), stateDirectory: '/tmp', subnets: 2});
+const session = await start(2);
 const {pic} = session;
 const observations = [];
 
@@ -142,8 +131,4 @@ try {
 } finally {
   await session.shutdown();
 }
-const report = {status: 'PASS', serverSha256: server.sha256, watSha256: sha256(wat),
-  wat2wasm: execFileSync('wat2wasm', ['--version'], {encoding: 'utf8'}).trim(), wasmSha256,
-  runnerSha256: sha256(await readFile(import.meta.filename)), observations};
-await mkdir(dirname(output), {recursive: true});
-await writeFile(output, JSON.stringify(report, null, 2) + '\n', {flag: 'wx'});
+await save({observations, status: 'PASS'});

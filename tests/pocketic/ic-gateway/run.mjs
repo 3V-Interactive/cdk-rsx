@@ -1,22 +1,12 @@
 // Exercise the gateway embedded in the pinned local PocketIC server.
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
-import {readFile, writeFile} from 'node:fs/promises';
 import {request} from 'node:http';
-import {resolve} from 'node:path';
 import {IDL} from '@icp-sdk/core/candid';
 import {Principal} from '@icp-sdk/core/principal';
-import {canisterStatus, createSession, pocketIcHashes} from '../session.mjs';
+import {canisterStatus} from '../session.mjs';
+import {prepareProbe} from '../ic-probe.mjs';
 
-const [binary, output] = process.argv.slice(2);
-assert.ok(binary && output && !process.env.RRT_PIC_SERVER_URL, 'expected a private PocketIC and output file');
-const server = await pocketIcHashes(binary);
-assert.equal(server.sha256, server.pin);
-const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
-const wat = await readFile(new URL('desk.wat', import.meta.url));
-const wasm = execFileSync('wat2wasm', ['-', '--output=-'], {input: wat});
-const wasmSha256 = sha256(wasm);
+const {wasm, wasmSha256, start, save} = await prepareProbe(import.meta.url);
 const headers = IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text));
 const body = IDL.Vec(IDL.Nat8);
 const response = IDL.Record({status_code: IDL.Nat16, headers, body, upgrade: IDL.Opt(IDL.Bool)});
@@ -32,7 +22,7 @@ sizes.writeUInt32LE(query.length);
 sizes.writeUInt32LE(update.length, 4);
 const arg = Buffer.concat([sizes, query, update]);
 const sender = Principal.selfAuthenticating(Uint8Array.of(42));
-const session = await createSession({binary: resolve(binary), stateDirectory: '/tmp', subnets: 1});
+const session = await start();
 const {pic} = session;
 const observations = [];
 
@@ -86,5 +76,4 @@ try {
 } finally {
   await session.shutdown();
 }
-await writeFile(output, JSON.stringify({serverSha256: server.sha256, watSha256: sha256(wat),
-  wasmSha256, observations}, null, 2) + '\n', {flag: 'wx'});
+await save({observations});
