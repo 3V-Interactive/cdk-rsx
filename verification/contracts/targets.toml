@@ -39,7 +39,7 @@ include = [
     "tools/async_delivery.py", "tools/async_delivery.toml",
     "tools/ic_protocol.py", "tools/ic_protocol.toml", "tools/delivery_induction.py",
     "tools/delivery_induction.toml", "tools/transaction_expiry.py",
-    "tools/ic_cycles.py", "tools/ic_market.py", "tools/ic_services.py", "tools/ic_services.toml", "tools/ic_coverage.py",
+    "tools/ic_cycles.py", "tools/ic_market.py", "tools/ic_probes.py", "tools/ic_services.py", "tools/ic_services.toml", "tools/ic_coverage.py",
     "tools/recovery.py",
 ]
 starter = ["targets/ic/examples/Market.tla", "targets/ic/examples/MarketReducers.tla", "targets/ic/examples/Market.cfg"]

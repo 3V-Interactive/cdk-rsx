@@ -63,6 +63,18 @@ class RunnerProcesses(unittest.TestCase):
         self.assertEqual(report, json.loads((self.output / "report.json").read_text()))
         return {record["id"]: record for record in report["tasks"]}, report
 
+    def test_installed_coverage_uses_only_the_matching_full_plan_companion(self):
+        tasks = [runner.Task("downstream:ic-" + name, "downstream",
+                             [[sys.executable, "-c", "pass", "{tlc_coverage}"]])
+                 for name in ("services", "cycles")]
+        # Only the installed tasks are local. The frozen plan also requires
+        # the service model checks on another shard.
+        plan = {"tasks": [{"id": task.id} for task in tasks] + [{"id": "tla:ic-services"}]}
+        report = self.harness.execute(tasks, {"schema": runner.SCHEMA, "status": "running", "plan": plan})
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual({row["id"]: row["commands"][0][-1] for row in report["tasks"]},
+                         {"downstream:ic-services": "projection", "downstream:ic-cycles": "full"})
+
     def test_nonbenchmark_worker_cannot_inherit_github_tokens(self):
         task = self.task("environment", "import os; assert 'GH_TOKEN' not in os.environ and 'GITHUB_TOKEN' not in os.environ")
         with mock.patch.dict(os.environ, {"GH_TOKEN": "fixture-token", "GITHUB_TOKEN": "fixture-token"}):

@@ -7,6 +7,7 @@ import re
 import subprocess
 
 import app_kit
+import ic_probes
 from async_delivery import digest, require, validate
 
 UNIT = 1_000_000_000
@@ -74,23 +75,14 @@ def compare(expected, observed):
 
 
 def installed(binary, out, expected):
-    # A caller cannot supply a previous passing report.
-    root = Path(__file__).resolve().parents[2] / 'tests/pocketic/ic-cycles'
-    paths = dict(serverSha256=binary, watSha256=root / 'turns.wat', runnerSha256=root / 'run.mjs')
-    before = {name: digest(path.read_bytes()) for name, path in paths.items()}
-    path = out / 'installed.json'
-    subprocess.run(['node', paths['runnerSha256'], binary, path], check=True, timeout=300)
-    body = path.read_bytes()
-    report = json.loads(body)
-    require(report.get('status') == 'PASS' and all(
-        report.get(k) == before[k] == digest(p.read_bytes()) for k, p in paths.items()),
-        'PocketIC or application probe changed')
+    report, inputs = ic_probes.observe(binary, out, 'ic-cycles', 'turns.wat', timeout=300)
+    require(report.get('status') == 'PASS', 'Installed cycle probe failed')
     count = compare(expected, report.get('observations'))
     print(f'Matched {count} installed cycle schedules', flush=True)
-    return dict(matched=count, receiptSha256=digest(body), wasmSha256=report['wasmSha256'], **before)
+    return dict(matched=count, **inputs)
 
 
-def run(jar, out, binary=None):
+def run(jar, out, binary=None, coverage='full'):
     modules, cfg, pin, tools = snapshot()
     require(digest(jar.read_bytes()) == pin, 'Wrong TLC jar')
     out.mkdir(parents=True, exist_ok=False)
@@ -98,8 +90,8 @@ def run(jar, out, binary=None):
     cases += [(name, cfg + f'    {name}\n', name) for name in WITNESSES]
     cases += [(name, cfg.replace('"None"', f'"{name}"'), law) for name, law in CONTROLS.items()]
     rows = []
-    for name, settings, violation in cases:
-        code, log = app_kit.execute(jar, out, modules, 'CycleCall', name, settings)
+    for name, settings, violation in ic_probes.select(cases, coverage, binary):
+        code, log = app_kit.execute(jar, out, modules, 'CycleCall', name, settings, pin=pin)
         row = validate(name, violation, code, log)
         require('Finished in ' in log, f'{name}: truncated TLC output')
         if not violation:
@@ -109,7 +101,7 @@ def run(jar, out, binary=None):
         outcome = 'bounded' if not violation else 'control' if name in CONTROLS else 'witness'
         rows.append(dict(row, outcome=outcome, configSha256=digest(settings.encode())))
         print(f"{name}: {outcome}, {row['distinctStates']} distinct states", flush=True)
-    report = dict(schema=1, status='bounded', importable=False, results=rows,
+    report = dict(schema=1, status='bounded', coverage=coverage, importable=False, results=rows,
                   scope='One attachment, up to two peer turns. Optional separate credit. Fees excluded.',
                   sourceSha256={k: digest(v) for k, v in modules.items()}, jarSha256=pin,
                   toolSha256=tools, projections=expected)
@@ -129,8 +121,10 @@ if __name__ == '__main__':
     parser.add_argument('--jar', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--pocket-ic', type=Path, help='Run the repository Wasm fixture locally')
+    ic_probes.add_coverage(parser)
     args = parser.parse_args()
     try:
-        run(args.jar.resolve(), args.output.resolve(), args.pocket_ic and args.pocket_ic.resolve())
+        run(args.jar.resolve(), args.output.resolve(), args.pocket_ic and args.pocket_ic.resolve(),
+            args.coverage)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f'Cycle checks failed: {error}. See {args.output}\n')

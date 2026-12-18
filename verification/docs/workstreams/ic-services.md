@@ -156,6 +156,14 @@ transform, heap growth and duplicate-payment controls exercise additional behavi
 To select designs or run independent searches in parallel, use
 [`--design` and `--jobs`](ic-platform.md#check-the-coverage-of-a-design).
 
+Run either task alone for full checks of its selected designs. In a plan
+containing both tasks, `tla:ic-services` runs every witness and fault.
+The installed task reruns each safety search to get fresh observations
+and records `coverage: projection` in its summary. The plan requires both
+results. The [probe checker](../../tools/ic_probes.py) compares hashes of
+the server, WAT source, runner, shared helper and session code before and
+after each run against the receipt produced by that run.
+
 The [reference inventory](../../tools/ic_services.toml) records the source
 bytes inspected during the [service](../../../research/verification/experiments/2026-12-17-ic-services/README.md)
 and [platform](../../../research/verification/experiments/2026-12-17-ic-coverage/README.md) reviews.

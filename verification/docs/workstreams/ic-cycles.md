@@ -95,8 +95,13 @@ python3 -B tools/test.py run --task tla:ic-cycles --output tmp/cycles
 python3 -B tools/test.py run --task downstream:ic-cycles --output tmp/installed-cycles
 ```
 
-The second task runs TLC and compares twelve projections to fresh
-installed calls. Eleven use guaranteed responses. One times out across
+Each standalone task checks all 24 cases. If both tasks share a plan,
+`tla:ic-cycles` runs the witnesses and faults. The installed task reruns
+the safety search, records `coverage: projection` and checks the
+[probe inputs](../../tools/ic_probes.py) against its fresh receipt.
+The plan requires both results.
+
+The second task compares twelve projections to fresh installed calls. Eleven use guaranteed responses. One times out across
 two subnets after the peer commits. The comparison checks attachment,
 saved availability, acceptance, refund, reply kind, suspension and
 callback and cleanup outcomes. The probe checks balance deltas separately.

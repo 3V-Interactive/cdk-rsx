@@ -1,4 +1,5 @@
 """Admission, reachability and installed observation checks for IC service examples."""
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -6,6 +7,7 @@ from unittest.mock import patch
 
 import app_kit
 import ic_coverage as coverage
+import ic_probes
 import ic_services as services
 
 
@@ -19,7 +21,7 @@ class Services(unittest.TestCase):
     def test_examples_are_exported_and_all_controls_check_a_named_law(self):
         files, _, _ = services.audit_source()
         kit = set((app_kit.TOOLS.parent / 'contracts/inputs.txt').read_text().splitlines())
-        self.assertTrue({'tools/ic_services.toml', 'tools/ic_services.py', 'tools/ic_coverage.py'} <= kit)
+        self.assertTrue({'tools/ic_services.toml', 'tools/ic_services.py', 'tools/ic_coverage.py', 'tools/ic_probes.py'} <= kit)
         self.assertTrue({p.relative_to(app_kit.TOOLS.parent).as_posix() for p in app_kit.inputs('ic')} <= kit)
         counts = {}
         for module in services.SERVICES:
@@ -39,6 +41,60 @@ class Services(unittest.TestCase):
             UpgradeDesk=18, SnapshotDesk=18, ChunkDesk=18, ClockDesk=11, ResourceDesk=28,
             StableDesk=22, ProvisionDesk=22, DrawDesk=17, EnvelopeDesk=18,
             FlexibleDesk=27, KeyDesk=28, VisibilityDesk=24, ImageDesk=25, FleetDesk=28))
+
+    def test_installed_projection_selection_retains_all_safety_checks(self):
+        files, _, _ = services.audit_source()
+        count = 0
+        for module in services.PROBES:
+            cases = list(services.cases(module, files))
+            self.assertEqual(ic_probes.select(cases, 'full', None), cases)
+            self.assertEqual(ic_probes.select(cases, 'projection', 'binary'), [cases[0]])
+            self.assertIn('INVARIANT Trace', cases[0][1])
+            count += len(cases)
+        self.assertEqual(count, 178)
+        for subset, binary in ((cases, None), (cases[1:], 'binary'), (cases * 2, 'binary')):
+            with self.assertRaises(ValueError):
+                ic_probes.select(subset, 'projection', binary)
+
+    def test_probe_binds_every_script_and_refuses_previous_or_changed_evidence(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(ic_probes, 'ROOT', Path(work)):
+            root = Path(work)
+            probe = root / 'probe'
+            probe.mkdir()
+            binary = root / 'server'
+            inputs = dict(serverSha256=binary, watSha256=probe / 'desk.wat', runnerSha256=probe / 'run.mjs',
+                          helperSha256=root / 'ic-probe.mjs', sessionSha256=root / 'session.mjs')
+            for path in inputs.values():
+                path.write_bytes(path.name.encode())
+            hashes = {key: services.digest(path.read_bytes()) for key, path in inputs.items()}
+            contents = dict(hashes, wasmSha256='wasm', observations=[])
+
+            def save(command, **options):
+                command[-1].write_text(json.dumps(contents))
+
+            receipt = root / 'installed.json'
+            with patch.object(ic_probes.subprocess, 'run', side_effect=save) as launch:
+                report, summary = ic_probes.observe(binary, root, 'probe')
+                self.assertEqual(report, contents)
+                self.assertEqual(summary, dict(hashes, wasmSha256='wasm',
+                                               receiptSha256=services.digest(receipt.read_bytes())))
+                with self.assertRaisesRegex(ValueError, 'fresh'):
+                    ic_probes.observe(binary, root, 'probe')
+                launch.assert_called_once()
+                for key in hashes:
+                    receipt.unlink()
+                    with self.subTest(key=key), patch.dict(contents, {key: 'wrong'}), \
+                            self.assertRaisesRegex(ValueError, 'probe changed'):
+                        ic_probes.observe(binary, root, 'probe')
+                receipt.unlink()
+
+                def change_session(command, **options):
+                    save(command)
+                    inputs['sessionSha256'].write_text('drift')
+
+                launch.side_effect = change_session
+                with self.assertRaisesRegex(ValueError, 'probe changed'):
+                    ic_probes.observe(binary, root, 'probe')
 
     def test_selected_checks_must_exist_in_the_requested_mode(self):
         for selected, jobs, binary in [

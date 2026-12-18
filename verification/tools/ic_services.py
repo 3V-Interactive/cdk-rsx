@@ -9,6 +9,7 @@ import subprocess
 import tomllib
 
 import app_kit
+import ic_probes
 import ic_coverage
 import ic_market
 from async_delivery import digest, require, validate
@@ -379,23 +380,13 @@ def compare(expected, observed):
 
 
 def installed(binary, out, module, expected):
-    root = Path(__file__).resolve().parents[2] / 'tests/pocketic' / PROBES[module][0]
-    sources = dict(serverSha256=binary, watSha256=root / 'desk.wat', runnerSha256=root / 'run.mjs',
-                   sessionSha256=root.parent / 'session.mjs')
-    before = {name: digest(path.read_bytes()) for name, path in sources.items()}
-    path = out / 'installed.json'
-    subprocess.run(['node', sources['runnerSha256'], binary, path], check=True, timeout=180)
-    body = path.read_bytes()
-    report = json.loads(body)
-    require(all(report[k] == before[k] for k in ('serverSha256', 'watSha256'))
-            and all(before[k] == digest(p.read_bytes()) for k, p in sources.items()),
-            'PocketIC or application probe changed')
+    report, inputs = ic_probes.observe(binary, out, PROBES[module][0])
     compare(expected, report['observations'])
     print(f'Matched {len(expected)} installed {module} observations', flush=True)
-    return dict(matched=len(expected), receiptSha256=digest(body), wasmSha256=report['wasmSha256'], **before)
+    return dict(matched=len(expected), **inputs)
 
 
-def run(jar, out, roots, binary=None, jobs=1, selected=()):
+def run(jar, out, roots, binary=None, jobs=1, selected=(), coverage='full'):
     available = PROBES if binary else DESIGNS
     require(jobs > 0 and len(set(selected)) == len(selected) and set(selected) <= available.keys(),
             'Expected positive concurrency and distinct designs available in this mode')
@@ -407,7 +398,7 @@ def run(jar, out, roots, binary=None, jobs=1, selected=()):
     pins = tomllib.loads(REFERENCES.read_text())['coverage']
     ic_coverage.review(roots, pins)
     out.mkdir(parents=True, exist_ok=False)
-    report = dict(schema=1, status='bounded', importable=False, scope='Finite IC service designs only',
+    report = dict(schema=1, status='bounded', coverage=coverage, importable=False, scope='Finite IC service designs only',
                   checkedSourceFiles=checked, jarSha256=pin, toolSha256=tools,
                   sourceSha256={k: digest(v) for k, v in files.items()}, results=[], projections={})
     report['designs'] = modules
@@ -418,8 +409,8 @@ def run(jar, out, roots, binary=None, jobs=1, selected=()):
         folder.mkdir()
         sources = {name: data for name, data in files.items() if name.endswith('.tla')}
         results, projection = [], None
-        for name, settings, violation in cases(module, files):
-            code, log = app_kit.execute(jar, folder, sources, module, name, settings)
+        for name, settings, violation in ic_probes.select(cases(module, files), coverage, binary):
+            code, log = app_kit.execute(jar, folder, sources, module, name, settings, pin=pin)
             row = validate(name, violation, code, log)
             require('Finished in ' in log, f'{module}/{name}: truncated TLC output')
             if not violation:
@@ -455,10 +446,11 @@ if __name__ == '__main__':
     parser.add_argument('--jobs', type=int, default=1, help='Number of independent TLC processes')
     for group in ('replica', 'spec', 'gateway', 'protocol'):
         parser.add_argument('--' + group, type=Path, help=f'Compare the reviewed {group} files with this source root')
+    ic_probes.add_coverage(parser)
     args = parser.parse_args()
     roots = {group: getattr(args, group) for group in ('replica', 'spec', 'gateway', 'protocol')}
     try:
         run(args.jar.resolve(), args.output.resolve(), roots, args.pocket_ic and args.pocket_ic.resolve(),
-            args.jobs, args.design)
+            args.jobs, args.design, args.coverage)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f'IC services check failed: {error}. See {args.output}\n')

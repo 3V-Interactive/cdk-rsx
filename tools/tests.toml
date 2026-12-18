@@ -539,7 +539,7 @@ timeout = 300
 paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
 inputs = ["verification/contracts/targets.toml", "verification/targets/ic/**", "verification/proofs/reducer-graph/**", "verification/proofs/app-kit/**", "verification/proofs/ic-protocol/**", "verification/proofs/async-delivery/**", "verification/tools/**", "tests/pocketic/**", "benches/ci/config.json"]
 commands = [
-  ["python3", "-B", "verification/tools/ic_services.py", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/installed-services", "--pocket-ic", "{pocketic}", "--jobs", "3"]
+  ["python3", "-B", "verification/tools/ic_services.py", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/installed-services", "--pocket-ic", "{pocketic}", "--jobs", "3", "--coverage", "{tlc_coverage}"]
 ]
 
 # Compare the system API's actual attachment refunds with the same TLC schedules.
@@ -553,7 +553,7 @@ timeout = 600
 paths = ["cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar"]
 inputs = ["verification/contracts/targets.toml", "verification/targets/ic/**", "verification/proofs/reducer-graph/**", "verification/proofs/app-kit/**", "verification/proofs/ic-protocol/**", "verification/proofs/async-delivery/**", "verification/tools/**", "tests/pocketic/**"]
 commands = [
-  ["python3", "-B", "verification/tools/ic_cycles.py", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/installed-cycles", "--pocket-ic", "{pocketic}"]
+  ["python3", "-B", "verification/tools/ic_cycles.py", "--jar", "cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "--output", "{run}/installed-cycles", "--pocket-ic", "{pocketic}", "--coverage", "{tlc_coverage}"]
 ]
 
 # Replay the original payloads on a second installation and reopen populated

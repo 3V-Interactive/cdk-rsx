@@ -1,6 +1,6 @@
 # IC-specific inputs. Keep imported protocol rules tied to their own suites.
 
-tools = ["tools/async_delivery.py", "tools/ic_services.py", "tools/ic_services.toml",
+tools = ["tools/async_delivery.py", "tools/ic_probes.py", "tools/ic_services.py", "tools/ic_services.toml",
          "tools/ic_coverage.py", "tools/ic_market.py"]
 
 [reviews]

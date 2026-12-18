@@ -194,6 +194,7 @@ tools/edge-path.mjs
 tools/ic_coverage.py
 tools/ic_cycles.py
 tools/ic_market.py
+tools/ic_probes.py
 tools/ic_protocol.py
 tools/ic_protocol.toml
 tools/ic_services.py

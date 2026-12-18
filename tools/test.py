@@ -472,6 +472,7 @@ class Runner:
         self.root, self.output = root, output
         self.test_threads, self.build_jobs, self.cargo_home = test_threads, build_jobs, cargo_home
         self.timeout = timeout
+        self.planned_tasks = frozenset()
         self.cache_root = validate_cache_root(root, cache_root, output, cargo_home) if cache_root is not None else None
         self.worker_root = (self.cache_root or self.output) / "workers"
         self.worker_records = {}
@@ -589,6 +590,12 @@ class Runner:
                        "host": env.get("ICRUSTMEM_HOST_TARGET", ""), "test_threads": str(self.test_threads),
                        "scratch": str(scratch), "pocketic": env.get("POCKET_IC_BIN", ""),
                        "cargo_home": env.get("CARGO_HOME", str(self.cargo_home)), "build_jobs": str(self.build_jobs)}
+            # Keep standalone checks complete. In a frozen plan the paired
+            # TLA+ task owns witnesses and controls, even on a different shard.
+            if task.id in ("downstream:ic-services", "downstream:ic-cycles"):
+                companion = task.id.replace("downstream:", "tla:", 1)
+                paired = {task.id, companion} <= self.planned_tasks
+                context["tlc_coverage"] = "projection" if paired else "full"
             with log.open("wb") as stream:
                 for command in task.commands:
                     actual = []
@@ -663,6 +670,7 @@ class Runner:
 
     def execute(self, tasks, report):
         self.plan = report.get("plan", {})
+        self.planned_tasks = {row["id"] for row in self.plan.get("tasks", ())}
         report["cache"] = {"mode": "leased" if self.cache_root else "fresh", "root": str(self.cache_root or self.output),
                            "dependencySeed": str(self.cargo_home), "workerRoot": str(self.worker_root)}
         if not report.get("source"):
