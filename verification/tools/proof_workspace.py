@@ -409,7 +409,8 @@ def print_summary(report):
         for assumption in claim["assumptions"]:
             print(f"  Assumption  {assumption}")
         for row in summarize(claim, report["checks"]):
-            print(f"  {row['name']}  {describe(row, claim['id'])}")
+            binding = f" [build {row['build']}, Wasm {row['wasmSha256'][:12]}]" if "build" in row else ""
+            print(f"  {row['name']}{binding}  {describe(row, claim['id'])}")
         if report["qualificationRequested"]:
             print("  Qualified evidence  " + (", ".join(claim["qualifiedEvidence"]) or "unresolved"))
         print("  Universal implementation correspondence remains unresolved.")

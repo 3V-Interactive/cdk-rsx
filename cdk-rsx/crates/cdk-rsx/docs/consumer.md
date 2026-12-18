@@ -3,10 +3,18 @@
 Cargo resolves the app's SDK libraries from its manifest. The `cdk-rsx` CLI
 ships the Rust starters and uses the guides and skills in the app's resolved
 packages. For an existing app, use the CLI version that matches its SDK release.
+See [migrating an existing app to 0.1.5](migrating-0.1.5.md) for the
+Rechain reducer changes and the upgrade checklist.
 
 ## Agent quickstart
 
-Use Rustup, a native build toolchain, and Node.js 24 or newer. On macOS, install
+Use Rustup, a native build toolchain, and Node.js 24 or newer. For design
+checks use Python 3.11 or newer, Java 21 and the
+[pinned TLC JAR](#design-before-building). Set `TLC_JAR` to its absolute
+path. Settlement and Rechain also use 64-bit Z3 4.15.4 on `PATH` and
+[local PocketIC](#try-the-generated-client-locally) for implementation checks.
+The install command below targets the published release. During review,
+use the staged CLI and matching crate archives. On macOS, install
 the [Xcode Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/).
 Then give your coding agent this prompt.
 
@@ -28,7 +36,8 @@ Use cdk-rsx new --help to find starter examples. Run cdk-rsx docs with a
 resolved SDK crate's package name to locate its README. Read that crate's
 guides and Rust source in the same downloaded package.
 
-Follow cdk-rsx-app-create. Model the journeys in TLA+, show me examples
+Follow cdk-rsx-app-create. Run cdk-rsx proof doctor --design-only on
+the plan. Model the journeys in TLA+, show me examples
 and resolve conflicts with me. Ask me to approve the design before writing
 feature code. Then implement it, verify the agreed rules with
 cdk-rsx-app-test and exercise the generated client in local PocketIC.
@@ -173,7 +182,11 @@ in any existing `proof/verification.toml` before running them. They execute
 locally with your permissions.
 
 1. **Write the claim before the feature.** For a new proof run
-   `cdk-rsx proof init`. Replace the example property, assumptions,
+   `cdk-rsx proof init`. The default IC starter models a shop that
+   loses the reply to a pickup request. Try releasing the stock on
+   timeout and see who could receive the same item. You can run it
+   before creating a Rust project. Use `--target portable` for a small
+   vault with no IC dependency. Replace the example property, assumptions,
    TLA+ rules and checks with yours. If you already have model files,
    use `cdk-rsx proof init --manifest-only` and fill in the incomplete
    plan. Reuse an existing manifest when present. Record the participants,
@@ -181,7 +194,9 @@ locally with your permissions.
    example vault uses the [portable target](#choose-a-proof-target).
    Switch to `--target ic` for [IC turns and recovery](#model-ic-execution-and-recovery).
    Keep business rules, peer contracts and adapters in the app.
-2. **Challenge the design.** Run `cdk-rsx proof check --design-only`.
+2. **Challenge the design.** Run `cdk-rsx proof doctor --design-only`
+   to check the selected tools without executing application commands.
+   Then run `cdk-rsx proof check --design-only`.
    Give each claim its own model check and a reachable witness. Name the
    claim after the TLA+ property or map it with `invariant` on the check.
    Exercise success, refusal and the troublesome schedule, such as a late
@@ -206,6 +221,25 @@ locally with your permissions.
    build features, model or adapters. Include proof inputs in the canonical
    build when comparing an artifact. Keep generated reports out of the
    source snapshot.
+
+For a release claim tied to installed behavior, run `cdk-rsx proof doctor`
+and `cdk-rsx proof check --qualify`. Each claim needs at least one of
+these paths in the same run.
+
+| Report field in `qualifiedEvidence` | What to review |
+| --- | --- |
+| `workflow-trace` | Ordered installed observations match a path in the checked workflow. If its operator differs from the design, explain the connection in the workflow check's `mapping`. |
+| `installed-steps` | The native and installed comparisons project onto the transition relation used by induction. Inspect the selected rows, exclusions and projection assumptions. |
+
+Review `model.target`, `loadedModules`, `operator`, `distinctStates`
+and `witnesses` on every claim. Choosing `ic` alone cannot make your model
+use IC rules. Check which modules it loaded and how each rule is used.
+Each linked observation names its build and Wasm digest. One claim can
+span different builds. Verify that every digest belongs to the intended
+canister and feature set. A `qualified` claim still
+depends on the app's model, mappings, adapters and peer assumptions.
+Keep custom checks for app-specific behavior. They can succeed in an
+ordinary run without qualifying an installed claim.
 
 If a witness stops at the initial state, inspect the TLC log and each
 changed variable. Initialize all flags, use comparable value shapes
@@ -370,14 +404,19 @@ Use a new directory. Select `--agent claude` in Claude Code.
 ```sh
 cdk-rsx new payments --example settlement --agent codex
 cd payments
+cdk-rsx proof doctor --design-only
 cdk-rsx proof check --design-only
 npm ci --ignore-scripts --prefix test
-cdk-rsx proof check
+cdk-rsx proof doctor
+cdk-rsx proof check --qualify
 ```
 
-Open `proof/verification.toml`. The `ExactSettlement` claim assumes one
-order of 37 units against 100 funded units and a trusted vault that keeps
-the receipt. Here are four checks from the plan. Keep the claim, inputs
+Open `proof/verification.toml`. The `ExactSettlement` claim assumes
+100 funded units, one live order at a time and a trusted vault that keeps
+the latest receipt. The workflow trace follows a 37-unit order. The
+owner checks include a competing withdrawal and a later order. Review
+which intermediate steps the projection infers. Here are four checks
+from the plan. Keep the claim, inputs
 and other checks in the generated file.
 
 ```toml
@@ -429,7 +468,13 @@ The full plan also runs `cdk-rsx proof contracts` with
 SDK scenarios against the locked dependency. A `scenarios-checked` result
 covers those probes. Review their scope before relying on them. The
 separate workflow check addresses one part of the business rule, and the
-installed assertions check specific outcomes. Add your own commands with
+installed assertions check specific outcomes. Inspect `graph/report.json`,
+`induction/result.json` and `steps/result.json` together to see how
+selected calls and refusals relate to the mathematical book. For apps
+using Store and Collections, `--require owner-index` exercises a nested
+Map and Set owner against the same rules used by its Z3 induction.
+Supply your own keys, invariants and adapters for your app.
+Add your own commands with
 `kind = "custom"`. An `app-command-passed` result records that the command
 succeeded. Review the assertions and the claim mapping yourself.
 

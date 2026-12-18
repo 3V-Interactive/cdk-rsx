@@ -4,6 +4,7 @@ contracts/collections_consumer.rs
 contracts/downstream.json
 contracts/owner/OwnerTrace.cfg
 contracts/owner/OwnerTrace.tla
+contracts/owner_index_consumer.rs
 contracts/paused_consumer.rs
 contracts/rechain_consumer.rs
 contracts/sdk.json
@@ -11,6 +12,10 @@ contracts/targets.toml
 contracts/workspace/Broken.cfg
 contracts/workspace/Vault.cfg
 contracts/workspace/Vault.tla
+contracts/workspace/ic/Broken.cfg
+contracts/workspace/ic/Pickup.cfg
+contracts/workspace/ic/Pickup.tla
+contracts/workspace/ic/verification.toml
 contracts/workspace/verification.toml
 docs/workstreams/induction.md
 docs/workstreams/owner-history.md
@@ -45,6 +50,7 @@ proofs/ic-protocol/PriorityAcks.tla
 proofs/induction/Custody.smt2
 proofs/induction/Escrow.smt2
 proofs/induction/IndexedOwner.smt2
+proofs/induction/OwnerIndexContract.smt2
 proofs/induction/Settlement.smt2
 proofs/induction/check.py
 proofs/nested-owner/Nested.tla
@@ -54,6 +60,7 @@ proofs/owner-collections/HistoryPoint.smt2
 proofs/owner-collections/Ledger.smt2
 proofs/owner-collections/Ordered.smt2
 proofs/owner-collections/OwnerCollections.smt2
+proofs/owner-collections/OwnerIndex.smt2
 proofs/owner-collections/claims.smt2
 proofs/owner-collections/ledger.rs
 proofs/owner-collections/native.rs
@@ -200,9 +207,11 @@ tools/kani_obligations.py
 tools/kani_obligations.toml
 tools/owner_collections.py
 tools/owner_history.py
+tools/owner_index.py
 tools/owner_laws.py
 tools/proof_admission.py
 tools/proof_admission.toml
+tools/proof_doctor.py
 tools/proof_workspace.py
 tools/recovery.py
 tools/reducer_graph.py

@@ -42,14 +42,19 @@ delivery boundaries. See `--example ashroot`, `takt`, `rechain` and
    every booking can never overbook. Make it demonstrate that a booking
    succeeds, a cancellation frees the seat and another visitor can take it.
 2. Follow **Check a user safety property** in `cdk-rsx-app-test`. Reuse
-   `proof/verification.toml` or run `cdk-rsx proof init` (use
-   `--manifest-only` for existing models). Replace samples with app-owned
+   `proof/verification.toml` or run `cdk-rsx proof init`. The IC starter
+   models a lost reply and recovery. Use `--target portable` for independent
+   rules or `--manifest-only` for existing models. You can start before
+   creating a Rust project. Replace samples with app-owned
    TLA+ rules. Model competing actors, atomic writes, async boundaries,
    traps, missed replies and retries where relevant. Separate what the
    caller knows from what the peer committed. Identify stuck states and
    the conditions for eventual progress. See **Model a peer you depend on**
    and **Check the ticket provider** in the consumer guide.
-3. Run `cdk-rsx proof check --design-only`. Require witnesses for the
+3. Check Python, Java and the pinned TLC JAR with
+   `cdk-rsx proof doctor --design-only`, then run
+   `cdk-rsx proof check --design-only`. Check the modules the model
+   actually loaded, especially where you rely on IC behavior. Require witnesses for the
    promised paths, refusals and recovery, then challenge each claim with
    a deliberate fault. Replay a surprising schedule in plain language.
    Ask the user to decide a policy conflict, fix the design and recheck.
@@ -154,6 +159,8 @@ See **Route an action through private owners** in the consumer guide.
    Register checks against real code for each modeled claim. Run
    `cdk-rsx proof check` with `cdk-rsx-app-test` and explain what was
    checked in the model, in native code and on installed Wasm separately.
+   For claims about installed behavior use `--qualify` and inspect the
+   evidence and projections for each claim.
    Name unresolved risks and assumptions. Give the user a rerun command.
    For a rehearsal, keep notes from the first attempt, including commands,
    surprising failures, fixes and gaps in the supplied guidance.

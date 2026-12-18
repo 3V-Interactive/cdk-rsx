@@ -262,11 +262,12 @@ checksums are in `release-inputs.json`.
 ## Qualify the packaged proof inputs
 
 For each release, run the proof rehearsal from the committed candidate with
-Node.js 24, Python 3.11 or newer, Java 21 and the
+Node.js 24, Python 3.11 or newer, Java 21, 64-bit Z3 4.15.4 and the
 [verified TLC JAR](../verification/docs/workstreams/async-delivery.md#run-the-checks).
 The release tool embeds the [listed inputs](../verification/contracts/inputs.txt)
-in the staged CLI archive. The rehearsal installs that CLI, creates
-Settlement with its packaged agent skills and builds an independent Chat app
+in the staged CLI archive. The rehearsal installs that CLI, checks a
+design before any Rust exists, creates Settlement and Rechain with
+the packaged agent skills and builds an independent Chat app
 against the staged registry. It runs locally and publishes no crates.
 
 ```sh
@@ -291,12 +292,17 @@ policy change, then checks the Idempotent receipt assumptions and a separate
 counterexample to single delivery. The rehearsal also checks a second Wasm
 target, stale inputs and the default strict exit status.
 
-The full run checks the [Settlement workspace](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#read-the-settlement-plan)
+Check `idea-design/report.json` for the IC pickup model and its deliberate
+fault. The full run checks the [Settlement workspace](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#read-the-settlement-plan)
 from design through a populated, same-image KEEP on two canisters.
 Inspect `design/report.json` for the reachable witnesses and both deliberate
 faults, and `workspace/report.json` for the build, native SDK scenarios,
-workflow and installed checks. Omitting `--proof-pocket-ic` runs only
-Settlement's design and skips installed Chat counterexamples. The
+workflow and installed checks. The rehearsal requires qualified claims
+for Settlement and Rechain (`notice-workspace/report.json`) and checks the
+native and installed step counts. A separate copy of the Rust owner
+credits one extra unit. `credit-control/report.json` must expose that
+specific discrepancy. Omitting `--proof-pocket-ic` skips the installed
+workspaces and installed Chat counterexamples. The
 [Chat scenario](../tests/pocketic/verification/replay-chat.mjs)
 installs two local shards, keeps the same task blocked through receipt
 eviction and attempts a manual retry. Expect refusal under Reconcile and

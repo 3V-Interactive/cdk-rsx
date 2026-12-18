@@ -15,7 +15,8 @@ cdk-rsx new venue-desk --example takt
 
 From the app directory, inspect the declared steps before implementing
 a change. Run `cdk-rsx takt view src/workflows/permit/permit.takt.json
---focus Review --output /tmp/permit.html` with a fresh output path.
+--guide workflow-guide.json --focus Review --output /tmp/permit.html`
+with a fresh output path. Update the explanations when the workflow changes.
 Select a state to see routes and bindings. The [interactive view](../../cdk-rsx/docs/consumer.md#show-workflows-and-profiles-in-chat)
 can also show matched checkpoints when an installed trace is available.
 

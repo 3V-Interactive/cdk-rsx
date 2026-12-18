@@ -2,6 +2,10 @@
 
 ## 0.1.5 (unreleased)
 
+**Existing apps** should follow the [0.1.5 migration guide](../cdk-rsx/crates/cdk-rsx/docs/migrating-0.1.5.md).
+It includes the three-line port for a direct Rechain reducer, Hylix range
+queries, Wire client compatibility and populated upgrade checks.
+
 - The [agent workflow](../cdk-rsx/crates/cdk-rsx/docs/consumer.md#turn-an-idea-into-an-app)
   now starts with product decisions, executable examples and a design
   review before implementation. Skill sync includes `cdk-rsx-profile`
@@ -11,10 +15,12 @@
   paths, matched observations, profiler comparisons and system timelines.
 - [App proof workspaces](../cdk-rsx/crates/cdk-rsx-cli/README.md#run-an-application-proof-workspace)
   keep claims, assumptions, TLA+ rules and implementation checks in the app.
-  Run `cdk-rsx proof check --design-only` before implementation and
-  `cdk-rsx proof check` after edits. The shipped agent skills follow that
-  sequence. Try `cdk-rsx new desk --example settlement --agent codex` to
-  rehearse an uncertain payment and recovery across two canisters.
+  `cdk-rsx proof init` starts with an IC pickup design. Run `proof doctor`
+  to check the tools and `proof check --design-only` before implementation.
+  After implementation, `proof check --qualify` requires each claim to
+  match an installed workflow path or link installed and native steps
+  to induction. Try `cdk-rsx new desk --example settlement --agent codex`
+  for a payment, competing withdrawal and recovery across two canisters.
 - `cdk-rsx proof contracts` reruns selected native SDK scenarios against
   the application's locked packages. [Model steps](../verification/docs/workstreams/step-check.md)
   checks the mapped inputs, outputs and states from a native or installed
@@ -71,12 +77,8 @@
   [ordered Map and Set laws](../verification/docs/workstreams/owner-collections.md)
   and a [peer recovery model](../verification/docs/workstreams/peer-recovery.md).
 - [Store reducers](../cdk-rsx/crates/cdk-rsx-store/docs/authoring.md#decide-and-apply-a-private-change)
-  compose nested owners for local and recorded actions. Move `pure` to
-  `cdk_rsx_store::reducer`, remove its chain argument and wrap the
-  complete tree with [Rechain's `recorded::<Chain, _>`](../cdk-rsx/crates/cdk-rsx-rechain/README.md#compose-private-children).
-  Use `reducer::dispatch` for local groups. Direct Rechain implementations
-  now specify `CommitToken` on both traits and read `token.block()` in
-  commit. Ashroot's `check_inserts` checks a bounded group before admission.
+  compose nested owners for local and [recorded actions](../cdk-rsx/crates/cdk-rsx-rechain/README.md#compose-private-children).
+  Ashroot's `check_inserts` checks a bounded group before admission.
   The Store implementation fingerprint changed. Before upgrading a
   populated installation, [check build compatibility](compatibility.md)
   and rehearse KEEP with the exact predecessor and successor images.

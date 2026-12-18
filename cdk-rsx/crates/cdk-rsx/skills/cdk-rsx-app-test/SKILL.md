@@ -28,16 +28,24 @@ proceed independently.
    operator or map it with `invariant`. Require a witness that reaches
    the behavior at risk. Add a `control` after the positive check.
    Introduce a plausible bug and set `violation` to that same operator.
-   Set `TLC_JAR`, run `cdk-rsx proof check --design-only` and inspect
-   the trace. Verify that success and refusal are both reachable.
+   Set `TLC_JAR` and run `cdk-rsx proof doctor --design-only`, then
+   `cdk-rsx proof check --design-only`. Inspect the trace and the loaded
+   modules. Verify that success and refusal are both reachable.
 3. Add evidence against the actual code for every claim. Use the options
    below to choose a native comparison, workflow, installed test or step
    check. App-specific commands and models belong in the app. Review
    what a custom checker asserts and force it to reject a broken case.
    Include sources, dependencies, models, helpers and scenarios in
    `inputs`. Keep reports outside those paths.
-4. Run `cdk-rsx proof check` from the app root with `POCKET_IC_BIN` for
-   installed tests. Resolve failures and rerun the whole plan on the
+4. Run `cdk-rsx proof doctor` then `cdk-rsx proof check` from the app root
+   with `POCKET_IC_BIN` for installed tests. Use `--qualify` for stronger
+   installed claims. Check `qualifiedEvidence` for each claim. Match an
+   installed workflow path to ordered checkpoints or check native and
+   installed steps against the inductive relation. Keep the exact build
+   in this run. Explain a different workflow operator in `mapping`.
+   Review inferred transitions and excluded rows. Keep app-specific
+   checks even when they fall outside these two paths. Resolve failures
+   and rerun the whole plan on the
    final inputs. Read `report.json`. Distinguish `design-checked` from
    `checks-passed`. The general implementation claim remains `unresolved`.
    Never count a skipped check or a build as evidence of app behavior.
@@ -61,6 +69,9 @@ proceed independently.
   with `cdk-rsx proof contracts --build-manifest PATH --require takt --out-dir FRESH`.
   Select the relevant families. Report exactly which native SDK scenarios
   ran and which assumptions about the application and its peers remain.
+  For Store and Collections, try `--require owner-index` for a nested
+  Map and Set example. Review its small native domain, Z3 relation and
+  caller obligations before applying it to your own owner.
 - **Choose a proof target** with `cdk-rsx model targets --json`. Pass
   `--target portable` on each `model init`, `model check`, `model compare` or `model export`
   for shared rules, custom host models and native graphs. If a trap

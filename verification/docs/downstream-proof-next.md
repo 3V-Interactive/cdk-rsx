@@ -8,7 +8,12 @@ used for induction can disagree with the model used for testing.
 Start with **A and C together** and assign **D** to the payout path in parallel.
 Use an actual liquidation and an installed exchange trade to judge
 whether the new tooling helps. B and E can proceed independently.
-The checkboxes track proposed implementation work. The research is complete.
+The checkboxes track the original proposals. For the shipped subset of A,
+see [observed steps](workstreams/step-check.md) and the
+[packaged rehearsal](../../docs/building.md#qualify-the-packaged-proof-inputs).
+The rehearsal exercises nested business decisions, an installed payout path
+and a faulty Rust credit. The checks below for separate lending, exchange
+and recovery protocols remain independent acceptance criteria.
 
 ## Working agreement
 

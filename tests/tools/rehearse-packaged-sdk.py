@@ -646,11 +646,12 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
                                    {"release-tripwire": ["cdk-rsx-reactor/tripwire"]},
                                    workspace_manifest=fixture_workspace)
             if downstream_proofs:
-                template = sdk / CLI_PACKAGE / "templates/settlement/Cargo.toml.in"
-                starter_manifests["settlement"] = manifest = tomllib.loads(template.read_text())
                 starters = set(requested) | {"cdk-rsx-cli"}
-                for section in ("dependencies", "build-dependencies"):
-                    starters.update(manifest.get(section, {}).keys() & versions.keys())
+                for example in ("settlement", "rechain"):
+                    template = sdk / CLI_PACKAGE / "templates" / example / "Cargo.toml.in"
+                    starter_manifests[example] = manifest = tomllib.loads(template.read_text())
+                    for section in ("dependencies", "build-dependencies"):
+                        starters.update(manifest.get(section, {}).keys() & versions.keys())
                 requested = sorted(starters)
                 shutil.copytree(sdk / CLI_PACKAGE / "assets/proofs/contracts/chat", app / "proof")
                 if proof_pocket_ic:
@@ -951,10 +952,94 @@ def check_chat_proof(result, mode, witness, properties):
             raise ValueError(f"{mode}: {kind} dependency is missing from a named claim")
 
 
+def rehearse_design(cli, output, jar, env):
+    """A first conversation starts with no Rust, Cargo manifest or application."""
+    app = output / "idea"
+    app.mkdir()
+    run(cli, "proof", "init", cwd=app, env=env)
+    run(cli, "proof", "doctor", "--design-only", "--tlc-jar", jar, cwd=app, env=env)
+    evidence = output / "idea-design"
+    run(cli, "proof", "check", "--design-only", "--tlc-jar", jar, "--out-dir", evidence,
+        cwd=app, env=env)
+    report = json.loads((evidence / "report.json").read_bytes())
+    model = report["claims"][0]["model"]
+    if (report["status"] != "design-checked" or report["qualified"]
+            or model["target"] != "ic" or "ICRules" not in model["loadedModules"]
+            or [row["status"] for row in report["checks"]] != ["bounded", "fault-detected"]
+            or set(model["witnesses"]) != {"NeverSold", "NeverUncertain", "NeverTrapped", "NeverRecovered"}):
+        raise ValueError("the packaged default needs a checked IC design, recovery and a fault control")
+    return digest(evidence / "report.json")
+
+
+def qualified_workspace(cli, output, app, directory, jar, env, pocket_ic, claim, expected, kinds):
+    """Require the packaged app's exact evidence, including both sides of step checking."""
+    run("npm", "ci", "--ignore-scripts", "--prefix", "test", cwd=app, env=env)
+    tools = ("--tlc-jar", jar, "--pocket-ic", pocket_ic)
+    run(cli, "proof", "doctor", *tools, cwd=app, env=env)
+    run(cli, "proof", "check", "--qualify", *tools, "--offline",
+        "--compatibility-package-archives", output / "package-target/package",
+        "--out-dir", directory, cwd=app, env=env)
+    report = json.loads((directory / "report.json").read_bytes())
+    if (report["status"] != "checks-passed" or report["implementation"] != "unresolved"
+            or report["skipped"] or not report["qualificationRequested"] or not report["qualified"]
+            or [r["id"] for r in report["claims"]] != [claim]):
+        raise ValueError(f"{app.name}: expected a qualified plan with limited scope")
+    result = report["claims"][0]
+    if (not result["qualified"] or result["implementation"] != "unresolved"
+            or set(result["qualifiedEvidence"]) != expected or set(result["evidenceKinds"]) != kinds):
+        raise ValueError(f"{app.name}: incomplete or overstated claim evidence")
+    steps = next(row for row in report["checks"] if row["kind"] == "steps")
+    evidence = json.loads((directory / steps["name"] / "result.json").read_bytes())
+    phases = evidence["phases"]
+    if (evidence["status"] != "bounded" or set(phases) != {"native", "installed"}
+            or any(not p["selectedCommits"] or p["exclusions"] for p in phases.values())):
+        raise ValueError(f"{app.name}: the packaged example must check all observed steps")
+    return phases
+
+
+def reject_extra_credit(cli, output, app, jar, env):
+    """Keep the original evidence intact and challenge its check on real Rust."""
+    broken = output / "extra-credit"
+    broken.mkdir()
+    for path in ("src", "proof"):
+        shutil.copytree(app / path, broken / path)
+    for path in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "build.rs"):
+        shutil.copyfile(app / path, broken / path)
+    book = broken / "src/book/mod.rs"
+    original = book.read_text()
+    if original.count("self.credited += amount;") != 1:
+        raise ValueError("the extra-credit control must change exactly one Rust credit")
+    book.write_text(original.replace("self.credited += amount;", "self.credited += amount + 1;"))
+    directory = output / "credit-control"
+    result = subprocess.run([
+        cli, "model", "compare", "--target", "portable", "--model", "proof/BookRules.tla",
+        "--tlc-jar", jar, "--input", "proof/book.rs", "--input", "src/book/mod.rs",
+        "--input", "Cargo.lock", "--min-states", "24", "--require-outcome", "commit",
+        "--require-outcome", "refusal", "--out-dir", directory, "--",
+        "cargo", "test", "--offline", "--locked", "--lib", "settlement_graph",
+    ], cwd=broken, env=env)
+    report = json.loads((directory / "report.json").read_bytes())
+    row = report["counterexample"]
+    expected = [63, 37, 0, 0, 7, 37, 1, 37, 7, 37, 1, 1]
+    if (result.returncode != 1 or report["status"] != "refuted" or report["phase"] != "native"
+            or report["final"] is not True or row["prefix"] != [[0, 0, 0, 0]]
+            or row["action"] != [1, 7, 37, 1] or row["expected"]["after"] != expected
+            or row["observed"]["after"] != [*expected[:7], 38, *expected[8:]]
+            or any(row[side]["kind"] != "commit" or row[side]["reply"] != [1]
+                   for side in ("expected", "observed"))):
+        raise ValueError("expected a committed credit of 38 instead of 37 in the faulty Rust owner")
+    return digest(directory / "report.json")
+
+
 def rehearse_workspace(cli, output, jar, env, pocket_ic):
-    """Run the same editable design before and after building the packaged starter."""
+    """Run the same editable designs before and after building the packaged starters."""
+    idea = rehearse_design(cli, output, jar, env)
     app = output / "settlement"
     run(cli, "new", app, "--example", "settlement", "--agent", "codex", cwd=output, env=env)
+    guide = Path(run(cli, "docs", "cdk-rsx", "docs/migrating-0.1.5.md", "--offline",
+                     cwd=app, env=env, capture=True).strip())
+    if "Prepare<ClosureNotice, CommitToken>" not in guide.read_text():
+        raise ValueError("the resolved SDK must ship the direct Rechain port")
     run(cli, "proof", "check", "--design-only", "--tlc-jar", jar,
         "--out-dir", output / "design", cwd=app, env=env)
     design = json.loads((output / "design/report.json").read_bytes())
@@ -965,22 +1050,20 @@ def rehearse_workspace(cli, output, jar, env, pocket_ic):
             {"NeverHeldAfterCredit", "NeverPaid", "NeverRecovered", "NeverStale"}):
         raise ValueError("the settlement design must exercise recovery and detect both unsafe policies")
     result = {"design": digest(output / "design/report.json")}
+    rechain = {}
     if pocket_ic:
-        run("npm", "ci", "--ignore-scripts", "--prefix", "test", cwd=app, env=env)
-        run(cli, "proof", "check", "--tlc-jar", jar, "--pocket-ic", pocket_ic, "--offline",
-            "--compatibility-package-archives", output / "package-target/package",
-            "--out-dir", output / "workspace", cwd=app, env=env)
-        full = json.loads((output / "workspace/report.json").read_bytes())
+        common = {"model", "control", "build", "installed", "induction", "steps"}
+        steps = qualified_workspace(cli, output, app, output / "workspace", jar, env, pocket_ic,
+                                    "ExactSettlement", {"workflow-trace", "installed-steps"},
+                                    common | {"contracts", "custom", "workflow"})
+        if steps["native"]["rows"] != 192 or steps["installed"]["rows"] != 12:
+            raise ValueError("the Settlement relation must cover 192 native and 12 installed rows")
+        result["extra_credit_control"] = reject_extra_credit(cli, output, app, jar, env)
         delivery = json.loads((output / "workspace/workflow/report.json").read_bytes())
         trace = delivery["workflowTrace"]
         if (trace["status"] != "matched" or
                 [match["step"] for match in trace["matches"]] != ["Blocked", "Denied", "Paid"]):
             raise ValueError("the installed payment did not match one compiled Takt execution")
-        if (full["status"] != "checks-passed" or full["implementation"] != "unresolved"
-                or full["skipped"] or [r["id"] for r in full["claims"]] != ["ExactSettlement"]
-                or set(full["claims"][0]["evidenceKinds"]) !=
-                {"model", "control", "build", "contracts", "custom", "workflow", "installed"}):
-            raise ValueError("incomplete or overstated settlement evidence")
         view = output / "settlement.html"
         run(cli, "takt", "view", "src/workflows/payout/payout.takt.json",
             "--guide", "workflow-guide.json",
@@ -990,7 +1073,15 @@ def rehearse_workspace(cli, output, jar, env, pocket_ic):
         if [c["step"] for c in json.loads(payload)["checkpoints"]] != ["Blocked", "Denied", "Paid"]:
             raise ValueError("the workflow view lost a matched checkpoint")
         result["workspace"] = digest(output / "workspace/report.json")
-    return result
+        notices = output / "notices"
+        run(cli, "new", notices, "--example", "rechain", "--agent", "codex", cwd=output, env=env)
+        directory = output / "notice-workspace"
+        rows = qualified_workspace(cli, output, notices, directory, jar, env, pocket_ic,
+                                   "Monotone", {"installed-steps"}, common)
+        if rows["native"]["rows"] != 168 or rows["installed"]["rows"] != 6:
+            raise ValueError("the Rechain relation must cover 168 native transitions and six installed calls")
+        rechain["workspace"] = digest(directory / "report.json")
+    return {"idea": idea, "settlement": result, "rechain": rechain}
 
 
 def rehearse_proofs(output, version, jar, cargo, env, pocket_ic=None):
@@ -1016,7 +1107,7 @@ NeverRefused == ~(phase = "Denied" /\ ~pending)
         env = dict(env, POCKET_IC_BIN=str(pocket_ic), npm_config_cache=str(output / "npm-cache"))
         for consumer in (app, variant):
             run("npm", "ci", "--ignore-scripts", "--prefix", "test", cwd=consumer, env=env)
-    settlement = rehearse_workspace(cli, output, jar, env, pocket_ic)
+    workspaces = rehearse_workspace(cli, output, jar, env, pocket_ic)
 
     def build(consumer, name, directory, *flags):
         run(cli, "build", "--name", name, "--features", "delivery-pilot", "--locked", "--offline",
@@ -1185,7 +1276,7 @@ NeverRefused == ~(phase = "Denied" /\ ~pending)
             raise ValueError("failed to reproduce the app's refusal counterexample")
         controls.append("application-replay")
     write_json(output / "result.json", {"status": "PASS", "scope": "packaged downstream rehearsal",
-               "settlement": settlement,
+               **workspaces,
                "manifest": digest(manifest), "report": digest(report),
                "idempotent": {"manifest": digest(second), "report": digest(output / "idempotent-proof/report.json")},
                "replay": replays, "rejected": controls, "implementation": result["implementation"]})
