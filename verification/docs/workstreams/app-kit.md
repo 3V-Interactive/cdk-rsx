@@ -235,10 +235,12 @@ kit="$PWD/kit/verification"
 lib="$kit/proofs"
 run=$(mktemp -d)
 (
+  set -e
+  cp "$jar" "$run/tlc.jar"
   cd proof
-  java -Djava.io.tmpdir="$run" -XX:+UseParallelGC -Xmx512m \
+  env -i PATH="$PATH" java -Djava.io.tmpdir="$run" -XX:+UseParallelGC -Xmx512m \
     -DTLA-Library="$lib/app-kit:$kit/targets/ic:$lib/ic-protocol:$lib/async-delivery" \
-    -cp "$jar" tlc2.TLC -workers 1 -fp 0 -seed 1 \
+    -cp "$run/tlc.jar" tlc2.TLC -workers 1 -fp 0 -seed 1 \
     -metadir "$run/states" -config Market.cfg Market.tla
 )
 ```

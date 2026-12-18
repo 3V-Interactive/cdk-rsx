@@ -29,12 +29,15 @@ run the following once.
   set -eu
   jar=cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar
   mkdir -p "$(dirname "$jar")"
+  pin=936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
   if [ ! -e "$jar" ]; then
     temp=$(mktemp "$jar.XXXXXX")
     trap 'rm -f "$temp"' EXIT
     curl -fsSL https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o "$temp"
-    echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $temp" | sha256sum --check
+    echo "$pin  $temp" | sha256sum --check
     mv "$temp" "$jar"
+  else
+    echo "$pin  $jar" | sha256sum --check
   fi
 )
 ```
