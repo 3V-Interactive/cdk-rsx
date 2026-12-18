@@ -165,8 +165,11 @@ def main():
     subprocess.run(['python3', '-EB', portable / 'tools/app_kit.py', '--jar', jar,
                     '--output', out / 'standalone'], cwd=out, check=True)
     report = json.loads((out / 'standalone/summary.json').read_text())
+    # Each of the seven (last, count) pairs is reachable with either
+    # value of the last-refusal flag. GraphProject omits that flag.
     require(report['target'] == 'portable' and report['module'] == 'Notices'
-            and report['results'][0]['distinctStates'] == 7
+            and report['results'][0]['outcome'] == 'bounded'
+            and report['results'][0]['distinctStates'] == 14
             and report['results'][1]['outcome'] == 'witness', 'Portable export cannot run on its own')
     # These three mistakes all used to report only an empty state search.
     # Exercise the exported runner, including errors in a sibling module.

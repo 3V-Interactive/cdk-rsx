@@ -35,7 +35,10 @@ combined per node to keep the solver’s trace smaller.
 
 The positive cover requires actual reuse with the right leaf still unread.
 The negative must fail only at `NEGATIVE_REUSE_MAPPER_MISSES_RELEASED_LEAF`.
-Both harnesses use the release check’s bounds. The mapper belongs to this
+Both mapper harnesses allow 180 seconds for the extra work after the drain.
+They retain the release check's unwind bounds and safety checks. A timeout
+fails the gate even if the solver has already checked some assertions.
+The mapper belongs to this
 fixture. The wider `attempt` action also executes the selected SDK builder
 statements and checks an exterior allocation. Its timeout records carry no
 downstream proof claim.

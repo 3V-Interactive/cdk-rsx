@@ -33,7 +33,12 @@ CONTROLS = {
                         'owner.balance = owner.balance.min(change.next_balance);'),
 }
 SUITES = {s: {'logged::transfer_commit'} for s in ('proof', *CONTROLS)}
-SECONDS = 300
+
+
+def harness_seconds(suite):
+    # This control deliberately commits on the refusal path, so CBMC also
+    # follows both owner writes and checks the retained frame on that path.
+    return 420 if suite == 'refusal-negative' else 300
 
 
 def inputs():
@@ -116,4 +121,4 @@ if __name__ == '__main__':
     for suite in SUITES if action == 'all' else [action]:
         source_kani.run(COMPONENT, suite, SUITES[suite], scope=SCOPE, inputs=inputs, audit=audit_source,
                         stage=stage, negative=MARKER if suite in CONTROLS else None,
-                        cbmc_args=admission.CBMC, seconds=SECONDS)
+                        cbmc_args=admission.CBMC, seconds=harness_seconds(suite))

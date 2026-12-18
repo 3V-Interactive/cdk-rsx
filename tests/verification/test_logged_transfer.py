@@ -8,6 +8,11 @@ from rust_source import complete_item
 
 
 class LoggedTransferTests(unittest.TestCase):
+    def test_only_the_commit_on_refusal_control_has_extra_time(self):
+        self.assertEqual({name: logged.harness_seconds(name) for name in logged.SUITES},
+                         {'proof': 300, 'payload-negative': 300, 'refusal-negative': 420,
+                          'credit-negative': 300})
+
     def test_exact_dispatch_and_replay_bindings(self):
         files = logged.stage('proof')
         typed = logged.typed.staged_sources('proof')

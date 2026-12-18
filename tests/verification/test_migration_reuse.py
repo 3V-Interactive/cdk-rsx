@@ -94,7 +94,8 @@ class MigrationReuseAdmission(unittest.TestCase):
         cases = (m.PROOFS / 'cases.rs').read_text()
         for suite in ('release', 'release-negative', 'mapper', 'mapper-negative', 'attempt', 'negative'):
             command = m.command(self.out, suite)
-            self.assertEqual(command[command.index('--harness-timeout') + 1], '90s')
+            expected = '180s' if suite in ('mapper', 'mapper-negative') else '90s'
+            self.assertEqual(command[command.index('--harness-timeout') + 1], expected)
             self.assertFalse(any(v.startswith('--no-') for v in command))
             name, = m.SUITES[suite]
             self.assertIn('#[kani::unwind(9)]\nfn ' + name.split('::')[-1] + '(', cases)

@@ -77,7 +77,9 @@ Other record policies and reducer trees need their own correspondence arguments.
 
 Use the [isolated Kani installation](kani-provenance.md) in a clean checkout.
 The native64 check uses unwind 4, a separate `memcmp` bound of 36 and a
-300-second timeout for each harness.
+300-second timeout per harness. The refusal control allows 420 seconds
+because it also executes the two writes on the refusal path. It must
+fail at the designated assertion. A timeout does not count.
 
 ```sh
 python3 -B tests/verification/run.py test_logged_transfer

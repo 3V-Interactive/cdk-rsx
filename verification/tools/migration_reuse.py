@@ -151,9 +151,15 @@ def environment(out):
                CARGO_HOME=str(out / 'cargo-home'), CARGO_NET_OFFLINE='true',
                RUSTFLAGS='--edition=2024 -A dead_code --check-cfg=cfg(test)')
     return env
+def harness_timeout(suite):
+    # The mapper continues past the drain and checks the temporary slot's
+    # full reuse and retirement. Keep the joined attempt's separate cap.
+    return '180s' if suite in ('mapper', 'mapper-negative') else '90s'
+
 def command(out, suite):
     args = list(map(str, [kani.LAUNCHER / 'kani', out / 'main.rs', '--target-dir', out / 'target',
-                         '-Z', 'unstable-options', '--harness-timeout', '90s', '--exact', '--export-json', out / 'result.json']))
+                         '-Z', 'unstable-options', '--harness-timeout', harness_timeout(suite),
+                         '--exact', '--export-json', out / 'result.json']))
     for name in sorted(SUITES[suite]): args += ['--harness', name]
     return args + ['--cbmc-args', '--unwindset', DRAIN_LOOP + ':3']
 def declaration(out, suite, identity, tool):
@@ -163,7 +169,7 @@ def declaration(out, suite, identity, tool):
                  'the fixture mapper sharing that image. Check temporary reuse of the exhausted leaf, '
                  'pending source, completed target child, conversion and retirement counts. Six typed '
                  'slots, three-byte codec, six-cell Vec. No production Arena, prior history, builder, '
-                 'exterior Box or IC claim. Ordinary checks, unwind 9 and Drain loop 3, harness 90s.')
+                 f'exterior Box or IC claim. Ordinary checks, unwind 9 and Drain loop 3, harness {harness_timeout(suite)}.')
     return {**identity, 'sources': snapshot(), 'staged': {n: digest(v) for n, v in sources(suite).items()},
             'binaries': tool, 'suite': suite, 'scope': scope, 'command': command(out, suite),
             'environment': environment(out), 'cwd': str(ROOT), 'target': kani.PIN['target'],
