@@ -68,17 +68,22 @@ context block comparison. Benchmark-only definition changes can establish a new
 baseline with **no comparable delta**; simultaneous product/workload changes
 need a common valid harness.
 
-Heavy16 can compare the Rechain migration from the separate block argument to
-the Store authority parameter. Six signature lines changed in
-[`WorkView` and `PruneOnly`](../benches/rrt/canister/src/ledger/mod.rs).
-Both reducers ignored the block number and the method bodies are byte-identical.
-The [runner](../benches/ci/run.py) pins both complete ledger files by SHA-256.
-It reconstructs the expected base workload by changing just that file's digest
-in the candidate workload. Only this exact forward pair qualifies. Both builds
-run the same full workload, including the maintenance tail. The comparison
-still requires equal measured work, results and environment. The reports keep
-their original hashes, and `comparison.rechainSignatures` lists both ledger
-and workload hashes when this rule applies.
+Heavy16 keeps the default direct reducer on both sides of the
+[Rechain migration](../benches/rrt/canister/src/ledger/mod.rs). The candidate
+uses Store's authority parameter and shares its business decisions with the
+optional recorded and nested controls. The [runner](../benches/ci/run.py)
+pins the complete set of changed fixture files, including the feature
+manifest, selector and catalog changes and every new child module. It
+reconstructs the expected base workload digest only for that exact forward
+migration. Both revisions must still run the complete workload and maintenance
+tail. Work and per-canister ledger results must match. The reports retain
+their original identities in `comparison.rechainOwners`.
+
+Run [the three-way owner comparison](../benches/rrt/README.md#rechain-reducer-comparison)
+with `python3 tools/test.py run --task qualification:heavy16-reducers` for
+same-revision measurements of the alternative reducer paths. This optional
+qualification uses fresh installations and checks populated KEEP for each
+image separately.
 
 When the base predates the PQ groups, the crypto report records their measurements
 as `newBaselineRows` without deltas. For the original four cases the runner checks

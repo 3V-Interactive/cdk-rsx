@@ -10,6 +10,9 @@ crate-type = ["cdylib", "rlib"]
 name = "wire-interface"
 path = "src/bin/wire.rs"
 [features]
+# Controls share the canonical Wire workload and run on separate fresh installs.
+recorded-owner = []
+nested-owners = ["recorded-owner"]
 tripwire-workload = ["tripwire", "cdk-rsx-reactor/tripwire-workload", "cdk-rsx-takt/tripwire-workload", "cdk-rsx-rechain/tripwire-workload"]
 tripwire = ["cdk-rsx-reactor/tripwire"]
 page-profile = ["cdk-rsx/page-profile", "cdk-rsx-reactor/page-profile"]

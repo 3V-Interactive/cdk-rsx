@@ -100,7 +100,9 @@ def main():
     assert manifest["app"] == "rrt"
     assert manifest["format"] == "rrt-typed-root-artifacts-v1"
     assert manifest["package"] == "rrt-fourcans-canister"
-    assert manifest["features"] in ([], ["tripwire"], ["tripwire", "tripwire-workload"]), "select one exact benchmark codec image"
+    images = ([], ["recorded-owner"], ["nested-owners", "recorded-owner"],
+              ["tripwire"], ["tripwire", "tripwire-workload"])
+    assert manifest["features"] in images, "select one exact benchmark codec image"
     wasm_sha256 = manifest["wasmSha256"]
     assert manifest["sourceUnchangedDuringBuild"] is True
     dependencies = host_dependencies(source)

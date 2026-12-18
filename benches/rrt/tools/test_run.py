@@ -82,5 +82,37 @@ class RuntimeOwnershipTests(unittest.TestCase):
                 heavy.runtime_input(manifest, {})
 
 
+spec = importlib.util.spec_from_file_location("reducers", Path(__file__).parents[1] / "controls/reducers.py")
+reducers = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(reducers)
+
+
+class ReducerComparisonTests(unittest.TestCase):
+    def cases(self):
+        return {name: {"features": features, "context": {"target": "wasm64"}, "checks": {"keep": True},
+                       "work": {"ledgerResults": [{"total": 123}]}, "wireSha256": "wire",
+                       "sourceClosureSha256": "sources",
+                       "metrics": {"instructions": str(100 + index), "physicalCalls": str(500 - index)}}
+                for index, (name, features) in enumerate(reducers.IMAGES.items())}
+
+    def test_matched_variants_retain_costs_and_compare_against_direct(self):
+        report = reducers.compare(self.cases())
+        self.assertEqual(report["work"]["ledgerResults"], [{"total": 123}])
+        self.assertEqual(report["variants"]["recorded-owner"]["instructionDelta"], 1)
+        self.assertEqual(report["variants"]["nested-owners"]["instructionDelta"], 2)
+        self.assertEqual(report["variants"]["nested-owners"]["metrics"]["physicalCalls"], "498")
+
+    def test_changed_context_work_features_or_missing_controls_are_rejected(self):
+        for field in ("context", "work", "features", "wireSha256", "sourceClosureSha256", "checks"):
+            cases = self.cases()
+            cases["nested-owners"][field] = []
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                reducers.compare(cases)
+        cases = self.cases()
+        del cases["recorded-owner"]
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            reducers.compare(cases)
+
+
 if __name__ == "__main__":
     unittest.main()

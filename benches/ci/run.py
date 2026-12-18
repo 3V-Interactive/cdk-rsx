@@ -53,14 +53,16 @@ def normalized(suite, output):
         if data["status"] != "PASS":
             raise ValueError("Heavy16 audit did not pass")
         latency = data["workflow_latency_millis"]
-        return [metric_row("heavy16", data["exact_work"],
+        # Compare actual owner outputs per cell as well as fleet totals.
+        work = {**data["exact_work"], "ledgerResults": data["ledger_results"]}
+        return [metric_row("heavy16", work,
             instructions=data["complete"]["replicated"]["instructions"],
             heapPageInstructions=data["complete"]["replicated"]["pageAccessInstructions"],
             heapCapacityBytes=data["memory_after_drain"]["wasm_memory_size"],
             stableCapacityBytes=data["memory_after_drain"]["stable_memory_size"],
             simulatedMillis=data["complete_millis"],
             workflowLatencyP95Millis=latency["p95"],
-            physicalCalls=data["physical_calls"])], data["exact_work"]
+            physicalCalls=data["physical_calls"])], work
     data = json.loads((output / ("result.json" if suite == "collections" else "results.json")).read_text())
     if data["status"] != "PASS":
         raise ValueError(f"{suite} returned partial or failed measurements")
@@ -118,6 +120,8 @@ def workload_inputs(source, suite, measurement_root=None):
                  "collections": ["benches/minima-graph"]}[suite]
     fixtures = {path.relative_to(source).as_posix(): path for name in roots for path in (source / name).rglob("*")
                 if path.is_file() and path.suffix in {".rs", ".c", ".h", ".bin", ".hex", ".json", ".kat"}}
+    if suite == "heavy16" and (source / HEAVY16_MANIFEST).is_file():
+        fixtures[HEAVY16_MANIFEST] = source / HEAVY16_MANIFEST
     if suite == "crypto":
         vector = "cdk-rsx/crates/crypto/lean-xmss/tests/vectors/known.kat"
         if (source / vector).is_file():
@@ -274,23 +278,37 @@ def workload_hash(source, suite, measurement_root=None):
     return fingerprint(workload_digests(source, suite, measurement_root))
 
 
+HEAVY16_MANIFEST = "benches/rrt/canister/Cargo.toml"
 HEAVY16_LEDGER = "benches/rrt/canister/src/ledger/mod.rs"
-# The six WorkView/PruneOnly signatures migrated to Store's authority parameter.
-# Pin the complete source on each side so this cannot admit a method-body edit.
+HEAVY16_NESTED = "benches/rrt/canister/src/ledger/nested/"
+# Only this reviewed forward migration can compare unlike fixtures. The digest
+# covers every changed file, including the complete optional owner subtree.
 PREVIOUS_LEDGER = "cd3c9e535d8dd24025914aa5134d8129f4a5726b80bede43fdd66c7e5b35ffe9"
-STORE_LEDGER = "b4eb1b7c5d981ce4af8bdcb49bbe2acf338b4cbe1d5cfc95688b1acfc9e3bfb8"
+STORE_LEDGER = "74669e4eac7b8ffcb49d9285ad91eb84eb82b343f8e633ae3ded61c4dba6785c"
+PREVIOUS_FILES = {
+    HEAVY16_LEDGER: PREVIOUS_LEDGER,
+    HEAVY16_MANIFEST: "afacbf629eeae208be2933cafe78c2d0f00b014861f5ccb1340a11041d331485",
+    "benches/rrt/canister/src/ledger/selectors.rs": "c6860a9ea865dfbd03241f4052bf6053f4e61af0d8b6cfbbef54795127374029",
+    "benches/rrt/canister/src/root/memory/mod.rs": "1ffdb73329a368057e45cb0fa4f1ec79532c3f4f366d738baf81d2df6925986e",
+}
+OWNER_FILES_SHA256 = "b8596afc2d8ca2d741e92f4b7a0c422fe80c5db0b20f36d47bdba903250dcb17"
 
 
 def heavy16_predecessor(source, report):
-    """Expected full base workload with only the reviewed signature change reversed."""
+    """Expected full base workload with only the reviewed owner migration reversed."""
     if report["suite"] != "heavy16" or report.get("ledgerSha256") != STORE_LEDGER:
         return None
     files = workload_digests(source, "heavy16")
     if (files.get(HEAVY16_LEDGER) != STORE_LEDGER or fingerprint(files) != report["workloadSha256"]
             or report["context"]["workload"].get("definitionSha256") != report["workloadSha256"]):
         raise ValueError("Heavy16 candidate workload does not match the measured fixture")
-    files[HEAVY16_LEDGER] = PREVIOUS_LEDGER
-    return fingerprint(files)
+    changes = {name: digest for name, digest in files.items()
+               if name in PREVIOUS_FILES or name.startswith(HEAVY16_NESTED)}
+    if fingerprint(changes) != OWNER_FILES_SHA256:
+        return None
+    for name in changes:
+        del files[name]
+    return fingerprint(files | PREVIOUS_FILES)
 
 
 def original_crypto_hash(source, host):
@@ -533,7 +551,7 @@ def complete_comparison(report, args, source, output, binary, env, *, lookup=Non
         value = result_tools.compare_benchmarks(before, candidate, allow_new=allow_new,
                                                allow_dirty_candidate=allow_dirty)
         if migrated:
-            value["rechainSignatures"] = {
+            value["rechainOwners"] = {
                 "base": {"workloadSha256": previous, "ledgerSha256": PREVIOUS_LEDGER},
                 "head": {"workloadSha256": report["workloadSha256"], "ledgerSha256": STORE_LEDGER}}
         if candidate is not report:

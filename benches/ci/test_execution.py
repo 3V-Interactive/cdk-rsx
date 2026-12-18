@@ -358,29 +358,27 @@ class BaselineExecution(unittest.TestCase):
         return report
 
     def heavy16_pair(self):
-        # Reconstruct the reviewed predecessor without requiring Git history in CI.
-        head = self.root / runner.HEAVY16_LEDGER
-        head.parent.mkdir(parents=True)
-        head.write_bytes((runner.REPOSITORY_ROOT / runner.HEAVY16_LEDGER).read_bytes())
-        self.assertEqual(runner.sha(head), runner.STORE_LEDGER)
-        old = head.read_bytes()
-        for current, prior in (
-                (b"Prepare<Envelope<'_>, CommitToken>", b"Prepare<Envelope<'_>>"),
-                (b"Commit<Envelope<'_>, CommitToken>", b"Commit<Envelope<'_>>"),
-                (b"plan: Self::Plan, _: &CommitToken", b"plan: Plan, _: u64, _: &CommitToken"),
-                (b"Prepare<MaintenanceAction, CommitToken>", b"Prepare<MaintenanceAction>"),
-                (b"Commit<MaintenanceAction, CommitToken>", b"Commit<MaintenanceAction>"),
-                (b"_: Self::Plan, _: &CommitToken", b"_: (), _: u64, _: &CommitToken")):
-            self.assertEqual(old.count(current), 1)
-            old = old.replace(current, prior)
-        base = self.root / "base" / runner.HEAVY16_LEDGER
-        base.parent.mkdir(parents=True)
-        base.write_bytes(old)
-        self.assertEqual(runner.sha(base), runner.PREVIOUS_LEDGER)
+        # Exercise admission independently of live ledger text and Git history.
+        base = self.root / "base"
+        for root, label in ((base, "base"), (self.root, "candidate")):
+            for name in (runner.HEAVY16_LEDGER, runner.HEAVY16_MANIFEST):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(f"{label} {name}")
+        child = self.root / runner.HEAVY16_NESTED / "mod.rs"
+        child.parent.mkdir()
+        child.write_text("owner")
+        pins = patch.multiple(runner,
+            PREVIOUS_LEDGER=runner.sha(base / runner.HEAVY16_LEDGER),
+            STORE_LEDGER=runner.sha(self.root / runner.HEAVY16_LEDGER),
+            PREVIOUS_FILES=runner.workload_digests(base, "heavy16"),
+            OWNER_FILES_SHA256=runner.workload_hash(self.root, "heavy16"))
+        pins.start()
+        self.addCleanup(pins.stop)
         self.report = self.heavy16_payload(self.root, HEAD)
         return self.heavy16_payload(self.root / "base", BASE)
 
-    def test_rechain_signature_migration_measures_both_workloads_and_keeps_raw_identities(self):
+    def test_rechain_owner_migration_measures_both_workloads_and_keeps_raw_identities(self):
         before = self.heavy16_pair()
         self.report["rows"][0]["metrics"]["instructions"] = "102"
         @contextmanager
@@ -399,11 +397,11 @@ class BaselineExecution(unittest.TestCase):
         self.assertEqual(comparison["rows"][0]["deltaPercent"]["instructions"], "2")
         self.assertNotEqual(before["workloadSha256"], self.report["workloadSha256"])
         for label, report in (("base", before), ("head", self.report)):
-            self.assertEqual(comparison["rechainSignatures"][label],
+            self.assertEqual(comparison["rechainOwners"][label],
                              {key: report[key] for key in ("workloadSha256", "ledgerSha256")})
             self.assertEqual(report["context"]["workload"]["definitionSha256"], report["workloadSha256"])
 
-    def test_rechain_signature_migration_refuses_changed_work_context_and_provenance(self):
+    def test_rechain_owner_migration_refuses_changed_work_context_and_provenance(self):
         before = self.heavy16_pair()
         for path, replacement in (
                 (("work", "steps"), 593999), (("rows", 0, "workSha256"), "d" * 64),
@@ -417,11 +415,14 @@ class BaselineExecution(unittest.TestCase):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 self.execute(lookup=lambda *args: {"task": {"benchmark": altered}, "path": "fixture"})
 
-    def test_rechain_signature_migration_refuses_other_ledger_or_fixture_edits_on_either_side(self):
+    def test_rechain_owner_migration_refuses_other_ledger_or_fixture_edits_on_either_side(self):
         before = self.heavy16_pair()
         for tree, report in ((self.root / "base", before), (self.root, self.report)):
-            for name in (runner.HEAVY16_LEDGER, "benches/rrt/canister/src/other.rs"):
+            for name in (runner.HEAVY16_LEDGER, runner.HEAVY16_MANIFEST,
+                         runner.HEAVY16_NESTED + "mod.rs", runner.HEAVY16_NESTED + "extra.rs",
+                         "benches/rrt/canister/src/other.rs"):
                 fixture = tree / name
+                fixture.parent.mkdir(exist_ok=True)
                 original = fixture.read_bytes() if fixture.exists() else None
                 fixture.write_bytes((original or b"") + b"// changed\n")
                 altered = self.heavy16_payload(tree, report["sourceCommit"])
@@ -433,14 +434,14 @@ class BaselineExecution(unittest.TestCase):
                 else:
                     fixture.write_bytes(original)
 
-    def test_same_heavy16_ledger_compares_directly_without_signature_projection(self):
+    def test_same_heavy16_ledger_compares_directly_without_owner_projection(self):
         self.heavy16_pair()
         before = self.heavy16_payload(self.root, BASE)
         self.execute(lookup=lambda *args: {"task": {"benchmark": before}, "path": "fixture"})
-        self.assertNotIn("rechainSignatures", self.report["comparison"])
+        self.assertNotIn("rechainOwners", self.report["comparison"])
         self.assertEqual(self.report["comparison"]["status"], "passed")
 
-    def test_rechain_signature_migration_rechecks_candidate_before_projection(self):
+    def test_rechain_owner_migration_rechecks_candidate_before_projection(self):
         before = self.heavy16_pair()
         (self.root / runner.HEAVY16_LEDGER).write_text("stale checkout")
         with self.assertRaisesRegex(ValueError, "candidate workload"):

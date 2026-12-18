@@ -1,6 +1,6 @@
 # Heavy16 cost of composing Store reducers through Rechain
 
-The [recorded Store reducer](../../../benches/rrt/controls/rechain-owner.patch)
+The recorded Store reducer at `f580d861397bc9c46dbc91d8056098244b21ef27`
 cost **0.01691% more replicated instructions** than the
 [direct ledger](../../../benches/rrt/canister/src/ledger/mod.rs) on the
 same SDK. The difference was 16,033,200 instructions across 27,600
@@ -165,8 +165,8 @@ was built from that revision.
 ## Reproducing the four builds
 
 Use two fresh archives of each revision. Keep one direct ledger per
-revision. Apply that revision's [control](../../../benches/rrt/controls/rechain-owner.patch)
-to the other ledger. The two build inventories within each revision
+revision. Apply `benches/rrt/controls/rechain-owner.patch` from that
+revision to the other ledger. The two build inventories within each revision
 differed only in `benches/rrt/canister/src/ledger/mod.rs`.
 
 | Revision | Unified commit | SDK tree | Control SHA-256 |
@@ -174,7 +174,7 @@ differed only in `benches/rrt/canister/src/ledger/mod.rs`.
 | Earlier | `ea5fcc890a0e43836ac6adda8275cfb264e21c9c` | `59ec4809b81fc2e9929eca7eb3e088faf4a261bd` | `ae1455300c5324f2159c00990a23b8d6d7bcc5215286ddd99b9984a375332d88` |
 | Current | `f580d861397bc9c46dbc91d8056098244b21ef27` | `b74a59fb3f00a244333e63c57541f3dc612a9bdd` | `8173691abf5ab3d4c5b97c376630fb26f953391a5521d7ae7e53ee9256cf2ef2` |
 
-Follow the [Heavy16 procedure](../../../benches/rrt/README.md#rechain-reducer-comparison).
+Follow the procedure in each revision’s `benches/rrt/README.md`.
 Each worker had a private Cargo cache, target, Wire runtime, artifact,
 result and PocketIC state directory. In a frozen copy, pass
 `--source-root "$PWD" --source-revision "$revision"` to

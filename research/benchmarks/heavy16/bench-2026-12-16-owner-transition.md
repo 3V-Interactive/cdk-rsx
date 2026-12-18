@@ -88,14 +88,14 @@ correspondence between that binary and the IC checkout.
 
 ## How to reproduce the comparison
 
-Use fresh `git archive` copies for each row and follow the
-[Heavy16 instructions](../../../benches/rrt/README.md#rechain-reducer-comparison).
+Use fresh `git archive` copies for each row and follow the instructions in
+that revision’s `benches/rrt/README.md`.
 The baseline was unified commit
 `2bec26c64e677e4d5bebfcafc2ac4a2e14d67713`, SDK tree
 `c9c1108afbc944f8595b7c4b29b1d6140e6a4f71`. Both candidates were
 `0ead763d24cb58a8b1d396821b727a95c6222f17`, SDK tree
 `59ec4809b81fc2e9929eca7eb3e088faf4a261bd`. Apply
-[the control patch](../../../benches/rrt/controls/rechain-owner.patch)
+that revision’s `benches/rrt/controls/rechain-owner.patch`
 only to the third copy, using `git apply` inside the unpacked archive. Its
 SHA-256 was `ae1455300c5324f2159c00990a23b8d6d7bcc5215286ddd99b9984a375332d88`.
 For a frozen copy, pass `--source-root "$PWD" --source-revision "$revision"`

@@ -98,26 +98,41 @@ comparisons retain their own original formats and stated scope.
 
 ## Rechain reducer comparison
 
-The default ledger implements Store's `Prepare` and `Commit` by hand
-with Rechain's `CommitToken`. To measure the
-[owner transition](controls/rechain-owner.patch), apply
-`git apply --index benches/rrt/controls/rechain-owner.patch` in a separate
-disposable checkout of the same revision. The control builds a Store
-reducer with `pure(work.state, decide, apply)`. Rechain's `recorded`
-binds it to the business chain before replay admission. Both versions
-apply the same compact plan using the same Nyxus fields, replay
-checks, publication listener and recorded actions. Keep the maintenance
-reducer and seven workflow graphs unchanged.
+The [ledger](canister/src/ledger/mod.rs) uses the same authorization, unit
+bounds and checked arithmetic in three configurations. Each records one
+business action through the same chain, replay checks and publication
+listener. Maintenance and all seven workflow graphs stay fixed.
 
-Run the Rust and Python checks below on both trees. Build and install each
-version fresh using the commands above. Unset `CDK_RSX_WIRE_RUNTIME` before
-switching builds so each artifact gets its own generated client. On the
-second build, pass
-`--reference-interface /absolute/path/to/first/build/reactor_cell.wire.json`
-to check the public Wire descriptor. Compare both complete audits, including
-work, latency and memory, after each lifecycle check passes. This workload
-updates one record. Benchmark multi-owner dispatch and indexed writes
-separately with the application's actual population.
+| Cargo feature | Durable work state | Dispatch |
+| --- | --- | --- |
+| Default | One Nyxus record | Direct Store `Prepare` and `Commit` with Rechain's `CommitToken` |
+| `recorded-owner` | Same record and plan | `recorded(pure(work.state, decide, apply))` |
+| `nested-owners` | Caller plus [two private children](canister/src/ledger/nested/mod.rs) for totals and counts | One recorded tree prepares all three owners before writing any |
+
+For a matched comparison, run from the repository root with the pinned
+PocketIC executable and prepared dependencies described above. Choose a
+fresh output path.
+
+```sh
+python3 tools/test.py run --task benchmark-native:rrt-reducers
+python3 tools/test.py run --task qualification:heavy16-reducers --output tmp/heavy16-owners
+```
+
+The [runner](controls/reducers.py) builds all three images serially with an
+exclusive Cargo target and a separate Wire runtime per artifact. Each gets
+fresh installs, its own populated KEEP checks and a full Heavy16 run with
+the maintenance tail. The nested layout changes the installed catalog. This
+comparison does not exercise upgrades between variants.
+
+Read `tmp/heavy16-owners/heavy16-reducers/comparison.json` for instruction
+deltas against direct, simulated latency and throughput, memory capacity,
+cycles, physical calls and source identities. All three builds must agree on
+source closure, compiler, flags, public Wire descriptor, lifecycle checks,
+completed work and per-canister ledger results. Each image also retains its
+build, lifecycle and audit evidence. The default [CI screen](../../docs/ci-benchmarks.md)
+continues to compare direct against direct across revisions. The nested
+control measures two small children. Qualify collection-heavy or indexed
+writes with a representative application population.
 
 ## Rechain storage comparison
 

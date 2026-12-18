@@ -4,6 +4,13 @@ import {mkdir, open, readFile} from 'node:fs/promises';
 import {isAbsolute, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
+// Canonical Cargo feature sets. Nested owners also enable recorded-owner.
+export function assertHeavyImage(features) {
+  const images = [[], ['recorded-owner'], ['nested-owners', 'recorded-owner'],
+    ['tripwire'], ['tripwire', 'tripwire-workload']];
+  assert.ok(images.some(image => JSON.stringify(image) === JSON.stringify(features)), 'Unknown RRT codec image');
+}
+
 // Accept both forms, but never silently choose between duplicate arguments.
 export function flagValue(args, key, fallback) {
   const flag = `--${key}`;

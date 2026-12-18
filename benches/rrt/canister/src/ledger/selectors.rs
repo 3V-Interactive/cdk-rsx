@@ -22,8 +22,11 @@ pub struct View<'a, A: Access> {
 }
 impl<A: Access> View<'_, A> {
     pub fn counts(&self) -> Result<crate::wire::Counts> {
-        let [open, reserve, deliver, close, audit] =
-            self.owner.work.view(self.access).state.read()?.counts;
+        #[cfg(not(feature = "nested-owners"))]
+        let counts = self.owner.work.view(self.access).state.read()?.counts;
+        #[cfg(feature = "nested-owners")]
+        let counts = self.owner.work.summaries.counts(self.access)?;
+        let [open, reserve, deliver, close, audit] = counts;
         Ok(crate::wire::Counts {
             open: open.into(),
             reserve: reserve.into(),
@@ -36,7 +39,11 @@ impl<A: Access> View<'_, A> {
         Ok(self.total_value()?.into())
     }
     pub(crate) fn total_value(&self) -> Result<u64> {
-        Ok(self.owner.work.view(self.access).state.read()?.total)
+        #[cfg(not(feature = "nested-owners"))]
+        let total = self.owner.work.view(self.access).state.read()?.total;
+        #[cfg(feature = "nested-owners")]
+        let total = self.owner.work.summaries.total(self.access)?;
+        Ok(total)
     }
     pub fn last_caller(&self) -> Result<Option<cdk_rsx::Principal>> {
         let data = self.owner.work.view(self.access).state.read()?;

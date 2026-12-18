@@ -1,3 +1,4 @@
+import {assertHeavyImage} from './run-io.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {isAbsolute} from 'node:path';
@@ -23,7 +24,7 @@ function profileFor(manifest) {
   assert.equal(manifest.format, 'rrt-typed-root-artifacts-v1');
   assert.equal(manifest.implementation, 'cdk-rsx');
   assert.equal(manifest.package, 'rrt-fourcans-canister', 'Unknown Rechain artifact package');
-  assert.ok([[], ['tripwire'], ['tripwire', 'tripwire-workload']].some(features => JSON.stringify(features) === JSON.stringify(manifest.features)), 'Unknown RRT codec image');
+  assertHeavyImage(manifest.features);
   return {format: manifest.features.includes('tripwire-workload') ? formatTripwire : formatV3};
 }
 export function rechainFormat(manifest) { return profileFor(manifest).format; }

@@ -1,3 +1,4 @@
+import {assertHeavyImage} from '../support/run-io.mjs';
 import assert from 'node:assert/strict';
 import {basename, dirname, isAbsolute, join, resolve} from 'node:path';
 
@@ -14,9 +15,7 @@ export function heavyArtifact(manifest) {
   assert.equal(manifest.implementation, 'cdk-rsx');
   assert.equal(manifest.package, 'rrt-fourcans-canister');
   assert.equal(manifest.sourceUnchangedDuringBuild, true);
-  assert.ok([[], ['tripwire'], ['tripwire', 'tripwire-workload']].some(
-    features => JSON.stringify(features) === JSON.stringify(manifest.features)),
-    'Select one exact benchmark codec image');
+  assertHeavyImage(manifest.features);
   assert.equal(manifest.canonicalBuild.runtime, 'typed-root');
   const manifestPath = manifest.canonicalBuild.manifest_path;
   const sourceRoot = resolve(dirname(manifestPath), '../../..');

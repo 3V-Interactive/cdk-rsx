@@ -233,6 +233,8 @@ console.log(JSON.stringify({status:'PASS',source_commit:manifest.commit??launch.
  omitted_executables:omittedExecutables,
  artifact_sha256:wasmSha256,block_hash_contract:blockHashContract,source_closure_sha256:sha(JSON.stringify(sourceRows)),result_sha256:sha(resultBytes),loader_sha256:recordedLoader.sha256,
  build_input_files:sourceRows.length,pinned_workflow_graphs:Object.keys(graphHashes).length,
+ ledger_results:run.perCanister.map(({counts,total,lastCaller,admitted,fingerprints}) =>
+   ({counts,total,lastCaller,admitted,fingerprints})),
  exact_work:expectedWork,checked_trace_rows:seen.size,primary:totals.primary,complete:totals.completed,tail,functions,
  primary_rounds:run.rounds,tail_rounds:run.maintenanceTail.rounds,complete_rounds:run.completedWithMaintenance.rounds,
  primary_millis:run.simulatedMillis,primary_wall_millis:run.wallMillis,process_host_seconds:receipt.process_host_seconds,
