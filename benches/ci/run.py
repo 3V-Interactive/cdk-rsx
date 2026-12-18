@@ -264,10 +264,33 @@ def require_crypto_coverage(source, base):
         raise ValueError("Crypto performance coverage is blocked: add a matching bounded case for " + shown + extra)
 
 
-def workload_hash(source, suite, measurement_root=None):
+def workload_digests(source, suite, measurement_root=None):
     # Preserve the exact first repository relocation, not arbitrary source edits.
-    return fingerprint({name: hashlib.sha256(path.read_bytes().replace(b"cdk-rsx/ver1", b"cdk-rsx")).hexdigest()
-                        for name, path in workload_inputs(source, suite, measurement_root).items()})
+    return {name: hashlib.sha256(path.read_bytes().replace(b"cdk-rsx/ver1", b"cdk-rsx")).hexdigest()
+            for name, path in workload_inputs(source, suite, measurement_root).items()}
+
+
+def workload_hash(source, suite, measurement_root=None):
+    return fingerprint(workload_digests(source, suite, measurement_root))
+
+
+HEAVY16_LEDGER = "benches/rrt/canister/src/ledger/mod.rs"
+# The six WorkView/PruneOnly signatures migrated to Store's authority parameter.
+# Pin the complete source on each side so this cannot admit a method-body edit.
+PREVIOUS_LEDGER = "cd3c9e535d8dd24025914aa5134d8129f4a5726b80bede43fdd66c7e5b35ffe9"
+STORE_LEDGER = "b4eb1b7c5d981ce4af8bdcb49bbe2acf338b4cbe1d5cfc95688b1acfc9e3bfb8"
+
+
+def heavy16_predecessor(source, report):
+    """Expected full base workload with only the reviewed signature change reversed."""
+    if report["suite"] != "heavy16" or report.get("ledgerSha256") != STORE_LEDGER:
+        return None
+    files = workload_digests(source, "heavy16")
+    if (files.get(HEAVY16_LEDGER) != STORE_LEDGER or fingerprint(files) != report["workloadSha256"]
+            or report["context"]["workload"].get("definitionSha256") != report["workloadSha256"]):
+        raise ValueError("Heavy16 candidate workload does not match the measured fixture")
+    files[HEAVY16_LEDGER] = PREVIOUS_LEDGER
+    return fingerprint(files)
 
 
 def original_crypto_hash(source, host):
@@ -487,8 +510,19 @@ def complete_comparison(report, args, source, output, binary, env, *, lookup=Non
     """Reuse exact trusted history or execute the exact base; never use latest."""
     allow_dirty = os.environ.get("GITHUB_ACTIONS", "").lower() != "true"
     result_tools.validate_benchmark(report, allow_dirty=allow_dirty)
+    previous = heavy16_predecessor(source, report)
     def compare(before, *, allow_new=False):
         candidate = report
+        migrated = before and previous and before["workloadSha256"] == previous
+        if migrated:
+            result_tools.validate_benchmark(before, suite="heavy16", commit=args.compare_base)
+            workload = before["context"]["workload"]
+            if before.get("ledgerSha256") != PREVIOUS_LEDGER or workload.get("definitionSha256") != previous:
+                raise ValueError("Heavy16 base workload does not match the reviewed ledger")
+            # Compare copies. Keep both receipts, all work, rows and every other context field intact.
+            workload = {**workload, "definitionSha256": report["workloadSha256"]}
+            before = {**before, "workloadSha256": report["workloadSha256"],
+                      "context": {**before["context"], "workload": workload}}
         # A base without PQ implementations cannot produce those rows. Once both
         # revisions have PQ, compare all rows and the entire fixture as usual.
         if (before and report["suite"] == "crypto" and "pq" in report["work"]
@@ -498,6 +532,10 @@ def complete_comparison(report, args, source, output, binary, env, *, lookup=Non
             candidate = original_crypto_report(report, CONFIG["cryptoPq"])
         value = result_tools.compare_benchmarks(before, candidate, allow_new=allow_new,
                                                allow_dirty_candidate=allow_dirty)
+        if migrated:
+            value["rechainSignatures"] = {
+                "base": {"workloadSha256": previous, "ledgerSha256": PREVIOUS_LEDGER},
+                "head": {"workloadSha256": report["workloadSha256"], "ledgerSha256": STORE_LEDGER}}
         if candidate is not report:
             value["newBaselineRows"] = sorted(crypto_ids(CONFIG["cryptoPq"]))
         if report["sourceClean"] is not True:
@@ -534,7 +572,9 @@ def complete_comparison(report, args, source, output, binary, env, *, lookup=Non
         except ValueError:
             pass
     with impact_tools.snapshot(source, base) as frozen:
-        if workload_hash(frozen, args.suite) != report["workloadSha256"] and definition_only_change(source, base, args.suite, frozen):
+        if (workload_hash(frozen, args.suite) != report["workloadSha256"]
+                and not (previous and workload_hash(frozen, args.suite, source) == previous)
+                and definition_only_change(source, base, args.suite, frozen)):
             report["comparison"] = compare(None, allow_new=True)
             report["baseline"] = {"commit": base, "origin": "new-definition"}
             return
@@ -612,6 +652,8 @@ def main(argv=None):
         "serverSha256": sha(binary), "planSha256": fingerprint(CONFIG), "runnerSha256": sha(__file__),
         "workloadSha256": workload_hash(source, args.suite, measurement_root), "sourceBefore": before,
         "measurementSource": measurement_before, "rows": []}
+    if args.suite == "heavy16":
+        report["ledgerSha256"] = sha(source / HEAVY16_LEDGER)
     def save():
         (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     save()

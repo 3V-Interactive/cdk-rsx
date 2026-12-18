@@ -350,6 +350,102 @@ class BaselineExecution(unittest.TestCase):
         runner.complete_comparison(self.report, self.args, self.root, self.output, self.root / "pocket-ic", {},
                                    lookup=lookup, execute=execute)
 
+    def heavy16_payload(self, tree, commit):
+        report = payload(commit)
+        digest = runner.workload_hash(tree, "heavy16", self.root)
+        report.update(workloadSha256=digest, ledgerSha256=runner.sha(tree / runner.HEAVY16_LEDGER))
+        report["context"]["workload"]["definitionSha256"] = digest
+        return report
+
+    def heavy16_pair(self):
+        # Reconstruct the reviewed predecessor without requiring Git history in CI.
+        head = self.root / runner.HEAVY16_LEDGER
+        head.parent.mkdir(parents=True)
+        head.write_bytes((runner.REPOSITORY_ROOT / runner.HEAVY16_LEDGER).read_bytes())
+        self.assertEqual(runner.sha(head), runner.STORE_LEDGER)
+        old = head.read_bytes()
+        for current, prior in (
+                (b"Prepare<Envelope<'_>, CommitToken>", b"Prepare<Envelope<'_>>"),
+                (b"Commit<Envelope<'_>, CommitToken>", b"Commit<Envelope<'_>>"),
+                (b"plan: Self::Plan, _: &CommitToken", b"plan: Plan, _: u64, _: &CommitToken"),
+                (b"Prepare<MaintenanceAction, CommitToken>", b"Prepare<MaintenanceAction>"),
+                (b"Commit<MaintenanceAction, CommitToken>", b"Commit<MaintenanceAction>"),
+                (b"_: Self::Plan, _: &CommitToken", b"_: (), _: u64, _: &CommitToken")):
+            self.assertEqual(old.count(current), 1)
+            old = old.replace(current, prior)
+        base = self.root / "base" / runner.HEAVY16_LEDGER
+        base.parent.mkdir(parents=True)
+        base.write_bytes(old)
+        self.assertEqual(runner.sha(base), runner.PREVIOUS_LEDGER)
+        self.report = self.heavy16_payload(self.root, HEAD)
+        return self.heavy16_payload(self.root / "base", BASE)
+
+    def test_rechain_signature_migration_measures_both_workloads_and_keeps_raw_identities(self):
+        before = self.heavy16_pair()
+        self.report["rows"][0]["metrics"]["instructions"] = "102"
+        @contextmanager
+        def snapshot(*args):
+            yield self.root / "base"
+        def launch(command, **kwargs):
+            destination = Path(command[command.index("--output") + 1])
+            destination.mkdir()
+            (destination / "report.json").write_text(json.dumps(before))
+        with patch.object(runner.impact_tools, "snapshot", snapshot), \
+             patch.object(runner, "link_environment"), \
+             patch.object(runner, "definition_only_change", return_value=True):
+            self.execute(lookup=lambda *args: None, execute=launch)
+        self.assertEqual(self.report["baseline"]["origin"], "measured")
+        comparison = self.report["comparison"]
+        self.assertEqual(comparison["rows"][0]["deltaPercent"]["instructions"], "2")
+        self.assertNotEqual(before["workloadSha256"], self.report["workloadSha256"])
+        for label, report in (("base", before), ("head", self.report)):
+            self.assertEqual(comparison["rechainSignatures"][label],
+                             {key: report[key] for key in ("workloadSha256", "ledgerSha256")})
+            self.assertEqual(report["context"]["workload"]["definitionSha256"], report["workloadSha256"])
+
+    def test_rechain_signature_migration_refuses_changed_work_context_and_provenance(self):
+        before = self.heavy16_pair()
+        for path, replacement in (
+                (("work", "steps"), 593999), (("rows", 0, "workSha256"), "d" * 64),
+                (("context", "target"), "wasm32"), (("context", "workload", "definitionSha256"), HASH),
+                (("ledgerSha256",), HASH), (("sourceCommit",), HEAD)):
+            altered = copy.deepcopy(before)
+            obj = altered
+            for name in path[:-1]:
+                obj = obj[name]
+            obj[path[-1]] = replacement
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                self.execute(lookup=lambda *args: {"task": {"benchmark": altered}, "path": "fixture"})
+
+    def test_rechain_signature_migration_refuses_other_ledger_or_fixture_edits_on_either_side(self):
+        before = self.heavy16_pair()
+        for tree, report in ((self.root / "base", before), (self.root, self.report)):
+            for name in (runner.HEAVY16_LEDGER, "benches/rrt/canister/src/other.rs"):
+                fixture = tree / name
+                original = fixture.read_bytes() if fixture.exists() else None
+                fixture.write_bytes((original or b"") + b"// changed\n")
+                altered = self.heavy16_payload(tree, report["sourceCommit"])
+                with self.subTest(tree=tree, name=name), patch.dict(report, altered), \
+                     self.assertRaisesRegex(ValueError, "Unmatched workload"):
+                    self.execute(lookup=lambda *args: {"task": {"benchmark": before}, "path": "fixture"})
+                if original is None:
+                    fixture.unlink()
+                else:
+                    fixture.write_bytes(original)
+
+    def test_same_heavy16_ledger_compares_directly_without_signature_projection(self):
+        self.heavy16_pair()
+        before = self.heavy16_payload(self.root, BASE)
+        self.execute(lookup=lambda *args: {"task": {"benchmark": before}, "path": "fixture"})
+        self.assertNotIn("rechainSignatures", self.report["comparison"])
+        self.assertEqual(self.report["comparison"]["status"], "passed")
+
+    def test_rechain_signature_migration_rechecks_candidate_before_projection(self):
+        before = self.heavy16_pair()
+        (self.root / runner.HEAVY16_LEDGER).write_text("stale checkout")
+        with self.assertRaisesRegex(ValueError, "candidate workload"):
+            self.execute(lookup=lambda *args: {"task": {"benchmark": before}, "path": "fixture"})
+
     def test_crypto_introduction_compares_all_original_samples_and_keeps_new_rows(self):
         self.args.suite = "crypto"
         self.report.update(suite="crypto", originalCryptoSha256=HASH)

@@ -68,6 +68,18 @@ context block comparison. Benchmark-only definition changes can establish a new
 baseline with **no comparable delta**; simultaneous product/workload changes
 need a common valid harness.
 
+Heavy16 can compare the Rechain migration from the separate block argument to
+the Store authority parameter. Six signature lines changed in
+[`WorkView` and `PruneOnly`](../benches/rrt/canister/src/ledger/mod.rs).
+Both reducers ignored the block number and the method bodies are byte-identical.
+The [runner](../benches/ci/run.py) pins both complete ledger files by SHA-256.
+It reconstructs the expected base workload by changing just that file's digest
+in the candidate workload. Only this exact forward pair qualifies. Both builds
+run the same full workload, including the maintenance tail. The comparison
+still requires equal measured work, results and environment. The reports keep
+their original hashes, and `comparison.rechainSignatures` lists both ledger
+and workload hashes when this rule applies.
+
 When the base predates the PQ groups, the crypto report records their measurements
 as `newBaselineRows` without deltas. For the original four cases the runner checks
 the shared fixture hash after removing the additive PQ modules, registration
