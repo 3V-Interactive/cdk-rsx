@@ -9,10 +9,10 @@
   "scenarios": {
     "takt": {
       "package": "cdk-rsx-takt",
-      "scope": "Native engine timeouts, callback slots, exact retry bytes and operation keys, uncertainty, limits on local results, branch resumption and reconciliation. No proof of the caller's workflow or peer behavior.",
+      "scope": "Native engine timeouts, callback slots, exact retry bytes and operation keys, uncertainty, expiry before launch, limits on local results and immediate remote replies, branch resumption and reconciliation. No proof of the caller's workflow or peer behavior.",
       "producerTarget": "engine",
       "files": [
-        ["engine.rs", "0317d537ef9c190e40a52d67fe217bb980c6ffa716c9eac1ee483dad4b0a6cd6"],
+        ["engine.rs", "58873d375110aadf36b57e9091f6852461cd4ed87eb2f13d681cf2b6ca934ca9"],
         ["support/mod.rs", "4de21fcb33c129c535a372a528b95262c8644d210bfd82aed88d387a5b5cc6d1"]
       ]
     },

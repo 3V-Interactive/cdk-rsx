@@ -12,7 +12,7 @@ class Contracts(unittest.TestCase):
         spec = sdk.audit_source()
         self.assertEqual(len(spec['contracts']), 9)
         self.assertEqual(sum(len(prod['tests']) for contract in spec['contracts'].values()
-                             for prod in contract['producers']), 38)
+                             for prod in contract['producers']), 41)
         local = {case for prod in spec['contracts']['takt']['producers']
                  for case in prod['tests'] if case.startswith('oversized_local_')}
         self.assertEqual(local, {
@@ -21,6 +21,10 @@ class Contracts(unittest.TestCase):
             'oversized_local_branch_resumes_before_join',
             'oversized_local_terminal_and_resolved_error_do_not_run_next',
         })
+        takt = {p['target']: p['tests'] for p in spec['contracts']['takt']['producers']}
+        self.assertIn('first_expiry_fails_without_launch_and_releases_admission', takt['engine'])
+        self.assertIn('oversized_immediate_remote_reply_can_resolve_without_call_or_repreparation', takt['engine'])
+        self.assertEqual(takt['admission'], ['unsavable_request_fails_before_launch_and_releases_both_admission_slots'])
         self.assertNotIn('cdk-rsx-cli', spec['packages'])
         self.assertNotIn('cdk-rsx-takt-generator', spec['packages'])
         self.assertEqual(spec['target'], 'x86_64-unknown-linux-gnu')

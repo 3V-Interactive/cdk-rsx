@@ -194,20 +194,34 @@
             "oversized_local_branch_resumes_before_join",
             "oversized_local_terminal_and_resolved_error_do_not_run_next",
             "reconciliation_without_an_executed_callback_still_owns_the_only_native_slot",
-            "fenced_attempt_can_run_a_mapper_before_its_result_is_discarded"
+            "fenced_attempt_can_run_a_mapper_before_its_result_is_discarded",
+            "first_expiry_fails_without_launch_and_releases_admission",
+            "oversized_immediate_remote_reply_can_resolve_without_call_or_repreparation"
+          ]
+        },
+        {
+          "package": "cdk-rsx-takt",
+          "target": "admission",
+          "tests": [
+            "unsavable_request_fails_before_launch_and_releases_both_admission_slots"
           ]
         }
       ],
       "preconditions": [
         "The retry cases use Idempotent with one or two configured retries. The skipped callback prefix uses Reconcile and physical capacity one. The mapper case varies the side effect on the first attempt after the second resolves.",
-        "The Local recovery cases measure payload size by scalar value and use limits of four for both success and error."
+        "The Local recovery cases measure payload size by scalar value and use limits of four for both success and error.",
+        "The expiry and unsavable-request fixtures each allow one pending execution per engine and one across the runtime.",
+        "The immediate remote reply fixture uses the same scalar size limits as Local recovery and returns without launching a call."
       ],
       "guarantees": [
         "Timeout leaves zero logical calls and one physical call until the unique exit. Repeated exit cannot free another slot.",
         "The second attempt preserves saved request and operation key. An ordinary rejection after an unknown result leaves the task uncertain and blocked.",
         "Oversized Local results block manual replay. Resolving with success follows the latest continuation once, including before a branch join. The blocked retry reports no stale failure.",
         "Explicit reconciliation without physical exit leaves the permit occupied and prevents both KEEP and a second launch. A separate delayed exit permits progress.",
-        "A fenced reply can run the mapper before receive returns false. The effectful mapper starts another workflow without changing the winning result."
+        "A fenced reply can run the mapper before receive returns false. The effectful mapper starts another workflow without changing the winning result.",
+        "Expiry before a first attempt fails with Timeout. The tested parallel case also wakes the join. None of these executions launches a call or retains a pending slot.",
+        "An unsavable remote request fails with Capacity before any attempt. Fitting requests then complete on the original engine and a second engine sharing the runtime.",
+        "An oversized immediate success or error blocks unsafe replay. Explicit resolution completes or fails the operation without preparing a second time."
       ],
       "trust": [
         "Fixture-defined flow and retry rule",
@@ -217,7 +231,8 @@
       "bounds": [
         "One blocked operation per Local case, with at most two branches",
         "At most two attempts observed per operation",
-        "Two engines, one withheld callback or two competing attempts with callbacks in separate scopes"
+        "Two engines, one withheld callback or two competing attempts with callbacks in separate scopes",
+        "Three unsavable requests covering total size, a 129-byte route and 65,537 argument bytes. Five first-expiry schedules and four immediate reply resolutions."
       ],
       "exclusions": [
         "Generated application retry policy",
@@ -507,7 +522,7 @@
     },
     "cdk-rsx-rechain": {
       "version": "0.1.5",
-      "sourceSha256": "8aa38a64d937e7e843de3382a1a24783fa4ccfc1df1d877416b29b7ed7987a0b",
+      "sourceSha256": "873bf1c93d3ba6a1cc7fc489208b6405b4808ec2834f276aed0a8a37c7481ef4",
       "manifestSha256": "5cde34ce4518fcf0e8ea7221d60c59e41491be64f4edef5b56febe21ecfa2105"
     },
     "cdk-rsx-source-policy": {
@@ -532,7 +547,7 @@
     },
     "cdk-rsx-takt": {
       "version": "0.1.5",
-      "sourceSha256": "143461e53e06be740ffd9eb17869b67fe56f1f170214e6e9ff3a39fddfac934f",
+      "sourceSha256": "e64b35995d923460a5640e01881013b37b423b76650a0852ebb275496ec52a7b",
       "manifestSha256": "d1b874279e4f0c686ccdea7d73eff291665ea3c79a367f89f433bec2537be5c7"
     },
     "cdk-rsx-takt-derive": {
@@ -571,7 +586,7 @@
       "manifestSha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
     }
   },
-  "sdkSha256": "16cfb93616b7a3e2a8d597529e280269a9c7793c4301d2200cb8c8c96011c2b6",
+  "sdkSha256": "5fd1e81690e9e145a640f0e4a6ba7ddd22c27f097bf8d61e48d1ef869109bd70",
   "reviewedUpstream": {
     "ic-certification": {
       "version": "3.2.0",

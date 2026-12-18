@@ -66,7 +66,7 @@ matching producer sources even when dependency behavior remains unproved.
 | Executor | Cancelling a protected waiter under recovery and retaining other callback contexts | One native query and one update |
 | Store | Conflicting loans, ordered decisions, refusal and late write failure | Single record or three private Nyxus and Hylix owners in one frame |
 | Reactor | Lost acknowledgement, shorter retransmission and saved reply bytes | Retained identities on one stream |
-| Takt | Logical timeout, physical exit, retry identity, uncertainty and oversized Local recovery | Idempotent remote fixture and bounded Local tasks with at most two observed attempts |
+| Takt | Logical timeout, physical exit, retry identity, uncertainty, expiry before launch, unsavable requests and oversized results | Idempotent remote fixture and bounded Local tasks with at most two observed attempts |
 | Wire | Budget and trailing-byte rejection | Three exact vectors |
 | Rechain | Preparation before commits, rejection, full history, receipt expiry and pruning on reopen | Two cell reducers or one bounded replay table |
 | Collections | Nyxus Map and Set, serialization after split and append, principal keys | Native standard library and pinned allocator |
@@ -78,6 +78,14 @@ the current continuation on a retry, an ordered branch join, a terminal
 task and an explicit refusal. The fixtures count handler invocations
 separately from workflow status. A real application must authenticate
 the evidence and check the recovered payload against its successor.
+
+The engine scenarios also check expiry before launch and oversized
+immediate remote replies. Expiry frees admission. An oversized immediate
+reply requires explicit resolution because preparation already ran.
+The SDK's separate [admission test](../../../cdk-rsx/crates/cdk-rsx-takt/tests/admission.rs)
+checks an unsavable request with one pending slot. It fails before launch
+and both engines can accept subsequent work. The CLI's `takt` scenario
+runs the engine tests only.
 
 The [Store reducer scenarios](../../../cdk-rsx/crates/cdk-rsx-store/tests/reducers.rs)
 prepare a nested tuple under a read scope and discard it. In a write scope,
@@ -161,7 +169,7 @@ python3 -B verification/tools/sdk_contracts.py check \
 
 Select `--contract collections` for just its producer and consumer. Selection
 is repeatable. Other families get the status `not-selected`. A complete run
-requires 38 named SDK tests across eleven packages and two separate callers.
+requires 41 named SDK tests across eleven packages and two separate callers.
 The runner accepts only exact passing test names and counts. A changed source
 or tool, zero tests, ignored cases, build failure or failed caller prevents a
 success summary. Local logs and summaries are disposable evidence.
