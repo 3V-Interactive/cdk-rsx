@@ -36,6 +36,13 @@
       "asset": "contracts/collections_consumer.rs",
       "tests": ["point_updates_preserve_other_keys_and_the_other_collection"]
     },
+    "owner-index": {
+      "package": "cdk-rsx-store",
+      "requires": ["cdk-rsx-collections"],
+      "scope": "A gate and two nested Nyxus owners. Compare 1,536 native Store dispatches with the inductive Map and Set transition, including first refusal and unchanged neighbors. No general Rust or installed Wasm refinement.",
+      "asset": "contracts/owner_index_consumer.rs",
+      "tests": ["nested_private_index"]
+    },
     "reactor": {
       "package": "cdk-rsx-reactor",
       "scope": "Native scheduler yields, wake retention and stale-ticket reuse with synthetic time. No transport or acknowledgement guarantee.",

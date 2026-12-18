@@ -53,6 +53,49 @@ index. An inadmissible update leaves both structures unchanged. The proof
 covers these mathematical operations. See the [collection checks](../../tools/owner_collections.py)
 for independent comparisons with native operations.
 
+## Reuse the nested owner index
+
+Use the [index library](../../proofs/owner-collections/OwnerIndex.smt2)
+after `OwnerCollections.smt2`. Both files leave the application free to
+define its own `State`, `Action` and update algorithm. For example, an app
+can project two private owners into an `OCBook` with `books`, then check
+this relation with `--guarantee IndexStep` on its balance changes.
+
+```smt2
+(define-fun IndexStep ((s State) (a Action) (t State)) Bool
+  (=> (isBalanceChange a)
+      (oiAgrees (books s) (books t) (account a) (newAmount a)
+                (open s) (expectedRow a) (expectedMember a) (reply t))))
+```
+
+Replace the projection names with the app's own definitions. Keep `Next`
+independent. Cover both acceptance and rejection, and check other actions
+that can change either owner. `oiAgrees` requires a nonnegative amount and
+the first matching reply code. A closed gate returns 1, a stale row returns
+2, and stale membership returns 3. Every refusal preserves the entire book.
+Reply 0 writes the amount, adjusts membership and preserves every other key.
+Distinguish `OCEmpty` from `(OCValue 0)` in both the selector and the action.
+
+To reproduce the [reference adapter](../../proofs/induction/OwnerIndexContract.smt2)
+with the exported kit, run
+
+```sh
+cdk-rsx model induct --target portable \
+  --module "$proofs/owner-collections/OwnerCollections.smt2" \
+  --module "$proofs/owner-collections/OwnerIndex.smt2" \
+  --module "$proofs/induction/IndexedOwner.smt2" \
+  --model "$proofs/induction/OwnerIndexContract.smt2" \
+  --enabled Enabled --successor Expected --guarantee Exact --guarantee Admission \
+  --cover StoredZero --cover Denied --path Fund,Clear --out-dir tmp/owner-index
+```
+
+The adapter checks every successor against independent array updates and
+checks the three owner decisions against the abstract admission bit. It
+also witnesses a positive balance followed by a clear. In a built app with
+Store and Collections, add `--require owner-index` to `cdk-rsx proof contracts`
+for a fresh comparison with actual nested Store dispatches. That finite
+sample cannot extend the mathematical theorem to arbitrary Rust executions.
+
 ## Compose owners and peer effects
 
 The [custody example](../../proofs/induction/Custody.smt2) combines two

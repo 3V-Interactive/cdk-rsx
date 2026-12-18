@@ -13,6 +13,8 @@ use std::path::{Path, PathBuf};
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 struct Scenario {
     package: String,
+    #[serde(default)]
+    requires: Vec<String>,
     scope: String,
     asset: Option<String>,
     #[serde(default)]
@@ -20,6 +22,12 @@ struct Scenario {
     producer_target: Option<String>,
     #[serde(default)]
     tests: Vec<String>,
+}
+
+impl Scenario {
+    fn packages(&self) -> impl Iterator<Item = &String> {
+        std::iter::once(&self.package).chain(&self.requires)
+    }
 }
 
 struct Catalog {
@@ -58,7 +66,8 @@ impl Catalog {
                 case.tests = serde_json::from_value(producer["tests"].clone())?;
             }
             ensure!(
-                sdk["packages"][&case.package].is_object()
+                case.packages()
+                    .all(|name| sdk["packages"][name].is_object())
                     && case.asset.is_some() == case.files.is_empty()
                     && !case.tests.is_empty()
                     && case.tests.iter().collect::<BTreeSet<_>>().len() == case.tests.len(),
@@ -75,10 +84,12 @@ impl Catalog {
                 .scenarios
                 .get_key_value(requested)
                 .with_context(|| format!("no runnable SDK contract for {requested}"))?;
-            ensure!(
-                packages.contains_key(&case.package),
-                "{id} not in the selected canister"
-            );
+            for name in case.packages() {
+                ensure!(
+                    packages.contains_key(name),
+                    "{id} requires {name} in the selected canister"
+                );
+            }
             ensure!(selected.insert(id.as_str()), "duplicate contract {id}");
         }
         ensure!(!selected.is_empty(), "no applicable runnable SDK contracts");
@@ -111,9 +122,18 @@ impl Catalog {
         }
         for (id, case) in &self.scenarios {
             if families[id].is_null() {
-                let found: Vec<_> = packages.keys().filter(|n| **n == case.package).collect();
-                families[id] = json!({"version":1,"matched":found,
-                    "status": if found.is_empty() {"not-applicable"} else {"matched-source-only"}});
+                let found: Vec<_> = case
+                    .packages()
+                    .filter(|n| packages.contains_key(*n))
+                    .collect();
+                let status = if found.is_empty() {
+                    "not-applicable"
+                } else if found.len() == case.packages().count() {
+                    "matched-source-only"
+                } else {
+                    "partial-source-match"
+                };
+                families[id] = json!({"version":1,"matched":found,"status":status});
             }
             families[id]["scope"] = json!(case.scope);
         }
@@ -310,12 +330,12 @@ impl Libraries {
         package: &Package,
         dir: &Path,
     ) -> Result<Value> {
-        ensure!(
-            self.externs
-                .contains_key(&scenario.package.replace('-', "_")),
-            "missing matching native artifact for {}",
-            scenario.package
-        );
+        for name in scenario.packages() {
+            ensure!(
+                self.externs.contains_key(&name.replace('-', "_")),
+                "missing matching native artifact for {name}"
+            );
+        }
         let (source, files) = stage(scenario, package, dir)?;
         let binary = dir.join("probe");
         let mut link = compiler.command(&compiler.rustc, dir);
@@ -389,6 +409,47 @@ fn verify_events(tests: &[String], bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
+// The probe writes into its fresh, private test directory. Recheck all
+// observations against the exported model with the bundled adapter. Never
+// accept an app-supplied result or cache a successful solver run.
+fn owner_index(dir: &Path) -> Result<Value> {
+    let rows = dir.join("observations.txt");
+    ensure!(
+        rows.symlink_metadata()?.is_file(),
+        "expected regular Store observations"
+    );
+    let digest = receipt::hash_bytes(&fs::read(&rows)?);
+    let kit = inputs::ModelKit::select("portable", &[], false)?;
+    kit.export(dir)?;
+    let adapter = inputs::asset("tools/owner_index.py")?;
+    let path = dir.join("owner_index.py");
+    fs::write(&path, adapter)?;
+    let bytes = cargo::checked(
+        std::process::Command::new("python3")
+            .current_dir(dir)
+            .args(["-B", "-I", "owner_index.py"]),
+        &[],
+    )
+    .context(
+        "compare Store observations with the inductive owner-index model (requires Z3 4.15.4)",
+    )?;
+    kit.verify(dir)?;
+    let mut law: Value = serde_json::from_slice(&bytes)?;
+    ensure!(
+        fs::read(&path)? == adapter
+            && receipt::hash_bytes(&fs::read(&rows)?) == digest
+            && law["name"] == "NestedOwnerIndex"
+            && law["importable"] == false
+            && law["induction"]["status"] == "inductive"
+            && law["native"]["observationsSha256"] == digest
+            && law["native"]["checked"] == 1536
+            && law["native"]["rejectedControls"] == json!(["stale-index", "leaked-plan"]),
+        "incomplete or stale owner-index comparison"
+    );
+    law["adapterSha256"] = json!(receipt::hash_bytes(adapter));
+    Ok(law)
+}
+
 pub(crate) fn check(build_manifest: &Path, required: &[String], out: &Path) -> Result<Value> {
     ensure!(
         !out.try_exists()? && !out.is_symlink(),
@@ -447,14 +508,13 @@ pub(crate) fn check(build_manifest: &Path, required: &[String], out: &Path) -> R
     let scratch = tempfile::tempdir_in(&cache)?;
     for &id in &selected {
         let case = &catalog.scenarios[id];
+        let dir = scratch.path().join(id);
         families[id]["probe"] = libs
-            .run(
-                &compiler,
-                case,
-                &packages[&case.package],
-                &scratch.path().join(id),
-            )
+            .run(&compiler, case, &packages[&case.package], &dir)
             .with_context(|| format!("checking {id}"))?;
+        if id == "owner-index" {
+            families[id]["law"] = owner_index(&dir)?;
+        }
         families[id]["status"] = json!("scenarios-checked");
     }
     build.verify()?;
@@ -531,6 +591,32 @@ mod tests {
                 .is_err()
         );
         assert!(packages(&catalog, &json!({"units":[unit,unit]}), &metadata, "wasm").is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn index_requires_both_selected_packages_and_fresh_observations() -> Result<()> {
+        let catalog = Catalog::load()?;
+        let dir = tempfile::tempdir()?;
+        let required = ["owner-index".to_owned()];
+        for name in ["cdk-rsx-store", "cdk-rsx-collections"] {
+            let found = Packages::from([(name.to_owned(), package(dir.path()))]);
+            assert!(catalog.select(&found, &required).is_err());
+            assert_eq!(
+                catalog.families(&found)?["owner-index"]["status"],
+                "partial-source-match"
+            );
+        }
+        let found = Packages::from([
+            ("cdk-rsx-store".into(), package(dir.path())),
+            ("cdk-rsx-collections".into(), package(dir.path())),
+        ]);
+        assert_eq!(
+            catalog.select(&found, &required)?,
+            BTreeSet::from(["owner-index"])
+        );
+        fs::write(dir.path().join("report.json"), r#"{"status":"inductive"}"#)?;
+        assert!(owner_index(dir.path()).is_err());
         Ok(())
     }
 
