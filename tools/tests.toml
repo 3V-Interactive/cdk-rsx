@@ -390,6 +390,35 @@ timeout = 1800
 command = ["python3", "benches/rrt/tools/build.py", "--output", "{run}/rrt-artifact", "--target-dir", "{target}", "--pocket-ic", "{pocketic}"]
 
 [[task]]
+id = "host:takt-view"
+suite = "host"
+node = true
+inputs = ["cdk-rsx/crates/cdk-rsx-cli/src/view/**", "cdk-rsx/crates/cdk-rsx-cli/tests/takt-view.test.mjs"]
+command = ["node", "--test", "cdk-rsx/crates/cdk-rsx-cli/tests/takt-view.test.mjs"]
+
+[[task]]
+id = "benchmark-native:rrt-reducers"
+suite = "benchmark-native"
+rust = true
+packages = ["benches/rrt/canister/Cargo.toml"]
+commands = [
+  ["cargo", "test", "--manifest-path", "benches/rrt/Cargo.toml", "--locked", "--offline", "--package", "rrt-fourcans-canister", "--lib", "--features", "recorded-owner"],
+  ["cargo", "test", "--manifest-path", "benches/rrt/Cargo.toml", "--locked", "--offline", "--package", "rrt-fourcans-canister", "--lib", "--features", "nested-owners"]
+]
+
+[[task]]
+id = "qualification:heavy16-reducers"
+suite = "qualification"
+rust = true
+node = true
+pocketic = true
+node_packages = ["tests/pocketic", "benches/rrt"]
+packages = ["benches/rrt/canister/Cargo.toml"]
+inputs = ["benches/rrt/**", "benches/ci/**", "tests/pocketic/**"]
+timeout = 7200
+command = ["python3", "-B", "benches/rrt/controls/reducers.py", "--output", "{run}/heavy16-reducers", "--pocket-ic", "{pocketic}", "--target-dir", "{target}", "--jobs", "{build_jobs}"]
+
+[[task]]
 id = "benchmark:heavy16"
 suite = "benchmark"
 rust = true
@@ -666,6 +695,7 @@ commands = [
 [[task]]
 id = "downstream:workflow-ops"
 suite = "downstream"
+dependencies = ["prepare:rrt"]
 owner = "cdk-rsx-cli"
 rust = true
 timeout = 1200
@@ -674,7 +704,7 @@ packages = ["cdk-rsx/crates/cdk-rsx-cli/Cargo.toml", "cdk-rsx/crates/cdk-rsx-tak
 inputs = ["benches/rrt/canister/src/workflows/**", "verification/contracts/**", "verification/proofs/**", "verification/targets/**", "verification/tools/**", "cdk-rsx/crates/cdk-rsx-takt/src/**", "cdk-rsx/crates/cdk-rsx-takt-generator/tests/fixtures/**"]
 commands = [
   ["cargo", "build", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-takt-generator", "--bin", "takt-gen"],
-  ["env", "TLC_JAR={root}/cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "TAKT_GEN={target}/{host}/debug/takt-gen", "cargo", "test", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-cli", "--bin", "cdk-rsx", "--", "--ignored", "prove::"]
+  ["env", "TAKT_BUILD_DIR={run}/rrt-artifact", "TLC_JAR={root}/cdk-rsx/tmp/rrt-tlc-cache/tla2tools-1.7.4.jar", "TAKT_GEN={target}/{host}/debug/takt-gen", "cargo", "test", "--locked", "--offline", "--manifest-path", "cdk-rsx/Cargo.toml", "--package", "cdk-rsx-cli", "--bin", "cdk-rsx", "--", "--ignored", "prove::"]
 ]
 
 [[task]]

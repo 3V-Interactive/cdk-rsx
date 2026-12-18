@@ -14,7 +14,8 @@ z3-solver==4.15.4.0 --hash=sha256:7e103a6f203f505b8b8b8e5c931cc407c95b61556512d4
 EOF
 curl --retry 3 -fsSL https://github.com/WebAssembly/wabt/releases/download/1.0.36/wabt-1.0.36-ubuntu-20.04.tar.gz -o "$tools/wabt.tar.gz"
 printf '%s  %s\n' 4aa0929db06c2376cc76f6d9e920dbde2ea6f1fd55bbaed6cd65167e9e39ecd3 "$tools/wabt.tar.gz" | sha256sum --check
-tar -C "$tools" -xzf "$tools/wabt.tar.gz" --strip-components=1 wabt-1.0.36/bin/wasm2wat
+tar -C "$tools" -xzf "$tools/wabt.tar.gz" --strip-components=1 wabt-1.0.36/bin/{wasm2wat,wat2wasm}
 "$tools/bin/z3" --version
 "$tools/bin/wasm2wat" --version
+"$tools/bin/wat2wasm" --version
 echo "$tools/bin" >> "${GITHUB_PATH:?}"

@@ -388,6 +388,14 @@ jobs:
           path: |
             tmp/ci-run/logs/
             tmp/ci-run/summary.md
+            tmp/ci-run/fuzz-artifacts/*/smoke-failure
+            tmp/ci-run/chat-pilot.json
+            tmp/ci-run/chat-expiry.json
+            tmp/ci-run/timer.json
+            tmp/ci-run/delivery-replay/report.json
+            tmp/ci-run/installed-transfer/summary.json
+            tmp/ci-run/installed-services/summary.json
+            tmp/ci-run/installed-cycles/summary.json
           retention-days: 7
 
   summary:
