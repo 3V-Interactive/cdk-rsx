@@ -9,6 +9,7 @@ own notes rather than this table. Run output remains untracked.
 | Record | Recorded subject |
 | --- | --- |
 | [2026-12-18-studio](2026-12-18-studio/README.md) | A studio owner asks for bookings and the developer starts with user safety |
+| [2026-12-18-design-review](2026-12-18-design-review/README.md) | Reviewing the product before implementation and explaining a workflow step |
 | [2026-12-17-takt-network](2026-12-17-takt-network/README.md) | Matching installed Takt executions to model paths on 19 canisters |
 | [2026-12-17-takt-fleet](2026-12-17-takt-fleet/README.md) | Checking Takt payouts, async approvals and parallel quotes on 17 canisters |
 | [2026-12-17-store-composition](2026-12-17-store-composition/README.md) | When the same Store reducer tree runs with and without history |
