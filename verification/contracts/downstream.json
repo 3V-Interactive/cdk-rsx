@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "additionalPackages": {
+    "cdk-rsx-ashroot": {
+      "version": "0.1.5",
+      "sourceSha256": "97801aa05f51f8fd94159fb9f2048ab1f7c8894b79f9c5fd1184f8d799828187"
+    }
+  },
+  "scenarios": {
+    "takt": {
+      "package": "cdk-rsx-takt",
+      "scope": "Native engine timeouts, callback slots, exact retry bytes and operation keys, uncertainty, limits on local results, branch resumption and reconciliation. No proof of the caller's workflow or peer behavior.",
+      "producerTarget": "engine",
+      "files": [
+        ["engine.rs", "0317d537ef9c190e40a52d67fe217bb980c6ffa716c9eac1ee483dad4b0a6cd6"],
+        ["support/mod.rs", "4de21fcb33c129c535a372a528b95262c8644d210bfd82aed88d387a5b5cc6d1"]
+      ]
+    },
+    "store": {
+      "package": "cdk-rsx-store",
+      "scope": "Prepare and drop, refusal, loan release and a late failure across three nested Nyxus and Hylix records. Native unwinding cannot establish IC rollback.",
+      "producerTarget": "reducers",
+      "files": [
+        ["reducers.rs", "f35212e3385a8fedc07ff28c7d2cb5f5ee0d53d1e31152e61afae91ff3daf552"]
+      ]
+    },
+    "rechain": {
+      "package": "cdk-rsx-rechain",
+      "scope": "One six-request debit history through recorded Store dispatch. Check balance, replay count, history length and listener count after refusal, acceptance, duplicate, expiry and age cutoff.",
+      "asset": "contracts/rechain_consumer.rs",
+      "tests": ["replay_expiry_and_refusal_preserve_balance_and_history"]
+    },
+    "collections": {
+      "package": "cdk-rsx-collections",
+      "scope": "8,192 Nyxus map updates and 256 set updates over principal keys against an independent array. Four selected keys among 32, including unrelated-key and membership fault controls.",
+      "asset": "contracts/collections_consumer.rs",
+      "tests": ["point_updates_preserve_other_keys_and_the_other_collection"]
+    },
+    "reactor": {
+      "package": "cdk-rsx-reactor",
+      "scope": "Native scheduler yields, wake retention and stale-ticket reuse with synthetic time. No transport or acknowledgement guarantee.",
+      "files": [
+        ["scheduler_load.rs", "1e11ebe94beebe46a21d7767990b98b87febe59bd12a4fec78e291e242810ae0"]
+      ],
+      "tests": [
+        "reconciliation_polls_only_affected_drivers_and_preserves_wakes_across_yields",
+        "stale_tickets_and_slot_reuse_do_not_hide_the_live_driver_after_yield"
+      ]
+    },
+    "ashroot": {
+      "package": "cdk-rsx-ashroot",
+      "scope": "Native Nyxus relations. Check unique conflicts against other candidates and unaffected rows, deletion, invalid rows and resource refusals. No Hylix, Minima or arbitrary schema guarantee.",
+      "files": [
+        ["relations.rs", "2d087ebb256485a2dc3683c750afdd781f675b4af50ac0f4c16e2e04921abb7d"]
+      ],
+      "tests": [
+        "two_null_candidates_cannot_acquire_the_same_unique_key",
+        "null_candidate_cannot_collide_with_an_unaffected_unique_owner",
+        "cascade_deletion_frees_a_unique_key_for_the_surviving_null_candidate",
+        "invalid_complete_null_candidate_rejects_without_any_primary_or_index_change",
+        "row_edge_and_byte_limits_leave_every_part_of_the_relation_unchanged"
+      ]
+    },
+    "call-adapter": {
+      "package": "cdk-rsx",
+      "scope": "A paused and drained bounded call fails before using the IC system API. No callback delivery or cleanup guarantee.",
+      "asset": "contracts/paused_consumer.rs",
+      "tests": ["guarded_paused_dispatch"]
+    }
+  }
+}

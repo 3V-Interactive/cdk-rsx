@@ -23,6 +23,14 @@ Use `cdk-rsx docs cdk-rsx docs/consumer.md` to find the app's matching
 guides. **Runnable examples** points to original-client Wire checks,
 Ashroot migrations, and an SDK package qualification suite.
 
+Start with the users and claims affected by the change. Review
+`proof/verification.toml`, its commands and any existing counterexamples.
+Preserve the old checks for supported behavior. When policy changes, explain
+which assumptions or guarantees change for existing users and pending
+operations. Model the new behavior and a deliberate fault first, then run
+`cdk-rsx proof check --design-only`. For consequential features without a
+plan follow **Check a user safety property** in `cdk-rsx-app-test`.
+
 1. Identify affected contracts separately. Read the Wire evolution guide for
    client or peer messages, Store upgrades for owner and root admission,
    and `cdk-rsx-ashroot-evolution` or the Ashroot authoring guide for table or
@@ -60,6 +68,13 @@ Ashroot migrations, and an SDK package qualification suite.
    rejection or rollback for memory changes. For an expected rejection,
    use `context.expectedRejection` in `seed` to choose a conflicting population.
    In `rollback`, check the original client can still read and write.
+
+Update the plan's inputs and implementation checks for changed owners,
+adapters, workflows, scenarios and SDK dependencies. Rerun
+`cdk-rsx proof check` on the final sources. Include the populated transition
+in installed checks when preserving state. Record which properties held,
+the bounds, any skips and the remaining assumptions. Retain the identity
+of each tested build.
 
 When delegating a rehearsal, name the supported baseline and the contracts
 under test. Keep production obligations within that rehearsal. Record the

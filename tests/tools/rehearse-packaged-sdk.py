@@ -646,7 +646,12 @@ def rehearse(output, pocket_ic, mixed_ashroot=False, orchestration=False, stage_
                                    {"release-tripwire": ["cdk-rsx-reactor/tripwire"]},
                                    workspace_manifest=fixture_workspace)
             if downstream_proofs:
-                requested = sorted(set(requested) | {"cdk-rsx-cli"})
+                template = sdk / CLI_PACKAGE / "templates/settlement/Cargo.toml.in"
+                starter_manifests["settlement"] = manifest = tomllib.loads(template.read_text())
+                starters = set(requested) | {"cdk-rsx-cli"}
+                for section in ("dependencies", "build-dependencies"):
+                    starters.update(manifest.get(section, {}).keys() & versions.keys())
+                requested = sorted(starters)
                 shutil.copytree(sdk / CLI_PACKAGE / "assets/proofs/contracts/chat", app / "proof")
                 if proof_pocket_ic:
                     test = app / "test"
@@ -946,6 +951,32 @@ def check_chat_proof(result, mode, witness, properties):
             raise ValueError(f"{mode}: {kind} dependency is missing from a named claim")
 
 
+def rehearse_workspace(cli, output, jar, env, pocket_ic):
+    """Run the same editable design before and after building the packaged starter."""
+    app = output / "settlement"
+    run(cli, "new", app, "--example", "settlement", "--agent", "codex", cwd=output, env=env)
+    run(cli, "proof", "check", "--design-only", "--tlc-jar", jar,
+        "--out-dir", output / "design", cwd=app, env=env)
+    design = json.loads((output / "design/report.json").read_bytes())
+    if (design["status"] != "design-checked"
+            or [r["status"] for r in design["checks"]] != ["bounded", "fault-detected"]):
+        raise ValueError("the settlement design must detect the unsafe refund")
+    result = {"design": digest(output / "design/report.json")}
+    if pocket_ic:
+        run("npm", "ci", "--ignore-scripts", "--prefix", "test", cwd=app, env=env)
+        run(cli, "proof", "check", "--tlc-jar", jar, "--pocket-ic", pocket_ic, "--offline",
+            "--compatibility-package-archives", output / "package-target/package",
+            "--out-dir", output / "workspace", cwd=app, env=env)
+        full = json.loads((output / "workspace/report.json").read_bytes())
+        if (full["status"] != "checks-passed" or full["implementation"] != "unresolved"
+                or full["skipped"] or [r["id"] for r in full["claims"]] != ["ExactSettlement"]
+                or set(full["claims"][0]["evidenceKinds"]) !=
+                {"model", "control", "build", "contracts", "custom", "workflow", "installed"}):
+            raise ValueError("incomplete or overstated settlement evidence")
+        result["workspace"] = digest(output / "workspace/report.json")
+    return result
+
+
 def rehearse_proofs(output, version, jar, cargo, env, pocket_ic=None):
     """Run the public commands from new registry-only applications."""
     app, variant = output / "consumer", output / "idempotent"
@@ -969,6 +1000,7 @@ NeverRefused == ~(phase = "Denied" /\ ~pending)
         env = dict(env, POCKET_IC_BIN=str(pocket_ic), npm_config_cache=str(output / "npm-cache"))
         for consumer in (app, variant):
             run("npm", "ci", "--ignore-scripts", "--prefix", "test", cwd=consumer, env=env)
+    settlement = rehearse_workspace(cli, output, jar, env, pocket_ic)
 
     def build(consumer, name, directory, *flags):
         run(cli, "build", "--name", name, "--features", "delivery-pilot", "--locked", "--offline",
@@ -1137,6 +1169,7 @@ NeverRefused == ~(phase = "Denied" /\ ~pending)
             raise ValueError("failed to reproduce the app's refusal counterexample")
         controls.append("application-replay")
     write_json(output / "result.json", {"status": "PASS", "scope": "packaged downstream rehearsal",
+               "settlement": settlement,
                "manifest": digest(manifest), "report": digest(report),
                "idempotent": {"manifest": digest(second), "report": digest(output / "idempotent-proof/report.json")},
                "replay": replays, "rejected": controls, "implementation": result["implementation"]})

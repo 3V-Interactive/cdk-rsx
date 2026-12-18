@@ -4,6 +4,7 @@
 # in a model export. The build-bound prove command has its own full closure.
 default = "ic"
 shared = [
+    "tools/step_check.py", "docs/workstreams/step-check.md",
     "contracts/targets.toml",
     "tools/app_kit.py", "tools/app_kit.toml", "tools/tlc_result.py", "tools/ModelEdges.java", "tools/edge-path.mjs",
     "tools/reducer_graph.py", "tools/owner_laws.py", "tools/owner_collections.py",

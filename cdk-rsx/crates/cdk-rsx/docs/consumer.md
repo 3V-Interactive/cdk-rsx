@@ -28,11 +28,77 @@ Use cdk-rsx new --help to find starter examples. Run cdk-rsx docs with a
 resolved SDK crate's package name to locate its README. Read that crate's
 guides and Rust source in the same downloaded package.
 
-State the main invariant and who can change each value. Implement my app,
-run cdk-rsx build, and test its main flow and a refusal in local PocketIC
-through the generated IC Wire client. Tell me what you checked and what
-is still assumed.
+Follow cdk-rsx-app-create and cdk-rsx-app-test from design through the
+first working feature. Exercise the main flow and a refusal in local
+PocketIC through the generated IC Wire client. Explain in user terms
+what you checked, what could still go wrong and how to rerun the checks.
 ```
+
+Once the skills are installed, describe the feature as usual. For example,
+“Let a buyer reserve an item and pay a seller on a second canister. Let
+the buyer check what happened if the reply gets lost.” The agent should
+identify the safety question before it implements the payment.
+
+## Check a user safety property
+
+Start with what a user must never lose. In the payment example, can the
+buyer spend the same funds again after the seller has been paid? The
+seller can commit a credit before the buyer's canister learns the outcome.
+Releasing the hold on a missing reply would expose the users to a second
+spend. Keep the hold until an exact receipt settles the order. The
+`cdk-rsx new payments --example settlement --agent codex` starter shows
+how to check this rule (`ExactSettlement`). Follow its README to rerun it.
+
+For your own app, work from its root. Use Python 3.11 or newer and Java
+21. Set `TLC_JAR` to the absolute path of the
+[pinned tools JAR](#design-before-building). Review the commands
+in any existing `proof/verification.toml` before running them. They execute
+locally with your permissions.
+
+1. **Write the claim before the feature.** For a new proof run
+   `cdk-rsx proof init`. Replace the example property, assumptions,
+   TLA+ rules and checks with yours. If you already have model files,
+   use `cdk-rsx proof init --manifest-only` and fill in the incomplete
+   plan. Reuse an existing manifest when present. Record the participants,
+   authority, durable facts, replies and permitted interleavings. The
+   example vault uses the [portable target](#choose-a-proof-target).
+   Switch to `--target ic` for [IC turns and recovery](#model-ic-execution-and-recovery).
+   Keep business rules, peer contracts and adapters in the app.
+2. **Challenge the design.** Run `cdk-rsx proof check --design-only`.
+   Give each claim its own model check and a reachable witness. Name the
+   claim after the TLA+ property or map it with `invariant` on the check.
+   Exercise success, refusal and the troublesome schedule, such as a late
+   reply after another request.
+   Follow each check with a control whose `violation` names the same invariant.
+   For example, release the hold after a missed reply. Inspect the trace
+   and confirm the intended sequence caused the failure. A syntax error or
+   a different invariant failing gives no evidence for that control.
+3. **Connect it to code.** Implement the feature. For each claim register
+   a check that exercises the implementation. For example, compare the
+   [real reducer](#compare-the-reducer-with-the-model) with the model,
+   [check Takt operations](#check-a-workflow-or-installed-business-rule),
+   or [compare an installed path](#compare-an-installed-path) through
+   generated clients. Include the same refusal and recovery in PocketIC.
+   Check recipient, amount, operation identity, caller and retained state
+   as well as totals. List the sources, model files, scenarios and helpers
+   the checks depend on in `inputs`. Keep the manifest and proof sources
+   under version control.
+4. **Rerun after changes.** Set [`POCKET_IC_BIN`](#try-the-generated-client-locally)
+   for installed checks and run `cdk-rsx proof check`. Review the results
+   under `target/rsx-proof/`. Rerun after changing code, assumptions, SDK,
+   build features, model or adapters. Include proof inputs in the canonical
+   build when comparing an artifact. Keep generated reports out of the
+   source snapshot.
+
+Read [the settlement plan](#read-the-settlement-plan) and the top-level
+`report.json`. A `design-checked` result covers the model and its deliberate
+faults. With `checks-passed`, the full set of registered commands succeeded.
+The general implementation claim stays `unresolved`. Explain each result
+separately. How many buyers and orders did TLC explore?
+Which reply failed in PocketIC? Who authenticates the receipt? Identify
+trusted projections, bounds, skipped checks and reasons. A passing plan
+alone cannot establish that the whole deployed app implements its model.
+`cdk-rsx verify` checks the build artifact separately.
 
 ## Build Quickstart
 
@@ -168,6 +234,75 @@ invariants in app modules. No SDK registration is required. Start with a
 decision rules to [check the provider in Rust](#check-the-ticket-provider).
 Test [installed calls](#compare-an-installed-path) separately. A custom
 design check supplies no automatic guarantees for a Takt workflow.
+
+### Read the settlement plan
+
+To try a completed plan, set `TLC_JAR` and `POCKET_IC_BIN` to absolute paths.
+Use a new directory. Select `--agent claude` in Claude Code.
+
+```sh
+cdk-rsx new payments --example settlement --agent codex
+cd payments
+cdk-rsx proof check --design-only
+npm ci --ignore-scripts --prefix test
+cdk-rsx proof check
+```
+
+Open `proof/verification.toml`. The `ExactSettlement` claim assumes one
+order of 37 units against 100 funded units and a trusted vault that keeps
+the receipt. Here are four checks from the plan. Keep the claim, inputs
+and other checks in the generated file.
+
+```toml
+[[check]]
+name = "design"
+kind = "model"
+claims = ["ExactSettlement"]
+command = ["{cli}", "model", "check", "--model", "proof/Escrow.tla",
+           "--tlc-jar", "{tlc}", "--out-dir", "{out}",
+           "--witness", "NeverHeldAfterCredit", "--witness", "NeverPaid"]
+
+[[check]]
+name = "refund"
+kind = "control"
+claims = ["ExactSettlement"]
+violation = "ExactSettlement"
+command = ["{cli}", "model", "check", "--model", "proof/Escrow.tla",
+           "--config", "proof/Refund.cfg", "--tlc-jar", "{tlc}", "--out-dir", "{out}"]
+
+[[check]]
+name = "build"
+kind = "build"
+claims = ["ExactSettlement"]
+command = ["{cli}", "build", "--name", "settlement", "--out-dir", "{out}", "--locked"]
+
+[[check]]
+name = "installed"
+kind = "installed"
+claims = ["ExactSettlement"]
+command = ["{cli}", "upgrade", "rehearse",
+           "--baseline", "{run}/build/settlement.manifest.json",
+           "--candidate", "{run}/build/settlement.manifest.json",
+           "--scenario", "test/rehearse.mjs", "--pocket-ic", "{pocketic}",
+           "--output", "{out}.json"]
+```
+
+Checks run in order. Each `command` is an argument array executed from
+the app root. The CLI supplies itself, the TLC JAR and local PocketIC
+binary. Each check gets its own fresh `{out}` path. The shared `{run}`
+directory lets the installed check use the build from this run. Here a
+same-image KEEP exercises retained state. For a fresh install use
+`{cli} test --artifact {run}/build/settlement.manifest.json` with a
+suitable scenario, PocketIC and `--output {out}.json`.
+
+The full plan also runs `cdk-rsx proof contracts` with
+`--build-manifest`, `--require takt` and `--out-dir` to exercise selected
+SDK scenarios against the locked dependency. A `scenarios-checked` result
+covers those probes. Review their scope before relying on them. The
+separate workflow check addresses one part of the business rule, and the
+installed assertions check specific outcomes. Add your own commands with
+`kind = "custom"`. An `app-command-passed` result records that the command
+succeeded. Review the assertions and the claim mapping yourself.
 
 ## Choose a proof target
 
@@ -836,6 +971,15 @@ to satisfy its transition rule. For one installed operation covering several
 messages, join those steps in order. Check that the successor of each step
 is the next step's input. Try a wrong beneficiary that leaves totals intact.
 Report which fields and branches your adapter actually checked.
+
+To check compatibility with a [proved transition relation](#use-collection-laws-and-induction),
+pass the app's Python adapter as an `--input` to `model compare`, then use
+`cdk-rsx model steps --comparison graph/report.json --induction proof-run/result.json --adapter project.py --out-dir step-run`.
+Match the target and standards used in the comparison. The adapter supplies
+`project(row)` and an `ABSTRACTIONS` list of what it omits. Inspect
+`projection.ndjson`. Require relevant committed cases with `--require-case`
+and check exclusions, unchanged actions and replies. A match covers the
+selected observations and depends on this projection.
 
 ### Map a scenario to public operations
 
@@ -1590,9 +1734,9 @@ left on disk can belong to a dependency the app no longer uses.
 
 | Skill | When to use it |
 | --- | --- |
-| `cdk-rsx-app-create` | Design a feature, compose private owners and run a first user journey. |
+| `cdk-rsx-app-create` | Identify user safety properties, model a feature, compose private owners and run a first user journey. |
 | `cdk-rsx-app-build` | Build prepared Wasm and generate matching Wire clients. |
-| `cdk-rsx-app-test` | Compare TLA+ rules with native code and test the prepared Wasm in PocketIC. |
+| `cdk-rsx-app-test` | Check an app's proof plan, compare TLA+ rules with native code and test the prepared Wasm in PocketIC. |
 | `cdk-rsx-app-deploy` | Install or upgrade a canister using ICP CLI. |
 | `cdk-rsx-app-evolution` | Change an existing app or plan its first production release. |
 | `cdk-rsx-takt-evolution` | Change a workflow definition while preserving admitted executions. |
@@ -1646,6 +1790,7 @@ README. Each includes an installed test driven by its generated IC Wire client.
 | Command | What it exercises |
 | --- | --- |
 | `cdk-rsx new counter-app` | Typed root, scoped Nyxus access, and a first PocketIC test |
+| `cdk-rsx new payments --example settlement` | A payment hold, a peer credit and an exact receipt checked against a user safety property |
 | `cdk-rsx new ashroot-demo --example ashroot` | Mixed-engine tables, Reindex, Recode, and rollback on a rejected migration |
 | `cdk-rsx new permit-demo --example takt` | Generated workflow, bounded admission, and retained workflow decisions |
 | `cdk-rsx new notices-demo --example rechain` | Shared Reactor startup, retained public history, and generated-client reads |

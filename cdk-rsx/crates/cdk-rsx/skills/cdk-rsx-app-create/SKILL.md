@@ -1,6 +1,6 @@
 ---
 name: cdk-rsx-app-create
-description: Design and build a CDK RSX canister with private Store modules, optional Rechain history and Takt workflows. Check its first feature through a generated IC Wire client.
+description: Design and build a new CDK RSX canister or feature. Identify user safety properties, model consequential actions in TLA+ before Rust, then test private Store modules, Rechain or Takt through a generated IC Wire client.
 ---
 
 # Create a CDK RSX application
@@ -11,24 +11,41 @@ authority or delivery boundary.
 
 Use `cdk-rsx new PATH --agent codex` for Codex or `--agent claude` for Claude.
 Select `--example ashroot`, `--example takt` or `--example rechain` when the feature
-needs tables, workflows or certified history. The generated
+needs tables, workflows or certified history. See `--example settlement`
+for a payment hold and a peer receipt. The generated
 README shows the first build and local test. From the app directory,
 open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
 
-## Design the action
+## Design from the user's risk
 
-Name the invariant, who owns each fact, which changes must succeed together
-and what replay must reconstruct. For a protocol with multiple owners or
-async effects, try `cdk-rsx model init design` in a fresh directory before
-building. Adapt the rules, require reachable success and exercise a fault.
-For a custom protocol, write the provider rules in the app. Keep what
-the caller knows separate from what the peer committed. Choose two
-histories with the same visible result and predict the next reply from
-each. See **Model a peer you depend on** and **Check the ticket provider**
-in the consumer guide for an editable TLA+ and Rust example. The Rechain
-starter pairs its model in `proof/` with alternate histories and
-an installed scenario. See **Route an action through private owners**
-for the implementation.
+Do this for an ordinary app request, even when the user never mentions
+verification. Describe what could harm a user and the rule that prevents
+it. Name the actors, the authority for each fact, which writes must commit
+together and what replay must reconstruct. For example, a payment peer may
+have credited a seller even when the payer sees a timeout.
+
+For money, access rights, shared resources, irreversible effects or work
+across messages, use `cdk-rsx-app-test` and **Check a user safety property**
+in the consumer guide **before writing the feature**.
+
+1. Reuse `proof/verification.toml` or run `cdk-rsx proof init` in the
+   app. Use `--manifest-only` for preexisting models. Replace the sample
+   with the user's claims and an independent TLA+ design. Model each
+   message commit, competing action, trap, missed reply and recovery that
+   can affect a claim. Separate caller knowledge from peer effects.
+2. Run `cdk-rsx proof check --design-only`. Reach success, refusal and
+   the risky interleaving. Break a rule in a control and require the
+   expected invariant to fail. Resolve counterexamples before encoding
+   the design. Keep the assumptions and bounds visible.
+3. Keep app-specific peer rules, actions, checks and projections in the
+   app. See **Model a peer you depend on** and **Check the ticket provider**
+   for an editable TLA+ and Rust example. If the user opts out, the
+   feature is trivial or a prerequisite is unavailable, state which
+   checks you skipped and why. Run the independent tests you can.
+
+## Implement the action
+
+See **Route an action through private owners** in the consumer guide.
 
 - Use an ordinary application function (a thunk) for policy. Authenticate,
   read selectors across modules, choose actions, coordinate workflows and
@@ -86,7 +103,10 @@ for the implementation.
    request and reply. Include full pages and populated optional fields when
    the app exposes them. When a job needs several log entries to finish,
    test admission near capacity with other jobs already in progress.
-   Use `cdk-rsx-app-test` to check the model, writes and installed behavior.
+   Register checks against real code for each modeled claim. Run
+   `cdk-rsx proof check` with `cdk-rsx-app-test` and explain what was
+   checked in the model, in native code and on installed Wasm separately.
+   Name unresolved risks and assumptions. Give the user a rerun command.
    For a rehearsal, keep notes from the first attempt, including commands,
    surprising failures, fixes and gaps in the supplied guidance.
 

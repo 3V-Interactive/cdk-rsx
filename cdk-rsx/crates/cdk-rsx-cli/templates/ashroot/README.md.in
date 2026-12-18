@@ -14,6 +14,14 @@ The batch endpoint allows a successful prefix, so it cannot substitute
 for an all-or-nothing decision. Keep the fixture's test-only trap and
 seed methods out of public apps.
 
+When adapting the tables, model the relationship a user relies on before
+changing Rust. For example, check that each reverse index agrees with the
+rows after every accepted prefix, including a refusal partway through a
+batch. Use `cdk-rsx proof init` and the `OwnerIndexes` rules described
+under **Use collection laws and induction** in the guide printed by
+`cdk-rsx docs cdk-rsx docs/consumer.md`. Compare the modeled relationship
+with actual reads before and after each populated upgrade.
+
 Use a compatible local PocketIC executable and Node.js 24 or newer. Keep the
 source tree and Cargo target fixed while building the feature variants. Each
 version has its own output directory beside the app's source tree.

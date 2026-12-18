@@ -14,6 +14,9 @@ Read the resolved package's deployment guide. Find it with
    of an existing ICP deployment if it is unclear. Preserve the installed state
    while waiting.
 2. Verify the canonical build and the local test evidence for the exact Wasm.
+   For a modeled app, identify which claims were exercised on this build.
+   Check deployment assumptions such as controllers and peer identities.
+   Disclose any gaps between the checked environment and the intended one.
    For an empty canister, use ICP CLI's explicit install mode and pass the
    generated constructor's raw Wire bytes. For a state-preserving upgrade,
    start from the rehearsed, populated KEEP baseline and match its installed

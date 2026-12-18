@@ -27,7 +27,10 @@ in root `docs/building.md`.
 3. Before an installed `model compare` or `cdk-rsx prove`, finish the
    model, sibling and external modules, configurations, owner laws,
    native inputs, scenario, imported helpers and lockfiles you use.
-   Iterate on any design and native checks first. Add inputs outside the
+   For an app with `proof/verification.toml`, check that the plan uses
+   the intended package, features and target. Run
+   `cdk-rsx proof check --design-only` before the full plan. Include
+   proof inputs in both the plan and the build. Add inputs outside the
    source snapshot with repeated `--source-file PATH` on the build.
    See **Compare an installed path**.
 4. Run `cdk-rsx build`. Once dependencies are cached, use
@@ -40,6 +43,10 @@ in root `docs/building.md`.
    changes. Use the prepared `<app>.wasm` with its manifest and checksums
    for installation. Keep the generated Wire bindings, runtime and codec
    from that build together.
+
+Use `cdk-rsx verify` for artifact integrity. For application properties use
+`cdk-rsx-app-test` and rerun `cdk-rsx proof check` after source changes.
+Check the manifest and Wasm hash used for installed evidence.
 
 For a supported KEEP candidate, follow **Build a supported KEEP candidate**
 in the consumer guide. Check the prepared baseline and candidate before

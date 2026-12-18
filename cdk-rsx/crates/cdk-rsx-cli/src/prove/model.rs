@@ -31,6 +31,29 @@ pub(crate) struct Run {
 
 #[derive(Subcommand)]
 pub(crate) enum Command {
+    /// Check mapped native and installed actions against an inductive relation.
+    Steps {
+        /// Target of the comparison. A portable induction on IC needs --boundary.
+        #[arg(long, default_value = inputs::DEFAULT_TARGET, value_parser = inputs::target_names())]
+        target: String,
+        #[arg(long, value_parser = inputs::standard_names())]
+        standard: Vec<String>,
+        #[arg(long)]
+        comparison: PathBuf,
+        #[arg(long)]
+        induction: PathBuf,
+        /// Reviewed app Python module exporting project(row).
+        #[arg(long)]
+        adapter: PathBuf,
+        #[arg(long)]
+        require_case: Vec<String>,
+        #[arg(long, default_value = "initial", value_parser = ["initial", "invariant"])]
+        entry: String,
+        #[arg(long)]
+        boundary: Option<String>,
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
     /// Check an application invariant for arbitrary finite histories in Z3.
     Induct {
         #[arg(long, default_value = inputs::DEFAULT_TARGET, value_parser = inputs::target_names())]
@@ -351,6 +374,49 @@ fn list_targets(json: bool) -> Result<()> {
 pub(crate) fn run(command: Command) -> Result<()> {
     match command {
         Command::Targets { json } => list_targets(json),
+        Command::Steps {
+            target,
+            standard,
+            comparison,
+            induction,
+            adapter,
+            require_case,
+            entry,
+            boundary,
+            out_dir,
+        } => {
+            let kit = ModelKit::select(&target, &standard, false)?;
+            let dir = tempfile::tempdir()?;
+            kit.export(dir.path())?;
+            let mut runner = process::Command::new("python3");
+            runner
+                .args(["-B", "-E", "-s"])
+                .arg(dir.path().join("verification/tools/step_check.py"))
+                .arg("--comparison")
+                .arg(comparison)
+                .arg("--induction")
+                .arg(induction)
+                .arg("--adapter")
+                .arg(adapter)
+                .arg("--entry")
+                .arg(entry)
+                .arg("--out-dir")
+                .arg(&out_dir);
+            for name in require_case {
+                runner.arg("--require-case").arg(name);
+            }
+            if let Some(reason) = boundary {
+                runner.arg("--boundary").arg(reason);
+            }
+            let status = runner.status().context("start packaged step checker")?;
+            kit.verify(dir.path())?;
+            ensure!(
+                status.success(),
+                "step check failed ({status}). See {}",
+                out_dir.display()
+            );
+            Ok(())
+        }
         Command::Induct {
             target,
             model,

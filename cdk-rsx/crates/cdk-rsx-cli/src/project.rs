@@ -43,6 +43,32 @@ const TAKT: &[(&str, &str)] = example_files!("takt";
     "test/rehearse.mjs",
 );
 
+const SETTLEMENT: &[(&str, &str)] = example_files!("settlement";
+    "build.rs",
+    "proof/Delivery.cfg",
+    "proof/Delivery.tla",
+    "proof/Escrow.cfg",
+    "proof/Escrow.tla",
+    "proof/Refund.cfg",
+    "proof/verification.toml",
+    "src/book/memory/mod.rs",
+    "src/book/memory/v1.rs",
+    "src/book/mod.rs",
+    "src/lib.rs",
+    "src/root/memory/mod.rs",
+    "src/root/memory/v1.rs",
+    "src/root/mod.rs",
+    "src/runtime.rs",
+    "src/workflows/mod.rs",
+    "src/workflows/payout/memory/mod.rs",
+    "src/workflows/payout/memory/v1.rs",
+    "src/workflows/payout/mod.rs",
+    "src/workflows/payout/operations.rs",
+    "src/workflows/payout/payout.takt.json",
+    "src/workflows/payout/rules.rs",
+    "test/rehearse.mjs",
+);
+
 const RECHAIN: &[(&str, &str)] = example_files!("rechain";
     "src/lib.rs",
     "src/history.rs",
@@ -62,6 +88,7 @@ pub(crate) enum Example {
     Quickstart,
     Ashroot,
     Takt,
+    Settlement,
     Rechain,
 }
 
@@ -151,6 +178,7 @@ pub(crate) fn new(path: &Path, toolchain: &str, example: Example) -> Result<()> 
     let files = match example {
         Example::Quickstart => QUICKSTART,
         Example::Takt => TAKT,
+        Example::Settlement => SETTLEMENT,
         Example::Rechain => RECHAIN,
         Example::Ashroot => return crate::ashroot::new(path, toolchain),
     };

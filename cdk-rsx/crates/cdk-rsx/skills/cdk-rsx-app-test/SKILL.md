@@ -1,14 +1,47 @@
 ---
 name: cdk-rsx-app-test
-description: Check CDK RSX application invariants with TLA+, native reducers and local PocketIC through generated IC Wire clients. Use for workflows, replay, message limits and lifecycle regressions.
+description: Design and rerun a CDK RSX proof plan before and after implementing a feature. Check TLA+ properties, native reducers, workflows, replay and installed Wasm through generated IC Wire clients in PocketIC.
 ---
 
 # Test a CDK RSX application
 
-## Choose evidence for the claim
-
 Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
 
+## Check a user safety property
+
+1. Read the user journey and `proof/verification.toml`. Review the plan
+   and its scripts before executing them. For a new design run
+   `cdk-rsx proof init`. For existing models without a plan, use
+   `cdk-rsx proof init --manifest-only` and fill in the plan. The
+   consumer guide's **Read the settlement plan** shows `[[check]]`
+   entries for a model, control, build and installed test.
+2. Before implementing, give each claim a plain-language property,
+   assumptions and its own model check. Name the claim after the TLA+
+   operator or map it with `invariant`. Require a witness that reaches
+   the behavior at risk. Add a `control` after the positive check.
+   Introduce a plausible bug and set `violation` to that same operator.
+   Set `TLC_JAR`, run `cdk-rsx proof check --design-only` and inspect
+   the trace. Verify that success and refusal are both reachable.
+3. Add evidence against the actual code for every claim. Use the options
+   below to choose a native comparison, workflow, installed test or step
+   check. App-specific commands and models belong in the app. Review
+   what a custom checker asserts and force it to reject a broken case.
+   Include sources, dependencies, models, helpers and scenarios in
+   `inputs`. Keep reports outside those paths.
+4. Run `cdk-rsx proof check` from the app root with `POCKET_IC_BIN` for
+   installed tests. Resolve failures and rerun the whole plan on the
+   final inputs. Read `report.json`. Distinguish `design-checked` from
+   `checks-passed`. The general implementation claim remains `unresolved`.
+   Never count a skipped check or a build as evidence of app behavior.
+   Report the tested histories and limits for each claim. State which
+   checks were skipped by request or unavailable and why.
+
+## Choose evidence for the claim
+
+- **Read the settlement plan** also shows how to check SDK assumptions
+  with `cdk-rsx proof contracts --build-manifest PATH --require takt --out-dir FRESH`.
+  Select the relevant families. Report exactly which native SDK scenarios
+  ran and which assumptions about the application and its peers remain.
 - **Choose a proof target** with `cdk-rsx model targets --json`. Pass
   `--target portable` on each `model init`, `model check`, `model compare` or `model export`
   for shared rules, custom host models and native graphs. If a trap
@@ -36,6 +69,10 @@ Open the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md`.
   deterministic steps, an expected outcome with `--successor Expected`.
   Delete one legal amount from `Next` and check that coverage fails.
   See `proofs/induction/Custody.smt2` in the exported verification kit.
+  To check observed transitions against the inductive rule, use
+  `cdk-rsx model steps --help`. Review the app's `project(row)` adapter
+  against the native and installed readings. Require the relevant cases
+  and exercise a wrong mapping. Report omitted state and unobserved steps.
 - **Compose workflows and shared owners** uses `prove --compose N`.
   Start with one execution, add two contending for the same key, then
   test nested joins and competing callbacks. Use `OwnerTurns` for thunk

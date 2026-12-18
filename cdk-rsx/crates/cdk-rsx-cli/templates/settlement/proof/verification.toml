@@ -1,0 +1,55 @@
+version = 1
+inputs = ["Cargo.toml", "build.rs", "src", "proof", "test/rehearse.mjs", "test/package.json", "test/package-lock.json"]
+
+[[claim]]
+id = "ExactSettlement"
+property = "Once the vault credits an order, its amount is held or settled, never available to spend again. Settlement requires a matching credit."
+assumptions = [
+  "One desk, one trusted immutable vault, one order of 37 units against 100 funded units.",
+  "The controller configures both roles correctly. The vault authenticates the desk and retains its exact receipt.",
+  "Both canisters preserve these semantics across a drained KEEP. No progress guarantee is assumed.",
+]
+
+[[check]]
+name = "design"
+kind = "model"
+claims = ["ExactSettlement"]
+command = ["{cli}", "model", "check", "--model", "proof/Escrow.tla", "--tlc-jar", "{tlc}", "--out-dir", "{out}", "--witness", "NeverHeldAfterCredit", "--witness", "NeverPaid"]
+
+[[check]]
+name = "refund"
+kind = "control"
+claims = ["ExactSettlement"]
+violation = "ExactSettlement"
+command = ["{cli}", "model", "check", "--model", "proof/Escrow.tla", "--config", "proof/Refund.cfg", "--tlc-jar", "{tlc}", "--out-dir", "{out}"]
+
+[[check]]
+name = "build"
+kind = "build"
+claims = ["ExactSettlement"]
+command = ["{cli}", "build", "--name", "settlement", "--out-dir", "{out}", "--locked"]
+
+[[check]]
+name = "contracts"
+kind = "contracts"
+claims = ["ExactSettlement"]
+command = ["{cli}", "proof", "contracts", "--build-manifest", "{run}/build/settlement.manifest.json", "--require", "takt", "--out-dir", "{out}"]
+
+[[check]]
+name = "owner"
+kind = "custom"
+claims = ["ExactSettlement"]
+command = ["cargo", "test", "--locked", "--lib"]
+
+[[check]]
+name = "workflow"
+kind = "workflow"
+claims = ["ExactSettlement"]
+invariant = "NoSecondAttempt"
+command = ["{cli}", "prove", "--build-manifest", "{run}/build/settlement.manifest.json", "--workflow", "src/workflows/payout/payout.takt.json", "--tlc-jar", "{tlc}", "--invariants", "proof/Delivery.tla", "--witness", "NeverRefused", "--out-dir", "{out}", "--bounded"]
+
+[[check]]
+name = "installed"
+kind = "installed"
+claims = ["ExactSettlement"]
+command = ["{cli}", "upgrade", "rehearse", "--baseline", "{run}/build/settlement.manifest.json", "--candidate", "{run}/build/settlement.manifest.json", "--scenario", "test/rehearse.mjs", "--pocket-ic", "{pocketic}", "--output", "{out}.json"]

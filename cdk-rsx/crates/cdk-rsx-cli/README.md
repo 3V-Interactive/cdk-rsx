@@ -21,6 +21,50 @@ For an optional dependency, pass the same Cargo features to `docs`,
 For host tools that use the generic IC Wire codec, `cdk-rsx tool wire-runtime-js`
 exposes the [Wire runtime exporter](../cdk-rsx-wasm/README.md).
 
+## Run an application proof workspace
+
+Start from an ordinary app directory. Run `cdk-rsx proof init`, replace
+the vault example with your own TLA+ rules, then run
+`cdk-rsx proof check --design-only` with `TLC_JAR` set. For an existing
+design, `proof init --manifest-only` creates an empty plan. Neither form
+overwrites an existing plan. For a working two-canister example use
+`cdk-rsx new desk --example settlement --agent codex` and follow its README.
+
+Review the app's `proof/verification.toml` before running it. Its commands
+execute with your permissions from the app root. Version 1 takes an
+`inputs` list of relative files and directories, `[[claim]]` entries
+with `id`, `property` and `assumptions`, and ordered `[[check]]` entries
+with a unique `name`, a `kind`, `claims` and a `command` argument array.
+Use `{cli}` for this executable, `{run}` for the fresh run directory,
+`{out}` for a check's own path, `{tlc}` for the JAR and `{pocketic}` for
+`POCKET_IC_BIN`. CLI options override the environment. No shell is implied.
+
+| Kind | Command and required evidence |
+| --- | --- |
+| `model` | `model check` for one claim with a reached, noninitial witness. The claim ID names the operator unless `invariant` selects it. |
+| `control` | A later `model check` on the same module and target must break that operator, specified by `violation`, after a transition. |
+| `build` | `build` with one manifest. The runner calls `verify` on its outputs. |
+| `contracts` | `proof contracts --build-manifest … --require takt` reruns pinned native SDK tests offline. Repeat `--require` for more families. |
+| `workflow` | `prove --workflow …` with a bounded, witnessed application claim. Map its name with `invariant` when needed. Assumptions remain visible. |
+| `induction` | `model induct` proves properties of an app's SMT relation. |
+| `native`, `installed` | `model compare` needs a final native match, plus an installed match for `installed`. |
+| `steps` | `model steps` checks observed inputs and outputs against the proved relation. See `verification/docs/workstreams/step-check.md` in a model export. |
+| `installed` | Also accepts `prove --installed-scenario …` for a named claim, or `test` and `upgrade rehearse` with app assertions and `--output {out}.json`. |
+| `custom` | Any trusted app command, such as a Rust test or an independent verifier. The runner records only whether the command passed. |
+
+Use `--out-dir {out}` for SDK checks except `test` and `upgrade rehearse`.
+A full `cdk-rsx proof check` requires the design pair for each claim and
+at least one workflow, native, installed, steps or custom check per claim.
+Keep source files, fixtures and adapters in `inputs`. Keep outputs outside
+those paths. Results default to a fresh directory under `target/rsx-proof`.
+Pass `--out-dir` to choose another new directory. For an offline staged
+registry use `--offline --compatibility-package-archives PATH`.
+
+Read `report.json`, the individual reports and the adjacent logs. The
+runner rechecks input and report hashes. App authors must review whether
+the checks cover each claim and whether adapters observe the right state.
+A successful run leaves general implementation correctness unresolved.
+
 ## Design an app before building
 
 The model commands run without an app manifest, a canister installation or

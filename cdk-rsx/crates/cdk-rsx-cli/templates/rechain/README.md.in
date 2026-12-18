@@ -28,6 +28,14 @@ unlogged actions that preserve the recorded projection.
 
 ## Check the design and reducer
 
+To keep these checks in an app-owned plan, run
+`cdk-rsx proof init --manifest-only` alongside the existing `proof/` files
+and complete `proof/verification.toml`. Register the design, a control that
+breaks the same invariant, the reducer comparison and the installed path.
+See **Check a user safety property** in the guide printed by
+`cdk-rsx docs cdk-rsx docs/consumer.md`. You can also run the checks
+individually as shown here.
+
 With Python 3.11 or newer, Java and the CLI's pinned TLA+ tools 1.7.4 JAR,
 set `jar` to the absolute JAR path. The design check can run before Rust.
 Use `--target portable` for these business rules and the native test.

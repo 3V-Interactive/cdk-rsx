@@ -1,0 +1,64 @@
+# @APP_NAME@
+
+This prototype uses CDK RSX @SDK_VERSION@ to pay one order between two
+canisters. One image plays both roles. The desk starts with 100 test units.
+The vault can credit one order, once. The controller configures each
+canister's peer exactly once and submits the payment at the desk.
+
+**What protects the payer?** If the vault credits 37 units but returns an
+unusable acknowledgment, the desk still has only 63 available. It keeps 37
+on hold. Takt refuses a blind retry. The desk asks the configured vault for
+its receipt, checks the exact order and amount, and checks the live Takt
+operation again after the await. Only then can it settle the hold. A missing
+receipt leaves the hold in place.
+
+## Try a design change first
+
+Read `proof/Escrow.tla` and `proof/verification.toml`. Start with Java and
+the pinned TLA+ tools 1.7.4 JAR. Use a fresh output directory for each run.
+
+```sh
+export TLC_JAR=/absolute/path/to/tla2tools-1.7.4.jar
+cdk-rsx proof check --design-only --tlc-jar "$TLC_JAR" --out-dir artifacts/design
+```
+
+The design explores a fixed 37-unit order, including delivery before or
+after an unknown outcome. It uses the SDK's IC message commit rule.
+`ExactSettlement` conserves the payer's funds and bounds the peer credit.
+The witnesses require a reachable blocked payment with a committed credit
+and a reachable settlement. The negative control switches on a refund at
+uncertainty. The run must catch the named invariant violation.
+
+## Check the implementation locally
+
+Use the SDK's pinned Rust toolchain, Node.js 24 or newer and local PocketIC
+(16.1.0 is a reference version). Keep the generated Cargo.lock for reruns.
+
+```sh
+cargo generate-lockfile
+npm ci --ignore-scripts --prefix test
+export POCKET_IC_BIN=/absolute/path/to/pocket-ic
+cdk-rsx proof check --tlc-jar "$TLC_JAR" --out-dir artifacts/full
+```
+
+- `src/book/` owns the balances and immutable receipt. Its native test
+  exercises the actual owner transitions for all 100 positive amounts.
+- `src/workflows/payout/payout.takt.json` declares a typed Wire credit and a
+  local settlement. `proof/Delivery.tla` checks the compiled credit state's
+  retry policy and requires a reachable refusal. The SDK contract check
+  exercises the locked Takt package.
+- `test/rehearse.mjs` installs two independent pairs, one with an ordinary
+  reply and one with an intentionally invalid receipt. It exercises
+  authorization, reservation, duplicate and conflicting requests, refusal,
+  authenticated reconciliation and same-image KEEP after work drains. The
+  duplicate-delivery injection uses PocketIC's sender override. The actual
+  credit and reconciliation use canister calls.
+
+The model abstracts the Rust handlers. Native tests and installed runs check
+specific paths. They do not prove Rust-to-Wasm equivalence, eventual recovery
+or safe use with a dishonest peer. This example holds one order permanently.
+It has no real token custody, history scan, expiry policy or multi-order
+ledger. Before allowing additional orders, specify their identities,
+receipt lifetime and retry deadlines in the model and test both sides of
+each boundary. For the SDK guidance run `cdk-rsx docs cdk-rsx docs/consumer.md`
+and read **Check a user safety property**.

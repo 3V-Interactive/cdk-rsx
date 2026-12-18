@@ -1,0 +1,29 @@
+{
+  "FormatVersion": 1,
+  "Workflow": {"Id": "escrow.payout", "Version": 1},
+  "Modules": {"M": "./memory/v1", "O": "./Operations", "R": "./Rules"},
+  "Types": {"Memory": "M.Memory", "Data": "M.Progress", "Error": "M.Error", "Operations": "O.Operations"},
+  "Progress": ["Payment"],
+  "Defaults": {"OnExhausted": "Pause", "TimeoutMillis": 60000},
+  "StartAt": "Credit",
+  "States": {
+    "Credit": {
+      "Type": "Remote",
+      "Input": "Payment",
+      "Output": "Payment",
+      "Contract": "R.contract",
+      "Call": {
+        "Interface": "R.Vault", "Method": "credit",
+        "RequestType": "R.CreditArgs", "ReplyType": "R.CreditReply",
+        "Request": "R.request", "Reply": "R.accept"
+      },
+      "Next": "Settle"
+    },
+    "Settle": {
+      "Type": "Local", "Handler": "ops.settle",
+      "Input": "Payment", "Output": "Payment",
+      "Capabilities": ["Dispatch"], "Next": "Done"
+    },
+    "Done": {"Type": "Succeed", "Input": "Payment"}
+  }
+}

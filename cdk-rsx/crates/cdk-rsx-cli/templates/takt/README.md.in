@@ -10,6 +10,14 @@ For a second, fresh app that schedules review after a one-minute wait,
 open `cdk-rsx docs cdk-rsx-takt docs/timed-wait.md`. Its example covers
 eight pending deadlines across a populated KEEP.
 
+Before adding an external decision, model what happens when the peer
+commits and the workflow never gets a usable reply. Keep the execution
+ID distinct from evidence of approval. See **Check a user safety property**
+in the guide printed by `cdk-rsx docs cdk-rsx docs/consumer.md` and the
+`--example settlement` starter for a peer effect and recovery. Run
+`cdk-rsx proof check --design-only` on your adapted plan before writing
+the new handlers. Rerun the full plan with `cdk-rsx proof check` afterward.
+
 ## Build and rehearse locally
 
 Install Node.js 24 or newer and choose a compatible local PocketIC executable.

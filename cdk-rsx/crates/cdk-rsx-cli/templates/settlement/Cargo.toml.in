@@ -1,0 +1,21 @@
+[package]
+name = "@APP_NAME@"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cdk-rsx = "=@SDK_VERSION@"
+cdk-rsx-engine-nyxus = "=@SDK_VERSION@"
+cdk-rsx-memory-abi = "=@SDK_VERSION@"
+cdk-rsx-reactor = "=@SDK_VERSION@"
+cdk-rsx-store = "=@SDK_VERSION@"
+cdk-rsx-takt = "=@SDK_VERSION@"
+
+[build-dependencies]
+cdk-rsx-takt-generator = "=@SDK_VERSION@"

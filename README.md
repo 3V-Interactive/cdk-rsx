@@ -7,8 +7,14 @@ contains the SDK and the tools used to test, measure and investigate it.
 
 Visit the [CDK RSX documentation site](https://rsx-sdk.com/).
 Use the [Agent quickstart](cdk-rsx/crates/cdk-rsx/docs/consumer.md#agent-quickstart)
-to install from Cargo and build your first canister. The
-[SDK documentation](docs/README.md) links architecture, build and development
+to install from Cargo and build your first canister. Describe the feature
+in user terms. The installed skills guide the agent to
+[check a user safety property](cdk-rsx/crates/cdk-rsx/docs/consumer.md#check-a-user-safety-property)
+in TLA+ before coding, then compare the design with implementation evidence.
+Try `cdk-rsx new payments --example settlement --agent codex` for a payment
+whose confirmation can get lost.
+
+The [SDK documentation](docs/README.md) links architecture, build and development
 guides to the documentation owned by each crate.
 See [current support and limits](docs/status.md) for supported APIs and upgrade
 paths.

@@ -44,6 +44,11 @@ enum Operation {
         #[command(subcommand)]
         command: prove::model::Command,
     },
+    /// Create or rerun an app-owned verification plan.
+    Proof {
+        #[command(subcommand)]
+        command: prove::workspace::Command,
+    },
     /// Check a built Takt workflow or an installed application and its owner rules.
     Prove(prove::Options),
     /// Test a fresh local PocketIC install through the generated IC Wire client.
@@ -169,6 +174,7 @@ fn run(operation: Operation) -> Result<ExitCode> {
             }
         }
         Operation::Model { command } => prove::model::run(command)?,
+        Operation::Proof { command } => prove::workspace::run(command)?,
         Operation::Prove(options) => return prove::run(options),
         Operation::Build(options) => build::build(options)?,
         Operation::Test(options) => rehearse::test(options)?,

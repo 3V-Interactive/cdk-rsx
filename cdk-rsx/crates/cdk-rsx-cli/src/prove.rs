@@ -5,6 +5,7 @@ mod claims;
 #[cfg(test)]
 mod compose_tests;
 mod composed;
+pub(crate) mod contracts;
 mod inputs;
 mod installed;
 mod lifecycle;
@@ -15,6 +16,7 @@ mod producer;
 mod replay;
 mod tlc;
 mod trace;
+pub(crate) mod workspace;
 
 use crate::{compat, receipt};
 use anyhow::{Context, Result, ensure};
