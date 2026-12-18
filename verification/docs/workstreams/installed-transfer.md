@@ -80,6 +80,10 @@ and the expected effects of counter operations and Store helpers. Seeing
 two distinct owner locals cannot establish pointer non-aliasing. The check
 does not establish which inputs reach the marker, the outcome of an exit
 from this range, frame closure, persistence, reply encoding or rollback.
+For each owner, the checker matches the complete operands and counts of
+the compiled shared and exclusive borrow counter stores. A missing store
+or a different destination requires review. This checks the emitted
+instruction patterns. The borrow protocol remains a separate obligation.
 The [native harness](typed-dispatch.md) checks refusals and ownership
 separately under its own assumptions.
 

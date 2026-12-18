@@ -54,9 +54,9 @@ try {
   assert.deepEqual(await bytes(), full, 'capacity refusal leaves stable bytes untouched');
 
   // The receiver's injected clock and the trap switch never enter the saved action.
-  const record = createPayloadCodec({schema: {k: 'record', fields: [
+  const record = createPayloadCodec({schema: {k: 'extension-record', extensions: [], fields: [
     {name: 'caller', value: {k: 'principal'}},
-    {name: 'transfer', value: {k: 'ref', name: 'Transfer'}},
+    {name: 'transfer', value: descriptor.methods.find(m => m.name === 'submit').request.items[0]},
   ]}, bytes: 256, nodes: 64, depth: 8}, descriptor.types);
   const payments = [];
   async function checkCredits(balance, receipts) {
@@ -76,7 +76,6 @@ try {
     const before = await bytes();
     const {err} = await submit(transfer, now, true, caller);
     assert.equal(err.tag, tag);
-    // Wire decodes records without a prototype. Compare every field.
     if (value !== undefined) assert.deepEqual(typeof value === 'object' ? {...err.value} : err.value, value);
     assert.deepEqual(await bytes(), before);
   }

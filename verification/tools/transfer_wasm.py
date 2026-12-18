@@ -140,6 +140,25 @@ def ordered_paths(code, start, success, milestones):
     require((success, len(milestones)) in seen, 'Unreachable success marker')
 
 
+def check_counter_stores(code, ptr, counters):
+    # Recognize the complete RefCell store operands. Checking a local at a
+    # fixed distance from the store can mistake a value for its destination.
+    expected = []
+    for owner, borrow, shared in counters:
+        # Prepare a shared loan and drop it on the three compiled exit paths.
+        expected.append([owner, borrow, f'{ptr}.const 1', f'{ptr}.add'])
+        expected.extend([[shared, shared, f'{ptr}.load', f'{ptr}.const -1', f'{ptr}.add']] * 3)
+        # Acquire and release the exclusive loan during installation.
+        expected.append([owner, f'{ptr}.const -1'])
+        expected.append([owner, owner, f'{ptr}.load', f'{ptr}.const 1', f'{ptr}.add'])
+    for pc, op in enumerate(code):
+        if op == f'{ptr}.store':
+            operands = next((seq for seq in expected if pc >= len(seq) and code[pc-len(seq):pc] == seq), None)
+            require(operands is not None, 'Unexpected counter store')
+            expected.remove(operands)
+    require(not expected, 'Missing counter store')
+
+
 def caller_flow(code, ptr, decisions, helpers):
     """Recognize this fixture's ABI, then follow its actual control-flow edges."""
     amount = 96 if ptr == 'i64' else 48
@@ -176,7 +195,7 @@ def caller_flow(code, ptr, decisions, helpers):
 
     debit, credit = [code.index(call) for call in calls]
     require(start < debit < credit < stores[0] < stores[1] < success, 'Unexpected transfer order')
-    milestones, installs, owners, counters = [], [], [], set()
+    milestones, installs, owners, counters = [], [], [], []
     for call, limit, write in zip((debit, credit), (credit, stores[0]), stores, strict=True):
         args = call - (12 if ptr == 'i64' else 10)
         require(code.count(code[call]) == 1 and
@@ -212,7 +231,13 @@ def caller_flow(code, ptr, decisions, helpers):
                 'Unexpected loan pointer alternatives')
         unchanged(first, locations[1]+4, call)
         unchanged(second, locations[1]+4, call)
-        counters.update((owner_get, f'local.get {second}'))
+        # On wasm32 the temporary holding the old count can differ from
+        # the local that receives the counter address for the eventual drop.
+        reads = [pc for pc in range(start, locations[0]) if code[pc:pc+2] == [owner_get, f'{ptr}.load']]
+        require(len(reads) == 1 and code[reads[0]+2].startswith('local.set '), 'Missing counter read')
+        borrow = code[reads[0]+2].split()[1]
+        unchanged(borrow, reads[0]+3, locations[0])
+        counters.append((owner_get, f'local.get {borrow}', f'local.get {second}'))
         a, b = f'local.get {first}', f'local.get {second}'
         select = ([b, a, a, 'i64.eqz', code[call-5]] if ptr == 'i64' else [a, b, a])
         require(code[args+3:call-4] == select and (ptr != 'i64' or code[call-5].startswith('local.tee ')),
@@ -226,13 +251,7 @@ def caller_flow(code, ptr, decisions, helpers):
             installs.append((pc, 'fallthrough'))
         installs.append((write, None))
     require(owners[0] != owners[1], 'Both installs use the same local')
-    # Offset-zero writes are the loan counters, never a plan field or request.
-    for pc in range(start + 1, success):
-        if code[pc] == f'{ptr}.store':
-            address = pc - 2
-            if code[pc-1] == f'{ptr}.add':
-                address = pc - (5 if code[pc-3] == f'{ptr}.load' else 4)
-            require(code[address] in counters, 'Unexpected counter destination')
+    check_counter_stores(code[start+1:success], ptr, counters)
     milestones.extend(installs)
     ordered_paths(code, start, success, milestones)
     return dict(ownerLocals=owners, amountOffset=amount, resultOffset=result,

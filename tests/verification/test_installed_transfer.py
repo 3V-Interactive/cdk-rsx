@@ -113,6 +113,21 @@ class InstalledTransfer(unittest.TestCase):
             code[5] = branch.replace('1', '0')
             wasm.ordered_paths(code, 0, len(code), steps)
 
+    def test_a_balance_write_cannot_pass_as_a_counter_update(self):
+        for ptr in ('i32', 'i64'):
+            owner, borrow, shared = 'local.get 2', 'local.get 3', 'local.get 4'
+            plus = [f'{ptr}.const 1', f'{ptr}.add', f'{ptr}.store']
+            drop = [shared, shared, f'{ptr}.load', f'{ptr}.const -1', f'{ptr}.add', f'{ptr}.store']
+            prefix = [owner, borrow, *plus, *(drop * 3), owner, f'{ptr}.const -1', f'{ptr}.store']
+            release = [owner, owner, f'{ptr}.load', *plus]
+            wasm.check_counter_stores(prefix + release, ptr, [(owner, borrow, shared)])
+            # Keep the store count unchanged, but compute owner + 8 explicitly.
+            extra = [owner, f'{ptr}.const 8', f'{ptr}.add', owner, f'{ptr}.load offset=8', *plus]
+            with self.assertRaisesRegex(ValueError, 'Unexpected counter store'):
+                wasm.check_counter_stores(prefix + extra, ptr, [(owner, borrow, shared)])
+            with self.assertRaisesRegex(ValueError, 'Missing counter store'):
+                wasm.check_counter_stores(prefix, ptr, [(owner, borrow, shared)])
+
     def test_taken_branch_keeps_pre_return_locals(self):
         # The fall-through overwrites the amount local with the owner's balance.
         prefix = ['(local i64)', 'block', 'local.get 2', 'i64.load', 'local.tee 3',

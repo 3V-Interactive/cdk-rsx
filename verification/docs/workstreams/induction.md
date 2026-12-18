@@ -166,8 +166,10 @@ predicate such as
 ```
 
 The runner rejects references to `Next` from the domain or reference
-function, including references through earlier helper definitions. It
-cannot detect a missing operation copied into both specifications.
+function, including references through earlier helper definitions. This
+check compares symbol names. Avoid reusing `Next` or the name of a helper
+that calls it as a local binding in either definition or its dependencies.
+The runner cannot detect a missing operation copied into both specifications.
 Review shared helpers and check each important input class with an
 initial witness or a path. A nonempty domain alone can miss an entire
 operation family. Compare the model with the application entry points.
