@@ -127,14 +127,40 @@ displayed row, starting at one.
 
 ## Run an application proof workspace
 
-Start from an ordinary app directory. Run `cdk-rsx proof init`, replace
-the vault example with your own TLA+ rules, then run
-`cdk-rsx proof check --design-only` with `TLC_JAR` set. For an existing
-design, `proof init --manifest-only` creates an empty plan. Neither form
-overwrites an existing plan. For a working two-canister example use
+Start in your app directory, even before you write Rust. Set `TLC_JAR`
+to the [pinned TLA+ tools JAR](#check-a-takt-workflow-with-tlc).
+
+```sh
+cdk-rsx proof init
+cdk-rsx proof doctor --design-only
+cdk-rsx proof check --design-only
+```
+
+The default `--target ic` starter models a store and a pickup service.
+`proof/Pickup.tla` imports the IC message rules. A callback can trap
+after pickup commits. A timeout leaves the item on hold until the store
+can confirm pickup. Four witnesses exercise sale, uncertainty, a trapped
+callback and recovery. The fault in `Broken.cfg` releases the item on
+timeout and must violate `SafeStock`. Edit the model, claim, assumptions,
+witnesses and fault together for your own protocol.
+
+Use `proof init --target portable` for a vault with no platform rules, or
+`proof init --manifest-only` to add a plan skeleton beside existing models.
+Each form preserves existing work. For a working two-canister example use
 `cdk-rsx new desk --example settlement --agent codex` and follow its README.
 For a complete comparison of native Rust, installed Wasm and an inductive
 model, try `cdk-rsx new board --example rechain --agent codex`.
+
+`proof doctor` reads the plan, checks SDK tool prerequisites and suggests
+fixes. Add `--json` for a script or `--design-only` to skip implementation
+tools. The starter needs Python 3.11+, Java and the correct JAR hash.
+Depending on the plan, the full check also looks for the pinned Rust
+toolchain and rust-src, Node.js 24+, a local PocketIC executable and
+Z3 4.15.4. For `--takt-producer` it checks the presence of the isolated
+Kani tools. The producer verifies their identity during the proof run.
+Use `--tlc-jar` and `--pocket-ic` to override the environment. Doctor
+installs nothing and runs no application commands. Review custom
+commands and app dependencies separately.
 
 Review the app's `proof/verification.toml` before running it. Its commands
 execute with your permissions from the app root. Version 1 takes an
@@ -151,7 +177,7 @@ Use `{cli}` for this executable, `{run}` for the fresh run directory,
 | `control` | A later `model check` with the same model sources and target must break the operator named by `violation`. Require a transition for a safety fault or a TLC loop for a temporal fault. Select a single temporal property in that control's config. |
 | `build` | `build` with one manifest. The runner calls `verify` on its outputs. |
 | `contracts` | `proof contracts --build-manifest … --require takt` reruns pinned native SDK tests offline. Repeat `--require` for more families. |
-| `workflow` | `prove --workflow …` with a bounded, witnessed application claim. Map its name with `invariant` when needed. Assumptions remain visible. |
+| `workflow` | `prove --workflow …` with a bounded, witnessed application claim. Select its operator with `invariant` when needed. If it differs from the design operator, explain the connection in `mapping` for qualification. |
 | `induction` | `model induct` proves properties of an app's SMT relation. |
 | `native`, `installed` | `model compare` needs a final native match, plus an installed match for `installed`. |
 | `steps` | `model steps` checks observed inputs and outputs against the proved relation. Use comparison and induction reports produced earlier in this run for the same claim. See `verification/docs/workstreams/step-check.md` in a model export. |
@@ -159,14 +185,26 @@ Use `{cli}` for this executable, `{run}` for the fresh run directory,
 | `custom` | Any trusted app command, such as a Rust test or an independent verifier. The runner records only whether the command passed. |
 
 Use `--out-dir {out}` for SDK checks except `test` and `upgrade rehearse`.
-These two check the artifact or final KEEP candidate against this run's
-build manifest. A historical KEEP baseline can come from an earlier build.
+Place a `build` before each `workflow`, `contracts` or `installed` check
+that uses its output. List every claim that uses that build in its
+`claims` array. A global SDK check can omit claims on both `build` and
+`contracts`. For KEEP the final candidate must use the current build.
+A historical baseline can come from an earlier run.
 A full `cdk-rsx proof check` requires the design pair for each claim and
 at least one workflow, native, installed, steps or custom check per claim.
 Keep source files, fixtures and adapters in `inputs`. Keep outputs outside
 those paths. Results default to a fresh directory under `target/rsx-proof`.
 Pass `--out-dir` to choose another new directory. For an offline staged
 registry use `--offline --compatibility-package-archives PATH`.
+
+Use `cdk-rsx proof check --qualify` for stronger implementation evidence.
+Each claim needs a matched installed workflow trace with ordered checkpoints
+or a `steps` check connecting native and installed observations to an
+inductive relation. Keep the build and corresponding checks in the same
+plan. Custom checks alone cannot qualify a claim. This mode requires a
+full run and conflicts with `--design-only`. Inspect `qualified` and
+`qualifiedEvidence` on each claim in the report. Qualification covers
+the recorded paths and model bounds.
 
 Read `report.json`, the individual reports and the adjacent logs. The
 runner rechecks input and report hashes. App authors must review whether
