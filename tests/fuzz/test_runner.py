@@ -45,6 +45,18 @@ class CoverageRun(unittest.TestCase):
         with redirect_stdout(self.output):
             runner.coverage_run({"RUSTC": "rustc"}, args)
 
+    def test_all_campaign_seeds_each_target_with_its_authored_inputs(self):
+        self.campaign("all")
+        self.assertEqual(tuple(name for name, *_ in self.launches), runner.TARGETS)
+        for name, corpus, *_ in self.launches:
+            with self.subTest(target=name):
+                seeds = list((runner.ROOT / "seeds" / name).glob("*.hex"))
+                self.assertTrue(seeds)
+                self.assertEqual(
+                    {path.name: path.read_bytes() for path in corpus.iterdir()},
+                    {"seed-" + path.stem: runner.decode_hex(path) for path in seeds},
+                )
+
     def test_last_worker_success_does_not_hide_earlier_failure(self):
         for artifact in ("crash-1", "timeout-2", "oom-3", "leak-4"):
             with self.subTest(artifact=artifact):

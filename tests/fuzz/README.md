@@ -48,8 +48,9 @@ dependencies, including libfuzzer-sys 0.4.12; the private cargo-fuzz version is
 The table covers the targets registered in [src/lib.rs](src/lib.rs).
 The source files describe their inputs and bounds. The smoke runner also
 requires named Wire budget and request seeds, graph transitions, Hylix reuse,
-Reader schedules and Takt histories and checks the branch or state each reaches. This prevents a
-format or command change from silently turning a regression into a no-op.
+Reader schedules, nested reducer refusals and Takt histories. It checks the
+branch or state each reaches so a format change cannot silently turn a
+regression into a no-op.
 
 | Target | Real implementation exercised | Independent checks |
 | --- | --- | --- |
@@ -85,7 +86,8 @@ format or command change from silently turning a regression into a no-op.
 | `nyxus_shared` | SharedSlice, SharedBytes, SharedText, append builder, String, Rc, Vec, Map, Set, Queue, Box | Byte and owner models; exact strong counts; range and UTF-8 refusals; destructor ledger through split, replacement and copy-on-write |
 | `executor` | Protected and migratory tasks, method handles, recovery, shutdown | Poll order, one-shot and duplicate self-wakes, cancellation inside a poll, stale wake after reuse, and each destructor’s count and method context |
 | `rechain_reader` | Store-backed Reader and a finite source with one archive interval | Contiguous delivery, exact acknowledged cursor and parent hash, reversed responses, archive failure, supersession, partial or zero acknowledgement, reopen and fair drain |
-| `takt_calls` | Two workflow namespaces and a shared Reactor | Retry bytes and operation keys, physical callback accounting, duplicate addresses and replies, queued-reply admission, Store reopen and watch reconstruction |
+| `rechain_dispatch` | The same nested owner tree under Store dispatch and recorded Rechain dispatch | A signed balance model checks conservation and nonce use. Refusals at each owner and a full log preserve state. Listeners see committed balances. Decoded actions rebuild every accepted prefix in a fresh Store without recording again |
+| `takt_calls` | Two workflow namespaces and a shared Reactor | Idempotent retry bytes and operation keys, Reconcile blocking after unknown replies and timeouts, denied automatic and manual retries, explicit resolution, late callbacks, physical accounting, duplicate addresses and replies, queued-reply admission, Store reopen and watch reconstruction |
 | `scratch` | Public Platform scratch loans | Independent zeroed byte model, islands and bridging writes, empty and misaligned ranges, 127–129 byte lengths, page crossings and reentry |
 
 The two Ashroot mutation and relationship targets also use consecutive query
@@ -143,9 +145,10 @@ directory. A nonzero child exit or a new crash, timeout, leak or out-of-memory
 input fails the campaign, even if a later worker succeeds. A prior run's files
 cannot fail a new run. The [weekly workflow](../../.github/workflows/fuzz.yml)
 keeps the log and artifacts for 14 days.
-Smoke assertion failures save the input as `tmp/artifacts/<target>/smoke-failure`
-before propagating the panic; the failed state is discarded. Process aborts and
-external kills cannot use that panic handler.
+Smoke target panics save the input as `tmp/artifacts/<target>/smoke-failure`
+before propagating the panic. The root harness sets `NEWSTACK_FUZZ_ARTIFACTS`
+to keep this file with the run. The failed state is discarded. Process aborts
+and external kills cannot use that panic handler.
 Keep generated inputs and build output out of Git. Preserve a confirmed failure
 as a small commented hex regression seed once its driver assumptions have been
 checked. The operation encodings are documented at the top of each target.

@@ -72,6 +72,9 @@ fn regressions(name: &str, seeds: &BTreeMap<PathBuf, Vec<u8>>) {
         "wire_types" => {
             newstack_fuzz::targets::wire_types::check_shape_seed(required("shape_request.hex"))
         }
+        "rechain_dispatch" => {
+            newstack_fuzz::targets::rechain_dispatch::check_seed(required("rejections.hex"))
+        }
         "rechain_reader" => {
             for file in ["local_gap.hex", "reordered_resume.hex"] {
                 newstack_fuzz::targets::rechain_reader::check_seed(file, required(file));
@@ -98,6 +101,8 @@ fn regressions(name: &str, seeds: &BTreeMap<PathBuf, Vec<u8>>) {
         "takt_calls" => {
             for file in [
                 "timeout_retry.hex",
+                "reconcile.hex",
+                "mixed_recovery.hex",
                 "queued_replies.hex",
                 "queued_deadline.hex",
                 "duplicate_address.hex",
@@ -172,17 +177,18 @@ fn execute() -> Result<(), String> {
                 );
             }
         }
-        regressions(name, &authored);
-        let seeds: Vec<_> = std::iter::once(Vec::new())
-            .chain(authored.into_values())
+        // Save the failing input even if it is also a named regression.
+        let seeds: Vec<&[u8]> = std::iter::once(&[][..])
+            .chain(authored.values().map(Vec::as_slice))
             .collect();
         for bytes in &seeds {
             run(name, bytes);
         }
+        regressions(name, &authored);
         let mut state = (seed ^ ((index as u64 + 1) * 0x9e3779b9)).max(1);
         for case in 0..cases {
             let mut bytes = if case % 2 == 0 {
-                seeds[(next(&mut state) as usize) % seeds.len()].clone()
+                seeds[(next(&mut state) as usize) % seeds.len()].to_vec()
             } else {
                 let len = 1 + next(&mut state) as usize % 1024;
                 (0..len).map(|_| next(&mut state) as u8).collect()

@@ -315,3 +315,11 @@ required-features = ["coverage"]
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "rechain_dispatch"
+path = "fuzz_targets/rechain_dispatch.rs"
+required-features = ["coverage"]
+test = false
+doc = false
+bench = false

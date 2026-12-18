@@ -1,7 +1,8 @@
 //! Two namespaces each issue one call. Byte 0 selects addressed (bit 0),
 //! reverse admission (1) and reverse delivery (2). In native mode bits 3..4
-//! delay physical exits and bit 5 reverses retries. In addressed mode bits
-//! 3..6 replay frames, reopen twice, run at the deadline and duplicate an address.
+//! delay physical exits, bit 5 reverses recovery, and bits 6..7 independently
+//! select Reconcile for each workflow. In addressed mode bits 3..6 replay
+//! frames, reopen twice, run at the deadline and duplicate an address.
 //! Bytes 1 and 2 select native success, unknown or timeout, then two input words.
 //! The peer is synchronous and responds only with bounded Wire values. Store
 //! reopen exercises the queued-reply checks and rebinds, without an IC controller.
@@ -15,9 +16,9 @@ use cdk_rsx_reactor::{
 };
 use cdk_rsx_store::{Actor, ChildSlot, MemoryKey, ModuleMemory, Scope, Store};
 use cdk_rsx_takt::{
-    Backoff, CallTicket, Context, Definition, Engine, Error, Failure, Known, NodeKind, Principal,
-    Priority, Reply, Request, Result, Run, Runtime, Safety, Status, Step, TaskPolicy, Transport,
-    driver,
+    Backoff, BlockReason, CallTicket, Context, Definition, Engine, Error, Failure, Known, NodeKind,
+    Phase, Principal, Priority, Problem, Reply, Request, Result, Run, Runtime, Safety, Status,
+    Step, TaskPolicy, Transport, driver,
     memory::v1::{RuntimeMemory, Workflow},
 };
 use std::rc::Rc;
@@ -64,7 +65,7 @@ fn order(reverse: bool) -> [usize; 2] {
     if reverse { [1, 0] } else { [0, 1] }
 }
 
-struct Flow<const ADDRESSED: bool>;
+struct Flow<const ADDRESSED: bool>(Safety);
 impl<const ADDRESSED: bool> Definition for Flow<ADDRESSED> {
     type Data = u64;
     type Error = u32;
@@ -109,7 +110,7 @@ impl<const ADDRESSED: bool> Definition for Flow<ADDRESSED> {
     }
     fn policy(&self, _: u32) -> TaskPolicy {
         TaskPolicy {
-            safety: Safety::Idempotent,
+            safety: self.0,
             timeout_millis: 1,
             ..Default::default()
         }
@@ -187,7 +188,7 @@ impl Host {
                 driver::attach(
                     actor.store().clone(),
                     engine.clone(),
-                    Flow::<true>,
+                    Flow::<true>(Safety::Idempotent),
                     reactor.clone(),
                     |_| 1,
                 )?;
@@ -248,6 +249,7 @@ struct History {
 struct Observed {
     timeouts: u8,
     retries: u8,
+    reconciled: u8,
     duplicate_frames: u8,
     restores: u8,
     deadline_deliveries: u8,
@@ -263,11 +265,17 @@ impl History {
     }
 
     fn native(&self, host: &Host, scope: &Scope<'_>, observed: &mut Observed) -> Result<()> {
-        let flow = Flow::<false>;
+        let flows = [64, 128].map(|mask| {
+            Flow::<false>(if self.flags & mask != 0 {
+                Safety::Reconcile
+            } else {
+                Safety::Idempotent
+            })
+        });
         let pump = |i: usize, now| -> Result<Option<CallTicket>> {
             let engine = host.engines[i].view(scope);
             for _ in 0..8 {
-                match engine.run_one(&flow, now)? {
+                match engine.run_one(&flows[i], now)? {
                     Run::Idle => return Ok(None),
                     Run::Call(ticket) => return Ok(Some(ticket)),
                     Run::Progress => (),
@@ -281,7 +289,7 @@ impl History {
             assert_eq!(
                 host.engines[i]
                     .view(scope)
-                    .send(&flow, self.values[i], 0, 1)?,
+                    .send(&flows[i], self.values[i], 0, 1)?,
                 Ok(0)
             );
             let ticket = pump(i, 0)?.unwrap();
@@ -335,7 +343,40 @@ impl History {
         for i in order(self.flags & 32 != 0) {
             let first = tickets[i].as_ref().unwrap();
             let engine = host.engines[i].view(scope);
-            if self.outcomes[i] != 0 {
+            if self.outcomes[i] != 0 && flows[i].0 == Safety::Reconcile {
+                // Both policies have a matching retry rule. An uncertain
+                // Reconcile task must wait for evidence, even after backoff.
+                let now = 2_000_000;
+                let key = first.context.key;
+                assert!(pump(i, now)?.is_none());
+                assert_eq!(engine.resume(key, now)?, Err(Problem::UnsafeRetry));
+                assert_eq!(engine.retry_execution(0, now)?, Err(Problem::UnsafeRetry));
+                assert!(pump(i, now)?.is_none());
+                let saved = engine.snapshot(0)?.unwrap();
+                let node = &saved.nodes[0];
+                let reason = if self.outcomes[i] == 2 {
+                    BlockReason::Timeout
+                } else {
+                    BlockReason::Unknown
+                };
+                assert_eq!(node.phase, Phase::Blocked(reason));
+                assert!(node.uncertain);
+                assert_eq!(node.attempt, 1);
+                assert_eq!(node.operation_key, Some(key));
+                assert_eq!(
+                    node.request.as_ref().unwrap().args.as_ref(),
+                    first.request.args()
+                );
+                host.counts(scope, pending, logical, physical)?;
+                assert_eq!(engine.resolve(key, Known::Ok(self.values[i]), now)?, Ok(()));
+                assert_eq!(
+                    engine.resolve(key, Known::Ok(0), now)?,
+                    Err(Problem::NotBlocked)
+                );
+                assert!(pump(i, now)?.is_none());
+                observed.reconciled += 1;
+                pending -= 1;
+            } else if self.outcomes[i] != 0 {
                 let retry = pump(i, 2_000_000)?.unwrap();
                 assert_eq!(retry.context.attempt, 2);
                 assert_eq!(retry.context.key, first.context.key);
@@ -373,7 +414,10 @@ impl History {
             reactor.add_peer(peer(), 0)?;
             for i in self.admission() {
                 let engine = host.engines[i].view(scope);
-                assert_eq!(engine.send(&Flow::<true>, self.values[i], 0, 1)?, Ok(0));
+                assert_eq!(
+                    engine.send(&Flow::<true>(Safety::Idempotent), self.values[i], 0, 1)?,
+                    Ok(0)
+                );
             }
             host.counts(scope, 2, 2, 0)?;
             let mut exchange = reactor.prepare_exchange(Lane::Interactive, 0)?.unwrap();
@@ -571,6 +615,14 @@ pub fn check_seed(file: &str, data: &[u8]) {
     let observed = exercise(data);
     match file {
         "timeout_retry.hex" => assert_eq!((observed.timeouts, observed.retries), (1, 2)),
+        "reconcile.hex" => assert_eq!(
+            (observed.timeouts, observed.reconciled, observed.retries),
+            (1, 2, 0)
+        ),
+        "mixed_recovery.hex" => assert_eq!(
+            (observed.timeouts, observed.reconciled, observed.retries),
+            (1, 1, 1)
+        ),
         "queued_replies.hex" => assert_eq!((observed.duplicate_frames, observed.restores), (2, 2)),
         "queued_deadline.hex" => {
             assert_eq!((observed.restores, observed.deadline_deliveries), (1, 2))
