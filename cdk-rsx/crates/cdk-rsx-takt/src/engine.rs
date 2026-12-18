@@ -1165,6 +1165,33 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
             Ok(true)
         }
     }
+    fn expire_attempt<F: Definition<Data = D, Error = E>>(
+        &self,
+        def: &F,
+        mut e: Execution<D, E>,
+        mut n: Node<D, E>,
+        now: u64,
+        out: &mut ReadyQueue<Work>,
+    ) -> Result<()> {
+        let task = n.task.as_ref().expect("expired task");
+        let removed = if task.attempt == 0 {
+            // No handler or call started. There is no attempt to reconcile.
+            self.fail(&mut e, &mut n, Failure::Timeout, def, now, out)?
+        } else {
+            let reason = if task.uncertain {
+                BlockReason::Unknown
+            } else {
+                BlockReason::RetryExhausted
+            };
+            self.blocked(&mut e, &mut n, reason, now)?;
+            false
+        };
+        if !removed {
+            self.save_node(&e, &mut n)?;
+            drop(n);
+        }
+        self.save_execution(&mut e)
+    }
     fn consume<F: Definition<Data = D, Error = E>>(
         &self,
         e: &mut Execution<D, E>,
@@ -1405,22 +1432,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                         .into();
                     }
                     if !Self::replay_allowed(&n, now) {
-                        let uncertain = n.task.as_ref().unwrap().uncertain;
-                        self.blocked(
-                            &mut e,
-                            &mut n,
-                            if uncertain {
-                                BlockReason::Unknown
-                            } else {
-                                BlockReason::RetryExhausted
-                            },
-                            now,
-                        )?;
-                        self.save_node(&e, &mut n)?;
-                        drop(n);
-                        self.save_execution(&mut e)?;
-                        drop(e);
-                        return Ok(());
+                        return self.expire_attempt(def, e, n, now, out);
                     }
                     let t = n.task.as_ref().unwrap();
                     if kind == NodeKind::Remote && (t.request.is_some() || t.handler) {
@@ -1784,21 +1796,9 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         }
         if !Self::replay_allowed(&n, now) {
             self.pop_call(queued)?;
-            let uncertain = n.task.as_ref().unwrap().uncertain;
-            self.blocked(
-                &mut e,
-                &mut n,
-                if uncertain {
-                    BlockReason::Unknown
-                } else {
-                    BlockReason::RetryExhausted
-                },
-                now,
-            )?;
-            self.save_node(&e, &mut n)?;
-            drop(n);
-            self.save_execution(&mut e)?;
-            drop(e);
+            let mut out = ReadyQueue::new();
+            self.expire_attempt(def, e, n, now, &mut out)?;
+            self.flush(&mut out)?;
             return Ok(Run::Progress);
         }
         let task = n.task.as_ref().unwrap();

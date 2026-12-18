@@ -53,6 +53,13 @@ a pending slot. Inspect application records for effects and preserve the
 installed state. The updated engine prevents new attempt-zero blocks
 during remote preparation, but it cannot drain an older installation.
 
+An older engine can also show `RetryExhausted` at attempt zero if
+`safe_until` elapsed before the first launch. The same recovery limits
+apply. A saved request means preparation ran. Inspect earlier writes
+even though the call did not start. Under the updated engine, an
+unstarted queued request that expires across a supported KEEP fails
+with `Failure::Timeout` when dispatch resumes.
+
 Use the predecessor's authorized recovery controls only when they can
 establish the outcome and preserve the required follow-up actions.
 A supplied success can skip those actions on the older engine. A

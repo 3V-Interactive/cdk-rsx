@@ -42,7 +42,9 @@ enum Mode {
     Linear,
     Wait,
     Parallel,
+    ParallelRemote,
     Remote,
+    Handler,
     Event,
     Loop,
     Local,
@@ -77,7 +79,7 @@ impl Definition for Flow {
     const START: u32 = 0;
     fn kind(&self, node: u32) -> NodeKind {
         match (self.mode, node) {
-            (Mode::Remote, 0) => NodeKind::Remote,
+            (Mode::Remote | Mode::Handler, 0) | (Mode::ParallelRemote, 1) => NodeKind::Remote,
             (Mode::Event, 0) => NodeKind::Await,
             (Mode::Linear, 1) | (Mode::Local, 0) => NodeKind::Local,
             _ => NodeKind::Control,
@@ -101,13 +103,15 @@ impl Definition for Flow {
                 next: Some(1),
                 data: *input,
             },
-            (Mode::Parallel, 0) => Step::Parallel {
+            (Mode::Parallel | Mode::ParallelRemote, 0) => Step::Parallel {
                 branches: vec![(1, *input + 1), (2, *input + 2)],
                 next: Some(3),
             },
-            (Mode::Remote, 0) => {
+            (Mode::Handler, 0) => Step::Handler { next: None },
+            (Mode::Remote, 0) | (Mode::ParallelRemote, 1) => {
                 assert_eq!(ctx.attempt, 0);
                 self.prepare.set(self.prepare.get() + 1);
+                let branch = matches!(self.mode, Mode::ParallelRemote);
                 Step::Remote {
                     request: Request {
                         canister: Principal::from_slice(&[1]),
@@ -117,9 +121,13 @@ impl Definition for Flow {
                         args: input.to_le_bytes().to_vec().into(),
                         expires_at: self.until,
                         priority: cdk_rsx_takt::Priority::Interactive,
-                        transport: Transport::NativeUpdate,
+                        transport: if branch {
+                            Transport::Reactor
+                        } else {
+                            Transport::NativeUpdate
+                        },
                     },
-                    next: Some(1),
+                    next: (!branch).then_some(1),
                 }
             }
             (Mode::Event, 0) => Step::Await {
@@ -858,20 +866,109 @@ fn late_positive_old_attempt_settles_same_unfenced_operation() -> Result<()> {
     })
 }
 #[test]
-fn replay_horizon_checked_when_local_node_actually_runs() -> Result<()> {
-    let h = setup(Settings::default(), RuntimeSettings::default())?;
-    let mut f = Flow::new(Mode::Local);
-    f.until = Some(5);
-    h.run(|a| {
-        a.first().send(&f, 9, 0, 0)?.unwrap();
-        pump(a.first(), &f, 5)?;
-        assert_eq!(f.local.get(), 0);
-        assert_eq!(
-            snapshot(a.first(), 0)?.nodes[0].phase,
-            Phase::Blocked(BlockReason::RetryExhausted)
-        );
-        Ok(())
-    })
+fn first_expiry_fails_without_launch_and_releases_admission() -> Result<()> {
+    for (mode, inline, now) in [
+        (Mode::Local, 0, 5),
+        (Mode::Remote, 0, 6),
+        (Mode::Remote, 1, 5),
+        (Mode::Handler, 1, 6),
+        // The sibling finishes inline. Expiry in the coordinated FIFO must wake the join.
+        (Mode::ParallelRemote, 3, 5),
+    ] {
+        let host = setup(
+            Settings {
+                max_pending: 1,
+                ..Default::default()
+            },
+            RuntimeSettings {
+                max_pending: 1,
+                ..Default::default()
+            },
+        )?;
+        let mut f = Flow::new(mode);
+        f.until = Some(5);
+        f.retries = 1;
+        host.run(|a| {
+            assert_eq!(a.first().send(&f, 9, 0, inline)?, Ok(0));
+            if inline > 0 {
+                let saved = snapshot(a.first(), 0)?;
+                assert!(
+                    saved
+                        .nodes
+                        .iter()
+                        .any(|n| n.phase == Phase::QueuedCall && n.attempt == 0)
+                );
+            }
+            Ok(())
+        })?;
+        host.run(|a| {
+            assert!(pump(a.first(), &f, now)?.is_empty());
+            let saved = snapshot(a.first(), 0)?;
+            assert_eq!(saved.status, Status::Failed(Failure::Timeout));
+            assert!(saved.nodes.is_empty());
+            assert_eq!(f.local.get(), 0);
+            assert_eq!(
+                f.prepare.get(),
+                u32::from(inline > 0 && !matches!(mode, Mode::Handler))
+            );
+            assert_eq!(a.runtime().stats()?, Default::default());
+            let metrics = a.runtime().workflow_metrics()?;
+            assert_eq!((metrics.attempts, metrics.failed_executions), (0, 1));
+            let next = Flow::new(Mode::Local);
+            for engine in [a.first(), a.second()] {
+                let id = engine.send(&next, 10, now, 2)?.unwrap();
+                assert_eq!(snapshot(engine, id)?.status, Status::Succeeded(11));
+            }
+            Ok(())
+        })?;
+    }
+    Ok(())
+}
+
+#[test]
+fn retry_expiry_preserves_prior_attempt_and_requires_resolution() -> Result<()> {
+    for queued in [false, true] {
+        for (reply, reason) in [
+            (Reply::Unknown, BlockReason::Unknown),
+            (Reply::Err(7), BlockReason::RetryExhausted),
+        ] {
+            let host = setup(Settings::default(), RuntimeSettings::default())?;
+            let mut f = Flow::new(Mode::Remote);
+            let expiry = 2_000_000;
+            f.until = Some(expiry);
+            f.retries = 1;
+            host.run(|a| {
+                let engine = a.first();
+                let id = engine.send(&f, 9, 0, 1)?.unwrap();
+                let first = pump(a.first(), &f, 0)?.remove(0);
+                assert!(engine.reply(&first, reply, 0)?);
+                assert!(engine.physical_exit(&first)?);
+                assert!(pump(a.first(), &f, 0)?.is_empty());
+                if queued {
+                    // Wake and queue the retry before expiry, delay its dispatch.
+                    for _ in 0..2 {
+                        assert!(matches!(engine.run_one(&f, 1_000_000)?, Run::Progress));
+                    }
+                    assert_eq!(snapshot(a.first(), id)?.nodes[0].phase, Phase::QueuedCall);
+                }
+                assert!(pump(a.first(), &f, expiry)?.is_empty());
+                let saved = snapshot(a.first(), id)?;
+                let node = &saved.nodes[0];
+                assert_eq!(node.phase, Phase::Blocked(reason));
+                assert_eq!(node.uncertain, reason == BlockReason::Unknown);
+                assert_eq!(node.attempt, 1);
+                assert_eq!(f.prepare.get(), 1);
+                assert_eq!(engine.resume(node.key, expiry)?, Err(Problem::UnsafeRetry));
+                assert_eq!(engine.resolve(node.key, Known::Ok(42), expiry)?, Ok(()));
+                assert!(!engine.reply(&first, Reply::Ok(99), expiry)?);
+                assert!(pump(a.first(), &f, expiry)?.is_empty());
+                assert_eq!(snapshot(a.first(), id)?.status, Status::Succeeded(42));
+                assert_eq!(a.runtime().stats()?, Default::default());
+                Ok(())
+            })?;
+        }
+    }
+    Ok(())
 }
 
 struct CustomBounds;

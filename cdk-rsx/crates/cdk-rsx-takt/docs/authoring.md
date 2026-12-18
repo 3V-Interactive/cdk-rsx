@@ -529,6 +529,14 @@ another action, even when the original request succeeded.
   expiry at the receiver before a fresh effect, including delayed
   delivery after eviction. A sender's `safe_until` limits new attempts.
   It cannot recall requests in transit.
+* Takt checks an idempotent task's `safe_until` before running the step
+  and again before dispatch. At or after that time, a task with zero
+  attempts fails with `Failure::Timeout` even with `OnExhausted: Pause`.
+  No Local operation, asynchronous handler or peer call starts. Request
+  preparation may already have run. Keep preparation free of effects and
+  handle earlier reservations explicitly. After an attempt has started,
+  expiry prevents another launch and preserves any uncertainty about
+  the original effect. Reconcile against business records.
 * In a local rehearsal, interleave a second action during the wait,
   lose or corrupt the first reply and deliver a duplicate late. Check
   each canister's state, the saved execution, the number of effects and
