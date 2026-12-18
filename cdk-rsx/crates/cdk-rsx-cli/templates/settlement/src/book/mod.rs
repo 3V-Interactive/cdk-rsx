@@ -5,10 +5,24 @@ use crate::workflows::payout::{memory::current::Payment, rules::Receipt};
 use cdk_rsx::Principal;
 use cdk_rsx_store::{Access, Detached, Result, Scope};
 use memory::current as Mem;
+use std::result::Result as Decision;
 
 const FUNDS: u64 = 100;
 const MAX_TTL_NS: u64 = 3_600_000_000_000;
 const MISSING: Receipt = (0, 0, 0);
+
+#[derive(Clone, Copy)]
+struct Setup {
+    peer: Principal,
+    is_vault: bool,
+    withhold_ack: bool,
+    spender: Principal,
+}
+
+enum Credit {
+    Reply(Receipt),
+    Apply(Receipt),
+}
 
 #[cdk_rsx::service(memory = Mem, view = View)]
 pub(crate) struct Book;
@@ -37,28 +51,25 @@ impl Mem::Data {
         }
     }
 
-    fn configure(
-        &mut self,
-        peer: Principal,
-        is_vault: bool,
-        withhold_ack: bool,
-        spender: Principal,
-    ) -> bool {
+    fn decide_setup(&self, setup: &Setup) -> Decision<Setup, ()> {
         if self.configured
-            || peer == Principal::anonymous()
-            || (withhold_ack && !is_vault)
-            || spender == Principal::anonymous()
-            || peer == spender
+            || setup.peer == Principal::anonymous()
+            || (setup.withhold_ack && !setup.is_vault)
+            || setup.spender == Principal::anonymous()
+            || setup.peer == setup.spender
         {
-            return false;
+            return Err(());
         }
+        Ok(*setup)
+    }
+
+    fn apply_setup(&mut self, setup: Setup) {
         self.configured = true;
-        self.peer = peer;
-        self.spender = spender;
-        self.is_vault = is_vault;
-        self.withhold_ack = withhold_ack;
-        self.available = if is_vault { 0 } else { FUNDS };
-        true
+        self.peer = setup.peer;
+        self.spender = setup.spender;
+        self.is_vault = setup.is_vault;
+        self.withhold_ack = setup.withhold_ack;
+        self.available = if setup.is_vault { 0 } else { FUNDS };
     }
 
     fn payment(&self, order: u64, amount: u64, expires: u64, now: u64) -> Option<Payment> {
@@ -88,18 +99,21 @@ impl Mem::Data {
     }
 
     // One authorized withdrawal competes with orders for the available balance.
-    fn withdraw(&mut self, caller: Principal, amount: u64) -> bool {
+    fn decide_withdraw(&self, &(caller, amount): &(Principal, u64)) -> Decision<u64, ()> {
         if !self.configured
             || self.is_vault
             || caller != self.spender
             || self.withdrawn != 0
             || !(1..=self.available).contains(&amount)
         {
-            return false;
+            return Err(());
         }
+        Ok(amount)
+    }
+
+    fn apply_withdraw(&mut self, amount: u64) {
         self.available -= amount;
         self.withdrawn = amount;
-        true
     }
 
     fn settle(&mut self, payment: &Payment) {
@@ -122,23 +136,28 @@ impl Mem::Data {
         }
     }
 
-    fn credit(&mut self, caller: Principal, input: Receipt, now: u64) -> Receipt {
+    fn decide_credit(&self, caller: Principal, input: Receipt, now: u64) -> Credit {
         let (order, amount, expires) = input;
         if !self.is_vault || caller != self.peer {
-            return MISSING;
+            return Credit::Reply(MISSING);
         }
         // An exact replay only reads. Expiry prevents a new effect but must
         // never hide evidence of a credit that committed before the deadline.
         if self.receipt(caller) == input {
-            return input;
+            return Credit::Reply(input);
         }
         if order <= self.order
             || !(1..=FUNDS - self.credited).contains(&amount)
             || now >= expires
             || expires - now > MAX_TTL_NS
         {
-            return MISSING;
+            return Credit::Reply(MISSING);
         }
+        Credit::Apply(input)
+    }
+
+    fn apply_credit(&mut self, input: Receipt) -> Receipt {
+        let (order, amount, expires) = input;
         self.order = order;
         self.amount = amount;
         self.expires = expires;
@@ -194,10 +213,16 @@ impl View<'_, Scope<'_>> {
         withhold_ack: bool,
         spender: Principal,
     ) -> Result<bool> {
+        let setup = Setup {
+            peer,
+            is_vault,
+            withhold_ack,
+            spender,
+        };
         Ok(self
             .memory
-            .write()?
-            .configure(peer, is_vault, withhold_ack, spender))
+            .transition(&setup, Mem::Data::decide_setup, Mem::Data::apply_setup)?
+            .is_ok())
     }
 
     pub(crate) fn reserve(&self, payment: Payment, execution: u64, now: u64) -> Result<()> {
@@ -206,7 +231,14 @@ impl View<'_, Scope<'_>> {
     }
 
     pub(crate) fn withdraw(&self, caller: Principal, amount: u64) -> Result<bool> {
-        Ok(self.memory.write()?.withdraw(caller, amount))
+        Ok(self
+            .memory
+            .transition(
+                &(caller, amount),
+                Mem::Data::decide_withdraw,
+                Mem::Data::apply_withdraw,
+            )?
+            .is_ok())
     }
 
     pub(crate) fn settle(&self, payment: &Payment) -> Result<()> {
@@ -215,7 +247,48 @@ impl View<'_, Scope<'_>> {
     }
 
     pub(crate) fn credit(&self, caller: Principal, input: Receipt, now: u64) -> Result<Receipt> {
-        Ok(self.memory.write()?.credit(caller, input, now))
+        // A replay can answer immediately. A fresh credit returns a reply from
+        // the write itself. Drop the read loan before opening the write loan.
+        let decision = self.memory.read()?.decide_credit(caller, input, now);
+        match decision {
+            Credit::Reply(receipt) => Ok(receipt),
+            Credit::Apply(change) => Ok(self.memory.write()?.apply_credit(change)),
+        }
+    }
+}
+
+// Exercise the same decisions and writes on native records in the graph and tests.
+#[cfg(test)]
+impl Mem::Data {
+    fn configure(
+        &mut self,
+        peer: Principal,
+        is_vault: bool,
+        withhold_ack: bool,
+        spender: Principal,
+    ) -> bool {
+        let setup = Setup {
+            peer,
+            is_vault,
+            withhold_ack,
+            spender,
+        };
+        self.decide_setup(&setup)
+            .map(|p| self.apply_setup(p))
+            .is_ok()
+    }
+
+    fn withdraw(&mut self, caller: Principal, amount: u64) -> bool {
+        self.decide_withdraw(&(caller, amount))
+            .map(|p| self.apply_withdraw(p))
+            .is_ok()
+    }
+
+    fn credit(&mut self, caller: Principal, input: Receipt, now: u64) -> Receipt {
+        match self.decide_credit(caller, input, now) {
+            Credit::Reply(receipt) => receipt,
+            Credit::Apply(change) => self.apply_credit(change),
+        }
     }
 }
 
@@ -263,6 +336,7 @@ mod tests {
             let mut receiver = Mem::Data::empty();
             assert!(payer.configure(vault, false, false, spender));
             assert!(receiver.configure(desk, true, true, spender));
+            assert!(!receiver.configure(vault, false, false, spender));
             let expires = 10;
             assert!(payer.payment(7, amount, expires, expires).is_none());
             assert!(payer.payment(7, amount, MAX_TTL_NS + 1, 0).is_none());
@@ -270,6 +344,14 @@ mod tests {
             payer.reserve(payment, 1, 9);
             assert!(payer.payment(8, 1, expires, 9).is_none());
             let exact = (7, amount, expires);
+            assert!(matches!(
+                receiver.decide_credit(vault, exact, 9),
+                Credit::Reply(MISSING)
+            ));
+            assert!(matches!(
+                receiver.decide_credit(desk, exact, expires),
+                Credit::Reply(MISSING)
+            ));
             assert_eq!(receiver.credit(vault, exact, 9), MISSING);
             assert_eq!(receiver.credit(desk, exact, expires), MISSING);
             assert_eq!(receiver.credited, 0);
@@ -279,6 +361,9 @@ mod tests {
             assert!(!payer.withdraw(desk, 1));
             assert_eq!(payer.withdraw(spender, FUNDS - amount), amount < FUNDS);
             assert_eq!(payer.available + payer.held + payer.withdrawn, FUNDS);
+            assert!(
+                matches!(receiver.decide_credit(desk, exact, expires), Credit::Reply(receipt) if receipt == exact)
+            );
             assert_eq!(receiver.credit(desk, exact, expires), exact);
             for wrong in [
                 (7, amount + 1, expires),

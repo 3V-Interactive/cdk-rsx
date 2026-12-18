@@ -44,6 +44,12 @@ only after the previous hold closes. That is why the vault can replace its
 last receipt without scanning history. Revisit this rule before allowing
 parallel orders or more than one desk.
 
+The private book checks setup and withdrawal requests under a read loan.
+Store's `transition` opens a write loan only for an accepted change.
+For credits the decision can return a receipt immediately, including on an
+exact replay. Only a fresh credit takes a write loan and applies the change.
+The native balance checks call these same decisions and writes directly.
+
 ## Try a design change first
 
 Read `proof/Escrow.tla` and `proof/verification.toml`. Use Python 3.11 or
