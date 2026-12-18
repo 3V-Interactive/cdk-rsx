@@ -13,6 +13,7 @@ pub(crate) mod model;
 mod parallel;
 mod participant;
 mod producer;
+mod projection;
 mod replay;
 mod tlc;
 mod trace;

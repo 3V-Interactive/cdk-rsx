@@ -1,6 +1,6 @@
 //! Generate one control model over the locked Takt table, with a separate
 //! execution ordinal for each admitted instance and a shared scheduler.
-use super::{array, field, state_table};
+use super::{array, projection, state_table};
 use anyhow::{Result, ensure};
 use serde_json::{Value, json};
 use std::{fs, path::Path};
@@ -35,28 +35,14 @@ pub(super) fn generate_bounded(
     let mut next = Vec::new();
     let mut unsupported = Vec::new();
     for (id, state) in states.iter().enumerate() {
-        let pointer = field(state, "pointer")?;
-        let kind = field(state, "kind")?;
-        let definition = &state["definition"];
-        ensure!(
-            state["id"] == id && definition["Type"] == kind,
-            "inconsistent generator state at {pointer}"
-        );
-        let mut mode = "";
+        let projection::State {
+            pointer,
+            kind,
+            definition,
+            mode,
+        } = projection::decode(id, state, participants, &mut unsupported)?;
         match kind {
             "Remote" => {
-                let mut matching = participants.iter().filter(|p| p["node"] == id);
-                if let Some(p) = matching.next()
-                    && matching.next().is_none()
-                    && p["pointer"] == pointer
-                    && let Some(s @ ("ReadOnly" | "Idempotent" | "Reconcile")) =
-                        p["safety"].as_str()
-                {
-                    mode = s;
-                } else {
-                    unsupported.push(json!({"pointer":pointer,
-                        "reason":"Expected one matching compiled participant safety declaration"}));
-                }
                 if !matches!(
                     state["transport"].as_str(),
                     Some("Handler" | "Operation" | "Native" | "Reactor")
@@ -71,15 +57,13 @@ pub(super) fn generate_bounded(
                 "reason":format!("Composition does not support {kind}")})),
         }
         if matches!(kind, "Local" | "Remote" | "ScheduleWorkflow") {
-            let policy = &state["policy"];
-            if policy["defaults"].is_string() {
+            let policy = projection::policy(state)?;
+            if policy.opaque_defaults {
                 unsupported.push(json!({"pointer":pointer,"reason":"Composition requires concrete task defaults"}));
             }
-            for rule in array(policy, "retry")? {
-                if rule["backoff"]["MaxRetries"].as_u64().is_none() {
-                    unsupported.push(json!({"pointer":field(rule,"pointer")?,
-                        "reason":"Composition requires a literal retry budget"}));
-                }
+            for pointer in policy.nonliteral {
+                unsupported.push(json!({"pointer":pointer,
+                    "reason":"Composition requires a literal retry budget"}));
             }
         }
         modes.push(format!("\"{mode}\""));

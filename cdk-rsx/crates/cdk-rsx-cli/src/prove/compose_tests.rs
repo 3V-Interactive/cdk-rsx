@@ -180,11 +180,21 @@ NeverRetried == ~(owner.result = "ResolvedRefuse" /\ owner.writes = 2)
 }
 
 #[test]
-#[ignore = "requires TAKT_GEN and the pinned TLC_JAR"]
+#[ignore = "requires TAKT_BUILD_DIR, TAKT_GEN and the pinned TLC_JAR"]
 fn composed_rrt_graphs() -> Result<()> {
     let jar = Path::new(&std::env::var("TLC_JAR")?).canonicalize()?;
     let generator = Path::new(&std::env::var("TAKT_GEN")?).canonicalize()?;
-    let rrt = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../benches/rrt/canister");
+    // Bind each Remote to the constants rustc evaluated for the benchmark.
+    // Generate from the same frozen inputs as the verified raw Wasm.
+    let manifest = Path::new(&std::env::var("TAKT_BUILD_DIR")?).join("reactor_cell.manifest.json");
+    let built = crate::preflight::artifact(&manifest, true)?.completed;
+    assert_eq!(built.manifest["package"], "rrt-fourcans-canister");
+    let raw = crate::preflight::verified_bytes(built.output("raw.wasm")?)?;
+    let sources: Vec<receipt::FileRecord> =
+        serde_json::from_value(built.manifest["sources"].clone())?;
+    let rrt = Path::new(field(&built.manifest["canonicalBuild"], "manifest_path")?)
+        .parent()
+        .context("missing RRT canister directory")?;
     for name in [
         "local",
         "relay",
@@ -199,8 +209,12 @@ fn composed_rrt_graphs() -> Result<()> {
         let model = dir.path().join("model");
         let source = format!("src/workflows/{name}/{name}.takt.json");
         ensure!(
+            sources.contains(&receipt::record(&rrt.join(&source))?),
+            "RRT build did not include {source}"
+        );
+        ensure!(
             Command::new(&generator)
-                .current_dir(&rrt)
+                .current_dir(rrt)
                 .args(["proof", &source])
                 .arg(&model)
                 .status()?
@@ -208,26 +222,7 @@ fn composed_rrt_graphs() -> Result<()> {
             "generate {name}"
         );
         let workflow: Value = serde_json::from_slice(&fs::read(model.join("workflow.json"))?)?;
-        // This generator regression supplies fixture declarations. The build-bound
-        // CLI reads the compiled participant section from the caller's raw Wasm.
-        let safety = if name == "fanout" {
-            "ReadOnly"
-        } else {
-            "Idempotent"
-        };
-        let modes: Vec<_> = array(&workflow, "states")?
-            .iter()
-            .filter(|s| s["kind"] == "Remote")
-            .map(|s| json!({"node":s["id"],"pointer":s["pointer"],"safety":safety}))
-            .collect();
-        if !modes.is_empty() {
-            assert!(
-                fs::read_to_string(rrt.join(format!("src/workflows/{name}/operations.rs")))?
-                    .contains(&format!(
-                        "const SAFETY: flow::Safety = flow::Safety::{safety};"
-                    ))
-            );
-        }
+        let modes = participant::participants(&raw, &workflow)?;
         let graph = composed::generate_bounded(
             &model,
             &workflow,

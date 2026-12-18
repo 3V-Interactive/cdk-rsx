@@ -1,6 +1,6 @@
 //! Compose the locked generator's ordered state table with the compiled
 //! participant declarations. No application selector or handler is executed.
-use super::{array, field};
+use super::{array, projection};
 use anyhow::{Result, ensure};
 use serde_json::{Value, json};
 use std::{fmt::Write as _, fs, path::Path};
@@ -20,27 +20,14 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
     let mut opaque_defaults = false;
 
     for (id, state) in states.iter().enumerate() {
-        let pointer = field(state, "pointer")?;
-        let kind = field(state, "kind")?;
-        let definition = &state["definition"];
-        ensure!(
-            state["id"] == id && definition["Type"] == kind,
-            "inconsistent generator state at {pointer}"
-        );
-        let mut mode = "";
+        let projection::State {
+            pointer,
+            kind,
+            definition,
+            mode,
+        } = projection::decode(id, state, participants, &mut unsupported)?;
         match kind {
             "Remote" => {
-                let mut found = participants.iter().filter(|p| p["node"] == id);
-                if let Some(p) = found.next()
-                    && found.next().is_none()
-                    && p["pointer"] == pointer
-                    && let Some(s @ ("Reconcile" | "ReadOnly" | "Idempotent")) = p["safety"].as_str()
-                {
-                    mode = s;
-                } else {
-                    unsupported.push(json!({"pointer":pointer,
-                        "reason":"Expected one matching compiled participant safety declaration"}));
-                }
                 let transport = state["transport"].as_str();
                 if transport == Some("Handler") {
                     ensure!(
@@ -107,15 +94,11 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
                 "reason":format!("Lifecycle cannot model {kind} in a single sequential execution")})),
         }
         if matches!(kind, "Remote" | "Local") {
-            let policy = &state["policy"];
-            opaque_defaults |= policy["defaults"].is_string();
-            for rule in array(policy, "retry")? {
-                if rule["backoff"]["MaxRetries"].as_u64().is_none() {
-                    unsupported.push(
-                        json!({"pointer":format!("{}/Backoff", field(rule,"pointer")?),
-                        "reason":"Lifecycle requires a literal retry budget"}),
-                    );
-                }
+            let policy = projection::policy(state)?;
+            opaque_defaults |= policy.opaque_defaults;
+            for pointer in policy.nonliteral {
+                unsupported.push(json!({"pointer":format!("{pointer}/Backoff"),
+                    "reason":"Lifecycle requires a literal retry budget"}));
             }
         }
         modes.push(format!("\"{mode}\""));
@@ -173,6 +156,7 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::prove::field;
 
     fn bundle() -> tempfile::TempDir {
         let dir = tempfile::tempdir().unwrap();

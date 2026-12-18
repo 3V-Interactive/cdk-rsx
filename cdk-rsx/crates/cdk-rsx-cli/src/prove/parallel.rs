@@ -1,6 +1,6 @@
 //! One fork with disjoint linear branches and a linear continuation. The
 //! locked generator supplies ordered edges and resolved retry policies.
-use super::{array, field, state_table};
+use super::{array, field, projection, state_table};
 use anyhow::{Context, Result, ensure};
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, fs, path::Path};
@@ -17,14 +17,9 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
         .find(|s| s["name"] == start)
         .context("missing StartAt state")?;
     let mut unsupported = Vec::new();
-    let mut reject = |pointer: &str, reason: &str| {
-        unsupported.push(json!({"pointer":pointer, "reason":reason}));
-    };
     if root["kind"] != "Parallel" {
-        reject(
-            "/StartAt",
-            "The parallel model requires a single Parallel at StartAt",
-        );
+        unsupported.push(json!({"pointer":"/StartAt",
+            "reason":"The parallel model requires a single Parallel at StartAt"}));
     }
 
     let mut modes = Vec::new();
@@ -32,13 +27,15 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
     let mut retry = false;
     let mut mutating = false;
     for (id, state) in states.iter().enumerate() {
-        let pointer = field(state, "pointer")?;
-        let kind = field(state, "kind")?;
-        let definition = &state["definition"];
-        ensure!(
-            state["id"] == id && definition["Type"] == kind,
-            "inconsistent generator state at {pointer}"
-        );
+        let projection::State {
+            pointer,
+            kind,
+            definition,
+            mode,
+        } = projection::decode(id, state, participants, &mut unsupported)?;
+        let mut reject = |pointer: &str, reason: &str| {
+            unsupported.push(json!({"pointer":pointer, "reason":reason}));
+        };
         if definition["Catch"]
             .as_array()
             .is_some_and(|c| !c.is_empty())
@@ -48,7 +45,6 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
                 "Parallel checks require uncaught failures",
             );
         }
-        let mut mode = "";
         let mut limits = Vec::new();
         match kind {
             "Parallel" if state["name"] == start => {
@@ -75,45 +71,27 @@ pub(super) fn generate(model: &Path, workflow: &Value, participants: &[Value]) -
                     ) {
                         reject(pointer, "Parallel checks require a saved Remote request");
                     }
-                    let mut rows = participants.iter().filter(|p| p["node"] == id);
-                    if let Some(row) = rows.next()
-                        && rows.next().is_none()
-                        && row["pointer"] == pointer
-                        && let Some(s @ ("ReadOnly" | "Idempotent" | "Reconcile")) =
-                            row["safety"].as_str()
-                    {
-                        mode = s;
-                        mutating |= mode != "ReadOnly";
-                    } else {
-                        reject(
-                            pointer,
-                            "Expected one matching compiled participant safety declaration",
-                        );
-                    }
+                    mutating |= mode != "ReadOnly";
                 }
-                let policy = &state["policy"];
-                if policy["defaults"].is_string() {
+                let policy = projection::policy(state)?;
+                if policy.opaque_defaults {
                     reject(
                         "/Defaults",
                         "Parallel checks require concrete task defaults",
                     );
                 }
-                for rule in array(policy, "retry")? {
-                    if let Some(max) = rule["backoff"]["MaxRetries"].as_u64() {
-                        // TLC integers are signed. Keep the generator's full
-                        // u32 range without rounding or clipping the budget.
-                        ensure!(
-                            max <= u64::from(u32::MAX),
-                            "invalid retry budget at {pointer}"
-                        );
-                        limits.push(format!("<<{}, {}>>", max >> 16, max & 0xffff));
-                        retry |= max > 0;
-                    } else {
-                        reject(
-                            field(rule, "pointer")?,
-                            "Parallel checks require a literal retry budget",
-                        );
-                    }
+                for pointer in policy.nonliteral {
+                    reject(pointer, "Parallel checks require a literal retry budget");
+                }
+                for max in policy.budgets {
+                    // TLC integers are signed. Keep the generator's full
+                    // u32 range without rounding or clipping the budget.
+                    ensure!(
+                        max <= u64::from(u32::MAX),
+                        "invalid retry budget at {pointer}"
+                    );
+                    limits.push(format!("<<{}, {}>>", max >> 16, max & 0xffff));
+                    retry |= max > 0;
                 }
             }
             _ => reject(
