@@ -17,6 +17,11 @@ canisters when retained data or its contract can be discarded. Add a
 predecessor, compatibility reader, or converter only for a supported release
 or an explicit evolution exercise.
 
+**Never reinstall one canister of a live fleet.** Its peers retain requests,
+receipts and operation identities that the reinstalled member would lose.
+Upgrade members in place. If the intent is to discard all state, stop the
+fleet and reset it as a whole.
+
 **The developer decides when the app enters production.** Confirm the
 production status of an actual deployment on ICP before choosing a
 compatibility or reinstall path. While the status is unclear, preserve its

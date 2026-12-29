@@ -22,3 +22,30 @@ No recovery protocol for a partially erased fleet is in scope.
 The IC source review used checkout `49a94778d9aff90139cadc4f9c14b98b2aae42a4`
 with local modifications. It covered stopping, management timeouts and
 callback rollback. The PocketIC binary is a separate test input.
+
+## Reproduction and limits
+
+The runtime checks used commit `f14f56fa608ba2488e9e0034ed77883afeaaa9a5`,
+SDK tree `17733abf41e9f99f456be3ccb3f73d806b36a7a7`. The timer runs
+used PocketIC SHA-256
+`6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`.
+
+* Native regressions reproduced the retained admission slot, the expired
+  retry, the false KEEP corruption, both callback ownership faults and the
+  incorrect clean classification on 0.1.5. The callback tests supply the
+  rolled-back state that cleanup receives. They do not simulate peer effects.
+* The installed timer fixture crossed a round boundary. On 0.1.5, seven of
+  24 handlers ran and the IC rejected the remaining 17 calls. All 24 ran
+  on the candidate and the count stayed at 24. This covers stop, wait for
+  stop, then start. A start that cancels stopping before the reject callback
+  can hide the reason for a code 5 rejection.
+* The old generated retry model exhausted 340 distinct states without an
+  early manual resend. With the new timing rule TLC reaches it through
+  ResolveUnknown, Wake and Retry. The composed model also reaches a Wait
+  capacity failure and a definite refusal at expiry. These are bounded
+  witnesses. Payload sizing still depends on the application's values.
+
+The generator already checks that a Wait payload can be repacked for the
+next step. An application can supply its own size function. The result can
+vary by value and progress variant, so the existing size check remains.
+The SDK adds no timer-registration checks or retained formats.
