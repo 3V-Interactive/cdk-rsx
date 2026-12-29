@@ -53,6 +53,7 @@ struct Flow {
     mode: Mode,
     safety: Safety,
     retries: u32,
+    exhausted: Exhausted,
     until: Option<u64>,
     prepare: Cell<u32>,
     local: Cell<u32>,
@@ -64,6 +65,7 @@ impl Flow {
             mode,
             safety: Safety::Idempotent,
             retries: 0,
+            exhausted: Exhausted::Pause,
             until: None,
             prepare: Cell::new(0),
             local: Cell::new(0),
@@ -146,7 +148,7 @@ impl Definition for Flow {
             safety: self.safety,
             timeout_millis: 1,
             call_timeout_millis: 1000,
-            on_exhausted: Exhausted::Pause,
+            on_exhausted: self.exhausted,
         }
     }
     fn event_source(&self, _: u32, _: &u64) -> Option<Principal> {
@@ -2259,4 +2261,90 @@ fn native_service_rebind_preserves_terminal_state_cumulative_metrics_and_tracing
         );
         Ok(())
     })
+}
+
+#[test]
+fn oversized_control_output_releases_admission() -> Result<()> {
+    struct Repack;
+    impl Definition for Repack {
+        type Data = u64;
+        type Error = u32;
+        const ID: &'static str = "tests.repack";
+        const VERSION: u32 = 1;
+        const START: u32 = 0;
+        const DATA_BYTES: Option<fn(&u64) -> usize> = Some(|n| *n as usize);
+        fn kind(&self, _: u32) -> NodeKind {
+            NodeKind::Control
+        }
+        fn step(&self, _: u32, n: &u64, _: &Context) -> Step<u64, u32> {
+            Step::Wait {
+                until: 10,
+                next: None,
+                data: n + 1,
+            }
+        }
+    }
+    let host = setup(
+        Settings {
+            max_pending: 1,
+            max_data_bytes: 512,
+            ..Default::default()
+        },
+        RuntimeSettings::default(),
+    )?;
+    host.run(|app| {
+        let engine = app.first();
+        let id = engine.send(&Repack, 512, 0, 1)?.unwrap();
+        assert_eq!(
+            snapshot(app.first(), id)?.status,
+            Status::Failed(Failure::Capacity)
+        );
+        assert_eq!(app.runtime().stats()?.pending, 0);
+        let id = engine.send(&Repack, 511, 0, 1)?.unwrap();
+        pump(app.first(), &Repack, 10)?;
+        assert_eq!(snapshot(app.first(), id)?.status, Status::Succeeded(512));
+        Ok(())
+    })
+}
+
+#[test]
+fn late_retry_honors_saved_failure_without_another_dispatch() -> Result<()> {
+    let expiry = 2_000_000;
+    for queued in [false, true] {
+        for exhausted in [Exhausted::Fail, Exhausted::Pause] {
+            let host = setup(Settings::default(), RuntimeSettings::default())?;
+            let mut f = Flow::new(Mode::Remote);
+            f.until = Some(expiry);
+            f.retries = 1;
+            f.exhausted = exhausted;
+            host.run(|a| {
+                let engine = a.first();
+                let id = engine.send(&f, 9, 0, 1)?.unwrap();
+                let first = pump(a.first(), &f, 0)?.remove(0);
+                assert!(engine.reply(&first, Reply::Err(7), 0)?);
+                assert!(engine.physical_exit(&first)?);
+                assert!(pump(a.first(), &f, 0)?.is_empty());
+                if queued {
+                    for _ in 0..2 {
+                        assert!(matches!(engine.run_one(&f, 1_000_000)?, Run::Progress));
+                    }
+                    assert_eq!(snapshot(a.first(), id)?.nodes[0].phase, Phase::QueuedCall);
+                }
+                assert!(pump(a.first(), &f, expiry)?.is_empty());
+                if exhausted == Exhausted::Pause {
+                    let node = &snapshot(a.first(), id)?.nodes[0];
+                    assert_eq!(node.phase, Phase::Blocked(BlockReason::RetryExhausted));
+                    assert_eq!(engine.resolve(node.key, Known::Err(7), expiry)?, Ok(()));
+                    assert!(pump(a.first(), &f, expiry)?.is_empty());
+                }
+                assert_eq!(
+                    snapshot(a.first(), id)?.status,
+                    Status::Failed(Failure::App(7))
+                );
+                assert_eq!(a.runtime().stats()?, Default::default());
+                Ok(())
+            })?;
+        }
+    }
+    Ok(())
 }

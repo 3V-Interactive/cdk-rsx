@@ -15,7 +15,7 @@ Done == {"Succeeded","Failed"}
 NewLane(id, ordinal, parent, index) ==
     [pc |-> id, visit |-> ordinal, parent |-> parent, index |-> index,
      state |-> "Ready", attempt |-> 1, via |-> "", uncertain |-> FALSE,
-     ruled |-> 0, child |-> "None", closed |-> FALSE, fenced |-> 0,
+     ruled |-> 0, child |-> "None", closed |-> FALSE, expired |-> FALSE, fenced |-> 0,
      savedNext |-> Len(StateData)]
 IdleLane == [NewLane(Root,0,0,0) EXCEPT !.state = "Idle"]
 NewExecution ==
@@ -71,12 +71,16 @@ ReplyOK(before,after,label,d) ==
              before.state = "Blocked" /\ before.attempt > before.fenced /\ ~after.uncertain
              /\ (before.via = "LocalSaved" => after.child = before.child)
       [] label = "Capacity" ->
-             before.state = "Ready" /\ before.via = "" /\ before.attempt = 1
+             before.state \in {"Ready","Joining"} /\ before.via = "" /\ before.attempt = 1
              /\ after.state = "Failed"
       [] label = "Expired" ->
              IF before.state = "Ready" /\ before.attempt = 1
              THEN after.state = "Failed"
-             ELSE after.state = "Blocked" /\ after.closed /\ after.uncertain = before.uncertain
+             ELSE IF before.uncertain
+                  THEN after.state = "Blocked" /\ after.closed /\ after.uncertain
+                  ELSE IF State(before.pc).onExhausted = "Pause" /\ before.fenced = 0
+                       THEN after.state = "Blocked" /\ after.closed
+                       ELSE after.state = "Failed" \/ after.visit # before.visit \/ after.state = "Limit"
       [] OTHER -> TRUE
 Publish(e,i,id,v,a,label,d,r) ==
     /\ execution' = e /\ slot' = i /\ node' = id /\ visit' = v
@@ -87,7 +91,7 @@ Publish(e,i,id,v,a,label,d,r) ==
                      IN l.state = "Awaiting" /\ l.visit = v /\ l.pc = id
                         /\ l.child \in {"None","NoticeReady"}
                      ELSE FALSE
-    /\ joined' = IF label \in {"Join","JoinFailed"} \/ (label = "StorageLimit" /\ runs[e].lanes[i].state = "Joining")
+    /\ joined' = IF label \in {"Join","JoinFailed"} \/ (label = "Capacity" /\ runs[e].lanes[i].state = "Joining")
                   THEN MergeRows(runs[e],Children(id))
                   ELSE <<>>
     /\ runs' = [runs EXCEPT ![e] = r]
@@ -100,11 +104,6 @@ Fault(e,i,label,d,r) ==
 Move(r,i,stage) == [r EXCEPT !.lanes[i].state = stage]
 Close(r,i) == [r EXCEPT !.lanes[i].state = "Blocked", !.lanes[i].closed = TRUE]
 Oversize(r,i) == [Close(r,i) EXCEPT !.lanes[i].uncertain = TRUE]
-\* Retry moves the lane to the proposed next attempt. An expiry check
-\* before issue does not start it or invalidate a prior resolution fence.
-ExpireBeforeIssue(r,i) ==
-    IF r.lanes[i].attempt = 2 THEN [Close(r,i) EXCEPT !.lanes[i].attempt = 1]
-    ELSE Move(r,i,"Failed")
 Go(r,i,target) ==
     LET l == r.lanes[i]
     IN IF r.visited = Len(StateData) THEN Move(r,i,"Limit")
@@ -127,6 +126,15 @@ Accept(r,i) ==
 Catches(id) == {k \in DOMAIN State(id).edges : k > 1 \/ id \notin HasNext}
 Decline(r,i,k) ==
     IF k = 0 THEN Move(r,i,"Failed") ELSE Go(r,i,State(r.lanes[i].pc).edges[k].target)
+\* A retry proposes attempt 2. Expiry leaves the saved attempt at 1.
+\* A settled error can take its original Catch edge without another call.
+Expire(e,i,r,l) ==
+    LET prior == [r EXCEPT !.lanes[i].attempt = 1]
+    IN IF l.state = "Ready" /\ l.attempt = 1 THEN Fault(e,i,"Expired",0,Move(r,i,"Failed"))
+       ELSE IF l.uncertain \/ (State(l.pc).onExhausted = "Pause" /\ l.fenced = 0)
+            THEN Fault(e,i,"Expired",0,[Close(prior,i) EXCEPT !.lanes[i].expired = TRUE])
+            ELSE \E edge \in {0} \cup Catches(l.pc) :
+                     Fault(e,i,"Expired",0,Decline(prior,i,edge))
 CanRetry(l,k) ==
     IF k = 0 THEN FALSE ELSE
         LET n == State(l.pc).retries[k].maxRetries
@@ -143,6 +151,7 @@ ErrorResult(e,i,r,label) ==
     IN \E k \in {0} \cup DOMAIN t.retries, beforeDeadline \in offers :
         IF CanRetry(l,k) /\ ~l.closed /\ beforeDeadline THEN Fault(e,i,label,k,Retry(r,i,k))
         ELSE IF k # 0 /\ t.onExhausted = "Pause"
+                /\ ~(label = "ResolvedRefuse" /\ l.expired)
              THEN Fault(e,i,label,k,Move(r,i,"Blocked"))
              ELSE \E edge \in {0} \cup Catches(l.pc) :
                      Fault(e,i,label,k,Decline(r,i,edge))
@@ -212,7 +221,7 @@ Prepare(e,i,r,l,t) ==
 ResolveError(e,i,r,l) ==
     /\ l.attempt > l.fenced
     /\ ErrorResult(e,i,[r EXCEPT !.lanes[i].uncertain = FALSE,
-                                  !.lanes[i].closed = FALSE,
+                                  !.lanes[i].closed = l.expired,
                                   !.lanes[i].via = IF @ \in {"Unknown","Immediate"} THEN "Refused" ELSE @,
                                   !.lanes[i].fenced = l.attempt],"ResolvedRefuse")
 LocalResult(e,i,r,l) ==
@@ -284,7 +293,7 @@ Join(e,i,r,l) ==
     IN /\ Unfinished(r,ids) = {}
        /\ IF failed = {}
           THEN \/ Step(e,i,"Join",0,Finish(clean,i))
-               \/ Fault(e,i,"StorageLimit",0,Close(clean,i))
+               \/ Fault(e,i,"Capacity",0,Move(clean,i,"Failed"))
           ELSE Step(e,i,"JoinFailed",first,Move(clean,i,"Failed"))
 InWindow(r,l) ==
     IF Window = 0 \/ l.index = 0 THEN TRUE ELSE
@@ -293,13 +302,11 @@ InWindow(r,l) ==
 
 Start(e,i,r,l,t) ==
     \/ Fault(e,i,"Trap",0,r)
-    \/ /\ t.kind \in {"Read","Transform","Choice","Fail","Parallel"}
-       /\ Fault(e,i,"StorageLimit",0,Close(r,i))
+    \/ /\ t.kind \in {"Read","Transform","Choice","Fail","Parallel","Wait"}
+       /\ Fault(e,i,"Capacity",0,Move(r,i,"Failed"))
     \/ /\ HasDeadline(l.pc)
-       /\ Fault(e,i,"Expired",0,ExpireBeforeIssue(r,i))
-    \/ CASE t.kind = "Parallel" ->
-                \/ Step(e,i,"Fork",0,Spawn(r,i))
-                \/ Fault(e,i,"Capacity",0,Move(r,i,"Failed"))
+       /\ Expire(e,i,r,l)
+    \/ CASE t.kind = "Parallel" -> Step(e,i,"Fork",0,Spawn(r,i))
          [] t.kind = "Choice" ->
                 \E k \in DOMAIN t.edges : Step(e,i,"Select",k,Go(r,i,t.edges[k].target))
          [] t.kind \in {"Read","Transform"} -> Step(e,i,"Advance",0,Finish(r,i))
@@ -342,7 +349,7 @@ Take(e,i,r) ==
                   \/ Step(e,i,"Retry",0,[r EXCEPT !.lanes[i].state = "Ready", !.lanes[i].attempt = 2])
                   \/ LateSuccess(e,i,r,l)
                   \/ /\ HasDeadline(l.pc)
-                     /\ Fault(e,i,"Expired",0,Close(r,i))
+                     /\ Expire(e,i,r,l)
 \* Optional fairness projection. A no-op (including a repeated trap with
 \* unchanged execution state) does not count as a scheduler advance.
 \* This is never conjoined to Spec. The application chooses which steps

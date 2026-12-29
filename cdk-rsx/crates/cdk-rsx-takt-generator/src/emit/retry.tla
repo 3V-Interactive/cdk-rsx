@@ -3,8 +3,8 @@
 \* The first call may have committed. Keep that worst case for every mutating
 \* participant. Generic checks vary safety. The CLI specializes AllowedModes
 \* with the compiled participant constants for application checks. Time is
-\* partitioned relative to the saved deadline. offer is the due time including
-\* backoff for an automatic retry, or now for a manual retry after blocking.
+\* partitioned relative to the saved deadline. offer is the proposed time
+\* including automatic backoff. A refused offer never delays manual recovery.
 CONSTANT Mode
 Before == 1
 At == 2
@@ -55,7 +55,7 @@ ResolveUnknown ==
 \* An automatic wake can arrive late. Both paths recheck the saved expiry.
 Wake ==
     /\ phase \in {"RetryWait", "Blocked"}
-    /\ now' \in (IF phase = "RetryWait" THEN offer..After ELSE {offer})
+    /\ now' \in (IF phase = "RetryWait" THEN offer..After ELSE now..After)
     /\ phase' = (IF phase = "RetryWait" THEN "Automatic" ELSE "Manual")
     /\ UNCHANGED <<inputs, issuedAt, effects>>
 CanIssue ==
@@ -102,5 +102,6 @@ NeverBeforeExpiry == ~(Timed /\ phase = "Delivered" /\ issuedAt = Before /\ now 
 NeverAtExpiry == ~(Timed /\ phase = "Denied" /\ now = At)
 NeverAfterExpiry == ~(Timed /\ phase = "Denied" /\ now = After)
 NeverAutomatic == ~(task.automatic = "enabled" /\ phase = "Issued" /\
-                    safety = "Idempotent" /\ retryAvailable)
+                    safety = "Idempotent" /\ retryAvailable /\ offer = Before)
+NeverEarlyManual == ~(Timed /\ retryAvailable /\ offer = At /\ phase = "Issued" /\ issuedAt = Before)
 ====

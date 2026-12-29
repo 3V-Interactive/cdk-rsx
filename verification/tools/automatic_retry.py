@@ -54,7 +54,10 @@ def run(generator, jar, output):
         # may overwrite the pending request.
         (stage / 'PendingRead.cfg').write_text(
             'SPECIFICATION Spec\nCONSTANT Mode = "Safety"\nINVARIANT NeverPendingRead\n')
-        checks = {**EXPECTED, 'PendingRead': ('witness', 'NeverPendingRead')}
+        (stage / 'EarlyManual.cfg').write_text(
+            'SPECIFICATION Spec\nCONSTANT Mode = "Safety"\nINVARIANT NeverEarlyManual\n')
+        checks = {**EXPECTED, 'PendingRead': ('witness', 'NeverPendingRead'),
+                  'EarlyManual': ('witness', 'NeverEarlyManual')}
         for name, (_, violation) in checks.items():
             proc, log = tlc_result.search(stage, output, name, 'WorkflowData.tla')
             text = log.read_text()
@@ -68,6 +71,10 @@ def run(generator, jar, output):
                             and all(s in text for s in ('safety = "ReadOnly"', 'phase = "Denied"',
                                                         'retryAvailable = TRUE', 'pending = TRUE')),
                             'Missing refused ReadOnly retry with a live address and remaining budget')
+            if name == 'EarlyManual':
+                tlc.require(result['actions'] == ['ResolveUnknown', 'Wake', 'Retry']
+                            and 'phase = "Manual"' in text and 'phase = "Issued"' in text,
+                            'Missing manual retry before a refused automatic deadline')
             results.append(result)
     tlc.require(all(identities[p.name] == tlc.digest(p.read_bytes()) for p in (generator, jar, FIXTURE)),
                 'Tool or fixture changed during the check')

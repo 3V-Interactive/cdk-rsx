@@ -131,3 +131,19 @@ fn timer_queue_migratory_work() {
 fn timer_migratory_argument_bytes() -> u64 {
     MIGRATORY_ARGUMENT_BYTES.get()
 }
+
+// Keep part of a single dispatch batch queued across a round boundary so
+// stop_canister can run before the self-calls have all entered Wasm.
+#[cdk_rsx::update]
+fn timer_batch(delay_ms: u64, total: u32) {
+    for _ in 0..total {
+        set_timer(Duration::from_millis(delay_ms), async {
+            while api::performance_counter(0) < 300_000_000 {
+                for i in 0..100_000 {
+                    std::hint::black_box(i);
+                }
+            }
+            count(0);
+        });
+    }
+}

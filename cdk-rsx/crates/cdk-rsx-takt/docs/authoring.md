@@ -235,6 +235,10 @@ directly with the context and borrowed stage value. Both return
 The optional [dispatch recipe](#use-the-dispatch-recipe) also compiles to a
 local step. Choose one binding per state.
 
+If a control step repacks a value that exceeds the saved bound, the lane
+fails with `Failure::Capacity`. This includes the successor input saved by
+a Wait and the merged value from a Parallel. No task needs reconciliation.
+
 **Recover a Local result.** Test the largest successful result and the
 largest error against the saved payload limits. An action can commit
 before Takt detects an oversized result. Takt retains the attempt's
@@ -536,7 +540,10 @@ another action, even when the original request succeeded.
   preparation may already have run. Keep preparation free of effects and
   handle earlier reservations explicitly. After an attempt has started,
   expiry prevents another launch and preserves any uncertainty about
-  the original effect. Reconcile against business records.
+  the original effect. Reconcile against business records. A known error
+  follows the same exhaustion policy even if a scheduled retry runs late.
+  After expiry, resolving a paused attempt with an error goes to failure
+  handling. The same attempt cannot be resolved twice.
 * In a local rehearsal, interleave a second action during the wait,
   lose or corrupt the first reply and deliver a duplicate late. Check
   each canister's state, the saved execution, the number of effects and

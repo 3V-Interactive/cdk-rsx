@@ -384,3 +384,21 @@ test('after top-up, the global timer commits dispatch before application work is
   await advance(interval);
   assert.equal((await actor.timer_counts())[0], 1n);
 });
+
+test('one-shots dispatched across stop and restart run exactly once', async () => {
+  const {id, actor} = await install();
+  const total = 24;
+  await actor.timer_batch(BigInt(hour), total);
+  await startTrace(id);
+  await advance(hour, 1);
+  await pic.stopCanister({canisterId: id});
+  const rows = await executions(id);
+  await stopTrace(id);
+  assert.ok(rows.some(isHook) && rows.some(isReject), 'stop must interrupt a dispatched batch');
+  await pic.startCanister({canisterId: id});
+  await advance(0, 50);
+  assert.equal((await actor.timer_counts())[0], BigInt(total));
+  await advance(hour);
+  assert.equal((await actor.timer_counts())[0], BigInt(total));
+  await pic.stopCanister({canisterId: id});
+});

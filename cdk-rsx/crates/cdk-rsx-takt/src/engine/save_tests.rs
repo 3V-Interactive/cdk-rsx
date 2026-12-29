@@ -140,6 +140,26 @@ impl Definition for PendingFlow {
     const SIGNATURE: Option<[u8; 32]> = Some([1; 32]);
     const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = Some([2; 32]);
 
+    fn policy(&self, _: u32) -> TaskPolicy {
+        TaskPolicy {
+            safety: Safety::Idempotent,
+            timeout_millis: 1,
+            ..Default::default()
+        }
+    }
+
+    fn retry_rule(&self, _: u32, _: &Failure<u32>) -> Option<(u8, Backoff)> {
+        Some((
+            0,
+            Backoff {
+                interval_millis: 1,
+                multiplier: 1,
+                max_delay_millis: 1,
+                max_retries: 1,
+            },
+        ))
+    }
+
     fn kind(&self, node: u32) -> NodeKind {
         if node == 0 {
             NodeKind::Remote
@@ -248,5 +268,46 @@ fn keep_accepts_only_known_and_physically_retired_pending_replies() -> Result<()
             })())
         })??;
     }
+    Ok(())
+}
+
+#[test]
+fn keep_ignores_a_queued_retry_superseded_by_late_success() -> Result<()> {
+    let (actor, engine) = open_engine()?;
+    let flow = PendingFlow(Transport::NativeUpdate);
+    let signature = engine.bind_definition::<PendingFlow>()?;
+    actor.with(|scope, _| {
+        Ok((|| -> Result<()> {
+            let engine = engine.view(scope);
+            let id = engine.send(&flow, 19, 0, 32)?.unwrap();
+            let Run::Call(ticket) = engine.run_one(&flow, 0)? else {
+                panic!("native call")
+            };
+            for now in [1_000_000, 1_000_000, 2_000_000, 2_000_000] {
+                assert!(matches!(engine.run_one(&flow, now)?, Run::Progress));
+            }
+            assert_eq!(
+                engine.snapshot(id)?.unwrap().nodes[0].phase,
+                Phase::QueuedCall
+            );
+            cdk_rsx::dispatch::__set_paused(true);
+            let result = (|| -> Result<()> {
+                assert!(engine.reply(&ticket, Reply::Ok(23), 2_000_001)?);
+                assert!(
+                    engine
+                        .local_upgrade(PendingFlow::VERSION, signature)
+                        .is_err()
+                );
+                assert!(engine.physical_exit(&ticket)?);
+                assert_eq!(engine.local_upgrade(PendingFlow::VERSION, signature)?, 1);
+                Ok(())
+            })();
+            cdk_rsx::dispatch::__set_paused(false);
+            result?;
+            while let Run::Progress = engine.run_one(&flow, 2_000_002)? {}
+            assert_eq!(engine.snapshot(id)?.unwrap().status, Status::Succeeded(23));
+            Ok(())
+        })())
+    })??;
     Ok(())
 }

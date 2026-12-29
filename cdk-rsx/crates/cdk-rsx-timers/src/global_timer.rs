@@ -296,7 +296,15 @@ unsafe extern "C" fn timer_scope_callback(env: usize) {
                 )
                 .expect("invalid SDK timer response");
             }
-            code @ (2 | 6) => {
+            // The IC refuses self-calls while stopping (code 5). A one-shot
+            // that entered its handler has already left the task table.
+            code if matches!(code, 2 | 6)
+                || (code == 5
+                    && cdk_rsx_sys::canister_status() == 2
+                    && TASKS.with_borrow(|tasks| {
+                        matches!(tasks.get(task_id), Some(Task::Once(_)))
+                    })) =>
+            {
                 log_rejection("timer call rejected, retrying", code);
                 // The task may already have run or been canceled.
                 if TASKS.with_borrow(|tasks| tasks.contains_key(task_id)) {

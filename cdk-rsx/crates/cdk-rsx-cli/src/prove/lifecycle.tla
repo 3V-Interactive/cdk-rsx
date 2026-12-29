@@ -62,7 +62,7 @@ Branch ==
 Simple ==
     /\ phase = "Ready"
     /\ CASE task.kind \in {"Transform", "Read"} -> Enter(1)
-         [] task.kind = "Wait" -> Finish("Waiting")
+         [] task.kind = "Wait" -> Finish("Waiting") \/ Finish("Failed")
          [] task.kind = "Succeed" -> Finish("Succeeded")
          [] task.kind = "Fail" -> Finish("Failed")
          [] OTHER -> FALSE
@@ -104,7 +104,8 @@ Expire ==
     /\ UNCHANGED <<here, history, request, account, phase, retry, result>>
 ExpiredReplay ==
     /\ phase \in {"Ready", "Queued", "RetryWait"} /\ expired
-    /\ Finish(IF attempt = 0 THEN "Failed" ELSE "Blocked") /\ UNCHANGED history
+    /\ Finish(IF attempt = 0 THEN "Failed" ELSE IF uncertain THEN "Blocked" ELSE "Received")
+    /\ UNCHANGED history
 \* A generated handler publishes a ticket and starts a fresh owned future.
 \* It has no saved peer bytes or Reactor address. Returning without any
 \* suspension is legal. Resume can suspend again on the same Takt attempt.
@@ -241,7 +242,8 @@ Reject ==
     /\ phase = "Received" /\ result # "Ok"
     /\ \E i \in Rules :
        IF Safe /\ Budget(i) THEN Schedule(i)
-       ELSE IF uncertain \/ (i # 0 /\ task.onExhausted = "Pause")
+       ELSE IF uncertain \/ (i # 0 /\ task.onExhausted = "Pause"
+                             /\ ~(expired /\ resolvedThrough = attempt))
             THEN Finish("Blocked") ELSE CatchOrFail
     /\ UNCHANGED history
 Retry ==

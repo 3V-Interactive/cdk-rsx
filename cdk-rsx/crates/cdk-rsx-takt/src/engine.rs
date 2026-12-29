@@ -506,9 +506,8 @@ impl<
         if replies.is_some_and(|replies| replies.len() - first_reply != state.logical_calls as usize) {
             return Err(Error::Corrupt("queued-reply workflow accounting"));
         }
-        if !queued.is_empty() {
-            return Err(Error::Corrupt("unmatched workflow call queue entry"));
-        }
+        // Every live QueuedCall matched its lane above. A late success can
+        // supersede a queued retry. Like start_call, ignore the obsolete work.
         if !received.is_empty() {
             for work in &state.ready {
                 if let Some(seen) = received.get_mut(work)
@@ -1028,8 +1027,10 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         out: &mut ReadyQueue<Work>,
     ) -> Result<bool> {
         if !Self::data_fits(def, &data, self.settings.max_data_bytes) {
-            self.blocked(e, n, BlockReason::StorageLimit, now)?;
-            return Ok(false);
+            // This is a control or Catch output. There is no outstanding
+            // attempt to resolve, and trying Catch again could loop.
+            self.complete(e, n, SharedOutcome::Err(Failure::Capacity), now, out)?;
+            return Ok(true);
         }
         self.advance_shared(e, n, SavedRc::new(data), next, now, out)
     }
@@ -1177,14 +1178,13 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         let removed = if task.attempt == 0 {
             // No handler or call started. There is no attempt to reconcile.
             self.fail(&mut e, &mut n, Failure::Timeout, def, now, out)?
-        } else {
-            let reason = if task.uncertain {
-                BlockReason::Unknown
-            } else {
-                BlockReason::RetryExhausted
-            };
-            self.blocked(&mut e, &mut n, reason, now)?;
+        } else if task.uncertain {
+            self.blocked(&mut e, &mut n, BlockReason::Unknown, now)?;
             false
+        } else {
+            // The deadline prevents another dispatch. Consume the saved
+            // outcome just as if it had first been processed at this time.
+            self.consume(&mut e, &mut n, def, now, out)?
         };
         if !removed {
             self.save_node(&e, &mut n)?;
@@ -1260,7 +1260,12 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                         now,
                     )?;
                     Ok(false)
-                } else if selected.is_some() && policy.on_exhausted == Exhausted::Pause {
+                } else if selected.is_some()
+                    && policy.on_exhausted == Exhausted::Pause
+                    // A resolved attempt cannot be resolved twice. After
+                    // expiry it cannot be retried either.
+                    && (t.resolved_through < t.attempt || Self::replay_allowed(n, now))
+                {
                     self.blocked(e, n, BlockReason::RetryExhausted, now)?;
                     Ok(false)
                 } else {
@@ -1474,12 +1479,12 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                         self.advance(def, &mut e, &mut n, data, None, now, out)?
                     }
                     Step::Fail(error) => {
-                        if !Self::error_fits(def, &error, self.settings.max_error_bytes) {
-                            self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
-                            false
+                        let failure = if Self::error_fits(def, &error, self.settings.max_error_bytes) {
+                            Failure::App(error)
                         } else {
-                            self.fail(&mut e, &mut n, Failure::App(error), def, now, out)?
-                        }
+                            Failure::Capacity
+                        };
+                        self.fail(&mut e, &mut n, failure, def, now, out)?
                     }
                     Step::Local { reply, next } => {
                         // The handler has run. A later resolution must follow this
@@ -1596,7 +1601,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                     }
                     Step::Wait { until, next, data } => {
                         if !Self::data_fits(def, &data, self.settings.max_data_bytes) {
-                            self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
+                            self.fail(&mut e, &mut n, Failure::Capacity, def, now, out)?
                         } else {
                             n.data = SavedRc::new(data);
                             n.continuation = (next).into();
@@ -1604,8 +1609,8 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                             n.wake =
                                 (Some(self.wake(until, Wake::Node(Self::work(&e, &n)))?)).into();
                             self.trace(&mut e, &n, EventKind::Waiting, now)?;
+                            false
                         }
-                        false
                     }
                     Step::Await { producer, next } => {
                         n.producer = (Some(producer)).into();
@@ -1618,14 +1623,11 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                         let count = branches.len();
                         if e.nodes.read(self.access)?.len().saturating_add(count)
                             > self.settings.max_nodes as usize
+                            || branches.iter().any(|(_, d)| {
+                                !Self::data_fits(def, d, self.settings.max_data_bytes)
+                            })
                         {
                             self.fail(&mut e, &mut n, Failure::Capacity, def, now, out)?
-                        } else if branches
-                            .iter()
-                            .any(|(_, d)| !Self::data_fits(def, d, self.settings.max_data_bytes))
-                        {
-                            self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
-                            false
                         } else {
                             let mut children = Vec::with_capacity(count);
                             for (index, (step, data)) in branches.into_iter().enumerate() {
