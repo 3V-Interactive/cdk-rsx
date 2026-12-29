@@ -8,7 +8,7 @@ that can escape an application's tests and workflow model.
 | Record | What a correct app can miss | Expected SDK behavior |
 | --- | --- | --- |
 | 2 | Repacking a valid input for a Wait can add a byte. A blocked control node has no task to resolve and holds admission forever. | Finish an oversized control transition with Capacity. Preserve uncertainty when an action already ran. |
-| 17, 46 | A legal retry wakes or dispatches late. The scheduler loses the saved error even after an authoritative resolution. | At expiry, apply failure policy to a known error, preserve uncertainty and issue no call. |
+| 17, 46 | A legal retry wakes or dispatches late. The scheduler blocks instead of handling the saved error, even after an authoritative resolution. | At expiry, apply failure policy to a known error, preserve uncertainty and issue no call. |
 | 19 | A late native success overtakes a queued retry. After the callback retires, the stale queue entry prevents KEEP. | Check each live dispatch against its queue and ignore work that dispatch itself would discard. |
 | 6, 7 | A future changes waiters, then callback cleanup cancels the old waiter. Cancellation of a second in-flight call can also leak its method. | Follow the current waiter and retain the original method through callback retirement. |
 | 22 | A transient management rejection can follow an effect, such as a timeout while stopping. | Distinguish whether a retry might succeed from evidence that nothing happened. |
@@ -49,3 +49,42 @@ The generator already checks that a Wait payload can be repacked for the
 next step. An application can supply its own size function. The result can
 vary by value and progress variant, so the existing size check remains.
 The SDK adds no timer-registration checks or retained formats.
+
+## Matched Heavy16 run
+
+The harness rebuilt the baseline because the existing cache had a different
+workload identity. The measured source closures were
+`53900ae43fff78844b0885710430c3e1f99e0caef9a66878dc382ac87227d13e`
+for 0.1.5 and
+`1f664c34f2215918d1096384794e43c5e722ee9a7a2005c24cb1c3ce43338eaa`
+for the candidate. Each completed 18,000 root and 1,200 child workflows,
+594,000 steps and 180,000 endpoint messages with no rejection or trap.
+
+| Metric | 0.1.5 | Candidate |
+| --- | ---: | ---: |
+| Instructions | 94,812,443,622 | 94,814,026,944 |
+| Workflow p95, simulated ms | 11,400 | 11,400 |
+| Heap capacity, bytes | 504,365,056 | 504,365,056 |
+| Stable capacity, bytes | 0 | 0 |
+| Physical calls | 2,418 | 2,418 |
+| Prepared Wasm, bytes | 2,436,438 | 2,440,061 |
+
+The instruction increase was 0.0017%. The matched comparison passed without
+warnings. This measurement covers the stated workload only.
+
+## Verification scope
+
+Kani passed the Takt retry, persistence and KEEP suites with the expected
+negative controls. Native tests exercise the new late-success queue case.
+The KEEP proof uses constructed queued replies and does not establish that
+a late success produces that queue state. All ten workflow model tests
+passed. The generated examples now require a terminal typed refusal for
+their Fail policy. A separate Pause case still requires operator resolution.
+
+Commit `eaad0232bcd8986824d485dbd983582080024fea`, SDK tree
+`91ae9a7fdb39ba4ab21788753de6b9c788195b02`, changed only test expectations,
+reviewed source records and documentation after the measured runtime.
+All 105 source audits passed. The installed replay matched 40 checkpoints.
+It includes the expected counterexample to permanent deduplication after
+receipt eviction. Neither these checks nor the local upgrade rehearsals
+qualify release archives.
