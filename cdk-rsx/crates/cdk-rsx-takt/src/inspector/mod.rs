@@ -441,7 +441,8 @@ pub fn route<
             };
             let expected_signature = profile.definition_signature(engine.namespace()?);
             let definition_differs = saved.version != P::VERSION
-                || expected_signature.is_some_and(|expected| saved.signature != Some(expected));
+                || expected_signature
+                    .is_some_and(|expected| !engine.matches_graph(saved.signature, expected));
             let first = metadata.first_sequence;
             let next = metadata.next_sequence;
             let history = query
@@ -493,10 +494,7 @@ pub fn route<
             };
             Ok(Response::Snapshot(Some(Bundle {
                 snapshot: SnapshotView {
-                    graph: if saved.version == P::VERSION
-                        && expected_signature.is_some()
-                        && expected_signature == saved.signature
-                    {
+                    graph: if expected_signature.is_some() && !definition_differs {
                         profile.graph()
                     } else {
                         None

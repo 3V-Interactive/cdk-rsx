@@ -1,6 +1,28 @@
 # CDK RSX changelog
 
-## 0.1.5 (unreleased)
+## 0.1.6 (unreleased)
+
+- Takt keeps accepted replies when limits shrink, recognizes the bound graph
+  during inspection and carries queued timed waits through migration. Use
+  `resolve_reactor` for a call with a pending Reactor address. Plain `resolve`
+  now returns `PendingAddress` for that case.
+- Reactor retires unmatched results. Takt checks the encoded subscription
+  topic before reserving an address. Rechain considers the next block's
+  size when choosing an archive.
+- Workflow generation reads integer-valued JSON numbers consistently.
+  Regenerate workflows that used decimals or exponents and review their
+  retry limits, deadlines and signatures before upgrading.
+- Rerun application models. The proof runner reports ignored TLA+ field
+  updates. The composed retry model tracks each rule's count separately.
+  Properties reading `lane.ruled` directly should index it by rule number.
+- [Builds](building.md) respect the app's overflow policy, reserve intermediate
+  artifact names and reject symlinks in Rust source trees.
+- Candid checks complete sequences and byte types. The derives diagnose
+  skipped fields that would still be sent and conflicting Candid names.
+  Use a shared Candid name or a matching deserialization alias.
+  Give custom Wire adapters an explicit `#[wire(as = ...)]` description.
+
+## 0.1.5
 
 **Existing apps** should follow the [0.1.5 migration guide](../cdk-rsx/crates/cdk-rsx/docs/migrating-0.1.5.md).
 It includes the three-line port for a direct Rechain reducer, Hylix range

@@ -149,7 +149,6 @@ fn release_profile(command: &mut Command, panic: &str, debug: &str, strip: &str)
         ("CARGO_PROFILE_RELEASE_OPT_LEVEL", "3"),
         ("CARGO_PROFILE_RELEASE_DEBUG", debug),
         ("CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS", "false"),
-        ("CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS", "false"),
         ("CARGO_PROFILE_RELEASE_PANIC", panic),
         ("CARGO_PROFILE_RELEASE_STRIP", strip),
     ]);
@@ -217,6 +216,10 @@ pub fn build(options: Options) -> Result<()> {
     ensure!(
         receipt::safe_name(name),
         "--name must be a filename stem without path separators"
+    );
+    ensure!(
+        !name.ends_with(".raw") && !name.ends_with(".stripped"),
+        "--name cannot end in .raw or .stripped (reserved for intermediate Wasm)"
     );
     cdk_rsx_wasm::validate_wire_stem(name).context("invalid --name for generated Wire clients")?;
     fs::create_dir_all(&output)?;

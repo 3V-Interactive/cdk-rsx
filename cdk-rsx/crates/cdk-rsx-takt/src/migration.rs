@@ -171,7 +171,7 @@ fn change<D: 'static, T: 'static, I: 'static, J: 'static>(
 /// Same identity used by Engine binding, including local KEEP's namespace pin.
 /// This is cold and can also identify a handwritten inspection profile.
 pub fn signature<F: Definition>(namespace: u64) -> Option<[u8; 32]> {
-    let (signature, identity) = crate::types::definition_signature::<F>();
+    let (signature, identity) = const { crate::types::definition_signature::<F>() };
     if F::LOCAL_UPGRADE_SOURCE.is_none() {
         return signature;
     }
@@ -602,7 +602,10 @@ impl<F: Definition, T: Definition<Error = F::Error>> Planner<F, T> {
                         else {
                             return Err(fail("entered timed wait must remain a timed wait"));
                         };
-                        if node.continuation.into_option() != before || node.wake.is_none() {
+                        // A fired deadline leaves the Wait queued until its next turn.
+                        if node.continuation.into_option() != before
+                            || node.queued != node.wake.is_none()
+                        {
                             return Err(fail("saved wait differs from source definition"));
                         }
                         if node.children.is_some() || node.results.is_some() || node.remaining != 0
@@ -610,6 +613,7 @@ impl<F: Definition, T: Definition<Error = F::Error>> Planner<F, T> {
                             return Err(fail("timed wait contains parallel state"));
                         }
                         next.continuation = after.into();
+                        next.queued = node.queued;
                     }
                     Phase::Joining => {
                         self.join(access, id, node, rule, &nodes, &mut next)?;

@@ -53,6 +53,7 @@ struct Flow {
     mode: Mode,
     safety: Safety,
     retries: u32,
+    exhausted: Exhausted,
     until: Option<u64>,
     prepare: Cell<u32>,
     local: Cell<u32>,
@@ -64,6 +65,7 @@ impl Flow {
             mode,
             safety: Safety::Idempotent,
             retries: 0,
+            exhausted: Exhausted::Pause,
             until: None,
             prepare: Cell::new(0),
             local: Cell::new(0),
@@ -146,7 +148,7 @@ impl Definition for Flow {
             safety: self.safety,
             timeout_millis: 1,
             call_timeout_millis: 1000,
-            on_exhausted: Exhausted::Pause,
+            on_exhausted: self.exhausted,
         }
     }
     fn event_source(&self, _: u32, _: &u64) -> Option<Principal> {
@@ -1100,6 +1102,39 @@ fn resolution_uses_custom_bounds_once_and_rejects_without_mutation() -> Result<(
     Ok(())
 }
 #[test]
+fn admitted_replies_survive_tighter_admission_limits() -> Result<()> {
+    for (reply, expected) in [
+        (Reply::Ok(8), Status::Succeeded(8)),
+        (Reply::Err(4), Status::Failed(Failure::App(4))),
+    ] {
+        let global = RuntimeSettings::default();
+        let engines = support::Engines::new(custom_settings(8, 4), global)?;
+        engines.with(|scope| {
+            let ticket = start_custom_handler(engines.first.view(scope))?;
+            let engine = engines.first.view(scope);
+            assert!(engine.handler_reply(&ticket, reply, 1)?);
+            assert!(engine.handler_exit(&ticket)?);
+            assert_eq!(snapshot(engine, 0)?.nodes[0].phase, Phase::Received);
+            Ok(())
+        })?;
+        let engines = engines.reopen(custom_settings(1, 1), global)?;
+        engines.first.bind_definition::<CustomBounds>()?;
+        engines.with(|scope| {
+            pump(engines.first.view(scope), &CustomBounds, 2)?;
+            let engine = engines.first.view(scope);
+            assert_eq!(engine.snapshot(0)?.unwrap().status, expected);
+            assert_eq!(engine.pending()?, 0);
+            assert_eq!(
+                engine.send(&CustomBounds, 8, 3, 0)?,
+                Err(Problem::PayloadTooLarge)
+            );
+            Ok(())
+        })?;
+    }
+    Ok(())
+}
+
+#[test]
 fn reopened_raw_engine_rebinds_custom_callback_bounds() -> Result<()> {
     let settings = custom_settings(8, 4);
     let global = RuntimeSettings::default();
@@ -1416,6 +1451,7 @@ impl Definition for CatchFlow {
     const ID: &'static str = "test.catch";
     const VERSION: u32 = 1;
     const START: u32 = 0;
+    const DATA_BYTES: Option<fn(&u64) -> usize> = Some(|value| *value as usize);
     fn kind(&self, node: u32) -> NodeKind {
         if node == 0 {
             NodeKind::Local
@@ -1434,9 +1470,30 @@ impl Definition for CatchFlow {
         }
     }
     fn catch(&self, node: u32, input: &u64, _: &Failure<u32>) -> Option<(u32, u64)> {
-        (node == 0).then_some((1, *input))
+        (node == 0).then_some((1, *input + 1))
     }
 }
+
+#[test]
+fn oversized_catch_finishes_the_failed_visit_once() -> Result<()> {
+    let h = setup(custom_settings(1, 4), Default::default())?;
+    h.run(|app| {
+        let engine = app.first();
+        let id = engine.send(&CatchFlow, 1, 0, 32)?.unwrap();
+        assert_eq!(
+            engine.snapshot(id)?.unwrap().status,
+            Status::Failed(Failure::Capacity)
+        );
+        assert_eq!(engine.pending()?, 0);
+        let m = app.runtime().workflow_metrics()?;
+        assert_eq!(
+            (m.entered, m.failed, m.completed, m.failed_executions),
+            (1, 1, 0, 1)
+        );
+        Ok(())
+    })
+}
+
 #[test]
 fn caught_failure_counts_failed_visit_once_and_successful_recovery_separately() -> Result<()> {
     let h = setup(Settings::default(), Default::default())?;
@@ -1536,6 +1593,74 @@ impl<const HASH: u8> Definition for Signed<HASH> {
     fn event(&self, node: u32, input: &u64, producer: Principal, bytes: &[u8]) -> Option<u64> {
         self.0.event(node, input, producer, bytes)
     }
+}
+
+#[test]
+fn resolving_an_addressed_call_retires_its_late_reply() -> Result<()> {
+    use cdk_rsx_reactor::{
+        self as reactor,
+        wire::{Batch, Frame, Payload, Segment},
+    };
+    let h = setup(Default::default(), Default::default())?;
+    let f = Signed::<1>(Flow::new(Mode::Remote));
+    h.run(|a| {
+        let me = Principal::from_slice(&[2]);
+        let peer = Principal::from_slice(&[1]);
+        let indexes = reactor::new_runtime_memory(a.scope, me, 1)?;
+        let state = reactor::new_reactor_memory(a.scope, Default::default())?;
+        let runtime = reactor::Runtime::bind(
+            a.scope,
+            indexes.reference(),
+            me,
+            1,
+            a.runtime().scheduler().clone(),
+        )?;
+        let service =
+            reactor::Reactor::bind(a.scope, state.reference(), Default::default(), runtime)?;
+        let r = service.view(a.scope);
+        r.add_peer(peer, 0)?;
+        a.engines.first.bind_coordinated(
+            service.clone(),
+            std::rc::Rc::new(|_| panic!("retired address woke")),
+            |_| 1,
+        )?;
+        let id = a.first().send(&f, 7, 0, 8)?.unwrap();
+        pump(a.first(), &f, 1_000_000)?;
+        let node = &snapshot(a.first(), id)?.nodes[0];
+        let address = node.external.unwrap();
+        assert_eq!(
+            a.first().resolve(node.key, Known::Ok(8), 1_000_000)?,
+            Err(Problem::PendingAddress)
+        );
+        a.first()
+            .resolve_reactor(&r, node.key, Known::Ok(8), 1_000_000)?
+            .unwrap();
+        pump(a.first(), &f, 1_000_000)?;
+        let batch = Batch {
+            version: 1,
+            segments: vec![Segment {
+                priority: reactor::Priority::Control,
+                frames: vec![Frame {
+                    sequence: 1,
+                    required_reader: 1,
+                    payload: Payload::Response {
+                        id: address.id,
+                        route: "effect".into(),
+                        outcome: reactor::Outcome::Reply(vec![9]),
+                    },
+                }],
+            }],
+        };
+        r.receive(peer, (&batch).into(), 1_000_001, || 0)?;
+        assert!(r.process_one(
+            reactor::Priority::Control,
+            1_000_001,
+            |_, _, _| unreachable!()
+        )?);
+        assert_eq!(r.stats()?.completions, 0);
+        assert_eq!(snapshot(a.first(), id)?.status, Status::Succeeded(8));
+        Ok(())
+    })
 }
 
 #[test]
@@ -2259,4 +2384,90 @@ fn native_service_rebind_preserves_terminal_state_cumulative_metrics_and_tracing
         );
         Ok(())
     })
+}
+
+#[test]
+fn oversized_control_output_releases_admission() -> Result<()> {
+    struct Repack;
+    impl Definition for Repack {
+        type Data = u64;
+        type Error = u32;
+        const ID: &'static str = "tests.repack";
+        const VERSION: u32 = 1;
+        const START: u32 = 0;
+        const DATA_BYTES: Option<fn(&u64) -> usize> = Some(|n| *n as usize);
+        fn kind(&self, _: u32) -> NodeKind {
+            NodeKind::Control
+        }
+        fn step(&self, _: u32, n: &u64, _: &Context) -> Step<u64, u32> {
+            Step::Wait {
+                until: 10,
+                next: None,
+                data: n + 1,
+            }
+        }
+    }
+    let host = setup(
+        Settings {
+            max_pending: 1,
+            max_data_bytes: 512,
+            ..Default::default()
+        },
+        RuntimeSettings::default(),
+    )?;
+    host.run(|app| {
+        let engine = app.first();
+        let id = engine.send(&Repack, 512, 0, 1)?.unwrap();
+        assert_eq!(
+            snapshot(app.first(), id)?.status,
+            Status::Failed(Failure::Capacity)
+        );
+        assert_eq!(app.runtime().stats()?.pending, 0);
+        let id = engine.send(&Repack, 511, 0, 1)?.unwrap();
+        pump(app.first(), &Repack, 10)?;
+        assert_eq!(snapshot(app.first(), id)?.status, Status::Succeeded(512));
+        Ok(())
+    })
+}
+
+#[test]
+fn late_retry_honors_saved_failure_without_another_dispatch() -> Result<()> {
+    let expiry = 2_000_000;
+    for queued in [false, true] {
+        for exhausted in [Exhausted::Fail, Exhausted::Pause] {
+            let host = setup(Settings::default(), RuntimeSettings::default())?;
+            let mut f = Flow::new(Mode::Remote);
+            f.until = Some(expiry);
+            f.retries = 1;
+            f.exhausted = exhausted;
+            host.run(|a| {
+                let engine = a.first();
+                let id = engine.send(&f, 9, 0, 1)?.unwrap();
+                let first = pump(a.first(), &f, 0)?.remove(0);
+                assert!(engine.reply(&first, Reply::Err(7), 0)?);
+                assert!(engine.physical_exit(&first)?);
+                assert!(pump(a.first(), &f, 0)?.is_empty());
+                if queued {
+                    for _ in 0..2 {
+                        assert!(matches!(engine.run_one(&f, 1_000_000)?, Run::Progress));
+                    }
+                    assert_eq!(snapshot(a.first(), id)?.nodes[0].phase, Phase::QueuedCall);
+                }
+                assert!(pump(a.first(), &f, expiry)?.is_empty());
+                if exhausted == Exhausted::Pause {
+                    let node = &snapshot(a.first(), id)?.nodes[0];
+                    assert_eq!(node.phase, Phase::Blocked(BlockReason::RetryExhausted));
+                    assert_eq!(engine.resolve(node.key, Known::Err(7), expiry)?, Ok(()));
+                    assert!(pump(a.first(), &f, expiry)?.is_empty());
+                }
+                assert_eq!(
+                    snapshot(a.first(), id)?.status,
+                    Status::Failed(Failure::App(7))
+                );
+                assert_eq!(a.runtime().stats()?, Default::default());
+                Ok(())
+            })?;
+        }
+    }
+    Ok(())
 }

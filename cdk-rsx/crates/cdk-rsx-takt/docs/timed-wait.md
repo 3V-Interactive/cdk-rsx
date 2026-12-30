@@ -7,7 +7,7 @@ workflow needs a [supported evolution plan](evolution.md).
 
 ## Run the complete example
 
-Start in an empty directory with the matching 0.1.5 CLI. Set `POCKET_IC_BIN`
+Start in an empty directory with the CLI from the same SDK release. Set `POCKET_IC_BIN`
 to a local PocketIC executable and use Node.js 24 or newer. The
 [example patch](timed-wait.patch) changes a fresh venue starter and its
 test. It adds owners to the root, so keep it separate from installed apps.

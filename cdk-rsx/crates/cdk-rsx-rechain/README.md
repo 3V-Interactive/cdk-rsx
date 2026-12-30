@@ -343,6 +343,15 @@ calls through the shared Reactor and finish transfers in a fresh write frame.
 Archive canister lifecycle, key provisioning, automatic age/byte maintenance and
 physical-call draining remain host responsibilities.
 
+Provision each registered archive for every chain it can receive. Register
+its actual capacity and the same read contracts as the source. When adding
+a chain, check this **before** enabling transfers. The coordinator selects
+by capacity and contiguous range, and cannot discover a remote chain catalog.
+The installed archive pins its catalog, so rebinding with extra chains fails.
+An `UnknownChain` or contract refusal can leave the single transfer slot
+pending for all chains. Registering another archive cannot redirect an
+already pending request. Never treat a refusal or timeout as an acknowledgement.
+
 Certified tips publish V3 chain hashes through the shared Reactor scheduler.
 Start the Reactor IC controller and pass its scheduler to `rechain::ic::start`
 on install and restore. Reactor drives deferred publication and clears its

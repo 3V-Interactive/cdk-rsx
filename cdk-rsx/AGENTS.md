@@ -71,6 +71,9 @@ paths merely to preserve an earlier prototype organization.
 
 ## Lean implementation and safety
 
+Follow the [SDK bug-fix rules](../AGENTS.md#sdk-bug-fixes). Check that the
+fix still admits valid apps and supported upgrades.
+
 Prefer compact metadata and direct access. Move source-known validation to Rust
 compile-time contracts, derives, const evaluation or generation. Verify that static
 checks execute. Keep necessary checks for external input, installed versions,

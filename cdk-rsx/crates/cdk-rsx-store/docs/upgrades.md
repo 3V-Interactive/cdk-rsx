@@ -77,14 +77,28 @@ change admission even when physical layouts stay equal. Prefer complete, frozen
 interpretation inputs with explicit dependencies; review that closure before
 narrowing a capture. Equal layouts never authorize dropping semantic policies.
 
+Keep key aliases, tuple order and the concrete arguments of generic records
+in the frozen memory file. For a separate `v1/types.rs`, add
+`sources = [include_str!("v1/types.rs")]` to the memory declaration. The
+compiler can give `u64` and `i64` keys the same layout and policy even though
+they sort differently. Reflection can also omit a generic Hylix record's
+codec or ownership policy. Include the sources that select the actual
+fields, including the choice between `Cell` and `Shared`.
+
+For an already installed version, keep the exact predecessor declaration
+and its inputs. Adding a source or dependency changes its contract. Freeze
+the new inputs on the successor and use the ordinary owner conversion.
+
 The generated root catalog follows the owning module type closure and includes
 kernel and allocator policies. Its compiled physical graph collects required
-`NyxusData` recipes. A retained Hylix `Record<Data>` separately seeds the encoded
-`Codec` closure of `Data`, including erased collection key/value types. An
+`NyxusData` recipes visible to reflection. A reflected Hylix `Record<Data>`
+separately seeds the encoded `Codec` closure of `Data`, including erased
+collection key/value types. An
 incidental `Codec` implementation on native data does not enter that native
 policy closure. Minima's opaque carriers include concrete encoded `Fixed`
-contracts in their own recipes. Each child module's catalog entry owns its
-closure. There is no automatic root-wide Collections or Wire policy. Unused
+contracts in their own recipes. Pin [QSketch and filter configuration](../../cdk-rsx-collections-minima/README.md#root-ownership-and-admission)
+explicitly. Each child module's catalog entry owns its closure. There is
+no automatic root-wide Collections or Wire policy. Unused
 implementation families and tests do not enter another carrier's recipe; a
 shared implementation family may deliberately use one complete source recipe.
 

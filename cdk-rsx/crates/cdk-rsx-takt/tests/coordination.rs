@@ -218,6 +218,20 @@ fn receiver_subscribes_before_child_admission_and_cleans_busy_subscription() -> 
             |_| panic!("unauthorized child was admitted"),
         )?;
         assert_eq!(denied, Decision::Blocked);
+        let mut oversized = make();
+        oversized.topic.key = vec![0; 512];
+        let long_topic = oversized.topic.clone();
+        assert_eq!(
+            receiver.receive(
+                &r.reactor(),
+                context.clone(),
+                oversized,
+                |_, _| true,
+                |_| long_topic,
+                |_| panic!("unsubscribable child was admitted")
+            )?,
+            Decision::Blocked
+        );
         let mut wrong = make();
         wrong.target.canister = Principal::anonymous();
         assert_eq!(
@@ -232,6 +246,37 @@ fn receiver_subscribes_before_child_admission_and_cleans_busy_subscription() -> 
             Decision::Blocked
         );
         assert_eq!(r.reactor().stats()?.subscriptions, 0);
+        Ok(())
+    })
+}
+#[test]
+fn topic_limit_applies_to_the_encoded_identity_before_opening_an_address() -> Result<()> {
+    let a = Harness::new(1)?;
+    let peer = Principal::from_slice(&[2, 1]);
+    a.peer(peer)?;
+    a.run(|r| {
+        let mut plan = Client::<u64>::new("child", 1).plan(
+            peer,
+            a.id,
+            &37,
+            topic(),
+            WorkPriority::Interactive,
+        )?;
+        // The chain and encoded key length count toward Reactor's 512 bytes.
+        plan.topic.key = vec![0; 512];
+        let overhead = encode(&plan.topic)?.len()
+            - plan.topic.key.len()
+            - usize::from(!cfg!(feature = "tripwire-workload"));
+        plan.topic.key.truncate(513 - overhead);
+        assert_eq!(
+            r.coordination().enqueue(key(), key(), plan.clone(), 0)?,
+            Err(cdk_rsx_reactor::wire::SendError::TooLarge)
+        );
+        assert_eq!(r.coordination().pending()?, 0);
+        assert_eq!(r.reactor().stats()?.completions, 0);
+        assert_eq!(r.reactor().stats()?.outgoing, 0);
+        plan.topic.key.pop();
+        assert_eq!(r.coordination().enqueue(key(), key(), plan, 0)?, Ok(()));
         Ok(())
     })
 }

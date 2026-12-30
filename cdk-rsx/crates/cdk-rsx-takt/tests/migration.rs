@@ -258,6 +258,11 @@ fn preview<F: Definition<Data = u64, Error = u32>>(
 #[test]
 fn cold_conversion_resumes_parallel_work_and_keeps_terminal_expiry_and_timed_deadline() -> Result<()>
 {
+    convert_parallel_wait(false)?;
+    convert_parallel_wait(true)
+}
+
+fn convert_parallel_wait(fired: bool) -> Result<()> {
     let (actor, engine) = install()?;
     let (active, terminal, before, terminal_before) = actor.with(|scope, _| {
         let view = engine.view(scope);
@@ -281,12 +286,16 @@ fn cold_conversion_resumes_parallel_work_and_keeps_terminal_expiry_and_timed_dea
                 .wake_at,
             Some(DEADLINE)
         );
-        let terminal = view.send(&Source, 0, 1, 0).unwrap().unwrap();
+        let terminal = view.send(&Source, 0, DEADLINE - 1, 0).unwrap().unwrap();
         for _ in 0..4 {
-            view.run_one(&Source, 1).unwrap();
+            view.run_one(&Source, DEADLINE - 1).unwrap();
         }
         let terminal_before = view.snapshot(terminal).unwrap().unwrap();
         assert!(matches!(terminal_before.status, Status::Succeeded(0)));
+        if fired {
+            assert!(view.run_due(DEADLINE).unwrap());
+        }
+        let before = view.snapshot(active).unwrap().unwrap();
         Ok((active, terminal, before, terminal_before))
     })?;
     let plan = plan();
@@ -374,9 +383,11 @@ fn cold_conversion_resumes_parallel_work_and_keeps_terminal_expiry_and_timed_dea
             )
         );
         assert_eq!(view.history_metadata(active).unwrap().retained, 0);
-        assert!(view.run_due(result.expires_at.unwrap()).unwrap());
-        assert!(!view.run_due(DEADLINE - 1).unwrap());
-        assert!(view.run_due(DEADLINE).unwrap());
+        if !fired {
+            assert!(!view.run_due(DEADLINE - 1).unwrap());
+        }
+        assert_eq!(view.run_due(DEADLINE).unwrap(), !fired);
+        assert!(!view.run_due(DEADLINE).unwrap());
         for _ in 0..10 {
             view.run_one(&Target, DEADLINE).unwrap();
         }
@@ -387,6 +398,8 @@ fn cold_conversion_resumes_parallel_work_and_keeps_terminal_expiry_and_timed_dea
         assert_eq!(view.pending().unwrap(), 0);
         let next_id = view.send(&Target, 1, DEADLINE, 0).unwrap().unwrap();
         assert!(next_id > terminal);
+        assert!(view.run_due(result.expires_at.unwrap()).unwrap());
+        assert!(view.snapshot(terminal).unwrap().is_none());
         Ok(())
     })?;
     Ok(())

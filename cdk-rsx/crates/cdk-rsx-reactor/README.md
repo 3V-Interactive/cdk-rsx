@@ -49,6 +49,11 @@ The tools bundle includes `examples/rrt-chat`. It binds Reactor, Rechain, and
 Takt in one typed root and exercises cross-canister delivery and drained KEEP.
 [Chat example](../../../tests/canisters/rrt-chat/README.md)
 
+Each ordinary exchange uses two callback units. Leave at least two available
+after subtracting `reserved_control` from `max_callbacks`. Drain both ends
+before retiring a peer. Deleting a peer with outstanding deliveries can
+leave requests permanently unacknowledged. [Fleet upgrades](../../../docs/evolution.md)
+
 1. Attach `RuntimeMemory` and `ReactorMemory` to the Store root. Bind both on
    install and restore with the local canister ID and installed reader version.
    Authorize the peer with `add_peer` on both canisters. [Root memory](../../../tests/canisters/rrt-callback-probe/src/root/memory/v1.rs) · [Install and bind](../../../tests/canisters/rrt-callback-probe/src/root/mod.rs)
@@ -96,6 +101,12 @@ carries no usable ACK, Reactor retries the remaining frames with their exact
 saved payload bytes, origins and sequence numbers. A new exchange can group
 those frames differently. [Physical delivery and acknowledgements](../../../docs/orchestration.md#physical-delivery-and-acknowledgements)
 
+Reactor consumes duplicate or unmatched responses and events without
+changing the expected result. The first matching result remains available
+until claimed. For a blocked Takt call with a pending Reactor address, use
+`resolve_reactor` with the original Reactor. Plain `resolve` returns
+`Problem::PendingAddress` until the address is clear.
+
 Run the typed `request` → `watch` → `take_result` example from the repository
 root with the pinned compiler, prepared Cargo home and isolated target. It checks
 that the ACK leaves the mailbox pending and that taking the receipt clears
@@ -129,6 +140,12 @@ that says the result is unavailable and preserves the original effect
 identity. Keep `Later` and `Blocked` decisions free of effects. An unexpected
 oversized reply traps before enqueue, allowing the IC to roll back the turn.
 An oversized publication leaves the recipient bucket intact.
+
+Check peer-supplied values before entering an effect. Return a typed refusal
+for an invalid request. A handler that always traps rolls back the entire
+turn and can prevent the inbox from draining. For Takt child subscriptions,
+the encoded topic, including its chain and key framing, must fit in
+`MAX_TOPIC_BYTES` (512 bytes).
 
 A host can explicitly opt into a narrower reader-upgrade KEEP boundary with
 `ReactorView::assert_reader_upgrade_ready` and

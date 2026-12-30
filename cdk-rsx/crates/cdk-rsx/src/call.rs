@@ -745,7 +745,9 @@ impl CallErrorExt for ResponseLimitExceeded {
 /// Extension trait for error types to provide additional methods.
 pub trait CallErrorExt {
     /// Checks if the error is a clean reject.
-    /// A clean reject means that there must be no state changes on the callee side.
+    /// A clean reject guarantees that the callee did not change state.
+    /// A transient rejection alone cannot provide this guarantee. A
+    /// management request can time out after taking effect.
     fn is_clean_reject(&self) -> bool;
     /// Determines if the failed call can be retried immediately within the update method
     /// that's handling the error, as opposed to relying on a background timer or heartbeat.
@@ -791,12 +793,11 @@ impl CallErrorExt for DispatchPaused {
 
 impl CallErrorExt for CallRejected {
     fn is_clean_reject(&self) -> bool {
-        // Here we apply a conservative whitelist of reject codes that are considered clean.
-        // Once finer `error_code` is available, we can allow more cases to be clean.
+        // A management request can produce effects before a transient
+        // rejection, e.g. stop_canister can time out while still stopping.
         matches!(
             self.raw_reject_code,
             x if x == RejectCode::SysFatal as u32
-                || x == RejectCode::SysTransient as u32
                 || x == RejectCode::DestinationInvalid as u32
         )
     }
@@ -1080,8 +1081,9 @@ enum CallFutureState<'m, 'a, R = Response> {
     Complete { result: Result<R, CallFailed> },
     /// The completion state of `Complete` has been returned from `poll` as `Poll::Ready`. Polling again will trap.
     PostComplete,
-    /// The future (*not* the state) was canceled because of a trap in another future during `Executing`. Polling will trap.
-    Trapped,
+    /// Another trap cancelled the waiter. The outstanding callback still
+    /// owns its method until the IC retires it through cleanup.
+    Trapped(MethodHandle),
 }
 
 impl<R> Default for CallFutureState<'_, '_, R> {
@@ -1135,14 +1137,13 @@ impl<R: CallbackResponse> std::future::Future for CallFuture<'_, '_, R> {
             }
             CallFutureState::Executing {
                 method,
-                task,
                 response_limits,
                 ..
             } => {
                 *state = CallFutureState::Executing {
                     waker: context.waker().clone(),
                     method,
-                    task,
+                    task: TaskHandle::current(),
                     response_limits,
                 };
                 Poll::Pending
@@ -1151,7 +1152,7 @@ impl<R: CallbackResponse> std::future::Future for CallFuture<'_, '_, R> {
                 *state = CallFutureState::PostComplete;
                 Poll::Ready(result)
             }
-            CallFutureState::Trapped => trap("Call already trapped"),
+            CallFutureState::Trapped(_) => trap("Call already trapped"),
             CallFutureState::PostComplete => trap("CallFuture polled after completing"),
         }
     }
@@ -1162,7 +1163,10 @@ impl<R> Drop for CallFuture<'_, '_, R> {
         // If this future is dropped while is_recovering_from_trap is true,
         // then it has been canceled due to a trap in another future.
         if is_recovering_from_trap() {
-            *self.state.write().unwrap() = CallFutureState::Trapped;
+            let mut state = self.state.write().unwrap();
+            if let CallFutureState::Executing { method, .. } = mem::take(&mut *state) {
+                *state = CallFutureState::Trapped(method);
+            }
         }
     }
 }
@@ -1189,7 +1193,7 @@ unsafe extern "C" fn callback<R: CallbackResponse>(env: usize) {
         CallFutureState::Executing {
             response_limits, ..
         } => *response_limits,
-        CallFutureState::Trapped => trap("Call already trapped"),
+        CallFutureState::Trapped(_) => trap("Call already trapped"),
         _ => unreachable!("callback requires an in-flight call"),
     };
     let completed_state = CallFutureState::Complete {
@@ -1210,7 +1214,7 @@ unsafe extern "C" fn callback<R: CallbackResponse>(env: usize) {
         // This future has already been cancelled and waking it will do nothing.
         // All that's left is to explicitly trap in case this is the last call being multiplexed,
         // to replace an automatic trap from not replying.
-        CallFutureState::Trapped => trap("Call already trapped"),
+        CallFutureState::Trapped(_) => trap("Call already trapped"),
         _ => {
             unreachable!(
                 "CallFutureState for in-flight calls should only be Executing or Trapped (callback)"
@@ -1250,17 +1254,18 @@ unsafe extern "C" fn cleanup<R>(env: usize) {
     let err_state = CallFutureState::Complete {
         result: Err(CallFailed::CallRejected(CallRejected::after_cleanup())),
     };
-    let (method, task, waker) = match mem::replace(&mut *state.write().unwrap(), err_state) {
+    let previous = mem::replace(&mut *state.write().unwrap(), err_state);
+    let (method, task, waker) = match previous {
         CallFutureState::Executing {
             method,
             task,
             waker,
             ..
         } => (method, task, waker),
-        CallFutureState::Trapped => {
-            // The future has already been canceled and dropped. There is nothing
-            // more to clean up except for the CallFutureState.
-            return;
+        CallFutureState::Trapped(method) => {
+            // Release this method's handle in its own context. The waiter
+            // is gone and other callbacks may still need the same method.
+            return cdk_rsx_executor::in_trap_recovery_context_for(method, || {});
         }
         _ => {
             unreachable!(
@@ -1394,5 +1399,64 @@ mod rejection_origin_tests {
         };
         drop(callback_owner);
         assert_eq!(result.unwrap().as_ref(), &[1, 2, 3]);
+    }
+}
+
+#[cfg(test)]
+mod callback_ownership_tests {
+    use super::*;
+    use cdk_rsx_executor as executor;
+    use std::{future::pending, rc::Rc};
+
+    // Supply the same two owners as a successful call_perform, without an IC.
+    fn inflight() -> (CallFuture<'static, 'static>, usize) {
+        let state = Arc::new(RwLock::new(CallFutureState::Executing {
+            method: executor::extend_current_method_context(),
+            task: TaskHandle::current(),
+            waker: Waker::noop().clone(),
+            response_limits: DEFAULT_LIMITS,
+        }));
+        let env = Arc::into_raw(state.clone()) as usize;
+        PENDING_CALLBACKS.set(PENDING_CALLBACKS.get() + 1);
+        (CallFuture { state }, env)
+    }
+
+    #[test]
+    fn trap_cancels_the_task_now_awaiting_the_call() {
+        let waiter = Rc::new(());
+        let (future, env) = executor::in_tracking_executor_context(inflight);
+        executor::in_tracking_executor_context(|| {
+            let guard = waiter.clone();
+            executor::spawn_migratory(async move {
+                let _guard = guard;
+                let _ = future.await;
+            });
+        });
+        assert_eq!(Rc::strong_count(&waiter), 2);
+        // SAFETY: inflight supplied one callback owner. This is its only use.
+        unsafe { cleanup::<Response>(env) };
+        assert_eq!(Rc::strong_count(&waiter), 1);
+        assert!(executor::is_idle());
+    }
+
+    #[test]
+    fn cancellation_from_another_method_retires_the_original_context() {
+        let (future, env) = executor::in_tracking_executor_context(|| {
+            executor::spawn_protected(pending());
+            inflight()
+        });
+        let other = executor::in_tracking_executor_context(executor::extend_current_method_context);
+        executor::in_trap_recovery_context_for(other, || drop(future));
+        // SAFETY: the cancelled call's callback trapped and rolled back.
+        unsafe { cleanup::<Response>(env) };
+        assert!(executor::is_idle());
+    }
+
+    #[test]
+    fn transient_rejection_does_not_prove_absence_of_effects() {
+        let rejection =
+            CallRejected::with_rejection(RejectCode::SysTransient as u32, String::new());
+        assert!(rejection.is_immediately_retryable());
+        assert!(!rejection.is_clean_reject());
     }
 }

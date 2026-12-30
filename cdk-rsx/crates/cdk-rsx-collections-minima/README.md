@@ -241,12 +241,22 @@ A retained `Option<SlotId>` in Nyxus Data fails layout admission. Declare
 explicit cases such as `Shelved = 0` and `Borrowed(SlotId) = 1` in the
 owner's versioned memory. [Store tagged-enum recipe](../cdk-rsx-store/docs/authoring.md#retain-a-tagged-enum)
 
-Retained admission carries each selected carrier's interpretation policy
-automatically through its required `NyxusData` proof. Typed `CONTRACT`s include
+Retained admission collects the `NyxusData` proofs visible to compiler
+reflection. Typed `CONTRACT`s include
 the owning production source, shared helper algorithms, base engine and erased
-logical `Fixed::CONTRACT` parameters. Value-specific `MementoConfig::contract()`,
+logical `Fixed::CONTRACT` parameters. The compiler can omit the proof for
+`QSketch` because its weight rule depends on the key type. For example, with
+`type Counts = QSketch<u64, 256>;`, use `Counts` for the field and declare
+`dependencies = [Counts::CONTRACT]` on its owner. Changing the key type,
+register count or weight contract then changes the owner's admission digest.
+
+Value-specific `MementoConfig::contract()`,
 `BreadcrumbConfig::contract()` or `AerisConfig::contract()` remain explicit
-dependencies when an owner pins that configuration.
+dependencies when an owner pins that configuration. On wasm32 these digests
+include only the low 32 bits of the seed and maximum range length. Freeze
+the full constants in the versioned memory file or include their file in
+the owner's `sources`. Keep existing version inputs frozen during upgrades.
+
 Custom fixed encoding, comparator, immutable-weight and other interpretation
 sources remain explicit owner dependencies. Changing codec, ordering, hash or geometry
 requires explicit owner conversion under the [upgrade contract](../cdk-rsx-store/docs/upgrades.md).

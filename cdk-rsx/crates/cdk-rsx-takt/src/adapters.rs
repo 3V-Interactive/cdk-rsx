@@ -119,11 +119,11 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         result: Known<D, E>,
         now: u64,
     ) -> crate::Outcome<()> {
-        let (_, address) = match self.resolution_task(key, now)? {
+        let (context, address) = match self.resolution_task(key, now)? {
             Ok(v) => v,
             Err(p) => return Ok(Err(p)),
         };
-        let result = self.resolve(key, result, now)?;
+        let result = self.apply_resolution(&context, result)?;
         if result.is_ok() {
             if let Some(a) = address {
                 reactor.fence(Address {

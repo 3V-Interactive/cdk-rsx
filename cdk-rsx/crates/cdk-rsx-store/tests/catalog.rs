@@ -189,3 +189,39 @@ fn generic_hylix_record_size_is_not_the_native_descriptor_size() {
     assert_eq!(First::physical_contract(), Wider::physical_contract());
     assert_ne!(FIRST.digest(&[]), WIDER.digest(&[]));
 }
+
+// Keep the declaration file and owner identity identical. Only the imported
+// alias changes, so the owner must capture its source even at equal width.
+#[path = "catalog/signed.rs"]
+mod signed;
+#[path = "catalog/unsigned.rs"]
+mod unsigned;
+
+#[derive(cdk_rsx_engine_hylix::Codec, cdk_rsx_engine_hylix::HylixValue)]
+struct Row<T> {
+    value: T,
+}
+
+#[cdk_rsx_store::memory(
+    owner = crate, key = FIRST_KEY, hylix, data = Row<unsigned::Number>,
+    contract = "row-v1", sources = [include_str!("catalog/unsigned.rs")]
+)]
+struct UnsignedRow;
+
+#[cdk_rsx_store::memory(
+    owner = crate, key = SECOND_KEY, hylix, data = Row<signed::Number>,
+    contract = "row-v1", sources = [include_str!("catalog/signed.rs")]
+)]
+struct SignedRow;
+
+#[test]
+fn owner_sources_pin_the_scalar_alias_inside_a_generic_hylix_record() {
+    const FIRST: Catalog = catalog::<UnsignedRow>();
+    const SECOND: Catalog = catalog::<SignedRow>();
+    assert_eq!(
+        UnsignedRow::physical_contract(),
+        SignedRow::physical_contract()
+    );
+    assert_ne!(UnsignedRow::CONTRACT, SignedRow::CONTRACT);
+    assert_ne!(FIRST.digest(&[]), SECOND.digest(&[]));
+}

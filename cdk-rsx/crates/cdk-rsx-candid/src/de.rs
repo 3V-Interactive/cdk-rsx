@@ -585,6 +585,17 @@ impl<'de> Deserializer<'de> {
         self.input.set_position(end as u64);
         Ok(res)
     }
+    fn read_blob(&mut self) -> Result<&'de [u8]> {
+        for ty in [&self.expect_type, &self.wire_type] {
+            check!(
+                matches!(ty.as_ref(), TypeInner::Vec(t) if **t == TypeInner::Nat8),
+                "vec nat8"
+            );
+        }
+        let len = self.read_len()?;
+        self.add_cost(len.saturating_add(1))?;
+        self.borrow_bytes(len)
+    }
     fn check_subtype(&mut self) -> Result<()> {
         self.add_cost(self.table.0.len())?;
         subtype_with_config(
@@ -1470,37 +1481,39 @@ impl<'de> de::Deserializer<'de> for &mut Deserializer<'de> {
                     prim,
                 };
                 let result = visitor.visit_seq(&mut access);
-                // Retain partial-consumption behavior, including errors.
                 self.input.set_position((pos + access.offset) as u64);
-                result
+                let value = result?;
+                check!(access.remaining == 0, "unconsumed vector elements");
+                Ok(value)
             }
-            PreparedSeq::Compound(style, _) => visitor.visit_seq(Compound::new(self, style)),
+            PreparedSeq::Compound(style, _) => {
+                let mut access = Compound::new(self, style);
+                let value = visitor.visit_seq(&mut access)?;
+                match access.style {
+                    Style::Vector { len, .. } => check!(len == 0, "unconsumed vector elements"),
+                    // Candid permits wider tuples. Skip trailing fields using
+                    // the usual decoder so their cost and framing still count.
+                    Style::Struct { .. } => {
+                        while de::SeqAccess::next_element::<de::IgnoredAny>(&mut access)?.is_some()
+                        {
+                        }
+                    }
+                    _ => unreachable!(),
+                }
+                Ok(value)
+            }
         }
     }
     fn deserialize_byte_buf<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value> {
         self.unroll_type()?;
-        check!(
-            *self.expect_type == TypeInner::Vec(TypeInner::Nat8.into())
-                && *self.wire_type == TypeInner::Vec(TypeInner::Nat8.into()),
-            "vec nat8"
-        );
-        let len = self.read_len()?;
-        self.add_cost(len.saturating_add(1))?;
-        let bytes = self.borrow_bytes(len)?.to_owned();
-        visitor.visit_byte_buf(bytes)
+        visitor.visit_byte_buf(self.read_blob()?.to_vec())
     }
     fn deserialize_bytes<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value> {
         self.unroll_type()?;
-        match self.expect_type.as_ref() {
-            TypeInner::Principal => self.deserialize_principal(visitor),
-            TypeInner::Vec(t) if **t == TypeInner::Nat8 => {
-                let len = self.read_len()?;
-                self.add_cost(len.saturating_add(1))?;
-                let slice = self.borrow_bytes(len)?;
-                visitor.visit_borrowed_bytes(slice)
-            }
-            _ => Err(Error::subtype("bytes only takes principal or vec nat8")),
+        if *self.expect_type == TypeInner::Principal {
+            return self.deserialize_principal(visitor);
         }
+        visitor.visit_borrowed_bytes(self.read_blob()?)
     }
     #[inline(never)]
     fn deserialize_map<V>(self, visitor: V) -> Result<V::Value>
@@ -1869,7 +1882,6 @@ impl<'de> de::SeqAccess<'de> for Compound<'_, 'de> {
                 ref mut expect_idx,
                 ref mut wire_idx,
             } => {
-                self.de.add_cost(3)?;
                 let expect_fields = match expect.as_ref() {
                     TypeInner::Record(fields) => fields,
                     _ => unreachable!(),
@@ -1881,6 +1893,7 @@ impl<'de> de::SeqAccess<'de> for Compound<'_, 'de> {
                 if *expect_idx >= expect_fields.len() && *wire_idx >= wire_fields.len() {
                     return Ok(None);
                 }
+                self.de.add_cost(3)?;
                 self.de.expect_type = expect_fields
                     .get(*expect_idx)
                     .map(|f| {

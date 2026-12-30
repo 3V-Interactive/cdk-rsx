@@ -11,7 +11,7 @@ workflow_signature = "c22d35a2ca98b93db84b85562f6a2215e88abebebfdab8780e023aaba7
 "tests/canisters/rrt-callback-probe/src/lib.rs" = "6d876ba26676c68c4ae66fe65cb1357197ab4b57a247cb9ec7de3ee0eddd6401"
 "tests/canisters/rrt-callback-probe/src/runtime.rs" = "d089a95c3c1c2c66f46ad4d9093d906e782fb1b3dec55177e7bca6201e9d3029"
 "tests/canisters/rrt-callback-probe/src/root/mod.rs" = "a3b794b3c23a029ea0031b0a5723400004899832d0499d234054bcc70d16977f"
-"tests/canisters/async-probe/src/timers.rs" = "f3cf0c7740819d405793ff78e27b6a83129c6f77572690ecb30636be653c1ad5"
+"tests/canisters/async-probe/src/timers.rs" = "8edf6d2c9009bbd84b75814f4a67ffaeb912e36854ff0693a3b3339760f14070"
 
 "tests/canisters/rrt-chat/src/chat/mod.rs" = "9fd2832ec30bc88fd80f3b5c91cb4348096f891a1a642f5a8f540c9f70bb3f31"
 "tests/canisters/rrt-chat/src/workflows/send/operations.rs" = "5d5a617dae5d5a3fe9bfd62323d487ad82736f86b550998a4750513663ba31d0"

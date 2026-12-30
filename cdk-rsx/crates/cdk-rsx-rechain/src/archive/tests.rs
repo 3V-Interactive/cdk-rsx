@@ -322,6 +322,27 @@ fn lost_reply_retries_exact_bytes_after_reopen_and_releases_only_the_acknowledge
 }
 
 #[test]
+fn archive_selection_skips_a_destination_that_cannot_fit_the_first_record() {
+    let small = Limits {
+        max_payload_bytes: 1,
+        ..capacity(10)
+    };
+    let h = Harness::new(small);
+    h.seed(5);
+    h.register(second_destination(), capacity(10));
+    h.register(destination(), small);
+    let transfer = prepared(h.prepare());
+    assert_eq!(transfer.destination, second_destination());
+    assert_eq!(h.prepare(), TransferStatus::Prepared(transfer.clone()));
+    assert_eq!(
+        h.finish(&transfer, h.send(&transfer, &h.second))
+            .unwrap()
+            .count,
+        4
+    );
+}
+
+#[test]
 fn invalid_acknowledgements_keep_the_pending_identity_and_local_blocks() {
     let h = Harness::new(capacity(10));
     h.seed(5);

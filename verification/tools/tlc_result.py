@@ -43,7 +43,15 @@ def search(stage, output, name, model, settings=None, *, suffix='.txt', timeout=
     return proc, log
 
 
+def check_updates(output):
+    # TLC ignores the update and still exits successfully.
+    warning = re.search(r'^Warning: The EXCEPT was applied to non-existing fields.*(?:\n.*)?', output, re.M)
+    if warning:
+        raise ValueError(warning.group())
+
+
 def validate(name, expected, code, output, *, temporal=False):
+    check_updates(output)
     errors = re.findall(r'^Error: (.*)$', output, re.M)
     counts = re.findall(r'^(\d+) states generated, (\d+) distinct states found, '
                         r'(\d+) states left on queue\.$', output, re.M)

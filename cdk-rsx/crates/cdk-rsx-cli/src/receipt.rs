@@ -211,6 +211,7 @@ pub fn validate_generated_dirs(metadata: &Value, directories: &[PathBuf]) -> Res
 fn collect_files(
     directory: &Path,
     excluded: &[PathBuf],
+    source_dirs: &[PathBuf],
     rust_only: bool,
     files: &mut BTreeSet<PathBuf>,
 ) -> Result<()> {
@@ -227,8 +228,16 @@ fn collect_files(
         }
         let path = entry.path();
         let kind = entry.file_type()?;
+        // A canonical file list loses which module a symlink selected.
+        if kind.is_symlink()
+            && source_dirs
+                .iter()
+                .any(|dir| path.starts_with(dir) || dir.starts_with(&path))
+        {
+            bail!("cannot track a symlink in Rust sources: {}", path.display());
+        }
         if kind.is_dir() {
-            collect_files(&path, excluded, rust_only, files)?;
+            collect_files(&path, excluded, source_dirs, rust_only, files)?;
         } else if (kind.is_file() || kind.is_symlink() && path.is_file())
             && (!rust_only || path.extension().is_some_and(|ext| ext == "rs"))
             && !matches!(
@@ -264,8 +273,9 @@ fn snapshot_inner(
         }
         let manifest = metadata_path(package, "manifest_path")?.canonicalize()?;
         let root = package_directory(&manifest)?;
-        collect_files(root, excluded, false, &mut files)?;
+        let mut source_dirs = Vec::new();
         if package["source"].is_null() {
+            source_dirs.push(root.join("src"));
             // Never omit the manifest, entry files, or effective Cargo configuration.
             files.extend(inherited_manifests(&manifest)?);
             files.extend(cargo_inputs(root).filter(|path| path.is_file()));
@@ -273,13 +283,30 @@ fn snapshot_inner(
                 .as_array()
                 .context("missing Cargo targets")?
             {
-                files.insert(metadata_path(target, "src_path")?.to_owned());
+                let source = metadata_path(target, "src_path")?;
+                let directory = package_directory(source)?;
+                // A root build script can sit beside unrelated outputs.
+                let build_script = target["kind"][0] == "custom-build";
+                let path = if build_script && directory == root {
+                    source
+                } else {
+                    directory
+                };
+                source_dirs.push(path.to_owned());
+                files.insert(source.to_owned());
             }
-            files.insert(manifest);
+            files.insert(manifest.clone());
         }
+        collect_files(root, excluded, &source_dirs, false, &mut files)?;
     }
     if let Some(rust_sources) = rust_sources {
-        collect_files(&rust_sources.join("library"), excluded, true, &mut files)?;
+        collect_files(
+            &rust_sources.join("library"),
+            excluded,
+            &[],
+            true,
+            &mut files,
+        )?;
     }
     let canonical: BTreeSet<_> = files
         .iter()
@@ -391,7 +418,7 @@ pub fn archive_debug_sources(
     let mut generated_files = BTreeSet::new();
     for directory in generated {
         if directory.is_dir() {
-            collect_files(directory, &[], false, &mut generated_files)?;
+            collect_files(directory, &[], &[], false, &mut generated_files)?;
         }
     }
     let mut rows: BTreeMap<_, _> = sources
@@ -546,6 +573,37 @@ pub fn publish(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn links_in_rust_sources_cannot_hide_build_inputs() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let root = temp.path();
+        let package = root.join("app");
+        fs::create_dir_all(package.join("src"))?;
+        let manifest = package.join("Cargo.toml");
+        fs::write(&manifest, "[workspace]")?;
+        let shared = root.join("shared");
+        fs::create_dir(&shared)?;
+        fs::write(shared.join("lib.rs"), "pub const VALUE: u8 = 1;")?;
+        fs::write(package.join("build.rs"), "fn main() {}")?;
+        let mut metadata = json!({"workspace_root": package, "packages": [
+            {"manifest_path": manifest, "source": null, "targets": [
+                {"src_path": package.join("build.rs"), "kind": ["custom-build"]}
+            ]}
+        ]});
+        std::os::unix::fs::symlink(&shared, package.join("manual"))?;
+        snapshot(&metadata, &[], &[])?;
+        std::os::unix::fs::symlink(&shared, package.join("src/selected"))?;
+        let error = snapshot(&metadata, &[], &[]).unwrap_err();
+        assert!(error.to_string().contains("src/selected"));
+        fs::remove_file(package.join("src/selected"))?;
+        fs::write(package.join("lib.rs"), "mod manual;")?;
+        metadata["packages"][0]["targets"] =
+            json!([{"src_path": package.join("lib.rs"), "kind": ["lib"]}]);
+        let error = snapshot(&metadata, &[], &[]).unwrap_err();
+        assert!(error.to_string().contains("manual"));
+        Ok(())
+    }
 
     #[test]
     fn snapshot_pins_the_owning_manifest_of_local_dependencies() -> Result<()> {

@@ -19,14 +19,7 @@ pub enum OptReport {
 }
 /// Check if t1 <: t2
 pub fn subtype(gamma: &mut Gamma, env: &TypeEnv, t1: &Type, t2: &Type) -> Result<()> {
-    subtype_(
-        OptReport::Warning,
-        gamma,
-        env,
-        t1,
-        t2,
-        &RecursionDepth::new(),
-    )
+    subtype_with_config(OptReport::Warning, gamma, env, t1, t2)
 }
 /// Check if t1 <: t2, and report the special opt rule as `Slience`, `Warning` or `Error`.
 pub fn subtype_with_config(
@@ -36,7 +29,12 @@ pub fn subtype_with_config(
     t1: &Type,
     t2: &Type,
 ) -> Result<()> {
-    subtype_(report, gamma, env, t1, t2, &RecursionDepth::new())
+    let result = subtype_(report, gamma, env, t1, t2, &RecursionDepth::new());
+    // Descendant pairs may have used a now-refuted assumption.
+    if result.is_err() {
+        gamma.clear();
+    }
+    result
 }
 
 /// A single incompatibility found during subtype checking.
@@ -180,6 +178,9 @@ pub fn subtype_check_all(
         &mut errors,
         false,
     );
+    if !errors.is_empty() {
+        gamma.clear();
+    }
     errors
 }
 
@@ -280,9 +281,9 @@ fn subtype_collect_(
         (Null, Opt(_)) => (),
         // For opt rules we delegate to the existing subtype_ to test the condition,
         // since these are probes, not things that generate multiple independent errors.
-        (Opt(ty1), Opt(ty2)) if subtype_(report, gamma, env, ty1, ty2, depth).is_ok() => {}
+        (Opt(ty1), Opt(ty2)) if optional_subtype(report, gamma, env, ty1, ty2, depth) => {}
         (_, Opt(ty2))
-            if subtype_(report, gamma, env, t1, ty2, depth).is_ok()
+            if optional_subtype(report, gamma, env, t1, ty2, depth)
                 && !matches!(
                     env.trace_type_with_depth(ty2, depth)
                         .map(|t| t.as_ref().clone()),
@@ -520,6 +521,24 @@ fn pp_modes(modes: &[super::internal::FuncMode]) -> String {
         .join(" ")
 }
 
+// Optional comparisons are speculative. Keep successful conclusions for
+// shared subgraphs, but never reuse assumptions from a failed comparison.
+fn optional_subtype(
+    report: OptReport,
+    gamma: &mut Gamma,
+    env: &TypeEnv,
+    left: &Type,
+    right: &Type,
+    depth: &RecursionDepth,
+) -> bool {
+    let mut trial = gamma.clone();
+    if subtype_(report, &mut trial, env, left, right, depth).is_err() {
+        return false;
+    }
+    *gamma = trial;
+    true
+}
+
 fn subtype_(
     report: OptReport,
     gamma: &mut Gamma,
@@ -559,10 +578,13 @@ fn subtype_(
         (Nat, Int) => Ok(()),
         (Service(_), Principal) => Ok(()),
         (Vec(ty1), Vec(ty2)) => subtype_(report, gamma, env, ty1, ty2, depth),
+        // The special opt rule always succeeds in silent mode. Only
+        // diagnostics need a speculative check, isolated from the real memo.
+        (_, Opt(_)) if matches!(report, OptReport::Silence) => Ok(()),
         (Null, Opt(_)) => Ok(()),
-        (Opt(ty1), Opt(ty2)) if subtype_(report, gamma, env, ty1, ty2, depth).is_ok() => Ok(()),
+        (Opt(ty1), Opt(ty2)) if optional_subtype(report, gamma, env, ty1, ty2, depth) => Ok(()),
         (_, Opt(ty2))
-            if subtype_(report, gamma, env, t1, ty2, depth).is_ok()
+            if optional_subtype(report, gamma, env, t1, ty2, depth)
                 && !matches!(
                     env.trace_type_with_depth(ty2, depth)?.as_ref(),
                     Null | Reserved | Opt(_)
@@ -858,4 +880,58 @@ fn pp_args(args: &[crate::types::Type]) -> String {
     }
     let _ = write!(&mut s, ")");
     s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn shared_optional_fields_reuse_successful_comparisons() {
+        let mut env = TypeEnv::new();
+        env.0.insert("Left".into(), TypeInner::Nat.into());
+        env.0.insert("Right".into(), TypeInner::Int.into());
+        let left: Type = TypeInner::Var("Left".into()).into();
+        let right: Type = TypeInner::Var("Right".into()).into();
+        let shared = |ty: &Type| {
+            let field: Type = TypeInner::Opt(ty.clone()).into();
+            to_tuple(&[field.clone(), field])
+        };
+        let mut memo = Gamma::new();
+        subtype(&mut memo, &env, &shared(&left), &shared(&right)).unwrap();
+        assert!(memo.contains(&(left, right)));
+    }
+
+    #[test]
+    fn optional_mismatch_cannot_prove_a_later_required_field() {
+        // Comparing A with X assumes B <: Y via the back edge, then fails.
+        // The second field must establish B <: Y independently.
+        let mut env = TypeEnv::new();
+        let var = |s: &str| Type::from(TypeInner::Var(s.into()));
+        let opt = |v| Type::from(TypeInner::Opt(v));
+        env.0
+            .insert("A".into(), to_tuple(&[var("B"), TypeInner::Bool.into()]));
+        env.0.insert("B".into(), TypeInner::Vec(var("A")).into());
+        env.0
+            .insert("X".into(), to_tuple(&[var("Y"), TypeInner::Text.into()]));
+        env.0.insert("Y".into(), TypeInner::Vec(var("X")).into());
+        let left = to_tuple(&[opt(var("A")), var("B")]);
+        let right = to_tuple(&[opt(var("X")), var("Y")]);
+        for mode in [OptReport::Silence, OptReport::Warning] {
+            assert!(subtype_with_config(mode, &mut Gamma::new(), &env, &left, &right).is_err());
+            assert!(
+                subtype_with_config(
+                    mode,
+                    &mut Gamma::new(),
+                    &env,
+                    &left,
+                    &to_tuple(&[opt(var("X"))])
+                )
+                .is_ok()
+            );
+        }
+        let mut memo = Gamma::new();
+        assert!(subtype(&mut memo, &env, &var("A"), &var("X")).is_err());
+        assert!(subtype(&mut memo, &env, &var("B"), &var("Y")).is_err());
+        assert!(!subtype_check_all(&mut Gamma::new(), &env, &left, &right).is_empty());
+    }
 }

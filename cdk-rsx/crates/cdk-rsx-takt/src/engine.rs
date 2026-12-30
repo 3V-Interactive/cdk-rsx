@@ -26,6 +26,13 @@ struct PayloadSizing<D, E> {
     error: Option<fn(&E) -> usize>,
 }
 
+// Inspection uses the graph signature. KEEP also binds the operations and namespace.
+struct LocalDefinition {
+    graph: &'static Option<[u8; 32]>,
+    identity: &'static [u8; 32],
+    bound: [u8; 32],
+}
+
 pub struct Engine<D: PayloadContract, E: PayloadContract> {
     namespace: u64,
     settings: Settings,
@@ -34,7 +41,7 @@ pub struct Engine<D: PayloadContract, E: PayloadContract> {
     payload_sizing: std::cell::OnceCell<PayloadSizing<D, E>>,
     // Immutable compiled input witness and its namespace-bound identity. Both
     // are transient; no per-record metadata or repeated hashing is required.
-    local_definition: std::cell::Cell<Option<([u8; 32], [u8; 32])>>,
+    local_definition: std::cell::OnceCell<LocalDefinition>,
 }
 /// Query/update operations on one already-open actor frame.
 pub struct EngineView<'a, A: Access, D: PayloadContract, E: PayloadContract> {
@@ -79,7 +86,7 @@ where
             state: Mem::Workflow::bind(reference),
             runtime,
             payload_sizing: std::cell::OnceCell::new(),
-            local_definition: std::cell::Cell::new(None),
+            local_definition: std::cell::OnceCell::new(),
         })
     }
     pub fn view<'a, A: Access>(&'a self, access: &'a A) -> EngineView<'a, A, D, E> {
@@ -104,25 +111,26 @@ where
                 error: F::ERROR_BYTES,
             });
         }
-        let (signature, identity) = const { definition_signature::<F>() };
         if F::LOCAL_UPGRADE_SOURCE.is_none() {
-            return Ok(signature);
+            return Ok(F::SIGNATURE);
         }
-        if let Some((expected, bound)) = self.local_definition.get() {
-            if expected != identity {
-                return Err(Error::InvalidInput("bound local-work definition differs"));
-            }
-            return Ok(Some(bound));
+        let identity = const { &definition_signature::<F>().1 };
+        let local = self.local_definition.get_or_init(|| LocalDefinition {
+            graph: const { &F::SIGNATURE },
+            identity,
+            bound: crate::migration::signature::<F>(self.namespace).unwrap(),
+        });
+        if local.identity != identity {
+            return Err(Error::InvalidInput("bound local-work definition differs"));
         }
-        let mut namespace = [0u8; 32];
-        namespace[..8].copy_from_slice(&self.namespace.to_le_bytes());
-        let bound = cdk_rsx_memory_abi::semantic_contract(
-            "takt/namespace-bound-local-definition/v1",
-            &[],
-            &[identity, namespace],
-        );
-        self.local_definition.set(Some((identity, bound)));
-        Ok(Some(bound))
+        Ok(Some(local.bound))
+    }
+    pub(crate) fn matches_graph(&self, saved: Option<[u8; 32]>, graph: [u8; 32]) -> bool {
+        saved == Some(graph)
+            || self
+                .local_definition
+                .get()
+                .is_some_and(|local| *local.graph == Some(graph) && saved == Some(local.bound))
     }
     pub fn namespace(&self) -> Result<u64> {
         Ok(self.namespace)
@@ -506,9 +514,8 @@ impl<
         if replies.is_some_and(|replies| replies.len() - first_reply != state.logical_calls as usize) {
             return Err(Error::Corrupt("queued-reply workflow accounting"));
         }
-        if !queued.is_empty() {
-            return Err(Error::Corrupt("unmatched workflow call queue entry"));
-        }
+        // Every live QueuedCall matched its lane above. A late success can
+        // supersede a queued retry. Like start_call, ignore the obsolete work.
         if !received.is_empty() {
             for work in &state.ready {
                 if let Some(seen) = received.get_mut(work)
@@ -1028,8 +1035,10 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         out: &mut ReadyQueue<Work>,
     ) -> Result<bool> {
         if !Self::data_fits(def, &data, self.settings.max_data_bytes) {
-            self.blocked(e, n, BlockReason::StorageLimit, now)?;
-            return Ok(false);
+            // This is a control or Catch output. There is no outstanding
+            // attempt to resolve, and trying Catch again could loop.
+            self.complete(e, n, SharedOutcome::Err(Failure::Capacity), now, out)?;
+            return Ok(true);
         }
         self.advance_shared(e, n, SavedRc::new(data), next, now, out)
     }
@@ -1177,14 +1186,13 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         let removed = if task.attempt == 0 {
             // No handler or call started. There is no attempt to reconcile.
             self.fail(&mut e, &mut n, Failure::Timeout, def, now, out)?
-        } else {
-            let reason = if task.uncertain {
-                BlockReason::Unknown
-            } else {
-                BlockReason::RetryExhausted
-            };
-            self.blocked(&mut e, &mut n, reason, now)?;
+        } else if task.uncertain {
+            self.blocked(&mut e, &mut n, BlockReason::Unknown, now)?;
             false
+        } else {
+            // The deadline prevents another dispatch. Consume the saved
+            // outcome just as if it had first been processed at this time.
+            self.consume(&mut e, &mut n, def, now, out)?
         };
         if !removed {
             self.save_node(&e, &mut n)?;
@@ -1209,22 +1217,12 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
             .reply
             .clone()
             .ok_or(Error::Corrupt("missing workflow reply"))?;
+        // Admission already bounded this reply, including manual resolutions.
+        // Tighter limits on new writes cannot revoke an accepted result.
         match reply {
-            SharedOutcome::Ok(data) => {
-                if !Self::data_fits(def, &data, self.settings.max_data_bytes) {
-                    self.blocked(e, n, BlockReason::StorageLimit, now)?;
-                    return Ok(false);
-                }
-                self.advance_shared(e, n, data, next, now, out)
-            }
+            SharedOutcome::Ok(data) => self.advance_shared(e, n, data, next, now, out),
             SharedOutcome::Err(saved_failure) => {
                 let failure = Self::load_failure(&saved_failure);
-                if let Failure::App(error) = &failure {
-                    if !Self::error_fits(def, error, self.settings.max_error_bytes) {
-                        self.blocked(e, n, BlockReason::StorageLimit, now)?;
-                        return Ok(false);
-                    }
-                }
                 let policy = def.policy(n.step);
                 let selected = def.retry_rule(n.step, &failure);
                 if let Some((index, rule)) = selected {
@@ -1260,7 +1258,12 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                         now,
                     )?;
                     Ok(false)
-                } else if selected.is_some() && policy.on_exhausted == Exhausted::Pause {
+                } else if selected.is_some()
+                    && policy.on_exhausted == Exhausted::Pause
+                    // A resolved attempt cannot be resolved twice. After
+                    // expiry it cannot be retried either.
+                    && (t.resolved_through < t.attempt || Self::replay_allowed(n, now))
+                {
                     self.blocked(e, n, BlockReason::RetryExhausted, now)?;
                     Ok(false)
                 } else {
@@ -1474,12 +1477,12 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                         self.advance(def, &mut e, &mut n, data, None, now, out)?
                     }
                     Step::Fail(error) => {
-                        if !Self::error_fits(def, &error, self.settings.max_error_bytes) {
-                            self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
-                            false
+                        let failure = if Self::error_fits(def, &error, self.settings.max_error_bytes) {
+                            Failure::App(error)
                         } else {
-                            self.fail(&mut e, &mut n, Failure::App(error), def, now, out)?
-                        }
+                            Failure::Capacity
+                        };
+                        self.fail(&mut e, &mut n, failure, def, now, out)?
                     }
                     Step::Local { reply, next } => {
                         // The handler has run. A later resolution must follow this
@@ -1596,7 +1599,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                     }
                     Step::Wait { until, next, data } => {
                         if !Self::data_fits(def, &data, self.settings.max_data_bytes) {
-                            self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
+                            self.fail(&mut e, &mut n, Failure::Capacity, def, now, out)?
                         } else {
                             n.data = SavedRc::new(data);
                             n.continuation = (next).into();
@@ -1604,8 +1607,8 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                             n.wake =
                                 (Some(self.wake(until, Wake::Node(Self::work(&e, &n)))?)).into();
                             self.trace(&mut e, &n, EventKind::Waiting, now)?;
+                            false
                         }
-                        false
                     }
                     Step::Await { producer, next } => {
                         n.producer = (Some(producer)).into();
@@ -1618,14 +1621,11 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                         let count = branches.len();
                         if e.nodes.read(self.access)?.len().saturating_add(count)
                             > self.settings.max_nodes as usize
+                            || branches.iter().any(|(_, d)| {
+                                !Self::data_fits(def, d, self.settings.max_data_bytes)
+                            })
                         {
                             self.fail(&mut e, &mut n, Failure::Capacity, def, now, out)?
-                        } else if branches
-                            .iter()
-                            .any(|(_, d)| !Self::data_fits(def, d, self.settings.max_data_bytes))
-                        {
-                            self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
-                            false
                         } else {
                             let mut children = Vec::with_capacity(count);
                             for (index, (step, data)) in branches.into_iter().enumerate() {
@@ -2370,11 +2370,16 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         self.changed();
         Ok(Ok(()))
     }
+    /// Addressed calls must use `resolve_reactor` to fence their late reply.
     pub fn resolve(&self, key: Key, result: Known<D, E>, now: u64) -> Outcome<()> {
-        let (context, _) = match self.resolution_task(key, now)? {
-            Ok(v) => v,
+        let context = match self.resolution_task(key, now)? {
+            Ok((context, None)) => context,
+            Ok((_, Some(_))) => return Ok(Err(Problem::PendingAddress)),
             Err(p) => return Ok(Err(p)),
         };
+        self.apply_resolution(&context, result)
+    }
+    pub(crate) fn apply_resolution(&self, context: &Context, result: Known<D, E>) -> Outcome<()> {
         let fits = match &result {
             Known::Ok(d) => self.callback_data_fits(d),
             Known::Err(e) => self.callback_error_fits(e),
@@ -2383,7 +2388,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
             return Ok(Err(Problem::PayloadTooLarge));
         }
         Ok(
-            if self.apply_reply_to::<false>(&context, Reply::Resolved(result), now, None)? {
+            if self.apply_reply_to::<false>(context, Reply::Resolved(result), context.now, None)? {
                 Ok(())
             } else {
                 Err(Problem::StaleKey)

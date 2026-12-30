@@ -23,9 +23,11 @@ Refresh(s, limit, used, threshold) ==
 
 \* These are opportunities, with no bound or fairness assumption. A
 \* response can still be handled while a hook is waiting for funding.
+\* The replica pops a ready hook before checking the running status.
 Eligible(s, exports, now, running, funded) ==
-    IF ~running \/ ~funded THEN {}
-    ELSE IF s.hook = "ready" THEN IF "low" \in exports THEN {"low"} ELSE {"skipLow"}
+    IF ~funded THEN {}
+    ELSE IF s.hook = "ready" THEN IF running /\ "low" \in exports THEN {"low"} ELSE {"skipLow"}
+    ELSE IF ~running THEN {}
     ELSE exports \cap ({"heartbeat"} \cup (IF Due(s, now) THEN {"timer"} ELSE {}))
 
 \* Optional replica scheduling detail. At the start of the round capture

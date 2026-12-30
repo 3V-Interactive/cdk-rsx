@@ -80,6 +80,7 @@ def cases(files):
 
 
 def validate(name, expected, code, output):
+    tlc_result.check_updates(output)
     if name in INITIAL_FAILURES:
         errors = re.findall(r'^Error: (.*)$', output, re.M)
         require(code == 12 and expected == INITIAL_FAILURES[name] and

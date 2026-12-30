@@ -40,6 +40,8 @@ ASSUME
        /\ H!Decide(c, <<>>, 61, "ready") = "timeout"
        /\ H!Candidates(c, <<>>, 60, "ready") = {}
        /\ H!Candidates(c, <<"a","a","a">>, 61, "ready") = {"timeout", "a"}
+       /\ H!Candidates(c, <<"a","a","b","b">>, 60, "exhausted") = {"divergence", "outOfCycles"}
+       /\ H!Decide(c, <<"a","a","b","b">>, 60, "exhausted") = "divergence"
        /\ H!ReplyBound(H!Request("GET", 24, 0)) = 1024 /\ H!RejectMessageBound = 1024
        /\ H!Begin(Request("metered"), H!Subnet(4, 5), 11).charge = 5
        /\ H!Begin(Post, [Network EXCEPT !.free = TRUE], 11).refund = 11

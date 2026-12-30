@@ -126,6 +126,18 @@
 //! We support `#[serde(with = "serde_bytes")]` for efficient handling of `&[u8]` and `Vec<u8>`. You can
 //! also use the wrapper type `serde_bytes::ByteBuf` and `serde_bytes::Bytes`.
 //!
+//! Candid publishes every field. Keep private data in a separate type.
+//! Serde omission attributes cannot hide a field from a Candid caller.
+//!
+//! ```compile_fail
+//! #[derive(candid::CandidType, serde::Deserialize)]
+//! struct Account {
+//!     #[serde(skip)]
+//!     hidden: u8,
+//!     visible: u8,
+//! }
+//! ```
+//!
 //! ## Operating on big integers
 //!
 //! To support big integer types [`Candid::Int`](types/number/struct.Int.html) and [`Candid::Nat`](types/number/struct.Nat.html),

@@ -321,27 +321,7 @@ impl View<'_, Scope<'_>> {
         // Freeze before returning NeedArchive: provisioning can yield, while
         // new business blocks must not extend this cleanup's original target.
         let saved = self.state.read()?;
-        let destination = saved
-            .destinations
-            .iter()
-            .enumerate()
-            .filter(|(index, d)| {
-                !d.full
-                    && d.records < d.max_records
-                    && d.bytes < d.max_bytes
-                    && saved
-                        .ranges
-                        .iter()
-                        .find(|range| range.chain == chain && range.destination == *index as u32)
-                        .is_none_or(|range| range.start + range.length == stats.first_index)
-            })
-            .last();
-        let Some((destination_index, destination)) = destination else {
-            return Ok(Ok(TransferStatus::NeedArchive));
-        };
-        let count = (end - stats.first_index)
-            .min(saved.max_batch_records as u64)
-            .min(destination.max_records - destination.records);
+        let count = (end - stats.first_index).min(saved.max_batch_records as u64);
         let mut blocks = history
             .original_blocks(
                 chain,
@@ -352,6 +332,32 @@ impl View<'_, Scope<'_>> {
             )?
             .map_err(|_| StorageError::Corrupt("archive source chain disappeared"))?
             .blocks;
+        let Some(first) = blocks.first() else {
+            return Ok(Ok(TransferStatus::NeedArchive));
+        };
+        // One contiguous prefix must start at the next local record. Spare
+        // capacity for smaller records cannot help this transfer.
+        let first_bytes = first.block.payload.len();
+        let destination = saved
+            .destinations
+            .iter()
+            .enumerate()
+            .filter(|(index, d)| {
+                !d.full
+                    && d.records < d.max_records
+                    && first_bytes <= d.max_payload_bytes as usize
+                    && first_bytes as u64 <= d.max_bytes - d.bytes
+                    && saved
+                        .ranges
+                        .iter()
+                        .find(|range| range.chain == chain && range.destination == *index as u32)
+                        .is_none_or(|range| range.start + range.length == stats.first_index)
+            })
+            .last();
+        let Some((destination_index, destination)) = destination else {
+            return Ok(Ok(TransferStatus::NeedArchive));
+        };
+        blocks.truncate(count.min(destination.max_records - destination.records) as usize);
         let mut bytes = destination.max_bytes - destination.bytes;
         let mut request_bytes = 1024u64;
         let mut accepted = 0;

@@ -25,15 +25,42 @@ Actually launch independent, initially read-only investigators in parallel. Divi
 | Crypto, compression, graph and performance | Reference equivalence, reset and reuse, boundary sizes, changed hot paths and work counters |
 | Builds, packaging and testing | Clean and warm caches, archive consumers, source receipts, examples and documented commands |
 
-Require a path and symbol, the supported contract, smallest inputs, expected versus observed behavior and impact. Label unexecuted claims as hypotheses. For runtime/performance work include an IC source reviewer. Keep their source findings separate from the measured PocketIC executable.
+Give each investigator the [SDK bug-fix rules](../../../AGENTS.md#sdk-bug-fixes).
+Ask for the path and symbol, the supported contract, smallest inputs,
+expected and observed behavior, impact and what an app test or proof could miss.
+Label unexecuted claims as hypotheses. For runtime or performance work
+include an IC source reviewer. Keep source findings separate from the
+measured PocketIC executable.
 
-1. Deduplicate. Have another agent or the coordinator recreate the failure on the frozen starting code. Check the target base too when attributing a regression. Record the failing assertion or diagnostic and a nearby passing control. Distinguish an unsupported case, test assumption, environmental failure or upstream issue from an SDK defect.
-2. Keep the failing test in the owning crate or cross-crate fixture. Use real generated clients and an installed canister for ABI, persistence, asynchronous or rollback claims. Make the smallest root-cause fix. Rerun the same input, control, refusal and next valid operation. Record inconclusive and deferred findings separately. Never silently count them as fixed.
-3. Review the integrated diff and rerun affected tests. Preserve private ownership, bounded Wire, exact saved retries, typed business refusals before mutation and IC rollback on mutation failure. No guard across await, local undo log or smaller workload to win a benchmark. Inspect each agent's commits and paths before integrating once. Reconcile all handoffs before removing scratch.
+1. **Reproduce.** Deduplicate by cause. Have another agent or the coordinator
+   recreate the failure on the frozen starting code. Check the target base
+   too when attributing a regression. Record a failing assertion or diagnostic
+   and a nearby passing control. Identify environmental and upstream failures.
+2. **Choose the remedy before editing.** Correct a mistaken model, example
+   or instruction at its source. Leave a zero periodic interval to app policy.
+   Document the [live fleet rule](../../../docs/evolution.md#decide-the-application-phase)
+   without adding recovery for a single erased canister. Record the decision
+   in the ledger, including when no SDK change is warranted.
+3. **Fix the cause once.** Resolve source-known errors at build time.
+   For runtime defects, try deletion first. For example, to preserve a reply
+   accepted before a size limit shrank, remove the second size check and
+   keep admission checks for new replies.
+4. **Test both sides.** Keep the regression in the owning crate or cross-crate
+   fixture. Rerun the failure, control, refusal and next valid operation.
+   Check for newly rejected valid builds, startup traps or blocked upgrades.
+   Use generated clients and an installed canister for ABI, persistence,
+   asynchronous or rollback claims. Report deferred and inconclusive findings
+   separately.
+5. **Review the integrated diff.** Inspect each agent's commits before
+   integrating once. Remove additions that serve no demonstrated case.
+   Preserve private ownership, bounded Wire, exact saved retries, typed
+   business refusals before mutation and IC rollback on mutation failure.
+   No guard across await, local undo log or smaller workload to win a
+   benchmark. Rerun affected tests and reconcile handoffs before cleanup.
 
 ## 3. Rehearse as a package consumer
 
-For the full round follow [candidate and playground procedure](references/rehearsals.md). Stage committed archives, then send fresh agents different app briefs. Read their notes **and inspect their code and installed results**. Fix demonstrated SDK problems, examples, docs and shipped skills where developers encounter them. Repackage affected inputs and replay, using a fresh reader for the hardest correction. Keep candid notes about assistance and remaining limitations.
+For the full round follow [candidate and playground procedure](references/rehearsals.md). Stage committed archives, then send fresh agents different app briefs. Read their notes **and inspect their code and installed results**. Apply the same triage rules to each rehearsal finding. Repackage affected inputs and replay, using a fresh reader for the hardest correction. Keep candid notes about assistance and remaining limitations.
 
 For an authoring or verification rehearsal, use the [prototype briefs and review questions](references/rehearsals.md#rehearse-application-invariants).
 Give builders the behavior, acceptance cases and local kit. Let them choose

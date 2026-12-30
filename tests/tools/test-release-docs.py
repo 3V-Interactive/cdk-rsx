@@ -20,6 +20,15 @@ STAGER = runpy.run_path(str(Path(__file__).with_name("rehearse-packaged-sdk.py")
 
 
 class ReleaseCrates(unittest.TestCase):
+    def test_tools_bundle_modes_ignore_builders_umask(self):
+        for kind, expected in ((tarfile.DIRTYPE, 0o755), (tarfile.REGTYPE, 0o644),
+                               (tarfile.REGTYPE, 0o755)):
+            for mask in (0o022, 0o077):
+                entry = tarfile.TarInfo("example")
+                entry.type = kind
+                entry.mode = expected & ~mask
+                self.assertEqual(STAGER["archive_entry"](entry).mode, expected)
+
     def test_pq_archive_inventory_and_keccak_dependency(self):
         sdk = STAGER["ROOT"] / "cdk-rsx"
         workspace = tomllib.loads((sdk / "Cargo.toml").read_text())["workspace"]

@@ -13,6 +13,7 @@ import subprocess
 import sys
 
 import app_kit
+import tlc_result
 
 PROOFS = Path(__file__).resolve().parents[1] / 'proofs'
 HERE = PROOFS / 'reducer-graph'
@@ -101,6 +102,7 @@ def parse(lines):
 
 
 def model_graph(log, required=(), min_states=2):
+    tlc_result.check_updates(log)
     counts = re.findall(r'^(\d+) states generated, (\d+) distinct states found, '
                         r'(\d+) states left on queue\.$', log, re.M)
     require(len(counts) == 1 and 'Model checking completed. No error has been found.' in log

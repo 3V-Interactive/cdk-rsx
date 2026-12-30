@@ -79,6 +79,8 @@ def write_json(path, value):
 def archive_entry(info):
     info.uid = info.gid = info.mtime = 0
     info.uname = info.gname = ""
+    # Generated examples and directories inherit the builder's umask.
+    info.mode = 0o755 if info.isdir() or info.mode & 0o111 else 0o644
     return info
 
 

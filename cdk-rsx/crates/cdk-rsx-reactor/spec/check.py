@@ -71,7 +71,7 @@ def main():
         else:
             passed = process.returncode == 0 and "Model checking completed. No error has been found." in output
             passed = passed and "Finished checking temporal properties" in output
-        if not passed:
+        if not passed or "Warning: The EXCEPT was applied to non-existing fields" in output:
             raise SystemExit(f"Unexpected TLC result for {name}; see {args.output / (name + '.txt')}")
         counts = re.search(r"^(\d+) states generated, (\d+) distinct states found, (\d+) states left on queue\.", output, re.M)
         depth = re.search(r"The depth of the complete state graph search is (\d+)\.", output)

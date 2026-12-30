@@ -94,6 +94,18 @@ native typed Wire descriptor, builds raw Wasm for the selected target, then runs
 native-root startup; there is no ordinary/exact-artifact fallback. Deploy the
 prepared `.wasm`, never the raw Cargo output.
 
+The canonical builders honor the workspace's release `overflow-checks`
+setting. They ignore shell overrides for this setting, Rust compiler
+wrappers and Wasm linkers. The artifact name suffixes `.raw` and
+`.stripped` belong to intermediate Wasm files.
+
+Use ordinary files and directories under `src` and in Cargo target source
+directories. The snapshot records canonical filenames, so it cannot tell
+which module a retargeted symlink selected. Both builders reject links in
+these source trees. For shared code, use a Cargo path dependency.
+Rebuild older artifacts that used source links. `verify` checks the paths
+recorded in a receipt and cannot recover a missing input.
+
 When a package contains earlier artifacts, benchmark results or other target
 caches, exclude those output trees with repeated `--generated-dir PATH` options,
 for example `--generated-dir /path/to/app/artifacts`,
@@ -436,7 +448,7 @@ bash tests/tools/pq-consumer/check.sh "$stage"
 ```
 
 Inspect `release-inputs.json` for the selected versions and archive hashes.
-The signature crates use hash 0.1.2. The consumer pins platform 0.1.5
+The signature crates use hash 0.1.2. The consumer pins platform 0.1.6
 for scratch. Rehearse the [release qualification](release-keep.md)
 with the exact staged archives. A local stage cannot replace a
 published archive with different bytes. The standalone leanVM experiment

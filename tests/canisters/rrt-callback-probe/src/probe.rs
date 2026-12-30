@@ -55,7 +55,9 @@ impl cdk_rsx_reactor::ic::Host for Adapter {
         self.reactor
             .view(scope)
             .process_one(priority, now, |_, route, body| {
-                assert_eq!(route, "probe.notify");
+                if route != "probe.notify" {
+                    return Ok(cdk_rsx_reactor::Decision::Blocked);
+                }
                 let mut saved = self.probe.write(scope)?;
                 saved.deliveries += 1;
                 saved.delivered.extend_from_slice(body);

@@ -12,7 +12,11 @@ Lead with the user-visible outcome. State who is affected, what they should pin,
 | --- | --- | --- | --- |
 | … | … | … | … |
 
-Separate confirmed defects from unconfirmed, deferred and unrelated observations. Explain any compatibility tradeoff or remaining workaround.
+Separate confirmed defects from policy decisions, deferred findings and
+unconfirmed observations. For any new runtime check, retained state or
+alternate path, explain why deletion, an existing path or a build-time fix
+could not address the failure. Identify any newly rejected apps or upgrades
+and the compatibility tradeoff or remaining workaround.
 
 ## Application rehearsals
 

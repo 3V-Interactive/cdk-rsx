@@ -126,30 +126,23 @@ pub fn pump(
     panic!("deadline test did not become idle")
 }
 
-/// Expiry before issue is terminal. A started attempt can still need reconciliation.
+/// Both generated fixtures select Fail on exhaustion. Preserve the typed
+/// refusal if the operation ran. Only an unstarted task times out.
 pub fn assert_expiry(
     engine: &EngineView<'_, Scope<'_>, Progress, Error>,
     id: u64,
     first_at: u64,
     deadline: u64,
 ) -> Result<()> {
-    use cdk_rsx_takt::{BlockReason, Failure, Phase, Problem, Status};
+    use cdk_rsx_takt::{Failure, Status};
     let saved = engine.snapshot(id)?.unwrap();
-    if first_at >= deadline {
-        assert!(matches!(saved.status, Status::Failed(Failure::Timeout)));
-        assert!(saved.nodes.is_empty());
-        assert_eq!(engine.pending()?, 0);
+    let expected = if first_at >= deadline {
+        Failure::Timeout
     } else {
-        assert_eq!(engine.pending()?, 1);
-        assert_eq!(saved.nodes[0].attempt, 1);
-        assert_eq!(
-            saved.nodes[0].phase,
-            Phase::Blocked(BlockReason::RetryExhausted)
-        );
-        assert_eq!(
-            engine.resume(saved.nodes[0].key, deadline + 1)?,
-            Err(Problem::UnsafeRetry)
-        );
-    }
+        Failure::App(Error::Rejected)
+    };
+    assert_eq!(saved.status, Status::Failed(expected));
+    assert!(saved.nodes.is_empty());
+    assert_eq!(engine.pending()?, 0);
     Ok(())
 }

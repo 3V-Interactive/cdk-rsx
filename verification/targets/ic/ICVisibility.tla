@@ -53,7 +53,8 @@ Fields(outcome) ==
       [] OTHER -> {}
 
 \* Symbolic costs after any per-record truncation. Storage and response
-\* sizes may differ. Supply records in execution order.
+\* sizes may differ. The per-message buffer charges the same byte count
+\* as a fetch response. Supply records in execution order.
 Entry(data, storage, response) == [data |-> data, storage |-> storage, response |-> response]
 Empty(value, next) == [value |-> value, next |-> next, records |-> <<>>]
 
@@ -77,10 +78,13 @@ Execute(s, mode, result, proposed, at, debug, trap, capacity) ==
                  /\ \A i \in DOMAIN lines : /\ {lines[i].storage, lines[i].response} \subseteq Nat
                                            /\ lines[i].storage > 0 /\ lines[i].response > 0
         added == [i \in DOMAIN lines |-> lines[i] @@ [idx |-> s.next + i - 1, time |-> at]]
+        delta == Fit(added, capacity, "response", FALSE)
+        \* A gap in the new indices invalidates the entire older prefix.
+        prior == IF Len(delta) = Len(added) THEN s.records ELSE <<>>
     IN IF ~Assert(valid, "Invalid log execution") \/ mode \in {"query", "composite"} THEN s
        ELSE [value |-> IF mode = "update" /\ result # "trap" THEN proposed ELSE s.value,
              next |-> s.next + Len(lines),
-             records |-> Fit(s.records \o added, capacity, "storage", FALSE)]
+             records |-> Fit(prior \o delta, capacity, "storage", FALSE)]
 
 \* Call Check before inspecting the outcome. A denied read has an empty
 \* payload and remains distinguishable from an authorized empty read.

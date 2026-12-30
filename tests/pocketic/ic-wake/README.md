@@ -23,8 +23,10 @@ schedule depends on the pinned server. It is not a fairness guarantee.
 
 The probe maps timestamps to inactive (0), due (1) or distant (9). It
 observes committed writes, not the invocation count of a trapping task.
-A separate sequence of seven management settings checks the cumulative
+A separate sequence of nine management settings checks the cumulative
 low-memory hook count through threshold equality, sustained pressure,
 relief, renewed pressure and an explicit zero limit with zero threshold.
+One threshold crossing occurs while stopped. The hook count stays at two
+after restart and rises to three only after pressure clears and returns.
 The [model](../../../verification/targets/ic/examples/WakeDesk.tla) also covers
 an unfunded hook and recovery paths outside those installed observations.

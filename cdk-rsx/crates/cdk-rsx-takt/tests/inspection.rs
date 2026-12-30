@@ -73,6 +73,55 @@ fn snapshot_request(id: u64) -> inspector::Request {
 }
 
 #[test]
+fn graph_signature_matches_only_its_own_namespace_bound_executions() -> Result<()> {
+    struct Local;
+    impl Definition for Local {
+        type Data = u64;
+        type Error = u32;
+        const ID: &'static str = Flow::ID;
+        const VERSION: u32 = Flow::VERSION;
+        const SIGNATURE: Option<[u8; 32]> = Flow::SIGNATURE;
+        const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = Some([6; 32]);
+        const START: u32 = Flow::START;
+        fn step(&self, node: u32, value: &u64, ctx: &Context) -> Step<u64, u32> {
+            Flow.step(node, value, ctx)
+        }
+    }
+
+    let app = support::Engines::new(Settings::default(), RuntimeSettings::default())?;
+    app.with(|scope| {
+        let engine = app.first.view(scope);
+        let old = engine.send(&Flow, 5, 0, 3)?.unwrap();
+        engine.run_due(100)?;
+        engine.run_one(&Flow, 100)?;
+        engine.run_one(&Flow, 100)?;
+        let current = engine.send(&Local, 6, 101, 0)?.unwrap();
+        assert_ne!(
+            engine.snapshot(current)?.unwrap().signature,
+            Flow::SIGNATURE
+        );
+        for id in [old, current] {
+            let inspector::Response::Snapshot(Some(bundle)) = inspector::route(
+                &engine,
+                &ViewProfile::<true>,
+                Principal::anonymous(),
+                snapshot_request(id),
+                102,
+            )?
+            else {
+                panic!("missing snapshot")
+            };
+            assert!(bundle.snapshot.graph.is_some());
+            assert!(!matches!(
+                bundle.snapshot.execution.status,
+                inspector::Status::DefinitionChanged
+            ));
+        }
+        Ok(())
+    })
+}
+
+#[test]
 fn tracing_off_exports_authoritative_current_nodes_without_synthetic_history() -> Result<()> {
     let app = support::Engines::new(Settings::default(), RuntimeSettings::default())?;
     app.with(|scope| {

@@ -201,3 +201,17 @@ fn definition_fingerprint_tracks_semantic_graph_and_target_binding_changes() {
         "frozen target carrier path is part of contract"
     );
 }
+
+#[test]
+fn integer_spellings_generate_the_same_retry_policy() {
+    let source = include_str!("fixtures/controls.takt.json")
+        .replace("\"MaxRetries\": 3", "\"MaxRetries\": 0");
+    let alternative = source
+        .replace("\"MaxRetries\": 0", "\"MaxRetries\": 0.0")
+        .replace("\"MaxDelayMillis\": 100", "\"MaxDelayMillis\": 1e2")
+        .replace("\"Version\": 1", "\"Version\": 1.0");
+    let bindings = serde_json::from_str(include_str!("fixtures/bindings.json")).unwrap();
+    let generate = |s| cdk_rsx_takt_generator::generate(s, &bindings).unwrap().code;
+    assert_eq!(generate(&alternative), generate(&source));
+    assert!(check(&alternative.replace("\"MaxRetries\": 0.0", "\"MaxRetries\": 0.5")).is_err());
+}

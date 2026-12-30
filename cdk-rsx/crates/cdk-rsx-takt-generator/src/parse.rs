@@ -42,6 +42,11 @@ impl<'de> Visitor<'de> for At {
         Ok(Value::Number(v.into()))
     }
     fn visit_f64<E: serde::de::Error>(self, v: f64) -> Result<Value, E> {
+        // JSON Schema counts 0.0 and 1e2 as integers. Give validation, code
+        // generation and the proof projection the same integer representation.
+        if v.fract() == 0.0 && v.abs() < (1_u64 << 53) as f64 {
+            return self.visit_i64(v as i64);
+        }
         Number::from_f64(v)
             .map(Value::Number)
             .ok_or_else(|| E::custom("non-finite JSON number"))

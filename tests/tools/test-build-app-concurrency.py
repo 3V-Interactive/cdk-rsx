@@ -89,6 +89,8 @@ def tool_package():
 
 
 def metadata(package):
+    for target in package["targets"]:
+        target["src_path"] = str(Path(package["manifest_path"]).parent / "src/lib.rs")
     return {"packages": [package], "workspace_members": [package["id"]],
             "workspace_default_members": [package["id"]],
             "workspace_root": str(Path(package["manifest_path"]).parent),

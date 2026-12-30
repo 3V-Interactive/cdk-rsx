@@ -597,7 +597,7 @@ fn blocked_resume_is_once_only_and_after_older_ready_work() -> Result<()> {
 }
 
 #[test]
-fn early_event_fence_producer_check_and_distinct_completion_block() -> Result<()> {
+fn wrong_producer_duplicate_and_fenced_events_do_not_pin_the_inbox() -> Result<()> {
     let mut b = Harness::new(2, Settings::default())?;
     let a = principal(1);
     let other = principal(3);
@@ -681,6 +681,7 @@ fn early_event_fence_producer_check_and_distinct_completion_block() -> Result<()
         |_, _, _| unreachable!()
     ))?;
     assert_eq!(read!(b, |r| r.stats())?.completions, 0);
+    read!(b, |r| r.assert_drained())?;
     Ok(())
 }
 
@@ -2091,5 +2092,6 @@ fn origin_free_controls_keep_peer_id_kind_and_response_route_authority() -> Resu
         Some(Outcome::Reply(vec![9]))
     );
     assert_eq!(update!(host, |r| r.take_result(response))?, None);
+    assert_eq!(read!(host, |r| r.stats())?.incoming, 0);
     Ok(())
 }

@@ -14,5 +14,6 @@ linked to your GitHub account, including GitHub's noreply address, so the check
 can identify you. If an employer or client holds rights in your submission,
 confirm that you have authority to sign.
 
-Use the [repository conventions](AGENTS.md) to find the owner of the change and
+Use the [repository conventions](AGENTS.md) to find the owner of the change.
+For [SDK bug fixes](AGENTS.md#sdk-bug-fixes), show the failing case and
 run the relevant [checks](docs/testing.md).
