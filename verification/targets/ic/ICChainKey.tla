@@ -79,7 +79,9 @@ Authorized(grant, user, now, binding) ==
     grant.user = user /\ now < grant.deadline /\ grant.binding = binding
 CanRelease(saved, current, now, observed, verified) ==
     verified /\ saved = current /\ Authorized(saved, current.user, now, observed)
+\* Expiry or a disabled key can yield SYS_TRANSIENT before consensus
+\* checks for a finished signature. The reject alone cannot rule it out.
 SignatureMayExist(q, reject) ==
     /\ q.method \in {"sign_with_ecdsa", "sign_with_schnorr"}
-    /\ reject \in {"SYS_UNKNOWN", "CANISTER_ERROR"}
+    /\ reject \in {"SYS_UNKNOWN", "SYS_TRANSIENT", "CANISTER_ERROR"}
 ============================================================================

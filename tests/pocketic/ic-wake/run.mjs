@@ -40,14 +40,20 @@ async function memory(canisterId) {
   const settings = IDL.Record({wasm_memory_limit: IDL.Opt(IDL.Nat), wasm_memory_threshold: IDL.Opt(IDL.Nat)});
   const request = IDL.Record({canister_id: IDL.Principal, settings});
   const steps = [['equal', 65536n, 0], ['low', 65537n, 1], ['still', 65538n, 1],
-    ['clear', 65536n, 1], ['again', 65537n, 2], ['reset', 0n, 2], ['zero', 0n, 3]];
+    ['clear', 65536n, 1], ['again', 65537n, 2], ['reset', 0n, 2],
+    ['stopped', 65537n, 2], ['cleared', 0n, 2], ['zero', 0n, 3]];
   for (const [step, threshold, expected] of steps) {
+    if (step === 'stopped') await pic.stopCanister({canisterId, sender});
     const sent = await pic.client.submitCall({canisterId: Principal.managementCanister(), sender,
       effectivePrincipal: {canisterId}, method: 'update_settings',
       payload: IDL.encode([request], [{canister_id: canisterId,
         settings: {wasm_memory_limit: [step === 'zero' ? 0n : 131072n], wasm_memory_threshold: [threshold]}}])});
     await pic.client.awaitCall(sent);
     await pic.tick(2);
+    if (step === 'stopped') {
+      await pic.startCanister({canisterId, sender});
+      await pic.tick(2);
+    }
     const bytes = Buffer.from(await pic.queryCall({canisterId, sender, method: 'hooks', arg: new Uint8Array()}));
     assert.equal(bytes.length, 4);
     const hooks = bytes.readUInt32LE(0);

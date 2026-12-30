@@ -15,7 +15,7 @@ import ic_market
 from async_delivery import digest, require, validate
 
 REFERENCES = Path(__file__).with_suffix('.toml')
-REVIEWED = '659f9006592662c887786851b70459b80c09a83d4467dae143dcabff5aa64d6d'
+REVIEWED = 'a524b5a2c5ce48cf4648ee94a0d30f82d7f88c4259cd311dca9e171e9a0a4ad4'
 COMPOSED = 'StopDuringHttp'
 # Distinct states, required reachability predicates and deliberately faulty
 # variants. An invariant violation must be exactly the one named here.
@@ -85,7 +85,7 @@ DESIGNS = {
         OldMinimum='ChargeRules', DenyEqual='ChargeRules', ChargeSelf='ChargeRules',
         ShareParent='Isolation', CallbackCertificate='Isolation', CatchRemote='Traversal',
         LoseCleanup='Traversal', TrustQuote='CurrentPrice')),
-    'WakeDesk': (344, (
+    'WakeDesk': (368, (
         'NeverDelayed', 'NeverTrap', 'NeverReply', 'NeverCancelled', 'NeverLost', 'NeverRepair',
         'NeverRecovery', 'NeverPaid', 'NeverFrozen', 'NeverRecheck', 'NeverAgain', 'NeverZero',
         'NeverHookTrap', 'NeverMissing'), dict(
@@ -137,9 +137,10 @@ DESIGNS = {
         UseLatest='Callback', UseBadResult='Callback', LiveRoster='Eligibility',
         KeepTrapped='Callback', SecondCallback='Callback', Redraw='Callback',
         TrustStranger='Prize', PayTwice='Prize')),
-    'KeyDesk': (258, (
+    'KeyDesk': (276, (
         'NeverEcdsa', 'NeverBip341', 'NeverEd25519', 'NeverVetKey', 'NeverSwapped',
-        'NeverRegranted', 'NeverExpired', 'NeverUnknown', 'NeverError', 'NeverProfiles', 'NeverFull'), dict(
+        'NeverRegranted', 'NeverExpired', 'NeverUnknown', 'NeverTransient', 'NeverError',
+        'NeverProfiles', 'NeverFull'), dict(
         IgnoreQueue='Eligible', IgnoreFee='Eligible', BadAux='Eligible', ChargeReject='Fees',
         SpecOnly='Profile', TrustPublic='Authority', AnyRecipient='Authority',
         OtherOwner='ExactResult', OtherPath='ExactResult', OtherInput='ExactResult',
@@ -304,10 +305,10 @@ def wake_projections(transcript):
             rows.append(dict(step=match[1], due=int(match[2]), runs=int(match[3]),
                              effects=int(match[4]), hooks=None, armed=int(match[5])))
         elif line.startswith('<<"LOW"'):
-            match = re.fullmatch(r'<<"LOW", "(equal|low|still|clear|again|reset|zero)", ([0123])>>', line)
+            match = re.fullmatch(r'<<"LOW", "(equal|low|still|clear|again|reset|stopped|cleared|zero)", ([0123])>>', line)
             require(match, 'Malformed memory hook projection')
             rows.append(dict(step=match[1], due=None, runs=None, effects=None, hooks=int(match[2]), armed=None))
-    require(len(rows) == len({row['step'] for row in rows}) == 14,
+    require(len(rows) == len({row['step'] for row in rows}) == 16,
             'Missing or duplicate task projection')
     return rows
 

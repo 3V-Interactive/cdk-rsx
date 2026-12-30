@@ -39,6 +39,14 @@ Inspect(p, who, route) ==
 \* even on failure. Two independent mutations include a private input.
 Tag(v) == V!Entry(v, 1, 1)
 Boot == V!Execute(V!Empty(0, 0), "update", "reply", 0, 4, <<Tag("boot")>>, Tag("unused"), 3)
+\* Both new lines fit in storage, but their message buffer holds only
+\* the last one. The gap also evicts the previously stored boot record.
+ASSUME
+    LET lines == <<V!Entry("first", 1, 2), V!Entry("last", 1, 2)>>
+        after == V!Execute(Boot, "update", "reply", 1, 5, lines, Tag("unused"), 3)
+    IN /\ after.next = 3 /\ Len(after.records) = 1
+       /\ after.records[1].data = "last" /\ after.records[1].idx = 2
+
 Run(mode, result) ==
     LET debug == IF Fault = "DebugSecret" THEN "secret" ELSE "attempt"
         trap == IF Fault = "TrapSecret" THEN "secret" ELSE "failed"

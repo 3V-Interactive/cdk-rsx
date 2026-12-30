@@ -13,8 +13,8 @@ Tasks == {"timer", "heartbeat", "low"}
 Deferred == mode \in {"lost", "repair"}
 Aborted == mode \in {"trap", "reply"}
 BeatFirst == app.previous = 1
-Samples == <<"equal", "low", "still", "clear", "again", "reset", "zero">>
-Threshold == <<65536, 65537, 65538, 65536, 65537, 0, 0>>
+Samples == <<"equal", "low", "still", "clear", "again", "reset", "stopped", "cleared", "zero">>
+Threshold == <<65536, 65537, 65538, 65536, 65537, 0, 65537, 0, 0>>
 
 Init ==
     /\ mode \in Modes \cup {"memory", "freeze", "hookTrap", "absent"}
@@ -101,11 +101,17 @@ Recover ==
 \* One-page heap, two-page limit. Threshold equality does not fire.
 \* Finally set both limit and threshold to zero with a nonempty heap.
 Pressure(s, i) ==
-    LET limit == IF i = 7 /\ Fault # "DisableZero" THEN 0 ELSE 131072
+    LET limit == IF Samples[i] = "zero" /\ Fault # "DisableZero" THEN 0 ELSE 131072
     IN T!Refresh(s, limit, 65536, Threshold[i] + (IF Fault = "Inclusive" THEN 1 ELSE 0))
 Settings ==
     /\ phase = "settings"
-    /\ index' = index + 1 /\ sys' = Pressure(sys, index')
+    /\ index' = index + 1
+    \* Let a ready hook be popped before restarting. A hook left ready
+    \* would run after restart and change the observed count.
+    /\ LET ready == Pressure(sys, index')
+           running == Samples[index'] # "stopped"
+       IN sys' = IF "skipLow" \in T!Eligible(ready, Tasks, 1, running, TRUE)
+                 THEN T!Enter(ready, "skipLow") ELSE ready
     /\ phase' = IF sys'.hook # "ready" THEN "sample"
                 ELSE IF mode = "freeze" /\ index' = 2 THEN "blocked" ELSE "hook"
     /\ UNCHANGED <<mode, profile, app, pending, delayed, hooks>>
@@ -153,8 +159,8 @@ Queued == phase = "done" /\ ~Aborted =>
     app.runs = IF profile = "Spec" /\ BeatFirst /\ (Deferred \/ mode = "cancel") THEN 1 ELSE 2
 Rearm == phase = "done" /\ BeatFirst /\ mode = "repair" => sys.timer = 9 /\ app.due = 9
 Edge == phase = "sample" =>
-    /\ sys.hook = IF index \in {1, 4, 6} THEN "normal" ELSE "executed"
-    /\ hooks = IF mode = "hookTrap" THEN 0 ELSE <<0, 1, 1, 1, 2, 2, 3>>[index]
+    /\ sys.hook = IF index \in {1, 4, 6, 8} THEN "normal" ELSE "executed"
+    /\ hooks = IF mode = "hookTrap" THEN 0 ELSE <<0, 1, 1, 1, 2, 2, 2, 2, 3>>[index]
 
 NeverDelayed == ~(delayed /\ phase = "done" /\ mode = "settle" /\ app.effects = 1)
 NeverTrap == ~(mode = "trap" /\ phase = "done" /\ sys.timer = 0)
@@ -167,11 +173,11 @@ NeverPaid == ~(mode = "paid" /\ BeatFirst /\ phase = "done" /\ app.effects = 1)
 NeverFrozen == ~(phase = "frozen" /\ sys.hook = "normal")
 NeverRecheck == ~(mode = "freeze" /\ phase = "sample" /\ index = 2 /\ hooks = 1 /\ profile = "Replica")
 NeverAgain == ~(phase = "sample" /\ hooks = 2)
-NeverZero == ~(phase = "sample" /\ index = 7 /\ hooks = 3)
+NeverZero == ~(phase = "sample" /\ Samples[index] = "zero" /\ hooks = 3)
 NeverHookTrap == ~(mode = "hookTrap" /\ phase = "sample" /\ index = 3 /\ hooks = 0)
 NeverMissing == ~(phase = "popped" /\ sys.hook = "executed" /\ sys.timer = 1)
 
-\* Compare the installed heartbeat-first schedule and seven memory samples.
+\* Compare the installed heartbeat-first schedule and memory samples.
 Trace ==
     /\ (profile = "Replica" /\ phase = "done" /\ BeatFirst /\ ~delayed =>
           PrintT(<<"WAKE", mode, app.due, app.runs, app.effects, sys.timer>>))

@@ -40,7 +40,7 @@ class Services(unittest.TestCase):
             ApiDesk=11, BuilderDesk=15, CertifiedDesk=25, IngressDesk=24, QueryDesk=30, WakeDesk=27,
             UpgradeDesk=18, SnapshotDesk=18, ChunkDesk=18, ClockDesk=11, ResourceDesk=28,
             StableDesk=22, ProvisionDesk=22, DrawDesk=17, EnvelopeDesk=18,
-            FlexibleDesk=27, KeyDesk=28, VisibilityDesk=24, ImageDesk=25, FleetDesk=28))
+            FlexibleDesk=27, KeyDesk=29, VisibilityDesk=24, ImageDesk=25, FleetDesk=28))
 
     def test_installed_projection_selection_retains_all_safety_checks(self):
         files, _, _ = services.audit_source()

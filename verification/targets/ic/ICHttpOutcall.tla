@@ -83,14 +83,15 @@ LOCAL Voted(c, votes, elapsed, budget) ==
        ELSE IF ~c.admitted THEN "preflight"
        ELSE IF enough # {} /\ budget = "ready" THEN CHOOSE x \in enough : TRUE
        ELSE IF split THEN "divergence"
-       ELSE IF budget = "exhausted" THEN "outOfCycles"
        ELSE "pending"
 
 \* For an open request, validation checks the age of a timeout but need
 \* not reject an otherwise valid response just because it is old. Choose
-\* at most one result. Waiting is always a separate scheduler action.
+\* at most one result. A funding proof is valid independently of a
+\* divergence proof. Waiting is always a separate scheduler action.
 Candidates(c, votes, elapsed, budget) ==
     ({Voted(c, votes, elapsed, budget)} \ {"pending"})
+    \cup (IF c.admitted /\ budget = "exhausted" THEN {"outOfCycles"} ELSE {})
     \cup (IF c.admitted /\ elapsed > 60 THEN {"timeout"} ELSE {})
 
 \* Ordinary builder choice with room for this result, in whole seconds.
@@ -98,6 +99,7 @@ Candidates(c, votes, elapsed, budget) ==
 Decide(c, votes, elapsed, budget) ==
     LET choices == Candidates(c, votes, elapsed, budget)
     IN IF "timeout" \in choices THEN "timeout"
+       ELSE IF "divergence" \in choices THEN "divergence"
        ELSE IF choices = {} THEN "pending" ELSE CHOOSE result \in choices : TRUE
 
 \* Use after the management response is produced. Apply its initial

@@ -120,7 +120,7 @@ Next ==
     \/ \E u \in {"alice", "eve"}, swap \in BOOLEAN : Submit(u, swap)
     \/ Change
     \/ \E k \in {"valid", "owner", "path", "key", "payload", "aux", "recipient", "invalid"} : Deliver(k)
-    \/ \E c \in {"SYS_UNKNOWN", "CANISTER_ERROR"} : Reject(c)
+    \/ \E c \in {"SYS_UNKNOWN", "SYS_TRANSIENT", "CANISTER_ERROR"} : Reject(c)
     \/ /\ stage \notin {"start", "pending"} /\ UNCHANGED vars
 
 Eligible == err # "eligible"
@@ -139,6 +139,7 @@ NeverSwapped == ~(stage = "denied" /\ outcome = "swap")
 NeverRegranted == ~(stage = "returned" /\ outcome = "valid" /\ epoch = 3 /\ now = 1 /\ ~released)
 NeverExpired == ~(stage = "returned" /\ outcome = "valid" /\ epoch = 1 /\ now = 2 /\ ~released)
 NeverUnknown == ~(stage = "held" /\ q = E /\ outcome = "SYS_UNKNOWN")
+NeverTransient == ~(stage = "held" /\ q = E /\ outcome = "SYS_TRANSIENT")
 NeverError == ~(stage = "held" /\ q = S /\ outcome = "CANISTER_ERROR")
 NeverProfiles == ~(stage = "lookup" /\ q = V /\ err = "")
 NeverFull == ~(stage = "probe" /\ outcome = "full" /\ err = "")
