@@ -38,7 +38,7 @@ fn options(attrs: &[Attribute]) -> syn::Result<Options> {
                 else if meta.path.is_ident("transparent") { out.transparent = true; }
                 else if meta.path.is_ident("with") {
                     let path = meta.value()?.parse::<LitStr>()?.value();
-                    if path.trim_start_matches("::") == "serde_bytes" || path.ends_with("::bytes") { out.bytes = true; }
+                    if matches!(path.trim_start_matches("::"), "serde_bytes" | "cdk_rsx_wire::bytes" | "cdk_rsx::wire::bytes") { out.bytes = true; }
                     else { custom_adapter = Some(meta.path); }
                 } else if meta.path.is_ident("default") || meta.path.is_ident("bound") || meta.path.is_ident("crate") || meta.path.is_ident("alias") {
                     if meta.input.peek(syn::Token![=]) { let _: LitStr = meta.value()?.parse()?; }
@@ -224,7 +224,19 @@ pub fn expand(input: TokenStream, root: TokenStream) -> syn::Result<TokenStream>
         ));
     }
     let body = match &ast.data {
-        Data::Struct(s) => fields(&s.fields, &root, &opts, &mut used)?,
+        Data::Struct(s) => {
+            // Serde ignores skip on a newtype struct, but honors it on enum payloads.
+            if let Fields::Unnamed(f) = &s.fields
+                && f.unnamed.len() == 1
+                && options(&f.unnamed[0].attrs)?.skip
+            {
+                return Err(Error::new_spanned(
+                    f,
+                    "Serde still serializes this newtype field. Remove skip or use a named field.",
+                ));
+            }
+            fields(&s.fields, &root, &opts, &mut used)?
+        }
         Data::Enum(e) => {
             let mut variants = Vec::new();
             let mut index = 0u32;
@@ -272,6 +284,32 @@ pub fn expand(input: TokenStream, root: TokenStream) -> syn::Result<TokenStream>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn inferred_shapes_must_follow_serde() {
+        let skipped = quote!(
+            struct Secret(#[serde(skip)] u8);
+        );
+        assert!(expand(skipped, quote!(wire)).is_err());
+        let variant = quote!(
+            enum Value {
+                E(#[serde(skip)] u8),
+            }
+        );
+        assert!(expand(variant, quote!(wire)).is_ok());
+        let custom = quote!(
+            struct Hex(#[serde(with = "hex::bytes")] Vec<u8>);
+        );
+        assert!(expand(custom, quote!(wire)).is_err());
+        let explicit = quote!(
+            struct Hex(
+                #[serde(with = "hex::bytes")]
+                #[wire(as = String)]
+                Vec<u8>,
+            );
+        );
+        assert!(expand(explicit, quote!(wire)).is_ok());
+    }
 
     #[test]
     fn a_type_override_cannot_remove_the_serde_length_prefix() {

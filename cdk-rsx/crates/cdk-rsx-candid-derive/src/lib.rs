@@ -11,7 +11,9 @@ pub fn derive_idl_type(input: TokenStream) -> TokenStream {
     let custom_candid_path_result = get_custom_candid_path(&input);
 
     match custom_candid_path_result {
-        Ok(custom_candid_path) => derive::derive_idl_type(input, &custom_candid_path).into(),
+        Ok(custom_candid_path) => derive::derive_idl_type(input, &custom_candid_path)
+            .unwrap_or_else(|e| e.to_compile_error())
+            .into(),
         Err(e) => e.to_compile_error().into(),
     }
 }

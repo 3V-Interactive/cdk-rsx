@@ -1,6 +1,7 @@
 use proc_macro2::{Ident, Span, TokenStream};
 use quote::{format_ident, quote};
 use std::fmt::Formatter;
+use syn::ext::IdentExt;
 use syn::spanned::Spanned;
 use syn::{Error, FnArg, ItemFn, Pat, PatIdent, PatType, Path, ReturnType, Signature, Type};
 
@@ -19,7 +20,6 @@ struct ExportAttributes {
 }
 impl syn::parse::Parse for ExportAttributes {
     fn parse(input: syn::parse::ParseStream<'_>) -> syn::Result<Self> {
-        use syn::ext::IdentExt;
         let mut out = Self::default();
         let mut seen = std::collections::BTreeSet::new();
         while !input.is_empty() {
@@ -281,7 +281,8 @@ fn dfn_macro(
 
     // 1. function name(s)
     let name = &signature.ident;
-    let outer_function_ident = format_ident!("__canister_method_{name}");
+    let public_name = name.unraw();
+    let outer_function_ident = format_ident!("__canister_method_{public_name}");
     let function_name = if let Some(custom_name) = attrs.name {
         if method.is_lifecycle() {
             return Err(Error::new(
@@ -297,7 +298,7 @@ fn dfn_macro(
         }
         custom_name
     } else {
-        name.to_string()
+        public_name.to_string()
     };
     let export_name = if method.is_lifecycle() {
         format!("canister_{method}")
@@ -506,7 +507,7 @@ fn dfn_macro(
         .filter(|a| a.path().is_ident("cfg") || a.path().is_ident("cfg_attr"))
         .collect();
     let descriptor = if raw_protocol {
-        let section_ident = format_ident!("__CDK_RSX_RAW_METHOD_{name}");
+        let section_ident = format_ident!("__CDK_RSX_RAW_METHOD_{public_name}");
         let mode = if method == MethodType::Query && attrs.composite {
             "composite_query"
         } else if method == MethodType::Query {
@@ -649,6 +650,17 @@ pub(crate) fn ic_on_low_wasm_memory(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn raw_identifiers_export_the_method_name() {
+        let item = quote!(
+            fn r#move() {}
+        );
+        for expand in [ic_update, ic_query] {
+            let code = expand(quote!(), item.clone()).unwrap().to_string();
+            assert!(code.contains(r#"name : "move""#));
+        }
+    }
+
     #[test]
     fn paths_are_rust_syntax_and_contradictions_fail() {
         let item = quote!(

@@ -230,3 +230,55 @@ fn reset_boundaries_preserve_public_bytes_and_strict_cache_hit_limits() {
     }
     candid::lifecycle::reset_caches();
 }
+
+#[test]
+fn arrays_must_consume_the_whole_vector() {
+    fn check<T: CandidType + for<'de> Deserialize<'de>>(bytes: &[u8]) {
+        let mut args = candid::de::IDLDeserialize::new(bytes).unwrap();
+        assert!(
+            args.get_value::<T>().is_err(),
+            "array accepted a partial vector"
+        );
+    }
+    check::<[u8; 1]>(&candid::encode_args((vec![3u8, 4], 5u8)).unwrap());
+    check::<[String; 1]>(&candid::encode_args((vec!["a", "b"], 5u8)).unwrap());
+    let bytes = candid::encode_args((vec![3u8], 5u8)).unwrap();
+    assert_eq!(
+        candid::decode_args::<([u8; 1], u8)>(&bytes).unwrap(),
+        ([3], 5)
+    );
+}
+
+#[test]
+fn extra_tuple_fields_are_skipped_before_following_arguments() {
+    let bytes = candid::encode_args(((1u8, 2u8, 3u8), 4u8)).unwrap();
+    type Short = ((u8, u8), u8);
+    assert_eq!(candid::decode_args::<Short>(&bytes).unwrap(), ((1, 2), 4));
+    let mut strict = DecoderConfig::new();
+    strict.set_skipping_quota(0);
+    assert!(candid::utils::decode_args_with_config::<Short>(&bytes, &strict).is_err());
+}
+
+#[test]
+fn fixed_bytes_require_a_candid_blob() {
+    type Pair = serde_bytes::ByteArray<2>;
+    assert!(candid::decode_one::<Pair>(&candid::encode_one("ab").unwrap()).is_err());
+    let bytes = candid::encode_one(b"ab".to_vec()).unwrap();
+    assert_eq!(
+        candid::decode_one::<Pair>(&bytes).unwrap(),
+        Pair::new(*b"ab")
+    );
+}
+#[test]
+fn candid_alias_can_match_a_distinct_serialized_name() {
+    #[derive(CandidType, Deserialize)]
+    struct Account {
+        #[serde(rename(serialize = "out", deserialize = "in"), alias = "out")]
+        balance: Option<u8>,
+    }
+    let bytes = candid::encode_one(Account { balance: Some(5) }).unwrap();
+    assert_eq!(
+        candid::decode_one::<Account>(&bytes).unwrap().balance,
+        Some(5)
+    );
+}

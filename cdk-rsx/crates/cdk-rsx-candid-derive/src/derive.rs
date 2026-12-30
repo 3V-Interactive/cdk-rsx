@@ -9,7 +9,7 @@ use syn::{Data, DeriveInput, GenericParam, Generics, Token};
 pub(crate) fn derive_idl_type(
     input: DeriveInput,
     custom_candid_path: &Option<TokenStream>,
-) -> TokenStream {
+) -> syn::Result<TokenStream> {
     let candid = candid_path(custom_candid_path);
     let root_docs = extract_doc_comments(&input.attrs);
     let name = input.ident;
@@ -17,10 +17,10 @@ pub(crate) fn derive_idl_type(
     let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
     let (ty_body, ty_doc_body, ser_body) = match input.data {
         Data::Enum(ref data) => {
-            enum_from_ast(&name, &root_docs, &data.variants, custom_candid_path)
+            enum_from_ast(&name, &root_docs, &data.variants, custom_candid_path)?
         }
         Data::Struct(ref data) => {
-            let mut shape = struct_from_ast(&data.fields, custom_candid_path);
+            let mut shape = struct_from_ast(&data.fields, custom_candid_path)?;
             shape.doc.docs = root_docs;
             (
                 shape.ty,
@@ -48,8 +48,7 @@ pub(crate) fn derive_idl_type(
                 }
         }
     };
-    //panic!("{}", generated.to_string());
-    generated
+    Ok(generated)
 }
 
 #[derive(Clone, Default)]
@@ -144,12 +143,12 @@ fn enum_from_ast(
     root_docs: &[String],
     variants: &Punctuated<syn::Variant, Token![,]>,
     custom_candid_path: &Option<TokenStream>,
-) -> (TokenStream, TokenStream, TokenStream) {
+) -> syn::Result<(TokenStream, TokenStream, TokenStream)> {
     let mut fs: Vec<_> = variants
         .iter()
         .map(|variant| {
             let id = variant.ident.clone();
-            let attrs = get_attrs(&variant.attrs);
+            let attrs = get_attrs(&variant.attrs, &id.unraw().to_string())?;
             let (renamed_ident, hash) = match attrs.rename {
                 Some(ref rename) => (rename.clone(), idl_hash(rename)),
                 None => {
@@ -158,8 +157,8 @@ fn enum_from_ast(
                     (id, hash)
                 }
             };
-            let shape = struct_from_ast(&variant.fields, custom_candid_path);
-            Variant {
+            let shape = struct_from_ast(&variant.fields, custom_candid_path)?;
+            Ok(Variant {
                 real_ident: id,
                 renamed_ident,
                 hash,
@@ -169,9 +168,9 @@ fn enum_from_ast(
                 members: shape.members,
                 with_bytes: attrs.with_bytes,
                 style: shape.style,
-            }
+            })
         })
-        .collect();
+        .collect::<syn::Result<_>>()?;
     let unique: BTreeSet<_> = fs.iter().map(|Variant { hash, .. }| hash).collect();
     assert_eq!(unique.len(), fs.len());
     fs.sort_unstable_by_key(|Variant { hash, .. }| *hash);
@@ -236,7 +235,7 @@ fn enum_from_ast(
         };
         Ok(())
     };
-    (ty_gen, ty_doc_gen, variant_gen)
+    Ok((ty_gen, ty_doc_gen, variant_gen))
 }
 
 fn serialize_struct(
@@ -260,11 +259,14 @@ fn serialize_struct(
     }
 }
 
-fn struct_from_ast(fields: &syn::Fields, custom_candid_path: &Option<TokenStream>) -> Shape {
+fn struct_from_ast(
+    fields: &syn::Fields,
+    custom_candid_path: &Option<TokenStream>,
+) -> syn::Result<Shape> {
     let candid = candid_path(custom_candid_path);
-    match *fields {
+    Ok(match *fields {
         syn::Fields::Named(ref fields) => {
-            let (fs, doc, idents, is_bytes) = fields_from_ast(&fields.named, custom_candid_path);
+            let (fs, doc, idents, is_bytes) = fields_from_ast(&fields.named, custom_candid_path)?;
             Shape {
                 ty: quote! { #candid::types::static_type::TypeDescriptor::Record(#fs) },
                 doc,
@@ -274,7 +276,7 @@ fn struct_from_ast(fields: &syn::Fields, custom_candid_path: &Option<TokenStream
             }
         }
         syn::Fields::Unnamed(ref fields) => {
-            let (fs, doc, idents, is_bytes) = fields_from_ast(&fields.unnamed, custom_candid_path);
+            let (fs, doc, idents, is_bytes) = fields_from_ast(&fields.unnamed, custom_candid_path)?;
             if idents.len() == 1 {
                 // Newtypes are inlined to the inner type (no record wrapper),
                 // so field-level docs are not representable in the output.
@@ -303,7 +305,7 @@ fn struct_from_ast(fields: &syn::Fields, custom_candid_path: &Option<TokenStream
             is_bytes: Vec::new(),
             style: Style::Unit,
         },
-    }
+    })
 }
 
 #[derive(Clone)]
@@ -341,76 +343,85 @@ struct Field {
     with_bytes: bool,
 }
 
-fn get_serde_meta_items(attr: &syn::Attribute) -> Result<Vec<syn::Meta>, ()> {
-    if !attr.path().is_ident("serde") {
-        return Ok(Vec::new());
-    }
-    let nested = attr.parse_args_with(Punctuated::<syn::Meta, Token![,]>::parse_terminated);
-    match nested {
-        Ok(nested) => Ok(nested.into_iter().collect()),
-        _ => Err(()),
-    }
-}
-
+#[derive(Default)]
 struct Attributes {
     rename: Option<String>,
     with_bytes: bool,
 }
 
-fn get_attrs(attrs: &[syn::Attribute]) -> Attributes {
+fn get_attrs(attrs: &[syn::Attribute], default: &str) -> syn::Result<Attributes> {
     use syn::Meta;
-    let mut res = Attributes {
-        rename: None,
-        with_bytes: false,
-    };
-    for item in attrs.iter().flat_map(get_serde_meta_items).flatten() {
-        match &item {
-            // #[serde(rename = "foo")]
-            Meta::NameValue(m) if m.path.is_ident("rename") => {
-                if let Ok(lit) = get_lit_str(&m.value) {
-                    res.rename = Some(lit.value());
-                }
+    let mut res = Attributes::default();
+    let mut decoded = None;
+    let mut aliases = Vec::new();
+    for attr in attrs.iter().filter(|a| a.path().is_ident("serde")) {
+        for item in attr.parse_args_with(Punctuated::<Meta, Token![,]>::parse_terminated)? {
+            let key = item.path();
+            if key.is_ident("skip")
+                || key.is_ident("skip_serializing")
+                || key.is_ident("skip_deserializing")
+                || key.is_ident("skip_serializing_if")
+            {
+                return Err(syn::Error::new_spanned(
+                    item,
+                    "Candid publishes every field and variant; keep omitted data in a separate type",
+                ));
             }
-            // #[serde(rename(serialize = "foo"))]
-            Meta::List(metas) if metas.path.is_ident("rename") => {
-                let nested = metas.parse_args_with(Punctuated::<Meta, Token![,]>::parse_terminated);
-                if let Ok(nested) = nested {
-                    for item in nested {
-                        match item {
-                            Meta::NameValue(m) if m.path.is_ident("serialize") => {
-                                if let Ok(lit) = get_lit_str(&m.value) {
-                                    res.rename = Some(lit.value());
-                                }
-                            }
-                            _ => continue,
-                        }
-                    }
-                }
-            }
-            // #[serde(with = "serde_bytes")]
-            Meta::NameValue(m) if m.path.is_ident("with") => {
-                if let Ok(lit) = get_lit_str(&m.value) {
-                    if lit.value() == "serde_bytes" {
+            match &item {
+                Meta::NameValue(m) => {
+                    let Ok(lit) = get_lit_str(&m.value) else {
+                        continue;
+                    };
+                    if key.is_ident("rename") {
+                        res.rename = Some(lit.value());
+                        decoded = res.rename.clone();
+                    } else if key.is_ident("alias") {
+                        aliases.push(lit.value());
+                    } else if key.is_ident("with") && lit.value() == "serde_bytes" {
                         res.with_bytes = true;
                     }
                 }
+                Meta::List(list) if key.is_ident("rename") => {
+                    list.parse_nested_meta(|meta| {
+                        let name = meta.value()?.parse::<syn::LitStr>()?.value();
+                        if meta.path.is_ident("serialize") {
+                            res.rename = Some(name);
+                        } else if meta.path.is_ident("deserialize") {
+                            decoded = Some(name);
+                        }
+                        Ok(())
+                    })?;
+                }
+                _ => {}
             }
-            _ => continue,
         }
     }
-    res
+    let published = res.rename.as_deref().unwrap_or(default);
+    if decoded.as_deref().unwrap_or(default) != published && !aliases.iter().any(|a| a == published)
+    {
+        return Err(syn::Error::new_spanned(
+            &attrs[0],
+            "the Candid name must also be accepted by Deserialize; use the same name or an alias",
+        ));
+    }
+    Ok(res)
 }
 
 fn fields_from_ast(
     fields: &Punctuated<syn::Field, syn::Token![,]>,
     custom_candid_path: &Option<TokenStream>,
-) -> (TokenStream, TypeDocSpec, Vec<Ident>, Vec<bool>) {
+) -> syn::Result<(TokenStream, TypeDocSpec, Vec<Ident>, Vec<bool>)> {
     let candid = candid_path(custom_candid_path);
     let mut fs: Vec<_> = fields
         .iter()
         .enumerate()
         .map(|(i, field)| {
-            let attrs = get_attrs(&field.attrs);
+            let default = field
+                .ident
+                .as_ref()
+                .map(|id| id.unraw().to_string())
+                .unwrap_or_default();
+            let attrs = get_attrs(&field.attrs, &default)?;
             let (real_ident, renamed_ident, hash) = match field.ident {
                 Some(ref ident) => {
                     let real_ident = Ident::Named(ident.clone());
@@ -428,16 +439,16 @@ fn fields_from_ast(
                 }
                 None => (Ident::Unnamed(i as u32), Ident::Unnamed(i as u32), i as u32),
             };
-            Field {
+            Ok(Field {
                 real_ident,
                 renamed_ident,
                 hash,
                 ty: derive_type(&field.ty, custom_candid_path),
                 docs: extract_doc_comments(&field.attrs),
                 with_bytes: attrs.with_bytes,
-            }
+            })
         })
-        .collect();
+        .collect::<syn::Result<_>>()?;
     let unique: BTreeSet<_> = fs.iter().map(|Field { hash, .. }| hash).collect();
     assert_eq!(unique.len(), fs.len());
     fs.sort_unstable_by_key(|Field { hash, .. }| *hash);
@@ -485,7 +496,7 @@ fn fields_from_ast(
             })
             .collect(),
     };
-    (ty_gen, doc, idents, is_bytes)
+    Ok((ty_gen, doc, idents, is_bytes))
 }
 
 fn quote_doc_lines(docs: &[String]) -> Vec<TokenStream> {
@@ -550,4 +561,43 @@ fn add_trait_bounds(mut generics: Generics, custom_candid_path: &Option<TokenStr
         }
     }
     generics
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn omitted_fields_and_incompatible_renames_are_diagnosed() {
+        for input in [
+            syn::parse_quote!(
+                struct Record {
+                    #[serde(skip)]
+                    hidden: u8,
+                }
+            ),
+            syn::parse_quote!(
+                struct Pair(#[serde(skip_deserializing)] u8, u8);
+            ),
+            syn::parse_quote!(
+                enum Choice {
+                    #[serde(skip_serializing)]
+                    Hidden,
+                }
+            ),
+            syn::parse_quote!(
+                struct Choice {
+                    #[serde(skip_serializing_if = "redact")]
+                    secret: String,
+                }
+            ),
+            syn::parse_quote!(
+                struct Count {
+                    #[serde(rename(serialize = "out", deserialize = "in"))]
+                    count: Option<u8>,
+                }
+            ),
+        ] {
+            assert!(derive_idl_type(input, &None).is_err());
+        }
+    }
 }

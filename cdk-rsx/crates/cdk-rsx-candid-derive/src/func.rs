@@ -4,6 +4,7 @@ use proc_macro2::TokenStream;
 use quote::{ToTokens, quote};
 use std::collections::BTreeMap;
 use std::sync::Mutex;
+use syn::ext::IdentExt;
 use syn::{Error, ItemFn, Meta, Result, ReturnType, Signature, Type};
 
 type RawArgs = Vec<String>;
@@ -37,7 +38,7 @@ pub(crate) fn candid_method(attrs: Vec<Meta>, fun: ItemFn) -> Result<TokenStream
             "candid_method doesn't support generic parameters",
         ));
     }
-    let ident = sig.ident.to_string();
+    let ident = sig.ident.unraw().to_string();
     let name = attrs.rename.as_ref().unwrap_or(&ident).clone();
     let modes = attrs.method_type.unwrap_or_else(|| "update".to_string());
     let (args, rets) = get_args(sig)?;
@@ -70,6 +71,12 @@ pub(crate) fn candid_method(attrs: Vec<Meta>, fun: ItemFn) -> Result<TokenStream
             }
         }
     } else if let Some(map) = METHODS.lock().unwrap().as_mut() {
+        if map.contains_key(&name) {
+            return Err(Error::new_spanned(
+                &sig.ident,
+                format!("duplicate Candid method {name:?}"),
+            ));
+        }
         let docs = extract_doc_comments(&fun.attrs);
         map.insert(
             name.clone(),
@@ -248,4 +255,24 @@ fn get_candid_attribute(attrs: Vec<Meta>) -> Result<CandidAttribute> {
         }
     }
     Ok(res)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn raw_and_renamed_methods_must_not_overwrite_each_other() {
+        candid_method(
+            vec![],
+            syn::parse_quote!(
+                fn r#move() {}
+            ),
+        )
+        .unwrap();
+        let other = syn::parse_quote!(
+            fn transfer() {}
+        );
+        let rename = syn::parse_quote!(rename = "move");
+        assert!(candid_method(vec![rename], other).is_err());
+    }
 }
