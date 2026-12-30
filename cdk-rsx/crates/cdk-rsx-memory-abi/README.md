@@ -26,8 +26,8 @@ The physical graph bounds are 512 types and 4096 edges. A separate
 interpretation closure; only its used, flat proof metadata is emitted. These
 are compile-time work bounds, not per-record storage allocations.
 
-`Physical::interpretation_digest()` folds required `NyxusData` policies from the
-physical graph. A retained `CodecCarrier`, currently Store's `Record<Data>`,
+`Physical::interpretation_digest()` folds the `NyxusData` policies visible to
+reflection in the physical graph. A reflected `CodecCarrier`, currently Store's `Record<Data>`,
 separately seeds a codec-only walk of its complete encoded payload. That walk
 includes logical generic/field types such as erased collection keys and values;
 an unused `Codec` implementation on native data contributes no codec policy.
@@ -131,7 +131,11 @@ The pinned reflection MVP also misses the Hylix metadata blanket when it repeats
 an explicit `'static` bound already guaranteed at the TypeId boundary. The Codec
 bridge and Record proof deliberately avoid that redundant spelling. Focused
 tests assert actual bridge selection and changed interpretation for erased
-record/map key/value codecs, separately from equal physical layouts. Native
+record/map key/value codecs, separately from equal physical layouts. A
+generic record can still introduce the bound through `HylixValue`, hiding
+the carrier. Cross-parameter bounds can similarly hide a native policy.
+Freeze the [owner's interpretation inputs](../cdk-rsx-store/docs/upgrades.md#contract-admission)
+even when the fields have derived proofs. Native
 recursive `Rc<Self>` has its own const-construction check. These are tested
 compiler-recipe constraints, not a general Rust ABI guarantee.
 

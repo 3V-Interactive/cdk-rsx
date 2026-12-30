@@ -255,6 +255,11 @@ fn exact_merge_and_contract_rejection_preserve_state() {
         QSketch::<u64, 128>::CONTRACT,
         QSketch::<u64, 128, Weights>::CONTRACT
     );
+    assert_ne!(QSketch::<u64, 128>::CONTRACT, QSketch::<u64, 256>::CONTRACT);
+    assert_ne!(
+        QSketch::<u64, 128>::CONTRACT,
+        QSketch::<FixedBytes<8>, 128>::CONTRACT
+    );
 }
 
 #[test]

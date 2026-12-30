@@ -100,15 +100,17 @@ depth beneath the root.
 Persistent fields must use admitted engine carriers; ordinary Global-owned
 `std::String`, `Vec`, `Box` and `Rc` remain transient. See
 [collections](../../cdk-rsx-collections/docs/guide.md) for supported carriers and explicit conversion.
-The compiled catalog collects native carriers' required interpretation recipes.
-Hylix records separately collect the codecs of their encoded payloads, including
+The compiled catalog collects the interpretation recipes visible to reflection.
+Reflected Hylix records collect the codecs of their encoded payloads, including
 logical key/value types hidden behind stable descriptors. An unused `Codec`
 implementation on native data adds no codec policy. Minima carriers include
 their concrete encoded contracts in their own recipes. Derived
 `NyxusData` and `Codec` proofs capture the selected declaration; they preserve
 recursive records without recursively evaluating child policy constants.
-Declare extra codec, comparator, drop and configuration inputs through `sources`
-and `dependencies`. `cdk_rsx_source_policy::source_policy!("v2.rs", "v2/rules.rs")`
+Freeze aliases and generic argument choices in the memory file or its
+[`sources`](upgrades.md#contract-admission). Declare extra codec, comparator,
+drop and configuration inputs through `sources` and `dependencies`.
+`cdk_rsx_source_policy::source_policy!("v2.rs", "v2/rules.rs")`
 can supply a source dependency; connect it to the selected declaration. Include
 interpretation-changing compiled configuration explicitly through a semantic
 contract. Saved Wire bytes require the exact frozen Wire/schema
