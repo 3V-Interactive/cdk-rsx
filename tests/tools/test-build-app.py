@@ -241,6 +241,9 @@ class BuildTests(unittest.TestCase):
             "RUSTUP_HOME": str(self.root / "compiler cache"),
             "CARGO_BUILD_JOBS": "2", "CARGO_INCREMENTAL": "1",
             "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "false", "CARGO_BUILD_FINGERPRINT": "mtime",
+            "CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS": "false",
+            "CARGO_BUILD_RUSTC_WRAPPER": "untracked",
+            "CARGO_TARGET_WASM64_UNKNOWN_UNKNOWN_LINKER": "untracked",
             "BUILD_APP_SENTINEL": "preserved value",
             "RUSTFLAGS": "--cfg hostile_global_flags",
             "CARGO_ENCODED_RUSTFLAGS": "--cfg\x1fhostile_encoded_flags",
@@ -401,7 +404,9 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(env["CARGO_PROFILE_RELEASE_CODEGEN_UNITS"], "1")
             self.assertEqual(env["CARGO_PROFILE_RELEASE_DEBUG"], "0")
             self.assertEqual(env["CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS"], "false")
-            self.assertEqual(env["CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS"], "false")
+            self.assertNotIn("CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS", env)
+            self.assertNotIn("CARGO_BUILD_RUSTC_WRAPPER", env)
+            self.assertNotIn("CARGO_TARGET_WASM64_UNKNOWN_UNKNOWN_LINKER", env)
             self.assertEqual(env["CARGO_UNSTABLE_CHECKSUM_FRESHNESS"], "true")
             self.assertEqual(env["CARGO_BUILD_FINGERPRINT"], "content")
         self.assertEqual(native[2]["CARGO_BUILD_TARGET"], self.host)
@@ -899,6 +904,21 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.output / f"{self.args.name}.SHA256SUMS").exists())
         self.assertEqual((self.output / f"{self.args.name}.wasm").read_bytes(), previous)
 
+    def test_links_in_rust_sources_cannot_hide_build_inputs(self):
+        root = self.manifest.parent
+        source = root / "src"
+        source.mkdir(exist_ok=True)
+        other = self.root / "shared"
+        other.mkdir()
+        (other / "lib.rs").write_text("pub const VALUE: u8 = 1;")
+        (root / "manual").symlink_to(other)
+        builder.source_snapshot([metadata(self.app)], output=self.output,
+                                target=self.root / "target", cargo_home=self.root / "cargo")
+        (source / "selected").symlink_to(other)
+        with self.assertRaisesRegex(ValueError, "selected"):
+            builder.source_snapshot([metadata(self.app)], output=self.output,
+                                    target=self.root / "target", cargo_home=self.root / "cargo")
+
     def test_source_snapshot_names_added_and_removed_inputs(self):
         log = self.manifest.parent / "build.log"
         original = self.run_process
@@ -1083,7 +1103,7 @@ class BuildTests(unittest.TestCase):
 
     def test_invalid_output_names_fail_before_compilation(self):
         for name in (".", "..", "../escaped", "directory/file", "directory\\file",
-                     "build#123", "build?123", "build%23", "build\t123"):
+                     "app.raw", "app.stripped", "build#123", "build?123", "build%23", "build\t123"):
             with self.subTest(name=name):
                 self.args.name = name
                 with self.assertRaisesRegex(ValueError, "filename stem"):

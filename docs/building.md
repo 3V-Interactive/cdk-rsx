@@ -94,6 +94,16 @@ native typed Wire descriptor, builds raw Wasm for the selected target, then runs
 native-root startup; there is no ordinary/exact-artifact fallback. Deploy the
 prepared `.wasm`, never the raw Cargo output.
 
+The canonical builders honor the workspace's release `overflow-checks`
+setting. They ignore shell overrides for this setting, Rust compiler
+wrappers and Wasm linkers. The artifact name suffixes `.raw` and
+`.stripped` belong to intermediate Wasm files.
+
+Use ordinary files and directories under `src` and in Cargo target source
+directories. The snapshot records canonical filenames, so it cannot tell
+which module a retargeted symlink selected. Both builders reject links in
+these source trees. For shared code, use a Cargo path dependency.
+
 When a package contains earlier artifacts, benchmark results or other target
 caches, exclude those output trees with repeated `--generated-dir PATH` options,
 for example `--generated-dir /path/to/app/artifacts`,

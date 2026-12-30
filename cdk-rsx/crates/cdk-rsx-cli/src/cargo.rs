@@ -171,6 +171,12 @@ impl Compiler {
             .env_remove("RUSTFLAGS")
             .env_remove("RUSTC_WRAPPER")
             .env_remove("RUSTC_WORKSPACE_WRAPPER")
+            .env_remove("CARGO_BUILD_RUSTC_WRAPPER")
+            .env_remove("CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER")
+            .env_remove("CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_LINKER")
+            .env_remove("CARGO_TARGET_WASM64_UNKNOWN_UNKNOWN_LINKER")
+            // Let the recorded Cargo profile determine overflow semantics.
+            .env_remove("CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS")
             .env_remove("CDK_RSX_COMPAT_CONTEXT")
             .env_remove("CDK_RSX_COMPAT_ALIASES")
             .env_remove("CDK_RSX_COMPAT_TOOLING")

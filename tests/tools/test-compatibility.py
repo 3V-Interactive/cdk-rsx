@@ -392,7 +392,7 @@ class AliasCache(unittest.TestCase):
             original = root / "proposal.json"
             original.write_bytes(canonical_bytes(aliases()))
             materialized = builder.materialize_compatibility_aliases(package / "target", original.read_bytes())
-            metadata = {"packages": [{"manifest_path": str(package / "Cargo.toml"), "source": None}],
+            metadata = {"packages": [{"manifest_path": str(package / "Cargo.toml"), "source": None, "targets": []}],
                         "workspace_root": str(root)}
             with patch.object(builder, "SDK", root / "sdk"):
                 records = builder.source_snapshot([metadata], output=root / "out", target=package / "target",

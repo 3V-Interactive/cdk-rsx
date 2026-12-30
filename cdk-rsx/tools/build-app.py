@@ -350,8 +350,19 @@ def source_snapshot(metadata, *, output, target, cargo_home, extra_files=(), gen
             if package.get("source") is None:
                 files.update(inherited_manifests(manifest))
             root = manifest.parent
+            sources = {root / "src"}
+            for entry in package["targets"]:
+                source = Path(entry["src_path"])
+                sources.add(source if source.parent == root else source.parent)
             for current, directories, names in os.walk(root):
                 current = Path(current)
+                # Resolving links erases which module a source path selected.
+                if package.get("source") is None:
+                    for name in directories + names:
+                        path = current / name
+                        if path.is_symlink() and any(
+                                path.is_relative_to(src) or src.is_relative_to(path) for src in sources):
+                            raise ValueError(f"cannot track a symlink in Rust sources: {path}")
                 directories[:] = sorted(name for name in directories
                     if name not in (".git", ".rustup", ".cargo-home", "node_modules", "__pycache__")
                     and not any((current / name).resolve().is_relative_to(path) for path in excluded))
@@ -482,7 +493,10 @@ def build(args):
     # Canonical provenance is reconstructed below, never inherited from an
     # earlier candidate build or applied to native descriptor/tool aliasing.
     for key in ("CDK_RSX_COMPAT_CONTEXT", "CDK_RSX_COMPAT_ALIASES", "CDK_RSX_COMPAT_TOOLING",
-                PACKAGE_ROOTS_ENV):
+                PACKAGE_ROOTS_ENV, "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER",
+                "CARGO_BUILD_RUSTC_WRAPPER", "CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER",
+                "CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_LINKER", "CARGO_TARGET_WASM64_UNKNOWN_UNKNOWN_LINKER",
+                "CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS"):
         env.pop(key, None)
     for name, default in (
         ("CARGO_HOME", SDK / ".cargo-home"),
@@ -499,7 +513,7 @@ def build(args):
     env["RUSTUP_HOME"] = str((SDK / ".rustup").resolve())
     env.update(CARGO_PROFILE_RELEASE_LTO="thin", CARGO_PROFILE_RELEASE_CODEGEN_UNITS="1",
                CARGO_PROFILE_RELEASE_OPT_LEVEL="3", CARGO_PROFILE_RELEASE_DEBUG="0",
-               CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS="false", CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS="false")
+               CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS="false")
     toolchain = tomllib.loads((SDK / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
     env["RUSTUP_TOOLCHAIN"] = toolchain
     try:
@@ -534,6 +548,8 @@ def build(args):
         raise ValueError("--name must be a filename stem without directory separators")
     if any(char in name for char in "#?%\t\r\n"):
         raise ValueError("--name must be a Wire filename stem without #, ?, %, tabs or line breaks")
+    if name.endswith((".raw", ".stripped")):
+        raise ValueError("--name filename stem cannot end in .raw or .stripped (reserved for intermediate Wasm)")
     common = [
         "--manifest-path", manifest, "--package", package["name"], "--lib", "--release",
         *feature_options, *cargo_options,
