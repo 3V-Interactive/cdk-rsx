@@ -30,7 +30,8 @@ capacity and retained sharing. Workflow APIs expose `cdk_rsx_takt::Error` and
 admission, transitions, callback capture and explicit resolution share them.
 The scheduler driver binds these functions once during startup. A raw host that
 reconstructs an engine calls `bind_definition::<ItsDefinition>()` before replying
-to or resolving saved work. Bounds are transient function pointers, with no
+to or resolving saved work. Keep one sizing policy for the lifetime of the
+engine. Bounds are transient function pointers, with no
 persisted registry or per-reply allocation.
 Native and addressed callbacks track original request identity, attempt fences
 and unresolved outcomes. Timeouts retain physical accounting. Uncertain effects

@@ -912,10 +912,19 @@ class BuildTests(unittest.TestCase):
         other.mkdir()
         (other / "lib.rs").write_text("pub const VALUE: u8 = 1;")
         (root / "manual").symlink_to(other)
+        (root / "build.rs").write_text("fn main() {}")
+        self.app["targets"].append({"kind": ["custom-build"], "src_path": str(root / "build.rs")})
         builder.source_snapshot([metadata(self.app)], output=self.output,
                                 target=self.root / "target", cargo_home=self.root / "cargo")
         (source / "selected").symlink_to(other)
         with self.assertRaisesRegex(ValueError, "selected"):
+            builder.source_snapshot([metadata(self.app)], output=self.output,
+                                    target=self.root / "target", cargo_home=self.root / "cargo")
+
+        (source / "selected").unlink()
+        (root / "lib.rs").write_text("mod manual;")
+        self.app["targets"][0]["src_path"] = str(root / "lib.rs")
+        with self.assertRaisesRegex(ValueError, "manual"):
             builder.source_snapshot([metadata(self.app)], output=self.output,
                                     target=self.root / "target", cargo_home=self.root / "cargo")
 

@@ -103,6 +103,8 @@ Use ordinary files and directories under `src` and in Cargo target source
 directories. The snapshot records canonical filenames, so it cannot tell
 which module a retargeted symlink selected. Both builders reject links in
 these source trees. For shared code, use a Cargo path dependency.
+Rebuild older artifacts that used source links. `verify` checks the paths
+recorded in a receipt and cannot recover a missing input.
 
 When a package contains earlier artifacts, benchmark results or other target
 caches, exclude those output trees with repeated `--generated-dir PATH` options,

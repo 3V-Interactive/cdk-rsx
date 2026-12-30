@@ -353,7 +353,8 @@ def source_snapshot(metadata, *, output, target, cargo_home, extra_files=(), gen
             sources = {root / "src"}
             for entry in package["targets"]:
                 source = Path(entry["src_path"])
-                sources.add(source if source.parent == root else source.parent)
+                script = "custom-build" in entry["kind"] and source.parent == root
+                sources.add(source if script else source.parent)
             for current, directories, names in os.walk(root):
                 current = Path(current)
                 # Resolving links erases which module a source path selected.

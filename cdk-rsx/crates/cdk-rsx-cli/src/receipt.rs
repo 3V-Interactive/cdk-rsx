@@ -285,7 +285,14 @@ fn snapshot_inner(
             {
                 let source = metadata_path(target, "src_path")?;
                 let directory = package_directory(source)?;
-                source_dirs.push(if directory == root { source } else { directory }.to_owned());
+                // A root build script can sit beside unrelated outputs.
+                let build_script = target["kind"][0] == "custom-build";
+                let path = if build_script && directory == root {
+                    source
+                } else {
+                    directory
+                };
+                source_dirs.push(path.to_owned());
                 files.insert(source.to_owned());
             }
             files.insert(manifest.clone());
@@ -578,14 +585,23 @@ mod tests {
         let shared = root.join("shared");
         fs::create_dir(&shared)?;
         fs::write(shared.join("lib.rs"), "pub const VALUE: u8 = 1;")?;
-        let metadata = json!({"workspace_root": package, "packages": [
-            {"manifest_path": manifest, "source": null, "targets": []}
+        fs::write(package.join("build.rs"), "fn main() {}")?;
+        let mut metadata = json!({"workspace_root": package, "packages": [
+            {"manifest_path": manifest, "source": null, "targets": [
+                {"src_path": package.join("build.rs"), "kind": ["custom-build"]}
+            ]}
         ]});
         std::os::unix::fs::symlink(&shared, package.join("manual"))?;
         snapshot(&metadata, &[], &[])?;
         std::os::unix::fs::symlink(&shared, package.join("src/selected"))?;
         let error = snapshot(&metadata, &[], &[]).unwrap_err();
         assert!(error.to_string().contains("src/selected"));
+        fs::remove_file(package.join("src/selected"))?;
+        fs::write(package.join("lib.rs"), "mod manual;")?;
+        metadata["packages"][0]["targets"] =
+            json!([{"src_path": package.join("lib.rs"), "kind": ["lib"]}]);
+        let error = snapshot(&metadata, &[], &[]).unwrap_err();
+        assert!(error.to_string().contains("manual"));
         Ok(())
     }
 

@@ -19,6 +19,7 @@
   artifact names and reject symlinks in Rust source trees.
 - Candid checks complete sequences and byte types. The derives diagnose
   skipped fields that would still be sent and conflicting Candid names.
+  Use a shared Candid name or a matching deserialization alias.
   Give custom Wire adapters an explicit `#[wire(as = ...)]` description.
 
 ## 0.1.5 (unreleased)
