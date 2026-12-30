@@ -95,11 +95,11 @@ Prepare ==
     \* A symbolic byte token paired with the current visit identifies a request.
     /\ saved' \in (IF transport' = "Handler" THEN {0} ELSE {2 * visit, 2 * visit + 1}) /\ phase' = "Queued"
     /\ UNCHANGED <<here, history, attempt, used, issued, account, expired, retry, result>>
+\* Local tasks have an idempotent retry policy and no peer declaration.
+HasDeadline == (task.kind = "Local" \/ safety = "Idempotent") /\ task.safeUntil # ""
 Expire ==
     /\ phase \in {"Ready", "Queued", "Received", "Blocked", "RetryWait"}
-    \* The generator gives Local tasks an idempotent retry policy. They do
-    \* not have a compiled peer declaration, so safety remains empty.
-    /\ (task.kind = "Local" \/ safety = "Idempotent") /\ task.safeUntil # "" /\ ~expired
+    /\ HasDeadline /\ ~expired
     /\ expired' = TRUE
     /\ UNCHANGED <<here, history, request, account, phase, retry, result>>
 ExpiredReplay ==
@@ -240,8 +240,9 @@ Schedule(i) ==
     /\ UNCHANGED <<here, attempt, transport, saved, issued, account, expired, result>>
 Reject ==
     /\ phase = "Received" /\ result # "Ok"
-    /\ \E i \in Rules :
-       IF Safe /\ Budget(i) THEN Schedule(i)
+    \* The proposed backoff can miss SafeUntil while a manual retry is still legal.
+    /\ \E i \in Rules, fits \in (IF HasDeadline THEN BOOLEAN ELSE {TRUE}) :
+       IF Safe /\ Budget(i) /\ fits THEN Schedule(i)
        ELSE IF uncertain \/ (i # 0 /\ task.onExhausted = "Pause"
                              /\ ~(expired /\ resolvedThrough = attempt))
             THEN Finish("Blocked") ELSE CatchOrFail

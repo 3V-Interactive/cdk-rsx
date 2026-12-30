@@ -204,6 +204,48 @@ mod tests {
 
     #[test]
     #[ignore = "requires TAKT_GEN and the pinned TLC_JAR"]
+    fn manual_retry_before_the_deadline_when_backoff_would_cross_it() -> Result<()> {
+        use crate::prove::{inputs, lifecycle};
+        let dir = tempfile::tempdir()?;
+        let model = dir.path().join("model");
+        send(&model, "remote.takt.json", "Idempotent", 1)?;
+        let workflow = serde_json::from_slice(&fs::read(model.join("workflow.json"))?)?;
+        let modes = [json!({"node":0,"pointer":"/States/Send","safety":"Idempotent"})];
+        lifecycle::generate(&model, &workflow, &modes)?;
+        fs::write(
+            model.join("ICRules.tla"),
+            inputs::asset("proofs/ic-protocol/ICRules.tla")?,
+        )?;
+        fs::write(
+            model.join("Manual.tla"),
+            r#"---- MODULE Manual ----
+EXTENDS WorkflowLifecycle
+NeverEarly == ~(phase = "Queued" /\ transport = "Native" /\ attempt = 1
+                /\ result = "Timeout" /\ retry = "Manual" /\ ~expired)
+===="#,
+        )?;
+        fs::write(
+            model.join("Manual.cfg"),
+            format!("{}INVARIANT NeverEarly\n", lifecycle::SAFETY),
+        )?;
+        let case = Case {
+            kind: "witness".into(),
+            expected_violation: Some("NeverEarly".into()),
+            ..Case::safety("Manual", "Manual")
+        };
+        let row = tlc::check(
+            &pinned_test_jar(),
+            &model,
+            dir.path(),
+            &case,
+            Duration::from_secs(30),
+        )?;
+        assert_eq!(row["violation"], "NeverEarly");
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "requires TAKT_GEN and the pinned TLC_JAR"]
     fn overlapping_handler_attempts_in_independent_executions() -> Result<()> {
         let dir = tempfile::tempdir()?;
         let model = dir.path().join("model");
@@ -243,6 +285,9 @@ NeverTooLate == ~(event = "Expired" /\ Lane.state = "Failed" /\ Lane.via = ""
 NeverExpiredFailure == ~(event = "Expired" /\ Lane.state = "Failed" /\ Lane.via = "Refused")
 NeverExpiredRetry == ~(event = "Expired" /\ Lane.state = "Blocked" /\ Lane.uncertain)
 NeverDeadline == ~(event = "Unknown" /\ attempt = 1 /\ Phase(1) = "Blocked")
+NeverResolvedWhileHeld == ~(event = "Resolve" /\ attempt = 1 /\ PhysicalCalls = 1)
+NeverLateRefusal == ~(event = "ResolvedRefuse" /\ attempt = 2
+                      /\ Lane.fenced = 1 /\ Lane.state = "RetryWait" /\ Lane.ruled[1] = 2)
 NeverCached == ~(event = "ResolvedRefuse" /\ Lane.via = "Refused" /\ Lane.state = "RetryWait")
 ===="#,
         )?;
@@ -260,6 +305,8 @@ NeverCached == ~(event = "ResolvedRefuse" /\ Lane.via = "Refused" /\ Lane.state 
                 "NeverExpiredRetry",
                 "NeverExpiredFailure",
                 "NeverDeadline",
+                "NeverResolvedWhileHeld",
+                "NeverLateRefusal",
                 "NeverCached",
             ],
             &[

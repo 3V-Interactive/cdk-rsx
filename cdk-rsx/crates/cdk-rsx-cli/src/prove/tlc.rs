@@ -196,6 +196,13 @@ fn observe(block: &str, step: &mut Value) {
 // A parser error, an unrelated counterexample and an unreachable witness
 // must all fail the check, even when the expected outcome is a violation.
 fn classify(case: &Case, code: Option<i32>, output: &str) -> Result<Value> {
+    // TLC can finish successfully after ignoring a misspelled field update.
+    let mut lines = output.lines();
+    if let Some(warning) = lines
+        .find(|line| line.starts_with("Warning: The EXCEPT was applied to non-existing fields"))
+    {
+        anyhow::bail!("{warning} {}", lines.next().unwrap_or_default());
+    }
     let errors: Vec<_> = output
         .lines()
         .filter_map(|line| line.strip_prefix("Error: "))
@@ -390,6 +397,11 @@ mod tests {
             classify(&case, Some(0), &pass).unwrap()["status"],
             "bounded"
         );
+        let ignored = format!(
+            "Warning: The EXCEPT was applied to non-existing fields of the value at\nline 4, col 15 to line 4, col 15 of module Example\n{pass}"
+        );
+        let error = classify(&case, Some(0), &ignored).unwrap_err();
+        assert!(error.to_string().contains("line 4, col 15"));
         assert!(classify(&case, Some(0), &pass.replace("0 states", "1 states")).is_err());
         let bad = format!(
             "Error: Invariant NeverSent is violated.\nError: The behavior up to this point is:\nState 1: <Initial predicate>\nState 2: <Send>\n{COUNTS}"

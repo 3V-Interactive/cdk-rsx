@@ -96,6 +96,10 @@ class DeliveryChecks(unittest.TestCase):
         ok = ('Model checking completed. No error has been found.\n'
               '7 states generated, 6 distinct states found, 0 states left on queue.\n')
         model.validate('Safety', None, 0, ok)
+        warning = ('Warning: The EXCEPT was applied to non-existing fields of the value at\n'
+                   'line 4, col 15 to line 4, col 15 of module Example\n')
+        with self.assertRaisesRegex(ValueError, 'line 4, col 15'):
+            model.validate('Safety', None, 0, warning + ok)
         for name, code, output in [('Progress', 0, ok), ('Safety', 1, ok),
                                    ('Safety', 0, ok.replace('0 states left', '1 states left')),
                                    ('Safety', 0, ok + 'Error: Deadlock reached.\n')]:
