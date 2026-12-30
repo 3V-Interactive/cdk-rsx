@@ -21,7 +21,7 @@ class TaktRetry(unittest.TestCase):
                         'fn consume<F:', 'fn start_call<F:', 'fn expire_attempt<F:', 'fn fail<F:',
                         'fn shared_failure(', 'fn exit_physical(', 'fn wake_node(',
                         'fn apply_reply_to<const', 'pub(crate) fn resolution_task(', 'pub fn resolve(',
-                        'pub fn attach_address(', 'pub fn clear_address(')),
+                        'pub(crate) fn apply_resolution(', 'pub fn attach_address(', 'pub fn clear_address(')),
             (t.TYPES, ('impl Backoff {', 'impl Request {')),
             (t.MEMORY, ('pub(crate) struct Task<', 'pub(crate) struct SavedRequest {',
                         'pub(crate) enum StoredOption<T>', 'impl<T> StoredOption<T> {')),

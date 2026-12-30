@@ -183,16 +183,16 @@ mod tests {
                         .map(|segment| segment.frames.wire_bound())
                         .sum::<u64>() as usize;
                     let mut packet = RetainedPacket::new();
-                    Ok(batch
+                    batch
                         .segments
                         .into_iter()
                         .flat_map(|segment| segment.frames)
                         .map(|frame| {
                             packet
                                 .frame(frame, frame.wire_bound(), remaining)
-                                .to_owned()
+                                .map(|f| f.to_owned())
                         })
-                        .collect())
+                        .collect()
                 })
         })
         .map_err(|_| invalid())?
@@ -220,6 +220,21 @@ mod tests {
                 (word >> 31) as u8
             })
             .collect()
+    }
+
+    #[test]
+    fn invalid_route_text_returns_a_decode_error() {
+        let input = super::super::tests::batch(vec![Payload::Response {
+            id: 1,
+            route: "r".into(),
+            outcome: Outcome::Expired,
+        }]);
+        let mut bytes = encode_envelope(&SharedBatch::from(input));
+        assert!(open(&bytes).is_ok());
+        // The route is the only variable data in this single-row batch.
+        assert_eq!(bytes.last(), Some(&b'r'));
+        *bytes.last_mut().unwrap() = 0xff;
+        assert!(open(&bytes).is_err());
     }
 
     #[test]

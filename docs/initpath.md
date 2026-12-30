@@ -208,6 +208,9 @@ under one Wire budget. The decoded route, operation, and body slices borrow
 the argument until Reactor retains the accepted prefix. Known fields and
 extension extents are validated before the receive core changes delivery state.
 The acknowledgement encodes stable decision tags and sparse prefix records.
+For Tripwire, materializing a retained frame returns a codec error for a
+route with invalid UTF-8. At dispatch, unmatched responses and events leave
+the inbox without waking or replacing a live completion.
 
 On send, Reactor stages each case in reusable scratch and writes it to the
 bounded batch output. Nested reply cases require their own staged extent.

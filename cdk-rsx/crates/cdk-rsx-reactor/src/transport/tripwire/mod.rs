@@ -99,7 +99,7 @@ impl RetainedPacket {
         frame: FrameRef<'_>,
         wire_bytes: u64,
         remaining_bytes: usize,
-    ) -> SharedFrame {
+    ) -> Result<SharedFrame> {
         let frame_bytes = wire_bytes as usize - 512;
         if self
             .chunk
@@ -110,6 +110,10 @@ impl RetainedPacket {
             self.chunk = Some(SharedBytesBuilder::new(capacity));
         }
         let chunk = self.chunk.as_mut().expect("retained peer chunk");
+        let text = |bytes| {
+            SharedText::from_utf8(bytes)
+                .map_err(|_| CommonError::Codec("invalid Tripwire route UTF-8"))
+        };
         let payload = match frame.payload {
             PayloadRef::Request {
                 origin,
@@ -124,13 +128,13 @@ impl RetainedPacket {
                     operation: origin.operation.append(chunk),
                 }),
                 id,
-                route: SharedText::from_utf8(route.append(chunk)).expect("typed peer route UTF-8"),
+                route: text(route.append(chunk))?,
                 body: body.append(chunk),
                 expires_at: expires_at.into(),
             },
             PayloadRef::Response { id, route, outcome } => SharedPayload::Response {
                 id,
-                route: SharedText::from_utf8(route.append(chunk)).expect("typed peer route UTF-8"),
+                route: text(route.append(chunk))?,
                 outcome: match outcome {
                     OutcomeRef::Reply(body) => SharedOutcome::Reply(body.append(chunk)),
                     OutcomeRef::Expired => SharedOutcome::Expired,
@@ -146,7 +150,7 @@ impl RetainedPacket {
                     issuer: origin.issuer,
                     operation: origin.operation.append(chunk),
                 }),
-                route: SharedText::from_utf8(route.append(chunk)).expect("typed peer route UTF-8"),
+                route: text(route.append(chunk))?,
                 body: body.append(chunk),
             },
             PayloadRef::Event { id, body } => SharedPayload::Event {
@@ -154,12 +158,12 @@ impl RetainedPacket {
                 body: body.append(chunk),
             },
         };
-        SharedFrame {
+        Ok(SharedFrame {
             sequence: frame.sequence,
             required_reader: frame.required_reader,
             wire_bytes,
             payload,
-        }
+        })
     }
 }
 #[derive(Clone, Copy, Debug)]

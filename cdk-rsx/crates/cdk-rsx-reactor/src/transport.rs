@@ -1230,6 +1230,8 @@ impl ReactorView<'_, Scope<'_>> {
         }
         Ok(())
     }
+    // Completion IDs are allocated once. A duplicate or mismatched result
+    // cannot become a valid delivery by waiting in the inbox.
     fn deposit(
         &self,
         sender: Principal,
@@ -1237,26 +1239,26 @@ impl ReactorView<'_, Scope<'_>> {
         kind: CompletionKind,
         route: Option<&str>,
         outcome: SharedOutcome,
-    ) -> Result<bool> {
+    ) {
         {
             let mut s = self.state.borrow_mut();
             let Some(c) = s.completions.get_mut(&id) else {
-                return Ok(false);
+                return;
             };
             if c.producer != sender
                 || c.kind != kind
                 || c.route.as_ref().is_some_and(|r| Some(r.as_str()) != route)
             {
-                return Ok(false);
+                return;
             }
             if c.fenced {
                 s.completions.remove(&id);
                 drop(s);
                 self.runtime.watches.borrow_mut().remove(&id);
-                return Ok(true);
+                return;
             }
             if c.value.is_some() {
-                return Ok(false);
+                return;
             }
             c.value = SavedOption::Some(outcome);
         }
@@ -1270,7 +1272,6 @@ impl ReactorView<'_, Scope<'_>> {
                 },
             );
         }
-        Ok(true)
     }
     /// Store an accepted prefix first; handlers run in later synchronous turns.
     pub fn receive(
@@ -1372,7 +1373,7 @@ impl ReactorView<'_, Scope<'_>> {
                             frame: {
                                 #[cfg(feature = "tripwire")]
                                 {
-                                    packet.frame(frame, frame_wire_bytes, frame_remaining)
+                                    packet.frame(frame, frame_wire_bytes, frame_remaining)?
                                 }
                                 #[cfg(not(feature = "tripwire"))]
                                 {
@@ -1391,7 +1392,8 @@ impl ReactorView<'_, Scope<'_>> {
                             .lanes[priority.rank()];
                         lane.incoming.insert(sequence, e);
                         lane.accepted = sequence;
-                    });
+                        Ok::<_, Error>(())
+                    })?;
                     {
                         let mut i = self.runtime.indexes.borrow_mut();
                         i.incoming += 1;
@@ -1481,34 +1483,28 @@ impl ReactorView<'_, Scope<'_>> {
         let mut notify_done = false;
         let decision = match &frame.payload {
             SharedPayload::Response { id, route, outcome } => {
-                if priority == Priority::Control
-                    && self.deposit(
+                if priority == Priority::Control {
+                    self.deposit(
                         key.sender,
                         *id,
                         CompletionKind::Response,
                         Some(route),
                         outcome.clone(),
-                    )?
-                {
-                    Decision::Reply(())
-                } else {
-                    Decision::Blocked
+                    );
                 }
+                Decision::Reply(())
             }
             SharedPayload::Event { id, body } => {
-                if priority == Priority::Control
-                    && self.deposit(
+                if priority == Priority::Control {
+                    self.deposit(
                         key.sender,
                         *id,
                         CompletionKind::Event,
                         None,
                         SharedOutcome::Reply(body.clone()),
-                    )?
-                {
-                    Decision::Reply(())
-                } else {
-                    Decision::Blocked
+                    );
                 }
+                Decision::Reply(())
             }
             SharedPayload::Request {
                 origin,
@@ -1937,8 +1933,11 @@ impl ReactorView<'_, Scope<'_>> {
         Ok(true)
     }
 }
+/// Maximum encoded subscription key length, including any domain framing.
+pub const MAX_TOPIC_BYTES: usize = 512;
+
 fn check_topic(topic: &[u8]) -> Result<()> {
-    if topic.len() > 512 {
+    if topic.len() > MAX_TOPIC_BYTES {
         return Err(Error::InvalidInput("Reactor topic exceeds 512 bytes"));
     }
     Ok(())

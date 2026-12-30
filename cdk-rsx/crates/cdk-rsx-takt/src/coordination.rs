@@ -145,6 +145,12 @@ fn encode_identity<T: MessageEncode>(value: T) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 
+fn subscription_key(topic: &Topic) -> Option<Vec<u8>> {
+    encode_identity(topic)
+        .ok()
+        .filter(|bytes| bytes.len() <= cdk_rsx_reactor::MAX_TOPIC_BYTES)
+}
+
 #[derive(Clone, Debug)]
 pub struct Plan {
     pub destination: Principal,
@@ -243,7 +249,9 @@ impl<I: MessageEncode + MessageDecode> Receiver<I> {
         let Ok(target) = Address::try_from(request.target) else {
             return Ok(Decision::Blocked);
         };
-        let topic = encode_identity(request.topic)?;
+        let Some(topic) = subscription_key(&request.topic) else {
+            return Ok(Decision::Blocked);
+        };
         if !reactor.subscribe(&topic, target)? {
             return Ok(Decision::Blocked);
         }
@@ -495,6 +503,9 @@ impl CoordinatorView<'_, Scope<'_>> {
         plan: Plan,
         now: u64,
     ) -> Result<std::result::Result<(), cdk_rsx_reactor::wire::SendError>> {
+        if subscription_key(&plan.topic).is_none() {
+            return Ok(Err(cdk_rsx_reactor::wire::SendError::TooLarge));
+        }
         let origin = self
             .reactor
             .origin(plan.caller, encode_identity(EventAddress::from(operation))?);

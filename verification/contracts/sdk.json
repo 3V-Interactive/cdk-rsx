@@ -492,7 +492,7 @@
     },
     "cdk-rsx-macros": {
       "version": "0.1.5",
-      "sourceSha256": "e1492ef39b58b922f7d54841caeebe9e491f946af772603f905562a283bd5771",
+      "sourceSha256": "e98b26feff9c066c24d82b583b8da7e0cce71b9f539633351f4357a2686dd9b1",
       "manifestSha256": "952ce91abcf760bdb09ed7b0847c8efe1861b8f093a31359eabfd91af2420bfd"
     },
     "cdk-rsx-memory-abi": {
@@ -517,12 +517,12 @@
     },
     "cdk-rsx-reactor": {
       "version": "0.1.5",
-      "sourceSha256": "0176ea47aab48e668d1e62b9d6cf2d7eb71d9ec37fdf3ae6767da1c7ff123e1c",
+      "sourceSha256": "e0d818b430245b8cb145db832b91a74b1f7a4eb8d334da1d7e5a3218024d9875",
       "manifestSha256": "0015c2c94495b888c64c94488c3868499fdf47cf550751a35592087bb05b1bc9"
     },
     "cdk-rsx-rechain": {
       "version": "0.1.5",
-      "sourceSha256": "873bf1c93d3ba6a1cc7fc489208b6405b4808ec2834f276aed0a8a37c7481ef4",
+      "sourceSha256": "8554398d93a117d1fc1b150f3846cb6d6385a29b2e504a3747c94590c91d91ed",
       "manifestSha256": "5cde34ce4518fcf0e8ea7221d60c59e41491be64f4edef5b56febe21ecfa2105"
     },
     "cdk-rsx-source-policy": {
@@ -547,7 +547,7 @@
     },
     "cdk-rsx-takt": {
       "version": "0.1.5",
-      "sourceSha256": "4ab6ea08b7557cb80627181696547c572fb1ef0d460c1aeeffd491de09988006",
+      "sourceSha256": "811597927116ac3dfee905762d631bf8ea711ffe29524314f16bec04081c320b",
       "manifestSha256": "d1b874279e4f0c686ccdea7d73eff291665ea3c79a367f89f433bec2537be5c7"
     },
     "cdk-rsx-takt-derive": {
@@ -586,7 +586,7 @@
       "manifestSha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
     }
   },
-  "sdkSha256": "f17b7042b88a3438465e6856da370278bc117334696f38db649248ea9c1a74b9",
+  "sdkSha256": "04b2bed522f46fa1df9900bb6ae91a0f3eb1189f53df7aa329862413ba58be83",
   "reviewedUpstream": {
     "ic-certification": {
       "version": "3.2.0",

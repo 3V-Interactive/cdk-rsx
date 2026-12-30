@@ -163,7 +163,7 @@ fn all_variant_rows_preserve_values_exact_bounds_and_principal_tails() {
                     .into_iter()
                     .map(|frame| {
                         let bound = frame.wire_bound();
-                        let result = retained.frame(frame, bound, remaining).to_owned();
+                        let result = retained.frame(frame, bound, remaining).unwrap().to_owned();
                         remaining -= bound as usize - 512;
                         result
                     })
@@ -335,7 +335,7 @@ fn admitted_notify_fields_share_final_chunk_without_fetching_unaccepted_suffix()
                     .next()
                     .unwrap();
                 let mut retained = RetainedPacket::new();
-                Ok(retained.frame(frame, frame.wire_bound(), accepted * 2))
+                retained.frame(frame, frame.wire_bound(), accepted * 2)
             })
             .unwrap()
     })
@@ -411,7 +411,7 @@ fn control_retention_reads_only_route_and_body_and_constructs_no_origin() {
                         .next()
                         .unwrap();
                     let mut retained = RetainedPacket::new();
-                    Ok(retained.frame(frame, frame.wire_bound(), length))
+                    retained.frame(frame, frame.wire_bound(), length)
                 })
                 .unwrap()
         })
@@ -497,7 +497,9 @@ fn retained_chunks_are_bounded_and_large_frames_never_share_with_following_empty
     let mut bodies = Vec::new();
     for (index, frame) in frames.iter().enumerate() {
         let frame = FrameRef::from(frame);
-        let saved = retained.frame(frame, frame.wire_bound(), remaining);
+        let saved = retained
+            .frame(frame, frame.wire_bound(), remaining)
+            .unwrap();
         remaining -= sizes[index];
         let capacity = retained.chunk.as_ref().unwrap().capacity();
         assert!(capacity <= CHUNK_BYTES || capacity == sizes[index]);
@@ -621,7 +623,7 @@ fn every_principal_length_is_lossless_and_never_reads_business_data_for_headers(
                                     .all(|range| range.end <= header_end)
                             );
                             let mut retained = RetainedPacket::new();
-                            Ok(retained.frame(frame, frame.wire_bound(), 5).to_owned())
+                            Ok(retained.frame(frame, frame.wire_bound(), 5)?.to_owned())
                         })
                         .unwrap()
                 })
@@ -699,7 +701,7 @@ fn reordered_segments_keep_their_original_data_cursors_and_exact_payloads() {
                     let mut retained = RetainedPacket::new();
                     assert_eq!(
                         retained
-                            .frame(frame, frame.wire_bound(), frame.wire_bound() as usize - 512)
+                            .frame(frame, frame.wire_bound(), frame.wire_bound() as usize - 512)?
                             .to_owned(),
                         expected.frames[0]
                     );
@@ -862,7 +864,8 @@ fn batch_widths_preserve_every_integer_boundary_across_all_row_kinds() {
                                 .into_iter()
                                 .map(|frame| {
                                     let bound = frame.wire_bound();
-                                    let saved = retained.frame(frame, bound, remaining).to_owned();
+                                    let saved =
+                                        retained.frame(frame, bound, remaining).unwrap().to_owned();
                                     remaining -= bound as usize - 512;
                                     saved
                                 })
@@ -959,7 +962,8 @@ fn validated_iteration_preserves_nonminimal_widths_and_boundary_principal_length
                                 .into_iter()
                                 .map(|frame| {
                                     let bound = frame.wire_bound();
-                                    let saved = retained.frame(frame, bound, remaining).to_owned();
+                                    let saved =
+                                        retained.frame(frame, bound, remaining).unwrap().to_owned();
                                     remaining -= bound as usize - 512;
                                     saved
                                 })
