@@ -14,6 +14,11 @@ correspondence, excluded operation, bound, assumed contract or trusted primitive
 Do not hide proof gaps behind assumptions, vacuous preconditions or unchecked
 stubs. Check that valid executions are reachable and expected bad cases fail.
 
+Trace a counterexample to a supported execution before changing the SDK.
+Fix model or harness errors where they arise. If reachability is unclear,
+record the gap. Apply the [SDK bug-fix rules](../AGENTS.md#sdk-bug-fixes)
+to confirmed implementation defects.
+
 Keep proof toolchains separate from the pinned production compiler. Avoid runtime
 refactoring just to satisfy a verifier. Check erasure, layout and production code
 when adding annotations; runtime changes require matched instruction, work,

@@ -65,6 +65,24 @@ after documentation moves. Summarize failures and findings in concise notes befo
 removing experiment worktrees. Never delete another process's server, viewer, live state or leases.
 Use at most five active subagents across the team, including nested agents.
 
+## SDK bug fixes
+
+Show which SDK promise fails and how a supported app can hit it. Prioritize
+failures that ordinary app tests and proofs can miss, such as a late callback
+after a retry. Rare schedules and malformed external inputs still count
+when the SDK owns the boundary.
+
+Prefer deleting a redundant check or correcting the existing path. If the
+source determines the answer, fix it in the derive, generator or build.
+Keep necessary checks for live state and external inputs. Leave app policy
+to the app. Do not add panics, startup scans, upgrade restrictions or extra
+developer steps just to catch an app configuration mistake.
+
+Avoid new state, public APIs, hardcoded exceptions and parallel paths.
+If one seems necessary, show why a simpler fix fails for a supported case.
+Present contract changes separately as design decisions. Keep unresolved
+defects visible.
+
 For a maintainer-led SDK bug hunt through release-candidate review, use
 [`$cdk-rsx-maintainer`](.agents/skills/cdk-rsx-maintainer/SKILL.md).
 This repository-only skill coordinates independent reproduction, packaged app
