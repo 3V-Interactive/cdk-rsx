@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "additionalPackages": {
     "cdk-rsx-ashroot": {
-      "version": "0.1.5",
+      "version": "0.1.6",
       "sourceSha256": "97801aa05f51f8fd94159fb9f2048ab1f7c8894b79f9c5fd1184f8d799828187"
     }
   },

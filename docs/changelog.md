@@ -1,6 +1,6 @@
 # CDK RSX changelog
 
-## Changes since 0.1.5
+## 0.1.6 (unreleased)
 
 - Takt keeps accepted replies when limits shrink, recognizes the bound graph
   during inspection and carries queued timed waits through migration. Use
@@ -22,7 +22,7 @@
   Use a shared Candid name or a matching deserialization alias.
   Give custom Wire adapters an explicit `#[wire(as = ...)]` description.
 
-## 0.1.5 (unreleased)
+## 0.1.5
 
 **Existing apps** should follow the [0.1.5 migration guide](../cdk-rsx/crates/cdk-rsx/docs/migrating-0.1.5.md).
 It includes the three-line port for a direct Rechain reducer, Hylix range

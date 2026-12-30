@@ -19,7 +19,7 @@ the [Xcode Command Line Tools](https://developer.apple.com/documentation/xcode/i
 Then give your coding agent this prompt.
 
 ```text
-Help me build an Internet Computer app with CDK RSX 0.1.5.
+Help me build an Internet Computer app with CDK RSX 0.1.6.
 Use any app description I've already shared. If I haven't shared one, ask
 what I want to build. Help me work out the design. Show me options for
 decisions that matter and reuse details I've already given you.
@@ -27,7 +27,7 @@ decisions that matter and reuse details I've already given you.
 Install the SDK toolchain and use it to build the CLI.
 
 rustup toolchain install nightly-2026-10-15 --profile minimal --component rust-src
-cargo +nightly-2026-10-15 install --locked cdk-rsx-cli --version 0.1.5
+cargo +nightly-2026-10-15 install --locked cdk-rsx-cli --version 0.1.6
 
 Choose a name for my app and create it with cdk-rsx new. Pass --agent codex
 in Codex or --agent claude in Claude Code. Read the installed skills and the
