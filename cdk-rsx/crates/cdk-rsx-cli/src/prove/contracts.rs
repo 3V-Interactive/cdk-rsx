@@ -547,12 +547,14 @@ pub(crate) fn check(build_manifest: &Path, required: &[String], out: &Path) -> R
 mod tests {
     use super::*;
 
+    const SDK_VERSION: &str = env!("CARGO_PKG_VERSION");
+
     fn package(root: &Path) -> Package {
         Package {
             root: root.into(),
             id: "p".into(),
             features: json!([]),
-            version: "0.1.5".into(),
+            version: SDK_VERSION.into(),
         }
     }
 
@@ -566,9 +568,9 @@ mod tests {
         host["pkg_id"] = json!("build-tool");
         let graph = json!({"units":[unit,host]});
         let metadata = json!({"packages":[
-            {"id":"p","name":"cdk-rsx-takt","version":"0.1.5","manifest_path":"/p/Cargo.toml"},
-            {"id":"build-tool","name":"cdk-rsx-store","version":"0.1.5","manifest_path":"/host/Cargo.toml"},
-            {"id":"other","name":"cdk-rsx-rechain","version":"0.1.5","manifest_path":"/other/Cargo.toml"}
+            {"id":"p","name":"cdk-rsx-takt","version":SDK_VERSION,"manifest_path":"/p/Cargo.toml"},
+            {"id":"build-tool","name":"cdk-rsx-store","version":SDK_VERSION,"manifest_path":"/host/Cargo.toml"},
+            {"id":"other","name":"cdk-rsx-rechain","version":SDK_VERSION,"manifest_path":"/other/Cargo.toml"}
         ]});
         let found = packages(&catalog, &graph, &metadata, "wasm")?;
         assert_eq!(found.len(), 1);
